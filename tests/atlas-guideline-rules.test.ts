@@ -214,7 +214,7 @@ describe("guideline pages, report status and pilot switch", () => {
 
   it.each([undefined, "", "disabled", "true", "1", "ENABLED", "enabled"])(
     "reads ASKRIGOR_ATLAS_GUIDELINES=%s when building the HTTP handler", async value => {
-      const catalogRead = vi.spyOn(catalog, "readGuidelines").mockReturnValue([fixture()]);
+      const catalogRead = vi.spyOn(catalog, "publishedGuidelines").mockReturnValue([fixture()]);
       try {
         const env: NodeJS.ProcessEnv = { ASKRIGOR_ATLAS_PAGES: "enabled" };
         if (value !== undefined) env.ASKRIGOR_ATLAS_GUIDELINES = value;
@@ -240,7 +240,7 @@ describe("guideline pages, report status and pilot switch", () => {
   });
 
   it("keeps the Atlas available when a guideline file is malformed", async () => {
-    const brokenCatalog = vi.spyOn(catalog, "readGuidelines").mockImplementation(() => { throw new Error("Malformed record"); });
+    const brokenCatalog = vi.spyOn(catalog, "publishedGuidelines").mockImplementation(() => { throw new Error("Malformed record"); });
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const handler = createAtlasPagesHandlerFromEnv({ ASKRIGOR_ATLAS_PAGES: "enabled", ASKRIGOR_ATLAS_GUIDELINES: "enabled" });

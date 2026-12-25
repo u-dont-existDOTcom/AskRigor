@@ -360,7 +360,7 @@ const sharedUsSearch = "AskRigor checked US records of general payments, researc
 function sharedUsSearchSummary(e: GuidelineEntry) {
   if (!e.slug.startsWith("uspstf-") || !e.gaps.some(g => g.startsWith(sharedUsSearch))) return "";
   if(e.people.some(p=>p.registerSearch)) return `AskRigor searched for ${e.people.filter(p=>p.registerSearch?.status==="searched").length} of ${e.people.length} members; the register does not cover ${e.people.filter(p=>p.registerSearch?.status==="not covered").length} in their recorded roles; ${e.people.filter(p=>p.registerSearch?.status==="not searched").length} were not searched.`;
-  return `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
+  return `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for only some of the ${e.people.length} members listed on this page.`;
 }
 // Access and publication are separate, sourced limits, not implied by a
 // boolean coverage flag. Never infer absence from an unsuccessful search.
@@ -531,6 +531,11 @@ function stepEvidence(e: GuidelineEntry, step: number) {
 
 const coverageNames = { roster: "Who was on the panel", money: "Company payments", study: "Members’ roles in studies",
   wider: "Members’ other links to the subject", funders: "Who funded or controlled the work", threeYears: "Payments in the three years before publication" };
+export const GUIDELINE_HOLDS = {
+  unavailable: "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold.",
+  reopened: "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold.",
+} as const;
+
 export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean | "unavailable" = false) {
   const result = derive(e, day);
   const rows = checks(e, result);
@@ -593,8 +598,8 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   // List rows remain anonymous; named record lines and source folds are on the detail page.
   const anonymous = (l: Line) => line(e.people.reduce((text,p) => text.replaceAll(p.name, "a panel member"), l.text), l.refs);
   return { ...result, recordResult, completeness, earlierLines, assumptionLines, checkAssumptionLines, unplacedLines,
-    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listCheckAssumptionLines: checkAssumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
-    : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
+    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listCheckAssumptionLines: checkAssumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? GUIDELINE_HOLDS.unavailable
+    : reopened ? GUIDELINE_HOLDS.reopened : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e, result),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, e.periodRefs ?? [...c.money.refs, ...c.threeYears.refs]),
@@ -627,7 +632,7 @@ export const MARK_RULE = "A process and disclosure mark may appear on a recommen
 export function markListNote(views: readonly { mark: boolean }[]) {
   return views.length && !views.some(v => v.mark) ? "None of the recommendations on this list currently displays the mark." : "";
 }
-export const COMPARISON_NOTE = "This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations with no assigned step or an unanswered payment or study-role check under either rule. In the row about other personal interests it also counts recommendations where evidence for those interests is incomplete. The third row therefore includes recommendations with incomplete evidence for other personal interests, even when they have an assigned step and both answers; this is why that row can include all eleven recommendations.";
+export const COMPARISON_NOTE = "This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations with no assigned step or an unanswered payment or study-role check under either rule. In the row about other personal interests it also counts recommendations where evidence for those interests is incomplete. The third row therefore includes recommendations with incomplete evidence for other personal interests, even when they have an assigned step and both answers; this is why that row can include every recommendation listed.";
 export const COMPARISON_COLUMNS = ["Rule changed", "Mark changes", "Step changes", "Mark, step or both change", "Unresolved step or link evidence under either rule"];
 export function markExplanation(views: readonly { mark: boolean }[]) {
   return views.some(v=>v.mark) ? MARK_RULE : views.length ? "In the comparison, a mark means all 12 checks were met, the original advice was readable and step 3, 4 or 5 was assigned. "+markListNote(views) : "";

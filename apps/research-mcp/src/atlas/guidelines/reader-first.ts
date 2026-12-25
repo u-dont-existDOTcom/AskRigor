@@ -647,7 +647,7 @@ export function readerChecks(v: ReaderView) {
     checks:v.checks.filter(c=>c.outcome===outcome),
   }));
 }
-export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.";
+export const READER_CHECKS_INTRO = () => "The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.";
 
 // Each classified kind has a concrete reason, not a pointer to a separate method page.
 export function readerLinkReasons(e: GuidelineEntry) {

@@ -4,7 +4,7 @@ import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublic
 import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { stepLinks, derive, effectivePeriod, tieLevel, money, countedInDecision, participated, countedByDate, countedByVagueness, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
-import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
+import { readGuidelines, publishedGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { comparisons, datesInWords, guidelineView, memberDeclaration, memberView, votingRuleApplies } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
@@ -183,7 +183,7 @@ describe("checked-in review previews", () => {
 
   it("matches both the exact slug set and every rendered byte", () => {
     const entries = readGuidelines();
-    const previews = renderPreviews(entries);
+    const previews = renderPreviews(entries, publishedGuidelines());
     const expectedSlugs = [
       "ash-aml-treatment-duration-2026", "ash-covid-critical-anticoagulation-2025",
       "bmj-2025-colonoscopy-polyp-detection", "bmj-2025-radicular-epidural-injection",
@@ -958,7 +958,7 @@ describe("the words and payment lists readers see", () => {
     const entries = readGuidelines().filter(e => e.slug.startsWith("uspstf-"));
     expect(entries).toHaveLength(2);
     for (const e of entries) {
-      const explanation = e.slug.startsWith("uspstf-osteoporosis") ? "AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched." : `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all ${e.people.length} members listed on this page.`;
+      const explanation = e.slug.startsWith("uspstf-osteoporosis") ? "AskRigor searched for 11 of 18 members; the register does not cover 2 in their recorded roles; 5 were not searched." : `AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for only some of the ${e.people.length} members listed on this page.`;
       for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
         expect(page).toContain(escapeHtml(explanation));
         expect(page.slice(0, page.indexOf(SCALE_TITLE))).toContain(escapeHtml(explanation));

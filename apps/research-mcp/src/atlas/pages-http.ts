@@ -48,8 +48,8 @@ import {
   personDisputeReply,
   renderAtlasPersonDispute,
 } from "./person-dispute-pages.js";
-import { GUIDELINE_CSS, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "./guideline-pages.js";
-import { readGuidelines } from "./guidelines/catalog.js";
+import { GUIDELINE_CSS, guidelineReportReceipt, guidelineReportReply, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "./guideline-pages.js";
+import { publishedGuidelines, type GuidelinePublication } from "./guidelines/catalog.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { personMarkSinceFromEnv, startAtlasPersonClaimsFromEnv, startAtlasPersonRetentionFromEnv } from "./person-reading.js";
 import {
@@ -613,7 +613,7 @@ export interface CreateAtlasPagesHandlerOptions {
   enabled: boolean;
   /** ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled. */
   researchRequests?: boolean;
-  guidelines?: { entries?: readonly GuidelineEntry[]; store?: Pick<AtlasPersonClaimStore, "submitDispute" | "openGuidelineReviews" | "guidelineReviewHistory"> };
+  guidelines?: { entries?: readonly GuidelineEntry[]; publication?: GuidelinePublication; store?: Pick<AtlasPersonClaimStore, "submitDispute" | "openGuidelineReviews" | "guidelineReviewHistory"> };
   /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
@@ -785,7 +785,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const researchRequests = options.researchRequests === true;
   let guidelines: readonly GuidelineEntry[] | undefined;
   if (options.guidelines) {
-    try { guidelines = options.guidelines.entries ?? readGuidelines(); }
+    try {
+      const { entries, publication } = options.guidelines;
+      // Explicit fixture entries are a test seam; environment wiring supplies neither.
+      const selected = entries && !publication ? entries : publishedGuidelines(undefined, publication,
+        entries?.map(entry => ({ entry, bytes: Buffer.from(JSON.stringify(entry)) })));
+      if (selected.length) guidelines = selected;
+    }
     catch { console.error("Atlas guideline catalog unavailable. Guideline routes disabled."); }
   }
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
@@ -1525,10 +1531,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     if (!entry) { await failurePage(request, response, 404, renderAtlasNotFound); return; }
     if (route.kind === "guideline") {
       const history = store ? await store.guidelineReviewHistory(entry.slug) : [];
-      const current = { ...entry, history: [...entry.history, ...history.map(change => ({
-        date: change.at.slice(0, 10), text: `${change.status === "closed" ? "AskRigor closed the error report." : "AskRigor reopened the error report."} ${change.reason}`,
-      }))] };
-      send(renderGuideline(current, day, store ? (await store.openGuidelineReviews()).includes(entry.slug) : "unavailable"));
+      const replies = history.map(change => ({
+        date: change.at.slice(0, 10), text: guidelineReportReply(change.status === "closed" ? "closed" : "reopened", change.reason),
+      }));
+      send(renderGuideline(entry, day, store ? (await store.openGuidelineReviews()).includes(entry.slug) : "unavailable", replies));
       return;
     }
     if (request.method !== "POST") { send(renderGuidelineDispute(entry, newPersonDisputeToken())); return; }
@@ -1553,11 +1559,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const result = await store.submitDispute({ ...fields.fields, subjectKind: "guideline", publicationNumber: entry.slug,
       kind: "wrong", wanted: "queued", sentence: subject.text, foldedNames: subject.names, contextKeys: [],
       contentDigest: null, readingDigest: null });
-    const reply = personDisputeReply(result.outcome, fields.fields.legal, false);
-    await requestMessage(request, response, reply.status, result.duplicate ? "Already received" : reply.title,
-      result.duplicate ? "AskRigor already has this report." : result.outcome === "queued"
-        ? "AskRigor will check this page again. " + (fields.fields.legal ? "The notice goes to AskRigor’s owner. " : "") +
-          "Nobody else sees your message." : reply.text, back);
+    const reply = guidelineReportReceipt(result.outcome, fields.fields.legal, result.duplicate);
+    await requestMessage(request, response, reply.status, reply.title, reply.text, back);
   };
 
   /** The forms: each from these pages only, with its token, within its limits. */

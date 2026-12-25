@@ -40,7 +40,8 @@ export const DIRECT_LINK_DEFINITION = "Direct links include personal payments fr
 export const INDIRECT_LINK_DEFINITION = "Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.";
 export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. "+DIRECT_LINK_DEFINITION+" "+INDIRECT_LINK_DEFINITION;
 export const METHOD_NOTE = "Broadcast and social media are not searched.";
-export const methodNote = (entries: readonly GuidelineEntry[]) => (entries.some(e => e.people.some(p => p.ties.some(t => t.kind === "practice"))) ? "The scale counts clinical income from providing the recommended treatment only when the records identify it as a relevant practice link. " : "") + METHOD_NOTE;
+export const methodNoteFor = (practice: boolean) => (practice ? "The scale counts clinical income from providing the recommended treatment only when the records identify it as a relevant practice link. " : "") + METHOD_NOTE;
+export const methodNote = (entries: readonly GuidelineEntry[]) => methodNoteFor(entries.some(e => e.people.some(p => p.ties.some(t => t.kind === "practice"))));
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   scope: "The guideline says who the advice is for and which choices the panel compared.",
   search: "It explains how and when the panel looked for studies.",
