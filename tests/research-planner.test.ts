@@ -3217,6 +3217,18 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W62a step 7: even a paid planner and first-look switch cannot plan a marked question", async () => {
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "dev");
+    const { call, seen } = await fixture("off");
+    const marked = await call({ ...lookupRegistration, later_inputs: { asked: ["Read https://example.org/video."], source_first: "supplied" } });
+    expect(marked.structuredContent).not.toHaveProperty("research_plan");
+    expect(marked.structuredContent).toHaveProperty("menu_outline");
+    expect(seen).toHaveLength(0);
+    const ordinary = await call(lookupRegistration);
+    expect(ordinary.structuredContent).toMatchObject({ research_plan: { source: "askrigor_planning_call" } });
+    expect(seen).toHaveLength(1);
+  });
+
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
   it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);

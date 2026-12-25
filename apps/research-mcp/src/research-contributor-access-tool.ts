@@ -2262,6 +2262,10 @@ async function registerPlainAnswer(
   // The result has the same name as the declaration, so never infer a submission's rules from its arguments.
   const before = submission !== undefined ? prior?.before : previous?.before ??
     prerequisite(source?.declaration, personWords, plainAnswer.researchTarget, namedVideoIdsIn(personWords ?? "").length > 0);
+  // Until the rest of #745 exists, a marked question must never go to a paid planner,
+  // first look, or paid additions, even if the account is in a paid trial arm.
+  if (before !== undefined) planning = undefined;
+  const paidAdditions = before === undefined ? trial?.additions : undefined;
   // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
   const ownAiAlways = ownAi && trial.always === true;
   const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth, ...(before === undefined ? {} : { sourceFirst: true }) };
@@ -2335,7 +2339,7 @@ async function registerPlainAnswer(
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
   const recordPlan = planning !== undefined && callerPlan === undefined && openWorkFor(devAccount);
-  const issue = recordPlan || (callerPlan !== undefined && trial?.additions !== undefined)
+  const issue = recordPlan || (callerPlan !== undefined && paidAdditions !== undefined)
     ? plain!.reserveIssue?.() : undefined;
   const sign = (extra: ResearchReceiptClaims) => plain!.sign({ ...claimsSigned, ...extra }, account.accountKey, issue);
   const receipt = sign({});
@@ -2589,12 +2593,12 @@ async function registerPlainAnswer(
   if (callerPlan !== undefined && !fits(resultWith(undefined, coreElsewhere))) return ownAiRepair([sizeProblem]);
 
   // Only a caller plan that fits the client can incur an addition call.
-  const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || trial?.additions === undefined
+  const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || paidAdditions === undefined
     ? undefined
     : callerPlan.lane !== "research" ? skippedAdditions("light")
-      : await additionsWithin(trial.additions.planner, { researchTarget: plainAnswer.researchTarget,
+      : await additionsWithin(paidAdditions.planner, { researchTarget: plainAnswer.researchTarget,
         quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
-        latestMessage: trial.latest, accounting, indirect: trial.indirect, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
+        latestMessage: trial?.latest, accounting, indirect: trial?.indirect === true, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
       PLANNER_WAIT_MS);
   const review = additionsCall === undefined ? undefined : { call: additionsCall,
     improvement: acceptedAdditions(additionsCall, callerPlan!, plainAnswer, receipt, accounting, personWords !== undefined) };
