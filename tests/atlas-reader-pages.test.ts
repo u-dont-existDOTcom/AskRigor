@@ -86,6 +86,19 @@ describe("reader texts", () => {
     }
   });
 
+  it("W79: no digest-bound text retains a stale one-company review declaration", () => {
+    const stale = Object.entries(ATLAS_READER_TEXTS).filter(([, text]) => text.findingDigest !== undefined &&
+      /not yet read (?:again )?by another compan(?:y['’]s model|y)|no other company['’]s model has/iu.test(text.checkedBy))
+      .map(([number]) => number);
+    expect(stale).toEqual([]);
+  });
+
+  it("W79: the review history accepts 290 characters and refuses 291", () => {
+    expect(ATLAS_READER_TEXT_LIMITS.checkedBy).toBe(290);
+    expect(readerTextProblems({ ...READER, checkedBy: "x".repeat(290) })).toEqual([]);
+    expect(readerTextProblems({ ...READER, checkedBy: "x".repeat(291) })).toEqual(["checkedBy: longer than 290 characters"]);
+  });
+
   it("has a digest for every reviewed text except the 15 deliberately unbound entries", () => {
     expect(Object.keys(ATLAS_READER_TEXTS)).toHaveLength(57);
     expect(Object.entries(ATLAS_READER_TEXTS).filter(([, text]) => text.findingDigest === undefined)
