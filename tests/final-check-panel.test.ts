@@ -13,10 +13,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { carriedStateSchema, issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
+import { sentenceMissingNote } from "../apps/research-mcp/src/closing-comparison.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE,
+  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING,
+  REPEAT_PASS_NOTES_HEADING, repeatPassNote,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -1009,6 +1011,65 @@ describe("evidence explorer switch and text fallback", () => {
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
 
+  // W53 changes only the singular and plural missing source_sentence notes on a first passing check.
+  // Keep the exact old endings from the producer, and derive their replacement from the first-pass renderer.
+  const MISSING_SENTENCE_WORDINGS = [
+    sentenceMissingNote([0]).slice("plain_answer_comparison[0] ".length),
+    sentenceMissingNote([0, 1]).slice("plain_answer_comparison[0] and plain_answer_comparison[1] ".length),
+  ].map((old) => [repeatPassNote(old, "input", "first"), old] as const);
+
+  const passingResult = (result: CallToolResult) =>
+    result.structuredContent?.status === "ready" || result.structuredContent?.status === "ready_with_limits";
+
+  function withDeferredMissingSentenceNotes(result: CallToolResult): CallToolResult {
+    const check = result.structuredContent;
+    if (!passingResult(result) || !check || !Array.isArray(check.notes)) return result;
+    const changes = new Map<string, string>();
+    for (const note of check.notes) {
+      if (typeof note !== "string" || !note.startsWith("plain_answer_comparison[")) continue;
+      if (MISSING_SENTENCE_WORDINGS.some(([, old]) => note.endsWith(old))) {
+        changes.set(note, repeatPassNote(note, "input", "first"));
+      }
+    }
+    // A base that already has the new wording is left as it is.
+    if (!changes.size) return result;
+    const revised = { ...check, notes: check.notes.map((note) => changes.get(note) ?? note) };
+    const heading = check.turn_already_passed === true ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING;
+    const noteBlock = (notes: unknown[]) => [heading, ...notes.map((note) => `- ${note}`)].join("\n");
+    // Only the three copies of these exact notes change: the note list, its JSON text mirror, and the
+    // notes section in the summary. Never replace an occurrence in a draft, another field, or provider input.
+    return { ...result, structuredContent: revised, content: result.content.map((block, index) =>
+      block.type !== "text" ? block
+        : block.text === JSON.stringify(check) ? { ...block, text: JSON.stringify(revised) }
+        : index === 0 ? { ...block, text: block.text.replace(noteBlock(check.notes as unknown[]), () => noteBlock(revised.notes)) }
+        : block) };
+  }
+
+  it("only adjusts the older passing base's missing comparison sentence notes", () => {
+    const oldNotes = [sentenceMissingNote([2]), sentenceMissingNote([0, 2, 3])];
+    const unrelated = "Correct the count in the answer, and check the answer again.";
+    const saved = (status: string, notes: string[]): CallToolResult => {
+      const structuredContent = { status, notes: [...notes, unrelated], checked_answer: oldNotes[0],
+        carried: { turn_notes: ["unchanged"] } };
+      return { structuredContent, content: [
+        { type: "text", text: [`- ${oldNotes[0]}`, PASSING_NOTES_HEADING,
+          ...structuredContent.notes.map((note) => `- ${note}`), `- ${oldNotes[1]}`].join("\n") },
+        { type: "text", text: JSON.stringify(structuredContent) },
+        { type: "text", text: oldNotes[1]! },
+      ] };
+    };
+    const newNotes = oldNotes.map((note) => repeatPassNote(note, "input", "first"));
+    for (const status of ["ready", "ready_with_limits"]) {
+      expect(withDeferredMissingSentenceNotes(saved(status, oldNotes))).toEqual(saved(status, newNotes));
+      const later = saved(status, newNotes);
+      expect(withDeferredMissingSentenceNotes(later)).toBe(later);
+    }
+    for (const status of ["not_ready", "stopped"]) {
+      const notPassing = saved(status, oldNotes);
+      expect(withDeferredMissingSentenceNotes(notPassing)).toBe(notPassing);
+    }
+  });
+
   async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -1107,7 +1168,7 @@ describe("evidence explorer switch and text fallback", () => {
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(run.result, "own_reading");
+        const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
@@ -1156,6 +1217,13 @@ describe("evidence explorer switch and text fallback", () => {
         expect(occurrences(draftWire!, main), main).toBe(0);
         expect(occurrences(draftWire!, draft), draft)
           .toBe(occurrences(mainWire!, main) + occurrences(mainWire!, draft));
+      }
+      if (passingResult(base.result)) {
+        for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
+          expect(occurrences(draftWire!, old), old).toBe(0);
+          expect(occurrences(draftWire!, deferred), deferred)
+            .toBe(occurrences(mainWire!, old) + occurrences(mainWire!, deferred));
+        }
       }
       // A draft with a Markdown link to a web address links a source, so its result counts it in own_reading.
       if (/\]\(https?:\/\//u.test(String(call.answer_draft ?? ""))) {
