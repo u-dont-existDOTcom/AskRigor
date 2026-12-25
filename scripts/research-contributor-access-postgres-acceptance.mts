@@ -85,6 +85,7 @@ import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.j
 import { NOT_CHECKED_LABEL, loadAtlasFinding, loadAtlasHome } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasPageProblems, escapeHtml, renderAtlasFinding, renderAtlasHome } from "../apps/research-mcp/src/atlas/pages.js";
 import { participantKeyFor } from "../apps/research-mcp/src/atlas/participation.js";
+import { AtlasPlacementReview } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
 import {
   livingEvidenceFixture,
@@ -851,6 +852,7 @@ async function verify(
     await verifyHeldYouTubeFindings({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPublications({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPages({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasPlacementOverrideOrder({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasParticipation({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
 
     const racePayload = researchFrontierFixture("research-review-withdraw-race");
@@ -5115,6 +5117,76 @@ async function migrateAsTheImageBefore0041(adminUrl: string, schema: string): Pr
   } finally {
     client.release();
     await pool.end();
+  }
+}
+
+export async function verifyAtlasPlacementOverrideOrder(context: {
+  adminUrl: string; reviewUrl: string; readerUrl: string; schema: string; checks: string[];
+}): Promise<void> {
+  const { adminUrl, reviewUrl, readerUrl, schema, checks } = context;
+  const publications = new PostgresAtlasPublicationStore({ connectionString: reviewUrl, schema });
+  const placements = new PostgresAtlasPlacementStore({ connectionString: reviewUrl, schema });
+  const classifications = new PostgresAtlasClassificationStore({ connectionString: reviewUrl, schema });
+  const source = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+  const review = new PostgresAtlasReviewStore({ connectionString: reviewUrl, schema });
+  const runner = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore({ connectionString: adminUrl, schema }));
+  let instant = Date.parse("2026-12-25T01:00:00Z");
+  const tick = () => new Date(instant += 1_000).toISOString();
+  const card = 7887, digest = atlasCardSha256(card);
+  const placementReview = new AtlasPlacementReview({ placements, publications, classifications,
+    readerPages: true, now: () => new Date(tick()) });
+  try {
+    const wording = "An invented placement-order finding about zentarine.";
+    const [published] = await publications.publish({ cardNumber: card, cardSha256: digest,
+      findings: [{ findingNumber: 1, state: "unreviewed", atlasNumber: null, heldBecause: null, published: {
+        schema: ATLAS_PUBLICATION_SCHEMA, topic: ATLAS_TOPIC, claim: wording, certainty: "moderate",
+        applies_to: "Adults with an invented condition", kind: null, subject: null, subject_type: null,
+        direction: null, numbers: null, searches: null, sources: ["10.0000/synthetic-placement-order"],
+        why_not_usual: "An invented result.", what_would_change_it: "An invented trial.",
+        verified_bases: [], saved_on: "2026-12-25", askrigor_version: "0.1.0",
+      } }], publishedAt: tick(), revive: false });
+    assert(published !== undefined, "ATLAS_OVERRIDE_PUBLICATION_FIXTURE");
+    const p = published.publicationNumber;
+    await classifications.save({ cardNumber: card, cardSha256: digest, findingNumber: 1,
+      places: { problem: { type: "place", key: "gut-health", reason: "Invented outcome" },
+        kind: { type: "does_not_apply" } }, placeKeys: ["gut-health"], problems: [], declaredAt: tick() });
+    const clearP = () => placements.setPlacements([{ itemNumber: p, categoryKey: null, subcategoryKey: null }], tick());
+    await clearP();
+    const prepared = prepareAtlasFindingIntent(atlasAccept({ wording, bases: ["full_text_audit"],
+      sources: [atlasSource("10.0000/synthetic-placement-order", tick())] }));
+    const accepted = await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding",
+      itemNumber: 1, decision: "accepted", cardSha256: digest,
+      publicationSha256: atlasHex("synthetic-placement-order-publication"),
+      ownerReason: null, decidedAt: tick(), intent: { intentId: deterministicUuid("synthetic-placement-order-intent"), ...prepared },
+      recheckedPublicNumber: null });
+    const f = accepted.publicNumber;
+    assert(f !== null && f !== undefined, "ATLAS_OVERRIDE_ACCEPTED_NUMBER_MISSING");
+    const promoted = await runner.promoteAccepted();
+    assert(promoted.failed.length === 0 && promoted.result.status === "promoted", "ATLAS_OVERRIDE_PROMOTION_FAILED");
+    await publications.decide({ cardNumber: card, findingNumber: 1, state: "accepted", atlasNumber: f, decidedAt: tick() });
+    const home = "sleep";
+    await placements.setPlacements([{ itemNumber: f, categoryKey: "health", subcategoryKey: home }], tick());
+    const page = () => loadAtlasFinding(source, p, { includePlacement: true });
+    const unplaced = async () => {
+      let cursor: string | undefined;
+      do {
+        const result = await placementReview.run({ action: "list_unplaced", cursor });
+        assert(result.ok && result.placements !== undefined, "ATLAS_OVERRIDE_UNPLACED_READ_FAILED");
+        if (result.placements.unplaced.some(row => row.publication === p)) return true;
+        cursor = result.placements.nextCursor ?? undefined;
+      } while (cursor !== undefined);
+      return false;
+    };
+    assert((await page())?.placement?.home.key === home && !(await unplaced()),
+      "ATLAS_OVERRIDE_F_HOME_MUST_SUPERSEDE_EARLIER_P_CLEAR");
+    await clearP();
+    const cleared = await page();
+    assert(cleared !== undefined && cleared.placement === undefined && await unplaced(),
+      "ATLAS_OVERRIDE_LATER_P_CLEAR_MUST_SUPERSEDE_F_HOME");
+    checks.push("atlas_placement_clear_then_accept_and_place_f_then_clear_p");
+  } finally {
+    await Promise.allSettled([publications.close(), placements.close(), classifications.close(), source.close(),
+      review.close(), runner.close()]);
   }
 }
 
