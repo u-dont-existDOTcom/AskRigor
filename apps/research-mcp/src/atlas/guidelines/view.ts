@@ -23,7 +23,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 const DECLARATION_ENTRY_NOTE = "A declaration entry can list several fees, grants or companies; it is not a count of actual payments.";
-export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
+export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency. A declared amount is never added to a register amount.";
 export const PAGE_LIST = "Guidelines: how the advice was made and what links were recorded";
 export const OVERDUE = "AskRigor’s next check is overdue.";
 export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in an official index",
@@ -52,11 +52,12 @@ function paymentText(p: Payment) {
 }
 const currencyNames = new Intl.DisplayNames("en", { type: "currency" });
 function paymentSummary(rows: Payment[]) {
-  const totals = new Map<string, bigint>();
-  const counts = new Map<string, number>();
+  // A declaration and a register (or another record) can describe the same payment.
+  // Keep the amounts and counts in their recorded kind, even when currency matches.
+  const totalsByKind = new Map<Payment["basis"], Map<string, { cents: bigint; count: number }>>();
   const unknownAmounts = new Map<string | null, number>();
   let noCurrency = 0;
-  for (const { amount, currency } of rows) {
+  for (const { amount, currency, basis } of rows) {
     if (amount === null) {
       unknownAmounts.set(currency, (unknownAmounts.get(currency) ?? 0) + 1);
       continue;
@@ -64,8 +65,13 @@ function paymentSummary(rows: Payment[]) {
     if (currency === null) { noCurrency++; continue; }
     const [whole, fraction = ""] = amount.split(".");
     const cents = BigInt(whole!) * 100n + BigInt(fraction.padEnd(2, "0"));
-    totals.set(currency, (totals.get(currency) ?? 0n) + cents);
-    counts.set(currency, (counts.get(currency) ?? 0) + 1);
+    let totals = totalsByKind.get(basis);
+    if (!totals) {
+      totals = new Map();
+      totalsByKind.set(basis, totals);
+    }
+    const previous = totals.get(currency);
+    totals.set(currency, { cents: (previous?.cents ?? 0n) + cents, count: (previous?.count ?? 0) + 1 });
   }
   const parts = [
     ...(["declaration", "register", "other"] as const).flatMap(basis => {
@@ -75,15 +81,23 @@ function paymentSummary(rows: Payment[]) {
     }),
   ];
   if (!rows.length) parts.push("0 register payment records listed");
-  for (const [currency, cents] of [...totals].sort(([a], [b]) => a.localeCompare(b))) {
-    parts.push(`${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})${counts.get(currency)! > 1 ? " total of " + counts.get(currency) + " records" : ""}`);
+  const separate = totalsByKind.size > 1;
+  const labels = { declaration: "Declared", register: "Payment registers", other: "Other records" } as const;
+  for (const basis of ["declaration", "register", "other"] as const) {
+    const totals = totalsByKind.get(basis);
+    if (!totals) continue;
+    const figures = [...totals].sort(([a], [b]) => a.localeCompare(b)).map(([currency, { cents, count }]) =>
+      `${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})${count > 1 ? " total of " + count + " records" : ""}`);
+    if (separate) parts.push(labels[basis] + ": " + figures.join("; "));
+    else parts.push(...figures);
   }
   for (const [currency, count] of unknownAmounts) {
     const unit = currency ? ` (${currency}, ${currencyNames.of(currency)})` : "";
     parts.push(`${count} record${count === 1 ? "" : "s"} with amount unknown${unit}`);
   }
   if (noCurrency) parts.push(`${noCurrency} record${noCurrency === 1 ? "" : "s"} with currency unknown`);
-  return { text: parts.join(" · "), hasTotals: [...counts.values()].some(n => n > 1) };
+  if (separate) parts.push("Not added together: one payment can appear in more than one of these, and each can leave some out.");
+  return { text: parts.join(" · "), hasTotals: [...totalsByKind.values()].some(totals => [...totals.values()].some(total => total.count > 1)) };
 }
 export function sourceLead(e: GuidelineEntry, id: string) {
   const page = e.sources[id]!.page;
@@ -252,7 +266,7 @@ export function registerPaymentGroups(e:GuidelineEntry,p:Member) {
 export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.checked).step, groupedRegister = false) {
   const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
   const register = (p.registerYears ?? []).map(year => {
-    const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
+    const rows = entries.filter(({ payment }) => payment.basis === "register" && payment.record && payment.date?.startsWith(year + "-"));
     return line(`CMS Open Payments (the US government register of payments from health companies), general payments in ${year}: ${paymentSummary(rows.map(r => r.payment)).text}.`,
       rows.flatMap(r => r.refs));
   });
