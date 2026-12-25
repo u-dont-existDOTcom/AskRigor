@@ -221,7 +221,8 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places"].includes(migration_id)), before),
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in", "0078_dossier_reader", "0079_atlas_classification", "0080_atlas_topic_tags",
+      "0081_atlas_report_glance_reader_places", "0082_research_record_deletion_speed"].includes(migration_id)), before),
       "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
     const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
     const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
