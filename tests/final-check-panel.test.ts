@@ -2044,17 +2044,41 @@ describe("C's checked Markdown view", () => {
       "**Escaped \\** still bold**, **code `x**y` still bold**.");
     const bold = view.all("strong");
     expect(bold[0]!.all("a")[0]!.getAttribute("href")).toBe("https://example.org/s");
-    expect(bold[0]!.all("bdi")[0]!.textContent).toBe("Smith 2020");
+    expect(bold[0]!.all("a")[0]!.textContent).toBe("Smith 2020");
     expect(bold[0]!.textContent).toBe("Smith 2020 (example.org)");
     expect(bold[1]!.all("a")).toEqual([]);
     expect(bold[1]!.textContent).toBe("[Unsafe](javascript:alert(1))");
     expect(bold[2]!.all("a")[0]?.getAttribute("href")).toBe("https://example.org/a**b");
-    expect(bold[3]!.all("bdi")[0]?.textContent).toBe("A**B");
+    expect(bold[3]!.all("a")[0]?.textContent).toBe("A**B");
     expect(bold[4]!.textContent).toBe("Escaped \\** still bold");
     expect(bold[5]!.all("code")[0]?.textContent).toBe("x**y");
     expect(bold[5]!.textContent).toBe("code x**y still bold");
   });
-  it("uses auto direction for each block and isolates link labels and mixed-direction cells", () => {
+  it("lets each checked draft block find its first strong letter through inline Markdown", () => {
+    const view = formatted("**العربية** نص فيه Latin ثم العربية.\n\n" +
+      "[עברית](https://example.org) ثم العربية.\n\n" +
+      "العربية مع Latin ثم `code`.\n\n# **עברית**\n\n- **العربية**\n\n" +
+      "| العربية | English |\n| --- | --- |\n| **עברית** | Latin |\n\n" +
+      "~~~\nالعربية\n~~~");
+    for (const tag of ["p", "h1", "li", "th", "td", "pre"]) {
+      expect(view.all(tag).length).toBeGreaterThan(0);
+      for (const block of view.all(tag)) expect(block.getAttribute("dir")).toBe("auto");
+    }
+    expect(view.all("p").slice(0, 3).map(p => p.textContent)).toEqual([
+      "العربية نص فيه Latin ثم العربية.", "עברית (example.org) ثم العربية.", "العربية مع Latin ثم code.",
+    ]);
+    // The generated host label is not draft text; it intentionally stays LTR.
+    for (const tag of ["span", "strong", "code", "a"]) {
+      for (const node of view.all(tag)) {
+        if (node.getAttribute("class") === "checked-answer-link-host") continue;
+        expect(node.getAttribute("dir"), tag + ": " + node.textContent).toBeUndefined();
+      }
+    }
+    // bdi implicitly isolates its text even without a dir attribute, so it also
+    // prevents the surrounding block from finding its first strong letter.
+    expect(view.all("bdi")).toEqual([]);
+  });
+  it("uses auto direction for each block, including mixed-direction cells", () => {
     const arabic = "العنوان";
     const japanese = "日本語の長い文章に空白がありません";
     const view = formatted("# " + arabic + "\n\n" + japanese + "\n\n- עברית [مصدر](https://example.org)\n\n" +
@@ -2065,10 +2089,10 @@ describe("C's checked Markdown view", () => {
     }
     expect(view.all("h1")[0]!.textContent).toBe(arabic);
     expect(view.all("p")[0]!.textContent).toBe(japanese);
-    expect(view.all("a")[0]!.all("bdi")[0]!.textContent).toBe("مصدر");
+    expect(view.all("a")[0]!.textContent).toBe("مصدر");
     for (const cell of [...view.all("th"), ...view.all("td")]) {
-      expect(cell.all("bdi")[0]!.getAttribute("dir")).toBe("auto");
-      expect(cell.all("bdi")[0]!.textContent).toBe(cell.textContent);
+      expect(cell.getAttribute("dir")).toBe("auto");
+      expect(cell.all("bdi")).toEqual([]);
     }
     expect(view.all("td").map(cell => cell.textContent)).toEqual(["جرعة 12 mg", "ABC אבג"]);
     expect(view.all("span").find(node => node.getAttribute("class") === "checked-answer-link-host")!.getAttribute("dir")).toBe("ltr");

@@ -166,8 +166,9 @@ the word-for-word fallback). Show the proposed correction report from the checke
 or missing rule in chat before its question, outside that count. If present, the share question comes last.
 Never put these consent lines in the disclosure or folded limits list; the existing consent procedures are unchanged.
 
-The formatted checked draft uses automatic direction per block, isolated link labels and table cells,
-left-to-right parsed host labels, wrapping text and a horizontally scrollable table. The raw fold
+The formatted checked draft uses automatic direction per block, including each table cell, with inline draft text
+participating in that direction. Link labels are visually isolated, and the generated parsed host labels stay left to right.
+Text wraps and tables scroll horizontally. The raw fold
 keeps the exact original checked text, including mixed-language text.
 
 The self-contained panel resource declares `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'`. Both host CSP metadata forms retain only the existing empty connection and resource domain lists; neither declares a frame domain key. The page itself explicitly denies nested frames. No image, frame or connection is loaded; raw HTML, Markdown images and unsupported URL schemes remain literal. Only user-initiated navigation to an HTTP(S) link is possible, with the parsed host shown and no opener or referrer. This is a resource policy, not proof of a host sandbox's behavior; the live trial is still held.
