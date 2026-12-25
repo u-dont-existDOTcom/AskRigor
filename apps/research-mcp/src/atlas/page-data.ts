@@ -205,6 +205,7 @@ export interface ShownFinding {
   namedVideos: string[];
   /** A declared official warning, separately attributed; not checked evidence. */
   officialWarnings?: ShownOfficialWarningBlock[];
+  officialWarningsWithheld?: true;
   /**
    * Owner answer 311a: "caller" when the app that sent the checking call made the final check's AI readings, as the
    * finalization receipt signed it and the card's stamp kept it: the page then says who did what. Null when AskRigor's

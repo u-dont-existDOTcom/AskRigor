@@ -200,7 +200,13 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
     }
     return true;
   };
+  const originalLimitations = [...output.limitations];
   for (;;) {
+    // This is a page-reading limitation, not another source or claim. Include only
+    // retained results, and count the notice in the established byte budget.
+    output.limitations = [...originalLimitations, ...[...returned.values()]
+      .filter(finding => finding.officialWarnings?.some(block => block.readLabel && block.withheld !== true))
+      .map(finding => `${finding.publicationNumber}: This page also lists official warnings; open it before you use this finding for a decision about the medicine.`)];
     try {
       if (dependencies.receipt !== undefined && input.research_target !== undefined)
         output.research_receipt = issueResearchReceipt("atlas_lookup", {

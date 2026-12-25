@@ -8,6 +8,7 @@ export interface ShownOfficialWarningBlock {
   link: string | null;
   linkText: string;
   readLabel: boolean;
+  withheld?: true;
 }
 
 /** One plain projection used by both layouts, the person check and disputes. No raw declaration reaches HTML. */

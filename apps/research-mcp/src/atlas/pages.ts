@@ -1406,8 +1406,11 @@ function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml 
  */
 function personText(finding: ShownFinding, path: "claim" | "question" | "usualAnswer" | "appliesTo" | "subject" |
   "whyNotUsual" | "whatWouldChangeIt"): SafeHtml | string {
+  return personSegmentsText(finding, path, finding[path] ?? "");
+}
+function personSegmentsText(finding: ShownFinding, path: string, fallback: string): SafeHtml | string {
   const segments: PersonSegment[] | undefined = finding.personClaims?.segments[path];
-  if (segments === undefined) return finding[path] ?? "";
+  if (segments === undefined) return fallback;
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
       : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
@@ -1430,11 +1433,13 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 
 /** Shared section, independent of the reader layout. */
 export function renderOfficialWarningsSection(finding: ShownFinding): SafeHtml | "" {
-  if (finding.officialWarnings === undefined) return "";
+  if (finding.officialWarnings === undefined && !finding.officialWarningsWithheld) return "";
   return html`<section class="official-warnings" aria-labelledby="official-warnings">
 <h2 id="official-warnings">Official warnings</h2>
-${finding.officialWarnings.map(block => html`<div class="warning-source">
-${block.lines.map(line => html`<p>${line}</p>`)}
+${finding.officialWarningsWithheld ? html`<p>A warning declaration is not shown while it cannot be checked for claims about people.</p>` : ""}
+${(finding.officialWarnings ?? []).map((block, bi) => html`<div class="warning-source">
+${block.withheld ? html`<p>A warning declaration is not shown while its text is withheld or waiting for a check.</p>` : ""}
+${block.lines.map((line, li) => html`<p>${personSegmentsText(finding, `officialWarnings.${bi}.lines.${li}`, line)}</p>`)}
 ${block.link === null ? "" : html`<p><a href="${block.link}" rel="noopener nofollow">${block.linkText}</a></p>`}
 </div>`)}
 </section>
