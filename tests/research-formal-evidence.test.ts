@@ -20,7 +20,8 @@ import type {
 } from "@askrigor/sources";
 import {
   adaptEpistemonikosAuthorizedRecord,
-  adaptPubpeerAuthorizedRecord
+  adaptPubpeerAuthorizedRecord,
+  searchPubmed
 } from "@askrigor/sources";
 import { describe, expect, it, vi } from "vitest";
 
@@ -628,6 +629,94 @@ describe("controller-owned formal evidence frontier", () => {
       expect(provider.status).toBe("COMPLETE");
       expect(provider.next_cursor).toBeUndefined();
       expect(provider.boundary).toBeUndefined();
+    }
+  });
+
+  it("stops a failed final PubMed page without losing records or restarting the query", async () => {
+    let formal = initializeResearchFormalEvidence(
+      screenedCandidates(),
+      "adults comparing de-identified treatment programs"
+    );
+    const hypothesis = formal.hypotheses[0]!;
+    const executors = formalExecutors();
+    const ids = Array.from({ length: 101 }, (_, index) => String(8000001 + index));
+    const upstream = vi.fn(async (input: URL | RequestInfo) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/esearch.fcgi")) {
+        const offset = Number(url.searchParams.get("retstart"));
+        const page = ids.slice(offset, offset + 100);
+        return Response.json({
+          esearchresult: {
+            count: String(ids.length),
+            retstart: String(offset),
+            retmax: String(page.length),
+            idlist: page,
+            ERROR: "Invented unrecognized search field"
+          }
+        });
+      }
+      if (url.pathname.endsWith("/esummary.fcgi")) {
+        const uids = url.searchParams.get("id")!.split(",");
+        return Response.json({
+          result: {
+            uids,
+            ...Object.fromEntries(uids.map((uid) => [uid, { uid, title: `Study ${uid}` }]))
+          }
+        });
+      }
+      throw new Error("Unexpected request in the invented PubMed fixture");
+    });
+    executors.searchPubmed = vi.fn(searchPubmed) as never;
+    executors.searchEuropePmc = vi.fn(async (input: { query: string }) => okEnvelope({
+      provider: "europe_pmc",
+      recordType: "europe_pmc_search_result",
+      query: { query: input.query },
+      accessStatus: "complete",
+      pagination: { page_size: 100, returned: 0, exhausted: true },
+      data: []
+    })) as never;
+
+    vi.stubGlobal("fetch", upstream);
+    try {
+      formal = await executeResearchFormalSearch(formal, hypothesis.hypothesis_id, executors);
+      const partial = providerState(formal, hypothesis.hypothesis_id, "pubmed");
+      expect(partial).toMatchObject({
+        status: "IN_PROGRESS",
+        pages_retrieved: 1,
+        records_returned_cumulative: 100,
+        access_statuses: ["partial"],
+        next_cursor: expect.any(String)
+      });
+      expect(formal.sources).toHaveLength(100);
+
+      formal = await executeResearchFormalSearch(formal, hypothesis.hypothesis_id, executors);
+      expect(executors.searchPubmed).toHaveBeenLastCalledWith(
+        expect.objectContaining({ cursor: partial.next_cursor }),
+        executors.pubmedConfig
+      );
+      const terminal = providerState(formal, hypothesis.hypothesis_id, "pubmed");
+      expect.soft(terminal).toMatchObject({
+        status: "BLOCKED_TERMINAL",
+        pages_retrieved: 2,
+        records_returned_cumulative: 101,
+        access_statuses: ["partial", "partial"],
+        boundary: { classification: "TERMINAL_NONRETRYABLE" }
+      });
+      expect(terminal.next_cursor).toBeUndefined();
+      expect(terminal.page_receipt_hashes).toHaveLength(2);
+      expect(terminal.page_receipt_hashes[0]).toBe(partial.page_receipt_hashes[0]);
+      expect(terminal.limitations).toContain("PubMed ERROR: Invented unrecognized search field");
+      expect(formal.sources.map(({ identity }) => identity.pmid).sort()).toEqual(ids);
+
+      const requests = upstream.mock.calls.length;
+      const stopped = await executeResearchFormalSearch(formal, hypothesis.hypothesis_id, executors);
+      expect.soft(upstream).toHaveBeenCalledTimes(requests);
+      expect.soft(executors.searchPubmed).toHaveBeenCalledTimes(2);
+      expect.soft(executors.fetchPubmedRecord).toHaveBeenCalledTimes(101);
+      expect.soft(executors.searchEuropePmc).toHaveBeenCalledTimes(1);
+      expect.soft(stopped).toEqual(formal);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 
