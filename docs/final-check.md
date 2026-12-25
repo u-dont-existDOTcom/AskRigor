@@ -464,6 +464,8 @@ quote shown or a reading claiming more is a blocking step under `read_depth`, an
 and the entry exactly ("remove the source_reading entry claiming X for the source, or change its reading to Y"), so a
 round isn't lost.
 
+For a key paper declared read only in part, in summary or not at all, owner answer 535 1a adds an advisory (not a limit or blocking check): if the answer cites reported statistics whose analysis was not seen or named, say so beside them without suggesting an error.
+
 The mechanism (the fourth check of 5 November 2026): AskRigor checks each declared reading exactly against the
 receipts of the source the entry names, and which words are about which study is the AI's declaration, as for every
 declared quote. Three rounds of checking which study the draft's layout put words beside each failed a different way:

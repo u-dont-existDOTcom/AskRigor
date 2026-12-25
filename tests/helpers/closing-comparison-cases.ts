@@ -174,3 +174,20 @@ export function expectedLeadSearchWording(result: Record<string, unknown>): Reco
   return { ...result, notes, ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
     turn_notes: carried.turn_notes.map((digest) => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
 }
+
+export const Q535_SAVED_NOTE = `If the answer cites p-values, intervals, adjusted estimates or 'significant' results from "Abstract study" (${ABSTRACT_PMID}), and nothing you ` +
+  "read names the analysis behind them, say beside them, or in the same table, that the analysis was not seen, so they are " +
+  "unchecked; do not suggest an error.";
+
+// Preserve the actual pre-switch snapshot. Owner answer 535 later added exactly one advisory to the two cases
+// containing the abstract-only study; the note is carried by its 12-character digest as every advisory is.
+// Still compare all other bytes and fields against the recorded result, not against a new server replay.
+export function withQ535SavedNote<T extends { notes?: string[]; carried?: { turn_notes?: string[] } }>(name: string, saved: T): T {
+  const expected = structuredClone(saved);
+  if (name === "abstract" || name === "every reading") {
+    const index = name === "abstract" ? 1 : 2;
+    expected.notes!.splice(index, 0, Q535_SAVED_NOTE);
+    expected.carried!.turn_notes!.splice(index, 0, "07648ef16d4c");
+  }
+  return expected;
+}

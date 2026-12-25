@@ -3711,6 +3711,14 @@ export function finalizeResearch(
         const receipts = shown ? undefined : deepestShown(shownSet);
         sourceReadings.push({ source: source.id, name: keySourceName(source).text, reading, shown,
           ...(receipts === undefined ? {} : { receipts }), ...(toolRead === undefined ? {} : { tool_read: toolRead }) });
+        // Owner answer 535 1a: an advisory note for each key study read only as a summary, in part, or not at all.
+        // It is conditional on the analysis not being named in what the AI read; do not infer that from the draft,
+        // require a declaration, or add a limit. Use the verified reading (full readings take precedence).
+        if (keyLinks[index]!.linkIds.some((id) => isDoi(id) || isPmid(id) || isPmcid(id)) &&
+            (["partial_text", "abstract_only", "conference_abstract", "secondary_only", "metadata_only",
+              "found_in_search", "inaccessible", "route_error"] as readonly AnswerReading[]).includes(reading)) {
+          addStep("declaration", rule`If the answer cites p-values, intervals, adjusted estimates or 'significant' results from ${keySourceName(source)}, and nothing you read names the analysis behind them, say beside them, or in the same table, that the analysis was not seen, so they are unchecked; do not suggest an error.`);
+        }
       }
       if (!citedSources.has(index)) continue;
       const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead, shown)})`;

@@ -6,6 +6,7 @@ import {
   loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage
 } from "@askrigor/protocol";
 
+import { undoQ535Hrp } from "./helpers/undo-q535.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
 
@@ -31,13 +32,14 @@ const coreServed = (name: "hrp" | "universal", text: string) => {
 };
 
 describe("owner answer 493 2b: how each source was read goes beside the source (10 Dec 2026)", () => {
-  it("binds both versions to their bytes: the recorded edits take 20.6.56 and 20.5.49 to the running files", async () => {
+  it("binds both versions to their bytes: the recorded edits take 20.6.56 and 20.5.49 to their reviewed version bytes", async () => {
     const { hrp, universal } = await recorded();
-    const runningHrp = await loadProtocol("hrp");
+    const currentHrp = await loadProtocol("hrp");
+    const runningHrp = undoQ535Hrp(currentHrp);
     const runningUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(runningHrp)).toBe(true);
     expect(XMLValidator.validate(runningUniversal)).toBe(true);
-    await expectCurrentProtocol("hrp", runningHrp);
+    await expectCurrentProtocol("hrp", currentHrp);
     await expectCurrentProtocol("universal", runningUniversal);
     expect(hrp.to.sha256).toBe(hash(runningHrp));
     expect(universal.to.sha256).toBe(hash(runningUniversal));
@@ -53,7 +55,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
   });
 
   it("widens StudyReadDepthDisclosure to any source used as evidence, beside the source, and keeps the rest", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoQ535Hrp(await loadProtocol("hrp"));
     const rule = element(text, "StudyReadDepthDisclosure");
     expect(rule).toHaveLength(1);
     const body = flat(rule[0]!);

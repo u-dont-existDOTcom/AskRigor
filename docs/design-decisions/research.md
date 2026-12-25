@@ -372,6 +372,12 @@ Not done: ranking a disputed effect by its largest estimate. · Decided: 6 to 7 
 Why: the top thing people want from AI answers is that the source really says it, and proving a paper exists doesn't show that.\
 Not done: stopping an answer when a quote isn't found; it stays a note, since a badly extracted paper could stop a good answer. · Decided: 11 Oct 2026 (read depth, owner answer 71a); 4 Nov (source line, 237a and 239 a1); labels checked against what was read, 5 Nov (262a).
 
+<a id="unseen-analysis-and-retry"></a>
+
+**Say which reported statistics have unchecked analysis; distinguish a failed service from an unavailable paper.**\
+Owner answer 535 1a / 2a, 17 Dec 2026 (04:37:11 UTC). StudyReadDepthDisclosure: when citing p-values, intervals, adjusted estimates or significant results without reading text that names the analysis, give them as reported and say beside them or in the same table that the analysis was not seen or named (so unchecked), and why that matters for the design when it does; never suggest an error not seen. MandatoryProviderNeutralFullTextEscalation: run the exact public-copy search and list only searches actually run; the server signs it once listed and either no route failed or a full-text service still failed when tried again at least a minute later. In the latter case the answer says the service failed, not that the paper is unavailable.\
+Why: a reported figure is not itself evidence of its analysis, and a route failure is not missing evidence. The approved sentences clarify these boundaries without changing the acquisition gate or adding a blocking check. Built in draft #722, release pending.
+
 <a id="count-study-populations"></a>
 
 **Count groups of people, not papers: keep a small map of the studies behind a combined conclusion, and check exactly that quotes, trial registrations and shared groups line up.**\
