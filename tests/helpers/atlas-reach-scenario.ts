@@ -150,9 +150,16 @@ export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReach
     for (const path of paths) {
       const response = await fetch(`${base}${path}`);
       const body = await response.text();
+      // W71 adds a second, phone-only header to reader pages; it changes neither reach nor the existing
+      // desktop header. Remove only that exact addition from the historical reader-tree digest. All
+      // other bytes, including the old navigation and main content, still compare against the same snapshot.
+      // The ordinary-layout scenario must never normalize this header (its full bytes are unchanged).
+      const digestBody = readerTree ? body
+        .replace('class="site-header reader-header"', 'class="site-header"')
+        .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "") : body;
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
-        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(body) };
+        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };
     }
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => error === undefined ? resolve() : reject(error)));
