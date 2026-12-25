@@ -853,6 +853,7 @@ async function verify(
     await verifyAtlasPublications({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPages({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPlacementOverrideOrder({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasForgottenUnpublishedClassification({ adminUrl, reviewUrl, schema: SCHEMA, checks });
     await verifyAtlasParticipation({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
 
     const racePayload = researchFrontierFixture("research-review-withdraw-race");
@@ -5187,6 +5188,32 @@ export async function verifyAtlasPlacementOverrideOrder(context: {
   } finally {
     await Promise.allSettled([publications.close(), placements.close(), classifications.close(), source.close(),
       review.close(), runner.close()]);
+  }
+}
+
+export async function verifyAtlasForgottenUnpublishedClassification(context: {
+  adminUrl: string; reviewUrl: string; schema: string; checks: string[];
+}): Promise<void> {
+  const { adminUrl, reviewUrl, schema, checks } = context;
+  const admin = new Pool({ connectionString: adminUrl, max: 1 });
+  const declarations = new PostgresAtlasClassificationStore({ connectionString: reviewUrl, schema });
+  const review = new PostgresAtlasReviewStore({ connectionString: reviewUrl, schema });
+  const card = 7888, digest = atlasCardSha256(card);
+  const at = "2026-12-25T01:05:00Z";
+  const sidecarExists = async () => (await admin.query(
+    `SELECT 1 FROM ${schema}.atlas_classifications WHERE card_number=$1 AND card_sha256=$2`, [card, digest])).rowCount === 1;
+  try {
+    await declarations.save({ cardNumber: card, cardSha256: digest, findingNumber: 1,
+      places: { problem: { type: "place", key: "gut-health", reason: "Invented outcome" },
+        kind: { type: "does_not_apply" } }, placeKeys: ["gut-health"], problems: [], declaredAt: at });
+    assert(await sidecarExists() && (await admin.query(
+      `SELECT 1 FROM ${schema}.atlas_publications WHERE card_sha256=$1`, [digest])).rowCount === 0,
+      "ATLAS_FORGET_UNPUBLISHED_DECLARATION_FIXTURE");
+    await review.forgetCards([card], "2026-12-25T01:06:00Z");
+    assert(!(await sidecarExists()), "ATLAS_FORGET_UNPUBLISHED_DECLARATION_REMAINS");
+    checks.push("atlas_forget_card_without_publication_erases_classification");
+  } finally {
+    await Promise.allSettled([admin.end(), declarations.close(), review.close()]);
   }
 }
 
