@@ -2234,9 +2234,9 @@ export function finalizeResearch(
   const notes = [...new Set(parsed.notes)];
   // Notes on the call's own input or continuity, which repeat at every check (see ALWAYS_REPEATED_NOTE_KINDS).
   const repeatedNotes = new Set(notes);
-  // Notes that ask for an input and then, ", and check the answer again." A repeat pass gives them as for a later
-  // answer, where a note with that ending about the answer itself is fixed with no further check (repeatPassNote).
-  const inputNotes = new Set<string>();
+  // Mark input-only notes at their producers: a pass defers their recheck request (repeatPassNote).
+  // Store and compare the original notes before rendering the ending.
+  const inputNotes = new Set<string>(notes.filter((note) => note === SOURCE_LINE_SHAPE_NOTE));
   const inputNote = (note: string): string => {
     inputNotes.add(note);
     return note;
@@ -4951,7 +4951,7 @@ export function finalizeResearch(
         const studyWithoutBacking = findingsInCard.some((finding) => finding.backing === undefined &&
           finding.sources.some((source) => !isYouTubeVideoId(source)));
         const signalMissing = communityThreads.size > 0 && findingsInCard.every(({ forum_signal: signal }) => signal === undefined);
-        if (scope === "public" && (studyWithoutBacking || signalMissing)) notes.push(RESEARCH_BEHIND_NOTE);
+        if (scope === "public" && (studyWithoutBacking || signalMissing)) notes.push(inputNote(RESEARCH_BEHIND_NOTE));
         // Owner answer 307b: a finding may link a YouTube video that the person named, and the save keeps the link only
         // for a video this call ties to the person: one their own words linked when the plain answer was registered for
         // this research target (the registration's receipt signs those IDs). Any other link is not signed, so it is not
@@ -5522,6 +5522,7 @@ export function finalizeResearch(
       sameQuote
     });
     studyMapCheck = checked.check;
+    for (const note of checked.inputNotes) inputNote(note);
     for (const note of checked.notes) if (!notes.includes(note)) notes.push(checkedBy("study_map", note));
     if (options.findingsLedger !== undefined) {
       const full = options.studyMapLookup.done && options.studyMapLookup.studies.every(({ reason }) => !cutShort(reason));
@@ -5571,9 +5572,9 @@ export function finalizeResearch(
       const card = findingsCard.status === "checked" ? input.findings_card : undefined;
       for (const { finding, standsAlone, why } of judgment.standalone) {
         if (standsAlone || card?.findings[finding - 1] === undefined) continue;
-        judgeNotes.push(`The meaning judge reads findings_card.findings[${finding - 1}] as not making sense on its own ` +
+        judgeNotes.push(inputNote(`The meaning judge reads findings_card.findings[${finding - 1}] as not making sense on its own ` +
           `to a reader of the public Atlas who never saw the question${because(why)}. Rewrite its claim to say what was found, ` +
-          "about what and in whom, and applies_to to say whom it holds for, then send the card and check the answer again.");
+          "about what and in whom, and applies_to to say whom it holds for, then send the card and check the answer again."));
       }
     }
     for (const note of judgeNotes) if (!notes.includes(note)) notes.push(checkedBy("meaning_judge", note));
@@ -5640,8 +5641,9 @@ export function finalizeResearch(
   const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending;
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
-  const shownNotes = lastCheck
-    ? newNotes.map((note) => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer")) : newNotes;
+  const renderNote = (note: string): string => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer",
+    !passed ? "not_passed" : lastCheck ? "repeat" : "first");
+  const shownNotes = newNotes.map(renderNote);
   const work = options.openWork && options.plainAnswer !== undefined
     ? findingWork(options.secret, options.plainAnswer.account, targetDigest, callRound.turn, carried,
       passed && findingsCard.status === "checked" ? input.findings_card!.findings.map(({ answer_quote }) => answer_quote) : [],
@@ -5655,8 +5657,7 @@ export function finalizeResearch(
         new Set([...threadReadToEnd].filter((key) => !threadOfPages.has(key))))
       : [];
     const render = (late: readonly string[]) => openWorkList(tasks, work.lines, [...givenNotes, ...late],
-      [...givenThisTurn], noteDigest, (note) => lastCheck
-        ? repeatPassNote(note, inputNotes.has(note) ? "input" : "answer") : note);
+      [...givenThisTurn], noteDigest, renderNote);
     const list = render([]);
     if (list !== undefined) shownNotes.push(list);
     if (ledgerSource !== undefined) ledgerSource.updateList = (lines, late) => {

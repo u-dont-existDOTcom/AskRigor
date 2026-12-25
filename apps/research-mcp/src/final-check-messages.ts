@@ -111,7 +111,7 @@ export const REPEAT_PASS_NOTES_HEADING = "Notes about the call (this turn's chec
 // that asked for the check again says what the heading above says of its kind (repeatPassNote); the notes an earlier
 // check gave ask for no other check; the result asks for no closing questions and gives no way to restore a quick
 // answer's comparison in this turn; and the round token is for a call made despite it (register-tools.ts,
-// research-finalization-gate.ts). A first pass and a check that doesn't pass say what they said.
+// research-finalization-gate.ts). A first pass likewise defers input-only notes; a check that does not pass keeps their original words.
 const NO_FURTHER_CHECK = "with no further check in this turn";
 const FOR_A_LATER_ANSWER = `for a later answer, ${NO_FURTHER_CHECK}`;
 /**
@@ -121,7 +121,29 @@ const FOR_A_LATER_ANSWER = `for a later answer, ${NO_FURTHER_CHECK}`;
  * both of an input and of something wrong in the answer, so the gate names its notes that ask for an input (`asks`);
  * any other note with that ending says the answer is wrong. A note with none of these endings is as it was.
  */
-export function repeatPassNote(note: string, asks: "answer" | "input" = "answer"): string {
+export function repeatPassNote(note: string, asks: "answer" | "input" = "answer",
+  phase: "not_passed" | "first" | "repeat" = "repeat"): string {
+  if (phase === "not_passed" || (phase === "first" && asks !== "input")) return note;
+  if (phase === "first") {
+    // The source-line, card and declaration requests are for a later answer, even on the first pass.
+    const endings: ReadonlyArray<readonly [string, string]> = [
+      [" Then check the answer again, and AskRigor looks the lines up.",
+        " AskRigor looks the lines up when you give them. That is for a later answer."],
+      [" Then check the answer again.", " That is for a later answer."],
+      [", then send the card and check the answer again.", ", then send the card. That is for a later answer."],
+      [", and check the answer again.", ". That is for a later answer."],
+      [" Checking the answer again looks it up again.", " AskRigor looks it up when you give it next. That is for a later answer."],
+    ];
+    for (const [original, later] of endings) {
+      if (note.endsWith(original)) return note.slice(0, -original.length) + later;
+    }
+    // Input messages that already ask for no new check keep their words.
+    return note;
+  }
+  if (asks === "input" && note.endsWith(" Checking the answer again looks it up again.")) {
+    return note.slice(0, -" Checking the answer again looks it up again.".length) +
+      ` AskRigor looks it up when you give it next. That is ${FOR_A_LATER_ANSWER}.`;
+  }
   const endings: ReadonlyArray<readonly [first: string, repeat: string]> = [
     [" Then check the answer again, and AskRigor looks the lines up.",
       ` That is ${FOR_A_LATER_ANSWER}; AskRigor looks the lines up then.`],
