@@ -1591,6 +1591,17 @@ export function renderAtlasNotFound(reader?: AtlasPageReader): string {
   });
 }
 
+export function renderAtlasFindingUpdating(): string {
+  const sentence = "This finding is being updated. Please come back in a few minutes.";
+  return page({
+    path: null,
+    noindex: true,
+    title: "Finding being updated | AskRigor Atlas",
+    description: sentence,
+    body: html`<h1>${sentence}</h1>`,
+  });
+}
+
 export function renderAtlasUnavailable(reader?: AtlasPageReader): string {
   return page({
     reader,

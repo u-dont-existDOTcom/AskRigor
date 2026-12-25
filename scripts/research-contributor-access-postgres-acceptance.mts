@@ -749,6 +749,7 @@ async function verify(
     await verifyHeldYouTubeFindings({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPublications({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPages({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasPendingPage({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasParticipation({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
 
     const racePayload = researchFrontierFixture("research-review-withdraw-race");
@@ -4986,6 +4987,56 @@ async function migrateAsTheImageBefore0041(adminUrl: string, schema: string): Pr
   } finally {
     client.release();
     await pool.end();
+  }
+}
+
+/** A direct pending-page check must work with the already provisioned reader, and stop on a failed exact accept. */
+export async function verifyAtlasPendingPage(context: {
+  adminUrl: string; reviewUrl: string; readerUrl: string; schema: string; checks: string[];
+}): Promise<void> {
+  const { adminUrl, reviewUrl, readerUrl, schema, checks } = context;
+  const admin = new Pool({ connectionString: adminUrl, max: 1 });
+  const review = new PostgresAtlasReviewStore({ connectionString: reviewUrl, schema });
+  const store = new PostgresAtlasPublicationStore({ connectionString: reviewUrl, schema });
+  const source = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+  const cardNumber = 7299;
+  const cardSha256 = atlasHex("synthetic-pending-page");
+  const at = "2026-11-06T16:00:00.000Z";
+  try {
+    const [row] = await store.publish({ cardNumber, cardSha256, revive: false, publishedAt: at, findings: [{
+      findingNumber: 1, state: "unreviewed", atlasNumber: null, heldBecause: null,
+      published: {
+        schema: ATLAS_PUBLICATION_SCHEMA, topic: { key: "pages-topic", label: "Invented topic" },
+        claim: "Invented pending claim.", certainty: "low", applies_to: "Adults", kind: null, subject: null,
+        subject_type: null, direction: null, numbers: null, searches: null,
+        sources: ["10.0000/pending-page"], why_not_usual: "Unclear.", what_would_change_it: "A trial.",
+        verified_bases: [], saved_on: "2026-11-06", askrigor_version: "0.1.0",
+      },
+    }] });
+    const prepared = prepareAtlasFindingIntent(atlasAccept({
+      wording: "Invented pending claim.", bases: ["full_text_audit"],
+      sources: [atlasSource("10.0000/pending-page", at)],
+    }));
+    const decision = await review.decide({
+      reviewerRole: "primary", cardNumber, itemKind: "finding", itemNumber: 1, decision: "accepted",
+      cardSha256, ownerReason: null, decidedAt: at, recheckedPublicNumber: null,
+      intent: { intentId: deterministicUuid("synthetic-pending-page"), ...prepared },
+    });
+    await store.decide({ cardNumber, findingNumber: 1, state: "accepted", atlasNumber: decision.publicNumber!,
+      decidedAt: at });
+    const waiting = () => source.read(async (reads) => await reads.awaitingFirstAcceptance?.(row!.publicationNumber));
+    assert(await waiting() === true, "ATLAS_PENDING_PAGE_READER_DID_NOT_RECOGNIZE_LIVE_ACCEPT");
+    await admin.query(
+      `UPDATE ${schema}.atlas_finding_intents SET status = 'FAILED', failed_at = $2::timestamptz,
+         failure_code = 'SOURCE_IDENTIFIER_CONFLICT' WHERE intent_id = $1::uuid`, [decision.intentId, at],
+    );
+    assert(await waiting() === false, "ATLAS_PENDING_PAGE_READER_EXPOSED_FAILED_ACCEPT");
+    await store.withdraw({ reason: "owner_unpublished", publicationNumbers: [row!.publicationNumber],
+      ownerReason: "Synthetic fixture cleanup.", withdrawnAt: at });
+    assert(await waiting() === false, "ATLAS_PENDING_PAGE_READER_EXPOSED_UNPUBLISHED");
+    checks.push("atlas_direct_pending_check_reads_only_boolean_with_existing_reader_and_excludes_failed_or_unpublished");
+  } finally {
+    await Promise.all([source.close(), store.close(), review.close(), admin.end()]);
   }
 }
 

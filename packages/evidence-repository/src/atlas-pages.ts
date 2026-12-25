@@ -12,6 +12,7 @@ import {
   type AtlasState,
   type AtlasVersionContent,
   type InMemoryAtlasCanonicalStore,
+  type InMemoryAtlasReviewStore,
   type PostgresAtlasStoreOptions,
 } from "./atlas-findings.js";
 import { postgresPersonClaimReads, type AtlasPersonClaimReads, type InMemoryAtlasPersonClaims } from "./atlas-person-claims.js";
@@ -226,6 +227,8 @@ export interface AtlasPageReads {
   listPublications(query: AtlasPagePublicationQuery): Promise<AtlasPagePublication[]>;
   /** The accepted findings these F numbers name; an F number the canonical writer has not written yet is absent. */
   readFindings(atlasNumbers: readonly string[]): Promise<AtlasPageFinding[]>;
+  /** A boolean for a direct missing page only; no intent, decision or card data is returned. */
+  awaitingFirstAcceptance?(publicationNumber: string): Promise<boolean>;
   /**
    * The other publications the pages show from the same card as each named one, by their numbers, in number order. The
    * card is matched inside the read; its digest and number are never returned, and a forgotten card's publications,
@@ -657,6 +660,37 @@ function postgresReads(client: PoolClient): AtlasPageReads {
       });
     },
 
+    async awaitingFirstAcceptance(publicationNumber) {
+      validatePublicationNumbers([publicationNumber]);
+      // The existing SELECT-only reader can test this without reading any intent payload or private decision fields.
+      // Match the exact publication and currently bound accept intent, not any pending write to the same F number.
+      const result = await client.query<{ waiting: boolean }>(
+        `SELECT EXISTS (
+          SELECT 1 FROM atlas_publications listed
+          JOIN atlas_card_decisions decision
+            ON decision.card_number = listed.card_number AND decision.item_kind = 'finding'
+            AND decision.item_number = listed.finding_number AND decision.public_number = listed.atlas_number
+            AND coalesce(decision.publication_sha256, decision.card_sha256::text) = listed.card_sha256::text
+          JOIN atlas_finding_intents intent
+            ON intent.intent_id = decision.intent_id AND intent.public_number = listed.atlas_number
+          WHERE listed.publication_number = $1
+            AND listed.state IN ('accepted', 'edited')
+            AND listed.card_forgotten_at IS NULL AND listed.texts_erased_at IS NULL
+            AND listed.withdrawn_because IS NULL
+            AND decision.decision IN ('accepted', 'accepted_as_lead')
+            AND intent.intent_kind = 'accept' AND intent.status = 'PENDING' AND intent.texts_erased_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM atlas_findings finding WHERE finding.public_number = listed.atlas_number)
+            AND NOT EXISTS (
+              SELECT 1 FROM atlas_finding_intents removal
+              WHERE removal.public_number = listed.atlas_number
+                AND removal.intent_kind IN ('withdraw', 'erase') AND removal.status <> 'FAILED'
+            )
+        ) AS waiting`,
+        [publicationNumber],
+      );
+      return result.rows[0]?.waiting === true;
+    },
+
     async readFindings(raw) {
       const atlasNumbers = validateAtlasNumbers(raw);
       if (atlasNumbers.length === 0) return [];
@@ -932,6 +966,8 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
   constructor(private readonly stores: {
     publications: InMemoryAtlasPublicationStore;
     canonical?: InMemoryAtlasCanonicalStore;
+    /** Optional review metadata for the direct page's pending-first-acceptance check. */
+    review?: InMemoryAtlasReviewStore;
     /** Votes, comments and picks (section 4E); none without it. */
     participation?: InMemoryAtlasParticipation;
     /** Where items sit in the categories (owner answer 229a); none without it. */
@@ -1010,6 +1046,25 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           .slice(0, query.limit);
       },
 
+      awaitingFirstAcceptance: async (publicationNumber) => {
+        validatePublicationNumbers([publicationNumber]);
+        const { review, canonical } = this.stores;
+        if (review === undefined || canonical === undefined) return false;
+        const row = this.stores.publications.allRows().find((item) => item.publicationNumber === publicationNumber);
+        if (row === undefined || row.atlasNumber === null || row.cardSha256 === null ||
+          (row.state !== "accepted" && row.state !== "edited") || row.cardForgottenAt !== null ||
+          row.textsErasedAt !== null || row.withdrawnBecause !== null ||
+          (await this.state()).findings.some(({ publicNumber }) => publicNumber === row.atlasNumber)) return false;
+        const decision = (await review.inspectCards([row.cardNumber])).find((item) =>
+          item.itemKind === "finding" && item.itemNumber === row.findingNumber && item.publicNumber === row.atlasNumber &&
+          (item.publicationSha256 ?? item.cardSha256) === row.cardSha256 &&
+          (item.decision === "accepted" || item.decision === "accepted_as_lead"));
+        const intents = await review.inspectIntents([row.atlasNumber]);
+        return decision !== undefined && intents.some((intent) => intent.intentId === decision.intentId &&
+          intent.publicNumber === row.atlasNumber && intent.intentKind === "accept" && intent.status === "PENDING" &&
+          intent.textsErasedAt === null) && !intents.some((intent) => intent.publicNumber === row.atlasNumber &&
+          (intent.intentKind === "withdraw" || intent.intentKind === "erase") && intent.status !== "FAILED");
+      },
       readFindings: async (raw) => {
         const atlasNumbers = validateAtlasNumbers(raw);
         const state = await this.state();

@@ -638,6 +638,77 @@ describe("the finding pages", () => {
     }
   });
 
+  it("answers 503 only for a live first acceptance waiting for its canonical write", async () => {
+    const store = atlas();
+    const make = async (card: number, state: "accepted" | "edited" = "accepted") => {
+      const record = recordOf(oneFindingCard(`WAITINGWORDS ${card} zentarine claim.`));
+      const [row] = (await store.publish(card, record)).rows;
+      const intent = prepareAtlasFindingIntent(acceptPayload({
+        wording: `WAITINGCANONICAL ${card} zentarine claim.`,
+        ...(state === "edited" ? { cardWording: record.card.findings[0]!.claim } : {}),
+      }));
+      const decision = await store.review.decide({
+        reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+        decision: "accepted", cardSha256: record.card_sha256, ownerReason: null, decidedAt: store.tick(),
+        intent: { intentId: deterministicUuid(`pending-page-${card}`), ...intent }, recheckedPublicNumber: null,
+      });
+      await store.publications.decide({ cardNumber: card, findingNumber: 1, state, atlasNumber: decision.publicNumber!,
+        decidedAt: store.tick() });
+      return { number: row!.publicationNumber, atlas: decision.publicNumber!, intent: decision.intentId! };
+    };
+    const pending = await make(8001);
+    const edited = await make(8002, "edited");
+    const failed = await make(8003);
+    store.review.failIntent(failed.intent, "SOURCE_IDENTIFIER_CONFLICT", store.tick());
+    const forgotten = await make(8004);
+    await store.review.forgetCards([8004], store.tick());
+    await store.publications.withdraw({ reason: "card_forgotten", cardNumbers: [8004], withdrawnAt: store.tick() });
+    const erased = await make(8005);
+    await store.publications.eraseTexts(erased.atlas, store.tick());
+    const unpublished = await make(8006);
+    await store.publications.withdraw({ reason: "owner_unpublished", publicationNumbers: [unpublished.number],
+      ownerReason: "Invented reason.", withdrawnAt: store.tick() });
+    const held = (await store.publish(8007, recordOf(oneFindingCard("Contact help@example.test for the trial.")))).rows[0]!;
+    expect(held.state).toBe("held");
+    const unknown = (await store.publish(8008, recordOf(oneFindingCard("WAITINGWORDS unknown.")))).rows[0]!;
+    await store.publications.decide({ cardNumber: 8008, findingNumber: 1, state: "accepted", atlasNumber: "F-9999",
+      decidedAt: store.tick() });
+    const source = new InMemoryAtlasPageSource({
+      publications: store.publications, canonical: store.canonical, review: store.review,
+    });
+    const base = await serve(pages(source));
+    const sentence = "This finding is being updated. Please come back in a few minutes.";
+    for (const item of [pending, edited]) {
+      const path = `/atlas/findings/${item.number}`;
+      const { response, body } = await text(base, path);
+      expect.soft(response.status).toBe(503);
+      expect.soft(response.headers.get("retry-after")).toBe("300");
+      expect.soft(body).toContain(sentence);
+      for (const forbidden of ["WAITINGWORDS", "WAITINGCANONICAL", "zentarine", "Velmor",
+        "An invented trial", "10.0000/", item.atlas, AI_LABEL, NEEDS_CHECKING_LABEL]) {
+        expect(body).not.toContain(forbidden);
+      }
+      const head = await text(base, path, { method: "HEAD" });
+      expect.soft(head.response.status).toBe(503);
+      expect.soft(head.response.headers.get("retry-after")).toBe("300");
+      expect(head.body).toBe("");
+    }
+    for (const number of [failed.number, forgotten.number, erased.number, unpublished.number,
+      held.publicationNumber, unknown.publicationNumber, "P-9999"]) {
+      const { response, body } = await text(base, `/atlas/findings/${number}`);
+      expect(response.status, number).toBe(404);
+      expect(response.headers.get("retry-after"), number).toBeNull();
+      expect(body).not.toContain(sentence);
+      expect(body).not.toContain("WAITINGWORDS");
+    }
+    for (const path of ["/atlas", "/atlas/findings", "/atlas/search?q=WAITINGWORDS", "/atlas/map"]) {
+      const { body } = await text(base, path);
+      expect(body).not.toContain(sentence);
+      expect(body).not.toContain("WAITINGWORDS");
+      expect(body).not.toContain(`/atlas/findings/${pending.number}"`);
+    }
+  });
+
   it("put none of the forbidden items on any page", async () => {
     const { source, store, shown, hidden } = await fixture();
     const base = await serve(pages(source));
