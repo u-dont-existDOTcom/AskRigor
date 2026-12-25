@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { AtlasPersonReading, AtlasPersonSentenceReading, AtlasClaimSourceRecord } from "@askrigor/evidence-repository";
 import { applyPersonClaims, machineFinding, personDigestOf, personEvidenceKey, personSentenceKey, personSentencesOf } from "../apps/research-mcp/src/atlas/person-claims.js";
-import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { renderAtlasFinding, renderAtlasFindings } from "../apps/research-mcp/src/atlas/pages.js";
 import { renderAtlasPersonDispute, personDisputeReply } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
 import { personFinding, researchSource, quoteLine } from "./helpers/atlas-person-fixtures.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -120,6 +121,35 @@ describe("W60 exact source note, without changing a verdict", () => {
     expect(shown.claim).toContain(note);
     expect(shown.question).toContain("It might be false");
     expect(shown.personClaims!.neutralTitle).toContain("unverified claim");
+  });
+  it.each([
+    [["the paper"],"the paper",["the paper"]],
+    [["the paper","the paper","the paper"],"the paper (1, 2, 3)",["1","2","3"]],
+    [["the paper","the trial register","the paper"],"the paper (1, 2) and the trial register",["1","the trial register","2"]],
+    [["the paper","the trial register","the company's own page"],"the paper, the trial register and the company's own page",["the paper","the trial register","the company&#39;s own page"]],
+  ] as const)("groups source names and links every number (%j)",(names,words,linkTexts)=>{
+    const sources=names.map((name,i)=>({name,link:`https://example.test/checked-${i+1}`}));
+    const f=draw(base,reading(base,{label:"organization"}),[{...record("organization"),sources}]);
+    const expected=`Checked against ${words} by AskRigor's reviewers, AI included, on 25 December 2026.`;
+    expect(f.claim).toContain(expected);
+    expect(machineFinding(f).claim).toContain(expected);
+    const list=renderAtlasFindings({findings:[f],filter:"all",before:null});
+    expect(list).toContain(expected.replaceAll("'","&#39;"));
+    expect(list).not.toContain("https://example.test/checked-");
+    const page=renderAtlasFinding({finding:f,siblings:[],participation:null});
+    for(const [i,linkText] of linkTexts.entries()) {
+      expect(page).toContain(`href="https://example.test/checked-${i+1}" rel="nofollow noopener noreferrer">${linkText}</a>`);
+    }
+    const visible=page.match(/<span class="person-note">Checked against .*?<\/span>/u)?.[0]?.replace(/<[^>]+>/gu,"");
+    expect(visible).toBe(expected.replaceAll("'","&#39;"));
+  });
+  it("uses the surrounding curly apostrophes on the privacy and dispute pages only",()=>{
+    const sentence="A claim about a named person that only AskRigor’s reviewers checked comes off in the same way.";
+    const privacy=readFileSync(new URL("../site/privacy/index.html",import.meta.url),"utf8");
+    expect(privacy).toContain(sentence);
+    expect(privacy).toContain("If AskRigor’s reviewers, AI included, find a source that confirms a claim that isn’t an accusation of wrongdoing, the page names that source instead of the warning.");
+    expect(renderAtlasPersonDispute(draw(),"synthetic-token")).toContain(sentence);
+    expect(draw().claim).toContain("AskRigor's reviewers");
   });
   it("keeps existing no-record output and digest",()=>{
     const r=reading(base);

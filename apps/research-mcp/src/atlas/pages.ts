@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
   type AtlasPublishedRetraction,
@@ -48,7 +49,7 @@ import {
   type ShownSearch,
   type ShownSource,
 } from "./page-data.js";
-import { checkedSourceEnding, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
+import { checkedSourceEnding, checkedSourceGroups, checkedSourceSeparator, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
@@ -1389,6 +1390,15 @@ ${view.notice === null ? "" : html`<p class="notice-line" role="status">${view.n
 `;
 }
 
+function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml {
+  const groups = checkedSourceGroups(sources);
+  const link = (href: string, label: string | number) =>
+    html`<a href="${href}" rel="nofollow noopener noreferrer">${label}</a>`;
+  return joined(groups.map(({ name, links }, index) =>
+    html`${checkedSourceSeparator(index, groups.length)}${links.length === 1 ? link(links[0]!, name)
+      : html`${name} (${joined(links.map((href, i) => link(href, i + 1)), ", ")})`}`), "");
+}
+
 /**
  * Atlas Release B: a finding's own text with each mark styled apart, before its sentence (design 4.4; the owner's
  * wording): "Unverified claim of [kind]" in bold, then where it came from and "It might be false.", then the claim.
@@ -1400,8 +1410,7 @@ function personText(finding: ShownFinding, path: "claim" | "question" | "usualAn
   if (segments === undefined) return finding[path] ?? "";
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
-      : segment.type === "checked" ? html`<span class="person-note">Checked against ${joined(segment.sources.map(source =>
-        html`<a href="${source.link}" rel="nofollow noopener noreferrer">${source.name}</a>`), " and ")}${checkedSourceEnding(segment.date)}</span>`
+      : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
       : html`<span class="person-mark"><strong>${segment.head}</strong> · ${segment.line}${segment.href === null ? ""
         : html` <a href="${segment.href}" rel="nofollow ugc">(${segment.hrefText ?? "the thread"})</a>`}</span> ${segment.text}`),
   " ");

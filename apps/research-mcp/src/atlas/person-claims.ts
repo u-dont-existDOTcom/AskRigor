@@ -636,8 +636,24 @@ export const checkedSourceDate = (record: AtlasClaimSourceRecord) => new Intl.Da
   day:"numeric",month:"long",year:"numeric",timeZone:"UTC",
 }).format(new Date(record.recordedAt));
 export const checkedSourceEnding = (date: string) => ` by AskRigor's reviewers, AI included, on ${date}.`;
-const checkedNote = (record: AtlasClaimSourceRecord) =>
-  `Checked against ${record.sources.map(s=>s.name).join(" and ")}${checkedSourceEnding(checkedSourceDate(record))}`;
+/** Group equal source names in first-appearance order, keeping the order of links within each name. */
+export function checkedSourceGroups(sources: readonly AtlasClaimSourceLink[]) {
+  const groups = new Map<AtlasClaimSourceLink["name"], string[]>();
+  for (const { name, link } of sources) {
+    const links = groups.get(name);
+    if (links === undefined) groups.set(name, [link]);
+    else links.push(link);
+  }
+  return [...groups].map(([name, links]) => ({ name, links }));
+}
+export const checkedSourceSeparator = (index: number, count: number) =>
+  index === 0 ? "" : index === count - 1 ? " and " : ", ";
+const checkedNote = (record: AtlasClaimSourceRecord) => {
+  const groups = checkedSourceGroups(record.sources);
+  const names = groups.map(({ name, links }, index) => checkedSourceSeparator(index, groups.length) + name +
+    (links.length === 1 ? "" : ` (${links.map((_, i) => i + 1).join(", ")})`)).join("");
+  return `Checked against ${names}${checkedSourceEnding(checkedSourceDate(record))}`;
+};
 
 const sourcedNote = (verdict: Extract<PersonVerdict, { kind: "sourced" }>) => {
   const quote = verdict.quote.length <= 300 ? verdict.quote : `${verdict.quote.slice(0, 299).trimEnd()}…`;
