@@ -358,6 +358,14 @@ describe("a research dossier's record and its checks", () => {
     }
   });
 
+  it("tells the AI to keep primary and secondary decision-changing findings and to declare their card places", async () => {
+    const missing = await saveResearchDossier(new InMemoryResearchDossierStore(), request({ dossier: { given: false } }));
+    expect(missing?.note).toContain("declare it for each decision-changing finding when also sending a card");
+    expect(missing?.note).toContain("keep the primary result as well as distinct secondary results, including uncertain " +
+      "adverse or unintended effects");
+    expect(missing?.note).toContain("The limited card is not the whole dossier.");
+  });
+
   it("refuses on value, scope, consent and an unpassed check, storing nothing", async () => {
     const store = new InMemoryResearchDossierStore();
     const some = await saveResearchDossier(store, request({ dossier: { given: true,
@@ -1055,6 +1063,30 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(read?.payload?.community).toMatchObject({ threads_read: 1 });
     expect(read?.payload?.open_trails).toEqual(dossier.open_trails);
     expect(JSON.stringify(read?.payload)).not.toContain(article);
+  });
+
+  it("saves a dossier that cites a read discussion by the other link it was read at", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const thread = "https://forum.example.org/t/fictional-policy/9081";
+    const givenLink = "https://forum.example.org/short/fp-9081";
+    expect(forumThreadDigest(givenLink)).not.toBe(forumThreadDigest(thread));
+    const read = issueResearchReceipt("forum_thread_read", {
+      u: forumThreadDigest(thread), ur: forumThreadDigest(givenLink), w: forumPageDigest(thread), v: "page", n: 100, e: "0",
+    }, { secret: SECRET });
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const base = call();
+    const result = await finalize({ ...base, receipts: [...base.receipts, read],
+      community_searches: [{ community: "Fictional Forum", platform: "forum", queries: ["fictional policy discussion"],
+        thread_selection: "all_found", threads_read: [{ url: givenLink }],
+        benefit_reports: "One person described an equipment change.", no_effect_reports: "None in the supplied page.",
+        adverse_reports: "None in the supplied page.", effect_on_answer: "The partial thread cannot establish prevalence." }],
+      later_inputs: { research_dossier: { ...DOSSIER,
+        coverage: { ...DOSSIER.coverage, people_reports: { status: "entries" } },
+        community: { threads: [givenLink], people: { better: 1, no_change: 0, worse: 0, mixed: 0 },
+          report_quality: { detailed: 1, measured: 0, bare: 0 } },
+        open_trails: ["The discussion was only partly read; the rest is open."] } } });
+    expect(result.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
   });
 
   // #546: fictional child-restraint-law data, not the report's real paper or estimates.

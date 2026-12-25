@@ -1275,6 +1275,10 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(output).not.toHaveProperty("turn_already_passed");
     expect((first.content as Array<{ text: string }>)[0]!.text).toContain(`\nFindings card: ${FINDINGS_CARD_REMINDER}`);
     expect(FINDINGS_CARD_REMINDER).toContain("Harms and safety signals the research found count, even outside the question");
+    const materialReminder = "keep the answer's decision-changing primary result as well as distinct " +
+      "secondary results, including uncertain unintended effects, with their actual comparator, certainty and reading depth";
+    expect(output.findings_card.problems[0]).toContain(materialReminder);
+    expect((first.content as Array<{ text: string }>)[0]!.text).toContain(materialReminder);
     expect(calls).toEqual([]);
     // The call it asks for: the same draft, with the card, in this turn. The repeat pass still signs its receipt, so the
     // card is checked and saved, and the reminder is not given again.
