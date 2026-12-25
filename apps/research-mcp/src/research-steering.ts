@@ -1,3 +1,4 @@
+import { SOURCE_FIRST_RESULT, type SourceFirst } from "./source-first.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -489,19 +490,21 @@ function readMenu(menu: Record<string, unknown>, path: string, ignored: string[]
  * left out and named as before.
  */
 export function readResearchMenu(later: Record<string, unknown>, accounting = false): MenuReading {
+  const extra = later.source_first === undefined ? {} : { source_first: later.source_first };
   const fields = accounting ? CLAIMS_MENU_FIELDS : MENU_FIELDS;
   const ignored: string[] = [];
   const moved: Array<[string, string]> = [];
   const menuKey = Object.hasOwn(later, "researchMenu") ? "researchMenu"
     : Object.keys(later).find((key) => snakeKey(key) === "research_menu");
   if (menuKey === undefined) {
-    const flat = inOwnNames(later, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
-    return { later: {}, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
+    const { source_first: _sourceFirst, ...rest } = later;
+    const flat = inOwnNames(rest, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
+    return { later: extra, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
   }
   const given = later[menuKey];
   const menu = isRecord(given) ? readMenu(given, `later_inputs.${menuKey}`, ignored, fields) : given;
   for (const [key, value] of Object.entries(later)) {
-    if (key === menuKey) continue;
+    if (key === menuKey || key === "source_first") continue;
     const name = snakeKey(key);
     // A test run's marker goes on beside the menu (withResearchMenuReading), never inside it.
     if (name === "findings_save") continue;
@@ -516,7 +519,7 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
       moved.push([`later_inputs.${key}`, `researchMenu.${field}`]);
     } else ignored.push(`later_inputs.${key}`);
   }
-  return { later: { researchMenu: menu }, menu, ignored, moved };
+  return { later: { researchMenu: menu, ...extra }, menu, ignored, moved };
 }
 
 /** What the result says about a menu read so (one sentence), or nothing when it was read as given. */
@@ -551,6 +554,7 @@ export const MENU_PLACEHOLDERS = Object.freeze({
 
 /** The refusal's example, as structuredContent carries it: placeholders stand where a value is missing or not one. */
 export const correctedMenuSchema = z.object({
+  source_first: z.string().optional(),
   researchMenu: z.object({
     research_target: z.string(),
     plain_answer_receipt: z.string().optional(),
@@ -2263,6 +2267,7 @@ export function offersYouDecide(result: ResearchPlanResult): boolean {
  * the call is sent (PERSON_ANSWER_DECLARED).
  */
 export const youDecideLaterInputsSchema = z.object({
+  source_first: z.enum(SOURCE_FIRST_RESULT).optional(),
   researchMenu: claimsResearchMenuSchema.extend({
     person_answered: z.literal(MENU_PLACEHOLDERS.person_answered),
   }).strict(),

@@ -3077,12 +3077,34 @@ describe("the development trial for planning in the caller", () => {
       expect(result.content[0]).toMatchObject({ text: expect.stringContaining("inspect the supplied source") });
       expect(result.structuredContent?.next_step).toContain("inspect the supplied source");
       const token = from(result);
-      const menu = await call({ action: "plan_research", later_inputs: { researchMenu: {
+      const menu = await call({ action: "plan_research", later_inputs: { source_first: "inspected", researchMenu: {
         research_target: original.plainAnswer.researchTarget, plain_answer_receipt: token,
         provisional_answer: "The source defines XYZ as xylophone tuning.",
         steering_choice: "none", tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
       } } }, mode === "off" ? "auth0|person" : "auth0|dev");
       expect(menu.structuredContent).toHaveProperty("askrigor_holds");
+    }
+  });
+
+  it("W62a step 3: refuses absent or wrong outcomes, with a corrected call for each mark", async () => {
+    const { call } = await fixture("off");
+    for (const [declared, wrong, right] of [
+      ["supplied", "clarified", "inaccessible_disclosed"],
+      ["ambiguous_term", "inspected", "ambiguity_disclosed"],
+    ] as const) {
+      const result = await call({ ...lookupRegistration, later_inputs: { source_first: declared } }, "auth0|person");
+      const later = { researchMenu: {
+        research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(result),
+        steering_choice: "none", tasks: [{ task: "Check the stated meaning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+      } };
+      for (const source_first of [undefined, wrong]) {
+        const refused = await call({ action: "plan_research", later_inputs: { ...later, source_first } }, "auth0|person");
+        expect(refused.isError, words(refused)).toBe(true);
+        expect(refused.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: expect.stringContaining(right) } });
+      }
+      const accepted = await call({ action: "plan_research", later_inputs: { ...later, source_first: right } }, "auth0|person");
+      expect(accepted.isError, words(accepted)).not.toBe(true);
+      expect(accepted.structuredContent?.next_step).toContain("source_first");
     }
   });
 

@@ -34,3 +34,20 @@ export function sourceReading(before: Prerequisite): string {
     "If you ask the person, wait for their reply and register anew with the revised target, answer and framing and the latest " +
     "signed research_receipt in later_inputs.source_first_receipt. Say which reading you take or distinguish the remaining meanings conditionally. ";
 }
+
+export const SOURCE_FIRST_RETRY = {
+  supplied: "<inspected, inaccessible_disclosed or ambiguity_disclosed>",
+  ambiguous_term: "<clarified or ambiguity_disclosed>",
+} as const;
+
+export function sourceStepMissing(before: Prerequisite | undefined, result: SourceFirst | undefined): string | undefined {
+  if (before === undefined || result === "ambiguity_disclosed") return undefined;
+  if (before === "supplied" ? result === "inspected" || result === "inaccessible_disclosed" : result === "clarified") {
+    return undefined;
+  }
+  const reason = result === undefined ? "is missing" : `has value "${result}", which does not fit`;
+  return `later_inputs.source_first ${reason} for this "${before}" registration. ` +
+    "Call plan_research again with corrected_later_inputs, replacing its source_first placeholder with the truthful " +
+    "result of your earlier source or term check (or complete that check first if it has not happened). " +
+    "Keep the result beside researchMenu on every later menu call with this receipt.";
+}

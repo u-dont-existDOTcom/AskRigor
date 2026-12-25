@@ -1,4 +1,4 @@
-import { prerequisite, sourceReading, SOURCE_FIRST_START, type SourceFirst, type Prerequisite } from "./source-first.js";
+import { prerequisite, sourceReading, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -1330,7 +1330,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     if (parsed === undefined || !parsed.success) {
       // switch: named-question
       const named = await (options.devAccount?.(extra) ?? Promise.resolve(false)).catch(() => false);
-      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named), input, options.toolListVersion,
+      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named, reading.later.source_first), input, options.toolListVersion,
         options.plainGuidance?.(extra) === true);
     }
     // Codex's final check: a test run's findings_save "off" goes on with the menu, so the plan asks for no dossier.
@@ -1342,7 +1342,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
 
 /** A plan_research call's refusal for its menu: what could not be read, and the example to call with. */
 function menuRefusal(reading: Pick<MenuReading, "menu" | "flat" | "ignored" | "moved">,
-  issues?: readonly z.core.$ZodIssue[], named = false): CallToolResult {
+  issues?: readonly z.core.$ZodIssue[], named = false, source?: unknown): CallToolResult {
   const missing = reading.menu === undefined;
   const problems = missing
     ? ["later_inputs.researchMenu: missing; plan_research's menu, with its research_target and tasks, goes inside it"]
@@ -1350,6 +1350,8 @@ function menuRefusal(reading: Pick<MenuReading, "menu" | "flat" | "ignored" | "m
   // Owner answer 297c: a dev account's example carries steering_choice's placeholder when the call named no question,
   // and the text and the message say what replaces it.
   const example = correctedMenu(missing ? reading.flat : reading.menu, named);
+  const outcome = SOURCE_FIRST_RESULT.find(value => value === source);
+  if (outcome !== undefined) example.source_first = outcome;
   const sentence = menuReadingSentence(reading);
   const message = "plan_research could not read later_inputs.researchMenu: call it again with " +
     "corrected_later_inputs, after replacing each <...> with one of the values it lists" +
@@ -1620,7 +1622,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (parsed.source_first_receipt !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.source_first_receipt goes only with a repeat registration.");
       }
-      if (parsed.source_first !== undefined && (parsed.action !== "register_plain_answer" ||
+      if (parsed.source_first !== undefined && parsed.action !== "plan_research" && (parsed.action !== "register_plain_answer" ||
         !SOURCE_FIRST_START.some(value => value === parsed.source_first))) {
         return accessError("invalid_request", "Use a source_first declaration with register_plain_answer.");
       }
@@ -1756,7 +1758,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2433,7 +2435,8 @@ async function registerPlainAnswer(
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
-    sourceReading(before) + screenFirst(accounting, plain, true);
+    sourceReading(before) + screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
+    SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder).";
   const markedRegister = before === undefined ? ownAiRegister : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
     sourceReading(before) + ownAiRegister;
   const isFallback = callerFallback || omitTrialRequest;
@@ -2443,6 +2446,7 @@ async function registerPlainAnswer(
         additions: additionsReport(review.call, added !== undefined, callerPlan!.tasks.length, review.sizeFallback === true) },
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
+  if (outline !== undefined && before !== undefined) outline.source_first = SOURCE_FIRST_RETRY[before];
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
@@ -2980,9 +2984,10 @@ function keepMenuChoice(service: ResearchContributorAccessService, accountKey: s
  * an app that hands its model only the structured content.
  */
 /** A menu whose steering_choice is neither the word none nor a question: handed back with the field's place marked. */
-function steeringChoiceUnclearRefusal(plan: ResearchMenuInput): CallToolResult {
+function steeringChoiceUnclearRefusal(plan: ResearchMenuInput, source?: string): CallToolResult {
   const { steering_choice: given, ...rest } = plan;
   const example = correctedMenu(rest, true);
+  if (source !== undefined) example.source_first = source;
   const message = "plan_research planned nothing yet: later_inputs.researchMenu.steering_choice is neither the " +
     "word none nor a question, and whether to ask the person first rests on it. Call it again with " +
     `corrected_later_inputs, after replacing ${MENU_PLACEHOLDERS.steering_choice} with exactly the word none, when ` +
@@ -3002,8 +3007,9 @@ function steeringChoiceUnclearRefusal(plan: ResearchMenuInput): CallToolResult {
   };
 }
 
-function steeringChoiceRefusal(plan: ResearchMenuInput): CallToolResult {
+function steeringChoiceRefusal(plan: ResearchMenuInput, source?: string): CallToolResult {
   const example = correctedMenu(plan, true);
+  if (source !== undefined) example.source_first = source;
   const message = "plan_research planned nothing yet: whether this menu asks the person first rests on your " +
     "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out (steering_could_help alone, " +
     "true or false, does not replace it). Call it again with corrected_later_inputs, after replacing " +
@@ -3065,6 +3071,7 @@ async function planResearchAction(
   plainGuidance = false,
   additionsActive?: () => boolean,
   holds?: AskRigorHoldsOptions,
+  sourceFirst?: SourceFirst,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3074,6 +3081,17 @@ async function planResearchAction(
   if (learning !== undefined && learningNow === undefined) plan = withoutLane(plan);
   const accountKey = service.accountKeyForSubject(subject);
   const read = plan.plain_answer_receipt === undefined ? undefined : plain?.read?.(plan.plain_answer_receipt, accountKey);
+  const missing = sourceStepMissing(read?.before, sourceFirst);
+  if (missing !== undefined && read?.before !== undefined) {
+    const example = correctedMenu(plan);
+    example.source_first = SOURCE_FIRST_RETRY[read.before];
+    return { content: [{ type: "text", text: missing + " " + JSON.stringify(example) }], isError: true,
+      structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false,
+        error: { code: "invalid_request", message: missing }, corrected_later_inputs: example, problems: [missing] }) };
+  }
+  const outcome = SOURCE_FIRST_RESULT.find(value => value === sourceFirst);
+  const sourceCarry = read?.before !== undefined && outcome !== undefined ?
+    ` Keep later_inputs.source_first="${outcome}" beside researchMenu on later menu calls with this receipt.` : "";
   const problems: string[] = [];
   if (plan.plain_answer_receipt !== undefined && read === undefined) {
     problems.push("later_inputs.researchMenu.plain_answer_receipt is not a current plain-answer receipt of this " +
@@ -3132,14 +3150,14 @@ async function planResearchAction(
   // choice of the person's first.
   // switch: named-question
   if (devFeatureEnabled(devAccount, () => steeringChoiceLeftOut(plan, account.steering, menu, claims, additions))) {
-    const refused = steeringChoiceRefusal(plan);
+    const refused = steeringChoiceRefusal(plan, outcome);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
   // 13 Nov 2026, on every account: a steering_choice that is neither the word none nor a question ("none_needed")
   // is handed back when the decision rests on it, for the exact word or the question.
   if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims, additions)) {
-    const refused = steeringChoiceUnclearRefusal(plan);
+    const refused = steeringChoiceUnclearRefusal(plan, outcome);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
@@ -3151,6 +3169,7 @@ async function planResearchAction(
   // 12 Nov 2026: an ask hands over the "you decide" call ready to copy, in its text and as a runtime field, with
   // person_answered's placeholder in it, so the call copied as it is asks again.
   const youDecide = youDecideLaterInputs(plan, result);
+  if (youDecide !== undefined && read?.before !== undefined && outcome !== undefined) youDecide.source_first = outcome;
   // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, or while its own AI plans
   // (ASKRIGOR_OWN_AI_PLANNER dev), and a call that carries the person's answer is kept while learn mode is on
   // (menuChoiceOf decides whether it does), after the result.
@@ -3190,7 +3209,7 @@ async function planResearchAction(
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
-      content: [{ type: "text", text },
+      content: [{ type: "text", text: text + sourceCarry },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
@@ -3211,7 +3230,7 @@ async function planResearchAction(
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi)}${step === undefined ? "" : ` ${step}`}` +
-          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : ""),
+          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry,
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
