@@ -138,6 +138,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_classifications(timestam
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_effective_places() TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_override(jsonb,timestamptz)
   TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.correct_atlas_topic_tags(text,jsonb,timestamptz) TO askrigor_research_review;
 -- Owner answer 229a (migration 0026): the check's queue and its verdicts on people's reports.
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_reports(text, bigint, integer)
   TO askrigor_research_review;

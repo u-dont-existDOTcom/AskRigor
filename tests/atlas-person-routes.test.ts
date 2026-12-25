@@ -1,6 +1,6 @@
 import type { AddressInfo } from "node:net";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasGlanceRows,
@@ -16,7 +16,8 @@ import { HEALTH } from "../apps/research-mcp/src/atlas/health-tree.js";
 import { AtlasKeptReview } from "../apps/research-mcp/src/atlas/kept-review.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
-import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasFinding, loadAtlasFindings, loadAtlasSearchIndex, searchAtlasIndex } from "../apps/research-mcp/src/atlas/page-data.js";
+import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
 import { PERSON_LEFT_OUT, personContextKeys, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { AtlasPersonReadingWorker, createPersonReader, reconcileAtlasPersonRemovals } from "../apps/research-mcp/src/atlas/person-reading.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
@@ -101,6 +102,39 @@ function unmarked(body: string, sentence: string): number {
 const headOf = (body: string) => body.slice(0, body.indexOf("</head>"));
 
 describe("what a signed-out reader and the lookup tool see while the mark is on", () => {
+  it("never lends a tag or search name from a marked, unsure or unread finding", async () => {
+    const { publications, person, numbers, now } = await scenario([
+      ["legacy", 4601, "Dr Legacy Orvane runs the only clinic that sells it.", null],
+      ["person", 4602, PLANTED, null],
+      ["unsure", 4603, "Dr Invented Unsure sells zentarine.", null],
+      ["plain", 4604, TRIAL, null],
+    ]);
+    const tags = [ ["person", "Marktag"], ["unsure", "Unsuretag"], ["legacy", "Unreadtag"] ] as const;
+    const source = new InMemoryAtlasPageSource({ publications, personClaims: { since: MARK_SINCE, store: person },
+      topicTags: () => [
+        ...tags.map(([key,name]) => ({itemNumber:numbers[key]!,topicTags:[{name,other_names:[name+"alias"]}]})),
+        {itemNumber:numbers.plain!,topicTags:tags.map(([,name])=>({name,other_names:[]}))},
+      ] });
+    const reader = ruleReader(text=>text.includes("Unsure") ? "unsure|other|-|-|-|n|n|n|-|" : rule(text));
+    const worker = new AtlasPersonReadingWorker({ source, store: person, reader, capUsd: 1, now,
+      signal: new AtlasChangeSignal(), log: () => {} });
+    const pass = await worker.pass();
+    expect(pass.read.sort()).toEqual([numbers.person,numbers.unsure,numbers.plain].sort());
+    vi.setSystemTime(now());
+    try {
+      const index = await loadAtlasSearchIndex(source,false,true);
+      for (const [key,name] of tags) {
+        const page = (await loadAtlasFinding(source,numbers[key]!,{includeTags:true}))!;
+        expect(page.finding.personClaims?.state).toBe(key==="legacy"?"unread":"read");
+        expect(page.finding.personClaims?.noindex).toBe(true);
+        expect(page.topicTagLinks).toBeUndefined();
+        expect(searchAtlasIndex(index,{search:atlasSearchQuery(name+"alias").query!}).total).toBe(0);
+        expect((await loadAtlasFindings(source,{tag:{from:numbers.plain!,name}})).findings).toEqual([]);
+      }
+      expect((await loadAtlasFinding(source,numbers.plain!,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    } finally { vi.useRealTimers(); }
+  });
+
   it("never shows a planted claim without its mark, in any route, title, description, sitemap or lookup", async () => {
     const { person, source, numbers, now } = await scenario();
     const log: string[] = [];

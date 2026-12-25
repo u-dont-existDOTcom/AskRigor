@@ -446,6 +446,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    tagCorrection: z.object({item:z.string().trim().toUpperCase().regex(/^[PF]-[1-9][0-9]{3,}$/u),
+      topic_tags:z.unknown()}).strict().optional()
+      .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
     classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
       .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
     reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),

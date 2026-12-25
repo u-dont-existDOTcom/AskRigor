@@ -291,7 +291,7 @@ export type AtlasRoute =
   | { kind: "home" }
   | { kind: "stylesheet" }
   | { kind: "changes" }
-  | { kind: "findings"; before?: string; filter?: AtlasFindingFilter }
+  | { kind: "findings"; before?: string; filter?: AtlasFindingFilter; tag?: {from:string;name:string} }
   // The owner, 6 Nov 2026: the findings that challenge the usual view.
   | { kind: "challenges"; before?: string }
   // after: AskRigor#477 stage 2, while dossiers show, the topics after this label and key (?after=&after_label=).
@@ -939,7 +939,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     now: Date, extras: { status?: 200 | 403 | 422; notice?: string | null; signedOut?: boolean; error?: string | null;
       draft?: { body: string; displayName: string } | null; before?: number } = {}): Promise<RenderedAtlasPage> => {
     const model = await loadAtlasFinding(source, publicationNumber, {
-      now, includePlacement: options.readerPages === true,
+      now, includePlacement: options.readerPages === true, includeTags: options.readerPages === true,
       ...(participation === undefined ? {} : { participation: { participantKey: session?.participantKey ?? null,
         ...(extras.before === undefined ? {} : { before: extras.before }) } }),
     });
@@ -1881,8 +1881,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const parsed = atlasSearchQuery(query.get("q"));
         try {
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
-          const results = parsed.query === null ? null : searchAtlasIndex(
-            await searchIndex.get(() => loadAtlasSearchIndex(source!)), { search: parsed.query, page: searchPage(query) });
+          const index = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!,false,options.readerPages === true));
+          const results = parsed.query === null || index === null ? null : searchAtlasIndex(index,
+            {search:parsed.query,page:searchPage(query)});
           const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results: readerModel(results) },
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
           write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
@@ -1978,8 +1979,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const before = publicationCursor(query);
           const raw = query.get("filter");
           const filter = ATLAS_FINDING_FILTERS.find((value) => value === raw) ?? "all";
-          pageRoute = { kind: "findings", filter, ...(before === undefined ? {} : { before }) };
-          cacheKey = `${pathname}?filter=${filter}${before === undefined ? "" : `&before=${before}`}`;
+          const from = query.get("from"), name = query.get("tag");
+          const tag = options.readerPages === true && from !== null && /^P-[1-9][0-9]{3,}$/u.test(from) &&
+            name !== null && [...name].length <= 40 && name.trim() === name && name.length > 0
+            ? {from,name} : undefined;
+          pageRoute = { kind: "findings", filter, ...(before === undefined ? {} : { before }),
+            ...(tag === undefined ? {} : {tag}) };
+          cacheKey = `${pathname}?filter=${filter}${before === undefined ? "" : `&before=${before}`}${tag === undefined ? "" : `&from=${tag.from}&tag=${encodeURIComponent(tag.name)}`}`;
         }
         if (pageRoute.kind === "challenges") {
           const before = publicationCursor(queryOf(request));

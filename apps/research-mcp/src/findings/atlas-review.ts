@@ -481,6 +481,7 @@ export interface AtlasReviewRequest {
   rationale?: string;
   cursor?: string;
   classificationSince?: string;
+  tagCorrection?: {item:string;topic_tags:unknown};
   includeSetAside?: boolean;
   publicationState?: AtlasPublicationState;
   publication?: string;
@@ -590,6 +591,7 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   list_kept: [],
   // Owner answer 229a: the placements come in later_inputs.placements.
   place_items: [],
+  correct_tags: [],
   list_unplaced: ["cursor"],
   // Owner answer 229a: the report, its verdict and the state to list come in later_inputs.
   list_reports: ["cursor"],
@@ -1318,6 +1320,7 @@ export class AtlasReview {
         case "show_on_pages":
         case "list_kept":
           return await this.keepAction(request.action, request);
+        case "correct_tags":
         case "place_items":
         case "list_unplaced":
           return await this.placementAction(request.action, request);
@@ -1565,6 +1568,7 @@ export class AtlasReview {
       ...(this.deps.publications === undefined ? {} : { publications: this.deps.publications }),
       ...(this.deps.classifications === undefined ? {} : { classifications: this.deps.classifications }) }).run({
       action,
+      ...(request.tagCorrection === undefined ? {} : {tagCorrection:request.tagCorrection}),
       ...(request.classificationSince === undefined ? {} : { classificationSince: request.classificationSince }),
       ...(request.placements === undefined ? {} : { placements: request.placements }),
       ...(request.cursor === undefined ? {} : { cursor: request.cursor }),

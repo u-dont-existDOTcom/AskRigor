@@ -1,5 +1,6 @@
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type AtlasPageSource, type AtlasPageFinding, type ResearchErrorLogSource } from "@askrigor/evidence-repository";
 import { ATLAS_LOOKUP_MAX_BYTES, atlasLookupInputSchema, atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { loadAtlasSearch } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -57,6 +58,17 @@ describe("Atlas lookup through the existing public search tool", () => {
     } });
     expect(verifyResearchReceipt(output.research_receipt!.replace("zentarine", "changed"), receipt).ok).toBe(false);
     expect(verifyResearchReceipt(output.research_receipt!, { ...receipt, now: () => new Date("2026-11-06T12:00:00Z") }).ok).toBe(false);
+  });
+  it("uses the same visible aliases as the pages, with a reason only while reader pages are on", async () => {
+    const fixture = new InMemoryAtlasPageSource({publications:await publications(),
+      topicTags:()=>[{itemNumber:"P-1001",topicTags:[{name:"Diarrea",other_names:["Diarrhée","Диарея"]}]}]});
+    const off = await lookupAtlas({query:"диарея"},{source:fixture,reader,now});
+    expect(off.findings).toEqual([]);
+    const on = await lookupAtlas({query:"ДИАРЕЯ"},{source:fixture,reader,now,readerPages:true});
+    expect(on.findings).toEqual([expect.objectContaining({publication_number:"P-1001",also_called:["Диарея"]})]);
+    const operation=RESEARCH_OPERATIONS.find(op=>op.name==="search_research_frontiers")!;
+    expect(JSON.stringify(z.toJSONSchema(operation.outputSchema,{target:"draft-7"}))).not.toContain("also_called");
+    expect(JSON.stringify(z.toJSONSchema(operation.runtimeOutputSchema,{target:"draft-7"}))).toContain("also_called");
   });
   it("supports exact topic keys, empty matches, parts of words and one-character searches", async () => {
     expect((await lookup({ query: undefined, topic_key: "velmor-syndrome" })).findings).toHaveLength(3);

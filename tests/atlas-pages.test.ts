@@ -33,12 +33,12 @@ import { glanceOf, loadAtlasHealth, loadAtlasSubcategory, renderAtlasHealth, ren
 import { HEALTH, ATLAS_CATEGORIES, ATLAS_READER_CATEGORIES, ATLAS_PLACE_KEYS, atlasPlaceOf, categoryOf, subcategoryOf } from "../apps/research-mcp/src/atlas/health-tree.js";
 import { AtlasPlacementReview } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { ATLAS_MAP_TOPIC_FINDINGS, NOT_CHECKED_LABEL, sourceIdentifierOf, loadAtlasFindings, loadAtlasHome, loadAtlasMap, loadAtlasSearch,
-  loadAtlasTopics, loadAtlasTopic, searchAtlasIndex, searchTextsOf, type AtlasSearchIndex,
+  loadAtlasTopics, loadAtlasTopic, loadAtlasSearchIndex, searchAtlasIndex, searchTextsOf, type AtlasSearchIndex,
   type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { AI_LABEL, ATLAS_CSS, NEEDS_CHECKING_LABEL, atlasPageProblems, clusterLayout, escapeHtml, findingPath, mapRadius, percent, sourceLink,
-  renderAtlasMap, renderAtlasNotFound, renderAtlasSearch, renderAtlasTopic, wrapWords } from "../apps/research-mcp/src/atlas/pages.js";
+  renderAtlasMap, renderAtlasNotFound, renderAtlasSearch, renderAtlasFindings, renderAtlasTopic, wrapWords } from "../apps/research-mcp/src/atlas/pages.js";
 import { STRENGTH_RULE, claimStrength } from "../apps/research-mcp/src/atlas/strength.js";
-import { atlasSearchMatch, atlasSearchQuery, atlasSearchWords, foldAtlasSearchTexts,
+import { atlasSearchMatch, atlasSearchQuery, atlasSearchWords, atlasSearchFold, foldAtlasSearchTexts,
   type AtlasSearchText } from "../apps/research-mcp/src/atlas/search.js";
 import {
   ATLAS_PAGE_HEADERS,
@@ -1880,6 +1880,169 @@ describe("full-text search", () => {
       }
     }
   });
+
+  it("projects only shared current tags, uses exact folded names for taps, and respects switch-off", async () => {
+    const f = await fixture();
+    const {effect,hip,lowDose} = f.shown;
+    const rows = [
+      {itemNumber:effect,topicTags:[{name:"Diarrea",other_names:["Diarrhée","Диарея"]},{name:"Unique tag",other_names:[]}]},
+      {itemNumber:hip,topicTags:[{name:"DIARRHÉE",other_names:["gastric"]}]},
+      {itemNumber:lowDose,topicTags:[{name:"Unrelated",other_names:["gastric"]}]},
+      {itemNumber:f.hidden.held,topicTags:[{name:"Unique tag",other_names:[]}]},
+      {itemNumber:f.hidden.withdrawn,topicTags:[{name:"Unique tag",other_names:[]}]},
+    ];
+    const source = new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>rows});
+    const off = (await loadAtlasFinding(source,effect))!;
+    expect(renderAtlasFinding(off)).not.toContain("Diarrea");
+    const on = (await loadAtlasFinding(source,effect,{includeTags:true}))!;
+    expect(on.topicTagLinks).toEqual(["Diarrea"]);
+    const body = renderAtlasFinding({...on,readerLayout:true});
+    expect(body).toContain("Diarrea");
+    expect(body).not.toContain("Диарея");
+    const tap = await loadAtlasFindings(source,{tag:{from:effect,name:"DIARREA"}});
+    expect(tap.findings.map(r=>r.publicationNumber)).toEqual([hip]);
+    expect(renderAtlasFindings(tap)).toContain("Other findings tagged Diarrea");
+    const index = await loadAtlasSearchIndex(source,false,true);
+    for (const alias of ["diarrea","diarrhee","ДИАРЕЯ"]) {
+      const matches = searchAtlasIndex(index,{search:q(alias)});
+      expect(matches.results.some(r=>r.finding.publicationNumber===effect && r.alsoCalled?.length)).toBe(true);
+    }
+    expect(searchAtlasIndex(index,{search:q("gas")}).results.some(r=>r.alsoCalled?.length)).toBe(false);
+    expect(searchAtlasIndex(await loadAtlasSearchIndex(source),{search:q("диарея")}).total).toBe(0);
+    expect(renderAtlasSearch({text:"диарея",message:null,results:searchAtlasIndex(index,{search:q("диарея")})}))
+      .toContain("also called: Диарея");
+    await f.store.publications.withdraw({publicationNumbers:[hip],reason:"owner_unpublished",ownerReason:"Synthetic withdrawal",withdrawnAt:f.store.tick()});
+    expect((await loadAtlasFinding(source,effect,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await loadAtlasFindings(source,{tag:{from:effect,name:"Diarrea"}})).findings).toEqual([]);
+    const after = await loadAtlasSearchIndex(source,false,true);
+    expect(searchAtlasIndex(after,{search:q("diarrhee")}).results.some(r=>r.finding.publicationNumber===hip)).toBe(false);
+  });
+
+  it("excludes kept findings even when the research projection includes their tags", async () => {
+    const f=await fixture();
+    const {effect,hip}=f.shown;
+    const review=new AtlasKeptReview({publications:f.store.publications,now:()=>new Date("2026-11-04T12:00:00Z")});
+    expect((await review.run({action:"keep_for_research",publication:hip,reason:"Synthetic test"})).ok).toBe(true);
+    const tagged=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>[{itemNumber:effect,topicTags:[{name:"Sharedtag",other_names:[]}]},
+        {itemNumber:hip,topicTags:[{name:"Sharedtag",other_names:["Keptalias"]}]}]});
+    // Research reads may include kept rows; page eligibility is independently enforced.
+    const source:AtlasPageSource={read:work=>tagged.read(reads=>work({...reads,
+      listPublications:query=>reads.listPublications({...query,includeKept:true})}))};
+    expect((await loadAtlasFinding(source,hip,{includeTags:true}))?.finding.kept).toBe(true);
+    expect((await loadAtlasFinding(source,hip,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await loadAtlasFinding(source,effect,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await loadAtlasFindings(source,{tag:{from:effect,name:"Sharedtag"}})).findings).toEqual([]);
+    const index=await loadAtlasSearchIndex(source,true,true);
+    expect(index.entries.some(e=>e.finding.publicationNumber===hip && e.finding.kept)).toBe(true);
+    expect(searchAtlasIndex(index,{search:q("Keptalias")}).total).toBe(0);
+  });
+
+  it("takes another finding's tag link off at the next HTTP request after withdrawal", async () => {
+    const f=await fixture(), {effect,hip}=f.shown;
+    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>[effect,hip].map(itemNumber=>({itemNumber,topicTags:[{name:"Withdrawaltesttag",other_names:[]}]}))});
+    const signal=new AtlasChangeSignal();
+    const counter={reads:0};
+    const wrapped:AtlasPageSource={read:work=>{counter.reads++;return source.read(work);}};
+    const base=await serve(pages(wrapped,{signal,readerPages:true}));
+    const path=findingPath(effect);
+    expect((await text(base,path)).body).toContain("Withdrawaltesttag");
+    expect((await text(base,path)).body).toContain("Withdrawaltesttag");
+    expect(counter.reads).toBe(1);
+    await announcingPublicationStore(f.store.publications,signal).withdraw({publicationNumbers:[hip],
+      reason:"owner_unpublished",ownerReason:"Synthetic withdrawal",withdrawnAt:f.store.tick()});
+    expect((await text(base,path)).body).not.toContain("Withdrawaltesttag");
+    expect(counter.reads).toBe(2);
+  });
+
+  it("caches tag search and each filtered list until a change, and keeps ordinary search if tags fail", async () => {
+    const f=await fixture(), {effect,hip}=f.shown;
+    let tagsFail=false;
+    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>{if(tagsFail) throw new Error("synthetic tag read failure"); return [effect,hip].map(itemNumber=>({
+        itemNumber,topicTags:[{name:"Cachetag",other_names:["Cachealias"]}]}));}});
+    const counter={reads:0}, signal=new AtlasChangeSignal();
+    const wrapped:AtlasPageSource={read:work=>{counter.reads++;return source.read(work);}};
+    const base=await serve(pages(wrapped,{signal,readerPages:true}));
+    expect((await text(base,"/atlas/search?q=Cachealias")).body).toContain("Cachealias");
+    expect((await text(base,"/atlas/search?q=Cachetag")).body).toContain("also called");
+    expect(counter.reads).toBe(1);
+    const path=(from:string,tag:string)=>`/atlas/findings?from=${from}&tag=${tag}`;
+    expect(ids((await text(base,path(effect,"Cachetag"))).body)).toContain(hip);
+    expect(ids((await text(base,path(hip,"Cachetag"))).body)).toContain(effect);
+    expect(ids((await text(base,path(effect,"Other"))).body)).not.toContain(hip);
+    await text(base,path(effect,"Cachetag"));
+    expect(counter.reads).toBe(4);
+    tagsFail=true; signal.announce();
+    const result=await text(base,"/atlas/search?q=zentarine");
+    expect(result.response.status).toBe(200);
+    expect(ids(result.body)).toContain(effect);
+    expect(counter.reads).toBe(6);
+  });
+
+  it("measures search cost before and after the tag index on 2,050 invented findings", async () => {
+    const seed = (await loadAtlasFindings((await fixture()).source)).findings[0]!;
+    const baseline:AtlasSearchIndex = {bytes:0,entries:Array.from({length:2050},(_,i)=>({
+      finding:{...seed,publicationNumber:`P-${10000-i}`},
+      texts:foldAtlasSearchTexts([{field:"wording",text:i%10===0?"An invented common ecstasy finding":"An invented common finding"}]),
+    }))};
+    const withNames:AtlasSearchIndex = {bytes:0,entries:baseline.entries.map((e,i)=>({...e,
+      tagNames:[{name:i%2===0?"Ecstasy":"Écstasy",folded:atlasSearchFold("Ecstasy")}]}))};
+    const search=q("common ecstasy");
+    const measure = (index:AtlasSearchIndex) => {
+      for(let i=0;i<5;i++) searchAtlasIndex(index,{search});
+      const start=performance.now();
+      for(let i=0;i<30;i++) searchAtlasIndex(index,{search});
+      return (performance.now()-start)/30;
+    };
+    const before=measure(baseline),after=measure(withNames);
+    console.info(`Atlas 2050 invented findings, ms per search: before=${before.toFixed(3)}, after=${after.toFixed(3)}`);
+    expect(searchAtlasIndex(baseline,{search}).total).toBe(205);
+    const result=searchAtlasIndex(withNames,{search});
+    expect(result.total).toBe(2050);
+    expect(result.results.every(r=>r.alsoCalled===undefined)).toBe(true);
+    expect(searchAtlasIndex(withNames,{search,page:12}).results.every(r=>r.alsoCalled?.length)).toBe(true);
+  });
+
+  it("measures the cached visibility read, warm/cold search and finding page on the same 2,050 invented rows", async () => {
+    const fixtureData=await fixture();
+    const [seed]=await fixtureData.source.read(reads=>reads.listPublications({publicationNumbers:[fixtureData.shown.effect],limit:1}));
+    const pubs=Array.from({length:2050},(_,i)=>({...seed!,publicationNumber:`P-${10000-i}`}));
+    const tagRows=pubs.map(({publicationNumber})=>({itemNumber:publicationNumber,
+      topicTags:[{name:"Invented tag",other_names:["Ecstasy"]}]}));
+    const source:AtlasPageSource={read:work=>fixtureData.source.read(reads=>work({...reads,
+      listPublications:async query=>pubs.filter(p=>(query.before===undefined || Number(p.publicationNumber.slice(2))<Number(query.before.slice(2))) &&
+        (query.publicationNumbers===undefined || query.publicationNumbers.includes(p.publicationNumber))).slice(0,query.limit),
+      listTopicTags:async()=>tagRows,listCardSiblings:async()=>[],
+    }))};
+    const search=q("ecstasy");
+    const measure=async<T,>(work:()=>Promise<T>)=>{
+      const start=performance.now(), value=await work();
+      return {ms:performance.now()-start,value};
+    };
+    const coldBefore=await measure(async()=>{const index=await loadAtlasSearchIndex(source);return {index,result:searchAtlasIndex(index,{search})};});
+    const coldAfter=await measure(async()=>{const index=await loadAtlasSearchIndex(source,false,true);return {index,result:searchAtlasIndex(index,{search})};});
+    const warmBefore=await measure(async()=>searchAtlasIndex(coldBefore.value.index,{search}));
+    const warmAfter=await measure(async()=>searchAtlasIndex(coldAfter.value.index,{search}));
+    const path=findingPath(pubs[0]!.publicationNumber);
+    const off=await serve(pages(source)), on=await serve(pages(source,{readerPages:true}));
+    const coldPageBefore=await measure(()=>text(off,path));
+    const coldPageAfter=await measure(()=>text(on,path));
+    const pageBefore=await measure(()=>text(off,path));
+    const pageAfter=await measure(()=>text(on,path));
+    console.info("Atlas 2050 in-memory snapshot path ms",JSON.stringify({
+      coldBefore:coldBefore.ms,coldAfter:coldAfter.ms,warmBefore:warmBefore.ms,warmAfter:warmAfter.ms,
+      coldPageBefore:coldPageBefore.ms,coldPageAfter:coldPageAfter.ms,pageBefore:pageBefore.ms,pageAfter:pageAfter.ms,
+    }));
+    expect(coldBefore.value.result.total).toBe(0);
+    expect(coldAfter.value.result.total).toBe(2050);
+    expect(warmBefore.value.total).toBe(0);
+    expect(warmAfter.value.total).toBe(2050);
+    expect(pageBefore.value.body).not.toContain("Invented tag");
+    expect(pageAfter.value.body).toContain("Invented tag");
+  },20_000);
 
   it("lists at most 100 pages of 20, says so, and never offers a page past them", async () => {
     const seed = (await loadAtlasFindings((await fixture()).source)).findings[0]!;

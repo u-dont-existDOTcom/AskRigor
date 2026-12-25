@@ -11,6 +11,7 @@ export interface AtlasClassificationReview {
   problems: string[]; declaredAt: string; cursorDigest: string;
 }
 export interface AtlasClassificationStore {
+  correctTags?(item: string, tags: object[], at: string): Promise<boolean>;
   save(declaration: AtlasClassificationWrite): Promise<void>;
   effective(): Promise<{itemNumber:string; placeKeys:string[] | null; cleared:boolean}[]>;
   inspect(since: string, before?: { at: string; digest: string; position: number }): Promise<AtlasClassificationReview[]>;
@@ -27,6 +28,11 @@ export class PostgresAtlasClassificationStore implements AtlasClassificationStor
       $4::jsonb,$5::text[],$6::jsonb,$7::jsonb,$8::timestamptz)`,
       [c.cardNumber,c.cardSha256,c.findingNumber,c.places === undefined ? null : JSON.stringify(c.places),
         c.placeKeys ?? null,c.topicTags === undefined ? null : JSON.stringify(c.topicTags),JSON.stringify(c.problems),c.declaredAt]);
+  }
+  async correctTags(item: string, tags: object[], at: string): Promise<boolean> {
+    const {rows} = await this.pool.query(`SELECT ${this.schema}.correct_atlas_topic_tags($1,$2::jsonb,$3::timestamptz) AS changed`,
+      [item, JSON.stringify(tags), at]);
+    return rows[0]?.changed === true;
   }
   async close(): Promise<void> { await this.pool.end(); }
   async effective(): Promise<{itemNumber:string;placeKeys:string[] | null;cleared:boolean}[]> {

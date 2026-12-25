@@ -22,7 +22,7 @@ import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
 import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
-import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
+import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupRuntimeOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
 import { atlasNearFinder, type AskRigorHoldsOptions } from "./askrigor-holds.js";
 import { OWNER_POINTERS } from "./owner-pointers.js";
@@ -2626,6 +2626,7 @@ function defineResearchOperations(
     },
     async (input) => atlasLookupToolResult(input, {
       source: options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+      readerPages: atlasReaderPagesEnabledFromEnv(),
       reader: options.atlasLookupReader ?? RESEARCH_FRONTIER_READER,
       ...(researchReceiptSecretFromEnv() === undefined ? {} : { receipt: { secret: researchReceiptSecretFromEnv()! } }),
     }),
@@ -6173,6 +6174,7 @@ function collectResearchOperations(
           selection_guide: z.string().optional(),
         })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
+        : name === "search_research_frontiers" ? atlasLookupRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
         : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"

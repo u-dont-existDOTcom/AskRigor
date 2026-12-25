@@ -254,6 +254,7 @@ export interface AtlasPageReads {
   /** The owner's picks for the home page, in order. */
   listHomePicks(): Promise<AtlasPageHomePick[]>;
   /** Where each item sits in the categories (owner answer 229a), by item number. */
+  listTopicTags?(): Promise<Array<{itemNumber:string;topicTags:unknown}>>;
   listPlacements(options?: { alsoIn?: boolean; items?: readonly string[] }): Promise<AtlasPagePlacement[]>;
   /** A published report (owner answer 229a), with the signed-in viewer's own answer when a key is given; else null. */
   readReport(publicId: string, viewerKey: string | null): Promise<AtlasPageReport | null>;
@@ -847,6 +848,11 @@ function postgresReads(client: PoolClient): AtlasPageReads {
       return (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf);
     },
 
+    async listTopicTags() {
+      const {rows} = await client.query<{item_number:string;topic_tags:unknown}>(
+        "SELECT item_number,topic_tags FROM atlas_topic_tags_visible");
+      return rows.map(row=>({itemNumber:row.item_number,topicTags:row.topic_tags}));
+    },
     async listPlacements(options) {
       if (options?.alsoIn === true) {
         // Read the manual choices and currently visible declarations in the same snapshot. Do not cache a
@@ -970,6 +976,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
     glance?: InMemoryAtlasGlanceRows;
     /** Atlas Release B's readings and disputes, with when the mark was switched on; the mark is off without it. */
     personClaims?: { since: string; store: InMemoryAtlasPersonClaims };
+    topicTags?: () => Array<{itemNumber:string;topicTags:unknown}>;
   }) {}
 
   async read<T>(work: (reads: AtlasPageReads) => Promise<T>): Promise<T> {
@@ -1150,6 +1157,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
 
       listGlanceRows: async () => this.stores.glance?.shownRows() ?? [],
 
+      listTopicTags: async () => this.stores.topicTags?.() ?? [],
       listPlacements: async (options) => {
         const items = options?.items === undefined ? undefined : new Set(options.items);
         return (await this.stores.placements?.listPlacements() ?? [])

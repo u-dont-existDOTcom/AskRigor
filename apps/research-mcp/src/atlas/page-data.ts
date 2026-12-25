@@ -1,3 +1,5 @@
+import { tagsOf, type TopicTag } from "./classification.js";
+import { matchAtlasOtherNames } from "./search.js";
 import type {
   AtlasForumSignalStudies,
   AtlasPublishedRetraction,
@@ -373,6 +375,7 @@ export function atlasReaderPlacement(numbers: readonly string[], placements: Rea
 export interface AtlasFindingModel {
   finding: ShownFinding;
   placement?: AtlasReaderPlacement;
+  topicTagLinks?: string[];
   /** The other findings the pages show from the same card, in number order. */
   siblings: ShownFinding[];
   /**
@@ -1238,6 +1241,7 @@ export interface AtlasFindingsModel {
   findings: ShownFinding[];
   before: string | null;
   filter: AtlasFindingFilter;
+  tag?: {from:string;name:string};
 }
 export interface AtlasTopicsModel {
   topics: Array<{ key: string; label: string; count: number }>;
@@ -1328,13 +1332,68 @@ export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSi
   return entries.filter(({ path }) => !out.has(path));
 }
 
+/** Read only projected tags, validate them again, and use the exact current public sentence view.
+ * A marked/unread/withdrawn/kept publication never contributes even a shared name. */
+function eligibleTagFinding(finding: ShownFinding): boolean {
+  return !finding.kept && (finding.personClaims === undefined ||
+    (finding.personClaims.state === "read" && !finding.personClaims.noindex &&
+      finding.personClaims.sentences.every(sentence => sentence.verdict === "plain" && (sentence.label === "none" || sentence.label === null))));
+}
+async function projectedTopicTags(reads:AtlasPageReads): Promise<Map<string,TopicTag[]>> {
+  const map = new Map<string,TopicTag[]>();
+  for (const row of await reads.listTopicTags?.() ?? []) {
+    const tags = tagsOf(row.topicTags,[]);
+    if (tags?.length) map.set(row.itemNumber,tags);
+  }
+  return map;
+}
+const namesOf = (tag:TopicTag) => [tag.name,...tag.other_names].map(name=>({name,folded:atlasSearchFold(name)}));
+function sharesTag(tag:TopicTag, tags:readonly TopicTag[]): boolean {
+  const names = new Set(namesOf(tag).map(n=>n.folded));
+  return tags.some(other=>namesOf(other).some(n=>names.has(n.folded)));
+}
+/** One snapshot; only tag-bearing publications need a current person/visibility read. */
+async function taggedFindings(reads:AtlasPageReads, anchor: {from:string;name?:string;onlyLinks?:boolean}) {
+  const tags = await projectedTopicTags(reads);
+  const origin = anchor === undefined ? undefined : tags.get(anchor.from)?.filter(t=>
+    anchor.name === undefined || atlasSearchFold(t.name)===atlasSearchFold(anchor.name));
+  if (anchor !== undefined && !origin?.length) return {tags,findings:[]};
+  const numbers = [...tags.keys()].filter(number=>number===anchor.from ||
+    origin!.some(tag=>sharesTag(tag,tags.get(number) ?? [])));
+  if (anchor?.onlyLinks) {
+    const i=numbers.indexOf(anchor.from);
+    if(i>0) numbers.unshift(...numbers.splice(i,1));
+  }
+  const findings:ShownFinding[] = [];
+  for (let start=0;start<numbers.length;start+=READ_CHUNK) {
+    const chunk = numbers.slice(start,start+READ_CHUNK);
+    findings.push(...(await shownFindings(reads,await reads.listPublications({publicationNumbers:chunk,limit:chunk.length})))
+      .filter(eligibleTagFinding));
+    if (anchor?.onlyLinks && origin?.every(tag=>findings.some(other=>other.publicationNumber!==anchor.from &&
+        sharesTag(tag,tags.get(other.publicationNumber) ?? [])))) break;
+  }
+  return { tags, findings };
+}
+
 /** Every shown publication, including leads and earlier findings; filters never use private or stale card wording. */
 export async function loadAtlasFindings(source: AtlasPageSource, options: {
-  before?: string; filter?: AtlasFindingFilter; topicKey?: string;
+  before?: string; filter?: AtlasFindingFilter; topicKey?: string; tag?: {from:string;name:string};
   /** The research lookup reads the findings kept for research too (owner answers 229a and 231a); the pages never do. */
   includeKept?: boolean;
 } = {}): Promise<AtlasFindingsModel> {
   return await source.read(async (reads) => {
+    if (options.tag !== undefined) {
+      const {from,name} = options.tag, {tags,findings} = await taggedFindings(reads,{from,name});
+      const origin = findings.find(f=>f.publicationNumber===from);
+      const tag = origin && tags.get(from)?.find(t=>atlasSearchFold(t.name)===atlasSearchFold(name));
+      const matched = tag === undefined ? [] : findings.filter(f=>f.publicationNumber!==from &&
+        sharesTag(tag,tags.get(f.publicationNumber) ?? []))
+        .sort((a,b)=>numberOf(b.publicationNumber)-numberOf(a.publicationNumber))
+        .filter(f=>options.before===undefined || numberOf(f.publicationNumber)<numberOf(options.before));
+      const visible = matched.slice(0,ATLAS_FINDINGS_PER_PAGE);
+      return {findings:visible,filter:"all",before: matched.length>visible.length?visible.at(-1)!.publicationNumber:null,
+        ...(tag === undefined ? {tag:{from,name:""}} : {tag:{from,name:tag.name}})};
+    }
     const filter = options.filter ?? "all";
     const findings: ShownFinding[] = [];
     for await (const finding of allShown(reads, options.before, options.includeKept === true)) {
@@ -1423,7 +1482,7 @@ export function searchTextsOf(finding: ShownFinding): AtlasSearchText[] {
 
 /** The deepest results page a search answers: the first 2,000 matches are listed, and a narrower search finds the rest. */
 export const ATLAS_SEARCH_MAX_PAGE = 100;
-export interface AtlasSearchResult { finding: ShownFinding; foundIn: AtlasSearchField[]; relatedForm?: boolean }
+export interface AtlasSearchResult { finding: ShownFinding; foundIn: AtlasSearchField[]; relatedForm?: boolean; alsoCalled?: string[] }
 export interface AtlasSearchModel {
   results: AtlasSearchResult[];
   /** How many findings match in all. */
@@ -1438,21 +1497,28 @@ export interface AtlasSearchModel {
  * roughly how much memory that takes (two bytes a character, for the folded text and the finding's own).
  */
 export interface AtlasSearchIndex {
-  entries: Array<{ finding: ShownFinding; texts: AtlasSearchText[] }>;
+  entries: Array<{ finding: ShownFinding; texts: AtlasSearchText[]; tagNames?: Array<{name:string;folded:string}> }>;
   bytes: number;
 }
 
-export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false): Promise<AtlasSearchIndex> {
-  return await source.read(async (reads) => {
+export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false, includeTags = false): Promise<AtlasSearchIndex> {
+  try { return await source.read(async (reads) => {
     const entries: AtlasSearchIndex["entries"] = [];
     let bytes = 0;
+    const tags = includeTags ? await projectedTopicTags(reads) : undefined;
     for await (const finding of allShown(reads, undefined, includeKept)) {
       const texts = foldAtlasSearchTexts(searchTextsOf(finding));
       bytes += 1_024 + texts.reduce((sum, { text }) => sum + 4 * text.length, 0);
-      entries.push({ finding, texts });
+      const tagNames = eligibleTagFinding(finding) ? tags?.get(finding.publicationNumber)?.flatMap(namesOf) : undefined;
+      entries.push({ finding, texts, ...(tagNames?.length ? {tagNames} : {}) });
+      bytes += tagNames?.reduce((sum,n)=>sum+2*(n.name.length+n.folded.length),0) ?? 0;
     }
     return { entries, bytes };
-  });
+  }); } catch (error) {
+    // An optional projection failure can abort its SQL snapshot. Retry ordinary search in a new snapshot.
+    if (!includeTags) throw error;
+    return await loadAtlasSearchIndex(source,includeKept,false);
+  }
 }
 
 function searchPageOf(page: number | undefined): number {
@@ -1475,8 +1541,9 @@ export function searchAtlasIndex(index: AtlasSearchIndex, options: {
   const reach = page * ATLAS_FINDINGS_PER_PAGE;
   const groups: AtlasSearchResult[][] = Array.from({ length: 8 }, () => []);
   const related: AtlasSearchResult[] = [];
+  const aliases: AtlasSearchResult[] = [];
   let total = 0;
-  for (const { finding, texts } of index.entries) {
+  for (const { finding, texts, tagNames } of index.entries) {
     if (options.topicKey !== undefined && finding.topic?.key !== options.topicKey) continue;
     const match = matchFoldedAtlasSearch(search, texts);
     if (match !== undefined) {
@@ -1492,13 +1559,19 @@ export function searchAtlasIndex(index: AtlasSearchIndex, options: {
       if (alias !== undefined) {
         total += 1;
         related.push({ finding, foundIn: alias.foundIn, relatedForm: true });
+        continue;
       }
+    }
+    if (match === undefined && tagNames?.length) {
+      const alsoCalled = matchAtlasOtherNames(search,texts,tagNames);
+      if (alsoCalled) {total++;aliases.push({finding,foundIn:[],alsoCalled});}
     }
   }
   for (const group of groups) group.sort((left, right) => byStrength(left.finding, right.finding));
   related.sort((left, right) => byStrength(left.finding, right.finding));
+  aliases.sort((left,right)=>byStrength(left.finding,right.finding));
   return {
-    results: [...groups.flat(), ...related].slice(reach - ATLAS_FINDINGS_PER_PAGE, reach),
+    results: [...groups.flat(), ...related, ...aliases].slice(reach - ATLAS_FINDINGS_PER_PAGE, reach),
     total,
     page,
     pages: Math.min(ATLAS_SEARCH_MAX_PAGE, Math.max(1, Math.ceil(total / ATLAS_FINDINGS_PER_PAGE))),
@@ -1670,7 +1743,7 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
 export async function loadAtlasFinding(
   source: AtlasPageSource,
   publicationNumber: string,
-  options: { participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean } = {},
+  options: { participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean; includeTags?: boolean } = {},
 ): Promise<AtlasFindingModel | undefined> {
   return await source.read(async (reads) => {
     // A finding kept for research keeps its own page (owner answers 229a and 231a).
@@ -1700,7 +1773,15 @@ export async function loadAtlasFinding(
     const placement = options.includePlacement === true && !shown.kept
       ? atlasReaderPlacement(items, new Map((await reads.listPlacements({ alsoIn: true, items }))
         .map((row) => [row.itemNumber, row]))) : undefined;
-    return { finding: shown, siblings, participation, ...(placement === undefined ? {} : { placement }) };
+    let topicTagLinks: string[] | undefined;
+    if (options.includeTags && eligibleTagFinding(shown)) {
+      const {tags,findings} = await taggedFindings(reads,{from:publicationNumber,onlyLinks:true});
+      if (findings.some(f=>f.publicationNumber===publicationNumber)) {
+        topicTagLinks = tags.get(publicationNumber)?.filter(tag=>findings.some(other=>
+          other.publicationNumber!==publicationNumber && sharesTag(tag,tags.get(other.publicationNumber) ?? []))).map(t=>t.name);
+      }
+    }
+    return { finding: shown, siblings, participation, ...(topicTagLinks?.length ? {topicTagLinks} : {}), ...(placement === undefined ? {} : { placement }) };
   });
 }
 

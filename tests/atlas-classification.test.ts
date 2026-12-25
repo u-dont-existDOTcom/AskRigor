@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { atlasChanges } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { InMemoryAtlasPlacements } from "@askrigor/evidence-repository";
 import { AtlasPlacementReview, atlasPlacementsSchema } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { describe, expect, it } from "vitest";
@@ -89,12 +91,45 @@ describe("optional Atlas classification, outside the strict card", () => {
   it("folds duplicates, drops an alias without dropping its tag and preserves empty vs all-invalid", () => {
     const e = split({topic_tags:[{name:"Café",other_names:["coffee","https://example.com"]},{name:"CAFE",other_names:["café","Kaffee"]}]}).entries[0]!;
     expect(e.declaration.topic_tags).toEqual([{name:"Café",other_names:["coffee","Kaffee"]}]);
-    expect(e.problems).toEqual(["topic_tags[0].other_names[1]: link"]);
+    expect(e.problems).toEqual(["topic_tags[0].other_names[1]: link", "topic_tags[1]: merged duplicate folded tag", "topic_tags[1].other_names[0]: duplicate folded name"]);
     const tooMany = split({topic_tags:Array.from({length:6},(_,i)=>({name:`Tag ${i}`,other_names:[]}))}).entries[0]!;
     expect(tooMany.declaration.topic_tags).toHaveLength(5);
-    expect(tooMany.problems).toContain("topic_tags: entries after the fifth were dropped");
+    expect(tooMany.problems).toContain("topic_tags[5]: five distinct tags already kept");
     expect(split({topic_tags:[]}).entries[0]?.declaration.topic_tags).toEqual([]);
     expect(split({topic_tags:[{name:"@contact",other_names:[]}]}).entries[0]?.declaration.topic_tags).toBeUndefined();
+  });
+  it("keeps five valid distinct tags despite spaces, capitals, repeats and excess names", () => {
+    const {entries} = split({topic_tags:[
+      {name:"  Café  ",other_names:[" café ", " Coffee ", "COFFEE", "https://example.com"]},
+      {name:"CAFE",other_names:["Kaffee"]},
+      {name:"A",other_names:[]},
+      ...["Médicament","Сон","Diarrea","Ecstasy","Excess"].map(name=>({name,other_names:[]})),
+      {name:"cafe",other_names:Array.from({length:10},(_,i)=>`alias ${i}`)},
+    ]});
+    const tags = entries[0]!.declaration.topic_tags!;
+    expect(tags.map(t=>t.name)).toEqual(["Café","Médicament","Сон","Diarrea","Ecstasy"]);
+    expect(tags[0]!.other_names).toEqual(["Coffee","Kaffee",...Array.from({length:8},(_,i)=>`alias ${i}`)]);
+    expect(entries[0]!.problems.join("\n")).toMatch(/trimmed surrounding whitespace/u);
+    expect(entries[0]!.problems.join("\n")).toMatch(/merged duplicate folded tag/u);
+    expect(entries[0]!.problems.join("\n")).toMatch(/five distinct tags/u);
+    expect(entries[0]!.problems.join("\n")).toMatch(/ten distinct other names/u);
+    expect(classificationProblems(entries).some(p=>p.includes("normalized:"))).toBe(true);
+  });
+  it("corrects a single P or F, preserves valid tags, and distinguishes clearing from malformed input", async () => {
+    const calls: unknown[] = [];
+    const review = new AtlasPlacementReview({ placements: new InMemoryAtlasPlacements(), now: () => new Date("2026-12-24"),
+      readerPages:true, classifications:{save:async()=>{},effective:async()=>[],inspect:async()=>[],
+        correctTags:async(...args)=>{calls.push(args);return true;}} });
+    let changes=0;
+    const unsubscribe=atlasChanges.subscribe(()=>{changes++;});
+    try {
+    expect((await review.run({action:"correct_tags",tagCorrection:{item:"F-1234",topic_tags:[{name:" Café ",other_names:["Coffee"]}]}})).ok).toBe(true);
+    expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[]}})).ok).toBe(true);
+    expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[{name:"a",other_names:[]}]}})).ok).toBe(false);
+    expect(changes).toBe(2);
+    } finally { unsubscribe(); }
+    expect(calls).toEqual([["F-1234",[{name:"Café",other_names:["Coffee"]}],"2026-12-24T00:00:00.000Z"],
+      ["P-1234",[],"2026-12-24T00:00:00.000Z"]]);
   });
   it("marks the cut field in the reviewers' list, without labelling complete reasons as cut", async () => {
     const e = split({ places: { ...places, problem: { ...places.problem, reason: "x".repeat(151) } } }).entries[0]!;
@@ -114,7 +149,9 @@ describe("optional Atlas classification, outside the strict card", () => {
     expect(rows[0]?.problems).toEqual(["places.problem.reason: cut to 150 characters"]);
     expect(rows[1]).not.toHaveProperty("cutFields");
   });
-  it("contains all exact live keys", () => {
+  it("contains the exact reviewed instruction and all live keys", () => {
+    expect(ATLAS_CLASSIFICATION_GUIDANCE).toHaveLength(7034);
+    expect(createHash("sha256").update(ATLAS_CLASSIFICATION_GUIDANCE).digest("hex")).toBe("20fe64e83325b5e6529d6d09c76771631d226fbd25b18c676c61263550828996");
     expect(ATLAS_READER_PLACE_KEYS).toHaveLength(31);
     for (const key of ATLAS_READER_PLACE_KEYS) expect(ATLAS_CLASSIFICATION_GUIDANCE).toContain(key);
   });

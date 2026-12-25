@@ -1,3 +1,5 @@
+import { atlasChanges } from "./change-signal.js";
+import { tagsOf } from "./classification.js";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import {
   ATLAS_PLACEMENTS_PER_CALL,
@@ -18,9 +20,9 @@ import { ATLAS_PLACE_KEYS, ATLAS_READER_PLACE_KEYS, atlasPlaceByKey, atlasPlaceO
  * no confirmation per item; it publishes nothing and hides nothing.
  */
 
-export const ATLAS_PLACEMENT_ACTIONS = ["place_items", "list_unplaced"] as const;
+export const ATLAS_PLACEMENT_ACTIONS = ["place_items", "list_unplaced", "correct_tags"] as const;
 export type AtlasPlacementAction = typeof ATLAS_PLACEMENT_ACTIONS[number];
-export const ATLAS_PLACEMENT_OUTCOMES = ["items_placed", "unplaced_listed"] as const;
+export const ATLAS_PLACEMENT_OUTCOMES = ["items_placed", "unplaced_listed", "tags_corrected"] as const;
 export type AtlasPlacementOutcome = typeof ATLAS_PLACEMENT_OUTCOMES[number];
 
 /** How many unplaced publications one page of list_unplaced lists. */
@@ -65,6 +67,7 @@ export interface AtlasPlacementRequest {
   placements?: z.infer<typeof placementsInputSchema>;
   cursor?: string;
   classificationSince?: string;
+  tagCorrection?: { item: string; topic_tags: unknown };
 }
 
 export interface AtlasPlacementResult {
@@ -89,9 +92,26 @@ export class AtlasPlacementReview {
     now: () => Date; readerPages?: boolean; classifications?: AtlasClassificationStore }) {}
 
   async run(request: AtlasPlacementRequest): Promise<AtlasPlacementResult> {
+    if (request.action === "correct_tags") return await this.correctTags(request.tagCorrection);
     return request.action === "place_items" ? await this.place(request.placements)
       : request.classificationSince !== undefined ? await this.declarations(request.classificationSince,request.cursor)
       : await this.unplaced(request.cursor);
+  }
+
+  private async correctTags(input: AtlasPlacementRequest["tagCorrection"]): Promise<AtlasPlacementResult> {
+    const invalid = (message: string): AtlasPlacementResult => ({ok:false, text:message,
+      error:{code:"invalid_request",message}});
+    if (!this.deps.readerPages || !this.deps.classifications?.correctTags)
+      return invalid("Atlas tag review is not enabled.");
+    const item = input?.item.trim().toUpperCase();
+    if (!item || !/^[PF]-[1-9][0-9]{3,}$/u.test(item)) return invalid("Give one P or F number.");
+    const problems: string[] = [];
+    const tags = tagsOf(input?.topic_tags, problems);
+    if (tags === undefined) return invalid("Give a valid tag list, or [] to clear the tags.");
+    if (!await this.deps.classifications.correctTags(item,tags,this.deps.now().toISOString()))
+      return invalid("No eligible publication for that finding.");
+    atlasChanges.announce();
+    return {ok:true,outcome:"tags_corrected",text:`Tags corrected for ${item}. ` + problems.join("; ")};
   }
 
   private async declarations(since: string, cursor?: string): Promise<AtlasPlacementResult> {
@@ -126,7 +146,7 @@ export class AtlasPlacementReview {
       return {source:"AI declaration" as const,...row,...(cutFields.length ? {cutFields: [...new Set(cutFields)]} : {})};
     });
     return {ok:true,outcome:"unplaced_listed",
-      text:`${declarations.length} AI declaration(s) since ${since}; reasons and suggestions are AI-written, not reviewer decisions. ` +
+      text:`${declarations.length} AI declaration(s) since ${since}; places, reasons, suggestions, tags and other names are AI-written, not reviewer decisions. ` +
         (declarations.some(row => row.cutFields?.length)
           ? "Every field listed in cutFields is cut: it shows only the beginning, not the whole original text. " : "") +
         JSON.stringify(declarations) + (nextCursor ? " Next cursor: " + nextCursor : ""),
