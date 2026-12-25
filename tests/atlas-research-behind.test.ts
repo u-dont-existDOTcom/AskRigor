@@ -12,6 +12,7 @@ import {
   InMemoryAtlasPublicationStore,
   RESEARCH_USE_NOTICE_VERSION,
   atlasPublishedFindingSchema,
+  atlasResearchSchema,
   sha256,
   type AtlasPageFinding,
   type AtlasPagePublication,
@@ -1603,4 +1604,50 @@ it("W72 shows blood levels, unstated basis and a stated human denominator withou
   expect(page).toContain("Example A plus B");
   expect(page.indexOf("Combination product and different route.")).toBeLessThan(page.indexOf("The other product had a different signal."));
   expect(page).toContain("Afterwards: Unknown.");
+});
+
+it("W72 reads a historically saved declaration that the current screens refuse, without losing or exposing the finding", async () => {
+  const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
+    form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "2024",
+    opened_on: "2026-11-04", url: "https://medicines.example/label-a",
+    warnings: [{ warning: "Original harmless wording.", basis: "reports_unknown_rate" as const, evidence: "Unknown rate." }] };
+  const { backing: _b, forum_signal: _s, ...plain } = card().findings[0]!;
+  const given = { ...card(), findings: [{ ...plain, official_warnings: {entries: [read]} }] };
+  const h = saveHarness();
+  await expect(h.save(given, { bases: ["full_text_audit"] })).resolves.toMatchObject({ status: "saved" });
+  const body = h.github.issue(42).body;
+  for (const unsafe of [
+    { ...read, warnings: [{ ...read.warnings[0]!, warning: "Contact sample@example.invalid for details." }] },
+    { ...read, agency: "The agency <sample>" },
+    { ...read, warnings: [{ ...read.warnings[0]!, warning: "My doctor diagnosed me with an invented condition." }] },
+    { ...read, printed_date: "2024-02-30" },
+    { ...read, url: "javascript:alert(1)" },
+  ]) {
+    const declaration = { entries: [unsafe] };
+    const original = storedRecordOf(body) as FindingsRecord;
+    original.card.findings[0]!.official_warnings = declaration;
+    original.card_sha256 = findingsCardDigest({ ...given, findings: [{ ...plain, official_warnings: declaration }] });
+    const historicBody = body.replace(/(`{3,}json\n)[\s\S]*?(\n`{3,}\n\n<!--)/u, (_, open, close) => open + JSON.stringify(original, null, 2) + close);
+    const parsed = parseFindingsRecordBody(historicBody, "card");
+    expect(parsed).toMatchObject({ record: { card: { findings: [{official_warnings: declaration}] } } });
+    if (typeof parsed !== "object") throw new Error("historical record did not read");
+    const saved = parsed.record.card.findings[0]!;
+    expect(publishedFindingOf(parsed.record, 1)?.official_warnings).toBeUndefined();
+    const clean = await (await publishedPages([saved]))("P-1001");
+    expect(clean).toContain(escapeHtml(saved.claim));
+    expect(clean).not.toContain('id="official-warnings"');
+
+    // Already published/versioned data must read as it was stored, too. The page rechecks the declaration independently.
+    const store = new InMemoryAtlasPublicationStore();
+    const r = record([STORED_QUOTED]);
+    const draft = planCardPublication({record:r,setAside:false,route:ROUTE}).drafts[0]!;
+    const oldPublished = { ...draft.published, official_warnings: declaration };
+    expect(atlasPublishedFindingSchema.parse(oldPublished).official_warnings).toEqual(declaration);
+    expect(atlasResearchSchema.parse({official_warnings: declaration}).official_warnings).toEqual(declaration);
+    await store.publish({cardNumber:42,cardSha256:r.card_sha256,findings:[{...draft,published:oldPublished}],
+      publishedAt:"2026-11-05T12:00:00.000Z",revive:false});
+    const page = renderAtlasFinding((await loadAtlasFinding(new InMemoryAtlasPageSource({publications:store}),"P-1001"))!);
+    expect(page).toContain(escapeHtml(STORED_QUOTED.claim));
+    expect(page).not.toContain('id="official-warnings"');
+  }
 });

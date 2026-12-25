@@ -1,6 +1,7 @@
-import { storedOfficialWarningsSchema, officialWarningTexts, officialWarningLinks } from "@askrigor/evidence-repository";
+import { checkedStoredOfficialWarningsSchema, officialWarningTexts, officialWarningLinks } from "@askrigor/evidence-repository";
 import { passesPageGuard, opensYouTube } from "./page-guard.js";
 import { contactDetailKinds } from "./contact-check.js";
+import { screenFindingsText } from "../findings/text-screen.js";
 import { containsSecretLikeData } from "../lessons/privacy-screen.js";
 
 export interface ShownOfficialWarningBlock {
@@ -13,11 +14,11 @@ export interface ShownOfficialWarningBlock {
 
 /** One plain projection used by both layouts, the person check and disputes. No raw declaration reaches HTML. */
 export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[] | undefined {
-  const parsed = storedOfficialWarningsSchema.safeParse(data);
+  const parsed = checkedStoredOfficialWarningsSchema.safeParse(data);
   if (!parsed.success) return undefined;
   const d = parsed.data;
   const safe = (value: string) => passesPageGuard(value) && contactDetailKinds(value).length === 0 && !containsSecretLikeData(value);
-  if (!officialWarningTexts(d).every(safe) || !officialWarningLinks(d).every(value => safe(value) && !opensYouTube(value))) return undefined;
+  if (!officialWarningTexts(d).every(t => safe(t) && screenFindingsText(t) === undefined) || !officialWarningLinks(d).every(value => safe(value) && !opensYouTube(value))) return undefined;
   const speaker = d.reviewer === undefined ? "The AI that wrote this finding says it"
     : d.reviewer.read_by === "ai" ? "AskRigor's reviewer says an AI" : "AskRigor's reviewer says they";
   const blocks = d.entries.flatMap((e): ShownOfficialWarningBlock[] => {

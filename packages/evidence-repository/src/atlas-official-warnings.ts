@@ -18,52 +18,66 @@ const link = z.string().max(1000).refine((s) => {
       !/(?:ARF-\d{4,}|youtube(?:-nocookie)?\.com|youtu\.be)/iu.test(decodeURIComponent(s));
   } catch { return false; }
 }, "public HTTP(S) URL without credentials");
-const rate = z.union([
-  z.object({ events: z.number().int().nonnegative(), denominator: z.number().int().positive() }).strict()
-    .refine((r) => r.events <= r.denominator, "events cannot exceed denominator"),
-  z.object({ reported: safeText(120), denominator: z.literal("unknown") }).strict(),
-]);
-const warning = z.object({
-  warning: safeText(300),
-  basis: z.enum(["human_rate", "reports_unknown_rate", "animals", "blood_levels", "not_stated"]),
-  evidence: safeText(250),
-  rate: rate.optional(),
-}).strict().refine((w) => (w.basis === "human_rate") === (w.rate !== undefined),
-  "a human rate must give counts or the stated rate with denominator unknown");
-const sourceFields = {
-  agency: safeText(200), country: safeText(120), product: safeText(300), form: safeText(120), route: safeText(120),
-  use: safeText(300), source_type: z.enum(["label", "notice"]), language: safeText(80).optional(),
-  printed_date: printedDate, opened_on: date, url: link,
-  warnings: z.array(warning).max(3),
-  withdrawal: z.object({ year: z.number().int().min(1500).max(2200), reason: safeText(300),
-    after: safeText(300) }).strict().optional(),
-};
-const sourceRead = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("read"), ...sourceFields }).strict(),
-  z.object({ status: z.literal("read_other"), ...sourceFields, mismatch: safeText(300) }).strict(),
-  z.object({ status: z.literal("none_found"), where: safeText(300) }).strict(),
-  z.object({ status: z.literal("could_not_open"), where: safeText(300), url: link.optional() }).strict(),
-  z.object({ status: z.literal("not_looked_for") }).strict(),
-  z.object({ status: z.literal("not_applicable"), reason: safeText(300) }).strict(),
-]);
-const entries = z.array(sourceRead).min(1).max(3).superRefine((rows, ctx) => {
-  if (rows.length > 1 && rows.some((e) => e.status === "not_applicable" || e.status === "not_looked_for"))
-    ctx.addIssue({ code: "custom", message: "not applicable or not looked for stands alone" });
-  rows.forEach((e, index) => {
-    if (e.status !== "read" && e.status !== "read_other") return;
-    if (e.printed_date !== "no date printed" && e.printed_date > e.opened_on.slice(0, e.printed_date.length))
-      ctx.addIssue({ code: "custom", path: [index, "printed_date"], message: "printed date cannot follow the opened date" });
-    if (e.withdrawal !== undefined && e.withdrawal.year > Number(e.opened_on.slice(0, 4)))
-      ctx.addIssue({ code: "custom", path: [index, "withdrawal", "year"], message: "withdrawal cannot follow the opened date" });
-  });
-});
+// A stored declaration must keep reading even if write/display rules tighten. Keep shape and size
+// separate from semantic, reference and URL/date checks; never normalize historical bytes while reading.
+function warningEntries(checked: boolean) {
+  const text = checked ? safeText : (max: number) => z.string().min(1).max(max);
+  const opened = checked ? date : z.string().min(1).max(10);
+  const printed = checked ? printedDate : z.string().min(1).max(15);
+  const url = checked ? link : z.string().min(1).max(1000);
+  const counts = z.object({ events: z.number().int().nonnegative(), denominator: z.number().int().positive() }).strict();
+  const rate = z.union([
+    checked ? counts.refine((r) => r.events <= r.denominator, "events cannot exceed denominator") : counts,
+    z.object({ reported: text(120), denominator: z.literal("unknown") }).strict(),
+  ]);
+  const rawWarning = z.object({
+    warning: text(300),
+    basis: z.enum(["human_rate", "reports_unknown_rate", "animals", "blood_levels", "not_stated"]),
+    evidence: text(250),
+    rate: rate.optional(),
+  }).strict();
+  const warning = checked ? rawWarning.refine((w) => (w.basis === "human_rate") === (w.rate !== undefined),
+    "a human rate must give counts or the stated rate with denominator unknown") : rawWarning;
+  const sourceFields = {
+    agency: text(200), country: text(120), product: text(300), form: text(120), route: text(120),
+    use: text(300), source_type: z.enum(["label", "notice"]), language: text(80).optional(),
+    printed_date: printed, opened_on: opened, url,
+    warnings: z.array(warning).max(3),
+    withdrawal: z.object({ year: z.number().int().min(1500).max(2200), reason: text(300),
+      after: text(300) }).strict().optional(),
+  };
+  const sourceRead = z.discriminatedUnion("status", [
+    z.object({ status: z.literal("read"), ...sourceFields }).strict(),
+    z.object({ status: z.literal("read_other"), ...sourceFields, mismatch: text(300) }).strict(),
+    z.object({ status: z.literal("none_found"), where: text(300) }).strict(),
+    z.object({ status: z.literal("could_not_open"), where: text(300), url: url.optional() }).strict(),
+    z.object({ status: z.literal("not_looked_for") }).strict(),
+    z.object({ status: z.literal("not_applicable"), reason: text(300) }).strict(),
+  ]);
+  const entries = z.array(sourceRead).min(1).max(3);
+  return checked ? entries.superRefine((rows, ctx) => {
+    if (rows.length > 1 && rows.some((e) => e.status === "not_applicable" || e.status === "not_looked_for"))
+      ctx.addIssue({ code: "custom", message: "not applicable or not looked for stands alone" });
+    rows.forEach((e, index) => {
+      if (e.status !== "read" && e.status !== "read_other") return;
+      if (e.printed_date !== "no date printed" && e.printed_date > e.opened_on.slice(0, e.printed_date.length))
+        ctx.addIssue({ code: "custom", path: [index, "printed_date"], message: "printed date cannot follow the opened date" });
+      if (e.withdrawal !== undefined && e.withdrawal.year > Number(e.opened_on.slice(0, 4)))
+        ctx.addIssue({ code: "custom", path: [index, "withdrawal", "year"], message: "withdrawal cannot follow the opened date" });
+    });
+  }) : entries;
+}
 const bounded = (v: unknown) => Buffer.byteLength(JSON.stringify(v), "utf8") <= 12 * 1024;
+const entries = warningEntries(true);
+const storedEntries = warningEntries(false);
+const reviewer = z.object({ read_by: z.enum(["ai", "person"]), chosen_by: z.enum(["ai", "person"]) }).strict();
 export const officialWarningsSchema = z.object({ entries }).strict().refine(bounded, "at most 12 KiB");
-export const reviewerOfficialWarningsSchema = z.object({ entries, read_by: z.enum(["ai", "person"]),
-  chosen_by: z.enum(["ai", "person"]) }).strict().refine(bounded, "at most 12 KiB");
-export const storedOfficialWarningsSchema = z.object({ entries, reviewer: z.object({
-  read_by: z.enum(["ai", "person"]), chosen_by: z.enum(["ai", "person"]),
-}).strict().optional() }).strict().refine(bounded, "at most 12 KiB");
+export const reviewerOfficialWarningsSchema = z.object({ entries, ...reviewer.shape }).strict().refine(bounded, "at most 12 KiB");
+export const storedOfficialWarningsCardSchema = z.object({ entries: storedEntries }).strict().refine(bounded, "at most 12 KiB");
+export const storedOfficialWarningsSchema = z.object({ entries: storedEntries, reviewer: reviewer.optional() })
+  .strict().refine(bounded, "at most 12 KiB");
+export const checkedStoredOfficialWarningsSchema = z.object({ entries, reviewer: reviewer.optional() })
+  .strict().refine(bounded, "at most 12 KiB");
 export type OfficialWarnings = z.output<typeof storedOfficialWarningsSchema>;
 
 // All caller-written prose; URL and date/count fields are separately structural.

@@ -14,7 +14,7 @@ import {
   ATLAS_VERIFIED_BASES,
   atlasPublishedFindingSchema,
   atlasResearchSchema,
-  storedOfficialWarningsSchema, officialWarningTexts, officialWarningLinks, type OfficialWarnings,
+  checkedStoredOfficialWarningsSchema, officialWarningTexts, officialWarningLinks, type OfficialWarnings,
   researchUseNoticeCovered,
   withoutFormatCharacters,
   type AtlasDecisionView,
@@ -295,7 +295,7 @@ export function textHoldReasons(text: string): AtlasPublicationHoldReason[] {
 
 /** A malformed/unsafe declaration is not allowed to hold or hide an otherwise publishable finding. */
 export function safeOfficialWarnings(value: unknown): OfficialWarnings | undefined {
-  const parsed = storedOfficialWarningsSchema.safeParse(value);
+  const parsed = checkedStoredOfficialWarningsSchema.safeParse(value);
   if (!parsed.success) return undefined;
   return officialWarningTexts(parsed.data).every(t => screenFindingsText(t) === undefined && textHoldReasons(t).length === 0) &&
     officialWarningLinks(parsed.data).every(t => textHoldReasons(t).length === 0 && !containsSecretLikeData(t))
