@@ -81,10 +81,12 @@ try {
     const rect = e => { if (!visible(e)) return null; const r = e.getBoundingClientRect(); return {top:r.top,bottom:r.bottom,height:r.height,right:r.right,left:r.left}; };
     const crisis = [...document.querySelectorAll('header a[href="#help"]')].filter(visible);
     const menu = document.querySelector('.phone-menu');
+    const one = s => [...document.querySelectorAll(s)].filter(visible).map(rect);
     const targets = [...document.querySelectorAll('.phone-header a,.phone-menu summary,.phone-menu input,.phone-menu button')].filter(visible);
     return {width:document.documentElement.scrollWidth, viewport:innerWidth, header:rect(document.querySelector('header')),
       title:rect(document.querySelector('h1')), status:rect(document.querySelector('.label-line,.status')),
       big:rect(document.querySelector('.big-line')), cue:rect(document.querySelector('.big-line .cue')),
+      glance:rect(document.querySelector('.glance')), question:one('.question'), crumbs:one('.breadcrumbs'), jumps:one('.jump-links'),
       crisis:crisis.map(rect), menu:rect(menu?.querySelector('summary')), open:menu?.open ?? null,
       targetHeights:targets.map(e=>rect(e).height), hasScript:!!document.querySelector('script')};
   })()`);
@@ -119,12 +121,12 @@ try {
       check(m.header?.bottom <= 80 && m.menu && m.open === false, `${label}: compact closed menu`);
       check(m.crisis.length === 1 && m.crisis[0].bottom <= 667 && m.crisis[0].height >= 44, `${label}: crisis visible and tappable`);
       if (!process.argv.includes("--header-only")) check(m.title && m.status && m.big && m.cue && m.title.bottom <= m.status.top && m.status.bottom <= m.big.top &&
-        (width === 320 || m.big.bottom <= 667), `${label}: headline, full status and big line with certainty`);
+        m.big.bottom <= 667, `${label}: headline, full status and big line with certainty`);
+      if (!process.argv.includes("--header-only")) check([m.question, m.crumbs, m.jumps].every(list => list.length === 1 && list[0].top >= m.glance.bottom),
+        `${label}: exactly one visible question, breadcrumb and jump list after the glance`);
       check(!m.hasScript && m.targetHeights.every((height: number) => height >= 44), `${label}: controls >=44px; no scripts`);
     }
   }
-  await size(375);
-  await open(rendered[1]!.body);
   const key = async (key: string, code: string, virtualKey: number) => {
     const text = key === "Enter" ? "\r" : key === " " ? " " : undefined;
     await call("Input.dispatchKeyEvent", { type: text === undefined ? "rawKeyDown" : "keyDown", key, code,
@@ -133,32 +135,37 @@ try {
     await evaluate("new Promise(resolve => requestAnimationFrame(() => resolve(true)))");
   };
   const next = async () => { await key("Tab", "Tab", 9); return evaluate("document.activeElement?.textContent?.trim()"); };
-  const initial: string[] = [];
-  for (let i = 0; i < 4; i++) initial.push(await next());
-  check(initial.join("|") === "Skip to content|AskRigor Atlas|Crisis help|Menu", `closed menu keyboard order: ${initial.join("|")}`);
-  if (await evaluate("document.activeElement?.matches('.phone-menu summary')")) {
-    await key("Enter", "Enter", 13);
-    check(await evaluate("document.querySelector('.phone-menu').open"), "Enter opens menu");
-    const ax = await call("Accessibility.getFullAXTree");
-    const names = ax.nodes.filter((n: any) => !n.ignored).map((n: any) => [n.role?.value,n.name?.value]);
-    check(names.some(([role,name]: string[]) => role === "link" && name === "Atlas home") &&
-      names.some(([role,name]: string[]) => (role === "searchbox" || role === "textbox") && name === "Search findings"),
-    "open menu exposes navigation and labelled search to accessibility tree");
-    const m = await measure();
-    check(m.width <= 375 && m.targetHeights.every((h: number) => h >= 44), "open menu fits; targets >=44px");
-    const focused = [];
-    for (let i = 0; i < 15; i++) {
-      await key("Tab", "Tab", 9);
-      focused.push(await evaluate("document.activeElement?.id || document.activeElement?.textContent?.trim()"));
-    }
-    check(focused.includes("atlas-phone-query") && focused.includes("Search") && focused.includes("All findings"), "keyboard reaches links, search input and button");
-    // Close by Space and confirm collapsed descendants leave the accessibility tree.
-    await evaluate("document.querySelector('.phone-menu summary').focus()");
-    await key(" ", "Space", 32);
-    check(await evaluate("!document.querySelector('.phone-menu').open"), "Space closes menu");
-    const closed = await call("Accessibility.getFullAXTree");
-    check(!closed.nodes.some((n: any) => !n.ignored && n.name?.value === "Search findings"), "closed menu hides search from accessibility tree");
-  } else failures.push("menu summary cannot be reached by keyboard");
+  for (const width of [375, 320]) {
+    await size(width);
+    await open(rendered[1]!.body);
+    const initial: string[] = [];
+    for (let i = 0; i < 4; i++) initial.push(await next());
+    check(initial.join("|") === "Skip to content|AskRigor Atlas|Crisis help|Menu", `closed menu keyboard order: ${initial.join("|")}`);
+    if (await evaluate("document.activeElement?.matches('.phone-menu summary')")) {
+      await key("Enter", "Enter", 13);
+      check(await evaluate("document.querySelector('.phone-menu').open"), "Enter opens menu");
+      const ax = await call("Accessibility.getFullAXTree");
+      const names = ax.nodes.filter((n: any) => !n.ignored).map((n: any) => [n.role?.value,n.name?.value]);
+      check(names.some(([role,name]: string[]) => role === "link" && name === "Atlas home") &&
+        names.some(([role,name]: string[]) => (role === "searchbox" || role === "textbox") && name === "Search findings"),
+      "open menu exposes navigation and labelled search to accessibility tree");
+      const m = await measure();
+      check(m.width <= width && m.targetHeights.every((h: number) => h >= 44), "open menu fits; targets >=44px");
+      const focused = [];
+      for (let i = 0; i < 15; i++) {
+        await key("Tab", "Tab", 9);
+        focused.push(await evaluate("document.activeElement?.id || document.activeElement?.textContent?.trim()"));
+      }
+      check(focused.includes("atlas-phone-query") && focused.includes("Search") && focused.includes("All findings"), "keyboard reaches links, search input and button");
+      // Close by Space and confirm collapsed descendants leave the accessibility tree.
+      await evaluate("document.querySelector('.phone-menu summary').focus()");
+      await key(" ", "Space", 32);
+      check(await evaluate("!document.querySelector('.phone-menu').open"), "Space closes menu");
+      const closed = await call("Accessibility.getFullAXTree");
+      check(!closed.nodes.some((n: any) => !n.ignored && n.name?.value === "Search findings"), "closed menu hides search from accessibility tree");
+    } else failures.push("menu summary cannot be reached by keyboard");
+  }
+  await size(375);
   // Real HTTP-dispatch fixture: every reader HTML page family has the shared visible header.
   const responses = await atlasReaderRefreshScenario(true, true);
   const css = responses["public /atlas/atlas.css"]!.body;
@@ -177,6 +184,9 @@ try {
   await open(rendered[0]!.body);
   const wide = await measure();
   check(wide.menu === null && wide.crisis.length === 1 && wide.title && wide.big, "desktop has only original expanded navigation");
+  check(wide.crumbs.length === 1 && wide.question.length === 1 && wide.jumps.length === 1 &&
+    wide.crumbs[0].bottom <= wide.title.top && wide.question[0].bottom <= wide.title.top && wide.jumps[0].bottom <= wide.glance.top,
+    "desktop retains question, breadcrumb and jump-list order");
   if (failures.length) throw Error(failures.join("\n"));
   console.log(`PASS: ${process.argv.includes("--header-only") ? "header only; " : ""}three invented findings at 375 and 320, keyboard and accessibility, ${familyCount} HTTP-rendered Atlas pages, desktop header`);
 } finally {

@@ -327,6 +327,7 @@ export interface PageFrame {
   current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
   readerLayout?: boolean;
+  readerFinding?: boolean;
   noReferrer?: boolean;
   body: SafeHtml;
 }
@@ -376,7 +377,7 @@ ${searchForm("atlas-header-query")}
 ${navigation(false)}
 ${searchForm("atlas-phone-query")}
 </details></div>` : ""}</header>
-<main id="content" class="shell">
+<main id="content" class="shell${frame.readerFinding ? " reader-finding" : ""}">
 ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
@@ -2026,14 +2027,23 @@ ${finding.research.map(researchSource)}`);
 
   const home = model.placement?.home;
   const alsoIn = model.placement?.alsoIn ?? [];
-  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
+  const breadcrumbs = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
     : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
 ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map(({ path, label }) => html`<a href="${path}">${label}</a>`), " · ")}</p>
-`}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
-` : ""}${personBanner(finding)}${question}
+`}`;
+  const tags = model.topicTagLinks?.length ? html`<p class="meta">Tags: ${joined(model.topicTagLinks.map(name=>html`<a href="/atlas/findings?from=${finding.publicationNumber}&amp;tag=${encodeURIComponent(name)}">${name}</a>`)," · ")}</p>` : "";
+  const jumps = jumpLinks(parts);
+  // Only a finding with a vetted plain text may move its context. A marked finding keeps the original layout and
+  // each mark/note/link exactly once. Mutually exclusive context copies retain visual AND keyboard/reading order at
+  // each width; never duplicate the substantive finding, its status, or the glance. Safety notices stay first.
+  const wideContext = (content: SafeHtml | "") => text === undefined || content === "" ? content
+    : html`<div class="wide-context">${content}</div>`;
+  const phoneContext = text === undefined ? "" : html`<div class="phone-context">${breadcrumbs}${question}${tags}${jumps}</div>`;
+  const body = html`${wideContext(breadcrumbs)}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
+` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
-${model.topicTagLinks?.length ? html`<p class="meta">Tags: ${joined(model.topicTagLinks.map(name=>html`<a href="/atlas/findings?from=${finding.publicationNumber}&amp;tag=${encodeURIComponent(name)}">${name}</a>`)," · ")}</p>` : ""}
-${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${wideContext(tags)}
+${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>
@@ -2060,6 +2070,7 @@ ${text === undefined ? "" : html`<p>The plain-words summary at the top was writt
   return page({
     path: findingPath(finding.publicationNumber),
     readerLayout: true,
+    readerFinding: true,
     noindex: finding.status.kind === "unreviewed" || finding.kept || finding.personClaims?.noindex === true ||
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
@@ -2753,6 +2764,8 @@ const ATLAS_PERSON_CSS = `.person-mark { display: inline; border-left: 3px solid
 const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
 /* W71: the same navigation and search, in a native disclosure only on phones. The help link never folds. */
 .phone-header { display: none; }
+.wide-context { display: contents; }
+.phone-context { display: none; }
 @media (max-width: 40rem) {
   .reader-header > .masthead { display: none; }
   .phone-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; padding: 0.2rem 0; }
@@ -2767,6 +2780,10 @@ const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAG
   .phone-menu .atlas-search label { grid-column: 1 / -1; }
   .phone-menu .atlas-search input { min-width: 0; max-width: none; width: 100%; min-height: 44px; }
   .phone-menu button { min-height: 44px; }
+  .reader-finding { padding-top: 0.7rem; }
+  .wide-context { display: none; }
+  .phone-context { display: block; }
+  .phone-context .jump-links a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0 0 0.6rem; }
 .label-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 1.25rem; }
@@ -2863,6 +2880,12 @@ svg.people-grid { display: block; width: 7.5rem; height: 7.5rem; }
   .glance-facts { grid-template-columns: 1fr; gap: 0.1rem; }
   .glance-facts dd { margin-bottom: 0.6rem; }
   .glance { padding: 0.85rem 1rem; }
+  /* Keep the existing type and full status; use the former whitespace to show the big line. */
+  .reader-finding h1.takeaway { margin-bottom: 0.5rem; }
+  .reader-finding .label-line { margin-bottom: 0.6rem; }
+  .reader-finding .status { padding: 0.45rem 0.65rem; margin: 0 0 0.65rem; }
+  .reader-finding .glance { margin: 0.65rem 0 1rem; padding: 0.65rem 0.75rem; }
+  .reader-finding .glance h2, .reader-finding .research-day { margin-bottom: 0.25rem; }
 }
 `;
 
