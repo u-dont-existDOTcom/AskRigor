@@ -8,7 +8,9 @@ The owner chose the same quiet help box below the main content and above the foo
 on every Atlas page, including errors, with “Crisis help” last in the header
 navigation. The link jumps to the box and moves focus to it; the box links to
 IASP's helpline page in the same tab without a referrer. No country or number is
-named.
+named. Owner answer 577 (3a, 25 December 2026) changes only the link text to
+"look for a helpline in your country": the linked page cannot promise a free
+helpline everywhere. The address, link settings and the rest of the box stay.
 
 Why: help must be reachable even if a finding is not marked as being about suicide
 or self-harm. It must also be reachable from lists, the map and changes pages,
