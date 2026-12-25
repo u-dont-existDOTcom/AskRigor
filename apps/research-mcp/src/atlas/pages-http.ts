@@ -1,3 +1,4 @@
+import { readerTrial } from "../findings/dossier.js";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fullCallLogByDefault, fullCallLogPreference } from "../research-full-call-log.js";
@@ -22,6 +23,8 @@ import {
   type AtlasReportStore,
   type ResearchUserCountsSource,
   type ResearchRecordStore,
+  type ResearchDossierStore,
+  sha256,
   type PublicDossierPageSource,
 } from "@askrigor/evidence-repository";
 
@@ -30,7 +33,7 @@ import {
   devAccountKeysFromEnv,
   geminiFinalCheckModeFromEnv,
   livingEvidenceReuseConfigFromEnv,
-  publicDossiersEnabledFromEnv,
+  dossierPagesEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   researchContributorAccessConfigFromEnv,
   researchAccessPoolOptions,
@@ -125,6 +128,7 @@ import {
   atlasResearchRequests,
   findingPath,
   renderAtlasAccount,
+  readerSection,
   html,
   renderAtlasChanges,
   renderAtlasFinding,
@@ -316,6 +320,7 @@ export type AtlasRoute =
   | { kind: "rename" }
   | { kind: "keep-failed-searches" }
   | { kind: "keep-full-call-log" }
+  | { kind: "reader-pair" | "reader-revoke" }
   | { kind: "record-preference" | "record-delete-all" }
   | { kind: "record-steps" | "record-download"; groupId: string }
   | { kind: "record-delete"; groupId: string }
@@ -334,10 +339,10 @@ export type AtlasRoute =
   | { kind: "person-claim"; publicationNumber: string };
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
-  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "record-preference" | "record-delete-all" |
+  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
   "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
-  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "record-preference", "record-delete-all",
+  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
   "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
@@ -388,6 +393,8 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/auth/logout") return { kind: "sign-out" };
   if (pathname === "/atlas/auth/logout-everywhere") return { kind: "sign-out-everywhere" };
   if (pathname === "/atlas/account/keep-failed-searches") return { kind: "keep-failed-searches" };
+  if (pathname === "/atlas/account/reader-pair") return { kind: "reader-pair" };
+  if (pathname === "/atlas/account/reader-revoke") return { kind: "reader-revoke" };
   if (pathname === "/atlas/account/keep-full-call-log") return { kind: "keep-full-call-log" };
   if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
   if (pathname === RECORD_ALL_DOWNLOAD_PATH) return { kind: "record-download", groupId: "all" };
@@ -577,6 +584,8 @@ export interface AtlasParticipationRuntime {
     read(accountKey: string): Promise<boolean | undefined>;
     write(accountKey: string, enabled: boolean): Promise<boolean>;
   };
+  readerCommand?: ResearchDossierStore["readerCommand"];
+  readerAvailable?: boolean;
   fullCallLog?: AtlasParticipationRuntime["failedSearches"];
   researchRecord?: AtlasResearchRecord;
   /** The owner's private page; without it, no one is the owner, and the page answers every signed-in reader 404. */
@@ -690,6 +699,8 @@ const NOTICES: Readonly<Record<string, string>> = {
   "record-saved": "Your research record preference is saved.",
   "record-deleted": "The selected research steps have been deleted.",
   "record-cleared": "Your saved research record has been deleted.",
+  "reader-paired": "Code confirmed. Keep the helper running until it confirms pairing.",
+  "reader-revoked": "Reader access revoked. Waiting copies have been erased.",
   "full-call-log-saved": "Your full call log preference is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
   "forgotten-record-kept": "Your votes, comments and reports have been deleted. Your saved research record stays in your account.",
@@ -749,6 +760,17 @@ export function atlasReaderAddress(request: IncomingMessage, publicHost: string 
     if (address !== undefined) return address;
   }
   return connectionAddress;
+}
+
+/** The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none. */
+const proxySecretFrom = (env: NodeJS.ProcessEnv): string | null =>
+  secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
+
+/** atlasReaderAddress by the pages' own settings, for a route under /atlas that the pages' handler doesn't serve. */
+export function atlasReaderAddressFromEnv(request: IncomingMessage, connectionAddress: string,
+  env: NodeJS.ProcessEnv = process.env): string {
+  return atlasReaderAddress(request, hostOf(publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null), connectionAddress,
+    proxySecretFrom(env));
 }
 
 /** Whether a header holds exactly the secret, compared in constant time. */
@@ -1236,7 +1258,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, recordView] = typeof key !== "string" ? [] : await Promise.all([
+    const [preference, fullLog, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
@@ -1255,8 +1277,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
 <p>AskRigor could not read your research record. Reload this page to try again.</p>` })),
+      runtime.readerCommand?.("page", { account: key }).then(data =>
+        readerSection(data, !!runtime.readerAvailable && readerTrial(key), token, now))
+        .catch(() => readerTrial(key) ? html`<p>Reader unavailable. Reload this page to check again.</p>` : undefined),
     ]);
     const rendered = renderAtlasAccount({
+      readings,
       reader,
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
         signOutEverywhere: token("sign-out-everywhere"), forget: token("forget") },
@@ -1508,7 +1534,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const { session, clear } = await currentSession(request, runtime, now);
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
-    const back = route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+    const back = route.kind === "reader-pair" || route.kind === "reader-revoke" ||
+      route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
       route.kind === "record-preference" || route.kind === "record-delete" || route.kind === "record-delete-all" ? ACCOUNT_PATH
       : route.kind === "vote" && route.publicationNumber !== undefined &&
         safeReturnPath(form.get("return")) === OWN_COMMENTS_PATH ? OWN_COMMENTS_PATH
@@ -1551,7 +1578,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const purpose = route.kind === "record-delete" || route.kind === "record-delete-all"
       ? `record-delete:${route.kind === "record-delete" ? route.groupId : "all"}:${form.get("snapshot")}`
-      : route.kind === "record-preference" ? route.kind
+      : route.kind === "record-preference" || route.kind === "reader-pair" || route.kind === "reader-revoke" ? route.kind
       : route.kind === "vote" ? `vote:${route.publicationNumber}`
       : route.kind === "comment" ? `comment:${route.publicationNumber}`
         : route.kind === "delete-comment" ? `delete:${route.publicId}`
@@ -1666,6 +1693,25 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const scope = route.kind === "record-delete" ? route.groupId : "all";
           if (!await deleteConfirmed(record, session.accountKey, scope, form.get("snapshot"))) return;
           return done(route.kind === "record-delete" ? "record-deleted" : "record-cleared", "my-research-record");
+        }
+        case "reader-pair":
+        case "reader-revoke": {
+          const account = session.accountKey;
+          const pair = route.kind === "reader-pair";
+          if (!account || !runtime.readerCommand || (pair && (!runtime.readerAvailable || !readerTrial(account)))) {
+            return message(response, 404, "Reader unavailable", "Reader access is unavailable for this account.", back);
+          }
+          const code = form.get("code")?.trim().toUpperCase() ?? "";
+          if (pair && (!/^[0-9A-F]{10}$/u.test(code) || form.get("confirm") !== "yes")) {
+            return message(response, 400, "Pairing incomplete", "Check the code and confirm access for your reader.", back);
+          }
+          const result = await runtime.readerCommand(pair ? "confirm" : "revoke",
+            pair ? { account, code: sha256(code) } : { account });
+          if (result.status !== (pair ? "confirmed" : "revoked")) {
+            return message(response, 403, "Reader unavailable",
+              "Check the code, your agreement and saving preference. After five attempts wait ten minutes.", back);
+          }
+          return done(pair ? "reader-paired" : "reader-revoked", "readings");
         }
         case "keep-failed-searches":
         case "keep-full-call-log": {
@@ -1987,6 +2033,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
 
 /** What the research server shares with the pages, so they read as its connector does. */
 export interface AtlasPagesSharedParts {
+  readerCommand?: ResearchDossierStore["readerCommand"];
+  readerAvailable?: boolean;
   /** The connector's research access service; without it the pages make their own, on the same access role. */
   researchRecord?: ResearchRecordStore;
   flushResearchRecordFailures?: (accountKey: string) => Promise<void>;
@@ -2050,6 +2098,8 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
     return {
       settings,
       ...(owner === undefined ? {} : { owner }),
+      readerCommand: shared.readerCommand,
+      readerAvailable: shared.readerAvailable,
       store: announcingParticipationStore(new PostgresAtlasParticipationStore(poolOptions)),
       // Owner answer 229a: people's reports, through the same role's four report functions.
       reports: new PostgresAtlasReportStore(poolOptions),
@@ -2154,7 +2204,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
       ...(personSince === undefined ? {} : { personClaimsSince: personSince }),
     });
     // AskRigor#477 stage 2: the dossiers' shown copies, through the same reader, only with ASKRIGOR_PUBLIC_DOSSIERS.
-    dossiers = readerOptions === undefined || !publicDossiersEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? undefined
+    dossiers = readerOptions === undefined || !dossierPagesEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? undefined
       : new PostgresPublicDossierPageSource(readerOptions);
   } catch {
     source = undefined;
@@ -2164,14 +2214,11 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   const personClaims: { store?: AtlasPersonClaimStore } | undefined = personSince === undefined || source === undefined
     ? undefined : started.store === undefined ? {} : { store: started.store };
   const participation = atlasParticipationFromEnv(env, shared);
-  // The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none.
-  const proxySecret = secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null
-    : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
   return createAtlasPagesHandler({
     enabled: true,
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
-    proxySecret,
+    proxySecret: proxySecretFrom(env),
     source,
     ...(participation === undefined ? {} : { participation }),
     userCounts: publicUserCountsFromEnv(env, shared.userCounts),

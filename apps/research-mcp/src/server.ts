@@ -28,6 +28,7 @@ import {
   type ResearchFullCallLogStore,
   type ResearchRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
 } from "@askrigor/evidence-repository";
@@ -60,6 +61,7 @@ import {
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
+  ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
   SERVER_INSTRUCTIONS,
@@ -87,6 +89,7 @@ import {
 } from "./lessons/action-route.js";
 import { createDefaultActionRoutes } from "./lessons/runtime.js";
 import {
+  addressLimitKey,
   createConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp,
@@ -147,8 +150,13 @@ import { toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
+import { READER_ACTION, READER_RUBRIC, readerEnabled } from "./findings/dossier.js";
+import { dossierPrivacyReadingOf, type DossierText } from "./findings/dossier-privacy-reading.js";
+import { sha256, stableJson } from "@askrigor/evidence-repository";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
-import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
+import { atlasReaderAddressFromEnv, createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
 import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
 import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
@@ -171,6 +179,7 @@ export interface AskRigorMcpServerOptions {
   atlasNews?: AtlasNewsOptions;
   /** AskRigor#477 stage 2: where a saved dossier's public copy is published; none without it. */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   infoAccess?: InfoAccessClient;
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
@@ -550,6 +559,8 @@ export function createAskRigorHttpServer(
   // Each publication drops the pages' cache, so a shown dossier shows at once.
   const researchDossierPublisher = configuredPublisher === undefined ? undefined
     : announcingDossierPublisher(configuredPublisher);
+  const ownerDossiers = researchDossiers !== undefined && ownerDossiersEnabledFromEnv()
+    ? researchAccessStore?.dossierPublisher() : undefined;
   const researchContributorAccessService =
     options.researchContributorAccessService ??
     (researchContributorAccessConfig === undefined || researchAccessStore === undefined
@@ -599,7 +610,10 @@ export function createAskRigorHttpServer(
   const atlasReview = options.atlasReview ?? (atlasReviewEnabled ? createAtlasReviewFromEnv() : undefined);
   // The public Atlas pages: every /atlas path answers 404 unless ASKRIGOR_ATLAS_PAGES=enabled. The account page reads the
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
+  const readerStore = researchDossiers ?? researchAccessStore?.dossierStore();
+  const readerCommand = readerStore?.readerCommand?.bind(readerStore);
   const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
+    ...(readerCommand ? { readerCommand, readerAvailable: !!researchDossiers } : {}),
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
     ...(researchRecord === undefined ? {} : { researchRecord }),
     ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
@@ -643,6 +657,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl,
     allowedReviewerSubjects: oauthResourceServer?.reviewerSubjects,
@@ -667,6 +682,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl: claudeOAuthResourceServer === undefined
       ? undefined
@@ -697,12 +713,16 @@ export function createAskRigorHttpServer(
     }
     return version;
   };
+  const readerLimits = createReaderLimits();
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
       if (!atlasPagesHandler.refuseTarget(request, response)) response.writeHead(404).end();
       return;
     }
+
+    if (await dispatchReader(request, response, pathname, researchDossiers ? readerCommand : undefined,
+      readerLimits, trustedClientIpHeader)) return;
 
     const updateMcpHandshakeDiagnostic = mcpHandshakeDiagnosticsEnabled
       ? attachMcpHandshakeDiagnostic(
@@ -1052,6 +1072,10 @@ export function createAskRigorHttpServer(
   // server once the reader is available again, while public dossiers, the owner's review and the reading are all on.
   // One held for the reading alone that it passes shows by itself if it otherwise qualifies, after a fresh conflict
   // check on the planner's path (Codex's third review).
+  if (readerCommand) {
+    const sweep = startReaderSweep(readerCommand, !!researchDossiers);
+    httpServer.once("close", () => clearInterval(sweep));
+  }
   const dossierPrivacyReader = atlasReview === undefined || !publicDossiersEnabledFromEnv() ? undefined
     : dossierPrivacyReaderOf();
   if (atlasReview !== undefined && dossierPrivacyReader !== undefined) {
@@ -1465,4 +1489,127 @@ function writeJsonRpcError(
     error: { code, message },
     id: null
   }));
+}
+
+export type ReaderCommand = NonNullable<ResearchDossierStore["readerCommand"]>;
+const pair = "/atlas/reader/pair";
+const check = "/atlas/reader/check";
+const secret = z.string().regex(/^[0-9a-f]{64}$/u);
+const ticket = z.object({ ticket: secret }).strict();
+const pairInput = z.union([z.object({ action: z.literal(READER_ACTION.start) }).strict(),
+  z.object({ action: z.literal(READER_ACTION.exchange), proof: secret }).strict()]);
+const jobInput = z.discriminatedUnion("action", [
+  z.object({ action: z.literal(READER_ACTION.peek), ticket: secret.optional() }).strict(),
+  z.object({ action: z.literal(READER_ACTION.claim), rubric: secret }).strict(),
+  ticket.extend({ action: z.literal(READER_ACTION.verdict), rubric: secret.optional(), digest: secret, verdict: z.object({
+    decision: z.enum(["pass", "refuse"]), reason: z.string().max(40), path: z.string().max(200),
+  }).strict() }),
+]);
+const unavailable = { status: "unavailable" } as const;
+const token = () => randomBytes(32).toString("hex");
+
+// The laptop never specifies a user, an internal operation, a storage payload or a time.
+export async function readerRequest(command: ReaderCommand, path: string, authorization: string | undefined,
+  input: unknown): Promise<Record<string, unknown>> {
+  if (!readerEnabled()) return unavailable;
+  const dev = [...devAccountKeysFromEnv()];
+  if (path === pair) {
+    const data = pairInput.parse(input);
+    if (data.action === READER_ACTION.start) {
+      const code = randomBytes(5).toString("hex").toUpperCase();
+      const proof = token();
+      const result = await command("begin_pair", { code: sha256(code), proof: sha256(proof) });
+      return result.status === "pairing" ? { status: "pairing", code, proof } : unavailable;
+    }
+    const key = token();
+    const result = await command("exchange", { proof: sha256(data.proof), reader: sha256(key), dev });
+    return result.status === "paired" ? { status: "paired", key } : result;
+  }
+  const key = /^Bearer ([0-9a-f]{64})$/u.exec(authorization ?? "")?.[1];
+  if (!key || path !== check) return unavailable;
+  const data = jobInput.parse(input);
+  const reader = sha256(key);
+  if (data.action === READER_ACTION.peek) return command("peek", { reader, dev, ticket: data.ticket && sha256(data.ticket) });
+  // Do not take a claim or even prepare the saved candidate for an out-of-date helper.
+  if (data.rubric !== READER_RUBRIC) return { status: "rubric_mismatch" };
+  if (data.action === READER_ACTION.claim) {
+    const claim = token();
+    const result = await command("claim", { reader, dev, ticket: sha256(claim) });
+    if (result.status !== "claimed") return result;
+    return { status: "claimed", fields: result.fields, digest: result.digest, ticket: claim };
+  }
+
+  const binding = { reader, dev, ticket: sha256(data.ticket), digest: data.digest };
+  const prepared = await command("prepare", binding);
+  if (prepared.status !== "prepared") return prepared; // terminal receipt, including a response lost in transit
+  const candidate = prepared.candidate as { fields: DossierText[];
+    payload: { stamp: Record<string, unknown> } };
+  if (sha256(stableJson(candidate)) !== data.digest) return unavailable;
+  const verdict = dossierPrivacyReadingOf(data.verdict, new Set(candidate.fields.map(field => field.path)));
+  if (!verdict || (verdict.status === "pass" ? data.verdict.path !== "" :
+    verdict.status !== "refuse" || !verdict.path)) return unavailable;
+  // The only addition to the frozen candidate is the database's save time. SQL checks
+  // the locked ticket, account, version and full payload again in the append transaction.
+  const savedAt = new Date(String(prepared.at)).toISOString();
+  const payload = { ...candidate.payload, stamp: { ...candidate.payload.stamp, saved_at: savedAt } };
+  return command("settle", { ...binding, ...data.verdict, ...(verdict.status === "pass"
+    ? { payload, savedAt, payloadSha256: sha256(stableJson(payload)) } : {}) });
+}
+
+export function startReaderSweep(command: ReaderCommand, available: boolean) {
+  let running = false;
+  const expire = async () => {
+    if (running) return;
+    running = true;
+    try { await command("sweep", { enabled: readerEnabled() && available, dev: [...devAccountKeysFromEnv()] }); }
+    catch { console.warn("askrigor_reader_expiry_failed"); }
+    finally { running = false; }
+  };
+  void expire();
+  return setInterval(expire, 60_000).unref();
+}
+
+// A single address cannot occupy all 100 pairing slots during their ten-minute lifetime.
+// Leave room for polling an issued code. Paired helpers have a separate budget.
+export function createReaderLimits() {
+  const bounded = { maxKeys: 10_000, idleTtlMs: 15 * 60_000 };
+  return {
+    pair: createTokenBucketLimiter({ ...bounded, capacity: 8, refillTokensPerMinute: 5 }),
+    check: createTokenBucketLimiter({ ...bounded, capacity: 12, refillTokensPerMinute: 12 }),
+  };
+}
+
+// These two routes bypass MCP and its optional call records. Never echo or log a body or exception.
+export async function dispatchReader(request: IncomingMessage, response: ServerResponse, path: string,
+  command: ReaderCommand | undefined, limits: ReturnType<typeof createReaderLimits>,
+  trustedHeader?: TrustedClientIpHeader): Promise<boolean> {
+  if (path !== pair && path !== check) return false;
+  response.setHeader("cache-control", "no-store");
+  if (!command || !readerEnabled()) { response.writeHead(404).end(); return true; }
+  const limit = path === pair ? limits.pair : limits.check;
+  // Through askrigor.com the caller's address is the one its proxy sends with its secret, as for the pages beside these
+  // routes; a header the caller writes is never the address there.
+  if (!limit.consume(addressLimitKey(atlasReaderAddressFromEnv(request, resolveClientIp(request, trustedHeader))))) {
+    response.writeHead(429, { "retry-after": "60", connection: "close" }).end();
+    return true;
+  }
+  if (request.method !== "POST" || request.url !== path || request.headers.origin !== undefined ||
+      request.headers["content-type"] !== "application/json") {
+    response.writeHead(400).end();
+    return true;
+  }
+  try {
+    const parts: Buffer[] = [];
+    let size = 0;
+    for await (const part of request) {
+      size += part.length;
+      if (size > 4096) { response.writeHead(413).end(); return true; }
+      parts.push(part);
+    }
+    const reply = await readerRequest(command, path, request.headers.authorization, JSON.parse(Buffer.concat(parts).toString()));
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(reply));
+  } catch {
+    response.writeHead(400).end();
+  }
+  return true;
 }

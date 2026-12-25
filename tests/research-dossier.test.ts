@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
@@ -24,6 +24,7 @@ import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { personBundleOf, personDigestOf, parsePersonReply } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { ruleReply } from "./helpers/atlas-person-fixtures.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import * as dossierModule from "../apps/research-mcp/src/findings/dossier.js";
 import {
   RESEARCH_DOSSIER_SHAPE,
   checkResearchDossier,
@@ -264,6 +265,10 @@ describe("a research dossier's record and its checks", () => {
     const replay = (await saveResearchDossier(store, request()))!.disposition;
     expect(replay.status).toBe("duplicate");
     expect(researchDossierLine(replay)).toContain("it is not public.");
+    const reviewerLine = researchDossierLine(replay, "reviewer");
+    expect(reviewerLine).toContain("privately");
+    expect(reviewerLine).toContain("it is not public.");
+    expect(reviewerLine).not.toContain("owner to review");
     expect(researchDossierLine({
       ...replay, publication: { status: "not_published", reason: "not_publishable" },
     })).toContain("it is not public.");
@@ -526,6 +531,7 @@ describe("a research dossier's record and its checks", () => {
   it("confirms only a version read back with its digest, and keeps the account's own versions to it", async () => {
     const inner = new InMemoryResearchDossierStore();
     const tampered: ResearchDossierStore = {
+      privacyHistory: (input) => inner.privacyHistory(input),
       latestVersion: (account, key) => inner.latestVersion(account, key),
       append: (input) => inner.append(input),
       readVersion: async (account, id) => {
@@ -538,6 +544,9 @@ describe("a research dossier's record and its checks", () => {
     const [version] = inner.snapshot();
     expect(await inner.readVersion("b".repeat(64), version!.versionId)).toBeNull();
     const refusing = new InMemoryResearchDossierStore({ eligible: () => false });
+    await expect(refusing.privacyHistory({ accountKey: "a".repeat(64), threadKey: "b".repeat(64),
+      runKey: "c".repeat(64), at: new Date(), marks: [{ rule: "personal_relation", path: "studies[0].design" }] }))
+      .rejects.toThrow("RESEARCH_DOSSIER_ACCOUNT_REFUSED");
     expect((await saveResearchDossier(refusing, request()))?.disposition)
       .toEqual({ status: "consent_blocked", reason: "account_not_eligible" });
     // A store that fails before anything is written leaves nothing behind: unavailable, said in the answer.
@@ -741,7 +750,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     return service;
   }
 
-  function finalizeTool(options: RegisterToolsOptions) {
+  function finalizeTool(options: RegisterToolsOptions, scopes = ["research:use"]) {
     let handler: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
     registerTools({
       registerTool: (registered: string, _config: unknown, execute: typeof handler) => {
@@ -750,7 +759,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     return async (input: Record<string, unknown>) => handler!(withSourceReading(input), {
       authInfo: {
-        token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        token: "synthetic-token", clientId: "synthetic-client", scopes,
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|free" },
       },
     });
@@ -824,6 +833,87 @@ describe("finalize_research saves the dossier of a free contributor's research",
     const read = await store.readVersion(access.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
     expect(read?.payload?.findings).toMatchObject([{ claim: dossier.findings[0]!.claim }]);
     expect(read?.payload).not.toHaveProperty("card_number");
+  });
+
+  it("suppresses owner guidance and copy preparation for a call marked saving off", async () => {
+    const service = await accessService();
+    const subject = "auth0|free";
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const store = new InMemoryResearchDossierStore();
+    const findingsSave = vi.fn<NonNullable<RegisterToolsOptions["findingsSave"]>>(async () => ({
+      status: "saved", retryable: false, card_id: "ARF-0042", occurrence_count: 1,
+    }));
+    // A missing card ID also hides the guidance. Observe the actual request to the dossier saver.
+    const save = vi.spyOn(dossierModule, "saveResearchDossier");
+    try {
+      const finalize = finalizeTool({
+        researchContributorAccessService: service, findingsLibrary: true, findingsSave, researchDossiers: store,
+        atlasReviewEnabled: true, atlasReview: { run: vi.fn() } as unknown as AtlasReview,
+        allowedReviewerSubjects: new Set([subject]),
+        ownerDossiers: { inspectOwn: vi.fn(), publishOwn: vi.fn(), conflictCandidates: vi.fn() },
+      }, ["research:use", "cases:review"]);
+      const marked = await finalize(call({ research_dossier: DOSSIER, findings_save: "off" }));
+      expect(marked.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        findings_card: { saved: { status: "not_saved", reason: "call_saving_off" } },
+        research_dossier: { status: "consent_blocked", reason: "call_saving_off" },
+      });
+      expect(marked.structuredContent).not.toHaveProperty("owner_atlas_save");
+      expect(JSON.stringify(marked.content)).not.toMatch(/inspect_own_dossier|publish_own_dossier|accept_finding/u);
+      expect(save).toHaveBeenCalledExactlyOnceWith(store, expect.objectContaining({
+        callSavingOff: true, prepareOwnerCopy: false,
+      }));
+      expect(findingsSave).not.toHaveBeenCalled();
+      expect(store.snapshot()).toEqual([]);
+
+      // Same reviewer, same dossier, only the per-call marker removed.
+      const unmarked = await finalize(call({ research_dossier: DOSSIER }));
+      expect(unmarked.structuredContent?.owner_atlas_save).toContain("publish_own_dossier");
+      expect(save).toHaveBeenLastCalledWith(store, expect.objectContaining({
+        callSavingOff: false, prepareOwnerCopy: true,
+      }));
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      save.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("lets the answer pass but saves no dossier when a client omits youtube_use after seeing material", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const input = call({ research_dossier: DOSSIER });
+    const details = issueResearchReceipt("youtube_video_metadata", { video: "fixture", access: "complete" }, { secret: SECRET });
+    const result = await finalize({ ...input, receipts: [...input.receipts, details] });
+    expect(result.structuredContent).toMatchObject({
+      status: "ready_with_limits",
+      research_dossier: { status: "insufficient", problems: [{ path: "findings[0].youtube_use", rule: "youtube_use_required" }] },
+    });
+    expect(JSON.stringify(result.content)).toContain("Correct this only at the next final check already needed.");
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("replaces one research's YouTube set with an empty set on another research through the same tool", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const save = vi.spyOn(dossierModule, "saveResearchDossier");
+    try {
+      const first = call({ research_dossier: DOSSIER });
+      const details = issueResearchReceipt("youtube_video_metadata", { video: "fixture" }, { secret: SECRET });
+      const refused = await finalize({ ...first, receipts: [...first.receipts, details] });
+      expect(refused.structuredContent?.research_dossier).toMatchObject({ status: "insufficient" });
+      expect(save.mock.calls.at(-1)?.[1].youtubeSources).toEqual(new Set(["details"]));
+      const next = await finalize({ ...call({ research_dossier: DOSSIER }),
+        research_target: "How the body clears another drug in adults" });
+      expect(next.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+      expect(save.mock.calls.at(-1)?.[1].youtubeSources).toEqual(new Set());
+      expect(store.snapshot()).toHaveLength(1);
+    } finally {
+      save.mockRestore();
+    }
   });
 
   it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {

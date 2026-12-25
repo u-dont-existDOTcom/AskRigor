@@ -152,6 +152,14 @@ export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: u
   return { ordinary: { ...ordinary, later_inputs }, declaration };
 }
 
+// The returned cursor and the next-call input must accept the same exact marker representation.
+export const proposalPageCursorSchema = z.object({
+  viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  mode: z.enum(["inspect", "decision"]),
+  check: z.string().regex(/^[a-f0-9]{8}$/u),
+}).strict();
+
 const LATER_INPUT_SHAPES = Object.freeze({
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
@@ -363,6 +371,12 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    ownerDossier: z.object({
+      number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
+      version: z.number().int().positive().max(2147483647),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/u).optional(),
+      decision: z.literal("publish_reviewed").optional(),
+    }).strict().optional(),
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
@@ -431,6 +445,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
@@ -783,7 +798,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }
