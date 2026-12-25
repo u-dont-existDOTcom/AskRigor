@@ -119,16 +119,20 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
         const json=plan.drafts[0]!.published;
         const currentDigest=async(raw:import("../apps/research-mcp/src/atlas/page-data.js").ShownFinding)=>
           personDigestOf(raw,relevantRemovalNumbers(raw,await pages.read(reads=>reads.personClaims!.listTakenOffMemory())));
+        const saveReading=async(id:string,label:"person"|"organization",favourable=false,omitSentence=false)=>{
+          const raw=(await loadAtlasFinding(rawPages,id))!.finding;
+          await reviewer.saveReading({publicationNumber:raw.publicationNumber,digest:await currentDigest(raw),model:"synthetic",at:day,
+            sentences:personSentencesOf(raw).filter(s=>!omitSentence||s.text!==text).map(s=>({key:s.key,evidence:personEvidenceKey(raw),
+              label:s.text===text?label:"none",kind:s.text===text?"other":null,origin:null,backing:null,support:"none",
+              everyClaimSupported:false,favourable:s.text===text&&favourable,privateIndividual:false,repeats:null,foldedNames:s.text===text?["velmor example"]:[]}))});
+        };
         const populate=async(n:number,label:"person"|"organization")=>{
           await db.query(`INSERT INTO atlas_publications(publication_number,card_number,card_sha256,finding_number,
             published_json,state,published_at,state_changed_at) VALUES($1,$2,$3,1,$4,'unreviewed',$5,$5)`,
             [`P-${n}`,n,k(n),JSON.stringify(json),day]);
-          const raw=(await loadAtlasFinding(rawPages,`P-${n}`))!.finding;
-          await reviewer.saveReading({publicationNumber:raw.publicationNumber,digest:await currentDigest(raw),model:"synthetic",at:day,
-            sentences:personSentencesOf(raw).map(s=>({key:s.key,evidence:personEvidenceKey(raw),
-              label:s.text===text?label:"none",kind:s.text===text?"other":null,origin:null,backing:null,support:"none",
-              everyClaimSupported:false,favourable:false,privateIndividual:false,repeats:null,foldedNames:s.text===text?["velmor example"]:[]}))});
-          return raw.publicationNumber;
+          const id=`P-${n}`;
+          await saveReading(id,label);
+          return id;
         };
         const person=await populate(973001,"person"), company=await populate(973002,"organization"), other=await populate(973003,"person");
         const deps={store:reviewer,load:(p:string)=>loadAtlasFinding(pages,p,{inspectClaimSources:true})};
@@ -158,15 +162,51 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
         const listed=await reviewClaimSource(deps,"list_claim_sources",undefined,date);
         expect(listed.claimSources?.filter(r=>r.applies).map(r=>r.publicationNumber)).toEqual([person,company]);
         // A new copy elsewhere invalidates a previously valid note even when the reviewer re-reads it.
-        const dispute=async(id:string,token:string)=>{
+        const disputeInput=async(id:string,token:string)=>{
           const finding=(await loadAtlasFinding(pages,id))!.finding;
           const parsed=personDisputeOf(new URLSearchParams({token,sentence:personSentenceKey(text),what:"Invented dispute."}),finding,token,date);
           if(!parsed.ok)throw Error(parsed.problem);
-          return reviewer.submitDispute(parsed.input);
+          return parsed.input;
         };
+        const dispute=async(id:string,token:string)=>reviewer.submitDispute(await disputeInput(id,token));
         expect((await dispute(company,"synthetic-company-token")).outcome).toBe("queued");
         expect((await loadAtlasFinding(pages,company))!.finding.claim).toContain("Checked against the paper");
         expect(personDisputeReply("queued",false,false,true).text).toContain("it stays as it is until then");
+        const recordFor=async(id:string)=>(await reviewer.listClaimSources()).find(r=>r.publicationNumber===id);
+        expect((await recordFor(company))?.endedAt).toBeNull();
+        const recordCompany=async(n:number)=>{
+          const id=await populate(n,"organization");
+          const result=await reviewClaimSource(deps,"record_claim_source",{publicationNumber:id,sentence:text,
+            sources:[{name:"the paper",link:"https://example.test/declaration",place:"Declaration",words:text,part:text}]},date);
+          expect(result.ok,result.text).toBe(true);
+          expect((await loadAtlasFinding(pages,id))!.finding.claim).toContain("Checked against the paper");
+          return id;
+        };
+        // A queued favourable-person report must end the old company record, even if the original reading returns.
+        const reclassified=await recordCompany(973004);
+        await saveReading(reclassified,"person",true);
+        expect((await loadAtlasFinding(pages,reclassified))!.finding.claim).toContain("It might be false");
+        const personReport=await disputeInput(reclassified,"synthetic-reclassified-token");
+        expect(personReport.wanted).toBe("queued");
+        expect((await reviewer.submitDispute(personReport)).outcome).toBe("queued");
+        expect.soft((await recordFor(reclassified))?.endReason,"reclassified person report").toBe("disputed");
+        await saveReading(reclassified,"organization");
+        const returned=(await loadAtlasFinding(pages,reclassified))!;
+        expect.soft(returned.finding.claim,"original company reading returns").toContain("It might be false");
+        expect.soft(renderAtlasFinding(returned)).not.toContain("Checked against the paper");
+        // A report that was prepared on a company page may reach the store after its reading or sentence disappears.
+        for(const [n,missing] of [[973005,"reading"],[973006,"sentence"]] as const){
+          const id=await recordCompany(n);
+          const input=await disputeInput(id,`synthetic-missing-${missing}-token`);
+          if(missing==="reading"){
+            await db.query("DELETE FROM atlas_person_readings WHERE subject_kind='publication' AND subject_id=$1",[id]);
+          }else{
+            await saveReading(id,"organization",false,true);
+          }
+          expect((await reviewer.submitDispute(input)).outcome).toBe("queued");
+          expect.soft((await recordFor(id))?.endReason,`missing ${missing}`).toBe("disputed");
+        }
+
         const changed={...json,source_details:[{source:json.sources[0]!,title:text,year:null}]};
         await db.query("UPDATE atlas_publications SET published_json=$2 WHERE publication_number=$1",[person,JSON.stringify(changed)]);
         const changedRaw=(await loadAtlasFinding(rawPages,person))!.finding;

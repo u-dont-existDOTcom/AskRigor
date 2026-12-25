@@ -142,8 +142,14 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, 
 AS $function$
 BEGIN
   IF NEW.subject_kind='publication' THEN
-    UPDATE atlas_claim_sources SET ended_at=clock_timestamp(),end_reason='disputed'
-      WHERE publication_number=NEW.subject_id AND sentence_key=NEW.sentence_key AND label<>'organization' AND ended_at IS NULL;
+    -- Submission holds the subject lock. Keep a company record only if the stored reading still calls it a company.
+    UPDATE atlas_claim_sources AS r SET ended_at=clock_timestamp(),end_reason='disputed'
+      WHERE r.publication_number=NEW.subject_id AND r.sentence_key=NEW.sentence_key AND r.ended_at IS NULL
+        AND NOT (r.label='organization' AND EXISTS (
+          SELECT 1 FROM atlas_person_readings reading CROSS JOIN LATERAL jsonb_array_elements(reading.sentences) s
+          WHERE reading.subject_kind='publication' AND reading.subject_id=NEW.subject_id
+            AND s->>'key'=NEW.sentence_key AND s->>'label'='organization'
+        ));
   END IF;
   RETURN NEW;
 END
