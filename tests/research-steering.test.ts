@@ -1,7 +1,7 @@
 // Owner answer 279a (9 Nov 2026), from the owner's report AskRigor#434: research the person can steer. The framing goes
 // with the plain answer, a quick screen ends in a numbered menu of next tasks with times, and each account sets its
 // research style once. Nothing here blocks research: AskRigor's results say what to do next.
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -534,11 +534,39 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(taskMinutes({ task: "x x x", kind: "other", could_change: "detail", minutes: [9, 4] })).toEqual([4, 9]);
   });
 
-  it("recommends what could change the conclusion first, within the check-back allowance, never detail alone", () => {
+  it("W75 B: fills spare time with details in menu order, without displacing the first pass", () => {
+    const task = (label: string, could_change: ResearchMenuInput["tasks"][number]["could_change"], minutes: number):
+      ResearchMenuInput["tasks"][number] => ({ task: label, kind: "other", could_change, minutes: [minutes, minutes] });
+    const tasks = [task("Read the first nearby account", "detail", 4),
+      task("Read a long related report", "detail", 12), task("Read the decisive result", "conclusion", 3),
+      task("Check a second nearby account", "detail", 3), task("Audit the decisive result", "confidence", 2),
+      task("Read a brief related account", "detail", 1)];
+    const result = planResearch(menu({ tasks, steering_choice: "none" }), DEFAULT_RESEARCH_STEERING);
+    expect(result.recommended).toEqual([{ task: 1, minutes: 4 }, { task: 3, minutes: 3 },
+      { task: 5, minutes: 2 }, { task: 6, minutes: 1 }]);
+    expect(result.recommended_minutes).toEqual([10, 10]);
+    expect(planNextStep(result)).toContain("about 14 to 20 min");
+    const onlyFits = planResearch(menu({ tasks: [tasks[0]!, tasks[1]!], steering_choice: "none" }),
+      DEFAULT_RESEARCH_STEERING);
+    expect(onlyFits.recommended).toEqual([{ task: 1, minutes: 4 }]);
+    expect(onlyFits.recommended_minutes).toEqual([4, 4]);
+  });
+
+  it("W75 B: preserves the overlong-details-only result, text and next step byte for byte", () => {
+    const result = planResearch(menu({ tasks: [{ task: "Read a long related report", kind: "other",
+      could_change: "detail", minutes: [12, 12] }], steering_choice: "none" }), DEFAULT_RESEARCH_STEERING);
+    const bytes = JSON.stringify([result, planResearchText(result, new Set()), planNextStep(result)]);
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    expect(hash).toBe("b534dbec4ae5aea6b91a90367172c44cc03519e4951dc254ef60244deec548c8");
+    expect(result.recommended).toEqual([]);
+    expect(result.recommended_minutes).toEqual([0, 0]);
+  });
+
+  it("recommends what could change the conclusion first, then fits details within the check-back allowance", () => {
     const result = planResearch(menu(), DEFAULT_RESEARCH_STEERING);
-    // 1 (conclusion, 1-3: 2 min), then 2 (confidence, 1-5: 3 min) and 4 (0.5-3: 2 min): 7 minutes, within 10.
-    expect(result.recommended).toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 4, minutes: 2 }]);
-    expect(result.recommended_minutes).toEqual([3, 11]);
+    // 1, 2 and 4 take 7 minutes, then detail 3 fits in the remaining time.
+    expect(result.recommended).toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 3, minutes: 2 }, { task: 4, minutes: 2 }]);
+    expect(result.recommended_minutes).toEqual([4, 14]);
     // Balanced asks when the recommended tasks could take more than about 10 minutes (here 11), or unless the menu says
     // the person's choices could not steer the research (owner answer 284).
     expect(result.next).toBe("ask");
@@ -548,8 +576,8 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     // A smaller allowance keeps the first task even when it alone is longer.
     expect(planResearch(menu(), { ...DEFAULT_RESEARCH_STEERING, checkBackMinutes: 1 }).recommended)
       .toEqual([{ task: 1, minutes: 2 }]);
-    // Detail only: nothing recommended.
-    expect(planResearch(menu({ tasks: [TASKS[2]!] }), DEFAULT_RESEARCH_STEERING).recommended).toEqual([]);
+    // A detail-only task that fits is now recommended.
+    expect(planResearch(menu({ tasks: [TASKS[2]!] }), DEFAULT_RESEARCH_STEERING).recommended).toEqual([{ task: 1, minutes: 2 }]);
   });
 
   it("asks or goes on by the account's style, and follows the person's allocation once given", () => {
@@ -644,7 +672,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "3. Read the two longest forum threads on salt substitutes: adds detail only; about 1 to 3 min.",
       "4. Search studies for the muscle cramps people reported: could change how sure the answer is, studies checked " +
         "for what people reported; about 0.5 to 3 min.",
-      "Recommended: 1. 2 min, 2. 3 min, 4. 2 min, about 3 to 11 min in all; then about 4 to 10 min to check and " +
+      "Recommended: 1. 2 min, 2. 3 min, 3. 2 min, 4. 2 min, about 4 to 14 min in all; then about 4 to 10 min to check and " +
         "write the answer.",
       "How should I spend the time? Reply with task numbers and minutes, such as \"1. 5 min, 2. 4 min\", in your own " +
         "words, or \"you decide\".",
@@ -681,7 +709,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "allocation");
     expect(lastLine).not.toContain(JSON.stringify(TARGET));
     // A menu of detail alone: "you decide" means no more research.
-    const detail = planResearchText(planResearch(menu({ tasks: [TASKS[2]!] }), DEFAULT_RESEARCH_STEERING), new Set(),
+    const detail = planResearchText(planResearch(menu({ tasks: [{ ...TASKS[2]!, minutes: [12, 12] }] }), DEFAULT_RESEARCH_STEERING), new Set(),
       false, TARGET);
     expect(detail).toContain("\nNothing more is recommended: the open tasks add detail only.\nHow should I spend");
     expect(detail).toContain("such as \"continue\", no more research: check the answer with finalize_research and " +
@@ -747,7 +775,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     // Autonomous research goes on; a re-plan with nothing left to recommend checks and answers; the person's own new
     // allocation is followed.
     expect(planResearch(replan, { ...DEFAULT_RESEARCH_STEERING, style: "autonomous" }).next).toBe("go_on");
-    expect(planResearch(menu({ tasks: [DECLINED[0]!, TASKS[2]!], done: [1], steering_could_help: false }),
+    expect(planResearch(menu({ tasks: [DECLINED[0]!, { ...TASKS[2]!, minutes: [12, 12] }], done: [1], steering_could_help: false }),
       DEFAULT_RESEARCH_STEERING)).toMatchObject({ next: "go_on", recommended: [] });
     expect(planResearch(menu({ ...replan, allocation: [{ task: 3, minutes: 3 }, { task: 4, minutes: 1 }],
       person_answered: true }), DEFAULT_RESEARCH_STEERING)).toMatchObject({ next: "go_on",
@@ -1102,7 +1130,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     // The review of 12 Nov 2026: a menu of detail alone asks with nothing recommended; "you decide" ends the research
     // there, in next_step as in the text, since sending the empty recommendation would make the same menu ask again.
     const detailOnly = await manage({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), steering_choice: "Which outcome matters most to you?", tasks: [TASKS[2]!], plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", tasks: [{ ...TASKS[2]!, minutes: [12, 12] }], plain_answer_receipt: receipt } } });
     expect(detailOnly.structuredContent).toMatchObject({ researchMenu: { next: "ask", recommended: [] } });
     const detailStep = (detailOnly.structuredContent as { next_step: string }).next_step;
     expect(detailStep).toSatisfy((step: string) => step.startsWith(ASK_FIRST));
@@ -1113,7 +1141,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(text(detailOnly)).toContain("such as \"continue\", no more research: check the answer with " +
       "finalize_research and give it.");
     const emptyAnswer = await manage({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), steering_choice: "Which outcome matters most to you?", tasks: [TASKS[2]!], allocation: [], plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", tasks: [{ ...TASKS[2]!, minutes: [12, 12] }], allocation: [], plain_answer_receipt: receipt } } });
     expect(emptyAnswer.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
     await service.setResearchSteering("auth0|person", { style: "autonomous" });
     const autonomous = await manage({ action: "plan_research", later_inputs: { researchMenu: menu() } });
@@ -1228,7 +1256,7 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
       allocation: [{ task: 1, minutes: 3 }, { task: 3, minutes: 2 }], user_choice: "you decide" };
     const asItCame = accepted(await plan(sixthLater));
     expect(asItCame.researchMenu).toMatchObject({ next: "ask", allocation_not_used: true,
-      recommended: [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }] });
+      recommended: [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }, { task: 3, minutes: 1 }] });
     expect(asItCame.problems).toEqual(["later_inputs.researchMenu.allocation: not used; an allocation is the " +
       "person's answer only with person_answered true, which the call did not give", "AskRigor read " +
       "later_inputs.allocation as researchMenu.allocation: the allocation and done list go inside researchMenu, and " +
@@ -1920,7 +1948,7 @@ describe("an allocation needs the person's answer declared, on every account (ro
   const open = (overrides: Partial<ResearchMenuInput> = {}): ResearchMenuInput =>
     ({ research_target: OPEN_TARGET, steering_could_help: true, tasks: OPEN_TASKS, ...overrides });
   // AskRigor's own recommendation for this menu, and an allocation that differs from it in tasks and minutes.
-  const OWN = [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }];
+  const OWN = [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }, { task: 3, minutes: 1 }];
   const THEIRS = [{ task: 1, minutes: 1.5 }, { task: 3, minutes: 4 }];
   const planned = (plan: ResearchMenuInput, steering: ResearchSteering = DEFAULT_RESEARCH_STEERING,
     changed?: { digest: string; changed: boolean }) => planResearch(plan, steering, undefined, changed);
@@ -1983,14 +2011,14 @@ describe("an allocation needs the person's answer declared, on every account (ro
 
   it("uses an allocation only with person_answered true, and plans as if none had come without it", () => {
     expect(planResearch(open(), DEFAULT_RESEARCH_STEERING)).toMatchObject({ next: "ask", recommended: OWN,
-      recommended_minutes: [2, 6] });
+      recommended_minutes: [2, 8] });
     expect(PERSON_ANSWER_DECLARED).toBe("an allocation is the person's answer only with person_answered true");
     // Sent without the declaration, or with false: not used. The recommendation is AskRigor's own, the menu asks,
     // and the stop comes before anything else in the text and in next_step, with the ask after it.
     for (const overrides of [{ allocation: THEIRS }, { allocation: THEIRS, person_answered: false }]) {
       const result = planned(open(overrides));
       expect(result, JSON.stringify(overrides)).toMatchObject({ next: "ask", allocation_not_used: true,
-        recommended: OWN, recommended_minutes: [2, 6] });
+        recommended: OWN, recommended_minutes: [2, 8] });
       expect(allocationNotUsedStop(result)).toBe(STOP);
       const words = planResearchText(result, new Set(), true, OPEN_TARGET,
         youDecideLaterInputs(open(overrides), result)).split("\n");
@@ -2063,13 +2091,13 @@ describe("an allocation needs the person's answer declared, on every account (ro
     ] as const) {
       const result = planned(plan, steering);
       expect(result).toMatchObject({ next: "go_on", allocation_not_used: true, recommended: OWN,
-        recommended_minutes: [2, 6] });
+        recommended_minutes: [2, 8] });
       expect(allocationNotUsedStop(result)).toBe(OWN_TASKS);
       const words = planResearchText(result, new Set(), true, OPEN_TARGET).split("\n");
       expect(words).toHaveLength(2);
       expect(words[0]).toBe(OWN_TASKS);
       expect(words[1]).toMatch(/^The menu to show the person, in their language, numbered as here/u);
-      expect(words[1]).toContain("Recommended: 1. 2 min, 2. 2 min, about 2 to 6 min in all.");
+      expect(words[1]).toContain("Recommended: 1. 2 min, 2. 2 min, 3. 1 min, about 2 to 8 min in all.");
       expect(planNextStep(result)).toContain(`${OWN_TASKS} `);
       // Where the research goes on, the way back after a stop says an allocation goes with the declaration.
       expect(words[1]).toContain(AFTER_A_STOP);
@@ -2156,8 +2184,8 @@ describe("an allocation needs the person's answer declared, on every account (ro
     for (const gone of AS_THEY_ARE) expect(lines.join("\n") + planNextStep(result)).not.toContain(gone);
     // An ask with nothing recommended, or for a research target that is not the registered one, hands over no call:
     // its rule and next_step still say the person's allocation goes with the declaration.
-    const detail = planned(open({ tasks: [OPEN_TASKS[2]!] }));
-    expect(youDecideLaterInputs(open({ tasks: [OPEN_TASKS[2]!] }), detail)).toBeUndefined();
+    const detail = planned(open({ tasks: [{ ...OPEN_TASKS[2]!, minutes: [12, 12] }] }));
+    expect(youDecideLaterInputs(open({ tasks: [{ ...OPEN_TASKS[2]!, minutes: [12, 12] }] }), detail)).toBeUndefined();
     expect(planResearchText(detail, new Set(), false, OPEN_TARGET).split("\n").at(-1)).toContain(
       `as a list of {task, minutes}${DECLARED}; for "you decide", or a reply that leaves the choice to you such as ` +
       "\"continue\", no more research: check the answer with finalize_research and give it.");
@@ -2847,10 +2875,10 @@ describe("the light lane and the step aside of AskRigor's own plan (owner answer
     const detail = planResearch(light({ tasks: [{ ...READ, could_change: "detail" }] }), DEFAULT_RESEARCH_STEERING);
     expect(detail).toMatchObject({ next: "go_on", lane: "light", recommended: [{ task: 1, minutes: 2 }] });
     expect(planResearchText(detail, new Set(), false, LOOKUP_TARGET)).not.toContain("Nothing more is recommended");
-    // The same task on a menu that is not light is still left out of the recommendation.
+    // The same short detail also fits in a non-light menu under W75.
     const research = planResearch(light({ lane: undefined, tasks: [{ ...READ, could_change: "detail" }] }),
       DEFAULT_RESEARCH_STEERING);
-    expect(research.recommended).toEqual([]);
+    expect(research.recommended).toEqual([{ task: 1, minutes: 2 }]);
   });
 
   it("holds a light menu with another research target back as any menu, with the warning and no go-ahead", () => {
@@ -3274,9 +3302,9 @@ describe("learn mode's words and record (owner answer 303a)", () => {
 
   it("records a menu only from a call that carries the person's answer, and tells \"you decide\" by the recommendation",
     () => {
-      // menu(): AskRigor recommends 1 (2 min), 2 (3 min) and 4 (2 min); 3 adds detail only.
+      // menu(): the first pass plus detail 3, which fits within the allowance.
       expect(planResearch(menu(), DEFAULT_RESEARCH_STEERING).recommended)
-        .toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 4, minutes: 2 }]);
+        .toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 3, minutes: 2 }, { task: 4, minutes: 2 }]);
       expect(menuChoiceOf(menu(), DEFAULT_RESEARCH_STEERING, null)).toBeUndefined();
       // An allocation without person_answered true, or one naming no open task, is not an answer.
       for (const unanswered of [{ allocation: [{ task: 1, minutes: 2 }] },
@@ -3292,7 +3320,7 @@ describe("learn mode's words and record (owner answer 303a)", () => {
         reason: null, tasks: [
           { kind: "full_text", could_change: "conclusion", recommended: true, minutes: 2 },
           { kind: "study_search", could_change: "confidence", recommended: true, minutes: 3 },
-          { kind: "forum_thread", could_change: "detail", recommended: false, minutes: 0 },
+          { kind: "forum_thread", could_change: "detail", recommended: true, minutes: 2 },
           { kind: "study_search", could_change: "confidence", recommended: true, minutes: 2 },
         ] });
       expect(menuChoiceOf(menu({ allocation: [...youDecide.allocation!].reverse(), person_answered: true }),
@@ -3303,7 +3331,7 @@ describe("learn mode's words and record (owner answer 303a)", () => {
       DEFAULT_RESEARCH_STEERING, "Trials matter most to me.")!;
       expect(own).toMatchObject({ youDecide: false, reason: "Trials matter most to me." });
       expect(own.tasks.map(({ minutes }) => minutes)).toEqual([1.5, 0, 4, 0]);
-      expect(own.tasks.map(({ recommended }) => recommended)).toEqual([true, true, false, false]);
+      expect(own.tasks.map(({ recommended }) => recommended)).toEqual([true, true, true, false]);
       // A light menu keeps its lane; and nothing of a task's words is in the record.
       const light = menuChoiceOf(menu({ tasks: [TASKS[0]!], lane: "light", allocation: [{ task: 1, minutes: 3 }],
         person_answered: true }), DEFAULT_RESEARCH_STEERING, null)!;
@@ -3799,7 +3827,7 @@ describe("the shown plan and a person's steer (22 Nov 2026)", () => {
       expect(words).toContain(READING_FIRST);
       expect(words.split(READING_FIRST)).toHaveLength(2);
       expect(words).toContain("the recommended tasks, numbered, each with its rough minutes");
-      expect(words).toContain("then the total with the check and the answer: about 7 to 21 min.");
+      expect(words).toContain("then the total with the check and the answer: about 8 to 24 min.");
       expect(words).toContain(style === "autonomous" ? "You chose research that doesn't stop to ask." :
         "I didn't wait for your answer before starting.");
       expect(words).toContain("To change the plan, tell me what to change (stop me first if I'm still working).");
