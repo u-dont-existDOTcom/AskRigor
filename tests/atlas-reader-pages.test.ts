@@ -399,7 +399,7 @@ describe("a finding's page in the reader layout", () => {
       "Who it applies to</dt><dd>Adults with Velmor syndrome; not tested in children.",
       "What was studied</dt><dd>Records of 12,000 adults", "Numbers from:",
       "What it shows, and what it doesn’t", "What would change it</h2>\n<p>A trial that gives zentarine",
-      "The finding as the research recorded it", "In the zentarine cohort the association attenuated",
+      "Research record — for checking the finding", "In the zentarine cohort the association attenuated",
       "Whom it applies to</dt><dd>Adults with Velmor syndrome in one registry.",
       "What would change it</dt><dd>A replication with patient-level data.", "Sources", "How this page was made"];
     let at = -1;
@@ -426,8 +426,8 @@ describe("a finding's page in the reader layout", () => {
     expect(html).toContain('<h1 class="claim">In the zentarine cohort');
     expect(html).toContain('How much</dt><dd><p class="big-line"><span class="cue cue-low">Possibly</span> Velmor flare: 3 in 100 with zentarine, 2 in 100 with no zentarine, over one year.</p>');
     expect(html).not.toContain("Numbers from:");
-    expect(html).not.toContain("The finding as the research recorded it");
-    expect(html).toContain("More about this finding");
+    expect(html).toContain("Research record — for checking the finding");
+    expect(html).not.toContain("More about this finding");
   });
 
   it.each([
@@ -596,7 +596,7 @@ describe("a finding's page in the reader layout, next version", () => {
 
   it("folds the research record, the sources and how the page was made, keeping their words", () => {
     const html = page(finding({ reader: READER_WITH_STUDIES }));
-    expect(html).toContain('<details class="fold" id="recorded">\n<summary><h2>The finding as the research recorded it</h2></summary>');
+    expect(html).toContain('<details class="fold" id="recorded">\n<summary><h2>Research record — for checking the finding</h2></summary>');
     expect(html).toContain('<details class="fold" id="sources">\n<summary><h2>Sources (2)</h2></summary>');
     expect(html).toContain('<details class="fold made" id="made">\n<summary><h2>How this page was made</h2></summary>');
     expect(html).toContain("In the zentarine cohort the association attenuated");
@@ -906,4 +906,18 @@ describe("W76 point 5: sources behind the numbers and the record", () => {
     expect(page).not.toContain("used for the summary above");
     expect(page).not.toContain("Numbers from:");
   });
+});
+
+it("W76 point 6: the record marks the quick answer as an example, without inventing a test", () => {
+  const example = "Example of a quick answer that misses something (not AskRigor’s advice)";
+  const shown = finding({ reader: READER });
+  const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+  expect(on).toContain("Research record — for checking the finding");
+  expect(on).toContain(`<dt>${example}</dt><dd>Large studies are reassuring overall.</dd>`);
+  expect(on).toContain("The sensitivity analysis narrows one explanation.");
+  expect(on).not.toContain("A separate AI found that a quick AI answer misses it.");
+  expect(readerPage({ ...shown, shownBy: "quick_answer_test", shownTestVerdict: "pass" })).toContain("A separate AI found that a quick AI answer misses it.");
+  expect(off).not.toContain(example);
+  expect(off).toContain("Large studies are reassuring overall.");
 });

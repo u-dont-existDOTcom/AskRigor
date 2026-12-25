@@ -2076,7 +2076,7 @@ function renderReaderFinding(model: AtlasFindingModel, participationView?: Atlas
     : finding.question !== null ? html`<p class="question"><span class="eyebrow">The question</span> ${personText(finding, "question")}</p>`
       : "";
   const usual = finding.usualAnswer === null && finding.whyNotUsual === null ? "" : html`<dl class="facts">
-${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt><dd>${personText(finding, "usualAnswer")}</dd>
+${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that misses something (not AskRigor’s advice)</dt><dd>${personText(finding, "usualAnswer")}</dd>
 `}${finding.whyNotUsual === null ? "" : html`<dt>Why this finding isn’t it</dt><dd>${personText(finding, "whyNotUsual")}</dd>
 `}</dl>
 `;
@@ -2131,7 +2131,7 @@ ${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)
 <h2 id="change">What would change it</h2>
 <p>${text?.wouldChange ?? personText(finding, "whatWouldChangeIt")}</p>
 </section>
-`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${numbersPart}${folded("recorded", text === undefined ? "More about this finding" : "The finding as the research recorded it", html`${text === undefined ? ""
+`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${numbersPart}${folded("recorded", "Research record — for checking the finding", html`${text === undefined ? ""
     : html`<p class="recorded-claim">${personText(finding, "claim")}</p>
 `}${recorded.length === 0 ? "" : html`<dl class="facts">
 ${joined(recorded, "\n")}
