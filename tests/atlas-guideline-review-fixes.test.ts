@@ -48,3 +48,18 @@ it("guideline report options have unique keys, a blank choice and the general op
   expect(finding).toContain('<option value="invented">Invented sentence</option>');
   expect(finding).not.toContain("Choose a sentence");
 });
+
+import { guidelineView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+it("report status only holds a mark a page would otherwise earn", () => {
+  for(const status of [true,"unavailable"] as const){
+    const noMark=atStep(2), earns=atStep(5);
+    expect(guidelineView(noMark,day).mark).toBe(false);
+    expect(guidelineView(earns,day).mark).toBe(true);
+    const noMarkView=guidelineView(noMark,day,status), earnsView=guidelineView(earns,day,status);
+    expect(noMarkView.hold).toContain(status===true?"Someone reported an error":"could not check right now");
+    expect(noMarkView.hold).not.toContain("mark is on hold");
+    expect(renderGuideline(noMark,day,status)).not.toContain("mark is on hold");
+    expect(earnsView.hold).toContain("mark is on hold");
+    expect(earnsView.mark).toBe(false);
+  }
+});

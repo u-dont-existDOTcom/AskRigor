@@ -534,6 +534,8 @@ const coverageNames = { roster: "Who was on the panel", money: "Company payments
 export const GUIDELINE_HOLDS = {
   unavailable: "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold.",
   reopened: "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold.",
+  unavailableWithoutMark: "AskRigor could not check right now whether an error has been reported on this page.",
+  reopenedWithoutMark: "Someone reported an error on this page. AskRigor is checking it again.",
 } as const;
 
 export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean | "unavailable" = false) {
@@ -598,8 +600,8 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   // List rows remain anonymous; named record lines and source folds are on the detail page.
   const anonymous = (l: Line) => line(e.people.reduce((text,p) => text.replaceAll(p.name, "a panel member"), l.text), l.refs);
   return { ...result, recordResult, completeness, earlierLines, assumptionLines, checkAssumptionLines, unplacedLines,
-    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listCheckAssumptionLines: checkAssumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? GUIDELINE_HOLDS.unavailable
-    : reopened ? GUIDELINE_HOLDS.reopened : "",
+    listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listCheckAssumptionLines: checkAssumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? (result.mark ? GUIDELINE_HOLDS.unavailable : GUIDELINE_HOLDS.unavailableWithoutMark)
+    : reopened ? (result.mark ? GUIDELINE_HOLDS.reopened : GUIDELINE_HOLDS.reopenedWithoutMark) : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e, result),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, e.periodRefs ?? [...c.money.refs, ...c.threeYears.refs]),
