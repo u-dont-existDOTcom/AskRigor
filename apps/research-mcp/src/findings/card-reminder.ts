@@ -27,7 +27,9 @@ export const FINDINGS_CARD_REMINDER = "This check passed with no findings_card, 
   "later_inputs.findings_card holding the answer's findings that a plain web search of the problem wouldn't give. " +
   "Harms and safety signals the research found count, even outside the question asked (an adverse-event imbalance " +
   "in a trial, say), and so does a finding resting on forum reports alone, given in forum_signal with its certainty " +
-  "and each person counted once. Send no card only when no finding qualifies, or when the person asked not to save " +
+  "and each person counted once. Within the card's five-finding limit, keep the answer's decision-changing primary " +
+  "result as well as distinct secondary results, including uncertain unintended effects, with their actual comparator, " +
+  "certainty and reading depth. Send no card only when no finding qualifies, or when the person asked not to save " +
   "their findings.";
 
 export interface FindingsCardReminderInput {

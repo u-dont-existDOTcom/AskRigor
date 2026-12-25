@@ -2024,6 +2024,8 @@ export interface FinalizeResearchOptions {
   newsPubmedFallback?: { doi: string; pmid: string };
   /** Told whether this research read YouTube comments, for a kept copy of a card that wasn't saved to leave them out. */
   onCommentsRead?: (read: boolean) => void;
+  /** Canonical receipt-backed discussion thread digests; generic web pages count only when declared as discussion. */
+  onDiscussionThreadsRead?: (threads: ReadonlySet<string>) => void;
   /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
   onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
   /**
@@ -2535,6 +2537,8 @@ export function finalizeResearch(
   for (const [thread, { reader }] of forumReads) {
     if (reader === "reddit") communityThreads.add(thread);
   }
+  // The dossier uses this same classification, not every page returned by the forum reader (#546).
+  options.onDiscussionThreadsRead?.(communityThreads);
   const communityReadUrls = new Set([...communityThreads,
     ...[...forumThreadAliases].flatMap(([alias, thread]) => communityThreads.has(thread) ? [alias] : [])]);
   for (const note of communityReadingNotes(input.community_reading ?? [], verified)) {
@@ -4830,7 +4834,7 @@ export function finalizeResearch(
     if (!fullResearchPending && findingsOpen(options) && input.findings_card === undefined && !parsed.droppedFindingsCard && citable) {
       cardRequested = true;
       requireDeclaration(
-        joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
+        joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person. Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, certainty and reading depth."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
           options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "",
           // Owner answer 219b: once comments were read, each finding says whether it draws on them.
           !commentsRead ? "" : joinRules(" This research read YouTube comments, so each finding also gives ",

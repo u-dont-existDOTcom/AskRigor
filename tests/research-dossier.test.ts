@@ -41,6 +41,7 @@ import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-fi
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
 import { FindingsSaveService, findingsThreadKey } from "../apps/research-mcp/src/findings/service.js";
 import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { forumThreadDigest, forumPageDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { AtlasSourceCheckCache } from "../apps/research-mcp/src/findings/source-checks.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
@@ -295,6 +296,74 @@ describe("a research dossier's record and its checks", () => {
     expect(await saveResearchDossier(store, request({ dossier: { given: false }, shortLookup: true }))).toBeUndefined();
     expect(await saveResearchDossier(store, request({ dossier: { given: false }, validatedSources: 0 }))).toBeUndefined();
     expect(store.snapshot()).toEqual([]);
+  });
+
+  it("flags a declared decision-changing finding with no card place without changing the save gate", async () => {
+    const dossier = complexDossier();
+    // Declare two independently material outcomes; the card covers only the second.
+    for (const finding of dossier.findings) finding.importance = "context";
+    dossier.findings[0].importance = "decision_changing";
+    dossier.findings[0].card_finding = "none";
+    dossier.findings[1].importance = "decision_changing";
+    dossier.findings[1].card_finding = 1;
+    const store = new InMemoryResearchDossierStore();
+    const omitted = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
+    expect(omitted?.disposition?.status).toBe("saved");
+    expect(omitted?.note).toContain("Card coverage not established");
+    expect(omitted?.note).toContain("findings[0].card_finding");
+    expect(omitted?.note).not.toContain("findings[1].card_finding");
+    expect(omitted?.note).not.toContain(dossier.findings[0].claim);
+    expect(omitted?.note).toContain("Declared not on the saved card: findings[0].card_finding");
+    expect(omitted?.note).toContain("This note reports the declarations; it does not change the checked answer or saved card, or authorize another check.");
+    expect(omitted?.note).not.toContain("record what is not represented");
+    const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect(read?.payload?.findings).toHaveLength(dossier.findings.length);
+
+    // Missing declaration is not proof of an omitted conclusion, but cannot establish coverage.
+    delete dossier.findings[0].card_finding;
+    const missing = await saveResearchDossier(store, request({ cardFindings: 1, dossier: { given: true, value: dossier } }));
+    expect(missing?.note).toContain("No card place declared, so coverage is unknown: findings[0].card_finding");
+    expect(missing?.note).not.toContain("Declared not on the saved card:");
+
+    // A validated declared mapping is not a meaning judgment. No additional note merely for the mappings.
+    dossier.findings[0].card_finding = 2;
+    const mapped = await saveResearchDossier(store, request({ cardFindings: 2, dossier: { given: true, value: dossier } }));
+    expect(mapped?.disposition?.status).toBe("saved");
+    expect(mapped?.note).toBeUndefined();
+
+    // A dossier may appropriately exist without a card; there is no card coverage promise to review.
+    delete dossier.findings[0].card_finding;
+    delete dossier.findings[1].card_finding;
+    const noCard = await saveResearchDossier(store, request({ cardId: undefined, dossier: { given: true, value: dossier } }));
+    expect(noCard?.disposition?.status).toBe("saved");
+    expect(noCard?.note).toBeUndefined();
+  });
+
+  it("saves an otherwise valid dossier with an unresolvable declared card place, with or without a card", async () => {
+    const dossier = complexDossier();
+    dossier.findings[0].card_finding = 2;
+    for (const options of [
+      { cardFindings: 1 },
+      { cardId: undefined, cardFindings: 0 },
+      { cardId: undefined, cardFindings: undefined },
+    ]) {
+      const store = new InMemoryResearchDossierStore();
+      const saved = await saveResearchDossier(store, request({ ...options, dossier: { given: true, value: dossier } }));
+      expect(saved?.disposition).toMatchObject({ status: "saved" });
+      expect(saved?.note).toContain("Card place did not resolve");
+      expect(saved?.note).toContain("findings[0].card_finding");
+      expect(saved?.note).not.toContain(dossier.findings[0].claim);
+      const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+      expect(read?.payload?.findings).toHaveLength(dossier.findings.length);
+    }
+  });
+
+  it("tells the AI to keep primary and secondary decision-changing findings and to declare their card places", async () => {
+    const missing = await saveResearchDossier(new InMemoryResearchDossierStore(), request({ dossier: { given: false } }));
+    expect(missing?.note).toContain("declare it for each decision-changing finding when also sending a card");
+    expect(missing?.note).toContain("keep the primary result as well as distinct secondary results, including uncertain " +
+      "adverse or unintended effects");
+    expect(missing?.note).toContain("The limited card is not the whole dossier.");
   });
 
   it("refuses on value, scope, consent and an unpassed check, storing nothing", async () => {
@@ -594,6 +663,51 @@ describe("problems the AI can act on: the ids' and the forms' rules, said in the
     expect(corrected?.disposition.status).toBe("saved");
   });
 
+  it("gives path-specific shape repairs, never the refused values or unknown key names", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const refused = await saveResearchDossier(store, withDossier((dossier) => {
+      dossier.findings[0].kind = "private-refused-value";
+      dossier.results[0].figure.option_total = "private-incorrect-count";
+      dossier.studies[0]["private-unknown-key"] = "private-extra-value";
+    }));
+    expect(refused?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed" });
+    const shape = refused?.disposition?.explanations?.shape;
+    expect(shape).toContain("findings[0].kind: use one of");
+    expect(shape).toContain("helps");
+    expect(shape).toContain("results[0].figure.option_total: expected number");
+    expect(shape).toContain("studies[0]: remove fields not in the shape");
+    expect(refused?.note).toContain("findings[0].kind: use one of");
+    expect(JSON.stringify(refused)).not.toMatch(/private-(refused-value|incorrect-count|unknown-key|extra-value)/u);
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("reconciles unread and search receipt problems against exact tool data without authorizing extra checks", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const dossier = complexDossier();
+    const correctQuery = dossier.searches[0].query;
+    const correctIdentifiers = dossier.studies[0].identifiers;
+    dossier.searches[0].query = "A query that was never run";
+    dossier.studies[0].identifiers = ["PMID 99999999"];
+    const bad = await saveResearchDossier(store, request({ dossier: { given: true, value: dossier } }));
+    expect(bad?.disposition).toMatchObject({ status: "insufficient", problems: expect.arrayContaining([
+      { path: "searches[0]", rule: "search_not_in_receipts" }, { path: "results[0].study", rule: "result_study_not_read" },
+    ]) });
+    expect(bad?.disposition?.explanations?.search_not_in_receipts).toContain("exact tool-returned search data");
+    expect(bad?.disposition?.explanations?.result_study_not_read).toContain("exact version");
+    expect(bad?.note).toContain("Copy the original receipt strings from structured tool results");
+    expect(bad?.note).toContain("do not make another check solely to repair it");
+    expect(store.snapshot()).toEqual([]);
+    // The fixture supplies the original structured evidence, not a fabricated receipt or re-created digest.
+    dossier.searches[0].query = correctQuery;
+    dossier.studies[0].identifiers = correctIdentifiers;
+    const corrected = await saveResearchDossier(store, request({ dossier: { given: true, value: dossier } }));
+    expect(corrected?.disposition?.status).toBe("saved");
+    const read = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect(researchDossierDigest(read!.payload)).toBe(read!.payloadSha256);
+    expect(read?.payload?.studies).toEqual(expect.arrayContaining([expect.objectContaining({ id: "s1", read: "abstract" })]));
+    expect(read?.payload?.searches).toEqual(expect.arrayContaining([expect.objectContaining({ query: correctQuery })]));
+  });
+
   it("explains every rule the checks name, once, however many problems break it", async () => {
     const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), withDossier((dossier) => {
       dossier.findings[0].rests_on = ["r9", "community"];
@@ -702,6 +816,32 @@ describe("finalize_research saves the dossier of a free contributor's research",
       people_reports: { status: "not_researched", reason: "No real-world outcome." },
     },
   };
+
+  it("saves the dossier when finalize_research drops a malformed card with a declared place", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const access = await accessService();
+    const finalize = finalizeTool({ researchContributorAccessService: access, findingsLibrary: true,
+      researchDossiers: store,
+      findingsKeep: async () => ({ status: "not_kept", reason: "not_available" }),
+      findingsSave: async () => { throw new Error("The dropped card must not be saved"); },
+    });
+    const dossier = { ...DOSSIER, findings: [{ ...DOSSIER.findings[0], card_finding: 1 }] };
+    const base = call({ research_dossier: dossier });
+    const result = await finalize({ ...base, findings_card: { ...base.findings_card, findings: [{}] } });
+    const structured = result.structuredContent as Record<string, any>;
+    expect(structured.status).toBe("ready_with_limits");
+    expect(structured.findings_card).toMatchObject({ status: "rejected",
+      problems: expect.arrayContaining([expect.stringContaining("malformed findings card was dropped")]) });
+    expect(structured.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+    expect(structured.notes).toEqual(expect.arrayContaining([
+      expect.stringContaining("Card place did not resolve: findings[0].card_finding"),
+    ]));
+    expect(store.snapshot()).toHaveLength(1);
+    const read = await store.readVersion(access.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(read?.payload?.findings).toMatchObject([{ claim: dossier.findings[0]!.claim }]);
+    expect(read?.payload).not.toHaveProperty("card_number");
+  });
 
   it("suppresses owner guidance and copy preparation for a call marked saving off", async () => {
     const service = await accessService();
@@ -883,6 +1023,279 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(JSON.stringify(result.content)).toContain(line);
     expect(JSON.stringify(result.content)).not.toContain("card_reference");
     if (held || reading === "parked") expect(JSON.stringify(result.content)).not.toContain("/atlas/findings/P-1001");
+  });
+
+  it("counts only a discussion classified by this final check, not an article retrieved by the forum reader", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const article = "https://journal.example.net/briefs/fictional-policy";
+    const thread = "https://forum.example.org/t/fictional-policy/9081";
+    const page = (url: string, complete: string) => issueResearchReceipt("forum_thread_read", {
+      u: forumThreadDigest(url), w: forumPageDigest(url), v: "page", n: 100, e: complete,
+    }, { secret: SECRET });
+    const store = new InMemoryResearchDossierStore();
+    const account = await accessService();
+    const finalize = finalizeTool({ researchContributorAccessService: account, researchDossiers: store });
+    const base = call();
+    const discussion = { community: "Fictional Forum", platform: "forum", queries: ["fictional policy discussion"],
+      thread_selection: "all_found", threads_read: [{ url: thread }],
+      benefit_reports: "One person described an equipment change.", no_effect_reports: "None in the supplied page.",
+      adverse_reports: "None in the supplied page.", effect_on_answer: "The partial thread cannot establish prevalence." };
+    const dossier = { ...DOSSIER, coverage: { ...DOSSIER.coverage, people_reports: { status: "entries" } },
+      community: { threads: [article, thread], people: { better: 1, no_change: 0, worse: 0, mixed: 0 },
+        report_quality: { detailed: 1, measured: 0, bare: 0 } },
+      open_trails: ["The discussion was only partly read; the rest is open."] };
+    const input = { ...base, receipts: [...base.receipts, page(article, "1"), page(thread, "0")],
+      community_searches: [discussion] };
+    const refused = await finalize({ ...input, later_inputs: { research_dossier: dossier } });
+    expect(refused.structuredContent?.research_dossier).toMatchObject({ status: "insufficient", problems: [
+      { path: "community.threads[0]", rule: "community_thread_not_read" },
+    ] });
+    const explanation = (refused.structuredContent?.research_dossier as Record<string, any>)
+      .explanations.community_thread_not_read;
+    expect(explanation).toContain("the calling AI declares the page as a discussion");
+    expect(explanation).toContain("a verified reading receipt");
+    expect(explanation).not.toContain("the final check declares");
+    expect(store.snapshot()).toEqual([]);
+    dossier.community.threads = [thread];
+    const accepted = await finalize({ ...input, later_inputs: { research_dossier: dossier } });
+    expect(accepted.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+    const read = await store.readVersion(account.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(read?.payload?.community).toMatchObject({ threads_read: 1 });
+    expect(read?.payload?.open_trails).toEqual(dossier.open_trails);
+    expect(JSON.stringify(read?.payload)).not.toContain(article);
+  });
+
+  it("saves a dossier that cites a read discussion by the other link it was read at", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const thread = "https://forum.example.org/t/fictional-policy/9081";
+    const givenLink = "https://forum.example.org/short/fp-9081";
+    expect(forumThreadDigest(givenLink)).not.toBe(forumThreadDigest(thread));
+    const read = issueResearchReceipt("forum_thread_read", {
+      u: forumThreadDigest(thread), ur: forumThreadDigest(givenLink), w: forumPageDigest(thread), v: "page", n: 100, e: "0",
+    }, { secret: SECRET });
+    const store = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), researchDossiers: store });
+    const base = call();
+    const result = await finalize({ ...base, receipts: [...base.receipts, read],
+      community_searches: [{ community: "Fictional Forum", platform: "forum", queries: ["fictional policy discussion"],
+        thread_selection: "all_found", threads_read: [{ url: givenLink }],
+        benefit_reports: "One person described an equipment change.", no_effect_reports: "None in the supplied page.",
+        adverse_reports: "None in the supplied page.", effect_on_answer: "The partial thread cannot establish prevalence." }],
+      later_inputs: { research_dossier: { ...DOSSIER,
+        coverage: { ...DOSSIER.coverage, people_reports: { status: "entries" } },
+        community: { threads: [givenLink], people: { better: 1, no_change: 0, worse: 0, mixed: 0 },
+          report_quality: { detailed: 1, measured: 0, bare: 0 } },
+        open_trails: ["The discussion was only partly read; the rest is open."] } } });
+    expect(result.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+  });
+
+  // #546: fictional child-restraint-law data, not the report's real paper or estimates.
+  async function materialFindingsCase(saveCard = true) {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const primary = "10.99999/fictional-restraint-fertility";
+    const secondary = "10.99999/fictional-restraint-switching-working-paper";
+    const unreadVersion = "10.99999/fictional-restraint-switching-journal";
+    const primaryQuote = "The abstract reports an adjusted difference in the probability of a subsequent birth of minus 6 percentage points (95% interval minus 10 to minus 2) versus towns without the restraint rule; this is an association, not a proven cause.";
+    const secondaryQuote = "The working paper reports a 12-point shift from seat belts to child seats versus towns without the restraint rule; method details remain incomplete.";
+    const question = "Interpret the supplied fictional child-restraint policy estimates, including their limitations.";
+    const reason = "The fixture interprets supplied model estimates, not new firsthand accounts.";
+    const answer = `${primaryQuote} [Abstract](https://doi.org/${primary})\n\n${secondaryQuote} [Working paper](https://doi.org/${secondary})\n\n${communitySkipCaveat(reason)}`;
+    const asReturned = [
+      issueResearchReceipt("pubmed_record", { pmid: "90000111", doi: primary, abs: "1" }, { secret: SECRET }),
+      issueResearchReceipt("full_text_lead", { doi: primary, state: "ABSTRACT_ONLY" }, { secret: SECRET }),
+      issueResearchReceipt("study_audit", { id: secondary, doi: secondary, status: "complete_no_unresolved_fields" }, { secret: SECRET }),
+    ];
+    const card = {
+      ...CARD, question, usual_answer: "A general answer might only mention restraint switching.",
+      public_value: { scope: "public", who_else: "Readers evaluating child-restraint rules",
+        what_it_changes: "The primary fertility association matters separately from substitution." },
+      topic: { key: "fictional-restraint-policy", label: "Child-restraint policy" },
+      open_leads: ["Read the eventual journal version separately."],
+      findings: [
+        { ...CARD.findings[0], claim: primaryQuote, answer_quote: primaryQuote, certainty: "low",
+          applies_to: "Towns in the model", sources: [primary], tags: [], kind: "harm", subject: "Child-restraint rule",
+          direction: "harm", numbers: [], why_not_usual: "Restraint changes are not the only result.",
+          what_would_change_it: "Independent estimates and a full method audit." },
+        { ...CARD.findings[0], claim: secondaryQuote, answer_quote: secondaryQuote, certainty: "moderate",
+          applies_to: "Towns in the working paper", sources: [secondary], tags: ["full_text_read"], kind: "effect",
+          subject: "Child-restraint rule", direction: "descriptive", numbers: [],
+          why_not_usual: "The restraint switching is separately quantified.",
+          what_would_change_it: "Independent data and the later publication's own reading." },
+      ],
+    };
+    const dossier = {
+      ...DOSSIER, question, topic: { key: "fictional-restraint-policy", name: "Child-restraint policy" },
+      value: { saves_work: "substantial", adds: ["f1", "f2"], reason: "Two distinct model estimates and their limitations." },
+      studies: [
+        { id: "s1", identifiers: [primary], kind: "human_observational", decision: "used" },
+        { id: "s2", identifiers: [secondary], kind: "human_observational", decision: "used" },
+      ],
+      results: [
+        { id: "r1", study: "s1", outcome: "Subsequent birth", comparator: "Towns without the rule", direction: "harm",
+          certainty: "low", figure: { kind: "value", value: -6, unit: "percentage points", measure: "adjusted difference" },
+          provenance: "reported" },
+        { id: "r2", study: "s2", outcome: "Restraint switching", comparator: "Towns without the rule", direction: "unclear",
+          certainty: "moderate", figure: { kind: "value", value: 12, unit: "percentage points", measure: "difference" },
+          provenance: "reported" },
+      ],
+      findings: [
+        { id: "f1", claim: primaryQuote, certainty: "low", kind: "harms", applies_to: "Towns in the model", rests_on: ["r1"],
+          what_would_change_it: "Independent estimates and a full method audit.", importance: "decision_changing", card_finding: 1 },
+        { id: "f2", claim: secondaryQuote, certainty: "moderate", kind: "mixed", applies_to: "Towns in the working paper",
+          rests_on: ["r2"], what_would_change_it: "The separately read publication.", importance: "decision_changing", card_finding: 2 },
+      ],
+      open_trails: ["Read the eventual journal version separately."],
+    };
+    const publications = new InMemoryAtlasPublicationStore();
+    const github = new FakeGitHub();
+    const library = new FindingsSaveService({
+      receiptSecret: () => SECRET,
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+      queue: new GitHubFindingsQueue({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+        fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+      protocols: async () => [], version: "0.1.0", build: "0123abc",
+      publisher: new AtlasCardPublisher({ store: publications, showOnPages: true }),
+    });
+    const store = new InMemoryResearchDossierStore();
+    const service = await accessService();
+    const source = new InMemoryAtlasPageSource({ publications });
+    const finalize = finalizeTool({ researchContributorAccessService: service, findingsLibrary: true,
+      researchDossiers: store, atlasLookupSource: source,
+      findingsKeep: async () => ({ status: "not_kept", reason: "not_available" }),
+      findingsSave: async (input, context) => {
+        if (!saveCard) return { status: "not_saved", reason_code: "queue_service_unavailable", retryable: false };
+        const saved = await library.save(input, context);
+        await library.publicationsSettled();
+        return saved;
+      } });
+    const initial = {
+      ...call(), research_target: question, not_relevant_reason: reason,
+      commercial_review_applicability: { status: "not_applicable", reason: "This is interpretation of supplied policy estimates." },
+      receipts: asReturned, key_sources: [
+        { id: primary, status: "lead_only", read_depth: "abstract_only", answer_marker: "Abstract" },
+        { id: secondary, status: "validated", read_depth: "full_text_audited", answer_marker: "Working paper" },
+      ],
+      answer_draft: answer, findings_card: card,
+    };
+    return { primaryQuote, secondaryQuote, unreadVersion, answer, asReturned, dossier, github, store, service, source, finalize, initial };
+  }
+
+  it("reports the omitted primary fertility finding after the #546 card passes; the dossier alone retains it", async () => {
+    const { primaryQuote, secondaryQuote, dossier, github, store, service, source, finalize, initial } =
+      await materialFindingsCase();
+    const incompleteCard = { ...initial.findings_card, findings: [initial.findings_card.findings[1]!] };
+    // The checked answer and the dossier declare both findings, but the card omits the primary one.
+    const incompleteDossier = { ...dossier, findings: [
+      { ...dossier.findings[0]!, card_finding: "none" },
+      { ...dossier.findings[1]!, card_finding: 1 },
+    ] };
+    const result = await finalize({ ...initial, findings_card: incompleteCard,
+      later_inputs: { research_dossier: incompleteDossier } });
+    const passed = result.structuredContent as Record<string, any>;
+    expect(passed.status).toBe("ready_with_limits");
+    expect(passed.finalization_receipt).toBeTypeOf("string");
+    expect(passed.findings_card).toMatchObject({ status: "checked", saved: { status: "saved" } });
+    expect(passed.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+    const note = passed.notes.find((n: string) => n.startsWith("Card coverage not established"));
+    expect(note).toContain("Declared not on the saved card: findings[0].card_finding");
+    expect(note).not.toContain("findings[1].card_finding");
+    expect(note).toContain("does not change the checked answer or saved card, or authorize another check.");
+    expect(passed.next_steps).toEqual([]);
+    expect(passed.findings_card.problems.join(" ")).not.toContain("call finalize_research once more");
+    expect(github.issues).toHaveLength(1);
+    expect(github.issues[0]?.body).toContain(secondaryQuote);
+    expect(github.issues[0]?.body).not.toContain(primaryQuote);
+    const published = await loadAtlasFinding(source, "P-1001");
+    expect(published?.finding.claim).toBe(secondaryQuote);
+    expect(published?.siblings).toHaveLength(0);
+    const read = await store.readVersion(service.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(researchDossierDigest(read!.payload)).toBe(read!.payloadSha256);
+    expect(read?.payload?.findings).toMatchObject([
+      { claim: primaryQuote, certainty: "low" }, { claim: secondaryQuote, certainty: "moderate" },
+    ]);
+
+    // Contrast a first pass with no card: only it receives the existing one-more-check reminder.
+    const absent = await materialFindingsCase();
+    const noCard = await absent.finalize({ ...absent.initial, findings_card: undefined, later_inputs: {
+      research_dossier: { ...absent.dossier, findings: absent.dossier.findings.map(finding => ({ ...finding, card_finding: "none" })) },
+    } });
+    expect(noCard.structuredContent).toMatchObject({ status: "ready_with_limits", findings_card: { status: "absent" },
+      research_dossier: { status: "saved" } });
+    const missing = noCard.structuredContent as Record<string, any>;
+    expect(missing.findings_card.problems.join(" ")).toContain("call finalize_research once more");
+    expect(missing.notes.some((n: string) => n.startsWith("Card coverage not established"))).toBe(false);
+    expect(absent.github.issues).toEqual([]);
+
+    // A checked but unsaved card is not a saved card either, even with a known card count.
+    const unsaved = await materialFindingsCase(false);
+    const failedSave = await unsaved.finalize({ ...unsaved.initial, findings_card: incompleteCard,
+      later_inputs: { research_dossier: incompleteDossier } });
+    expect(failedSave.structuredContent).toMatchObject({ status: "ready_with_limits",
+      findings_card: { status: "checked", saved: { status: "not_saved" } }, research_dossier: { status: "saved" } });
+    expect((failedSave.structuredContent as Record<string, any>).notes
+      .some((n: string) => n.startsWith("Card coverage not established"))).toBe(false);
+    expect(unsaved.github.issues).toEqual([]);
+  });
+
+  it("preserves the two material findings and their own version depths across a card and dossier, with exact repair", async () => {
+    const { primaryQuote, secondaryQuote, unreadVersion, answer, asReturned, dossier, github, store, service, source, finalize, initial } =
+      await materialFindingsCase();
+    // Intentionally tamper with the secondary receipt (do not create a replacement). This cannot pass.
+    const forged = asReturned[2]!.replace("study_audit", "review_audit");
+    const failed = await finalize({ ...initial, receipts: [asReturned[0], asReturned[1], forged],
+      later_inputs: { research_dossier: dossier } });
+    expect(failed.structuredContent?.status).toBe("not_ready");
+    expect(failed.structuredContent?.finalization_receipt).toBeUndefined();
+    expect(store.snapshot()).toEqual([]);
+    expect(github.issues).toEqual([]);
+
+    // The answer needs another check to restore the actual receipt, not a dossier-only retry.
+    const badDossier = structuredClone(dossier);
+    badDossier.studies[1]!.identifiers = [unreadVersion];
+    const withoutCard = { ...initial, findings_card: undefined };
+    const open = failed.structuredContent as Record<string, any>;
+    const repairedRead = await finalize({ ...withoutCard, carried_state: open.carry_forward, round_token: open.round_token,
+      later_inputs: { research_dossier: badDossier } });
+    const checked = repairedRead.structuredContent as Record<string, any>;
+    // Use the gate's generated reading caveats rather than claiming full access to the abstract.
+    const caveats = (checked.caveats ?? []) as string[];
+    const nextDraft = checked.status === "not_ready"
+      ? [answer, ...caveats.filter((caveat) => !answer.includes(caveat))].join("\n\n") : answer;
+    const pass = checked.status !== "not_ready" ? checked :
+      (await finalize({ ...withoutCard, answer_draft: nextDraft, carried_state: checked.carry_forward,
+        round_token: checked.round_token, later_inputs: { research_dossier: badDossier } })).structuredContent as Record<string, any>;
+    expect(pass.status).toBe("ready_with_limits");
+    expect(pass.research_dossier).toMatchObject({ status: "insufficient" });
+    expect(pass.research_dossier.problems).toEqual(expect.arrayContaining([
+      { path: "results[1].study", rule: "result_study_not_read" },
+    ]));
+    expect(pass.findings_card.problems.join(" ")).toContain("the card belongs to this answer");
+    expect(store.snapshot()).toEqual([]);
+    expect(github.issues).toEqual([]);
+
+    // The existing missing-card reminder authorizes this check; repair the dossier with it and reuse exact evidence.
+    const final = await finalize({ ...initial, answer_draft: nextDraft,
+      carried_state: pass.carry_forward, round_token: pass.round_token, later_inputs: { research_dossier: dossier } });
+    const result = final.structuredContent as Record<string, any>;
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.findings_card).toMatchObject({ status: "checked", saved: { status: "saved" } });
+    expect(result.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+    expect(result.saved_line).toContain("it is not public");
+    expect(store.snapshot()).toHaveLength(1);
+    const read = await store.readVersion(service.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(researchDossierDigest(read!.payload)).toBe(read!.payloadSha256);
+    expect(read?.payload?.findings).toMatchObject([{ claim: primaryQuote, certainty: "low" }, { claim: secondaryQuote, certainty: "moderate" }]);
+    expect(read?.payload?.studies).toMatchObject([{ read: "abstract" }, { read: "full_text_audited" }]);
+    expect(read?.payload?.open_trails).toEqual(dossier.open_trails);
+    expect(github.issues).toHaveLength(1);
+    expect(github.issues[0]?.body).toContain(primaryQuote);
+    expect(github.issues[0]?.body).toContain(secondaryQuote);
+    const first = await loadAtlasFinding(source, "P-1001");
+    expect(first?.finding.status.kind).toBe("unreviewed");
+    expect(first?.finding.claim).toBe(primaryQuote);
+    expect(first?.finding.certainty).toBe("low");
+    expect(first?.siblings).toHaveLength(1);
+    expect(first?.siblings[0]?.claim).toBe(secondaryQuote);
   });
 
   it("asks for nothing and saves nothing without the dossiers' store, and refuses a dossier the checks fail", async () => {

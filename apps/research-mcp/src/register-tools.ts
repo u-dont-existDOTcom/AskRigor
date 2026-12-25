@@ -3400,6 +3400,7 @@ function defineResearchOperations(
           : {})
       };
       let commentsRead = false;
+      let discussionThreadsRead: ReadonlySet<string> = new Set();
       let youtubeSources: ReadonlySet<YouTubeSource> = new Set();
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
@@ -3411,6 +3412,7 @@ function defineResearchOperations(
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+        onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
         onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
@@ -3724,7 +3726,7 @@ function defineResearchOperations(
           cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
-          commentsRead, youtubeSources,
+          commentsRead, youtubeSources, discussionThreadsRead,
           ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.

@@ -4113,7 +4113,10 @@ describe("findings card at the final gate", () => {
     // Owner answer 156a: the step asks for the declaration with the card.
     expect(advisoryNotes(missing)[0]).toBe("Give findings_card with answer_draft: this account's research is saved to " +
       "AskRigor's findings library for the owner's review. Put in the answer's best findings, none the user corrected, " +
-      "and no personal details, and say in public_value whether they would help anyone beyond this person. A public " +
+      "and no personal details, and say in public_value whether they would help anyone beyond this person. " +
+      "Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result " +
+      "and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, " +
+      "certainty and reading depth. A public " +
       "card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers (for an " +
       "effect, harm or overlooked_option) and searches (for nothing_found), as the findings description says. With no " +
       "finding that a plain web search of the problem wouldn't already give, send no card. " +
