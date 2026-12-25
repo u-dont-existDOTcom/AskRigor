@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import type { AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
-import { renderAtlasFinding, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
+import { renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
+import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { quoteLine, researchSource, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
 import {
   ATLAS_READER_TEXT_LIMITS,
   ATLAS_READER_TEXTS,
@@ -125,6 +128,33 @@ const readerList = (shown: ShownFinding) => renderAtlasTopic(withReaderTexts({ t
   sections: [{ id: "effects", heading: "Effects", findings: [shown] }], connections: [], readerLayout: true,
 } as unknown as AtlasTopicModel));
 
+// The person-mark switch is represented by the same real sentence view as the HTTP routes, not an empty object.
+const MARK_SINCE = "2026-12-01T00:00:00.000Z";
+const MARK_NOW = new Date("2026-12-01T10:00:00.000Z");
+const readingFor = (shown: ShownFinding, rule: PersonRule = () => undefined): AtlasPersonReading => {
+  const bundle = personBundleOf(shown, []);
+  const parsed = parsePersonReply(ruleReply(bundle, rule), shown, bundle);
+  if (!parsed.ok) throw new Error(parsed.problem);
+  return { publicationNumber: shown.publicationNumber, digest: personDigestOf(shown),
+    sentences: parsed.sentences, readAt: MARK_NOW.toISOString(), model: "fixture", attemptDigest: null,
+    attempts: 0, parked: false };
+};
+const personView = (shown: ShownFinding, reading: AtlasPersonReading | undefined, removals: AtlasPersonRemoval[] = []) =>
+  applyPersonClaims(shown, { since: MARK_SINCE, now: MARK_NOW, reading, removals, removedNames: [] })!;
+const plainView = (shown: ShownFinding = BOUND_READER) => personView(shown, readingFor(shown));
+const readerSurfaces = (shown: ShownFinding) => [
+  readerPage(shown),
+  readerList(shown),
+  renderAtlasFindings(withReaderTexts({ findings: [shown], before: null, filter: "all" })),
+  renderAtlasHome(withReaderTexts({ picks: [], recentlyPublished: [shown], recentlyChecked: [],
+    strongestChecked: [], contested: [], readerLayout: true })),
+  renderAtlasSearch(withReaderTexts({ text: "EAET", message: null, readerLayout: true,
+    results: { results: [{ finding: shown, foundIn: ["wording"] }], total: 1, page: 1, pages: 1 } })),
+];
+const MARKED_SENTENCE = "Dr Invented Qevrano sells the supplement through his shop.";
+const markedRule: PersonRule = text => text === MARKED_SENTENCE
+  ? "person|coi|-|-|-|n|n|n|-|Dr Invented Qevrano" : undefined;
+
 describe("withReaderTexts", () => {
   it("attaches a written text to each finding in a model, and nothing else changes", () => {
     const shown = BOUND_READER;
@@ -136,9 +166,99 @@ describe("withReaderTexts", () => {
     expect(model.finding.reader).toBeUndefined();
   });
 
+  it("attaches the text when the mark is on and the current reading is entirely plain", () => {
+    const shown = plainView();
+    expect(shown.personClaims).toMatchObject({ state: "read", banner: null, noindex: false });
+    expect(shown.personClaims!.sentences.length).toBeGreaterThan(0);
+    expect(shown.personClaims!.sentences.every(s => s.verdict === "plain" && s.label === "none" && !s.disputed)).toBe(true);
+    expect(readerFindingDigest(shown)).toBe(ATLAS_READER_TEXTS["P-1251"]!.findingDigest);
+    const attached = withReaderTexts({ finding: shown }).finding;
+    expect(attached.reader).toBe(ATLAS_READER_TEXTS["P-1251"]);
+    expect(attached.personClaims).toEqual(shown.personClaims);
+    for (const html of readerSurfaces(shown)) {
+      expect(html).toContain(escaped(ATLAS_READER_TEXTS["P-1251"]!.title));
+      expect(html).toContain("Written by an AI, not yet reviewed by a person");
+    }
+    // Kept remains a visibility decision outside the shared sentence gate (tags still exclude it).
+    expect(withReaderTexts({ finding: plainView({ ...BOUND_READER, kept: true }) }).finding.reader)
+      .toBe(ATLAS_READER_TEXTS["P-1251"]);
+  });
+
   it("never attaches one to a finding that carries a person mark", () => {
-    const marked = { ...BOUND_READER, reader: ATLAS_READER_TEXTS["P-1251"], personClaims: {} as ShownFinding["personClaims"] };
-    expect(withReaderTexts({ finding: marked }).finding.reader).toBeUndefined();
+    const raw = { ...BOUND_READER, whyNotUsual: MARKED_SENTENCE };
+    const marked = personView(raw, readingFor(raw, markedRule));
+    expect(marked.personClaims!.sentences.find(s => s.text === MARKED_SENTENCE)?.verdict).toBe("unverified");
+    expect(readerFindingDigest(marked)).toBe(ATLAS_READER_TEXTS["P-1251"]!.findingDigest);
+    expect(withReaderTexts({ finding: { ...marked, reader: ATLAS_READER_TEXTS["P-1251"] } }).finding.reader).toBeUndefined();
+    expect(readerPage(marked)).toContain("Unverified claim");
+  });
+
+  it("withholds the text for an unread or stale reading, even if all visible sentences are plain", () => {
+    const unread = personView(BOUND_READER, undefined);
+    // A changed evidence year changes the personal reading digest, but not the reader text's binding or sentences.
+    const stale = personView({ ...BOUND_READER, sources: BOUND_READER.sources.map((source, i) =>
+      i === 0 ? { ...source, year: 2024 } : source) }, readingFor(BOUND_READER));
+    expect(unread.personClaims?.state).toBe("unread");
+    expect(unread.personClaims?.banner).not.toBeNull();
+    expect(stale.personClaims).toMatchObject({ state: "stale", banner: null, noindex: false });
+    expect(stale.personClaims!.sentences.every(s => s.verdict === "plain" && s.label === "none")).toBe(true);
+    expect(readerFindingDigest(stale)).toBe(ATLAS_READER_TEXTS["P-1251"]!.findingDigest);
+    for (const shown of [unread, stale]) {
+      expect(withReaderTexts({ finding: { ...shown, reader: ATLAS_READER_TEXTS["P-1251"] } }).finding.reader).toBeUndefined();
+    }
+  });
+
+  it("withholds the text even when a labelled organization quote shows plain", () => {
+    const company = "Invented Zentara Ltd provided trial equipment.";
+    const raw = { ...BOUND_READER, research: [researchSource("Invented trial", [quoteLine(company)])] };
+    const shown = personView(raw, readingFor(raw, text => text === company
+      ? "organization|coi|-|-|-|n|n|n|-|Invented Zentara Ltd" : undefined));
+    expect(shown.personClaims!.sentences.find(s => s.text === company)).toMatchObject({ verdict: "plain", label: "organization" });
+    expect(shown.personClaims).toMatchObject({ state: "read", banner: null, noindex: false });
+    expect(readerFindingDigest(shown)).toBe(ATLAS_READER_TEXTS["P-1251"]!.findingDigest);
+    expect(withReaderTexts({ finding: shown }).finding.reader).toBeUndefined();
+  });
+
+  it.each(["disputed", "taken_off"] as const)("withholds a text when a sentence is %s", (state) => {
+    const raw = { ...BOUND_READER, whyNotUsual: "One trial measured a secondary outcome." };
+    const removal: AtlasPersonRemoval = { publicationNumber: raw.publicationNumber, removalNumber: 1,
+      sentenceKey: personSentenceKey(raw.whyNotUsual), state, changedAt: MARK_NOW.toISOString(), foldedNames: [] };
+    const shown = personView(raw, readingFor(raw), [removal]);
+    expect(shown.personClaims!.sentences.find(s => s.key === removal.sentenceKey)).toMatchObject(
+      state === "disputed" ? { verdict: "plain", disputed: true } : { verdict: "taken_off" });
+    expect(readerFindingDigest(shown)).toBe(ATLAS_READER_TEXTS["P-1251"]!.findingDigest);
+    expect(withReaderTexts({ finding: shown }).finding.reader).toBeUndefined();
+  });
+
+  it.each([{ banner: "An outstanding person-claim notice." }, { noindex: true }, { readingDigest: null }])(
+    "does not attach a text when the otherwise plain view has %j", change => {
+      const shown = plainView();
+      expect(withReaderTexts({ finding: { ...shown, personClaims: { ...shown.personClaims!, ...change } } })
+        .finding.reader).toBeUndefined();
+    });
+
+  it("keeps the correction link, correction and retraction notices, and contested status with a plain reader text", () => {
+    const raw: ShownFinding = { ...BOUND_READER,
+      status: { kind: "contested", atlasNumber: "F-1001", checkedOn: "2026-11-30" },
+      research: [{ ...researchSource("Invented corrected trial", [quoteLine("One result was corrected.")]),
+        retraction: "corrected_or_updated" },
+        { ...researchSource("Invented withdrawn trial", [quoteLine("A result was reported.")]), retraction: "retracted" }] };
+    const shown = plainView(raw);
+    const before = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+    const after = readerPage(shown);
+    expect(after).toContain(escaped(ATLAS_READER_TEXTS["P-1251"]!.title));
+    for (const text of ['class="person-dispute"', 'class="status status-contested"',
+      "This paper has been corrected or updated since it was published.", "This paper has been retracted."]) {
+      expect(before).toContain(text);
+      expect(after).toContain(text);
+    }
+  });
+
+  it("removes a previously attached reader text when a changed finding is read again", () => {
+    const attached = withReaderTexts({ finding: plainView() }).finding;
+    expect(attached.reader).toBe(ATLAS_READER_TEXTS["P-1251"]);
+    const changed = plainView({ ...BOUND_READER, claim: "The corrected claim is a different finding." });
+    expect(withReaderTexts({ finding: { ...changed, reader: attached.reader } }).finding.reader).toBeUndefined();
   });
 
   it("uses a matching digest on both the page and the list", () => {

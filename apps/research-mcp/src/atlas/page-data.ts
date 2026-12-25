@@ -240,17 +240,26 @@ export interface ShownFinding {
   ownerTexts?: Array<{ path: string; text: string }>;
   /**
    * The finding said for a reader (atlas/reader-texts.ts; the owner's direction 350a, 18 Nov 2026), attached by the pages
-   * only while ASKRIGOR_ATLAS_READER_PAGES is on (withReaderTexts), and never to a finding that carries Atlas Release B's
-   * person marks, whose texts only the marks' reading may show.
+   * only while ASKRIGOR_ATLAS_READER_PAGES is on (withReaderTexts). With the person mark on, the current reading must
+   * be finished and entirely plain before the reader text can be attached.
    */
   reader?: AtlasReaderText;
+}
+
+/** The shared sentence gate for reader texts and tags. The view's read state already binds its reading to the
+ * current finding and relevant removals (applyPersonClaims); the content digest alone does not include those removals. */
+function plainPersonReading(view: PersonClaimView): boolean {
+  return view.state === "read" && view.readingDigest !== null && view.banner === null && !view.noindex &&
+    view.sentences.every(sentence => !sentence.disputed && sentence.verdict === "plain" &&
+      (sentence.label === "none" || sentence.label === null));
 }
 
 /**
  * A page's model with each shown finding's reader text attached, for ASKRIGOR_ATLAS_READER_PAGES (the owner's direction
  * 350a, 18 Nov 2026; 1 Dec 2026). It walks the model's plain objects and arrays and gives every finding in it (an object
- * with a publication number, a claim and a status) its reader text, when it has one and carries no person marks; the
- * renderers then read finding.reader wherever they list or show a finding. Nothing else in the model changes.
+ * with a publication number, a claim and a status) its reader text, when it has one and either the person mark is off
+ * or the reading is current and entirely plain. The renderers then read finding.reader wherever they list or show a
+ * finding. Nothing else in the model changes.
  */
 export function withReaderTexts<T>(model: T): T {
   const walk = (value: unknown): unknown => {
@@ -262,8 +271,9 @@ export function withReaderTexts<T>(model: T): T {
       object.status !== null && typeof object.status === "object" && Array.isArray(object.sources)) {
       // Re-walking a model must not preserve a reader text whose binding no longer matches (or a person mark).
       delete object.reader;
-      if (object.personClaims === undefined) {
-        const reader = atlasReaderText(object as unknown as ShownFinding);
+      const finding = object as unknown as ShownFinding;
+      if (finding.personClaims === undefined || plainPersonReading(finding.personClaims)) {
+        const reader = atlasReaderText(finding);
         if (reader !== undefined) object.reader = reader;
       }
     }
@@ -1335,10 +1345,7 @@ export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSi
 /** Read only projected tags, validate them again, and use the exact current public sentence view.
  * A marked/unread/withdrawn/kept publication never contributes even a shared name. */
 function eligibleTagFinding(finding: ShownFinding): boolean {
-  return !finding.kept && finding.personClaims !== undefined &&
-    finding.personClaims.state === "read" && !finding.personClaims.noindex &&
-    finding.personClaims.sentences.every(sentence => !sentence.disputed && sentence.verdict === "plain" &&
-      (sentence.label === "none" || sentence.label === null));
+  return !finding.kept && finding.personClaims !== undefined && plainPersonReading(finding.personClaims);
 }
 interface ProjectedTags { tags: TopicTag[]; digest?: string }
 function exactTags(raw: unknown): TopicTag[] | undefined {
