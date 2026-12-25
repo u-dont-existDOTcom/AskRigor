@@ -2697,6 +2697,13 @@ describe("the Health pages (owner answer 229a)", () => {
       '<a href="/atlas/society-and-history">Society and history</a>');
     const societyFinding = (await text(enabled, `/atlas/findings/${shown.nothingFound}`)).body;
     expect(societyFinding).toContain('<a href="/atlas">Atlas</a> › <a href="/atlas/society-and-history">Society and history</a>');
+    const medical = "The Atlas is not medical advice.";
+    for (const body of [society.body, societyFinding]) {
+      expect(body).not.toContain(medical);
+      expect(body).toContain("Its findings are written without the people whose research produced them.");
+      expect(body).toContain('id="help"');
+    }
+    for (const body of [legacyFinding, health, lungPage, finding]) expect(body).toContain(medical);
 
     await review.run({ action: "place_items", placements: [{ item: shown.effect, subcategory: "vaccines" }] });
     expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toHaveLength(2);

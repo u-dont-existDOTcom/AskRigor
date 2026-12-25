@@ -154,9 +154,14 @@ export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReach
       // desktop header. Remove only that exact addition from the historical reader-tree digest. All
       // other bytes, including the old navigation and main content, still compare against the same snapshot.
       // The ordinary-layout scenario must never normalize this header (its full bytes are unchanged).
-      const digestBody = readerTree ? body
+      let digestBody = readerTree ? body
         .replace('class="site-header reader-header"', 'class="site-header"')
         .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "") : body;
+      // W76 removes just the medical sentence on the declared non-health category. Compare the rest of
+      // that page against the historical reader tree; the separate route test verifies the actual omission.
+      if (readerTree && path === "/atlas/society-and-history") digestBody = digestBody.replace(
+        '<p>Its findings are written without the people whose research produced them.</p>',
+        '<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>');
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
         homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };

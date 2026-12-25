@@ -14,7 +14,7 @@ import {
 import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
-import { SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
+import { SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH, atlasPlaceOf } from "./health-tree.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
 import {
   ATLAS_FINDINGS_PER_PAGE,
@@ -332,6 +332,7 @@ export interface PageFrame {
   reader?: AtlasPageReader;
   readerLayout?: boolean;
   readerFinding?: boolean;
+  omitMedicalAdvice?: boolean;
   noReferrer?: boolean;
   body: SafeHtml;
 }
@@ -388,7 +389,7 @@ ${frame.body}
 </main>
 <aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">look for a helpline in your country</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
 <footer class="site-footer"><div class="shell footer-row">
-<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>
+<p>${readerHeader && frame.omitMedicalAdvice === true ? "" : "The Atlas is not medical advice. "}Its findings are written without the people whose research produced them.</p>
 <nav aria-label="Footer navigation"><ul class="nav-list">
 <li><a href="${CANONICAL_ORIGIN}/privacy">Privacy</a></li>
 <li><a href="${CANONICAL_ORIGIN}/terms">Terms</a></li>
@@ -2151,6 +2152,9 @@ ${text === undefined ? "" : html`<p>The plain-words summary at the top was writt
     path: findingPath(finding.publicationNumber),
     readerLayout: true,
     readerFinding: true,
+    omitMedicalAdvice: home !== undefined && model.placement?.hasUnknownPlace !== true &&
+      [home, ...alsoIn].every(place => place.categoryKey === SOCIETY_AND_HISTORY.key &&
+        atlasPlaceOf(place.categoryKey, place.key, true) !== undefined),
     noindex: finding.status.kind === "unreviewed" || finding.kept || finding.personClaims?.noindex === true ||
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,

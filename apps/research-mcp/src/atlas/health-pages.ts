@@ -266,6 +266,7 @@ export function renderAtlasSubcategory(model: AtlasSubcategoryModel, reader?: At
   const glance = glanceSection(model.glance);
   return page({ path: health ? healthPath(model.subcategory.key) : SOCIETY_AND_HISTORY_PATH,
     title: `${model.subcategory.label} | AskRigor Atlas`,
+    omitMedicalAdvice: model.category.key === SOCIETY_AND_HISTORY.key && model.subcategory.key === SOCIETY_AND_HISTORY.key,
     // Reports are checked by an AI only, so a page of them alone stays out of search engines too.
     ...(health ? { current: "health" as const } : {}), reader,
     noindex: unreviewedOnly([...model.findings, ...(elsewhere?.findings ?? [])]),

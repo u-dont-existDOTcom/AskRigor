@@ -351,6 +351,8 @@ export interface AtlasTopicModel {
 export interface AtlasReaderPlacement {
   home: AtlasPlace;
   alsoIn: AtlasPlace[];
+  /** A declaration did not resolve to a known place; keep general safety wording. */
+  hasUnknownPlace?: true;
 }
 
 export function findingPlacementNumbers(finding: ShownFinding): string[] {
@@ -360,17 +362,21 @@ export function findingPlacementNumbers(finding: ShownFinding): string[] {
 /** A valid publication placement takes precedence over the accepted finding's placement. */
 export function atlasReaderPlacement(numbers: readonly string[], placements: ReadonlyMap<string, AtlasPagePlacement>):
   AtlasReaderPlacement | undefined {
+  let hasUnknownPlace = false;
   for (const number of numbers) {
     const stored = placements.get(number);
     if (stored === undefined) continue;
     if (stored.cleared) return undefined;
+    hasUnknownPlace ||= [stored, ...(stored.alsoIn ?? [])].some(({ categoryKey, subcategoryKey }) =>
+      atlasPlaceOf(categoryKey, subcategoryKey, true) === undefined);
+    const unknown = hasUnknownPlace ? { hasUnknownPlace: true as const } : {};
     if (stored.automatic) {
       const places = [stored, ...(stored.alsoIn ?? [])].flatMap(({categoryKey,subcategoryKey}) => {
         const place = atlasPlaceOf(categoryKey,subcategoryKey,true);
         return place === undefined ? [] : [place];
       });
       const [home,...alsoIn] = places;
-      return home === undefined ? undefined : { home, alsoIn };
+      return home === undefined ? undefined : { home, alsoIn, ...unknown };
     }
     const home = atlasPlaceOf(stored.categoryKey, stored.subcategoryKey, true);
     if (home === undefined) continue;
@@ -378,7 +384,7 @@ export function atlasReaderPlacement(numbers: readonly string[], placements: Rea
       const place = atlasPlaceOf(categoryKey, subcategoryKey, true);
       return place === undefined || place.path === home.path ? [] : [place];
     });
-    return { home, alsoIn };
+    return { home, alsoIn, ...unknown };
   }
   return undefined;
 }

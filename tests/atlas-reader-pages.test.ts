@@ -3,7 +3,7 @@ import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } f
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
-import { withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { atlasReaderPlacement, withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasReaderLayout, renderAtlasChanges, renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasMap, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { quoteLine, researchSource, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
@@ -920,4 +920,33 @@ it("W76 point 6: the record marks the quick answer as an example, without invent
   expect(readerPage({ ...shown, shownBy: "quick_answer_test", shownTestVerdict: "pass" })).toContain("A separate AI found that a quick AI answer misses it.");
   expect(off).not.toContain(example);
   expect(off).toContain("Large studies are reassuring overall.");
+});
+
+it("W76 point 7: keep the medical line unless every declared place is known and non-health", () => {
+  const society = { categoryKey: "society-and-history", subcategoryKey: "society-and-history" };
+  const health = { categoryKey: "health", subcategoryKey: "sleep" };
+  const unknown = { categoryKey: "invented", subcategoryKey: "invented" };
+  const itemNumber = "P-1001";
+  const medical = "The Atlas is not medical advice.";
+  const shown = finding({ reader: READER });
+  const draw = (stored: Parameters<typeof atlasReaderPlacement>[1], readerLayout = true) =>
+    renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout,
+      placement: atlasReaderPlacement([itemNumber], stored) });
+  const onlySociety = new Map([[itemNumber, { itemNumber, ...society }]]);
+  expect(draw(onlySociety)).not.toContain(medical);
+  expect(draw(onlySociety, false)).toContain(medical);
+  for (const storage of [
+    new Map(),
+    new Map([[itemNumber, { itemNumber, ...health }]]),
+    new Map([[itemNumber, { itemNumber, ...society, alsoIn: [health] }]]),
+    new Map([[itemNumber, { itemNumber, ...society, alsoIn: [unknown] }]]),
+    new Map([[itemNumber, { itemNumber, ...society, automatic: true, alsoIn: [unknown] }]]),
+    new Map([[itemNumber, { itemNumber, ...unknown, automatic: true, alsoIn: [society] }]]),
+    new Map([[itemNumber, { itemNumber, ...society, cleared: true }]]),
+    new Map([[itemNumber, { itemNumber, ...unknown }]]),
+  ]) {
+    const html = draw(storage);
+    expect(html).toContain(medical);
+    expect(html).toContain('id="help"');
+  }
 });
