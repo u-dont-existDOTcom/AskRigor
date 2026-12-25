@@ -4,6 +4,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  ACCOUNT_MCP_CONCURRENCY_LIMIT,
   ACCOUNT_RATE_LIMIT,
   BEARER_MCP_CONCURRENCY_LIMIT,
   PUBLIC_MCP_CONCURRENCY_LIMIT,
@@ -213,9 +214,60 @@ describe("requests that carry a token have their own slots", () => {
     expect((await send()).status).toBe(406);
   });
 
+  it("reserves eight of 32 bearer slots for another account, across both MCP surfaces", async () => {
+    const bearerSlots = createConcurrencyLimiter(32);
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    let hold = true;
+    let waiting = 0;
+    const send = await start({
+      bearerConcurrencyLimiter: bearerSlots,
+      createMcpServer: () => {
+        const server = createAskRigorServer();
+        if (hold) {
+          const connect = server.connect.bind(server);
+          server.connect = async transport => {
+            waiting++;
+            await gate;
+            return connect(transport);
+          };
+        }
+        return server;
+      },
+    });
+    const a = "Bearer " + await tokenFor("account-a");
+    const aClaude = "Bearer " + await tokenFor("account-a", claudeResource);
+    const b = "Bearer " + await tokenFor("account-b");
+    const pending: Promise<Response>[] = [];
+    try {
+      for (let i = 0; i < 24; i++) pending.push(i % 2 === 0 ? send(a) : send(aClaude, "/mcp/claude"));
+      await expect.poll(() => waiting, { timeout: 20_000 }).toBe(24);
+      // If the cap is absent the extra request finishes instead of hanging the red run.
+      hold = false;
+      const over = await send(a);
+      expect(over.status).toBe(503);
+      expect(await over.text()).toBe(FULL);
+      expect(bearerSlots.inFlight).toBe(24);
+      hold = true;
+      for (let i = 0; i < 8; i++) pending.push(send(b));
+      await expect.poll(() => waiting, { timeout: 20_000 }).toBe(32);
+      expect(bearerSlots.inFlight).toBe(32);
+      const full = await send(b);
+      expect(full.status).toBe(503);
+      expect(await full.text()).toBe(FULL);
+    } finally {
+      release();
+      await Promise.all(pending);
+    }
+    await expect.poll(() => bearerSlots.inFlight).toBe(0);
+    hold = false;
+    expect((await send(a)).status).toBe(406);
+    expect((await send(b)).status).toBe(406);
+  }, 60_000);
+
   it("keeps the documented numbers", () => {
     expect(PUBLIC_RATE_LIMIT).toMatchObject({ capacity: 60, refillTokensPerMinute: 60 });
     expect(ACCOUNT_RATE_LIMIT).toMatchObject({ capacity: 600, refillTokensPerMinute: 600, maxKeys: 10_000 });
-    expect([PUBLIC_MCP_CONCURRENCY_LIMIT, BEARER_MCP_CONCURRENCY_LIMIT]).toEqual([16, 32]);
+    expect([PUBLIC_MCP_CONCURRENCY_LIMIT, BEARER_MCP_CONCURRENCY_LIMIT, ACCOUNT_MCP_CONCURRENCY_LIMIT]).toEqual([16, 32, 24]);
   });
 });

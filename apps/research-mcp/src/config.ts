@@ -21,6 +21,7 @@ export const MCP_RESULT_MAX_BYTES = 40_000;
 export const PUBLIC_MCP_CONCURRENCY_LIMIT = 16;
 /** Requests that carry a bearer token have their own slots, so requests without one can't crowd them out. */
 export const BEARER_MCP_CONCURRENCY_LIMIT = 32;
+export const ACCOUNT_MCP_CONCURRENCY_LIMIT = 24;
 export const PUBLIC_MCP_BROWSER_ORIGINS = [
   "https://gemini.google.com"
 ] as const;
@@ -79,7 +80,8 @@ export const PUBLIC_RATE_LIMIT = {
 /**
  * MCP requests of a signed-in account, counted by account. An app such as ChatGPT sends many people's requests from
  * its own addresses, and a reverse proxy can make every request look like one address, so a per-address limit stopped
- * research that one person was running in a few chats. This one only stops a runaway client: building the tool server
+ * research that one person was running in a few chats. The rate limit is separate from the 24 simultaneous requests
+ * allowed per account. It stops a runaway client: building the tool server
  * costs 50 to 90 ms of processor time a request (measured 25 Dec 2026), so 600 a minute is up to a full core.
  */
 export const ACCOUNT_RATE_LIMIT = {

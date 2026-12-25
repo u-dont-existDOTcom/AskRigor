@@ -48,6 +48,7 @@ import {
   mcpHandshakeDiagnosticsAreEnabled,
   parseTrustedClientIpHeader,
   PRIVATE_ORCHESTRATION_CONCURRENCY_LIMIT,
+  ACCOUNT_MCP_CONCURRENCY_LIMIT,
   ACCOUNT_RATE_LIMIT,
   BEARER_MCP_CONCURRENCY_LIMIT,
   PRIVATE_ORCHESTRATION_RATE_LIMIT,
@@ -93,6 +94,7 @@ import { createDefaultActionRoutes } from "./lessons/runtime.js";
 import {
   addressLimitKey,
   createConcurrencyLimiter,
+  createKeyedConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp,
   type ConcurrencyLimiter,
@@ -473,6 +475,7 @@ export function createAskRigorHttpServer(
     createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
   const bearerConcurrencyLimiter = options.bearerConcurrencyLimiter ??
     createConcurrencyLimiter(BEARER_MCP_CONCURRENCY_LIMIT);
+  const accountConcurrencyLimiter = createKeyedConcurrencyLimiter(ACCOUNT_MCP_CONCURRENCY_LIMIT);
   const mcpHandshakeDiagnosticsEnabled =
     options.mcpHandshakeDiagnosticsEnabled ??
     mcpHandshakeDiagnosticsAreEnabled();
@@ -931,6 +934,7 @@ export function createAskRigorHttpServer(
       return;
     }
 
+    let releaseAccountPermit: (() => void) | undefined;
     try {
       const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined || recordCapture !== undefined;
       const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
@@ -963,6 +967,12 @@ export function createAskRigorHttpServer(
           const releaseBearer = releasePermit;
           releasePermit = publicPermit;
           releaseBearer();
+        } else {
+          releaseAccountPermit = accountConcurrencyLimiter.tryAcquire(account);
+          if (releaseAccountPermit === undefined) {
+            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            return;
+          }
         }
       }
 
@@ -1081,6 +1091,7 @@ export function createAskRigorHttpServer(
         await server?.close();
       }
     } finally {
+      releaseAccountPermit?.();
       releasePermit();
     }
   });
