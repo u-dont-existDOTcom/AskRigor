@@ -1593,7 +1593,7 @@ describe("list_findings", () => {
     expect(listed.structured.findings.refused).toEqual([expect.objectContaining({ atlasNumber: "F-1001",
       kind: "withdraw", failureCode: "ATLAS_VERSION_STALE", explanation: ATLAS_FAILURE_EXPLANATIONS.ATLAS_VERSION_STALE })]);
     expect(listed.text.split("\n")[0]).toBe("The Atlas writer refused F-1001's withdraw with ATLAS_VERSION_STALE: the " +
-      "version sent was not the finding's latest; inspect it again and send its latest version.");
+      "version sent was not the finding's latest, or an earlier queued change it depended on failed; inspect the finding again.");
     const inspect = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
     expect(inspect.text).toContain("Refused by the writer: withdraw (ATLAS_VERSION_STALE:");
     // The owner sends the withdrawal again with the latest version: it is the refused one's retry, and leaves the list.

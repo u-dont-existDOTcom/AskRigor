@@ -1184,7 +1184,7 @@ export const ATLAS_FAILURE_EXPLANATIONS: Record<AtlasFindingPromotionFailureCode
   ATLAS_FINDING_ALREADY_WRITTEN: "a finding with this number is already stored",
   ATLAS_FINDING_MISSING: "the finding is not in the Atlas",
   ATLAS_FINDING_WITHDRAWN: "the finding is withdrawn, so it takes no further change",
-  ATLAS_VERSION_STALE: "the version sent was not the finding's latest; inspect it again and send its latest version",
+  ATLAS_VERSION_STALE: "the version sent was not the finding's latest, or an earlier queued change it depended on failed; inspect the finding again",
   ATLAS_TOPIC_MISSING: "the topic key is not in the Atlas and no topic label came with it",
   ATLAS_RECHECK_KEY_MISMATCH: "the re-check's question and claim match no version of the finding",
   ATLAS_LINK_TARGET_MISSING: "the other finding is not in the Atlas",

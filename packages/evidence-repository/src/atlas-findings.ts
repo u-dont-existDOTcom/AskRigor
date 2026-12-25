@@ -2074,6 +2074,7 @@ function preparedOrInvalid(
 }
 
 interface StoredAtlasIntent {
+  dependencyFailed: boolean;
   intentId: string;
   queuePosition: number;
   intentKind: AtlasIntentKind;
@@ -2291,12 +2292,13 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
   }
 
   /** The oldest pending intent: the in-memory runner's queue head. */
-  oldestPending(): AtlasStoredIntent | undefined {
+  oldestPending(): (AtlasStoredIntent & { dependencyFailed: boolean }) | undefined {
     const intent = [...this.intents.values()].find(({ status }) => status === "PENDING");
     return intent === undefined ? undefined : {
       intentId: intent.intentId,
       intentKind: intent.intentKind,
       publicNumber: intent.publicNumber,
+      dependencyFailed: intent.dependencyFailed,
       payload: structuredClone(intent.payload),
       payloadSha256: intent.payloadSha256,
       createdAt: intent.createdAt,
@@ -2319,6 +2321,25 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
     const intent = this.intents.get(intentId);
     if (intent?.status !== "PENDING") throw new Error("ATLAS_PROMOTION_FAILURE_CONFLICT");
     this.intents.set(intentId, { ...intent, status: "FAILED", failureCode, failedAt: at });
+    // A blocked decision does not create a new embargo: fresh decisions after the original failure stay fresh.
+    if (!["accept", "revise", "withdraw"].includes(intent.intentKind)) return;
+    for (const later of this.intents.values()) {
+      if (later.status !== "PENDING" || later.queuePosition <= intent.queuePosition) continue;
+      const touches = later.publicNumber === intent.publicNumber ||
+        ("toPublicNumber" in later.payload && later.payload.toPublicNumber === intent.publicNumber);
+      if (!touches || later.intentKind === "withdraw") continue;
+      if (later.payload.kind === "erase") {
+        // The review queues an erasure directly behind its version-bound edit or withdrawal (decision 7).
+        const failed = intent.payload;
+        if ((failed.kind !== "revise" && failed.kind !== "withdraw") ||
+          later.payload.scope !== (failed.kind === "revise" ? "earlier_versions" : "all_versions") ||
+          (later.createdAt !== intent.createdAt && later.payload.version !== failed.version + 1) ||
+          [...this.intents.values()].some((between) => between.publicNumber === intent.publicNumber &&
+            between.queuePosition > intent.queuePosition && between.queuePosition < later.queuePosition &&
+            (between.intentKind === "revise" || between.intentKind === "withdraw"))) continue;
+      } else if (intent.dependencyFailed) continue;
+      later.dependencyFailed = true;
+    }
   }
 
   private liveAccept(publicNumber: string): boolean {
@@ -2339,6 +2360,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
     if (this.intents.has(input.intentId)) throw reviewError("INTENT_CONFLICT");
     if (input.intentKind === "accept" && this.liveAccept(input.publicNumber)) throw reviewError("DECISION_CONFLICT");
     const stored: StoredAtlasIntent = {
+      dependencyFailed: false,
       intentId: input.intentId,
       queuePosition: this.nextQueuePosition++,
       intentKind: input.intentKind,
@@ -2378,7 +2400,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
   }
 }
 
-function intentView(intent: StoredAtlasIntent): AtlasIntentView {
+function intentView({ dependencyFailed: _dependencyFailed, ...intent }: StoredAtlasIntent): AtlasIntentView {
   return structuredClone(intent);
 }
 
@@ -2721,7 +2743,7 @@ export class InMemoryAtlasCanonicalStore implements AtlasCanonicalWriter, AtlasS
   }
 
   /** Applies a prepared intent atomically: it plans first, and a conflict leaves every row as it was. */
-  apply(intent: PreparedAtlasStoredIntent, appliedAt: string): AtlasWriterReceipt {
+  apply(intent: PreparedAtlasStoredIntent, appliedAt: string, dependencyFailed = false): AtlasWriterReceipt {
     const applied = this.rows.applications.find(({ intentId }) => intentId === intent.intentId);
     if (applied !== undefined) {
       if (applied.intentKind !== intent.intentKind || applied.publicNumber !== intent.publicNumber ||
@@ -2730,6 +2752,7 @@ export class InMemoryAtlasCanonicalStore implements AtlasCanonicalWriter, AtlasS
       }
       return this.replayReceipt(intent);
     }
+    if (dependencyFailed) throw new AtlasWriteConflict("ATLAS_VERSION_STALE");
     const plan = planAtlasWrite(intent, this.state());
     const next = structuredClone(this.rows);
     const runId = plan.run.runId;
@@ -3071,7 +3094,7 @@ export class InMemoryAtlasPromotionStore implements AtlasPromotionStore {
     const unit: AtlasPromotionUnit = {
       intent,
       apply: async (prepared, appliedAt) => {
-        const receipt = this.canonical.apply(prepared, appliedAt);
+        const receipt = this.canonical.apply(prepared, appliedAt, intent.dependencyFailed);
         // An erasure that erased a version also clears the same texts from the finding's earlier intents (decision 7).
         if (prepared.payload.kind === "erase" && receipt.claimVersionIds.length > 0) {
           this.review.eraseIntentTexts({

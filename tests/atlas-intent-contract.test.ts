@@ -395,7 +395,8 @@ describe("the Atlas promotion runner", () => {
       disagreement: null });                                                         // a lead as the newer side
     await record({ ...EVERY_KIND.revise, version: 2 });                              // F-1001 has one version
     await record({ ...EVERY_KIND.link, publicNumber: "F-1003", relation: "same_as", toPublicNumber: "F-1001",
-      disagreement: null });                                                         // promoted
+      disagreement: null });                                                         // depends on failed edit
+    await decide(6, accept({}, "An unrelated invented finding."));                    // F-1006 promotes
     const run = await runner.promoteAccepted();
     expect(run.failed.map(({ publicNumber, failureCode }) => [publicNumber, failureCode])).toEqual([
       ["F-1004", "SOURCE_IDENTIFIER_CONFLICT"],
@@ -404,10 +405,11 @@ describe("the Atlas promotion runner", () => {
       ["F-1001", "ATLAS_LINK_LEAD"],
       ["F-1002", "ATLAS_LINK_LEAD"],
       ["F-1001", "ATLAS_VERSION_STALE"],
+      ["F-1003", "ATLAS_VERSION_STALE"],
     ]);
-    expect(run.result).toMatchObject({ status: "promoted", receipt: { intentKind: "link", publicNumber: "F-1003" } });
+    expect(run.result).toMatchObject({ status: "promoted", receipt: { intentKind: "accept", publicNumber: "F-1006" } });
     const rows = canonical.snapshot();
-    expect(rows.findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001", "F-1002", "F-1003"]);
+    expect(rows.findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001", "F-1002", "F-1003", "F-1006"]);
     expect(rows.applications).toHaveLength(4);
   });
 

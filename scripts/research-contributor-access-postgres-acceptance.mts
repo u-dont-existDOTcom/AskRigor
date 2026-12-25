@@ -6010,6 +6010,38 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
       !(await canonical(broken.intentId)) && await canonical(good.intentId), `ATLAS_QUEUE_PERMANENT_${name}`);
     context.checks.push(`atlas_queue_permanent_${name}_does_not_hold_unrelated_work`);
   };
+  const makeFinding = async () => {
+    const finding = await accept();
+    const pass = await runner.promoteNext();
+    assert(pass.status === "promoted" && pass.receipt.intentId === finding.intentId, "ATLAS_QUEUE_FINDING_SETUP");
+    return finding.publicNumber;
+  };
+  const revise = (number: string, version: number, wording: string, retryOf: string | null = null) =>
+    record(atlasRevise(number, version, "edited", wording, null, tick()), retryOf);
+  const link = (from: string, to: string, rationale = "Both are invented trials.") => record({
+    schema: "askrigor.atlas-finding-intent.v1", kind: "link", publicNumber: from, toPublicNumber: to,
+    relation: "same_as", disagreement: null, rationale, decidedWith: ATLAS_DECIDED_WITH,
+  });
+  const withdraw = (number: string, version: number) => record({
+    schema: "askrigor.atlas-finding-intent.v1", kind: "withdraw", publicNumber: number, version,
+    note: "Synthetic withdrawal.", decidedWith: ATLAS_DECIDED_WITH,
+  });
+  const erase = (number: string, version: number, scope: "earlier_versions" | "all_versions") => record({
+    schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: number, version,
+    scope, reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH,
+  });
+  const assertFailed = async (intentId: string, code: string) => {
+    const pass = await runner.promoteNext();
+    assert(pass.status === "failed" && pass.intentId === intentId && pass.failureCode === code &&
+      isDeepStrictEqual(await stateOf(intentId), { status: "FAILED", failure_code: code }) &&
+      !(await canonical(intentId)), `ATLAS_QUEUE_EXPECTED_FAILED_${code} ${JSON.stringify(pass)}`);
+  };
+  const assertPromoted = async (intentId: string) => {
+    const pass = await runner.promoteNext();
+    assert(pass.status === "promoted" && pass.receipt.intentId === intentId &&
+      (await stateOf(intentId)).status === "COMPLETED" && await canonical(intentId),
+      `ATLAS_QUEUE_EXPECTED_PROMOTED ${JSON.stringify(pass)}`);
+  };
   const cases: Record<string, () => Promise<void>> = {
     shape: async () => {
       const broken = await accept(), good = await accept();
@@ -6034,6 +6066,104 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
         jsonb_set(payload_json, '{publicNumber}', to_jsonb($2::text)) WHERE intent_id = $1`,
         [broken.intentId, good.publicNumber]);
       await checkPermanent("number", broken, good);
+    },
+    dependent: async () => {
+      const a = await makeFinding(), b = await makeFinding(), c = await makeFinding();
+      const broken = await revise(a, 99, "Invented stale change.");
+      const same = await revise(a, 1, "Invented dependent change.");
+      const otherEnd = await link(b, a);
+      const unrelated = await revise(c, 1, "Invented unrelated change.");
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      // A new owner decision may be recorded after the refusal even while old dependents drain.
+      const retry = await revise(a, 1, "Invented fresh retry.", broken.intentId);
+      const fresh = await link(b, a, "Both are invented trials, checked again.");
+      await assertFailed(same.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(otherEnd.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(unrelated.intentId);
+      await assertPromoted(retry.intentId);
+      await assertPromoted(fresh.intentId);
+      context.checks.push("atlas_queue_marks_only_already_queued_dependents_including_link_target_and_allows_fresh_retry");
+    },
+    accept_dependent: async () => {
+      const a = await makeFinding(), broken = await accept();
+      const same = await revise(broken.publicNumber, 1, "Invented change to a not yet stored finding.");
+      const otherEnd = await link(a, broken.publicNumber);
+      const unrelated = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [broken.intentId, "0".repeat(64)]);
+      await assertFailed(broken.intentId, "CANONICAL_VALUE_INVALID");
+      await assertFailed(same.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(otherEnd.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(unrelated.intentId);
+      context.checks.push("atlas_queue_failed_accept_holds_only_queued_dependents");
+    },
+    withdraw_dependent: async () => {
+      const a = await makeFinding(), b = await makeFinding();
+      const broken = await withdraw(a, 99);
+      const ordinary = await link(b, a);
+      const validWithdrawal = await withdraw(a, 1);
+      const validErasure = await erase(a, 2, "all_versions");
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(ordinary.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(validWithdrawal.intentId);
+      await assertPromoted(validErasure.intentId);
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const finding = state.findings.find(({ publicNumber }) => publicNumber === a)!;
+      assert(finding.versions.at(-1)!.status === "invalidated" && finding.versions.every(({ erased }) => erased),
+        "ATLAS_QUEUE_VALID_WITHDRAWAL_ERASURE_NOT_EFFECTIVE");
+      context.checks.push("atlas_queue_failed_withdrawal_holds_ordinary_work_but_valid_withdrawal_and_erasure_get_through");
+    },
+    paired: async () => {
+      const a = await makeFinding();
+      // An independent revision already moved the finding to v2; an earlier v1 edit now fails, but its paired erase
+      // also names v2. A numeric version match must not let this erase the version before the intended replacement.
+      const advance = await revise(a, 1, "Invented existing second version.");
+      await assertPromoted(advance.intentId);
+      const createdAt = tick();
+      const input = (payload: unknown) => {
+        const prepared = prepareAtlasFindingIntent(payload);
+        const intent = prepared.payload;
+        if (intent.kind === "accept" || intent.kind === "recheck") throw new Error("ATLAS_QUEUE_PAIR_KIND");
+        return { intentId: id(), intentKind: intent.kind, publicNumber: intent.publicNumber, ...prepared,
+          ownerReason: null, createdAt, retryOfIntentId: null };
+      };
+      const [broken, paired] = await review.recordIntents([
+        input(atlasRevise(a, 1, "edited", "Invented intended replacement that will fail.", null, tick())),
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: a, version: 2,
+          scope: "earlier_versions", reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH }),
+      ]);
+      await assertFailed(broken!.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(paired!.intentId, "ATLAS_VERSION_STALE");
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(state.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_WRONG_WORDING_ERASED");
+      context.checks.push("atlas_queue_paired_erasure_does_not_apply_after_failed_edit_even_if_version_matches");
+    },
+    paired_chain: async () => {
+      const a = await makeFinding();
+      // An independent revision already moved the finding to v2; an earlier v1 edit now fails, but its paired erase
+      // also names v2. A numeric version match must not let this erase the version before the intended replacement.
+      const advance = await revise(a, 1, "Invented existing second version.");
+      await assertPromoted(advance.intentId);
+      const blocker = await revise(a, 99, "Invented earlier failed edit.");
+      const createdAt = tick();
+      const input = (payload: unknown) => {
+        const prepared = prepareAtlasFindingIntent(payload);
+        const intent = prepared.payload;
+        if (intent.kind === "accept" || intent.kind === "recheck") throw new Error("ATLAS_QUEUE_PAIR_KIND");
+        return { intentId: id(), intentKind: intent.kind, publicNumber: intent.publicNumber, ...prepared,
+          ownerReason: null, createdAt, retryOfIntentId: null };
+      };
+      const [broken, paired] = await review.recordIntents([
+        input(atlasRevise(a, 1, "edited", "Invented intended replacement that will fail.", null, tick())),
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: a, version: 2,
+          scope: "earlier_versions", reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH }),
+      ]);
+      await assertFailed(blocker.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(broken!.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(paired!.intentId, "ATLAS_VERSION_STALE");
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(state.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_WRONG_WORDING_ERASED");
+      context.checks.push("atlas_queue_paired_erasure_does_not_apply_after_dependency_failed_edit");
     },
     not_null: async () => {
       const broken = await accept(), good = await accept();
@@ -6367,12 +6497,13 @@ export async function verifyAtlasStorage(context: {
         `${stale.intentId}:ATLAS_VERSION_STALE`,
         `${conflicting.intentId}:SOURCE_IDENTIFIER_CONFLICT`,
         `${missing.intentId}:ATLAS_FINDING_MISSING`,
-      ].join() && moved.result.status === "promoted" && moved.result.receipt.intentId === sameAs.intentId,
+        `${sameAs.intentId}:ATLAS_VERSION_STALE`,
+      ].join() && moved.result.status === "no_pending_promotion",
       `ATLAS_FAILURE_CODES_MISMATCH ${JSON.stringify(moved)}`,
     );
     const unwritten = await admin.query<{ count: number }>(
       `SELECT count(*)::int AS count FROM ${schema}.atlas_intent_applications WHERE intent_id = ANY($1::uuid[])`,
-      [[stale.intentId, conflicting.intentId!, missing.intentId]],
+      [[stale.intentId, conflicting.intentId!, missing.intentId, sameAs.intentId]],
     );
     const shown = await review.inspectIntents(null);
     assert(
@@ -6380,7 +6511,11 @@ export async function verifyAtlasStorage(context: {
         shown.some(({ intentId, failureCode }) => intentId === missing.intentId && failureCode === "ATLAS_FINDING_MISSING"),
       "ATLAS_FAILED_INTENT_WROTE_ROWS_OR_IS_HIDDEN",
     );
-    checks.push("atlas_stale_version_missing_finding_and_identifier_conflict_fail_with_codes_and_the_next_intent_promotes");
+    // The link on the stale edit's finding is refused as dependent, but a new decision after the failure goes ahead.
+    const retriedLink = await record(sameAs.payload, sameAs.intentId);
+    assert((await promote("ATLAS_REVIEWED_LINK_AFTER_FAILURE")).receipt.intentId === retriedLink.intentId,
+      "ATLAS_REVIEWED_LINK_AFTER_FAILURE_WRONG_INTENT");
+    checks.push("atlas_stale_version_missing_finding_identifier_conflict_and_dependency_fail_and_fresh_link_promotes");
 
     // The failed accept is retried under its number, with a source that does not conflict.
     const retried = await decide(9005, "finding", 1, "accepted", atlasAccept({
