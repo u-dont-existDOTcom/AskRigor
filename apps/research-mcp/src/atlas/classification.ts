@@ -16,8 +16,8 @@ export interface Classification {
   topic_tags?: TopicTag[];
 }
 export interface ClassificationEntry {
-  /** Zero-based position in the original checked card, before any omissions. */
-  index: number;
+  /** Zero-based position in the original checked card, before any omissions; null is a card-level diagnostic only. */
+  index: number | null;
   declaration: Classification;
   /** Paths and structural reasons only; never echo dropped input. */
   problems: string[];
@@ -125,10 +125,20 @@ function tagsOf(raw: unknown, problems: string[]): TopicTag[] | undefined {
 export function splitAtlasClassification(card: unknown): { card: unknown; entries: ClassificationEntry[] } {
   if (!record(card) || !Array.isArray(card.findings)) return { card, entries: [] };
   const entries: ClassificationEntry[] = [];
+  const { atlas_classification: _misplaced, ...ordinaryCard } = card;
+  if (Object.hasOwn(card, "atlas_classification")) entries.push({ index: null, declaration: {},
+    problems: ["atlas_classification: belongs inside a finding"] });
   const findings = card.findings.map((f, index) => {
-    if (!record(f) || !Object.hasOwn(f, "atlas_classification")) return f;
-    const { atlas_classification: raw, ...ordinary } = f;
+    if (!record(f)) return f;
+    const { atlas_classification: raw, topic_tags: _tags, places: _places, ...ordinary } = f;
     const declaration: Classification = {}, problems: string[] = [];
+    for (const key of ["topic_tags", "places"]) {
+      if (Object.hasOwn(f, key)) problems.push(key + ": belongs inside atlas_classification");
+    }
+    if (!Object.hasOwn(f, "atlas_classification")) {
+      if (problems.length) entries.push({ index, declaration, problems });
+      return ordinary;
+    }
     if (!record(raw)) problems.push("atlas_classification: expected an object");
     else {
       if (Object.keys(raw).some(k => k !== "places" && k !== "topic_tags")) problems.push("atlas_classification: unknown field");
@@ -144,7 +154,7 @@ export function splitAtlasClassification(card: unknown): { card: unknown; entrie
     entries.push({ index, declaration, problems });
     return ordinary;
   });
-  return { card: { ...card, findings }, entries };
+  return { card: { ...ordinaryCard, findings }, entries };
 }
 
 /** Translate through the current tree, ignoring a key removed since the declaration. */
@@ -169,4 +179,5 @@ export function splitAtlasClassificationCall(raw: Record<string, unknown>): { in
 }
 
 export const classificationProblems = (entries: readonly ClassificationEntry[]): string[] =>
-  entries.flatMap(e => e.problems.map(p => `Finding ${e.index + 1}, AI Atlas classification ${p.includes(": cut to ") ? "shortened" : "dropped"}: ${p}.`));
+  entries.flatMap(e => e.problems.map(p => e.index === null ? `Atlas classification dropped: ${p}.`
+    : `Finding ${e.index + 1}, AI Atlas classification ${p.includes(": cut to ") ? "shortened" : "dropped"}: ${p}.`));

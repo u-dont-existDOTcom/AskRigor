@@ -722,6 +722,7 @@ describe("finalize_research, save_research_findings and the findings library", (
   function connectorTool(
     name: "finalize_research" | "save_research_findings" | "submit_research_contribution" | "manage_research_access",
     options: RegisterToolsOptions,
+    rawWire = false,
   ) {
     let handler: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
     registerTools({
@@ -732,7 +733,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     return async (input: Record<string, unknown>, subject?: string, scopes = ["research:use"]) => {
       const { finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
       // The contribution tool accepts any call and checks it itself; the access tool's input is plain.
-      const parsed = name === "finalize_research" && !("later_inputs" in input)
+      const parsed = rawWire ? input : name === "finalize_research" && !("later_inputs" in input)
         ? finalizeResearchInputSchema.parse(input)
         : name === "save_research_findings" ? saveResearchFindingsInputSchema.parse(input) : input;
       // A checked answer says how each key study it cites was read (the owner, 5 Nov 2026); the shared helper gives
@@ -1466,6 +1467,34 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(JSON.stringify(result.content)).toContain("the save had not finished; it may still complete");
     expect(result.structuredContent).not.toHaveProperty("saved_line");
     expect(JSON.stringify(result.content)).not.toContain("Saved to AskRigor's findings library");
+  });
+
+  it.each([
+    { misplaced: "card atlas_classification", card: { ...CHECKED_CARD, atlas_classification: { places: "invented" } },
+      note: "Atlas classification dropped: atlas_classification: belongs inside a finding." },
+    { misplaced: "finding topic_tags", card: { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], topic_tags: ["invented"] }] },
+      note: "Finding 1, AI Atlas classification dropped: topic_tags: belongs inside atlas_classification." },
+    { misplaced: "finding places", card: { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], places: { invented: true } }] },
+      note: "Finding 1, AI Atlas classification dropped: places: belongs inside atlas_classification." },
+  ])("keeps a card and returns a dropped note for misplaced $misplaced on both tools", async ({ card, note }) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const access = await accessService();
+    const { calls, findingsSave } = recorder();
+    const options = { researchContributorAccessService: access, findingsLibrary: true, findingsSave };
+    const finalize = connectorTool("finalize_research", options);
+    const { findings_card: _ordinary, ...rest } = request();
+    const checked = await finalize({ ...rest, later_inputs: { findings_card: card } }, "auth0|free");
+    expect(checked.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(JSON.stringify(checked.content)).toContain(note);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
+    const save = connectorTool("save_research_findings", options, true);
+    const saved = await save({ later_inputs: { findings_card: card }, finalization_receipt: finalization(),
+      user_consent: "yes_to_this_save" }, "auth0|paid");
+    expect(saved.isError).not.toBe(true);
+    expect(JSON.stringify(saved.content)).toContain(note);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
   });
 
   it("offers a paid-private answer's save and saves only after the user's yes", async () => {
