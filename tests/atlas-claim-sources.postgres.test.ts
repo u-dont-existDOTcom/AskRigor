@@ -62,7 +62,7 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
       }
       // Explicit removal and the 90-day job wipe private details, leave history.
       await db.query("SELECT remove_atlas_claim_source('P-971014',$1,$2)", [k(14),day]);
-      await db.query("SELECT purge_atlas_person_disputes('2026-12-27')");
+      await db.query("SELECT purge_atlas_person_disputes(greatest(clock_timestamp(), '2026-12-25'::timestamptz) + interval '1 day')");
       expect((await db.query("SELECT count(*)::int AS n FROM atlas_claim_source_details")).rows[0].n).toBe(0);
       // Each erasure path, two P-numbers on the same finding, twice; no later record.
       for (let i=0;i<3;i++) {

@@ -123,16 +123,18 @@ REVOKE ALL ON FUNCTION list_atlas_claim_sources() FROM PUBLIC;
 CREATE OR REPLACE FUNCTION end_atlas_claim_sources_on_removal()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
+DECLARE
+  k text := CASE WHEN TG_OP='DELETE' THEN OLD.sentence_key ELSE NEW.sentence_key END;
 BEGIN
-  PERFORM pg_advisory_xact_lock(hashtextextended('atlas_claim_source:' || NEW.sentence_key,0));
+  PERFORM pg_advisory_xact_lock(hashtextextended('atlas_claim_source:' || k,0));
   UPDATE atlas_claim_sources SET ended_at=clock_timestamp(),end_reason='removal'
-    WHERE sentence_key=NEW.sentence_key AND ended_at IS NULL;
-  RETURN NEW;
+    WHERE sentence_key=k AND ended_at IS NULL;
+  RETURN COALESCE(NEW,OLD);
 END
 $function$;
 REVOKE ALL ON FUNCTION end_atlas_claim_sources_on_removal() FROM PUBLIC;
 DROP TRIGGER IF EXISTS end_atlas_claim_sources_on_removal ON atlas_person_removals;
-CREATE TRIGGER end_atlas_claim_sources_on_removal AFTER INSERT OR UPDATE ON atlas_person_removals
+CREATE TRIGGER end_atlas_claim_sources_on_removal AFTER INSERT OR UPDATE OR DELETE ON atlas_person_removals
 FOR EACH ROW EXECUTE FUNCTION end_atlas_claim_sources_on_removal();
 
 CREATE OR REPLACE FUNCTION end_atlas_claim_sources_on_dispute()

@@ -48,7 +48,7 @@ import {
   type ShownSearch,
   type ShownSource,
 } from "./page-data.js";
-import { PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
+import { checkedSourceEnding, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
@@ -1400,6 +1400,8 @@ function personText(finding: ShownFinding, path: "claim" | "question" | "usualAn
   if (segments === undefined) return finding[path] ?? "";
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
+      : segment.type === "checked" ? html`<span class="person-note">Checked against ${joined(segment.sources.map(source =>
+        html`<a href="${source.link}" rel="nofollow noopener noreferrer">${source.name}</a>`), " and ")}${checkedSourceEnding(segment.date)}</span>`
       : html`<span class="person-mark"><strong>${segment.head}</strong> · ${segment.line}${segment.href === null ? ""
         : html` <a href="${segment.href}" rel="nofollow ugc">(${segment.hrefText ?? "the thread"})</a>`}</span> ${segment.text}`),
   " ");
@@ -1501,8 +1503,8 @@ ${sources}</ul>
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
     // Atlas Release B: an unverified claim about a person is never a title or a description (design 4.4).
-    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70)} | AskRigor Atlas`,
-    description: finding.personClaims?.neutralDescription ?? shortened(finding.claim, 160),
+    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 70)} | AskRigor Atlas`,
+    description: finding.personClaims?.neutralDescription ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 160),
     body,
   });
 }

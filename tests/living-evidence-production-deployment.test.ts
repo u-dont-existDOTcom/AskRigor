@@ -41,12 +41,12 @@ const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "withdraw_atlas_ne
 const ATLAS_SHOW_FUNCTIONS = ["show_atlas_publications"];
 // Atlas Release B (migration 0042): the person-claim readings, disputes, decisions, spend and the 90-day purge of
 // dispute texts that the privacy notice promises.
-const ATLAS_PERSON_FUNCTIONS = ["record_atlas_claim_source", "remove_atlas_claim_source", "list_atlas_claim_sources",
-  "save_atlas_person_reading", "fail_atlas_person_reading", "reserve_atlas_person_spend",
+const ATLAS_PERSON_FUNCTIONS = ["save_atlas_person_reading", "fail_atlas_person_reading", "reserve_atlas_person_spend",
   "settle_atlas_person_spend", "claim_atlas_person_reading", "submit_atlas_person_dispute", "decide_atlas_person_claim",
   "list_atlas_person_queue", "take_atlas_person_hints", "ack_atlas_person_hint", "atlas_person_removed_texts_for",
   "take_atlas_person_notices", "record_atlas_person_notice", "list_atlas_person_notices",
-  "list_atlas_person_unchecked_removals", "purge_atlas_person_disputes"];
+  "list_atlas_person_unchecked_removals", "purge_atlas_person_disputes",
+  "record_atlas_claim_source", "remove_atlas_claim_source", "list_atlas_claim_sources"];
 const ATLAS_PARTICIPATION_FUNCTIONS = [
   "inspect_atlas_participant", "set_atlas_display_name", "set_atlas_vote", "post_atlas_comment", "delete_atlas_comment",
   "report_atlas_comment", "end_atlas_sessions", "atlas_session_current", "forget_atlas_participant",
@@ -297,7 +297,7 @@ describe("production living-evidence deployment", () => {
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
     // (Atlas news, stage 1), plus 0060’s lookup by digest and position.
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(73);
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(76);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -708,7 +708,7 @@ describe("production living-evidence deployment", () => {
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B) and 0043's three news functions.
-    expect(granted).toHaveLength(73);
+    expect(granted).toHaveLength(76);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;

@@ -38,7 +38,7 @@ export function disputableSentences(finding: ShownFinding): PersonViewSentence[]
 }
 
 const optionText = (sentence: PersonViewSentence) => {
-  const prefix = sentence.verdict === "unverified" ? "[Unverified claim] " : sentence.verdict === "sourced"
+  const prefix = sentence.checkedByReviewers === true ? "[Checked by reviewers] " : sentence.verdict === "unverified" ? "[Unverified claim] " : sentence.verdict === "sourced"
     ? "[A source supports it] " : "";
   const text = `${prefix}${sentence.text}`;
   return text.length <= 180 ? text : `${text.slice(0, 179).trimEnd()}…`;
@@ -50,7 +50,7 @@ export function renderAtlasPersonDispute(finding: ShownFinding, token: string, r
 <h1>${PERSON_DISPUTE_LINK}</h1>
 <p>If a sentence in ${finding.publicationNumber} says something wrong about you or someone else, or names a person and isn’t marked, tell AskRigor here. You don’t need to sign in. Nobody else sees what you write.</p>
 <ul>
-<li>A claim about a named person that no source AskRigor could open supports comes off the pages at once, unless it speaks in the person’s favour, or more than 20 have come off across the Atlas that day; then AskRigor’s operator reads your report first.</li>
+<li>A claim about a named person that no source AskRigor could open supports comes off the pages at once, unless it speaks in the person’s favour, or more than 20 have come off across the Atlas that day; then AskRigor’s operator reads your report first. A claim about a named person that only AskRigor's reviewers checked comes off in the same way.</li>
 <li>A claim a source supports stays, marked as disputed, while AskRigor rechecks it against what you send.</li>
 <li>AskRigor deletes your message, link and email address after 90 days. It keeps a short record: the date, the sentence and what was done.</li>
 </ul>
@@ -132,7 +132,7 @@ const AFTER = " A copy someone fetched earlier may still show it for a while; th
 const PRIVATE_NOTE = " Nobody else sees your message, and AskRigor deletes it, with any email address, after 90 days.";
 
 /** The reply, by what the dispute did; a legal notice or data request also says it goes to the owner. */
-export function personDisputeReply(outcome: AtlasPersonDisputeOutcome, legal: boolean, missed: boolean):
+export function personDisputeReply(outcome: AtlasPersonDisputeOutcome, legal: boolean, missed: boolean, checkedCompany = false):
   { status: number; title: string; text: string } {
   const owner = legal ? " Because it reads as a legal notice or a request about personal data, it goes to AskRigor’s owner." : "";
   switch (outcome) {
@@ -146,7 +146,8 @@ export function personDisputeReply(outcome: AtlasPersonDisputeOutcome, legal: bo
     case "over_ceiling":
       return { status: 200, title: "Received", text: `Thank you. ${missed
         ? "AskRigor will check that sentence again for claims about people, and read your report."
-        : "AskRigor’s operator will read your report and decide what to do with that sentence; it keeps its mark until then."}` +
+        : "AskRigor’s operator will read your report and decide what to do with that sentence; " +
+          (checkedCompany ? "it stays as it is until then." : "it keeps its mark until then.")}` +
         `${owner}${PRIVATE_NOTE}` };
     case "limited":
       return { status: 429, title: "Too many reports today", text: "AskRigor has had as many reports today as it takes " +
