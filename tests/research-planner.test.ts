@@ -3458,6 +3458,10 @@ describe("the development trial for planning in the caller", () => {
             ...submit(receipt, lookup, original).later_inputs, source_first: "inspected",
           } }));
           expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+          for (const text of [(accepted.content[0] as { text: string }).text, String(accepted.structuredContent?.next_step)]) {
+            expect(text.startsWith(URGENT_FIRST)).toBe(true);
+            expect(text.split(URGENT_FIRST)).toHaveLength(2);
+          }
           expect(spy).not.toHaveBeenCalled();
           capture(mode + "-menu", await call({ action: "plan_research", later_inputs: accepted.structuredContent?.planned_later_inputs }));
           expect(spy).toHaveBeenCalledWith(expect.anything(), lookup.reply.about + " " + lookup.reply.tasks[0]!.task);

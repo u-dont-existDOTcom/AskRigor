@@ -1332,7 +1332,8 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
 export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true, before?: Prerequisite): string {
   return [
-    URGENT_FIRST,
+    // The source-first registration already prefixes its urgent-action advice.
+    ...(before === undefined ? [URGENT_FIRST] : []),
     planned.ownAi === true
       ? "AskRigor checked the structure of your plan. The web searches are your report, and you decide which " +
         "rules apply. Use this menu for the next call."
