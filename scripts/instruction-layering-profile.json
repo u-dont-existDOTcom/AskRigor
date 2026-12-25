@@ -90,7 +90,7 @@
     ],
     "protocols/HRP_Full.xml": [
       "ruleId=\"portable.obligation-boundary.v1\"",
-      "version=\"20.6.58\""
+      "version=\"20.6.59\""
     ],
     "skills/askrigor/SKILL.md": [
       "complete",

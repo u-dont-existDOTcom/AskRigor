@@ -354,7 +354,7 @@ ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
 </main>
-<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">find a free helpline where you live</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
+<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">look for a helpline in your country</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
 <footer class="site-footer"><div class="shell footer-row">
 <p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>
 <nav aria-label="Footer navigation"><ul class="nav-list">
