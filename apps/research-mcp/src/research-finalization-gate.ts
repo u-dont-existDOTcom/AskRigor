@@ -6,7 +6,7 @@ import {
 } from "./health-declaration.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
+  balanceFormNotes, balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -6045,12 +6045,9 @@ export function balanceLimits(declaration: unknown,
   keys: readonly { id: string; read_depth?: string | undefined }[],
   readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
 ): { limits: string[]; notes: string[] } {
-  if (declaration === undefined) return { limits: [], notes: ["Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable."] };
+  if (declaration === undefined) return { limits: [], notes: balanceFormNotes() };
   const parsed = balanceSchema.safeParse(declaration);
-  if (!parsed.success) {
-    const path = parsed.error.issues[0]?.path ?? [];
-    return { limits: [], notes: [`Check later_inputs.balance${path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("")}: invalid declaration.`] };
-  }
+  if (!parsed.success) return { limits: [], notes: balanceFormNotes(parsed.error.issues) };
   const balance = parsed.data;
   if (!balance.applies) return { limits: [`The AI declared that this rule does not apply: ${balance.reason}.`], notes: [] };
   const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
