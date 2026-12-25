@@ -6,13 +6,18 @@ import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js"
 
 const root = new URL("../", import.meta.url);
 /**
- * W48 table facts: a runtime-only field of the two open full-text tools, never an input or a result of finalize_research.
+ * Table facts, figures and study checks live only on full-text tools, outside finalize_research.
  * Its codes (statuses, reasons, metrics, methods, cell forms) stay out of the report vocabulary, so the final check's
  * stopped report and bug report keep or mask exactly the values they did before the field existed.
  */
-const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures"]);
+const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures", "study_checks"]);
+// New Atlas guideline-method judgments are page records, not finalize_research report codes.
+// Preserve the pre-existing report vocabulary while leaving matching codes from real report sources intact.
+const GUIDELINE_METHOD_CODES_OUTSIDE_REPORTS = new Set(["register", "within", "wider", "outside",
+  "same", "different", "opposite", "maker", "askrigor", "ownership"]);
 const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
-  "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts"]);
+  "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts",
+  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {
   const inventory = JSON.parse(await readFile(new URL("docs/tool-inventory-v0.1.0.json", root), "utf8"));
@@ -66,7 +71,11 @@ export async function checkReportVocabulary(): Promise<{ tools: string[]; codes:
       if (declaration !== null) declarations.push(declaration as RegExpMatchArray);
     }
     for (const declaration of declarations) {
-      for (const match of declaration[1]!.matchAll(/"([A-Za-z][A-Za-z0-9_]*)"|'([A-Za-z][A-Za-z0-9_]*)'/gu)) code(match[1] ?? match[2]);
+      for (const match of declaration[1]!.matchAll(/"([A-Za-z][A-Za-z0-9_]*)"|'([A-Za-z][A-Za-z0-9_]*)'/gu)) {
+        const value = match[1] ?? match[2];
+        if (path.pathname.endsWith("/atlas/guidelines/entry.ts") && value && GUIDELINE_METHOD_CODES_OUTSIDE_REPORTS.has(value)) continue;
+        code(value);
+      }
     }
   }
   return { tools: inventory.tools.map((tool: { name: string }) => tool.name).sort(), codes: [...codes].sort() };

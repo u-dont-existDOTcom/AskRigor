@@ -44,12 +44,12 @@ const optionText = (sentence: PersonViewSentence) => {
   return text.length <= 180 ? text : `${text.slice(0, 179).trimEnd()}…`;
 };
 
-export function disputeForm(path: string, token: string, sentences: { key: string; label: string }[]) {
+export function disputeForm(path: string, token: string, sentences: { key: string; label: string }[], chooseSentence = false) {
   return html`<form method="post" action="${path}" class="person-dispute-form">
 <input type="hidden" name="token" value="${token}">
 <p><label for="person-sentence">The sentence</label><br>
 <select id="person-sentence" name="sentence" required>
-${sentences.map((sentence) => html`<option value="${sentence.key}">${sentence.label}</option>
+${chooseSentence ? html`<option value="">Choose a sentence</option>` : ""}${sentences.map((sentence) => html`<option value="${sentence.key}">${sentence.label}</option>
 `)}</select></p>
 <p><label for="person-what">What is wrong</label><br>
 <textarea id="person-what" name="what" rows="5" maxlength="${MAX_WHAT}" required></textarea></p>

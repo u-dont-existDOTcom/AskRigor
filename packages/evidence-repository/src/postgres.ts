@@ -210,6 +210,8 @@ export class PostgresEvidenceRepository {
     // Releases A and B), which may land before or after it: each migration runs on every start, in this list's order,
     // and none of those reads the news tables. 0044 (owner answer 419a) widens 0031's check for a yes given on AskRigor's
     // terms page at sign-in, so it runs after 0031.
+    // 0071 replaces the append function from 0037 on every start. Keep installed SQL
+    // hashes intact and change append_research_dossier_version in a new migration after 0071.
     const migrations = await Promise.all([
       "0001_living_evidence",
       "0002_research_frontier",
@@ -269,6 +271,11 @@ export class PostgresEvidenceRepository {
       "0060_atlas_reviewed_duplicate_hash",
       "0061_atlas_guideline_disputes",
       "0062_lean_chatgpt_log_route",
+      "0068_owner_dossier_publication",
+      "0071_dossier_privacy_marks",
+      "0072_zero_record_search",
+      "0078_dossier_reader",
+      "0082_research_record_deletion_speed",
     ].map(async (migrationId) => ({
       migrationId,
       sql: await readFile(new URL(`../migrations/${migrationId}.sql`, import.meta.url), "utf8"),

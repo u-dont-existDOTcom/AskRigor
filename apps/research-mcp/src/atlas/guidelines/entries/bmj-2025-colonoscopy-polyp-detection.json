@@ -153,7 +153,8 @@
       "quote": "{\"record_id\":\"1023316605\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Windsor\",\"recipient_state\":\"VT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Eisai Inc.\",\"date_of_payment\":\"01\\/26\\/2023\",\"total_amount_of_payment_usdollars\":\"20.88\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Oncology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Lenvima\"},{\"record_id\":\"1023316607\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Windsor\",\"recipient_state\":\"VT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Eisai Inc.\",\"date_of_payment\":\"04\\/20\\/2023\",\"total_amount_of_payment_usdollars\":\"23.41\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Oncology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Lenvima\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms2024": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=982796&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
@@ -161,7 +162,8 @@
       "quote": "{\"record_id\":\"1125110937\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Farmington\",\"recipient_state\":\"CT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"ERBE USA Inc\",\"date_of_payment\":\"08\\/14\\/2024\",\"total_amount_of_payment_usdollars\":\"20.58\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Internal Medicine - Gastroenterology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"VIO3 APC3\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "corr": {
       "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40228302&retmode=xml",
@@ -234,54 +236,173 @@
       "depth": "abstract",
       "date": "2026-12-12",
       "access": "official index"
+    },
+    "reader-maker": {
+      "url": "https://www.bmj.com/rapid-recommendations",
+      "page": "BMJ Rapid Recommendations",
+      "quote": "The BMJ is working with MAGIC, a non-profit research and innovation programme, to develop Rapid Recommendations",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://bestpractice.bmj.com/info/evidence/learn-ebm/what-is-grade/",
+      "page": "BMJ Best Practice, GRADE recommendations",
+      "quote": "Weak recommendations imply that there is likely to be an important variation in the decision that informed persons are likely to make.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "process-compare": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=13",
+      "page": "MAGIC v1.0 PDF p. 13",
+      "quote": "Comparator: Routine Colonoscopy",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-eligibility": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed abstract, Study selection",
+      "quote": "Published RCTs comparing CADe-enhanced and conventional colonoscopy.",
+      "depth": "abstract",
+      "access": "official index",
+      "date": "2026-12-23"
+    },
+    "process-benefits": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0 PDF p. 18",
+      "quote": "The benefits on the critical outcomes of CRC incidence, and post-colonoscopy cancer incidence remain very uncertain.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0 PDF p. 18",
+      "quote": "higher value on avoiding the burdens than on the uncertain benefits.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-certainty": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0 PDF p. 18",
+      "quote": "For colorectal cancer related mortality, the evidence is of low certainty suggesting a trivial or no benefit.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-monitor": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0 PDF p. 9",
+      "quote": "we are continuously monitoring the literature for any new RCTs on the use of CADe.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-trigger": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0 PDF p. 9",
+      "quote": "we will reconvene the panel to reconsider the recommendations on CADe.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-condition": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0 PDF p. 9",
+      "quote": "Upon change in conclusions drawn from the totality of evidence",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-round24-review-peer": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=8",
+      "page": "Article p. 8, Provenance and peer review",
+      "quote": "The external peer-review was managed by The BMJ.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
+    },
+    "process-round24-review-vote": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=5",
+      "page": "Article p. 5, voting",
+      "quote": "Thirteen panel members (60%) voted against, while nine (40%) voted for.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
+    },
+    "process-round24-review-against": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=5",
+      "page": "Article p. 5, Recommendation against",
+      "quote": "placed higher value on avoiding the burdens than on the uncertain benefits.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
+    },
+    "process-round24-review-for": {
+      "url": "https://ec.europa.eu/research/participants/documents/downloadPublic?documentIds=080166e51b15e75a&appId=PPGMS#page=5",
+      "page": "Article p. 5, Recommendation for",
+      "quote": "greater value on the potential of avoiding colorectal cancer and death",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-082656"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "It says which adults the advice covers and compares routine colonoscopy with and without computer help.",
+      "reason": "The guideline names adults undergoing colonoscopy for any indication and compares routine colonoscopy with computer-aided detection.",
       "refs": [
         "rec",
-        "question"
+        "question",
+        "process-compare"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.",
+      "reason": "The cited review abstract gives seven databases, February 2024 as the search end and published randomized trials comparing assisted with conventional colonoscopy as the eligibility criterion.",
       "refs": [
         "review",
-        "trigger",
-        "model-method"
+        "process-eligibility"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.",
+      "reason": "The panel compared modeled cancer outcomes with burdens including repeat colonoscopies, anxiety and overdiagnosis, judging the uncertain benefits less important than avoiding those burdens.",
       "refs": [
+        "process-benefits",
         "outcomes",
-        "review",
-        "model-method"
+        "process-balance"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.",
+      "reason": "The recommendation is weak; the evidence for colorectal cancer mortality is low certainty and the estimates for cancer incidence are very uncertain.",
       "refs": [
         "rec",
-        "outcomes"
+        "process-certainty",
+        "process-benefits"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.",
+      "reason": "Although direct studies of preferences for computer assistance were missing, three patients with lived experience contributed to the panel’s judgment, which prioritized avoiding the burdens over uncertain benefits.",
       "refs": [
         "patient",
-        "outcomes"
+        "process-balance"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.",
+      "reason": "The publisher says all authors completed disclosure forms and reports its own assessment of conflicts; AskRigor did not obtain the individual forms or an explicit declaration for every listed member.",
       "refs": [
         "forms",
         "panel"
@@ -289,7 +410,7 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.",
+      "reason": "The reported groups total 21 people and the report records 22 votes; AskRigor could not establish eligibility by name or who was excluded.",
       "refs": [
         "vote",
         "panel"
@@ -297,24 +418,28 @@
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.",
+      "reason": "The guideline names Horizon Europe as funder and MAGIC as a methodological contributor; AskRigor could not confirm whether Horizon Europe influenced the advice.",
       "refs": [
         "funder"
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
+      "status": "Documented",
+      "reason": "The BMJ managed external peer review; the reviewers are not named in the article’s review note. The panel voted 13–9 against routine computer assistance: the majority prioritized avoiding burdens, while the minority prioritized possible reductions in cancer and death.",
       "refs": [
-        "vote"
+        "process-round24-review-peer",
+        "process-round24-review-vote",
+        "process-round24-review-against",
+        "process-round24-review-for"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
+      "status": "Documented",
+      "reason": "The living guideline team monitors new trials and will reconvene the panel when conclusions from the review and model change.",
       "refs": [
-        "updating",
-        "corr"
+        "process-monitor",
+        "process-condition",
+        "process-trigger"
       ]
     }
   },
@@ -452,10 +577,10 @@
   ],
   "gaps": [
     "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline refers to the BMJ guideline’s co-chair by the initials F.F., which match the first author of the journal article.",
-    "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
+    "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full trial report on computer-aided detection, individual forms or a complete list of the people who decided.",
     "In CMS general payments for 2022–2025, AskRigor found entries under one coauthor’s name and specialty, recorded in Windsor, Vermont, and Farmington, Connecticut; the article lists that coauthor at White River Junction VAMC and the University of Connecticut. AskRigor did not establish that the entries are the coauthor’s. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 8,
   "history": [
@@ -466,6 +591,10 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
   ],
   "wording": "For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).",
@@ -476,5 +605,151 @@
   "recommendationRefs": [
     "rec"
   ],
-  "period": "AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about."
+  "period": "AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The report names 22 votes and accounts for 21 people by role, but does not name all voters.",
+      "refs": [
+        "panel",
+        "vote",
+        "forms",
+        "funder"
+      ],
+      "unidentifiedMembers": 21,
+      "funderIndirect": true,
+      "short": "the names of all 22 voters"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not obtain dated forms, corrected review, full trial report on computer-aided detection or complete named roster. Register matches and study roles were not all established.",
+      "refs": [
+        "panel",
+        "vote",
+        "forms",
+        "funder",
+        "byline",
+        "model"
+      ],
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ],
+      "short": "dated forms, complete named roster, corrected review, full trial report on computer-aided detection, all register or study matches"
+    },
+    {
+      "group": "askrigor",
+      "text": "individual declared interests or recorded absence of interests for all panel members remain unconfirmed",
+      "refs": [
+        "forms",
+        "panel"
+      ],
+      "checks": [
+        "interests"
+      ],
+      "short": "individual declared interests or recorded absence of interests for all panel members"
+    },
+    {
+      "group": "maker",
+      "text": "The guideline reports 22 votes but the published group sizes add up to 21.",
+      "refs": [
+        "vote",
+        "panel"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "why 22 votes are reported when the groups described total 21"
+    },
+    {
+      "group": "askrigor",
+      "text": "the decision membership and exclusion record explaining the tally remain unconfirmed",
+      "refs": [
+        "vote",
+        "panel"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "the decision membership and exclusion record explaining the tally"
+    },
+    {
+      "group": "maker",
+      "text": "The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.",
+      "refs": [
+        "funder"
+      ],
+      "checks": [
+        "funding"
+      ],
+      "short": "which decisions the funder controlled"
+    },
+    {
+      "group": "askrigor",
+      "text": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
+      "refs": [
+        "updating",
+        "corr"
+      ],
+      "checks": [
+        "currency"
+      ],
+      "short": "the corrected review or evidence the panel checked its advice again"
+    },
+    {
+      "group": "askrigor",
+      "text": "whether Horizon Europe had a role shaping the advice remains unconfirmed",
+      "short": "whether Horizon Europe had a role shaping the advice",
+      "checks": [
+        "funding"
+      ],
+      "refs": [
+        "funder"
+      ]
+    }
+  ],
+  "votingCount": 22,
+  "earlierChecks": {
+    "checked": [],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "forms"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": []
+      }
+    ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a guideline collaboration between a medical journal and the nonprofit research programme MAGIC",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
+      "refs": [
+        "rec"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The right choice may differ among well-informed patients.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "BMJ": "medical journal",
+    "MAGIC": "nonprofit research programme",
+    "CADe": "computer-aided detection"
+  },
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-24"
 }

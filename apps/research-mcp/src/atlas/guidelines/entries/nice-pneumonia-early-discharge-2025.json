@@ -1,6 +1,6 @@
 {
   "slug": "nice-pneumonia-early-discharge-2025",
-  "title": "Early discharge to a virtual ward or hospital at home",
+  "title": "Early discharge for pneumonia to a virtual ward or hospital at home",
   "issuer": "National Institute for Health and Care Excellence",
   "topic": "Community-acquired pneumonia",
   "country": "England",
@@ -89,7 +89,8 @@
       "quote": "Alastair Hay Committee member Non-financial professional and personal Senior Investigator on a primary care study funded by Pfizer to establish the community burden of vaccine preventable acute lower respiratory illness. The contract for the study is between Pfizer and the University of Bristol. No direct/indirect or personal payments are received for this research. 01/22 09/22 Non-specific Declare and participate Rationale: vaccines not within topic scope",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "partial": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48",
@@ -97,7 +98,8 @@
       "quote": "Study is included in the evidence review for review question 3.1. DW was excluded from drafting recommendations in this area.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "contribution": {
       "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3943804/fullTextXML",
@@ -105,15 +107,17 @@
       "quote": "DW - made substantial contributions to the initial study concept, data acquisition and manuscript revision; and has given final approval of the version to be published.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "outside"
     },
     "head": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
-      "page": "Jennifer Head, pp. 21–22, November 2022 declaration",
-      "quote": "No payments or benefits in kind received. Declare and participate Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
+      "page": "Public register p. 22, continuation of Jennifer Head's row",
+      "quote": "for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
       "depth": "extract",
-      "date": "2026-12-12",
-      "access": "opened"
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "carole": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=36",
@@ -169,7 +173,8 @@
       "quote": "Paediatric Pharmacist Sumiah Al- Azeib Lead Pharmacist Neonatology, Paediatrics and Women Medway NHS Foundation Trust",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "member-bandi": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
@@ -289,7 +294,8 @@
       "quote": "Pharmacist - Primary Care Antimicrobial Avril Tucker Principal Pharmacist for antimicrobial resistance and immunology at Cwm Taf Morgannwg University Health Board",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "member-ward": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
@@ -337,7 +343,8 @@
       "quote": "4073935 Syner-med 2023 £0.00 £165.40 £310.00 £5.30 £480.70",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "uk-5752817": {
       "url": "https://search.disclosureuk.org.uk/Public/View?groupId=119195&searchTypeEnum=HCP",
@@ -345,7 +352,8 @@
       "quote": "5752817 Fresenius-Kabi Ltd 2025 £0.00 £0.00 £0.00 £62.50 £62.50",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "rationale": {
       "url": "https://www.nice.org.uk/guidance/ng250/chapter/Rationale-and-impact",
@@ -357,90 +365,620 @@
     },
     "head-start": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21",
-      "page": "Public register p. 21, Jennifer Head, row continued on p. 22",
-      "quote": "Jennifer Head Committee member Direct financial Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted 11/19 11/22 Specific",
+      "page": "Public register pp. 21–22, Jennifer Head, full row joined across the page break",
+      "quote": "Jennifer Head | Committee member | Direct financial | Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. | 11/19 | 11/22 | | Specific. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
       "depth": "extract",
-      "date": "2026-12-12",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://www.nice.org.uk/Media/Default/About/accreditation/Conditions%20of%20Accreditation.pdf#page=2",
+      "page": "NICE accreditation conditions, background",
+      "quote": "an executive non-departmental public body established under the Health and Social Care Act 2012",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179",
+      "page": "NICE guideline manual, recommendation wording",
+      "quote": "‘Consider’ indicates that the recommendation is made with less certainty.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "process-compare": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=5",
+      "page": "PDF p. 5",
+      "quote": "Comparator Inpatient hospital-based care / services",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=5",
+      "page": "PDF p. 5",
+      "quote": "Systematic reviews of RCTs, RCTs Observational studies will be included if insufficient RCTs are identified.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=6",
+      "page": "PDF p. 6",
+      "quote": "Embase (Ovid); Emcare (Ovid); Health Management Information Consortium (HMIC) (Ovid); and MEDLINE ALL (Ovid).",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-quality": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "PDF p. 21",
+      "quote": "all reported outcomes were rated as low or very low certainty.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-benefits": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23",
+      "page": "PDF p. 23",
+      "quote": "Almost all outcomes from the RCT evidence showed no difference between people treated in hospital and people treated in their homes",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-harm": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "PDF p. 24",
+      "quote": "the risk of people’s condition worsening and this not being adequately monitored",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "PDF p. 24",
+      "quote": "if they were likely to be involved in providing care at home.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-safety": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "PDF p. 21",
+      "quote": "the most important outcomes were mortality, need for readmission and adverse events.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-assumed": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "PDF p. 21",
+      "quote": "their clinical experience suggests that many patients, particularly frail elderly people, prefer to be treated in their own home.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-stakeholders": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=3",
+      "page": "PDF p. 3",
+      "quote": "a summary of the stakeholder feedback received and NICE’s process for addressing these.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update": {
+      "url": "https://www.nice.org.uk/guidance/ng250",
+      "page": "NICE NG250 overview, Next review",
+      "quote": "This guideline will be reviewed if there is new evidence that is likely to change the recommendations.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-board": {
+      "url": "https://www.nice.org.uk/guidance/ng250",
+      "page": "NICE NG250 overview, How we prioritise updating our guidance",
+      "quote": "Decisions about updating our guidance are made by NICE’s prioritisation board.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-0": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=1",
+      "page": "PDF p. 1",
+      "quote": "General Practitioner",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-1": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=3",
+      "page": "PDF p. 3",
+      "quote": "Lead Pharmacist Neonatology, Paediatrics and Women",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-2": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=4",
+      "page": "PDF p. 4",
+      "quote": "Consultant Paediatrics",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-3": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=5",
+      "page": "PDF p. 5",
+      "quote": "Consultant Respiratory Physician",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-4": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=8",
+      "page": "PDF p. 8",
+      "quote": "Consultant Physician Geriatric & General Internal Medicine",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-5": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=10",
+      "page": "PDF p. 10",
+      "quote": "Salaried employment in",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-6": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21",
+      "page": "PDF p. 21",
+      "quote": "commercialisation and marketing of innovative medical",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-7": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
+      "page": "PDF p. 22",
+      "quote": "Consultant in Emergency and Intensive Care Medicine",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-8": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=24",
+      "page": "PDF p. 24",
+      "quote": "Regional Antimicrobial Resistance Prescribing Lead",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-9": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=32",
+      "page": "PDF p. 32",
+      "quote": "Senior Pharmacist for Infection/ITU",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-10": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=32",
+      "page": "PDF p. 32",
+      "quote": "Consultant in Paediatric Infectious diseases",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-11": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=33",
+      "page": "PDF p. 33",
+      "quote": "Narborough road Surgery Leicester",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-12": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=33",
+      "page": "PDF p. 33",
+      "quote": "Consultant Microbiologist Birmingham",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-13": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=35",
+      "page": "PDF p. 35",
+      "quote": "NICE standing Lay Member Technical Appraisals Committee D Paid",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-14": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=38",
+      "page": "PDF p. 38",
+      "quote": "Advanced Clinical Practitioner",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-15": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=40",
+      "page": "PDF p. 40",
+      "quote": "Paid honorarium",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-16": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=39",
+      "page": "PDF p. 39",
+      "quote": "Principal Pharmacist for antimicrobial resistance and immunology",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-17": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=43",
+      "page": "PDF p. 43",
+      "quote": "Out-of-hours GP for Oxford Health NHS foundation trust",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-18": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=44",
+      "page": "PDF p. 44",
+      "quote": "Consultant in Medical Microbiology",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-19": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=45",
+      "page": "PDF p. 45",
+      "quote": "Physician & NIHR Advanced Fellow",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-20": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=8",
+      "page": "PDF p. 8",
+      "quote": "Kings College Hospital NHS Foundation Trust",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-round24-values-lay": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-5#page=2",
+      "page": "Meeting 5, p. 2, apologies and roles",
+      "quote": "Lay member with experience of Pneumonia",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-present": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-3#page=1",
+      "page": "Meeting 3 p. 1, attendance for drafting",
+      "quote": "Present for notes 1 – 8, part of 9",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-satisfaction": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23",
+      "page": "Review B, p. 23, §1.1.12.3",
+      "quote": "overall patient satisfaction with their care was significantly higher in patients treated at home compared to patients treated in hospital",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-safety": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "Review B, p. 21, §1.1.12.1",
+      "quote": "the most important outcomes were mortality, need for readmission and adverse events",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-tradeoff": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B, p. 24, §1.1.12.3",
+      "quote": "people are significantly more satisfied when receiving care at home",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-conclusion": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B, p. 24, §1.1.12.3",
+      "quote": "so it may be important to offer it as an option for pneumonia patients meeting specific criteria and who would prefer to be treated outside of hospital.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-rule": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 32",
+      "quote": "The decisions of the committee will normally be arrived at by a consensus of committee members present.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-coopt": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 36",
+      "quote": "Co-opted members, expert witnesses, developer staff, NICE staff and observers will not be eligible to vote.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-manual-link": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1",
+      "page": "Committee member list p. 1",
+      "quote": "The terms of reference and standing orders for the Committee can be found in",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-exclusion": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-3#page=3",
+      "page": "Meeting 3 p. 3, item 2 and 3",
+      "quote": "As such Dan will not be present or participate in the recommendation drafting for this item.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-register": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48",
+      "page": "Register p. 48, partial exclusion",
+      "quote": "was excluded from drafting recommendations in this area.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-voting-later": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=1",
+      "page": "Meeting 12 day 2, p. 1, attendance",
+      "quote": "Present for notes 1 – 4",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-funds": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43",
+      "page": "Review B, protocol item 26, p. 43",
+      "quote": "This systematic review is being completed by the Guideline Development Team",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-source": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=43",
+      "page": "Review B, protocol item 26, p. 43",
+      "quote": "which receives funding from NICE.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-drafted": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/methods-pdf-15432556717#page=6",
+      "page": "Methods p. 6, review questions",
+      "quote": "They were drafted by the NICE guideline development team and refined and validated by the guideline committee.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-executive": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/equality-and-health-inequalities-2#page=16",
+      "page": "Equality assessment p. 16, stage 4",
+      "quote": "before guidance executive considers the final guideline or update",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-funding-approval": {
+      "url": "https://www.nice.org.uk/process/pmg20/chapter/finalising-and-publishing-the-guideline-recommendations",
+      "page": "Manual chapter 11, guidance executive",
+      "quote": "considers and approves guideline recommendations for publication on behalf of the Board",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-consult": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/equality-and-health-inequalities-2#page=16",
+      "page": "Equality assessment p. 16",
+      "quote": "Relevant stakeholders were invited to respond at consultation and overall a good response was received.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-response": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/consultation-comments-and-responses-2#page=56",
+      "page": "Consultation reply p. 56",
+      "quote": "Reference to virtual wards alongside hospital at home services has been added throughout the guideline.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-disagree": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B p. 24, §1.1.12.3",
+      "quote": "there was insufficient evidence to support the use of virtual wards for patients with intermediate risk pneumonia",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-counter": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B p. 24, §1.1.12.3",
+      "quote": "However, others emphasised that the evidence showed that people do no worse at home",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-conclusion": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "Review B p. 24, §1.1.12.3",
+      "quote": "The committee therefore concluded that clinicians should consider managing patients with non-severe CAP in hospital at home services where they are available.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-manual-link": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=1",
+      "page": "Committee member list p. 1",
+      "quote": "The terms of reference and standing orders for the Committee can be found in",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-rule": {
+      "url": "https://www.nice.org.uk/process/pmg20/resources/developing-nice-guidelines-the-manual-appendices-2549710189/chapter/appendix-d-guideline-committee-terms-of-reference-and-standing-orders",
+      "page": "Appendix D, paragraph 32",
+      "quote": "Voting will only be used for decision-making in exceptional circumstances.",
+      "depth": "extract",
+      "date": "2026-12-24",
       "access": "opened"
     }
   },
   "checks": {
     "funding": {
-      "status": "Unclear",
-      "reason": "NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "status": "Falls short",
+      "reason": "NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.",
       "refs": [
-        "fund"
-      ]
+        "process-round24-funding-funds",
+        "process-round24-funding-source",
+        "process-round24-funding-drafted",
+        "process-round24-funding-executive",
+        "process-round24-funding-approval"
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "Funder involvement in development and final approval",
+        "refs": [
+          "process-round24-funding-funds",
+          "process-round24-funding-source",
+          "process-round24-funding-drafted",
+          "process-round24-funding-executive",
+          "process-round24-funding-approval"
+        ]
+      }
     },
     "scope": {
       "status": "Documented",
-      "reason": "The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.",
+      "reason": "Recommendation 1.2.10 identifies improving adult inpatients needing continued monitoring or treatment; the evidence review compares alternatives at home with inpatient hospital care.",
       "refs": [
-        "rec"
+        "rec",
+        "process-compare"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "Final review B lists the databases, says another reviewer checked the search and describes how the search for papers citing earlier studies was updated.",
+      "reason": "Review B names its databases, gives the 21 October 2024 effectiveness-search update and identifies randomized trials and observational studies when randomized evidence is insufficient.",
       "refs": [
-        "search"
+        "search",
+        "process-databases",
+        "process-selection"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "Review B compares hospital and home care. It covers admissions, length of stay, deaths, patient satisfaction and areas of uncertainty.",
+      "reason": "The committee weighed readmission, mortality and adverse events against satisfaction and possible advantages of care at home, including the risks of worsening illness and the demands on carers.",
       "refs": [
+        "process-benefits",
+        "process-harm",
+        "process-burden",
         "values",
-        "certainty"
+        "process-safety"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel says it used conditional wording because there were few studies and their results might not apply to virtual wards.",
+      "reason": "The committee explains it could not make a strong recommendation; evidence for reported outcomes was low or very low certainty and the advice uses the conditional word “Consider”.",
       "refs": [
         "rec",
-        "certainty"
+        "certainty",
+        "process-quality"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "Review B separates satisfaction reported by patients in trials from the committee’s clinical experience.",
+      "reason": "A lay member with pneumonia experience was present for drafting; trials found greater satisfaction with home care, which the committee weighed against safety concerns in offering home care to suitable patients. The minutes do not give the lay members’ own comments.",
       "refs": [
-        "values",
-        "certainty"
+        "process-round24-values-lay",
+        "process-round24-values-present",
+        "process-round24-values-satisfaction",
+        "process-round24-values-safety",
+        "process-round24-values-tradeoff",
+        "process-round24-values-conclusion"
       ]
     },
     "interests": {
       "status": "Documented",
-      "reason": "The register gives the dates people reported their interests, names the recipients and says how the interests were handled. The member list includes people representing the public.",
+      "reason": "The named roster and public register provide an individual declaration summary for all 21 members, regardless of whether their original forms were obtained.",
       "refs": [
         "roster",
         "register",
-        "hay",
-        "partial"
+        "process-declaration-0",
+        "process-declaration-1",
+        "process-declaration-2",
+        "process-declaration-3",
+        "process-declaration-4",
+        "process-declaration-5",
+        "process-declaration-6",
+        "process-declaration-7",
+        "process-declaration-8",
+        "process-declaration-9",
+        "process-declaration-10",
+        "process-declaration-11",
+        "process-declaration-12",
+        "process-declaration-13",
+        "process-declaration-14",
+        "process-declaration-15",
+        "process-declaration-16",
+        "process-declaration-17",
+        "process-declaration-18",
+        "process-declaration-19",
+        "process-declaration-20"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.",
+      "reason": "The committee’s standing orders reserve decisions for eligible members, and two records agree that one member stepped aside from drafting. That member attended a later review meeting; the records read do not establish exclusion from the final decision.",
       "refs": [
-        "partial",
-        "minutes"
+        "process-round24-voting-rule",
+        "process-round24-voting-coopt",
+        "process-round24-voting-manual-link",
+        "process-round24-voting-exclusion",
+        "process-round24-voting-register",
+        "process-round24-voting-later"
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.",
+      "status": "Documented",
+      "reason": "Public consultation led to adding virtual wards. The committee recorded its differing views on evidence and safety, then agreed to consider home care for non-severe pneumonia; its named standing orders reserve voting for exceptional cases, and the record read does not say whether anyone still disagreed.",
       "refs": [
-        "minutes"
+        "process-round24-review-consult",
+        "process-round24-review-response",
+        "process-round24-review-disagree",
+        "process-round24-review-counter",
+        "process-round24-review-conclusion",
+        "process-round24-review-manual-link",
+        "process-round24-review-rule"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and review date are public. AskRigor could not find a date for repeating the review.",
+      "status": "Documented",
+      "reason": "NICE’s guideline page names the prioritisation board and states that new evidence likely to change the advice triggers a review.",
       "refs": [
-        "rec",
-        "search"
+        "process-update",
+        "process-board"
       ]
     }
   },
@@ -486,7 +1024,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.",
+      "reason": "The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded that member from drafting the advice. AskRigor did not check all the other investigator and payer roles.",
       "refs": [
         "partial",
         "contribution"
@@ -523,6 +1061,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Fresenius-Kabi Ltd"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Fresenius-Kabi Ltd",
           "purpose": "£62.50 contracted-services expenses; no service fee. The register gives a calendar year and does not establish payment before September publication.",
           "dates": "2025; no day reported.",
@@ -539,10 +1083,33 @@
               "amount": "62.50",
               "currency": "GBP"
             }
-          ]
+          ],
+          "provenance": "register",
+          "readerDescription": "GBP 62.50 contracted-services expenses; no service fee. The register gives only a calendar year.",
+          "missingDate": "link date"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "uk-5752817"
+          ],
+          "text": "The roster identifies the pharmacist role and Medway NHS Foundation Trust. AskRigor recorded a matching name, role and employer in its Disclosure UK identity check; the stored payment extract does not show the employer.",
+          "refs": [
+            "member-al-azeib",
+            "uk-5752817"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Medway NHS Foundation Trust",
+              "refs": [
+                "member-al-azeib"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Srini Bandi",
@@ -600,6 +1167,12 @@
       "ties": [
         {
           "kind": "employer",
+          "readerPayers": {
+            "names": [
+              "Pfizer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer",
           "purpose": "University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.",
           "dates": "January 2022; declared September 2022.",
@@ -609,7 +1182,13 @@
           "checkedAgainst": "The person’s form in NICE’s public register",
           "refs": [
             "hay"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "readerDescription": "University research contract on vaccine-preventable lower respiratory illness; the member reported no personal payment."
         }
       ],
       "declarationRead": "no"
@@ -627,7 +1206,40 @@
         "head",
         "head-start"
       ],
-      "ties": [],
+      "ties": [
+        {
+          "kind": "ownership",
+          "provenance": "guideline declaration",
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
+          "payer": "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices",
+          "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
+          "dates": "Interest arose November 2019; register reviewed November 2022.",
+          "inField": "no",
+          "inPeriod": "yes",
+          "inThreeYears": "yes",
+          "checkedAgainst": "NICE’s public register of interests",
+          "refs": [
+            "head-start",
+            "head"
+          ],
+          "ownership": {
+            "healthCompany": "yes",
+            "personalStake": "yes",
+            "relationship": "different",
+            "publicRecord": {
+              "text": "The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.",
+              "refs": [
+                "head-start",
+                "head"
+              ]
+            }
+          },
+          "readerDescription": "Ownership of a medical-device marketing consultancy; its disclosure reports no work for respiratory products or companies since formation and no payments or benefits in kind."
+        }
+      ],
       "declarationRead": "no"
     },
     {
@@ -772,6 +1384,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Syner-med"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Syner-med",
           "purpose": "£310 contracted-services fees plus travel and service expenses; the register does not identify the service or a home-care product.",
           "dates": "2023; no day reported.",
@@ -788,10 +1406,32 @@
               "amount": "480.70",
               "currency": "GBP"
             }
-          ]
+          ],
+          "provenance": "register",
+          "readerDescription": "GBP 310 contracted-services fees plus travel and expenses; the service and product were not identified."
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "uk-4073935"
+          ],
+          "text": "The roster identifies the pharmacist role and Cwm Taf Morgannwg University Health Board. AskRigor recorded a matching name, role and employer in its Disclosure UK identity check; the stored payment extract does not show the employer.",
+          "refs": [
+            "member-tucker",
+            "uk-4073935"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Cwm Taf Morgannwg University Health Board",
+              "refs": [
+                "member-tucker"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Caroline Ward",
@@ -836,8 +1476,12 @@
       "ties": [
         {
           "kind": "study",
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Study sponsors listed in evidence review B",
-          "purpose": "Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.",
+          "purpose": "Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded the member from drafting these recommendations.",
           "dates": "Study published 2014; declared January 2024.",
           "inField": "yes",
           "inPeriod": "yes",
@@ -846,10 +1490,32 @@
           "refs": [
             "partial",
             "contribution"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "readerDescription": "Helped design the early-discharge trial and collect its data. NICE included that trial and excluded the member from drafting the recommendation."
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "contribution"
+          ],
+          "text": "NICE’s register identifies DW and the early-discharge study and the trial’s contributor record identifies Daniel G Wootton (DW) for that study.",
+          "refs": [
+            "member-wootton",
+            "partial",
+            "contribution"
+          ],
+          "identityPlaces": []
+        }
+      ],
+      "draftingExclusion": {
+        "text": "For the included study, NICE’s register says the member was “excluded from drafting recommendations in this area” (home care). The record does not establish exclusion from discussion or the final decision.",
+        "refs": [
+          "partial"
+        ]
+      }
     },
     {
       "name": "Saira Hague",
@@ -885,7 +1551,7 @@
   },
   "widerNotes": [
     {
-      "text": "Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of her income came from early supported discharge.",
+      "text": "Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of the member’s income came from early supported discharge.",
       "refs": [
         "ward"
       ]
@@ -922,7 +1588,7 @@
     "NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.",
     "AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 7.3,
   "history": [
@@ -933,6 +1599,139 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "AskRigor checked 2 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The public interests list summarises the forms; some application dates and participation are not stated.",
+      "refs": [
+        "roster",
+        "minutes",
+        "register",
+        "period",
+        "uk",
+        "fund"
+      ],
+      "funderIndirect": true,
+      "short": "the date of every application or who participated throughout"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not read every individual form in full. It searched Disclosure UK but did not cover every payment or study role.",
+      "refs": [
+        "roster",
+        "minutes",
+        "register",
+        "period",
+        "uk",
+        "fund",
+        "partial",
+        "contribution"
+      ],
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ],
+      "short": "every individual form, register payment or study role"
+    },
+    {
+      "group": "maker",
+      "text": "The meeting record does not establish who made the final decision on this advice.",
+      "refs": [
+        "minutes"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "who made the final decision"
+    },
+    {
+      "group": "askrigor",
+      "text": "The edition and review date are public. AskRigor could not find a date for repeating the review.",
+      "refs": [
+        "rec",
+        "search"
+      ],
+      "checks": [
+        "currency"
+      ],
+      "short": "a date for repeating the review"
+    },
+    {
+      "group": "askrigor",
+      "text": "whether the drafting exclusion extended to the final decision remains unconfirmed",
+      "refs": [
+        "process-round24-voting-rule",
+        "process-round24-voting-coopt",
+        "process-round24-voting-manual-link",
+        "process-round24-voting-exclusion",
+        "process-round24-voting-register",
+        "process-round24-voting-later"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "whether the drafting exclusion extended to the final decision"
+    }
+  ],
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "NICE labels this recommendation 2025. AskRigor could not establish what NICE had said before about this exact early-discharge service.",
+        "refs": [
+          "rec"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "register"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": [
+          "rec"
+        ]
+      }
+    ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a UK public body that develops health and care guidance",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The National Institute for Health and Care Excellence says to consider letting adults with community-acquired pneumonia leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
+      "refs": [
+        "rec",
+        "rationale"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The option may be appropriate; NICE is less certain of it.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "NICE": "National Institute for Health and Care Excellence"
+  },
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-24"
 }

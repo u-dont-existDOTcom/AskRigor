@@ -1,11 +1,18 @@
 // Editorial copy for the pilot. The original recommendation and evidence remain in the entry.
-import type { CHECKS, GuidelineEntry } from "./entry.js";
+import type { CHECKS, GuidelineEntry, Tie } from "./entry.js";
+import { METHOD_EXTENSIONS } from "./derive.js";
 
-export const ABOUT = "AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.";
-export const LIST_ABOUT = "AskRigor checks how medical guidelines are made. These pages show what the makers published about their work and their links to companies or studies, without judging the advice or telling you whether to follow it.";
-export const LIST_TWELVE = "For each guideline AskRigor looks for 12 things in what was published: that no panel member was paid personally by a health company in the years members had to report, that no panel member ran or funded a study the panel used, and that the guideline says who the advice is for, how the panel looked for studies, how it weighed benefits and harms, how sure it is of the evidence, how patients’ priorities shaped the advice, the money links each member reported, who could vote, the funder’s role, how outsiders reviewed the advice and how it will be kept up to date. Each guideline’s own page shows all 12 with what the record says.";
-export const LINK_NOTE = "A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.";
-export const UNKNOWN = "Can't tell from what was published";
+const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
+const paymentCopy = () => "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. " + (METHOD_EXTENSIONS.ownershipFirstCheck ? "A personal ownership stake in a health company also counts for the first check. " : "") + "A missing record does not show that no one was paid.";
+export const REPORTING_YEARS = "The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.";
+export const timingRuleCopy = () => (METHOD_EXTENSIONS.declaredUndatedBeyondRelatedPersonal ? "A link, including a role, declared for this guideline without dates is treated as falling in those years before the decision" : "A related personal payment or ownership link declared for this guideline without dates is treated as falling in those years before the decision") + ". That assumption does not apply if a dated record or the declaration’s own stated period rules it out, or a mandatory register covering that member and link throughout the reporting years rules it out. An outside record needs evidence that the link existed during reporting years. Even a dated register payment cannot be placed if those years are unknown. Dated roles need the same evidence. Check roles running or funding studies used as direct evidence separately: they must not begin after the decision.";
+export const ownershipRuleCopy = () => "Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or " + (METHOD_EXTENSIONS.vagueRequiresKnownHealthCompany ? "when it is a health company and" : "when") + " the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.";
+export const aboutCopy = () => "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + paymentCopy();
+export const listAboutCopy = () => "AskRigor checks how each recommendation on this list was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + paymentCopy();
+export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
+export const listTwelveCopy = () => "The first two statements say the panel was free of personal payments from" + (METHOD_EXTENSIONS.ownershipFirstCheck ? ", or personal ownership stakes in," : "") + " health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
+export const LINK_NOTE = "A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
+export const UNKNOWN = "Can't tell from the records checked";
 // One set of words for each of the 12 lines and for the count above them, so the count can never
 // call a line "shown" that the line itself says falls short. The count sentence reuses these words.
 export const OUTCOME = { met: "True", unmet: "Not true", unknown: UNKNOWN } as const;
@@ -16,19 +23,25 @@ export function countSentence(outcomes: readonly string[]) {
   if (met + unmet + unknown !== outcomes.length) throw new Error("A line carries a result outside the three results.");
   const be = (n: number) => n === 1 ? "is" : "are";
   const shown = [`${met || "none"} ${be(met)} ${OUTCOME.met.toLowerCase()}`, ...(unmet ? [`${unmet} ${be(unmet)} ${OUTCOME.unmet.toLowerCase()}`] : [])];
-  return `Of the ${outcomes.length} things AskRigor looks for, the published record shows that ${shown.join(" and ")}.` +
+  return `Of the ${outcomes.length} checks, the records checked show that ${shown.join(" and ")}.` +
     (unknown ? ` For ${unknown}, AskRigor ${OUTCOME.unknown.charAt(0).toLowerCase() + OUTCOME.unknown.slice(1)}.` : "") +
-    ` The more that are ${OUTCOME.met.toLowerCase()}, the better.`;
+    ` This count describes how the advice was made.`;
 }
-export const SCALE_TITLE = "Money and research links: the five steps";
+export const SCALE_TITLE = "Could money or research links have influenced the advice?";
 export const SCALE = [
-  "Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
-  "Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.",
-  "Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.",
-  "Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.",
-  "No link found under these rules — the records checked cover the panel and its funders.",
+  "Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
+  "Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.",
+  "Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.",
+  "Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.",
+  "No direct or indirect link found — complete records cover the panel and its funders.",
 ] as const;
-export const SCALE_INTRO = "The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.";
+// The same complete definitions accompany the scale, list, and link table.
+export const DIRECT_LINK_DEFINITION = "Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.";
+export const INDIRECT_LINK_DEFINITION = "Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.";
+export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. "+DIRECT_LINK_DEFINITION+" "+INDIRECT_LINK_DEFINITION;
+export const METHOD_NOTE = "Broadcast and social media are not searched.";
+export const methodNoteFor = (practice: boolean) => (practice ? "The scale counts clinical income from providing the recommended treatment only when the records identify it as a relevant practice link. " : "") + METHOD_NOTE;
+export const methodNote = (entries: readonly GuidelineEntry[]) => methodNoteFor(entries.some(e => e.people.some(p => p.ties.some(t => t.kind === "practice"))));
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   scope: "The guideline says who the advice is for and which choices the panel compared.",
   search: "It explains how and when the panel looked for studies.",
@@ -41,26 +54,18 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
   currency: "It gives a plan for keeping the advice up to date.",
 };
-export const MONEY = "No panel member was paid personally by a health company in the years members had to report.";
-export const STUDY = "No panel member had a role in running or funding a study the panel used to make this recommendation.";
+export const moneyStatement = () => "The panel was free of personal payments from" + (METHOD_EXTENSIONS.ownershipFirstCheck ? ", or personal ownership stakes in," : "") + " health companies during the years members had to report.";
+// Default text retained for existing consumers; renderers call the copy functions.
+export const ABOUT = aboutCopy();
+export const LIST_ABOUT = listAboutCopy();
+export const LIST_TWELVE = listTwelveCopy();
+export const MONEY = moneyStatement();
+export const STUDY = "The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.";
 
 // Each sentence is also the complete recommendation summary used on the list.
-const advice: Record<string, string> = {
-  "ash-aml-treatment-duration-2026": "The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded to treatment based on a hypomethylating drug or low-dose cytarabine [types of cancer medicine], both initially and after remission [when signs of cancer have decreased], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.",
-  "ash-covid-critical-anticoagulation-2025": "The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.",
-  "bmj-2025-colonoscopy-polyp-detection": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
-  "bmj-2025-radicular-epidural-injection": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
-  "esge-2025-colonoscopy-polyp-detection": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
-  "nice-falls-risk-prediction-2025": "The National Institute for Health and Care Excellence advises against using a prediction tool [a checklist or calculation] to estimate how likely a person is to fall.",
-  "nice-pneumonia-early-discharge-2025": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
-  "uspstf-intimate-partner-violence-screening-2025": "The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.",
-  "uspstf-osteoporosis-age-65-2025": "The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.",
-  "who-meningitis-gram-stain-2025": "The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.",
-  "who-sickle-cell-transfusion-2025": "The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.",
-};
 export function adviceSummary(e: GuidelineEntry) {
   if (!e.wording) return `AskRigor could not read the recommendation issued by ${e.issuer}.`;
-  return advice[e.slug] ?? `${e.issuer} gives this advice: “${e.wording}”`;
+  return e.readerContext?.advice.text ?? `${e.issuer} gives this advice: “${e.wording}”`;
 }
 export const quoteGloss: Record<string, string> = {
   "ash-aml-treatment-duration-2026": "[AML is the blood cancer named above. HMA and LDAC are the two types of treatment. The panel calls its advice conditional and says it has very little confidence in the evidence.]",
@@ -107,7 +112,7 @@ export const readings: Record<string, Record<string, Reading>> = {
     "form-21-264-1": { link: "BMS-Pfizer paid the member for consulting meetings and a presentation.", declaration: "The member declared this link." },
   },
   "bmj-2025-radicular-epidural-injection": {
-    "self-trial": { link: "The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that he ran it.", declaration: "The member declared this link." },
+    "self-trial": { link: "The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that the member ran it.", declaration: "The member declared this link." },
   },
   "esge-2025-colonoscopy-polyp-detection": {
     inputs: { link: "The member led the NordICC bowel screening study, which supplied numbers for the panel’s calculations but did not test computer assistance.", declaration: "The record does not say whether the member declared this study link." },
@@ -116,7 +121,7 @@ export const readings: Record<string, Record<string, Reading>> = {
     study: { link: "The member led work on eFalls, a tool for predicting falls that the panel assessed.", declaration: "The member declared this link." },
   },
   "nice-pneumonia-early-discharge-2025": {
-    partial: { link: "The member helped design a study of leaving hospital early and collected data for it.", declaration: "He declared the link and was excluded from drafting this advice." },
+    partial: { link: "The member helped design a study of leaving hospital early and collected data for it.", declaration: "The member declared the link and was excluded from drafting this advice." },
   },
   "who-sickle-cell-transfusion-2025": {
     "member-oteng-ntim": { link: "The member led a study of preventive blood transfusions that the panel used.", declaration: "The member declared this link." },
@@ -137,7 +142,7 @@ export const plainRole: Record<string, string> = {
 const usForms = "The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period.";
 export const missingMoney: Record<string, string> = {
   "bmj-2025-colonoscopy-polyp-detection": "The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.",
-  "bmj-2025-radicular-epidural-injection": "AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.",
+  "bmj-2025-radicular-epidural-injection": "The saved list gives 21 of 22 declarations. One is missing; payment dates and reporting years are incomplete.",
   "esge-2025-colonoscopy-polyp-detection": "The report names members who received fees, but does not date the fees or give the years members had to report.",
   "nice-falls-risk-prediction-2025": "Some dates when members joined are missing, so the records do not cover everyone’s reporting period.",
   "uspstf-intimate-partner-violence-screening-2025": usForms, "uspstf-osteoporosis-age-65-2025": usForms,
@@ -150,9 +155,27 @@ export const formCoverage: Record<string, string> = {
   "who-meningitis-gram-stain-2025": "AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates.",
 };
 
-export const unknownStep: Record<string, string> = {
-  "bmj-2025-colonoscopy-polyp-detection": "The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.",
-  "uspstf-intimate-partner-violence-screening-2025": "Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.",
-  "uspstf-osteoporosis-age-65-2025": "Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.",
-  "who-meningitis-gram-stain-2025": "The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.",
-};
+// Source-bound descriptions of two different limitations: what the reached
+// publications state or omit, and what this review itself could not establish.
+// The coverage facts and scale rules remain unchanged.
+
+
+// One owner label and one reason for each recorded gap, on every result surface.
+export const issuerPossessive = (e: GuidelineEntry) => e.issuer + (e.issuer === "BMJ Rapid Recommendations" ? "’" : "’s");
+export const gapOwner = (e: GuidelineEntry, group: NonNullable<GuidelineEntry["recordGaps"]>[number]["group"]) => group === "maker" ? issuerPossessive(e) + " published records" : group === "askrigor" ? "AskRigor’s checking" : "public payment-register coverage";
+export const gapText = (e: GuidelineEntry, g: NonNullable<GuidelineEntry["recordGaps"]>[number]) => gapOwner(e,g.group)+": "+g.text;
+export const checkGaps = (e: GuidelineEntry,key:string) => (e.recordGaps??[]).filter(g=>g.checks?.includes(key));
+
+export function checkGapOwnerSentence(gaps: NonNullable<GuidelineEntry["recordGaps"]>) {
+  const groups = new Set(gaps.map(g => g.group));
+  const maker = groups.has("maker"), checking = groups.has("askrigor");
+  const owner = maker && checking ? "There are gaps in the maker’s published records and in AskRigor’s checking."
+    : maker ? "The gap is in the maker’s published records." : checking ? "The gap is in AskRigor’s checking." : "";
+  const register = groups.has("no public register") ? "The US payment register does not cover some of the members; see the separate register-coverage gap below." : "";
+  return [owner, register].filter(Boolean).join(" ");
+}
+
+// The first check is broader than the advice-specific five-step scale.
+export const firstCheckUnrelatedSentence = (example?: Tie) => example?.inField === "no"
+  ? (example.declaredUnrelated ? " The member declared it unrelated to this advice; this check counts any health company." : " This check counts any health company.")
+  : "";

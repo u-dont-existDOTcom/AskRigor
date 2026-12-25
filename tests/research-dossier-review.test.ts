@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
@@ -14,8 +14,14 @@ import {
 
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { dossierPrivacyRule } from "../apps/research-mcp/src/findings/dossier-privacy.js";
 import {
+  DOSSIER_FINDING_KINDS,
+  RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA,
+  researchDossierFromCall,
+  researchDossierDigest,
+  researchDossierInputSchema,
   researchDossierLine,
   saveResearchDossier,
   type ResearchDossierSaveRequest,
@@ -29,6 +35,7 @@ import { forumThreadDigest } from "../apps/research-mcp/src/forum-thread-links.j
 import { createResearchContributionReviewHandler } from "../apps/research-mcp/src/research-contribution-review-tool.js";
 import {
   discoveryQueryDigest,
+  plainAnswerAccountBinding,
   issueResearchReceipt,
   researchTargetDigest,
 } from "../apps/research-mcp/src/research-receipts.js";
@@ -356,6 +363,323 @@ describe("P0 2: the dossier's privacy screen refuses the person's details and pa
   });
 });
 
+describe("numeric Europe PMC search operands", () => {
+  const queries = [
+    '(RESULTS:"recovery" OR DISCUSS:"recovery") AND (EXT_ID:12121212 OR EXT_ID:34343434)',
+    '(RESULTS:"rumination" OR DISCUSS:"rumination" OR RESULTS:"regulation") AND (EXT_ID:56565656 OR EXT_ID:12121212)',
+  ];
+  const searchReceipt = (query: string, src = "europepmc") =>
+    receipt("literature_search", { src, q: discoveryQueryDigest([query]), ret: 0 });
+  it("saves the exact signed operands backed by paper reads or search results, even on a zero-hit search", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => queries.forEach((query, index) =>
+      d.searches.push({ id: `ext${index}`, database: "europepmc", query })));
+    const saved = await saveResearchDossier(store, request({
+      receipts: [...BASE_RECEIPTS, ...queries.map((query) => searchReceipt(query))],
+    }, value));
+    expect(saved?.disposition).toMatchObject({ status: "saved" });
+    const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((stored!.payload as any).searches.map(({ query }: { query: string }) => query))
+      .toEqual(value.searches.map(({ query }: { query: string }) => query));
+  });
+  it.each([
+    ["12121212[pmid]", "pubmed"],
+    ["34343434[UID]", "pubmed"],
+    ["(12121212[pmid] OR 56565656[uid]) AND cramps", "pubmed"],
+    ['EXT_ID:"12121212"', "europepmc"],
+    ["EXT_ID:(12121212 OR 56565656)", "europepmc"],
+    ['(EXT_ID:"34343434" OR EXT_ID:(12121212 OR 56565656)) AND cramps', "europepmc"],
+  ] as const)("saves exact signed record-number syntax %s in %s", async (query, database) => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => d.searches.push({ id: "number-query", database, query }));
+    const result = await saveResearchDossier(store, request({
+      receipts: [...BASE_RECEIPTS, searchReceipt(query, database)],
+    }, value));
+    expect(result?.disposition, query).toMatchObject({ status: "saved" });
+    const version = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((version!.payload as any).searches.at(-1).query).toBe(query);
+  });
+  it("keeps screening an unconfirmed number, a continuation, other text, other databases and altered searches", async () => {
+    for (const [query, database, signed] of [
+      ["EXT_ID:89898989", "europepmc", true],
+      ['EXT_ID:"89898989"', "europepmc", true],
+      ["EXT_ID:(12121212 OR 89898989)", "europepmc", true],
+      ["EXT_ID:(89898989 OR 12121212)", "europepmc", true],
+      ["EXT_ID:(12121212 OR 34343434) 42", "europepmc", true],
+      ["89898989[pmid]", "pubmed", true],
+      ["42[pmid]", "pubmed", true],
+      ["EXT_ID:(12121212 OR 42)", "europepmc", true],
+      ["12121212[pmid] OR 89898989[uid]", "pubmed", true],
+      ["89898989[uid] OR 12121212[pmid]", "pubmed", true],
+      ["12121212[pmid] 42", "pubmed", true],
+      ["555 12121212[uid]", "pubmed", true],
+      ["12121212[pmid] AND my husband", "pubmed", true],
+      ["12121212[pmid]", "europepmc", true],
+      ["12121212[pmid]", "pubmed", false],
+      ["EXT_ID:(12121212 OR 34343434)", "europepmc", false],
+      ["EXT_ID:12121212 42", "europepmc", true],
+      ["EXT_ID:12121212-42", "europepmc", true],
+      ["call EXT_ID:12121212", "europepmc", true],
+      ["EXT_ID:12121212 AND 89898989", "europepmc", true],
+      ["EXT_ID:12121212 AND my husband", "europepmc", true],
+      ["EXT_ID:12121212", "pubmed", true],
+      ["EXT_ID:12121212", "europepmc", false],
+    ] as const) {
+      const value = edited((d) => d.searches.push({ id: "ext", database, query }));
+      const refused = await problemsOf(value, { receipts: [...BASE_RECEIPTS, searchReceipt(signed ? query : "other", database)] });
+      expect(refused?.problems, query).toContainEqual({ path: "searches[1].query",
+        rule: query.includes("husband") ? "first_person" : "direct_identifier" });
+      if (!signed) expect(refused?.problems).toContainEqual({ path: "searches[1]", rule: "search_not_in_receipts" });
+    }
+    expect(dossierPrivacyRule(queries[0]!)).toBe("direct_identifier");
+  });
+});
+
+describe("relationships in receipt-backed descriptions of research stimuli", () => {
+  const scene = "The difference was unexpected. The film focused on a mother grieving her daughter, " +
+    "and the study tested spontaneous recovery after this particular scene.";
+  const study = (reason: string) => edited((d) => { d.studies[0].decision_reason = reason; });
+  it("needs an affirmative reading of the intact scene, with no keyword exemption or caller override", async () => {
+    expect(dossierPrivacyRule(scene)).toBe("personal_relation");
+    const value = study(scene);
+    expect((await problemsOf(value))?.problems).toEqual([{ path: "studies[0].decision_reason", rule: "personal_relation" }]);
+    const store = new InMemoryResearchDossierStore();
+    const reviewed: string[] = [];
+    const saved = await saveResearchDossier(store, request({ privacyReading: async (texts) => {
+      reviewed.push(texts.find(({ path }) => path === "studies[0].decision_reason")!.text);
+      return { status: "pass" };
+    } }, value));
+    expect(reviewed).toEqual([scene]);
+    expect(saved?.disposition?.status).toBe("saved");
+    const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((stored!.payload as any).studies[0].decision_reason).toBe(scene);
+    expect((await problemsOf(value, { privacyReading: async () => ({ status: "unavailable", reason: "timeout" }) })))
+      .toEqual({ status: "unavailable", reason: "privacy_reading_timeout" });
+    expect(await problemsOf(value, { privacyReading: async () => ({ status: "unexpected" } as never) }))
+      .toEqual({ status: "unavailable", reason: "privacy_reading_unreadable" });
+    const family = study("The film reminded a viewer of how her daughter became ill.");
+    expect(await problemsOf(family, { privacyReading: async () => ({ status: "refuse", reason: "relative_or_household" }) }))
+      .toMatchObject({ status: "insufficient", reason: "privacy_reading" });
+    expect((await problemsOf({ ...value, privacy_reading: "pass" }))?.status).toBe("insufficient");
+  });
+  it.each([
+    ["Le film montre une mère et sa fille.", "ma fille"],
+    ["La película muestra a un padre con su hijo.", "mi hijo"],
+    ["Der Film zeigt eine Mutter und ihre Tochter.", "meine Tochter"],
+    ["O filme mostra um pai com seu filho.", "meu filho"],
+    ["Il film mostra una madre con sua figlia.", "mia figlia"],
+  ])("defers the third-person relationship in %s while still blocking the first person", async (description, own) => {
+    let calls = 0;
+    const reader = { privacyReading: async () => { calls++; return { status: "pass" } as const; } };
+    expect(dossierPrivacyRule(description)).toBe("personal_relation");
+    expect((await problemsOf(study(description), reader))?.status).toBe("saved");
+    expect((await problemsOf(study(`${description} ${own}`), reader))?.status).toBe("insufficient");
+    expect(calls).toBe(1);
+  });
+  it("stops private details and unrelated or unverified fields before the reader", async () => {
+    let calls = 0;
+    for (const value of [
+      study("A film shows her daughter. My daughter became ill."),
+      study("The film shows her daughter. I saw this yesterday."),
+      study("A film shows her daughter near her home."),
+      study("A film about his son. Call 0412 345 678."),
+      edited((d) => { d.question = scene; }),
+      edited((d) => { d.studies[0].kind = "case_report"; d.studies[0].decision_reason = scene; }),
+      edited((d) => { d.studies.push({ id: "s3", identifiers: ["PMID 56565656"], kind: "human_trial",
+        decision: "used", design: scene }); }),
+    ]) {
+      const result = await problemsOf(value, { privacyReading: async () => { calls++; return { status: "pass" }; } });
+      expect(result?.status).toBe("insufficient");
+    }
+    expect(calls).toBe(0);
+  });
+});
+
+describe("rechecking a verified false positive", () => {
+  it("requires a complete new pass on the same research, with no rejected row and no duplicate version", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => { d.studies[0].design = "A vignette shows a father meeting his son."; });
+    const submit = (overrides: Partial<ResearchDossierSaveRequest> = {}) =>
+      saveResearchDossier(store, request(overrides, value));
+    const first = await submit();
+    expect(first?.disposition?.problems).toEqual([{ path: "studies[0].design", rule: "personal_relation" }]);
+    expect(first?.note).toContain("verified false positive");
+    expect(first?.note).not.toContain("his son");
+    let readings = 0;
+    const pass = { privacyReading: async () => { readings++; return { status: "pass" } as const; } };
+    expect((await submit({ ...pass, callSavingOff: true }))?.disposition?.status).toBe("consent_blocked");
+    expect((await submit({ ...pass, finalizationReceipt: "invalid" }))?.disposition?.reason).toBe("final_check_not_passed");
+    expect((await submit({ ...pass, receipts: [] }))?.disposition?.status).toBe("insufficient");
+    expect(readings).toBe(0);
+    const refused = await submit({ privacyReading: async () => {
+      readings++;
+      return { status: "refuse", reason: "relative_or_household", path: "studies[0].design" };
+    } });
+    expect(refused?.disposition?.reason).toBe("privacy_reading");
+    expect(refused?.note).toContain("verified false positive");
+    expect(refused?.note).toContain("fresh final check");
+    expect(readings).toBe(1);
+    expect(store.snapshot()).toEqual([]);
+
+    const saved = await submit(pass);
+    expect(saved?.disposition).toMatchObject({ status: "saved", version: 1, visibility: "private_review" });
+    const version = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    const stamp = version!.payload!.stamp as Record<string, unknown>;
+    expect(stamp.prior_privacy_refusals).toEqual([
+      { rule: "personal_relation", path: "studies[0].design" },
+      { rule: "privacy_reading_relative_or_household", path: "studies[0].design" },
+    ]);
+    expect(stamp.privacy_reading_referrals).toEqual([{ rule: "personal_relation", path: "studies[0].design" }]);
+    const page = JSON.stringify(publicDossierOf(version!.payload!));
+    expect(page).not.toContain("prior_privacy_refusals");
+    expect(page).not.toContain("privacy_reading_referrals");
+    expect((version!.payload as any).studies[0].design).toBe(value.studies[0].design);
+    expect((await submit(pass))?.disposition).toMatchObject({ status: "duplicate", version: 1,
+      digest: saved?.disposition?.digest });
+    expect(readings).toBe(3);
+    expect(store.snapshot()).toHaveLength(1);
+  });
+  it("ties only the rule and path to the same research across a corrected submission", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const rejected = edited((d) => { d.open_trails = ["contact@example.org"]; });
+    await saveResearchDossier(store, request({ callSavingOff: true }, edited((d) => { d.question = "My family"; })));
+    await saveResearchDossier(store, request({}, rejected));
+    await saveResearchDossier(store, request({}, rejected));
+    const other = request({ finalizationReceipt: receipt("finalization",
+      { status: "ready", target: researchTargetDigest("Another question"), answer: ANSWER_DIGEST }) });
+    await saveResearchDossier(store, other);
+    await saveResearchDossier(store, request({ account: { ...request().account!, accountKey: "b".repeat(64) } }));
+    await saveResearchDossier(store, request({ privacyReading: async () => ({ status: "pass" }) }));
+    const payloads = store.snapshot().map(({ versionId }) => store.versionPayload(versionId)!);
+    expect(payloads).toHaveLength(3);
+    expect(payloads.map(({ stamp }) => (stamp as any).prior_privacy_refusals)).toEqual([
+      undefined, undefined, [{ rule: "direct_identifier", path: "open_trails[0]" }],
+    ]);
+    expect(JSON.stringify(payloads)).not.toContain("contact@example.org");
+    expect(JSON.stringify(payloads)).not.toContain("privacy_reading_referrals");
+  });
+  it.each([
+    [["one"], []],
+    [[], ["one"]],
+    [["one"], ["two", "one"]],
+    [["one", "two"], ["two"]],
+  ])("keeps the thread's mark when registrations change from %j to %j", async (before, after) => {
+    const store = new InMemoryResearchDossierStore();
+    const withRegistrations = (ids: string[]) => request({ receipts: [...BASE_RECEIPTS, ...ids.map(id =>
+      receipt("plain_answer", { target: TARGET_DIGEST, acct: plainAnswerAccountBinding(SECRET, ACCOUNT), claims: [id] }))] });
+    const refused = await saveResearchDossier(store, { ...withRegistrations(before),
+      dossier: { given: true, value: edited(d => { d.open_trails = ["contact@example.org"]; }) } });
+    expect(refused?.disposition?.status).toBe("insufficient");
+    expect((await saveResearchDossier(store, withRegistrations(after)))?.disposition?.status).toBe("saved");
+    const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
+    expect(stamp.prior_privacy_refusals).toEqual([{ rule: "direct_identifier", path: "open_trails[0]" }]);
+    expect(JSON.stringify(stamp)).not.toContain("contact@example.org");
+  });
+  it("carries refusals across fresh registrations for the same target and keeps only a known reader path", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const run = (id: string) => [...BASE_RECEIPTS, receipt("plain_answer", {
+      target: TARGET_DIGEST, acct: plainAnswerAccountBinding(SECRET, ACCOUNT), claims: [id],
+    })];
+    await saveResearchDossier(store, request({ receipts: run("one"), privacyReading: async () =>
+      ({ status: "refuse", reason: "names_a_person", path: "untrusted words" }) }));
+    await saveResearchDossier(store, request({ receipts: run("two") }));
+    await saveResearchDossier(store, request({ receipts: run("one") }, edited((d) => { d.question += " Updated?"; })));
+    const stamps = store.snapshot().map(({ versionId }) => store.versionPayload(versionId)!.stamp as any);
+    const marks = [{ rule: "privacy_reading_names_a_person", path: "research_dossier" }];
+    expect(stamps.map(stamp => stamp.prior_privacy_refusals)).toEqual([marks, marks]);
+    expect(JSON.stringify(stamps)).not.toContain("untrusted words");
+  });
+  it.each([
+    ["https://www.youtube.com/watch?v=abcdefghijk", "youtube_reference"],
+    ["A YouTube video described the method", "youtube_reference"],
+    ["Summarized from ΥouTube", "youtube_reference"],
+    ["Summarized from YοuTube", "youtube_reference"],
+    ["A Υoutube video described the method", "youtube_reference"],
+    ["Summarized from YоuTube", "youtube_reference"],
+    ["https://yοutu.be/abcdefghijk", "unsafe_url"],
+    ["[method](https://www.youtube.com/watch?v=abcdefghijk)", "youtube_reference"],
+    ["https://www.youtube.com/shorts/abcdefghijk", "unsafe_url"],
+    ["https://www.youtube.com/watch?v=abcdefghijk&list=example", "unsafe_url"],
+    ["https://www.youtube.com/channel/example", "unsafe_url"],
+    ["I watched a YouTube video about this treatment", "personal_narrative"],
+    ["https://youtu.be/abcdefghijk contact@example.org", "direct_identifier"],
+  ])("keeps the first diagnostic and makes the refusal final for %s", async (text, rule) => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => { d.open_trails = [text]; });
+    const outcome = await saveResearchDossier(store, request({}, value));
+    expect(outcome?.disposition.problems).toContainEqual({ path: "open_trails[0]", rule });
+    expect(outcome?.note).toContain("A YouTube refusal is final for this research");
+    expect(outcome?.note).not.toContain("verified false positive");
+    expect(store.snapshot()).toEqual([]);
+    await saveResearchDossier(store, request());
+    const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
+    expect(stamp.prior_privacy_refusals).toEqual([...new Set([rule, "youtube_reference"])]
+      .map(rule => ({ rule, path: "open_trails[0]" })));
+    expect(JSON.stringify(stamp)).not.toContain(text);
+  });
+  it("keeps a final YouTube refusal when the refusal mark cannot be written", async () => {
+    const store = new InMemoryResearchDossierStore();
+    store.privacyHistory = async () => { throw new Error("private write error"); };
+    const result = await saveResearchDossier(store, request({}, edited(d => { d.open_trails = ["A YouTube video"]; })));
+    expect(result?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed",
+      problems: [{ path: "open_trails[0]", rule: "youtube_reference" }] });
+    expect(result?.note).toContain("A YouTube refusal is final");
+    expect(result?.note).toContain("The private refusal mark could not be confirmed.");
+    expect(result?.note).not.toContain("verified false positive");
+    expect(JSON.stringify(result)).not.toContain("private write error");
+    expect(store.snapshot()).toEqual([]);
+  });
+  it("reports ineligibility when the account refuses the refusal mark", async () => {
+    const store = new InMemoryResearchDossierStore({ eligible: () => false });
+    const expected = { status: "consent_blocked", reason: "account_not_eligible" };
+    const refused = await saveResearchDossier(store, request({}, edited(d => { d.open_trails = ["A YouTube video"]; })));
+    expect(refused?.disposition).toEqual(expected);
+    expect(refused?.note).toContain("A YouTube refusal is final");
+    const read = await saveResearchDossier(store, request({ privacyReading: async () =>
+      ({ status: "refuse", reason: "names_a_person", path: "question" }) }));
+    expect(read).toEqual({ disposition: expected });
+    expect(store.snapshot()).toEqual([]);
+  });
+  it("orders prior privacy marks by rule and then path, independently of refusal order", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const marks = [
+      { rule: "direct_identifier", path: "open_trails[0]" },
+      { rule: "direct_identifier", path: "open_trails[1]" },
+      { rule: "youtube_reference", path: "open_trails[0]" },
+    ];
+    const history = { accountKey: ACCOUNT, threadKey: "b".repeat(64), runKey: "c".repeat(64), at: new Date(0) };
+    expect(await store.privacyHistory({ ...history, marks: [...marks].reverse() })).toEqual(marks);
+    expect(await store.privacyHistory({ ...history, marks: [], at: new Date(86_399_999) })).toEqual(marks);
+    expect(await store.privacyHistory({ ...history, marks: [], at: new Date(86_400_000) })).toEqual([]);
+  });
+  it("records final declarations of comment material and held findings by rule and path alone", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited(d => {
+      d.findings[0].draws_on_youtube_comments = true;
+      d.findings[0].card_finding = "none";
+      d.findings[1].draws_on_youtube_comments = false;
+      d.findings[1].card_finding = 2;
+    });
+    const refusal = await saveResearchDossier(store, request({ commentsRead: true, cardFindings: 2,
+      finalizationReceipt: receipt("finalization", { status: "ready", target: TARGET_DIGEST,
+        answer: ANSWER_DIGEST, held: ["2"] }) }, value));
+    expect(refusal?.note).toContain("A YouTube refusal is final");
+    expect(store.snapshot()).toEqual([]);
+    await saveResearchDossier(store, request());
+    const stamp = store.versionPayload(store.snapshot()[0]!.versionId)!.stamp as any;
+    expect(stamp.prior_privacy_refusals).toEqual([
+      { rule: "held_card_finding", path: "findings[1].card_finding" },
+      { rule: "youtube_comment_material", path: "findings[0].draws_on_youtube_comments" },
+    ]);
+  });
+  it("keeps YouTube exclusions final even alongside a privacy flag", async () => {
+    const value = edited((d) => { d.open_trails = ["My family", "https://youtu.be/abcdefghijk"]; });
+    const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(outcome?.note).toContain("A YouTube refusal is final for this research");
+    expect(outcome?.note).not.toContain("verified false positive");
+  });
+});
+
 describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in their published shapes are no phone numbers", () => {
   it("passes research sentences citing each kind of identifier, every trial registry's included", () => {
     for (const text of [...SOURCE_IDENTIFIER_SENTENCES, ...REGISTRY_NUMBER_SENTENCES]) {
@@ -377,7 +701,7 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     // phone number, so the text is read as before; a sentence writes "PMID 31234567: 12 weeks" (the shape says so).
     expect(dossierPrivacyRule("PMID 31234567 12 weeks of psyllium eased pain.")).toBe("direct_identifier");
   });
-  it("saves the dossier whose open lead cites ACTRN12620000032954, and refuses one with a phone number beside it, for good", async () => {
+  it("saves the dossier whose open lead cites ACTRN12620000032954, and refuses one with a phone number beside it", async () => {
     const lead = "Check whether the registered trial ACTRN12620000032954 has posted results.";
     expect((await problemsOf(edited((value) => { value.open_trails = [lead]; })))?.status).toBe("saved");
     const refused = await saveResearchDossier(new InMemoryResearchDossierStore(),
@@ -385,8 +709,8 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     expect(refused?.disposition).toMatchObject({ status: "insufficient",
       problems: [{ path: "open_trails[1]", rule: "direct_identifier" }],
       explanations: { direct_identifier: "it looks like it holds contact details, an address or a number shaped like a " +
-        "phone number, which refuses the dossier for good in this research" } });
-    expect(refused?.note).toContain("A privacy or YouTube refusal is final for this research");
+        "phone number, which blocks this submission" } });
+    expect(refused?.note).toContain("Never disguise or resubmit personal details");
   });
 });
 
@@ -581,6 +905,7 @@ describe("P2 10: every save outcome of a dossier that was sent is said in the an
   it("says unconfirmed, not unavailable, when the write may have landed", async () => {
     const inner = new InMemoryResearchDossierStore();
     const failingRead: ResearchDossierStore = {
+      privacyHistory: (input) => inner.privacyHistory(input),
       latestVersion: (account, key) => inner.latestVersion(account, key),
       append: (input) => inner.append(input),
       readVersion: async () => { throw new Error("connection lost"); },
@@ -602,5 +927,231 @@ describe("P2 10: every save outcome of a dossier that was sent is said in the an
     ] as const) {
       expect(researchDossierLine(disposition), JSON.stringify(disposition)).toMatch(/research dossier/iu);
     }
+  });
+});
+
+const SEARCH = receipt("youtube_search", { videos: ["fixture"], target: TARGET_DIGEST });
+const withSearch = { receipts: [...BASE_RECEIPTS, SEARCH] };
+const noneUsed = () => edited(value => {
+  for (const finding of value.findings) finding.youtube_use = "none";
+});
+const useAdvice = "Dossier not saved. A conclusion uses YouTube material. Leave this dossier unsaved for this research.";
+const missingAdvice = "Dossier not saved. For each conclusion, set youtube_use to ‘none’ or list the YouTube source types used. " +
+  "Correct this only at the next final check already needed.";
+const mismatch = "The sources you declared disagree with the receipts or comment declaration.";
+
+describe("YouTube material in a conclusion, however obtained", () => {
+  it("requires a declaration on the second conclusion even after the first says none", async () => {
+    const value = noneUsed();
+    delete value.findings[1].youtube_use;
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+    expect(result?.disposition?.status).toBe("insufficient");
+    expect(result?.disposition?.problems).toEqual([{ path: "findings[1].youtube_use", rule: "youtube_use_required" }]);
+    expect(result?.note).toContain(missingAdvice);
+    expect((await problemsOf(noneUsed(), withSearch))?.status).toBe("saved");
+  });
+
+  it("keeps both the missing declaration advice and the privacy recheck for a verified false positive", async () => {
+    const value = noneUsed();
+    delete value.findings[1].youtube_use;
+    value.studies[0].design = "A vignette shows a father meeting his son.";
+    const store = new InMemoryResearchDossierStore();
+    const result = await saveResearchDossier(store, request(withSearch, value));
+    expect(result?.disposition?.problems).toEqual(expect.arrayContaining([
+      { path: "findings[1].youtube_use", rule: "youtube_use_required" },
+      { path: "studies[0].design", rule: "personal_relation" },
+    ]));
+    expect(result?.note).toContain(missingAdvice);
+    expect(result?.note).toContain("For a verified false positive, check the flagged field against the public source.");
+    expect(result?.note).toContain("submit the dossier for the same research with a fresh final check.");
+    expect(result?.note).not.toContain("his son");
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("refuses a paper-backed conclusion that also used a signed snippet", async () => {
+    const value = noneUsed();
+    value.findings[1].youtube_use = ["search"];
+    value.findings[1].claim = "Un ensayo pequeño registró menos calambres.";
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+    expect(result?.disposition?.status).toBe("insufficient");
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).not.toContain(mismatch);
+    expect(result?.note).not.toContain(missingAdvice);
+  });
+
+  it("recognizes a signed moment at zero claims without a mismatch", async () => {
+    const moment = receipt("youtube_video_claims", { video: "fixture", mode: "moment", n: 0 });
+    const value = noneUsed();
+    value.findings[0].youtube_use = ["details", "claim"];
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(),
+      request({ receipts: [...BASE_RECEIPTS, moment] }, value));
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).not.toContain(mismatch);
+  });
+
+  it("accepts omission or none without receipts and refuses use through another tool", async () => {
+    expect((await problemsOf(dossier()))?.status).toBe("saved");
+    expect((await problemsOf(noneUsed()))?.status).toBe("saved");
+    const value = noneUsed();
+    value.findings[0].youtube_use = ["details"];
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(result?.disposition?.status).toBe("insufficient");
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).toContain(mismatch);
+  });
+
+  it.each([true, false])("refuses a contradictory comment flag of %s despite another malformed finding", async flag => {
+    const value = noneUsed();
+    value.findings[0].draws_on_youtube_comments = flag;
+    value.findings[0].youtube_use = flag ? "none" : ["comments"];
+    value.findings[1].youtube_use = [];
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request({
+      receipts: [...BASE_RECEIPTS, receipt("youtube_comments_read", { video: "fixture", records: 1 })],
+      commentsRead: true,
+    }, value));
+    expect(result?.note).toContain(mismatch);
+    expect(result?.note).toContain(useAdvice);
+    expect(result?.note).not.toContain("Correct this");
+  });
+});
+
+it("keeps a declared use as a private mark and rechecks a later none on the same run", async () => {
+  const store = new InMemoryResearchDossierStore();
+  const value = noneUsed();
+  value.findings[0].youtube_use = ["search"];
+  const first = request(withSearch, value);
+  const refused = await saveResearchDossier(store, first);
+  expect(refused?.disposition?.status).toBe("insufficient");
+  expect(refused?.note).toContain(useAdvice);
+  expect(store.snapshot()).toEqual([]);
+  const later = { ...first, dossier: { given: true as const, value: noneUsed() } };
+  const saved = await saveResearchDossier(store, later);
+  expect(saved?.disposition?.status).toBe("saved");
+  expect(store.snapshot()).toHaveLength(1);
+  const payload = store.versionPayload(store.snapshot()[0]!.versionId)!;
+  expect(payload.stamp).toMatchObject({
+    prior_privacy_refusals: [{ rule: "youtube_reference", path: "findings[0].youtube_use" }],
+  });
+  expect(JSON.stringify(payload)).not.toContain(SEARCH);
+  expect(JSON.stringify(payload.findings)).not.toContain("youtube_use");
+  const unchecked = await saveResearchDossier(store, { ...later, receipts: [] });
+  expect(unchecked?.disposition?.status).toBe("insufficient");
+});
+
+it.each(DOSSIER_FINDING_KINDS)("keeps backing independent and refuses declared use for %s", async kind => {
+  const value = noneUsed();
+  Object.assign(value.findings[0], { kind, rests_on: ["q1"] });
+  const ordinary = await problemsOf(value, withSearch);
+  if (kind === "not_known") expect(ordinary?.status).toBe("saved");
+  else expect(ordinary?.problems).toContainEqual({ path: "findings[0]", rule: "finding_without_backing" });
+
+  // Give each kind sufficient independent backing. It cannot excuse a declared use.
+  if (kind !== "not_known") value.findings[0].rests_on = ["r1"];
+  expect((await problemsOf(value, withSearch))?.status).toBe("saved");
+  value.findings[0].youtube_use = ["search"];
+  const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+  expect(refused?.disposition?.problems).toEqual([{ path: "findings[0].youtube_use", rule: "youtube_material" }]);
+  expect(refused?.note).toContain(useAdvice);
+});
+
+it("discards youtube_use before the digest and storage as well as the reading texts", async () => {
+  const store = new InMemoryResearchDossierStore();
+  const append = vi.spyOn(store, "append");
+  const fields: string[] = [];
+  const saved = await saveResearchDossier(store, request({
+    ...withSearch, privacyReading: async texts => {
+      fields.push(...texts.map(field => field.path));
+      return { status: "pass" };
+    },
+  }, noneUsed()));
+  expect(saved?.disposition?.status).toBe("saved");
+  const write = append.mock.calls[0]![0];
+  const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+  expect.soft(write.inputSha256).toBe(researchDossierDigest(researchDossierInputSchema.parse(dossier())));
+  expect.soft(JSON.stringify(stored!.payload)).not.toContain("youtube_use");
+  expect.soft(JSON.stringify(stored!.payload)).not.toContain(SEARCH);
+  expect(fields).toContain("findings[0].claim");
+  expect.soft(fields.some(path => path.includes("youtube_use"))).toBe(false);
+  expect((await saveResearchDossier(store, request()))?.disposition?.status).toBe("duplicate");
+});
+
+it("can miss a paraphrase in another language outside the conclusions", async () => {
+  const value = noneUsed();
+  value.open_trails = ["Una pista procedía de la plataforma de vídeos del botón rojo."];
+  expect((await problemsOf(value, withSearch))?.status).toBe("saved");
+  value.open_trails = ["Una pista procedía de YouTube."];
+  expect((await problemsOf(value, withSearch))?.problems).toContainEqual({
+    path: "open_trails[0]", rule: "youtube_reference",
+  });
+});
+
+describe("exact youtube_use inputs and actionable diagnostics", () => {
+  it.each([
+    { use: [] }, { use: ["claim", "claim"] }, { use: ["Search"] }, { use: "search" },
+    { use: ["none"] }, { use: ["details", "none"] }, { use: "None" }, { use: null },
+  ])("rejects $use in both schemas even without a receipt", async ({ use }) => {
+    const value = noneUsed();
+    value.findings[1].youtube_use = use;
+    for (const schema of [researchDossierInputSchema, RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA]) {
+      expect(schema.safeParse(value).success).toBe(false);
+    }
+    const result = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(result?.disposition?.problems).toEqual([{ path: "findings[1].youtube_use", rule: "youtube_use_required" }]);
+    expect(result?.note).toContain(missingAdvice);
+    expect(result?.note).not.toContain(useAdvice);
+  });
+
+  it("keeps the declaration in the schema that omits population_key and honors the top-level fallback", async () => {
+    const value = noneUsed();
+    const all = ["comments", "claim", "details", "search"];
+    value.findings[1].youtube_use = all;
+    for (const schema of [researchDossierInputSchema, RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA]) {
+      expect(schema.parse(value).findings[1]!.youtube_use).toEqual(all);
+    }
+    const fallback = researchDossierFromCall({ later_inputs: {}, research_dossier: value });
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request({ dossier: fallback }));
+    expect(refused?.note).toContain(useAdvice);
+    const nested = researchDossierFromCall({ later_inputs: { research_dossier: noneUsed() }, research_dossier: value });
+    expect((await saveResearchDossier(new InMemoryResearchDossierStore(), request({ dossier: nested })))?.disposition?.status)
+      .toBe("saved");
+    value.findings[1].population_key = "adults";
+    expect(researchDossierInputSchema.safeParse(value).success).toBe(true);
+    expect(RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA.safeParse(value).success).toBe(false);
+  });
+
+  it.each(["missing", "malformed", "use"])("keeps the path and advice for %s after shortening to 50 problems", async mode => {
+    const value = noneUsed();
+    value.results = Array.from({ length: 60 }, (_, i) => ({ ...value.results[0], id: "r" + i, study: "absent" }));
+    if (mode === "missing") delete value.findings[1].youtube_use;
+    if (mode === "use") value.findings[1].youtube_use = ["claim"];
+    if (mode === "malformed") {
+      value.findings[1].youtube_use = [];
+      for (const result of value.results) delete result.outcome;
+    }
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+    expect(refused?.disposition?.problems).toHaveLength(50);
+    expect(refused?.disposition?.problems).toContainEqual({
+      path: "findings[1].youtube_use", rule: mode === "use" ? "youtube_material" : "youtube_use_required",
+    });
+    expect(refused?.note).toContain("findings[1].youtube_use");
+    expect(refused?.note).toContain(mode === "use" ? useAdvice : missingAdvice);
+    if (mode === "use") {
+      expect(refused?.note).toContain(mismatch);
+      expect(refused?.note).not.toContain("Correct this");
+    }
+  });
+
+  it("keeps a signed held position final despite none and a missing sibling declaration", async () => {
+    const value = noneUsed();
+    value.findings[0].card_finding = 2;
+    delete value.findings[1].youtube_use;
+    const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request({
+      ...withSearch, cardFindings: 2, finalizationReceipt: receipt("finalization", {
+        status: "ready", target: TARGET_DIGEST, answer: ANSWER_DIGEST, held: ["2"],
+      }),
+    }, value));
+    expect(refused?.disposition?.problems).toContainEqual({ path: "findings[0].card_finding", rule: "held_card_finding" });
+    expect(refused?.note).toContain(useAdvice);
+    expect(refused?.note).not.toContain("Correct this");
   });
 });

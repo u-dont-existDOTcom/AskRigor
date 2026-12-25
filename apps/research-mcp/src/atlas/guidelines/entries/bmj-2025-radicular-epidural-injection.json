@@ -79,7 +79,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "context"
     },
     "chairs": {
       "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=26",
@@ -122,7 +123,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "position": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
@@ -131,7 +133,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "travel": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
@@ -140,7 +143,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "self-trial": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
@@ -149,7 +153,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "patient": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
@@ -167,7 +172,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "protocol": {
       "url": "https://www.nejm.org/doi/suppl/10.1056/NEJMoa1313265/suppl_file/nejmoa1313265_protocol.pdf#page=99",
@@ -183,7 +189,8 @@
       "quote": "(Funded by the Agency for Healthcare Research and Quality; ClinicalTrials.gov number, NCT01238536.).",
       "depth": "abstract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "context"
     },
     "less-used": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=12",
@@ -192,7 +199,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971",
+      "memberRecord": "context"
     },
     "nma-fund": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=14",
@@ -234,7 +242,8 @@
       "quote": "{\"record_id\":\"963868373\",\"covered_recipient_first_name\":\"JASON\",\"covered_recipient_last_name\":\"FRIEDRICH\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Physical Medicine \\u0026 Rehabilitation|Sports Medicine\",\"recipient_city\":\"AURORA\",\"recipient_state\":\"CO\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"MML US, Inc.\",\"date_of_payment\":\"10\\/13\\/2022\",\"total_amount_of_payment_usdollars\":\"177.46\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Pain Management\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"ReActiv8\"},{\"record_id\":\"963868371\",\"covered_recipient_first_name\":\"JASON\",\"covered_recipient_last_name\":\"FRIEDRICH\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Physical Medicine \\u0026 Rehabilitation|Sports Medicine\",\"recipient_city\":\"AURORA\",\"recipient_state\":\"CO\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"MML US, Inc.\",\"date_of_payment\":\"04\\/19\\/2022\",\"total_amount_of_payment_usdollars\":\"113.77\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Pain Management\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"ReActiv8\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "trainee": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
@@ -246,96 +255,640 @@
       "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
     },
     "less-author": {
-      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24988555&retmode=xml",
-      "page": "PubMed 24988555, authors, Standaert",
-      "quote": "Standaert Christopher C",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24988555/",
+      "page": "PubMed 24988555, author list",
+      "quote": "Christopher Standaert",
       "depth": "extract",
-      "date": "2026-12-12",
-      "access": "official index"
+      "date": "2026-12-23",
+      "access": "official index",
+      "memberRecord": "outside"
+    },
+    "reader-maker": {
+      "url": "https://www.bmj.com/rapid-recommendations",
+      "page": "BMJ Rapid Recommendations",
+      "quote": "The BMJ is working with MAGIC, a non-profit research and innovation programme, to develop Rapid Recommendations",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://bestpractice.bmj.com/info/evidence/learn-ebm/what-is-grade/",
+      "page": "BMJ Best Practice, GRADE recommendations",
+      "quote": "Strong recommendations suggest that all or almost all persons would choose that intervention.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "process-comparison": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "BMJ article PDF p. 4",
+      "quote": "compared with usual care or sham procedures",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-certainty": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "BMJ article PDF p. 6",
+      "quote": "For chronic radicular spine pain, epidural injection of local anaesthetic or steroids showed little to no difference in pain relief, but the evidence was only low certainty.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-certainty-combination": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "BMJ article PDF p. 6",
+      "quote": "epidural injection of local anaesthetic with steroids",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-values-survey": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5",
+      "page": "BMJ article PDF p. 5",
+      "quote": "We surveyed our guideline panel, including the four patient partners",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-tradeoff": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "BMJ article PDF p. 6",
+      "quote": "these procedures are burdensome and may result in adverse events.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-funding-name": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "BMJ article PDF p. 8",
+      "quote": "This guideline was funded by the Chronic Pain Centre of Excellence for Canadian Veterans.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-funding-role": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "BMJ article PDF p. 8",
+      "quote": "preparation, review, or approval of the manuscript",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-patient-votes": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7",
+      "page": "BMJ article PDF p. 7",
+      "quote": "voted on all recommendations",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-interests": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "BMJ article PDF p. 8",
+      "quote": "The authors declare the following other interests: none.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-round24-last-declaration-0": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 8, member row",
+      "date": "2026-12-24",
+      "quote": "COI summary: None",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-1": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 8, member row",
+      "date": "2026-12-24",
+      "quote": "I was on an external advisory committee with the WHO guidelines for chronic low back pain",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-2": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 7, member row",
+      "date": "2026-12-24",
+      "quote": "CPCOE Advisory Council",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-3": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 8, member row",
+      "date": "2026-12-24",
+      "quote": "CPCOE, Hamilton, ON, Canada",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-4": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 8, member row",
+      "date": "2026-12-24",
+      "quote": "COI summary: None.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-5": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 9, member row",
+      "date": "2026-12-24",
+      "quote": "COI summary: None.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-6": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 9, member row",
+      "date": "2026-12-24",
+      "quote": "Board membership: MAGIC foundation",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-7": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 9, member row",
+      "date": "2026-12-24",
+      "quote": "His work, focused on Evidence-based Medicine",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-8": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 9, member row",
+      "date": "2026-12-24",
+      "quote": "I'm leading the network meta-analysis to",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-9": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=10",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 10, member row",
+      "date": "2026-12-24",
+      "quote": "Contractual research: PIPRA AG and CADTH",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-10": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=10",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 10, member row",
+      "date": "2026-12-24",
+      "quote": "Board membership: MAGIC foundation",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-11": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 9, member row",
+      "date": "2026-12-24",
+      "quote": "COI summary: None.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-12": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=3",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 3, member row",
+      "date": "2026-12-24",
+      "quote": "Grants: Pfizer Global Medical Grants",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-13": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 7, member row",
+      "date": "2026-12-24",
+      "quote": "Manuscripts in progress: Oxford University Press",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-14": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=6",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 6, member row",
+      "date": "2026-12-24",
+      "quote": "Stock/stock options/other forms of ownership: Heads Together Health (Digital health; no relation to article; no author or institutional payment)",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-15": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 4, member row",
+      "date": "2026-12-24",
+      "quote": "Expert witness in personal injury civil claims",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-16": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=2",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 2, member row",
+      "date": "2026-12-24",
+      "quote": "Accommodation expenses covered",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-17": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 5, member row",
+      "date": "2026-12-24",
+      "quote": "Sponsored travel (EFIC) / hotel costs (EFIC) / payment for registration (ESRA) - Grünenthal",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-18": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=3",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 3, member row",
+      "date": "2026-12-24",
+      "quote": "Public grant from Health Region SouthEast, Norway",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-19": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 5, member row",
+      "date": "2026-12-24",
+      "quote": "Board membership: IASP",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-20": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 7, member row",
+      "date": "2026-12-24",
+      "quote": "COI summary: None.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-declaration-21": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
+      "page": "Appendix 1, saved 12 December copy, PDF p. 5, member row",
+      "date": "2026-12-24",
+      "quote": "I work at the chronic pain clinic and prescribe medications in that context",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-funding-patients": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7",
+      "page": "Article PDF p. 7, Patient and public involvement",
+      "date": "2026-12-24",
+      "quote": "informed the discussion on values and preferences and voted on all recommendations",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-funding-affiliation": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7",
+      "page": "Article PDF p. 7, author affiliations",
+      "date": "2026-12-24",
+      "quote": "The Canadian Veterans Chronic Pain Centre of Excellence, Hamilton, ON, Canada",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-search-guideline": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=1",
+      "page": "Article PDF p. 1, summary",
+      "date": "2026-12-24",
+      "quote": "informed by a linked systematic review and network meta-analysis of randomised trials",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-europe-pmc-search-databases": {
+      "url": "https://europepmc.org/article/MED/39971346",
+      "page": "Europe PMC PMID 39971346, abstract, Data sources",
+      "date": "2026-12-24",
+      "quote": "Medline, Embase, CINAHL, CENTRAL, and Web of Science from inception to 24 January 2023.",
+      "depth": "extract",
+      "access": "opened",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "process-europe-pmc-search-eligibility": {
+      "url": "https://europepmc.org/article/MED/39971346",
+      "page": "Europe PMC PMID 39971346, abstract, Study selection",
+      "date": "2026-12-24",
+      "quote": "RCTs that enrolled patients with chronic non-cancer spine pain, randomised to receive a commonly used interventional procedure versus sham procedure, usual care, or another interventional procedure.",
+      "depth": "extract",
+      "access": "opened",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "process-europe-pmc-search-selection": {
+      "url": "https://europepmc.org/article/MED/39971346",
+      "page": "Europe PMC PMID 39971346, abstract, Data extraction and synthesis",
+      "date": "2026-12-24",
+      "quote": "Pairs of reviewers independently identified eligible studies, extracted data, and assessed risk of bias.",
+      "depth": "extract",
+      "access": "opened",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+
+    "process-round24-last-review-publisher": {
+      "url": "https://bmjgroup.com/back-pain-recommendations/",
+      "page": "Notes for editors",
+      "date": "2026-12-24",
+      "quote": "Externally peer-reviewed? Yes (research, practice guideline)",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-review-rule": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=24",
+      "page": "Full guideline PDF p. 24, Methods",
+      "date": "2026-12-24",
+      "quote": "We required 80% consensus among panel members for strong recommendations and a majority consensus for conditional recommendations.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-interests-article": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "Article PDF p. 8, Competing interests",
+      "date": "2026-12-24",
+      "quote": "The authors declare the following other interests: none.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-values-study": {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9854323/fullTextXML",
+      "page": "Discussion",
+      "date": "2026-12-24",
+      "quote": "strongly rejected by a large minority",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-values-study-third": {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9854323/fullTextXML",
+      "page": "Results",
+      "date": "2026-12-24",
+      "quote": "one‐third of the full sample",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-values-claim": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5",
+      "page": "Article PDF p. 5, values and preferences",
+      "date": "2026-12-24",
+      "quote": "rejected by the large majority",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-currency-method": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=24",
+      "page": "Full guideline PDF p. 24, Methods",
+      "date": "2026-12-24",
+      "quote": "The panel followed the BMJ Rapid Recommendations approach for creating trustworthy guidance",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-magic-deputy": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=9",
+      "page": "Saved Appendix 1, 12 December, PDF p. 9",
+      "date": "2026-12-24",
+      "quote": "Deputy CEO MAGIC Evidence Ecosystem Foundation",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-magic-founder": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=10",
+      "page": "Saved Appendix 1, 12 December, PDF p. 10",
+      "date": "2026-12-24",
+      "quote": "one of the founders and the CEO of MAGIC",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-coverage-guidelines": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Saved Appendix 1, 12 December, PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "update of coverage guidelines for spine procedures",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-coverage-policies": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Saved Appendix 1, 12 December, PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "This committee adheres to very strict conflict of interest policies.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-12": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=3",
+      "page": "Saved Appendix 1, 12 December, PDF p. 3",
+      "date": "2026-12-24",
+      "quote": "spinal injections are part of the available therapeutic options",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-13": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Saved Appendix 1, 12 December, PDF p. 7",
+      "date": "2026-12-24",
+      "quote": "i formerly performed some of these procedures",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-13-prescribes": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Saved Appendix 1, 12 December, PDF p. 7",
+      "date": "2026-12-24",
+      "quote": "i do prescribe them for some of my patients.",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-17": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
+      "page": "Saved Appendix 1, 12 December, PDF p. 5",
+      "date": "2026-12-24",
+      "quote": "For the subacute pain, i perform infiltrations",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-practice-15": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Saved Appendix 1, 12 December, PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "utilize diagnostic imaging and injections as part of my practice",
+      "depth": "full text",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1136/bmj-2024-079970",
+      "memberRecord": "maker"
+    },
+    "process-round24-last-review-authors": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "Article PDF p. 4",
+      "date": "2026-12-24",
+      "quote": "Wang X, Martin G, Sadeghirad B, et al. Common interventional",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.",
+      "reason": "This entry covers local anaesthetic, steroid or combined epidural injections for adults with chronic radicular spine pain, compared with usual care or sham procedures.",
       "refs": [
         "rec",
-        "population"
+        "population",
+        "process-comparison"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.",
+      "reason": "The systematic review searched Medline, Embase, CINAHL, CENTRAL and Web of Science from inception to 24 January 2023. It included randomised trials in people with chronic non-cancer spine pain comparing a commonly used interventional procedure with a sham procedure, usual care or another procedure. Pairs of reviewers independently selected eligible studies.",
       "refs": [
-        "review"
+        "process-round24-last-search-guideline",
+        "process-europe-pmc-search-databases",
+        "process-europe-pmc-search-eligibility",
+        "process-europe-pmc-search-selection"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.",
+      "reason": "The panel compares pain relief with possible complications and repeated travel, discomfort and out-of-pocket costs, judging the burdens and possible harms to outweigh the little or no benefit.",
       "refs": [
         "balance",
-        "review"
+        "process-tradeoff",
+        "process-certainty"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.",
+      "reason": "The advice is strong against the injections; evidence of pain relief is low certainty for either drug alone and moderate certainty for the combination.",
       "refs": [
         "rec",
-        "balance",
-        "review"
+        "process-certainty",
+        "process-certainty-combination",
+        "balance"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.",
+      "reason": "Patient partners helped prioritize outcomes and voted; the panel weighed burdens against uncertain relief. The guideline says most of 424 respondents rejected injections; the study found low average preference, strong rejection by a large minority, and a third favoring them.",
       "refs": [
         "value",
-        "pref-used",
-        "preferences"
+        "process-values-survey",
+        "process-patient-votes",
+        "process-tradeoff",
+        "process-round24-last-values-study",
+        "process-round24-last-values-study-third",
+        "process-round24-last-values-claim"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.",
+      "reason": "The saved published list gives declarations for 21 of 22 people; one row has no declaration. The article’s general assurance cannot fill it, and AskRigor could not open the journal page for any correction.",
       "refs": [
-        "roster",
-        "summary",
-        "employer",
-        "patient"
+        "process-round24-last-declaration-7",
+        "process-round24-last-declaration-14",
+        "process-round24-last-interests-article",
+        "responses"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.",
+      "reason": "The guideline says four patient partners voted on all advice and gives a consensus rule; the saved declarations list does not identify withdrawals. AskRigor could not open the second appendix or journal page to establish other members’ eligibility and withdrawals.",
       "refs": [
         "vote",
-        "roster"
+        "roster",
+        "process-patient-votes",
+        "process-round24-last-declaration-7",
+        "responses"
       ]
     },
     "funding": {
-      "status": "Documented",
-      "reason": "The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.",
+      "status": "Unclear",
+      "reason": "The article rules out funder influence, but two patient partners in the funder’s advisory bodies voted on all advice. It does not explain these roles or show that the funder used them to shape the advice.",
       "refs": [
-        "funder",
-        "nma-fund"
+        "process-funding-name",
+        "process-funding-role",
+        "process-round24-last-declaration-2",
+        "process-round24-last-declaration-3",
+        "process-round24-last-funding-patients",
+        "process-round24-last-funding-affiliation"
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.",
+      "status": "Documented",
+      "reason": "The BMJ publisher confirms external peer review; the guideline required 80% agreement for strong advice and a majority for conditional advice. No vote result or dissent was found in the records read.",
       "refs": [
-        "responses",
-        "vote"
+        "process-round24-last-review-publisher",
+        "process-round24-last-review-rule"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.",
+      "reason": "The guideline names the series’ methods, but AskRigor could not read the cited 2016 methods article or confirm this advice’s update interval or trigger.",
       "refs": [
         "review",
-        "rec"
+        "rec",
+        "process-round24-last-currency-method"
       ]
     }
   },
@@ -349,16 +902,18 @@
     },
     "money": {
       "complete": false,
-      "reason": "The public summaries do not give payment dates or a reporting period for everyone on the panel.",
+      "reason": "The saved list gives declarations for 21 of 22 members; one row is blank and payment dates and reporting years remain incomplete.",
       "refs": [
         "summary",
         "employer",
-        "travel"
+        "travel",
+        "process-round24-last-declaration-7",
+        "process-round24-last-declaration-14"
       ]
     },
     "study": {
       "complete": false,
-      "reason": "The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.",
+      "reason": "The saved declaration lists trial coauthorship; the study listing confirms it. AskRigor could not verify trial leadership or check every other study for panel links.",
       "refs": [
         "self-trial",
         "less",
@@ -375,9 +930,11 @@
     },
     "funders": {
       "complete": false,
-      "reason": "The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice.",
+      "reason": "The article excludes sponsor direction; two patient partners list advisory roles at CPCOE. The record does not resolve whether the funder stood to gain or shaped their participation.",
       "refs": [
-        "funder"
+        "funder",
+        "process-round24-last-declaration-2",
+        "process-round24-last-declaration-3"
       ]
     },
     "threeYears": {
@@ -399,10 +956,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-0"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "The published declaration says none.",
+        "refs": [
+          "process-round24-last-declaration-0"
+        ]
+      }
     },
     {
       "name": "Janet Gunderson",
@@ -413,10 +977,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-1"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported a nonfinancial WHO guideline advisory role.",
+        "refs": [
+          "process-round24-last-declaration-1"
+        ]
+      }
     },
     {
       "name": "Gary Foster",
@@ -427,10 +998,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-2"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Member of the CPCOE advisory council; summary says none. No payment is stated.",
+        "refs": [
+          "process-round24-last-declaration-2"
+        ]
+      }
     },
     {
       "name": "Conrad Heegsma",
@@ -441,10 +1019,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-3"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Veteran panel member at CPCOE; summary says none. No payment is stated.",
+        "refs": [
+          "process-round24-last-declaration-3"
+        ]
+      }
     },
     {
       "name": "Jason W Busse",
@@ -457,10 +1042,17 @@
       "refs": [
         "roster",
         "methods-chair",
-        "vote"
+        "vote",
+        "process-round24-last-declaration-4"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "The published declaration says none.",
+        "refs": [
+          "process-round24-last-declaration-4"
+        ]
+      }
     },
     {
       "name": "Arnav Agarwal",
@@ -472,10 +1064,17 @@
       "recusal": "The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated.",
       "refs": [
         "roster",
-        "trainee"
+        "trainee",
+        "process-round24-last-declaration-5"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "The published declaration says none.",
+        "refs": [
+          "process-round24-last-declaration-5"
+        ]
+      }
     },
     {
       "name": "Thomas Agoritsas",
@@ -487,10 +1086,19 @@
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
-        "vote"
+        "vote",
+        "process-round24-last-declaration-6",
+        "process-round24-last-magic-deputy"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Deputy CEO of MAGIC, which helps make this guideline series; the board declaration reports no personal or institutional payments. Salary is not stated.",
+        "refs": [
+          "process-round24-last-declaration-6",
+          "process-round24-last-magic-deputy"
+        ]
+      }
     },
     {
       "name": "Gordon H Guyatt",
@@ -501,10 +1109,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-7"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "none published",
+      "declarationStatement": {
+        "text": "The saved list gives a biography but no declaration line for this member; it does not state whether the member declared anything.",
+        "refs": [
+          "process-round24-last-declaration-7"
+        ]
+      }
     },
     {
       "name": "Xiaoqin Wang",
@@ -515,10 +1130,26 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-8"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Summary says none; biography says this member leads the supporting network meta-analysis.",
+        "refs": [
+          "process-round24-last-declaration-8"
+        ]
+      },
+      "notes": [
+        {
+          "text": "The guideline’s shortened citation names this member among the linked evidence-review authors; the full list could not be opened.",
+          "refs": [
+            "process-round24-last-review-authors",
+            "review"
+          ]
+        }
+      ]
     },
     {
       "name": "Behnam Sadeghirad",
@@ -529,11 +1160,19 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-9"
       ],
       "ties": [
         {
           "kind": "employer",
+          "readerPayers": {
+            "names": [
+              "PIPRA AG",
+              "CADTH"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PIPRA AG and CADTH",
           "purpose": "The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.",
           "dates": "Reported in 2025 edition; dates absent.",
@@ -543,10 +1182,31 @@
           "checkedAgainst": "The published form",
           "refs": [
             "research"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "readerDescription": "Institutional contract research, including a postoperative delirium model."
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported public and nonprofit institutional grants and the previously recorded PIPRA AG/CADTH research, without personal payments.",
+        "refs": [
+          "process-round24-last-declaration-9"
+        ]
+      },
+      "notes": [
+        {
+          "text": "The guideline’s shortened citation names this member among the linked evidence-review authors; the full list could not be opened.",
+          "refs": [
+            "process-round24-last-review-authors",
+            "review"
+          ]
+        }
+      ]
     },
     {
       "name": "Per O Vandvik",
@@ -557,10 +1217,19 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-10",
+        "process-round24-last-magic-founder"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "A founder and CEO of MAGIC, which helps make this guideline series; the board declaration reports no personal or institutional payments. Salary is not stated.",
+        "refs": [
+          "process-round24-last-declaration-10",
+          "process-round24-last-magic-founder"
+        ]
+      }
     },
     {
       "name": "Reed A C Siemieniuk",
@@ -571,10 +1240,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-11"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "The published declaration says none.",
+        "refs": [
+          "process-round24-last-declaration-11"
+        ]
+      }
     },
     {
       "name": "Stéphane Genevay",
@@ -586,24 +1262,43 @@
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
-        "chairs"
+        "chairs",
+        "process-round24-last-declaration-12"
       ],
       "ties": [
         {
           "kind": "employer",
+          "readerPayers": {
+            "names": [
+              "Pfizer Global Medical Grants"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer Global Medical Grants",
           "purpose": "Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.",
           "dates": "Reported in 2025 edition; payment dates not supplied.",
-          "inField": "unknown",
+          "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
           "refs": [
             "employer"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "readerDescription": "Institutional support for basic research reported as unrelated to this article."
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported the previously recorded Pfizer institutional grant, plus unpaid teaching, board, expert and clinical roles.",
+        "refs": [
+          "process-round24-last-declaration-12"
+        ]
+      }
     },
     {
       "name": "Christopher J Standaert",
@@ -614,16 +1309,23 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-13"
       ],
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "AHRQ"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AHRQ funded the trial",
           "purpose": "Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.",
           "dates": "Trial report 3 July 2014.",
           "inField": "yes",
-          "inPeriod": "no",
+          "inPeriod": "unknown",
           "inThreeYears": "no",
           "checkedAgainst": "The published form and the study summary listed in an index",
           "refs": [
@@ -631,10 +1333,54 @@
             "less-author",
             "less",
             "less-used"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "relatedResearchRole": true,
+          "readerDescription": "Coauthor of a trial of epidural steroid injections for spinal stenosis.",
+          "readerKind": "study authorship",
+          "missingDate": "reporting years",
+          "kindUnestablished": {
+            "fact": "study leadership",
+            "readRefs": [
+              "self-trial",
+              "less-author",
+              "less"
+            ],
+            "settlingRecord": {
+              "text": "The trial protocol, which AskRigor could not reach, could establish who led or ran it.",
+              "refs": [
+                "protocol"
+              ]
+            }
+          }
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "memberMatches": [
+        {
+          "records": [
+            "less-author"
+          ],
+          "text": "The member’s own form describes coauthoring the randomized epidural steroid injection trial for spinal stenosis; the trial’s PubMed author list names Christopher Standaert.",
+          "refs": [
+            "roster",
+            "self-trial",
+            "less",
+            "less-author"
+          ],
+          "identityPlaces": []
+        }
+      ],
+      "declarationStatement": {
+        "text": "Reported paid book work, clinical work and trial coauthorship; the book publisher is not a health company.",
+        "refs": [
+          "process-round24-last-declaration-13"
+        ]
+      }
     },
     {
       "name": "Kevin Carneiro",
@@ -645,10 +1391,61 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-14"
       ],
-      "ties": [],
-      "declarationRead": "no"
+      "ties": [
+        {
+          "kind": "ownership",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "ownership": {
+            "healthCompany": "yes",
+            "personalStake": "yes",
+            "relationship": "different",
+            "publicRecord": {
+              "text": "The member declared ownership in a digital-health business and described it as unrelated to the article; its exact business and payment dates were not independently checked.",
+              "refs": [
+                "process-round24-last-declaration-14"
+              ]
+            }
+          },
+          "payer": "Heads Together Health",
+          "readerPayers": {
+            "names": [
+              "Heads Together Health"
+            ],
+            "moreUnnamed": false
+          },
+          "purpose": "Reported stock, stock options or another ownership stake in a digital-health business described as unrelated to the article.",
+          "declaredUnrelated": true,
+          "readerDescription": "Ownership in a digital-health business described as unrelated to this advice.",
+          "dates": "Reported in the 2025 declaration list; dates absent.",
+          "inField": "no",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Saved published declaration list",
+          "refs": [
+            "process-round24-last-declaration-14"
+          ],
+          "declarationQuote": {
+            "text": "Stock/stock options/other forms of ownership: Heads Together Health (Digital health; no relation to article; no author or institutional payment)",
+            "refs": [
+              "process-round24-last-declaration-14"
+            ]
+          }
+        }
+      ],
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported ownership in a digital-health business described as unrelated to the article, and unpaid lectures and education.",
+        "refs": [
+          "process-round24-last-declaration-14"
+        ]
+      }
     },
     {
       "name": "Jason Friedrich",
@@ -659,24 +1456,44 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-15",
+        "process-round24-last-coverage-guidelines",
+        "process-round24-last-coverage-policies"
       ],
       "ties": [
         {
           "kind": "position",
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "No payer identified for the cited article",
           "purpose": "The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.",
           "dates": "2010",
           "inField": "unknown",
-          "inPeriod": "no",
+          "inPeriod": "unknown",
           "inThreeYears": "no",
           "checkedAgainst": "The published form",
           "refs": [
             "position"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "readerDescription": "A published 2010 article on lumbar epidural steroid injections; applicability to this particular recommendation remains uncertain.",
+          "missingDate": "reporting years"
         },
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "MML US, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "MML US, Inc.",
           "purpose": "CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.",
           "dates": "19 April and 13 October 2022",
@@ -699,10 +1516,34 @@
               "currency": "USD",
               "date": "13 October 2022"
             }
-          ]
+          ],
+          "provenance": "register",
+          "readerDescription": "Two food and beverage transfers for ReActiv8, USD 113.77 and USD 177.46; the connection to these injections was not established.",
+          "missingDate": "form date"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "memberMatches": [
+        {
+          "records": [
+            "cms"
+          ],
+          "text": "The panel lists this member as a physiatrist; CMS lists physical medicine and rehabilitation (sports medicine).",
+          "refs": [
+            "roster",
+            "cms"
+          ],
+          "identityPlaces": []
+        }
+      ],
+      "declarationStatement": {
+        "text": "Reported paid spine-related legal testimony (clients unnamed), unpaid society work and prior opinions. Also helped update North American Spine Society coverage guidelines for spine procedures on its coverage committee, which the member says follows strict conflict-of-interest policies; no specific prior stance follows.",
+        "refs": [
+          "process-round24-last-declaration-15",
+          "process-round24-last-coverage-guidelines",
+          "process-round24-last-coverage-policies"
+        ]
+      }
     },
     {
       "name": "Manuela Ferreira",
@@ -713,10 +1554,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-16"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported public research grants, unpaid lectures and conditional conference accommodation (payer not stated); clinical research and WHO role.",
+        "refs": [
+          "process-round24-last-declaration-16"
+        ]
+      }
     },
     {
       "name": "Hilde Verbeke",
@@ -727,13 +1575,21 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-17"
       ],
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Grünenthal"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Grünenthal",
           "purpose": "Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.",
+          "declaredUnrelated": true,
           "dates": "Reported in 2025 edition; dates absent.",
           "inField": "no",
           "inPeriod": "unknown",
@@ -741,10 +1597,22 @@
           "checkedAgainst": "The published form",
           "refs": [
             "travel"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "readerDescription": "Conference travel, hotel and registration, with the patch reported as unrelated to the article."
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported the previously recorded travel sponsorship and clinical work.",
+        "refs": [
+          "process-round24-last-declaration-17"
+        ]
+      }
     },
     {
       "name": "Jens Ivar Brox",
@@ -755,10 +1623,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-18"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Summary says none; public grant reported with no personal or institutional payments.",
+        "refs": [
+          "process-round24-last-declaration-18"
+        ]
+      }
     },
     {
       "name": "Hong Xiao",
@@ -769,10 +1644,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-19"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported unpaid professional board work, earlier guideline opinions and uncertain career support.",
+        "refs": [
+          "process-round24-last-declaration-19"
+        ]
+      }
     },
     {
       "name": "Matteo Coen",
@@ -783,10 +1665,17 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-20"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "The published declaration says none.",
+        "refs": [
+          "process-round24-last-declaration-20"
+        ]
+      }
     },
     {
       "name": "Caroline Samer",
@@ -797,19 +1686,30 @@
       "leftDecision": "unknown",
       "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
-        "roster"
+        "roster",
+        "process-round24-last-declaration-21"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "yes",
+      "declarationStatement": {
+        "text": "Reported clinical practice, not a company payment.",
+        "refs": [
+          "process-round24-last-declaration-21"
+        ]
+      }
     }
   ],
   "payers": [
     {
       "name": "Chronic Pain Centre of Excellence for Canadian Veterans",
-      "control": "The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.",
+      "control": "The article excludes sponsor control; two patient partners were in the funder’s advisory bodies. The record does not establish funder influence or gain.",
       "direct": "unknown",
       "refs": [
-        "funder"
+        "funder",
+        "process-round24-last-declaration-2",
+        "process-round24-last-declaration-3",
+        "process-round24-last-funding-patients",
+        "process-round24-last-funding-affiliation"
       ]
     }
   ],
@@ -820,10 +1720,24 @@
   },
   "widerNotes": [
     {
-      "text": "Six clinical experts had performed procedures for long-lasting spine pain. AskRigor could not tell how much of their income came from this particular procedure. A patient member reported advising on a WHO guideline as an outsider. Neither fact shows what anyone thought about this specific question beforehand.",
+      "text": "Six experts had performed spine-pain procedures. Four members report using injections or infiltrations, or formerly performing and still prescribing these procedures. The panel advised against the injections; income shares are unknown. A patient partner reported a WHO advisory role, not a position on this exact advice.",
       "refs": [
         "expert",
-        "patient"
+        "patient",
+        "process-round24-last-practice-12",
+        "process-round24-last-practice-13",
+        "process-round24-last-practice-13-prescribes",
+        "process-round24-last-practice-17",
+        "process-round24-last-practice-15",
+        "rec"
+      ]
+    },
+    {
+      "text": "At least two panel members also wrote the linked review of trials; one led it. AskRigor could not open its full author list. Reviewing studies is not running a study used as direct evidence.",
+      "refs": [
+        "process-round24-last-review-authors",
+        "process-round24-last-declaration-8",
+        "review"
       ]
     }
   ],
@@ -852,11 +1766,11 @@
     }
   ],
   "gaps": [
-    "AskRigor could not find a record of who took part in this epidural decision or the exact dates of the payment forms.",
+    "One declaration is missing; payment dates, reporting years and individual participation remain incomplete.",
     "The US general-payment files for 2022–2025 yielded two in-kind records for the Aurora rehabilitation physician and no records for the matched Chapel Hill rehabilitation physician. The exact-name profile query did not identify the Pittsburgh member. This check does not cover every person, non-US payments, research/ownership files or undisclosed interests.",
     "No claim about an income share or clinical benefit follows from a job title or a payment."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-24",
   "recheckBy": "2027-03-12",
   "minutes": 6,
   "history": [
@@ -867,6 +1781,18 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "AskRigor checked one cited source on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Read the complete text of the 10-page saved Appendix 1 list (downloaded 12 December): 21 declarations, one row without a declaration. The live supplement was not reopened. Individual signed forms and votes were not obtained."
     }
   ],
   "lastSearch": "24 January 2023 (systematic review of trials)",
@@ -879,5 +1805,151 @@
     "population",
     "review"
   ],
-  "period": "The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates."
+  "period": "Form dates and reporting years remain incomplete; another edition cannot establish them.",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "One member’s declaration is absent from the saved list; payment dates and reporting years are incomplete.",
+      "refs": [
+        "roster",
+        "summary",
+        "employer",
+        "travel",
+        "funder",
+        "process-round24-last-declaration-7",
+        "process-round24-last-declaration-14",
+        "process-round24-last-interests-article",
+        "responses"
+      ],
+      "funderIndirect": true,
+      "short": "one member’s interests, some payment dates or reporting years",
+      "checks": [
+        "interests"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not obtain individual participation records or exact form dates, cover every payment register or verify all study roles or funder benefit.",
+      "refs": [
+        "roster",
+        "summary",
+        "employer",
+        "travel",
+        "funder",
+        "self-trial",
+        "less",
+        "protocol"
+      ],
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ],
+      "short": "individual attendance, form dates, all register records, study roles or funder benefit"
+    },
+    {
+      "group": "maker",
+      "text": "how the funder-affiliated patient partners’ roles relate to its stated non-involvement",
+      "short": "how the funder’s advisory roles fit its stated non-involvement",
+      "checks": [
+        "funding"
+      ],
+      "refs": [
+        "process-funding-name",
+        "process-funding-role",
+        "process-round24-last-declaration-2",
+        "process-round24-last-declaration-3",
+        "process-round24-last-funding-patients",
+        "process-round24-last-funding-affiliation"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "the journal page for a possible correction was not reached",
+      "short": "the journal page, for a possible correction",
+      "checks": [
+        "interests"
+      ],
+      "refs": [
+        "responses"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "who else could decide and who stepped aside remain unconfirmed",
+      "short": "remaining decision eligibility and withdrawals",
+      "checks": [
+        "voting"
+      ],
+      "refs": [
+        "vote",
+        "roster",
+        "process-patient-votes",
+        "process-round24-last-declaration-7",
+        "responses"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "review timetable or update trigger remains unconfirmed",
+      "short": "review timetable or update trigger",
+      "checks": [
+        "currency"
+      ],
+      "refs": [
+        "review",
+        "rec",
+        "process-round24-last-currency-method"
+      ]
+    }
+  ],
+  "earlierChecks": {
+    "checked": [],
+    "notChecked": [
+      {
+        "text": "Not all earlier guidelines, consensus statements or signed opinions were checked.",
+        "refs": [
+          "expert",
+          "position"
+        ]
+      },
+      {
+        "text": "Earlier issuer advice on this question was not established.",
+        "refs": []
+      }
+    ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a guideline collaboration between a medical journal and the nonprofit research programme MAGIC",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
+      "refs": [
+        "rec",
+        "population",
+        "review"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The panel expects almost all informed patients to choose against these injections.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "BMJ": "medical journal",
+    "MAGIC": "nonprofit research programme",
+    "CPCOE": "Chronic Pain Centre of Excellence for Canadian Veterans"
+  },
+  "readerNonCompanyPayers": [
+    "AHRQ",
+    "CADTH"
+  ],
+  "processCheckDate": "2026-12-24",
+  "declarationRecordKind": "published list"
 }

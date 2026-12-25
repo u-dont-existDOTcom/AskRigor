@@ -80,7 +80,8 @@
       "quote": "No other disclosures were reported.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "lee": {
       "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
@@ -88,7 +89,8 @@
       "quote": "Dr Lee reported receiving grants from National Institute on Aging (K24AG066998) and National Institute on Aging (R01AG079982) outside the submitted work.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "public-disclosures": {
       "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/conflict-interest-disclosures",
@@ -144,7 +146,8 @@
       "quote": "Dr Chelmow reported serving as chair for the Women’s Preventive Services Initiative Multidisciplinary Steering Committee and serving as chair on the American College of Obstetricians and Gynecologist Practice Advisory Committee. In these roles, he was involved in the development of practice guidelines related to osteoporosis.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "roster-nicholson": {
       "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
@@ -160,7 +163,8 @@
       "quote": "{\"record_id\":\"1078127607\",\"covered_recipient_first_name\":\"GOUTHAM\",\"covered_recipient_last_name\":\"RAO\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Family Medicine\",\"recipient_city\":\"CLEVELAND\",\"recipient_state\":\"OH\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Janssen Pharmaceuticals, Inc\",\"date_of_payment\":\"01\\/16\\/2024\",\"total_amount_of_payment_usdollars\":\"18.10\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Cardiovascular \\u0026 Metabolism\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"XARELTO\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms-1188340607": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/fb0b1734-1410-429d-92f6-3f4b35218e5e/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=1188340607&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
@@ -168,7 +172,8 @@
       "quote": "{\"record_id\":\"1188340607\",\"covered_recipient_first_name\":\"LI\",\"covered_recipient_last_name\":\"LI\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Family Medicine\",\"recipient_city\":\"CHARLOTTESVILLE\",\"recipient_state\":\"VA\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Novo Nordisk Inc\",\"date_of_payment\":\"01\\/10\\/2025\",\"total_amount_of_payment_usdollars\":\"14.82\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Diabetes\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Ozempic\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms-965334923": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/df01c2f8-dc1f-4e79-96cb-8208beaf143c/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=965334923&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
@@ -176,7 +181,8 @@
       "quote": "{\"record_id\":\"965334923\",\"covered_recipient_first_name\":\"SARAH\",\"covered_recipient_last_name\":\"WIEHE\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Pediatrics\",\"recipient_city\":\"INDIANAPOLIS\",\"recipient_state\":\"IN\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Lilly USA, LLC\",\"date_of_payment\":\"06\\/03\\/2022\",\"total_amount_of_payment_usdollars\":\"43.00\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms-research": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/ec9521bf-9d97-4603-814c-f4132d34bc4f/0?keys=true&conditions%5B0%5D%5Bproperty%5D=principal_investigator_1_npi&conditions%5B0%5D%5Boperator%5D=in&conditions%5B0%5D%5Bvalue%5D%5B%5D=1922192590&conditions%5B0%5D%5Bvalue%5D%5B%5D=1477513349&conditions%5B0%5D%5Bvalue%5D%5B%5D=1376650168&conditions%5B0%5D%5Bvalue%5D%5B%5D=1023086550&conditions%5B0%5D%5Bvalue%5D%5B%5D=1609824846&conditions%5B0%5D%5Bvalue%5D%5B%5D=1285625772&conditions%5B0%5D%5Bvalue%5D%5B%5D=1790704757&conditions%5B0%5D%5Bvalue%5D%5B%5D=1396734216&conditions%5B0%5D%5Bvalue%5D%5B%5D=1598927980&conditions%5B0%5D%5Bvalue%5D%5B%5D=1295892149&conditions%5B0%5D%5Bvalue%5D%5B%5D=1235174939&conditions%5B0%5D%5Bvalue%5D%5B%5D=1124061528&conditions%5B0%5D%5Bvalue%5D%5B%5D=1891887725",
@@ -193,89 +199,639 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened"
+    },
+    "chelmow-acog-2021": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34412075/",
+      "page": "PubMed 34412075, committee author and collaborators (David Chelmow, Catherine T Witkop and JoAnn V Pinkerton), September 2021",
+      "date": "2026-12-23",
+      "quote": "a writing team consisting of two specialists in obstetrics and gynecology",
+      "depth": "abstract",
+      "access": "official index",
+      "memberRecord": "outside"
+    },
+    "acog-screening-2021": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline",
+      "date": "2026-12-23",
+      "quote": "BMD screening with DXA beginning at age 65 years in all women",
+      "depth": "extract",
+      "access": "opened",
+      "memberRecord": "context"
+    },
+    "lee-nia-k24": {
+      "url": "https://reporter.nih.gov/quickSearch/K24AG066998",
+      "page": "NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)",
+      "date": "2026-12-23",
+      "quote": "Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer's Disease and Related Dementias",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "outside"
+    },
+    "lee-nia-r01": {
+      "url": "https://reporter.nih.gov/quickSearch/R01AG079982",
+      "page": "NIH RePORTER indexed award title, R01AG079982 (not the full award record)",
+      "date": "2026-12-23",
+      "quote": "Prognostic Indices for Hospitalized Older Adults with and without Alzheimer’s Disease and Related Dementias",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "outside"
+    },
+    "lee-nia-k24-profile": {
+      "url": "https://profiles.ucsf.edu/sei.lee",
+      "page": "UCSF researcher profile, NIH K24AG066998",
+      "date": "2026-12-23",
+      "quote": "Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer's Disease and Related Dementias",
+      "depth": "extract",
+      "access": "opened",
+      "memberRecord": "outside"
+    },
+    "bio-li": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-three-new-members",
+      "page": "USPSTF appointment announcement, 12 January 2021",
+      "date": "2026-12-23",
+      "quote": "Dr. Li is a board-certified family physician and the Walter M. Seward professor and chair of family medicine at the University of Virginia",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "bio-rao": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/index.php/node/1149",
+      "page": "USPSTF member biography, Goutham Rao",
+      "date": "2026-12-23",
+      "quote": "the Department of Family Medicine and Community Health at Case Western Reserve University School of Medicine",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "chelmow-acog-authors": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34412075/",
+      "page": "PubMed 34412075, author list",
+      "date": "2026-12-23",
+      "quote": "David Chelmow; Catherine T Witkop; JoAnn V Pinkerton",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "outside"
+    },
+    "reader-maker": {
+      "url": "https://uspstf.ahrq.gov/uspstf/about-uspstf",
+      "page": "About USPSTF, who we are",
+      "quote": "scientifically independent, volunteer panel of national experts in prevention and evidence-based medicine",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/methods-and-processes/grade-definitions",
+      "page": "USPSTF Grade Definitions, Grade B",
+      "quote": "There is high certainty that the net benefit is moderate or there is moderate certainty that the net benefit is moderate to substantial.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "cms-coverage": {
+      "url": "https://www.cms.gov/files/document/open-payments-user-guide-covered-recipients.pdf#page=12",
+      "page": "CMS 2026 Open Payments covered recipient definition",
+      "date": "2026-12-23",
+      "quote": "Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "ruiz-role": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/node/1066",
+      "page": "Task Force announcement January 2022",
+      "date": "2026-12-23",
+      "quote": "associate professor of clinical psychology in the Department of Psychology at the University of Arizona",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "underwood-role": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/sandra-millon-underwood-rn-phd",
+      "page": "Task Force member biography",
+      "date": "2026-12-23",
+      "quote": "Sandra Millon Underwood, R.N., Ph.D., is a professor emerita in the College of Nursing",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "npi-1891887725": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1891887725",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1891887725",
+      "date": "2026-12-23",
+      "quote": "JOHN B WONG MD\nBOSTON, MA\n207R00000X - Internal Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1922192590": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1922192590",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1922192590",
+      "date": "2026-12-23",
+      "quote": "DAVID P. CHELMOW M.D.\nRICHMOND, VA\n207V00000X - Obstetrics & Gynecology",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1295892149": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1295892149",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1295892149",
+      "date": "2026-12-23",
+      "quote": "TUMAINI RUCKER COKER M.D.\nMERCER ISLAND, WA\n208000000X - Pediatrics",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1285625772": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1285625772",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1285625772",
+      "date": "2026-12-23",
+      "quote": "Dr. CARLOS ROBERTO JAEN M.D.\nSAN ANTONIO, TX\n207Q00000X - Family Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1477513349": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1477513349",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1477513349",
+      "date": "2026-12-23",
+      "quote": "Dr. SEI J LEE MD\nSAN FRANCISCO, CA\n207R00000X - Internal Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1396734216": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1396734216",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1396734216",
+      "date": "2026-12-23",
+      "quote": "Dr. LI LI MD\nCHARLOTTESVILLE, VA\n207Q00000X - Family Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1790704757": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1790704757",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1790704757",
+      "date": "2026-12-23",
+      "quote": "CAROL MARIE MANGIONE md\nLOS ANGELES, CA\n207R00000X - Internal Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1023086550": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1023086550",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1023086550",
+      "date": "2026-12-23",
+      "quote": "Dr. GOUTHAM RAO MD\nCLEVELAND, OH\n207Q00000X - Family Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1124061528": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1124061528",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1124061528",
+      "date": "2026-12-23",
+      "quote": "JAMES J STEVERMER M.D.\nFULTON, MO\n207Q00000X - Family Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1609824846": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1609824846",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1609824846",
+      "date": "2026-12-23",
+      "quote": "JOEL TSEVAT M.D.\nSAN ANTONIO, TX\n207R00000X - Internal Medicine",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "npi-1235174939": {
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1235174939",
+      "page": "Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1235174939",
+      "date": "2026-12-23",
+      "quote": "SARAH E WIEHE MD\nINDIANAPOLIS, IN\n208000000X - Pediatrics",
+      "depth": "extract",
+      "access": "official index"
+    },
+    "jama-full": {
+      "url": "https://jamanetwork.com/journals/jama/fullarticle/2829238",
+      "page": "JAMA full article route; disclosure section reached through the public article reader",
+      "date": "2026-12-23",
+      "quote": "No other disclosures were reported.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-doi": {
+      "url": "https://doi.org/10.1001/jama.2024.27154",
+      "page": "DOI route redirected to public JAMA article text",
+      "date": "2026-12-23",
+      "quote": "JAMA. 2025;333;(6):498-508. doi:10.1001/jama.2024.27154",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-cdn": {
+      "url": "https://cdn.jamanetwork.com/article-minimal/2829238",
+      "page": "JAMA public minimal article text, disclosure paragraph",
+      "date": "2026-12-23",
+      "quote": "Authors followed the policy regarding conflicts of interest",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-abstract": {
+      "url": "https://jamanetwork.com/journals/jama/article-abstract/2829238",
+      "page": "JAMA abstract route redirected to full article",
+      "date": "2026-12-23",
+      "quote": "Screening for Osteoporosis to Prevent Fractures",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "jama-pubmed": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39808425/",
+      "page": "PubMed article index",
+      "date": "2026-12-23",
+      "quote": "Screening for Osteoporosis to Prevent Fractures: US Preventive Services Task Force Recommendation Statement",
+      "depth": "abstract",
+      "access": "official index"
+    },
+    "identity-bio-2": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-new-chair-and-vice-chair",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "primary care clinician in the Department of Medicine at Tufts Medical Center",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-3": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-four-new-members",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "obstetrics and gynecology",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-4": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-four-new-members",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "University of Washington School of Medicine",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-6": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-four-new-members",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "Department of Family and Community Medicine",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-8": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/sei-lee-md-mas",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "general internist, geriatrician, and palliative care physician",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-9": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-three-new-members",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "board-certified family physician",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-10": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/file/supporting_documents/2022-new-tf-chair-announcement-bulletin.pdf#page=1",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "chief of the Division of General Internal Medicine and Health Services Research",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-12": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/goutham-rao-md-faha",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "a family physician",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-14": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/james-stevermer-md-msph",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "His clinical practice is in Fulton, Missouri",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-15": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-appointment-three-new-members-0",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "a general internist",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "identity-bio-17": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/current-members/sarah-wiehe-md-mph",
+      "page": "Task Force biography, member affiliation and specialty",
+      "date": "2026-12-23",
+      "quote": "professor of pediatrics and associate dean of community and translational research at Indiana University School of Medicine",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "process-comparator": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA",
+      "page": "Evidence report Methods, p. E2",
+      "quote": "compared with no screening among persons without known",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA",
+      "page": "Evidence report Methods p. E2",
+      "quote": "PubMed, Embase, and the Cochrane Library",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA",
+      "page": "Evidence report Methods p. E2",
+      "quote": "randomized clinical trials (RCTs) and systematic reviews",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-grade": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Recommendation summary",
+      "quote": "Grade: B",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Response to public comment",
+      "quote": "it uses a low dose of radiation",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "USPSTF Assessment",
+      "quote": "The USPSTF concludes with moderate certainty that screening for osteoporosis to prevent osteoporotic fractures in women 65 years or older has moderate net benefit.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-authors": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Authors of the Recommendation Statement",
+      "quote": "The authors of this recommendation statement include Task Force members serving at the time of publication and former members who made significant contributions to the recommendation.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-recusals": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "No Task Force members had a level 3 COI recusal from this topic.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-honoraria": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "All members of the USPSTF receive travel reimbursement and an honorarium for participating in USPSTF meetings.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-drafting": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "the writing and preparation of the final recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-outside-review": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "coordination of expert review and public comment of the draft evidence report and draft recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-manual-link": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "USPSTF Assessment",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-trigger": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "New evidence has potential to change recommendation grade",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-audit": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "A regular audit of information sources is conducted to locate newly published research and/or guidelines that are relevant to topics in the Task Force portfolio.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-web-disclosures": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "No other level 3 disclosures were reported.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-round24-review-public": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=8",
+      "page": "Recommendation, Response to Public Comment, E8",
+      "quote": "public comment on the USPSTF website from June 11 to July 8, 2024.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-experts": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy#page=22",
+      "page": "Evidence report p. 15 (PDF p. 22)",
+      "quote": "A draft report was reviewed by four content experts, five representatives of federal partners",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-manual-link": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=2",
+      "page": "Recommendation E2, methods",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-rule": {
+      "url": "https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=53",
+      "page": "Procedure Manual §7.4, printed p. 50 (PDF p. 53)",
+      "quote": "A “yes” vote from two thirds of the current Task Force membership is needed to pass the motion.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-minority": {
+      "url": "https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=7",
+      "page": "Procedure Manual §1.6 (PDF p. 7)",
+      "quote": "In votes that are less than unanimous, there are no minority reports.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-acceptability": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy",
+      "page": "Evidence report p. 41, discussion",
+      "date": "2026-12-24",
+      "quote": "also reviewed the acceptability of screening by patients",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-values": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy",
+      "page": "Evidence report p. 42, discussion",
+      "date": "2026-12-24",
+      "quote": "It is also not clear how patient values and preferences about getting screened should be incorporated.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-adherence": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/asBXguc3SNooZmFstPNGWy",
+      "page": "Evidence report p. 10, background",
+      "date": "2026-12-24",
+      "quote": "only half of those who filled the prescription were still taking medication 1 year later",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-osteo-interval": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=5",
+      "page": "Statement p. E5, Screening Intervals",
+      "date": "2026-12-24",
+      "quote": "repeating BMD testing at an interval of 4 to 8 years does not result in additional accuracy in predicting fractures.",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.",
+      "reason": "The statement identifies women aged 65 or older and screening for osteoporosis; the evidence review explicitly compares screening with no screening.",
       "refs": [
         "rec",
-        "search"
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.",
+      "reason": "The evidence report names its databases, specifies eligible trials and gives the last surveillance date (31 July 2024).",
       "refs": [
+        "process-databases",
+        "process-selection",
         "search"
       ]
     },
     "outcomes": {
-      "status": "Documented",
-      "reason": "The review and the panel’s explanation describe benefits, harms and gaps in the evidence, including the difference in the risk of a fracture.",
+      "status": "Unclear",
+      "reason": "The statement weighs fractures and harms and discusses repeat scan intervals; the report notes limited treatment adherence. The low radiation dose is a harm consideration, not the demand on patients; AskRigor has not established whether the panel weighed that demand.",
       "refs": [
+        "process-round24-last-osteo-adherence",
+        "process-round24-last-osteo-interval",
         "outcomes",
-        "search"
+        "process-burden",
+        "process-balance",
+        "certainty"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel gives a grade and says how sure it is about the balance of benefits and harms.",
+      "reason": "The statement gives a grade B recommendation and separately says the panel has moderate certainty in its assessment of net benefit.",
       "refs": [
-        "rec",
+        "process-grade",
         "certainty"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "reason": "The evidence report reviews screening acceptability, but says how to incorporate patients’ preferences is unclear. AskRigor has not read the whole record to establish whether those priorities shaped the recommendation.",
       "refs": [
+        "process-round24-last-osteo-acceptability",
+        "process-round24-last-osteo-values",
         "comments"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "status": "Documented",
+      "reason": "The PDF lists 18 members, reports honoraria and travel, identifies two members’ further interests and says there were no other disclosures; the web statement uses the narrower wording about no other level 3 disclosures.",
       "refs": [
+        "roster-nicholson",
+        "process-honoraria",
+        "lee",
         "disclosures",
-        "period"
+        "chelmow",
+        "process-web-disclosures"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "reason": "The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation.",
       "refs": [
-        "vote",
-        "disclosures"
+        "process-authors",
+        "process-recusals",
+        "vote"
       ]
     },
     "funding": {
       "status": "Falls short",
-      "reason": "AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support.",
+      "reason": "AHRQ, a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.",
       "refs": [
         "fund",
+        "process-drafting",
         "approval"
-      ]
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "the maker explicitly describes funder participation in drafting",
+        "refs": [
+          "fund",
+          "process-drafting",
+          "approval"
+        ]
+      }
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.",
+      "status": "Documented",
+      "reason": "Public comments received answers in the statement, and four content experts and five federal partners reviewed the evidence. The statement names the methods manual, which requires a two-thirds vote and no minority reports; no vote result for this advice is shown in the passages read.",
       "refs": [
-        "comments",
-        "vote"
+        "process-round24-review-public",
+        "process-round24-review-experts",
+        "process-round24-review-manual-link",
+        "process-round24-review-rule",
+        "process-round24-review-minority"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "status": "Documented",
+      "reason": "The current Task Force recommendation follows its stated process of aiming to update topics every five years, supported by a regular audit and earlier review when evidence may change the grade.",
       "refs": [
-        "search",
-        "updates"
+        "process-manual-link",
+        "updates",
+        "process-update-audit",
+        "process-update-trigger"
       ]
     }
   },
-  "period": "The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.",
+  "period": "The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. Research grants remained reportable for 36 months after they ended. Members updated forms for each meeting. The statement does not give all the dates.",
   "coverage": {
     "roster": {
       "complete": true,
@@ -343,7 +899,14 @@
         "chair"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Michael Silverstein",
@@ -357,7 +920,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "John B. Wong",
@@ -371,7 +941,41 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1891887725",
+        "refs": [
+          "cms-research",
+          "npi-1891887725",
+          "roster-nicholson",
+          "identity-bio-2"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in BOSTON, MA; the Task Force biography says “primary care clinician in the Department of Medicine at Tufts Medical Center”.",
+          "refs": [
+            "npi-1891887725",
+            "identity-bio-2",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "BOSTON, MA",
+              "refs": [
+                "npi-1891887725"
+              ]
+            },
+            {
+              "text": "Tufts Medical Center",
+              "refs": [
+                "identity-bio-2"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "David Chelmow",
@@ -387,19 +991,106 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "Women’s Preventive Services Initiative",
+              "American College of Obstetricians and Gynecologists"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "purpose": "Chaired committees involved in other osteoporosis guidance. The statement does not establish a prior personal position on this exact age-specific screening question.",
-          "dates": "Disclosed January 2025; work dates not specified.",
-          "inField": "unknown",
+          "namedCompanies": [
+            "Women’s Preventive Services Initiative",
+            "American College of Obstetricians and Gynecologists"
+          ],
+          "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists the member alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify the member’s writing-team role.",
+          "dates": "Committee roles disclosed January 2025; role dates not specified.",
+          "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published statement of interests",
           "refs": [
-            "chelmow"
+            "chelmow",
+            "chelmow-acog-2021",
+            "chelmow-acog-authors",
+            "acog-screening-2021"
+          ],
+          "provenance": "guideline declaration",
+          "countingNote": {
+            "text": "An office in a society that writes guidelines on the same subject is an indirect link. No individual vote, industry payment or direct-evidence study role is established.",
+            "refs": [
+              "chelmow"
+            ]
+          },
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "readerDescription": "Roles chairing work at two medical societies that develop guidelines on osteoporosis; no personal payment is reported for these roles.",
+          "readerKind": "society guideline roles"
+        }
+      ],
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "chelmow-acog-2021",
+            "chelmow-acog-authors"
+          ],
+          "text": "The member’s disclosure names the American College of Obstetricians and Gynecologist Practice Advisory Committee and osteoporosis guideline work; the cited publication identifies the member with that same work, but does not establish a writing-team role.",
+          "refs": [
+            "roster-nicholson",
+            "chelmow",
+            "chelmow-acog-2021",
+            "chelmow-acog-authors"
+          ],
+          "identityPlaces": [
+            {
+              "text": "American College of Obstetricians and Gynecologist Practice Advisory Committee",
+              "refs": [
+                "chelmow"
+              ]
+            }
           ]
         }
       ],
-      "declarationRead": "no"
+      "possibleEarlierRole": {
+        "text": "PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify the member as part of the writing team. USPSTF records its screening recommendation at age 65.",
+        "refs": [
+          "chelmow",
+          "chelmow-acog-2021",
+          "chelmow-acog-authors",
+          "acog-screening-2021"
+        ]
+      },
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1922192590",
+        "refs": [
+          "cms-research",
+          "npi-1922192590",
+          "roster-nicholson",
+          "identity-bio-3"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists obstetrics and gynecology in RICHMOND, VA; the Task Force biography says “obstetrics and gynecology”.",
+          "refs": [
+            "npi-1922192590",
+            "identity-bio-3",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "RICHMOND, VA",
+              "refs": [
+                "npi-1922192590"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Tumaini Rucker Coker",
@@ -413,7 +1104,41 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1295892149",
+        "refs": [
+          "cms-research",
+          "npi-1295892149",
+          "roster-nicholson",
+          "identity-bio-4"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists pediatrics in MERCER ISLAND, WA; the Task Force biography says “University of Washington School of Medicine”.",
+          "refs": [
+            "npi-1295892149",
+            "identity-bio-4",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "MERCER ISLAND, WA",
+              "refs": [
+                "npi-1295892149"
+              ]
+            },
+            {
+              "text": "University of Washington School of Medicine",
+              "refs": [
+                "identity-bio-4"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Esa M. Davis",
@@ -427,7 +1152,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Carlos Roberto Jaén",
@@ -441,7 +1173,35 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1285625772",
+        "refs": [
+          "cms-research",
+          "npi-1285625772",
+          "roster-nicholson",
+          "identity-bio-6"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in SAN ANTONIO, TX; the Task Force biography says “Department of Family and Community Medicine”.",
+          "refs": [
+            "npi-1285625772",
+            "identity-bio-6",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "SAN ANTONIO, TX",
+              "refs": [
+                "npi-1285625772"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Marie Krousel-Wood",
@@ -455,7 +1215,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Sei Lee",
@@ -471,25 +1238,87 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "US National Institute on Aging"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "US National Institute on Aging",
-          "purpose": "Public research grants reported outside the submitted work.",
+          "purpose": "Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
           "dates": "At publication; the declaration does not give a payment date.",
           "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published statement of interests",
           "refs": [
-            "lee"
+            "lee",
+            "lee-nia-k24",
+            "lee-nia-r01",
+            "lee-nia-k24-profile"
           ],
           "payments": [
             {
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "industryPayer": "no",
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "readerDescription": "Federal grants for mentoring hospital care research and research on prognosis in hospitalised older adults, not osteoporosis screening."
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "lee-nia-k24",
+            "lee-nia-r01",
+            "lee-nia-k24-profile"
+          ],
+          "text": "The two exact NIH award numbers appear in the member’s published disclosure and the grant records, not only a matching name.",
+          "refs": [
+            "roster-nicholson",
+            "lee",
+            "lee-nia-k24",
+            "lee-nia-r01",
+            "lee-nia-k24-profile"
+          ],
+          "identityPlaces": []
+        }
+      ],
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1477513349",
+        "refs": [
+          "cms-research",
+          "npi-1477513349",
+          "roster-nicholson",
+          "identity-bio-8"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in SAN FRANCISCO, CA; the Task Force biography says “general internist, geriatrician, and palliative care physician”.",
+          "refs": [
+            "npi-1477513349",
+            "identity-bio-8",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "SAN FRANCISCO, CA",
+              "refs": [
+                "npi-1477513349"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Li Li",
@@ -505,6 +1334,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Novo Nordisk Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Novo Nordisk Inc",
           "purpose": "CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question.",
           "dates": "01/10/2025",
@@ -514,17 +1349,90 @@
           "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
           "refs": [
             "cms-1188340607",
-            "disclosures"
+            "disclosures",
+            "bio-li"
           ],
           "payments": [
             {
               "amount": "14.82",
               "currency": "USD"
             }
+          ],
+          "provenance": "register",
+          "readerDescription": "A food and drink payment listed in the register with the diabetes medicine Ozempic.",
+          "missingDate": "form date"
+        }
+      ],
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "cms-1188340607"
+          ],
+          "text": "The appointment announcement establishes family medicine at the University of Virginia; the payment register lists family medicine and Charlottesville, VA.",
+          "refs": [
+            "roster-nicholson",
+            "bio-li",
+            "cms-1188340607"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Virginia",
+              "refs": [
+                "bio-li"
+              ]
+            },
+            {
+              "text": "Charlottesville",
+              "refs": [
+                "cms-1188340607"
+              ]
+            },
+            {
+              "text": "VA",
+              "refs": [
+                "roster-nicholson",
+                "cms-1188340607"
+              ]
+            }
           ]
         }
       ],
-      "declarationRead": "no"
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1396734216",
+        "refs": [
+          "cms-research",
+          "npi-1396734216",
+          "roster-nicholson",
+          "identity-bio-9"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in CHARLOTTESVILLE, VA; the Task Force biography says “family medicine at the University of Virginia”.",
+          "refs": [
+            "npi-1396734216",
+            "identity-bio-9",
+            "roster-nicholson",
+            "bio-li"
+          ],
+          "identityPlaces": [
+            {
+              "text": "CHARLOTTESVILLE, VA",
+              "refs": [
+                "npi-1396734216"
+              ]
+            },
+            {
+              "text": "University of Virginia",
+              "refs": [
+                "bio-li"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Carol M. Mangione",
@@ -538,7 +1446,35 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1790704757",
+        "refs": [
+          "cms-research",
+          "npi-1790704757",
+          "roster-nicholson",
+          "identity-bio-10"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in LOS ANGELES, CA; the Task Force biography says “chief of the Division of General Internal Medicine and Health Services Research”.",
+          "refs": [
+            "npi-1790704757",
+            "identity-bio-10",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "LOS ANGELES, CA",
+              "refs": [
+                "npi-1790704757"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Gbenga Ogedegbe",
@@ -552,7 +1488,14 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not searched",
+        "refs": [
+          "cms-research",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Goutham Rao",
@@ -568,6 +1511,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.",
           "dates": "01/16/2024",
@@ -577,17 +1526,90 @@
           "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
           "refs": [
             "cms-1078127607",
-            "disclosures"
+            "disclosures",
+            "bio-rao"
           ],
           "payments": [
             {
               "amount": "18.10",
               "currency": "USD"
             }
+          ],
+          "provenance": "register",
+          "readerDescription": "A food and drink payment listed in the register with the blood-thinning medicine Xarelto.",
+          "missingDate": "form date"
+        }
+      ],
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "cms-1078127607"
+          ],
+          "text": "The Task Force biography names family medicine at Case Western Reserve University School of Medicine; the payment register lists family medicine and Cleveland, OH.",
+          "refs": [
+            "roster-nicholson",
+            "bio-rao",
+            "cms-1078127607"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Case Western Reserve University School of Medicine",
+              "refs": [
+                "bio-rao"
+              ]
+            },
+            {
+              "text": "Cleveland",
+              "refs": [
+                "cms-1078127607"
+              ]
+            },
+            {
+              "text": "OH",
+              "refs": [
+                "roster-nicholson",
+                "cms-1078127607"
+              ]
+            }
           ]
         }
       ],
-      "declarationRead": "no"
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1023086550",
+        "refs": [
+          "cms-research",
+          "npi-1023086550",
+          "roster-nicholson",
+          "identity-bio-12"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in CLEVELAND, OH; the Task Force biography says “Department of Family Medicine and Community Health at Case Western Reserve University School of Medicine”.",
+          "refs": [
+            "npi-1023086550",
+            "identity-bio-12",
+            "roster-nicholson",
+            "bio-rao"
+          ],
+          "identityPlaces": [
+            {
+              "text": "CLEVELAND, OH",
+              "refs": [
+                "npi-1023086550"
+              ]
+            },
+            {
+              "text": "Case Western Reserve University School of Medicine",
+              "refs": [
+                "bio-rao"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "John M. Ruiz",
@@ -601,7 +1623,15 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not covered",
+        "refs": [
+          "cms-coverage",
+          "ruiz-role",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "James Stevermer",
@@ -615,7 +1645,41 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1124061528",
+        "refs": [
+          "cms-research",
+          "npi-1124061528",
+          "roster-nicholson",
+          "identity-bio-14"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists family medicine in FULTON, MO; the Task Force biography says “clinical practice is in Fulton, Missouri”.",
+          "refs": [
+            "npi-1124061528",
+            "identity-bio-14",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "FULTON, MO",
+              "refs": [
+                "npi-1124061528"
+              ]
+            },
+            {
+              "text": "Fulton, Missouri",
+              "refs": [
+                "identity-bio-14"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Joel Tsevat",
@@ -629,7 +1693,35 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1609824846",
+        "refs": [
+          "cms-research",
+          "npi-1609824846",
+          "roster-nicholson",
+          "identity-bio-15"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists internal medicine in SAN ANTONIO, TX; the Task Force biography says “a general internist”.",
+          "refs": [
+            "npi-1609824846",
+            "identity-bio-15",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "SAN ANTONIO, TX",
+              "refs": [
+                "npi-1609824846"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Sandra Millon Underwood",
@@ -643,7 +1735,15 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "not covered",
+        "refs": [
+          "cms-coverage",
+          "underwood-role",
+          "roster-nicholson"
+        ]
+      }
     },
     {
       "name": "Sarah Wiehe",
@@ -657,7 +1757,41 @@
         "roster-nicholson"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "registerSearch": {
+        "status": "searched",
+        "npi": "1235174939",
+        "refs": [
+          "cms-research",
+          "npi-1235174939",
+          "roster-nicholson",
+          "identity-bio-17"
+        ]
+      },
+      "notes": [
+        {
+          "text": "Identity match for the stored search identifier: the registry lists pediatrics in INDIANAPOLIS, IN; the Task Force biography says “professor of pediatrics and associate dean of community and translational research at Indiana University School of Medicine”.",
+          "refs": [
+            "npi-1235174939",
+            "identity-bio-17",
+            "roster-nicholson"
+          ],
+          "identityPlaces": [
+            {
+              "text": "INDIANAPOLIS, IN",
+              "refs": [
+                "npi-1235174939"
+              ]
+            },
+            {
+              "text": "Indiana University School of Medicine",
+              "refs": [
+                "identity-bio-17"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "payers": [
@@ -696,9 +1830,9 @@
   "studies": [],
   "gaps": [
     "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.",
-    "AskRigor could not open the JAMA article to look for each person’s journal form. The Task Force-hosted statement and review PDFs were reached. The current disclosure webpage reports a later meeting. An earlier topic-specific ballot or recusal list was not recovered."
+    "AskRigor obtained the article’s summary of interests but not the individual forms. AskRigor did not match every member against the people who ran or funded the studies, or recover a topic-specific ballot or withdrawal record. The Task Force-hosted statement and review PDFs were also reached. The current disclosure webpage reports a later meeting."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 12.8,
   "history": [
@@ -709,6 +1843,223 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "AskRigor rechecked the two disclosed interests against the statement, the 2021 guideline author record and public grant records. The related guideline role is an indirect link under the unchanged calculation; the federal grants are unrelated to this question. No full new panel or register review was performed."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Matched the stored search's 13 identifiers across the two Task Force statements to public NPI listings and the 18-member osteoporosis roster; checked CMS coverage rules and the two other professional roles. No new payment-register query was run."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Retried JAMA direct full and abstract article routes, DOI redirect, public minimal article and PubMed. Reached the article disclosure summary, not the separate member forms. All five routes were fetched with AskRigor’s ordinary public page reader, without sign-in or an unlocking service. Nothing was retried past a refusal. Earlier access failure's technical cause was not preserved. No additional payment or participation finding."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Opened all eleven official NPI registry records and compared the names, clinical specialties and primary practice states or institutions with Task Force member biographies and the recommendation’s affiliation list. No payment-register query was rerun."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision.",
+      "refs": [
+        "roster-nicholson",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-1188340607",
+        "cms-965334923",
+        "cms-research",
+        "fund",
+        "approval"
+      ],
+      "funderIndirect": true,
+      "checks": [
+        "first",
+        "voting"
+      ],
+      "short": "every form date or who voted on this decision"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor obtained the article’s summary of interests but not the individual forms. AskRigor did not match every member against the people who ran or funded the studies, or recover a topic-specific ballot or withdrawal record.",
+      "refs": [
+        "roster-nicholson",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-1188340607",
+        "cms-965334923",
+        "cms-research",
+        "fund",
+        "approval",
+        "search",
+        "jama-full",
+        "jama-doi",
+        "jama-cdn",
+        "jama-abstract",
+        "jama-pubmed",
+        "public-disclosures"
+      ],
+      "checks": [
+        "first",
+        "second",
+        "interests"
+      ],
+      "short": "individual forms or all study links"
+    },
+    {
+      "group": "maker",
+      "text": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "refs": [
+        "disclosures",
+        "period"
+      ],
+      "checks": [
+        "interests"
+      ],
+      "short": "every interest or how each was handled"
+    },
+    {
+      "group": "askrigor",
+      "text": "who was eligible to decide this recommendation remains unconfirmed",
+      "refs": [
+        "process-authors",
+        "process-recusals",
+        "vote"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "who was eligible to decide this recommendation"
+    },
+    {
+      "group": "maker",
+      "text": "The statement and evidence review give the edition and surveillance date. The Task Force’s procedure manual describes its usual five-year target but does not specify a review date for this edition.",
+      "refs": [
+        "search",
+        "updates"
+      ],
+      "checks": [
+        "currency"
+      ],
+      "short": "the next review date for this edition"
+    },
+    {
+      "group": "no public register",
+      "text": "The CMS register does not cover the two listed members in the recorded roles of clinical psychologist and registered nurse.",
+      "refs": [
+        "cms-coverage",
+        "ruiz-role",
+        "underwood-role"
+      ],
+      "checks": [
+        "first"
+      ],
+      "short": "the two members in clinical psychologist and registered nurse roles"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not search the payment register for five listed physicians. The search was for 2020–2025 general payments, research and ownership; it cannot establish completeness for any individual reporting window.",
+      "refs": [
+        "cms-research",
+        "roster-nicholson"
+      ],
+      "checks": [
+        "first"
+      ],
+      "short": "register records for five listed physicians"
+    },
+    {
+      "group": "askrigor",
+      "text": "how patients’ priorities shaped the recommendation remains unconfirmed",
+      "short": "how patients’ priorities shaped the recommendation",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-last-osteo-acceptability",
+        "process-round24-last-osteo-values",
+        "comments"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "whether the panel weighed the demand of scans and treatment remains unconfirmed",
+      "short": "whether the panel weighed the demand of scans and treatment",
+      "checks": [
+        "outcomes"
+      ],
+      "refs": [
+        "process-round24-last-osteo-adherence",
+        "process-round24-last-osteo-interval",
+        "outcomes",
+        "process-burden",
+        "process-balance",
+        "certainty"
+      ]
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "The 2018 statement included this recommendation for the selected population.",
+        "refs": [
+          "prior"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "prior",
+          "disclosures"
+        ]
+      }
+    ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "an independent volunteer panel of experts in preventive medicine",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.",
+      "refs": [
+        "rec"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "ACOG": "American College of Obstetricians and Gynecologists",
+    "USPSTF": "US Preventive Services Task Force",
+    "AHRQ": "Agency for Healthcare Research and Quality",
+    "CMS": "US government payment register"
+  },
+  "readerNonCompanyPayers": [
+    "Women’s Preventive Services Initiative",
+    "American College of Obstetricians and Gynecologists",
+    "US National Institute on Aging"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-24"
 }

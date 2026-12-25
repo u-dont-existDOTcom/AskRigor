@@ -80,7 +80,8 @@
       "quote": "No other disclosures were reported.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "lee": {
       "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=8",
@@ -88,7 +89,8 @@
       "quote": "Dr Lee reported receiving grants from the National Institute on Aging (K24AG066998, R01AG079982) outside the submitted work.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "public-disclosures": {
       "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/conflict-interest-disclosures",
@@ -152,7 +154,8 @@
       "quote": "{\"record_id\":\"1078127607\",\"covered_recipient_first_name\":\"GOUTHAM\",\"covered_recipient_last_name\":\"RAO\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Family Medicine\",\"recipient_city\":\"CLEVELAND\",\"recipient_state\":\"OH\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Janssen Pharmaceuticals, Inc\",\"date_of_payment\":\"01\\/16\\/2024\",\"total_amount_of_payment_usdollars\":\"18.10\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Cardiovascular \\u0026 Metabolism\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"XARELTO\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms-965334923": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/df01c2f8-dc1f-4e79-96cb-8208beaf143c/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=965334923&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
@@ -160,7 +163,8 @@
       "quote": "{\"record_id\":\"965334923\",\"covered_recipient_first_name\":\"SARAH\",\"covered_recipient_last_name\":\"WIEHE\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Pediatrics\",\"recipient_city\":\"INDIANAPOLIS\",\"recipient_state\":\"IN\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Lilly USA, LLC\",\"date_of_payment\":\"06\\/03\\/2022\",\"total_amount_of_payment_usdollars\":\"43.00\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms-1125146554": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=1125146554&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
@@ -168,7 +172,8 @@
       "quote": "{\"record_id\":\"1125146554\",\"covered_recipient_first_name\":\"ERICKA\",\"covered_recipient_last_name\":\"GIBSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Obstetrics \\u0026 Gynecology\",\"recipient_city\":\"JONESBORO\",\"recipient_state\":\"GA\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Abbott Laboratories\",\"date_of_payment\":\"11\\/08\\/2024\",\"total_amount_of_payment_usdollars\":\"92.60\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Diabetes Care\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"FREESTYLE LIBRE 3\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "cms-research": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/ec9521bf-9d97-4603-814c-f4132d34bc4f/0?keys=true&conditions%5B0%5D%5Bproperty%5D=principal_investigator_1_npi&conditions%5B0%5D%5Boperator%5D=in&conditions%5B0%5D%5Bvalue%5D%5B%5D=1922192590&conditions%5B0%5D%5Bvalue%5D%5B%5D=1477513349&conditions%5B0%5D%5Bvalue%5D%5B%5D=1376650168&conditions%5B0%5D%5Bvalue%5D%5B%5D=1023086550&conditions%5B0%5D%5Bvalue%5D%5B%5D=1609824846&conditions%5B0%5D%5Bvalue%5D%5B%5D=1285625772&conditions%5B0%5D%5Bvalue%5D%5B%5D=1790704757&conditions%5B0%5D%5Bvalue%5D%5B%5D=1396734216&conditions%5B0%5D%5Bvalue%5D%5B%5D=1598927980&conditions%5B0%5D%5Bvalue%5D%5B%5D=1295892149&conditions%5B0%5D%5Bvalue%5D%5B%5D=1235174939&conditions%5B0%5D%5Bvalue%5D%5B%5D=1124061528&conditions%5B0%5D%5Bvalue%5D%5B%5D=1891887725",
@@ -185,85 +190,321 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened"
+    },
+    "bio-gibson": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/us-preventive-services-task-force-announces-addition-two-new-members",
+      "page": "USPSTF appointment announcement, 16 January 2025",
+      "date": "2026-12-23",
+      "quote": "Dr. Gibson is a board-certified obstetrician-gynecologist with the Southeast Permanente Medical Group at Kaiser Permanente in Atlanta, Georgia.",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "bio-rao": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/index.php/node/1149",
+      "page": "USPSTF member biography, Goutham Rao",
+      "date": "2026-12-23",
+      "quote": "the Department of Family Medicine and Community Health at Case Western Reserve University School of Medicine",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://uspstf.ahrq.gov/uspstf/about-uspstf",
+      "page": "About USPSTF, who we are",
+      "quote": "scientifically independent, volunteer panel of national experts in prevention and evidence-based medicine",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/methods-and-processes/grade-definitions",
+      "page": "USPSTF Grade Definitions, Grade B",
+      "quote": "There is high certainty that the net benefit is moderate or there is moderate certainty that the net benefit is moderate to substantial.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "process-comparator": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3",
+      "page": "Evidence report Methods, p. E3",
+      "quote": "Randomized clinical trials (RCTs) comparing screening with no screening were eligible",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3",
+      "page": "Evidence report Methods p. E2",
+      "quote": "PubMed/MEDLINE, EMBASE, and the Cochrane Library",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3",
+      "page": "Evidence report Methods p. E3",
+      "quote": "Two investigators independently reviewed titles, abstracts, and full-text articles using prespecified eligibility criteria",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-grade": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Recommendation summary",
+      "quote": "Grade B",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Interventions",
+      "quote": "Effective multicomponent interventions were delivered over multiple sessions",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "USPSTF Assessment",
+      "quote": "Based on available evidence reporting no adverse effects, the magnitude of the overall harms of screening and interventions for IPV can be bounded as no greater than small.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-authors": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Authors of the Recommendation Statement",
+      "quote": "The authors of this recommendation statement include Task Force members serving at the time of publication and former members who made significant contributions to the recommendation.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-recusals": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "No Task Force members had a level 3 COI recusal from this topic.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-honoraria": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Conflict of Interest Disclosures",
+      "quote": "All members of the USPSTF receive travel reimbursement and an honorarium for participating in USPSTF meetings.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-drafting": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "the writing and preparation of the final recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-outside-review": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "Role of the Funder/Sponsor",
+      "quote": "coordination of expert review and public comment of the draft evidence report and draft recommendation statement",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-manual-link": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
+      "page": "USPSTF Assessment",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-trigger": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "New evidence has potential to change recommendation grade",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update-audit": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf",
+      "page": "§2.6 PDF p. 22",
+      "quote": "A regular audit of information sources is conducted to locate newly published research and/or guidelines that are relevant to topics in the Task Force portfolio.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-round24-review-public": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=7",
+      "page": "Recommendation, Response to Public Comment, E7",
+      "quote": "public comment on the USPSTF website from October 29 to November 25, 2024.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-experts": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/RrE4_peSk5zVH3cCf77at3#page=16",
+      "page": "Evidence report E16",
+      "quote": "evidence review underwent external peer review from 3 content experts",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-manual-link": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=2",
+      "page": "Recommendation E2, methods",
+      "quote": "For more details on the methods the USPSTF uses to determine the net benefit, see the USPSTF Procedure Manual.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-rule": {
+      "url": "https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=53",
+      "page": "Procedure Manual §7.4, printed p. 50 (PDF p. 53)",
+      "quote": "A “yes” vote from two thirds of the current Task Force membership is needed to pass the motion.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-review-minority": {
+      "url": "https://uspstf.ahrq.gov/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=7",
+      "page": "Procedure Manual §1.6 (PDF p. 7)",
+      "quote": "In votes that are less than unanimous, there are no minority reports.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-last-ipv-pref": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/zXycaTYvVWFEJcK9Mps8r_",
+      "page": "Evidence report p. 33, Limitations",
+      "date": "2026-12-24",
+      "quote": "This review did not evaluate provider or patient preferences for how screening is implemented in primary care",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-ipv-excluded": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/zXycaTYvVWFEJcK9Mps8r_",
+      "page": "Evidence report, Appendix B2 p. 82, excluded outcomes",
+      "date": "2026-12-24",
+      "quote": "attitudes about screening, plans or intentions related to screening",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-ipv-comments": {
+      "url": "https://uspstf.ahrq.gov/home/getfilebytoken/_q6ZTL2Yg6f6rLp-Re9whD#page=7",
+      "page": "Statement p. E7, Response to Public Comment",
+      "date": "2026-12-24",
+      "quote": "Some comments requested the USPSTF highlight the potential harms that could be associated with screening.",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.",
+      "reason": "The statement identifies women of reproductive age, including pregnant and postpartum people, and screening for intimate partner violence; the evidence review explicitly compares screening with no screening.",
       "refs": [
         "rec",
-        "search"
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.",
+      "reason": "The evidence report names its databases, specifies eligible trials and gives the last surveillance date (21 March 2025).",
       "refs": [
+        "process-databases",
+        "process-selection",
         "search"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The statement distinguishes screening from follow-up support with several parts. It says where evidence about harms is missing.",
+      "reason": "The panel weighs reduction in future abuse and harms of screening and intervention; it describes the multiple sessions needed for effective support and judges a moderate net benefit.",
       "refs": [
         "outcomes",
-        "search"
+        "process-burden",
+        "process-balance",
+        "certainty"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel gives a grade and says how sure it is about the balance of benefits and harms.",
+      "reason": "The statement gives a grade B recommendation and separately says the panel has moderate certainty in its assessment of net benefit.",
       "refs": [
-        "rec",
+        "process-grade",
         "certainty"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "reason": "The statement responds to comments about harms, and the evidence report excluded preferences about how screening is delivered. AskRigor has not read the full record to establish whether patients’ own priorities shaped the outcome trade-off.",
       "refs": [
-        "comments"
+        "process-round24-last-ipv-pref",
+        "process-round24-last-ipv-excluded",
+        "process-round24-last-ipv-comments"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "status": "Documented",
+      "reason": "The statement lists all 17 members, reports honoraria and travel, identifies one member’s additional grant disclosure and says there were no other disclosures.",
       "refs": [
-        "disclosures",
-        "period"
+        "roster-silverstein",
+        "process-honoraria",
+        "lee",
+        "disclosures"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "reason": "The maker says nobody had a level 3 recusal, but the author list includes current and former members; AskRigor could not establish exactly which of them could decide this recommendation.",
       "refs": [
-        "vote",
-        "disclosures"
+        "process-authors",
+        "process-recusals",
+        "vote"
       ]
     },
     "funding": {
       "status": "Falls short",
-      "reason": "AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support.",
+      "reason": "AHRQ, a US federal agency, is named as funder and helped write and prepare the recommendation, despite having no role in final approval. Drafting fails the non-involvement condition; this is not evidence of commercial influence.",
       "refs": [
         "fund",
+        "process-drafting",
         "approval"
-      ]
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "the maker explicitly describes funder participation in drafting",
+        "refs": [
+          "fund",
+          "process-drafting",
+          "approval"
+        ]
+      }
     },
     "review": {
-      "status": "Unclear",
-      "reason": "The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.",
+      "status": "Documented",
+      "reason": "Public comments received answers in the statement, and three content experts reviewed the evidence. The statement names the methods manual, which requires a two-thirds vote and no minority reports; no vote result for this advice is shown in the passages read.",
       "refs": [
-        "comments",
-        "vote"
+        "process-round24-review-public",
+        "process-round24-review-experts",
+        "process-round24-review-manual-link",
+        "process-round24-review-rule",
+        "process-round24-review-minority"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "status": "Documented",
+      "reason": "The current Task Force recommendation follows its stated process of aiming to update topics every five years, supported by a regular audit and earlier review when evidence may change the grade.",
       "refs": [
-        "search",
-        "updates"
+        "process-manual-link",
+        "updates",
+        "process-update-audit",
+        "process-update-trigger"
       ]
     }
   },
@@ -421,6 +662,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Abbott Laboratories"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Abbott Laboratories",
           "purpose": "CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question.",
           "dates": "11/08/2024",
@@ -430,17 +677,60 @@
           "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
           "refs": [
             "cms-1125146554",
-            "disclosures"
+            "disclosures",
+            "bio-gibson"
           ],
           "payments": [
             {
               "amount": "92.60",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "register",
+          "readerDescription": "Food and beverage for a glucose sensor (FreeStyle Libre 3).",
+          "missingDate": "form date"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "cms-1125146554"
+          ],
+          "text": "The appointment announcement identifies obstetrics and gynecology at Kaiser Permanente in Atlanta, Georgia; the payment register lists that specialty and Jonesboro, GA. The two recorded cities are not identical.",
+          "refs": [
+            "roster-silverstein",
+            "bio-gibson",
+            "cms-1125146554"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Kaiser Permanente",
+              "refs": [
+                "bio-gibson"
+              ]
+            },
+            {
+              "text": "Atlanta, Georgia",
+              "refs": [
+                "bio-gibson"
+              ]
+            },
+            {
+              "text": "Jonesboro",
+              "refs": [
+                "cms-1125146554"
+              ]
+            },
+            {
+              "text": "GA",
+              "refs": [
+                "cms-1125146554"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Carlos Roberto Jaén",
@@ -484,6 +774,12 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "US National Institute on Aging"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "US National Institute on Aging",
           "purpose": "Public research grants reported outside the submitted work.",
           "dates": "At publication; the declaration does not give a payment date.",
@@ -499,7 +795,13 @@
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "readerDescription": "Public research grants reported outside the submitted work."
         }
       ],
       "declarationRead": "no"
@@ -532,6 +834,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Janssen Pharmaceuticals, Inc"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Janssen Pharmaceuticals, Inc",
           "purpose": "CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.",
           "dates": "01/16/2024",
@@ -541,17 +849,55 @@
           "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
           "refs": [
             "cms-1078127607",
-            "disclosures"
+            "disclosures",
+            "bio-rao"
           ],
           "payments": [
             {
               "amount": "18.10",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "register",
+          "readerDescription": "A meal for an anticoagulant, Xarelto.",
+          "missingDate": "form date"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "cms-1078127607"
+          ],
+          "text": "The Task Force biography names family medicine at Case Western Reserve University School of Medicine; the payment register lists family medicine and Cleveland, OH.",
+          "refs": [
+            "roster-silverstein",
+            "bio-rao",
+            "cms-1078127607"
+          ],
+          "identityPlaces": [
+            {
+              "text": "Case Western Reserve University School of Medicine",
+              "refs": [
+                "bio-rao"
+              ]
+            },
+            {
+              "text": "Cleveland",
+              "refs": [
+                "cms-1078127607"
+              ]
+            },
+            {
+              "text": "OH",
+              "refs": [
+                "roster-silverstein",
+                "cms-1078127607"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "John M. Ruiz",
@@ -662,7 +1008,7 @@
     "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.",
     "AskRigor could not open the JAMA article to look for each person’s journal form. The Task Force-hosted statement and review PDFs were reached. The current disclosure webpage reports a later meeting. An earlier topic-specific ballot or recusal list was not recovered."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 12.7,
   "history": [
@@ -673,6 +1019,162 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "AskRigor checked 2 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The Task Force-hosted statement and review do not identify who voted on this particular decision.",
+      "refs": [
+        "roster-silverstein",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-965334923",
+        "cms-1125146554",
+        "cms-research",
+        "fund",
+        "approval"
+      ],
+      "funderIndirect": true,
+      "checks": [
+        "voting"
+      ],
+      "short": "who voted on this decision"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies.",
+      "refs": [
+        "roster-silverstein",
+        "vote",
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-965334923",
+        "cms-1125146554",
+        "cms-research",
+        "fund",
+        "approval",
+        "search"
+      ],
+      "checks": [
+        "first",
+        "second",
+        "interests"
+      ],
+      "short": "individual journal forms or all study roles"
+    },
+    {
+      "group": "maker",
+      "text": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "refs": [
+        "disclosures",
+        "period"
+      ],
+      "checks": [
+        "first",
+        "interests"
+      ],
+      "short": "every form date, every interest or how each was handled"
+    },
+    {
+      "group": "askrigor",
+      "text": "who was eligible to decide this recommendation remains unconfirmed",
+      "refs": [
+        "process-authors",
+        "process-recusals",
+        "vote"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "who was eligible to decide this recommendation"
+    },
+    {
+      "group": "maker",
+      "text": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "refs": [
+        "search",
+        "updates"
+      ],
+      "checks": [
+        "currency"
+      ],
+      "short": "the next review date for this edition"
+    },
+    {
+      "group": "askrigor",
+      "text": "how affected people’s priorities shaped the decision remains unconfirmed",
+      "short": "how affected people’s priorities shaped the decision",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-last-ipv-pref",
+        "process-round24-last-ipv-excluded",
+        "process-round24-last-ipv-comments"
+      ]
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "The 2018 statement included this recommendation for the selected population.",
+        "refs": [
+          "prior"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "prior",
+          "disclosures"
+        ]
+      }
+    ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "an independent volunteer panel of experts in preventive medicine",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.",
+      "refs": [
+        "rec"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The Task Force recommends offering the service; it expects a moderate or greater net benefit with at least moderate certainty.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "IPV": "intimate partner violence",
+    "USPSTF": "US Preventive Services Task Force",
+    "AHRQ": "Agency for Healthcare Research and Quality",
+    "CMS": "US government payment register"
+  },
+  "readerNonCompanyPayers": [
+    "US National Institute on Aging"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-24"
 }

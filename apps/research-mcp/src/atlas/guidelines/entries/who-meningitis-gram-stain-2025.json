@@ -18,6 +18,30 @@
     "wording"
   ],
   "sources": {
+    "period-invitation": {
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK614834/",
+      "page": "Methods §2.2, declarations of interest",
+      "quote": "at the time of the invitation to participate",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
+    },
+    "period-meetings": {
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK614834/",
+      "page": "Methods §2.4.1, meetings",
+      "quote": "Four GDG meetings were conducted between May 2023 and June 2024.",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
+    },
+    "period-consultation": {
+      "url": "https://www.who.int/news/item/01-05-2023-public-consultation-of-experts-to-join-the-guideline-development-group-%28gdg%29-for--defeating-meningitis-by-2030-roadmap--meningitis-diagnosis--treatment-and-care-guidelines",
+      "page": "1 May 2023, public consultation of prospective panel members",
+      "quote": "The WHO is considering the following experts to join its Guideline Development Group (GDG).",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened"
+    },
     "edition": {
       "url": "https://www.who.int/publications/i/item/9789240108042",
       "page": "Issuer catalogue, publication date",
@@ -147,7 +171,8 @@
       "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "maker"
     },
     "institution": {
       "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
@@ -155,7 +180,8 @@
       "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "maker"
     },
     "nonprofit": {
       "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
@@ -163,7 +189,8 @@
       "quote": "Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "maker"
     },
     "earlier": {
       "url": "https://cdn.who.int/media/docs/default-source/antimicrobial-resistance/surveillance--prevention---control-%28spc%29/control---response-strategies-%28csr%29/meningitis.pdf#page=2",
@@ -405,82 +432,455 @@
       "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://www.who.int/about",
+      "page": "About WHO, who we are",
+      "quote": "WHO is the United Nations agency that connects nations, partners and people to promote health",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://iris.who.int/bitstream/handle/10665/381006/9789240108042-eng.pdf?sequence=1#page=41",
+      "page": "WHO meningitis guideline, Methodology",
+      "quote": "A strong recommendation for an intervention indicates that most individuals should receive the intervention",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "process-population": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45",
+      "page": "PDF p. 45",
+      "quote": "In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-comparators": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46",
+      "page": "PDF p. 46",
+      "quote": "Most studies used CSF culture, CSF polymerase chain reaction (PCR) and/or clinical characteristics as reference standards.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-protocol": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=38",
+      "page": "PDF p. 38",
+      "quote": "The systematic review methods used for each guideline question are detailed in the quantitative evidence reports in Web Annex A",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-combination": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46",
+      "page": "PDF p. 46",
+      "quote": "A combined, integrated approach to the interpretation of CSF findings is required to mitigate and minimize the risks associated with the diagnostic performance of individual tests",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-values-use": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=39",
+      "page": "PDF p. 39",
+      "quote": "the qualitative evidence synthesis and the scoping economic review were used for the domains of values and preferences of intended users",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-declaration-summary": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=37",
+      "page": "PDF p. 37",
+      "quote": "A summary of declared interests of GDG and ERG members is available in Annex 2.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-eligible": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "PDF p. 40",
+      "quote": "The WHO Steering Group, systematic review teams, guideline methodologist and meeting observers did not participate in the voting process.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-consensus": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "PDF p. 40",
+      "quote": "The draft of each recommendation was made by consensus, defined as full agreement among all GDG participants, when possible.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-outside-review": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=37",
+      "page": "PDF p. 37",
+      "quote": "The ERG reviewed the draft guidelines to identify errors or gaps in evidence and to provide feedback on clarity, context-specific issues and implementation implications.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-outside-comments": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=41",
+      "page": "PDF p. 41",
+      "quote": "All comments from the GDG, WHO Steering Group and ERG were collated and incorporated as appropriate.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-update-trigger": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=94",
+      "page": "PDF p. 94",
+      "quote": "any concerns regarding the validity of a recommendation will be promptly communicated to the implementers, along with plans for updating the recommendation if necessary.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-scope-question": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45",
+      "page": "Recommendation A.2, printed p. 19 (PDF p. 45)",
+      "quote": "In individuals with suspected acute meningitis, should cerebrospinal fluid tests",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-scope-reference": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7",
+      "page": "Web Annex A §2.1, printed p. 4 (PDF p. 7)",
+      "quote": "Reference standard/comparator: Consensus diagnosis",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-scope-reference-etc": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=12",
+      "page": "Web Annex C §1.1, printed p. 1 (PDF p. 12)",
+      "quote": "Reference standard: Consensus diagnosis excluding index test",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-search-databases": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=8",
+      "page": "Web Annex A §2.3, printed p. 5 (PDF p. 8)",
+      "quote": "PubMed, Embase and the Cochrane Library.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-search-date": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=8",
+      "page": "Web Annex A §2.3, printed p. 5 (PDF p. 8)",
+      "quote": "The search was conducted in English on 26 January 2024.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-search-selection": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=8",
+      "page": "Web Annex A §2.4, printed p. 5 (PDF p. 8)",
+      "quote": "The three authors independently screened all the titles and abstracts",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-search-eligibility": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7",
+      "page": "Web Annex A §2.1, printed p. 4 (PDF p. 7)",
+      "quote": "Case reports or case series were excluded.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-outcomes-critical": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=12",
+      "page": "Web Annex C §1.1, printed p. 1 (PDF p. 12)",
+      "quote": "Critical: Sensitivity, specificity, positive predictive value, negative predictive value, likelihood ratio of index test",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-outcomes-undesirable": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17",
+      "page": "Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)",
+      "quote": "Outcome-specific data are presented above. No additional undesirable effects were investigated.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-outcomes-false": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17",
+      "page": "Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)",
+      "quote": "risk of false negatives and/or false positives",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-outcomes-balance": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18",
+      "page": "Web Annex C, balance, printed p. 7 (PDF p. 18)",
+      "quote": "Judgement: Favours the intervention",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-outcomes-burden": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18",
+      "page": "Web Annex C, values, printed p. 7 (PDF p. 18)",
+      "quote": "Fear of paralysis or death were cited by most patients/caregivers as reasons to refuse LP.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-sources": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18",
+      "page": "Web Annex C, values, p. 7 (PDF p. 18)",
+      "quote": "A qualitative evidence review focused on end users’ values and experiences",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-judgement": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17",
+      "page": "Web Annex C, values, p. 6 (PDF p. 17)",
+      "quote": "Based on the available evidence and their knowledge and experience",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-uncertainty": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=18",
+      "page": "Web Annex C, values, p. 7 (PDF p. 18)",
+      "quote": "No direct evidence was identified regarding the uncertainty about or variability in how much people value the main outcomes.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-member": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114",
+      "page": "Annex 1, p. 88 (PDF p. 114)",
+      "quote": "Person with lived experience",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-voting-unanimous": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=11",
+      "page": "Executive summary p. ix (PDF p. 11)",
+      "quote": "The GDG reached unanimous agreement on all the recommendations and ratings.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-voting-consensus": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "Methods §2.4.1, p. 14 (PDF p. 40)",
+      "quote": "full agreement among all GDG participants",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-voting-outsiders": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "Methods §2.4.1, p. 14 (PDF p. 40)",
+      "quote": "meeting observers did not participate in the voting process.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-voting-conflicts1": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=119",
+      "page": "Annex 2, p. 93 (PDF p. 119), 19 listed declarations",
+      "quote": "No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-voting-conflicts2": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=120",
+      "page": "Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations",
+      "quote": "No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "process-round24-last-meningitis-annex-a": {
+      "url": "https://medbox.org/index.php/dl/680a351bba005b70bd787484#page=7",
+      "page": "Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read",
+      "date": "2026-12-24",
+      "quote": "Critical outcomes (as prioritized by the Guideline Development Group)",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-meningitis-annex-c": {
+      "url": "https://www.medbox.org/index.php/dl/680a35de0e9e7e4a3357c722#page=17",
+      "page": "Annex C PDF pp. 12–23, entire initial investigations framework; p. 17",
+      "date": "2026-12-24",
+      "quote": "No additional undesirable effects were investigated.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "process-round24-last-meningitis-annex-b-reference": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=38",
+      "page": "Guideline PDF p. 38, methods",
+      "date": "2026-12-24",
+      "quote": "qualitative and economic evidence reports in Web Annex B",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
     "scope": {
-      "status": "Documented",
-      "reason": "The recommendation says which sample to test, which test to use and who it is for.",
+      "status": "Unclear",
+      "reason": "The question identifies people with suspected meningitis and asks whether the tests should be done. The annex compares diagnostic accuracy with a reference standard, which does not clearly establish that testing was compared with not testing.",
       "refs": [
-        "wording"
+        "process-round24-scope-question",
+        "process-round24-scope-reference",
+        "process-round24-scope-reference-etc"
       ]
     },
     "search": {
-      "status": "Unclear",
-      "reason": "The supporting recommendation names the studies. AskRigor did not verify when the search ended.",
+      "status": "Documented",
+      "reason": "The review names PubMed, Embase and the Cochrane Library, describes eligible studies and independent screening, and gives the search date of 26 January 2024.",
       "refs": [
-        "evidence"
+        "process-round24-search-databases",
+        "process-round24-search-date",
+        "process-round24-search-selection",
+        "process-round24-search-eligibility"
       ]
     },
     "outcomes": {
-      "status": "Documented",
-      "reason": "In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.",
+      "status": "Unclear",
+      "reason": "The full initial-investigations framework weighs accuracy, false results and fears about lumbar puncture; no additional undesirable effects were investigated. The panel’s weighing of patient health consequences of correct and wrong results remains unclear; Annex B was not read.",
       "refs": [
-        "evidence"
+        "process-round24-outcomes-critical",
+        "process-round24-outcomes-undesirable",
+        "process-round24-outcomes-false",
+        "process-round24-outcomes-balance",
+        "process-round24-outcomes-burden",
+        "process-round24-last-meningitis-annex-a",
+        "process-round24-last-meningitis-annex-c",
+        "process-round24-last-meningitis-annex-b-reference"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.",
+      "reason": "The recommendation explicitly labels the advice strong and the evidence of moderate certainty.",
       "refs": [
         "grade"
       ]
     },
     "values": {
-      "status": "Documented",
-      "reason": "The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.",
+      "status": "Unclear",
+      "reason": "The framework uses interviews about fears, values and access, and judges little variation in outcome values; it does not show how those priorities shaped the Gram stain trade-off. AskRigor has not read the separate qualitative annex.",
       "refs": [
-        "values"
+        "process-round24-values-sources",
+        "process-round24-values-judgement",
+        "process-round24-values-uncertainty",
+        "process-round24-values-member",
+        "process-round24-last-meningitis-annex-b-reference"
       ]
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "WHO published a summary. It does not show when every payment was made or how each relates to this test.",
+      "status": "Documented",
+      "reason": "Annex 2 publicly lists all 26 development group members and states what each declared or that none was declared; it also gives the management decision for every member.",
       "refs": [
-        "solomon"
+        "process-declaration-summary",
+        "member-alsaadi",
+        "member-amos",
+        "member-aneja",
+        "member-brouwer",
+        "member-triki",
+        "member-cohen",
+        "member-coldiron",
+        "member-elicer",
+        "member-groce",
+        "member-hassan",
+        "member-heyderman",
+        "member-mwesige",
+        "member-khalil",
+        "member-marso",
+        "member-milner",
+        "member-newton",
+        "member-okubadejo",
+        "member-zogo",
+        "member-poda",
+        "member-prasad",
+        "member-reges",
+        "member-sejvar",
+        "member-singhi",
+        "member-solomon",
+        "member-tan",
+        "member-teferi"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.",
+      "reason": "Only the guideline development group decided, unanimously, and all 26 members’ declarations were assessed as no conflict. The passages do not establish whether all listed members took part in this decision or nobody stepped aside.",
       "refs": [
-        "vote"
+        "process-round24-voting-unanimous",
+        "process-round24-voting-consensus",
+        "process-round24-voting-outsiders",
+        "process-round24-voting-conflicts1",
+        "process-round24-voting-conflicts2"
       ]
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The guideline names one funder. AskRigor could not tell what the funder had the right to decide.",
+      "reason": "The guideline names the French Ministry for Europe and Foreign Affairs as financial supporter; AskRigor could not establish whether it influenced panel selection, drafting or approval.",
       "refs": [
         "payer"
       ]
     },
     "review": {
-      "status": "Unclear",
-      "reason": "WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.",
+      "status": "Documented",
+      "reason": "The named external review group reviewed the draft and made comments that were collated with other feedback; the actual GDG decision procedure was consensus where possible or a vote requiring more than two thirds support.",
       "refs": [
-        "outside"
+        "process-outside-review",
+        "process-outside-comments",
+        "process-consensus",
+        "vote"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.",
+      "status": "Documented",
+      "reason": "The guideline says the WHO Steering Group monitors research and describes changes or an update when new research or concerns about a recommendation’s validity warrant one.",
       "refs": [
-        "update"
+        "update",
+        "process-update-trigger"
       ]
     }
   },
-  "period": "WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.",
+  "period": "WHO’s form asks about payments and research-group support in the past four years and public statements in the past three. The methods say forms were requested at invitation and signed before participation; WHO consulted on membership in May 2023 and the first meeting was that month. Individual signing dates were not found.",
+  "periodRefs": [
+    "declaration-window",
+    "period-invitation",
+    "period-meetings",
+    "period-consultation"
+  ],
   "coverage": {
     "roster": {
       "complete": true,
@@ -744,6 +1144,12 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "Community Care Network of Kansas"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Community Care Network of Kansas",
           "purpose": "Training talk on immunization for a nonprofit.",
           "dates": "June 2022",
@@ -759,7 +1165,13 @@
               "amount": "500",
               "currency": "USD"
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "readerDescription": "Immunization training talk for a nonprofit."
         }
       ],
       "declarationRead": "no"
@@ -914,6 +1326,12 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Siemens"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Siemens",
           "purpose": "Diagnostics advisory work; whether products intersected specifically with Gram stain was not established.",
           "dates": "2018 and 2019; months absent",
@@ -923,12 +1341,43 @@
           "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "solomon"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid).",
+            "refs": [
+              "solomon"
+            ]
+          },
+          "missingDate": "form date",
+          "readerReportingNote": {
+            "text": "The declaration gives years, so unlike the same member’s undated workplace funding, the missing-date rule does not apply. The form asks about four years; its signing date and the payment months are unpublished, so the records do not establish whether 2019 falls within those years. Separately, the link’s relation to Gram stain advice is not established.",
+            "refs": [
+              "solomon",
+              "institution",
+              "declaration-window",
+              "period-invitation",
+              "period-meetings"
+            ]
+          }
         },
         {
           "kind": "employer",
+          "readerPayers": {
+            "names": [
+              "Innova",
+              "CSL Seqirus",
+              "Aviva",
+              "DAM Health"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Innova, CSL Seqirus, Aviva and DAM Health",
-          "purpose": "Funding to The Pandemic Institute, of which he was unpaid director.",
+          "purpose": "Funding to The Pandemic Institute, of which the member was unpaid director.",
           "dates": "Director since September 2021; dates of payments absent",
           "inField": "unknown",
           "inPeriod": "unknown",
@@ -936,10 +1385,27 @@
           "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "institution"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid).",
+            "refs": [
+              "institution"
+            ]
+          }
         },
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "GSK"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "GSK",
           "purpose": "Ebola vaccine programme advice.",
           "dates": "2015",
@@ -949,7 +1415,22 @@
           "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "vaccine-advice"
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": false,
+            "window": "unknown"
+          },
+          "readerDescription": "Ebola vaccine programme advice.",
+          "readerReportingNote": {
+            "text": "Four years back from a form signed for the guideline group formed in 2023 cannot reach 2015.",
+            "refs": [
+              "vaccine-advice",
+              "declaration-window",
+              "period-invitation",
+              "period-consultation"
+            ]
+          }
         }
       ],
       "declarationRead": "no"
@@ -1015,7 +1496,7 @@
     "AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.",
     "CMS Open Payments, the US government register of payments from health companies, covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 3,
   "history": [
@@ -1026,6 +1507,204 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
     }
-  ]
+  ],
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "Interests list gives years for company work, not exact dates, signatures or enough information on relevance.",
+      "refs": [
+        "register",
+        "chair",
+        "solomon",
+        "institution",
+        "declaration-window",
+        "payer"
+      ],
+      "funderIndirect": true,
+      "checks": [
+        "first"
+      ],
+      "short": "the exact dates of company work, who signed the declarations, or how that work relates to the advice"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor could not open WHO IRIS; it read a copy and the NCBI interest list. It did not recover individual forms, ballots, all payment and study links or the funder’s powers. Coverage by payment registers for members outside US jurisdiction was not established.",
+      "refs": [
+        "register",
+        "chair",
+        "solomon",
+        "institution",
+        "declaration-window",
+        "payer",
+        "evidence"
+      ],
+      "funder": true,
+      "checks": [
+        "first",
+        "second"
+      ],
+      "short": "individual forms, ballots, all register and study records or funder powers"
+    },
+    {
+      "group": "no public register",
+      "text": "The US public payment register does not cover members outside its jurisdiction. This does not establish the absence of a register in another country.",
+      "refs": [
+        "register",
+        "chair",
+        "solomon",
+        "institution",
+        "declaration-window",
+        "payer",
+        "evidence"
+      ],
+      "short": "members outside US jurisdiction"
+    },
+    {
+      "group": "maker",
+      "text": "WHO published a summary. It does not show when every payment was made or how each relates to this test.",
+      "refs": [
+        "solomon"
+      ],
+      "checks": [
+        "interests"
+      ],
+      "short": "when every payment was made or how each relates to the test"
+    },
+    {
+      "group": "askrigor",
+      "text": "the funding body’s role in panel selection, drafting and approval remains unconfirmed",
+      "refs": [
+        "payer"
+      ],
+      "checks": [
+        "funding"
+      ],
+      "short": "the funding body’s role in panel selection, drafting and approval"
+    },
+    {
+      "group": "askrigor",
+      "text": "WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.",
+      "refs": [
+        "outside"
+      ],
+      "checks": [
+        "review"
+      ],
+      "short": "objections to this advice from outside reviewers or how they were handled"
+    },
+    {
+      "group": "maker",
+      "text": "whether the decision compared testing with not testing rather than accuracy against a reference standard",
+      "refs": [
+        "process-round24-scope-question",
+        "process-round24-scope-reference",
+        "process-round24-scope-reference-etc"
+      ],
+      "checks": [
+        "scope"
+      ],
+      "short": "whether the decision compared testing with not testing rather than accuracy against a reference standard"
+    },
+    {
+      "group": "askrigor",
+      "text": "whether all listed members decided or anyone stepped aside from this recommendation remains unconfirmed",
+      "refs": [
+        "process-round24-voting-unanimous",
+        "process-round24-voting-consensus",
+        "process-round24-voting-outsiders",
+        "process-round24-voting-conflicts1",
+        "process-round24-voting-conflicts2"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "whether all listed members decided or anyone stepped aside from this recommendation"
+    },
+    {
+      "group": "askrigor",
+      "text": "whether patient health consequences of correct and wrong tests were weighed remains unconfirmed",
+      "short": "whether patient health consequences of correct and wrong tests were weighed",
+      "checks": [
+        "outcomes"
+      ],
+      "refs": [
+        "process-round24-outcomes-critical",
+        "process-round24-outcomes-undesirable",
+        "process-round24-outcomes-false",
+        "process-round24-outcomes-balance",
+        "process-round24-outcomes-burden",
+        "process-round24-last-meningitis-annex-a",
+        "process-round24-last-meningitis-annex-c",
+        "process-round24-last-meningitis-annex-b-reference"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "how patient priorities shaped the Gram stain decision remains unconfirmed",
+      "short": "how patient priorities shaped the Gram stain decision",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "process-round24-values-sources",
+        "process-round24-values-judgement",
+        "process-round24-values-uncertainty",
+        "process-round24-values-member",
+        "process-round24-last-meningitis-annex-b-reference"
+      ]
+    }
+  ],
+  "issuerEarlierDirection": "same",
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "WHO’s own comparison lists the spinal fluid Gram stain test in both its earlier AWaRe book and this guideline.",
+        "refs": [
+          "earlier"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "earlier"
+        ]
+      }
+    ]
+  },
+  "readerContext": {
+    "maker": {
+      "text": "the United Nations health agency",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.",
+      "refs": [
+        "wording"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The group regards the option as appropriate for most people.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "WHO": "World Health Organization",
+    "GDG": "guideline development group"
+  },
+  "readerNonCompanyPayers": [
+    "Community Care Network of Kansas"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-24"
 }
