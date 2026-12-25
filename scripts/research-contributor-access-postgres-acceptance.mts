@@ -3375,7 +3375,7 @@ const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_pub
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
 const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
   "inspect_atlas_placements_with_also_in", "set_atlas_placements_with_also_in",
-  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override", "correct_atlas_topic_tags"] as const;
+  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override", "correct_atlas_topic_tags", "inspect_atlas_tag_readings"] as const;
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = [
   "forget_atlas_reports", "set_atlas_report_answer", "submit_atlas_report", "take_down_atlas_report",

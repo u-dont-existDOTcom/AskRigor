@@ -125,7 +125,10 @@ describe("optional Atlas classification, outside the strict card", () => {
     let changes=0;
     const unsubscribe=atlasChanges.subscribe(()=>{changes++;});
     try {
-    expect((await review.run({action:"correct_tags",tagCorrection:{item:"F-1234",topic_tags:[{name:" Café ",other_names:["Coffee"]}]}})).ok).toBe(true);
+    const corrected=await review.run({action:"correct_tags",tagCorrection:{item:"F-1234",topic_tags:[{name:" Café ",other_names:["Coffee"]}]}});
+    expect(corrected.ok).toBe(true);
+    expect(corrected.text).toContain("without another reading");
+    expect(corrected.text).toContain("no individual's name or accusation in any language");
     expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[]}})).ok).toBe(true);
     expect((await review.run({action:"correct_tags",tagCorrection:{item:"P-1234",topic_tags:[{name:"a",other_names:[]}]}})).ok).toBe(false);
     expect(changes).toBe(2);

@@ -111,7 +111,7 @@ export class AtlasPlacementReview {
     if (!await this.deps.classifications.correctTags(item,tags,this.deps.now().toISOString()))
       return invalid("No eligible publication for that finding.");
     atlasChanges.announce();
-    return {ok:true,outcome:"tags_corrected",text:`Tags corrected for ${item}. ` + problems.join("; ")};
+    return {ok:true,outcome:"tags_corrected",text:`Tags corrected for ${item}. On an eligible finding they go public without another reading; use no individual's name or accusation in any language. ` + problems.join("; ")};
   }
 
   private async declarations(since: string, cursor?: string): Promise<AtlasPlacementResult> {

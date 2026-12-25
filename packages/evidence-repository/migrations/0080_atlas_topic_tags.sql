@@ -160,6 +160,28 @@ CREATE OR REPLACE VIEW atlas_topic_tags_visible AS
       WHERE r.subject_kind='publication' AND r.subject_id=p.publication_number);
 REVOKE ALL ON TABLE atlas_topic_tags_visible FROM PUBLIC;
 
+-- The owner's existing inspect action may read a held or unread list; no public action uses this function.
+CREATE OR REPLACE FUNCTION inspect_atlas_tag_readings(p_card integer,p_digest text,p_position integer,p_number text)
+RETURNS TABLE(finding_number integer,publication_number text,declared jsonb,reading jsonb,reviewer_override jsonb)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+ SELECT coalesce(c.finding_number,p.finding_number)::integer,p.publication_number,c.topic_tags,
+   r.topic_tag_reading,o.topic_tags
+ FROM atlas_classifications c FULL JOIN atlas_publications p
+   ON c.card_sha256=p.card_sha256 AND c.finding_number=p.finding_number
+ LEFT JOIN atlas_person_readings r ON r.subject_kind='publication' AND r.subject_id=p.publication_number
+ LEFT JOIN LATERAL (SELECT topic_tags FROM atlas_topic_tag_overrides o
+   WHERE o.item_number IN (p.publication_number,p.atlas_number)
+   ORDER BY o.corrected_at DESC,(o.item_number=p.publication_number) DESC LIMIT 1) o ON true
+ WHERE (p.publication_number IS NULL OR (p.texts_erased_at IS NULL AND p.card_sha256 IS NOT NULL))
+   AND (c.topic_tags IS NOT NULL OR r.topic_tag_reading IS NOT NULL OR o.topic_tags IS NOT NULL)
+   AND ((p_number IS NOT NULL AND p.atlas_number=p_number) OR
+     (p_number IS NULL AND coalesce(c.card_number,p.card_number)=p_card
+      AND coalesce(c.card_sha256,p.card_sha256)=p_digest
+      AND (p_position IS NULL OR coalesce(c.finding_number,p.finding_number)=p_position)))
+ ORDER BY coalesce(c.finding_number,p.finding_number),p.publication_number
+$$;
+REVOKE ALL ON FUNCTION inspect_atlas_tag_readings(integer,text,integer,text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION erase_atlas_tag_override()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
 BEGIN
@@ -190,7 +212,8 @@ BEGIN
    GRANT SELECT ON atlas_topic_tags_visible,atlas_topic_tags_for_reading TO askrigor_reader;
  END IF;
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_review') THEN
-   GRANT EXECUTE ON FUNCTION correct_atlas_topic_tags(text,jsonb,timestamptz) TO askrigor_research_review;
+   GRANT EXECUTE ON FUNCTION correct_atlas_topic_tags(text,jsonb,timestamptz),
+     inspect_atlas_tag_readings(integer,text,integer,text) TO askrigor_research_review;
    GRANT EXECUTE ON FUNCTION save_atlas_person_reading_with_tags(text,text,text,jsonb,text,timestamptz,jsonb),
      claim_atlas_person_reading_with_tags(text,text,text,boolean,timestamptz,integer,integer,boolean),
      fail_atlas_person_reading_with_tags(text,text,text,text,timestamptz,integer) TO askrigor_research_review;
