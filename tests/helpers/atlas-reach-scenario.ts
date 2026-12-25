@@ -72,8 +72,14 @@ const digestOf = (text: string) => {
   // The test's sentence goes with the space after it, as a finding's status gives it (atlas/pages.ts, quickAnswerWords).
   let reduced = text.replaceAll(`${REACH_TEST_SENTENCE} `, "").replaceAll(REACH_TEST_SENTENCE, "");
   for (const sentence of REACH_HOME_SENTENCES) reduced = reduced.replaceAll(sentence, "[routes]");
-  // The footer's support link now reads "Support AskRigor", where main's read "Support": the only other change.
+  // The footer's support link now reads "Support AskRigor", where main's read "Support".
   reduced = reduced.replaceAll(">Support AskRigor</a>", ">Support</a>");
+  // Owner answer 576a adds exactly these two lines to the shared layout, not to the findings.
+  reduced = reduced.replace('<li><a href="#help">Crisis help</a></li>\n', "");
+  reduced = reduced.replace('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+    '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
+    'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>\n', "");
   return createHash("sha256").update(reduced).digest("hex");
 };
 
@@ -144,9 +150,21 @@ export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReach
     for (const path of paths) {
       const response = await fetch(`${base}${path}`);
       const body = await response.text();
+      // W71 adds a second, phone-only header to reader pages; it changes neither reach nor the existing
+      // desktop header. Remove only that exact addition from the historical reader-tree digest. All
+      // other bytes, including the old navigation and main content, still compare against the same snapshot.
+      // The ordinary-layout scenario must never normalize this header (its full bytes are unchanged).
+      let digestBody = readerTree ? body
+        .replace('class="site-header reader-header"', 'class="site-header"')
+        .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "") : body;
+      // W76 removes just the medical sentence on the declared non-health category. Compare the rest of
+      // that page against the historical reader tree; the separate route test verifies the actual omission.
+      if (readerTree && path === "/atlas/society-and-history") digestBody = digestBody.replace(
+        '<p>Its findings are written without the people whose research produced them.</p>',
+        '<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>');
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
-        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(body) };
+        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };
     }
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => error === undefined ? resolve() : reject(error)));

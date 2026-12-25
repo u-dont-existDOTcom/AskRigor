@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
   type AtlasPublishedRetraction,
@@ -13,7 +14,7 @@ import {
 import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
-import { SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
+import { SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH, atlasPlaceOf } from "./health-tree.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
 import {
   ATLAS_FINDINGS_PER_PAGE,
@@ -49,7 +50,7 @@ import {
   type ShownSearch,
   type ShownSource,
 } from "./page-data.js";
-import { PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
+import { checkedSourceEnding, checkedSourceGroups, checkedSourceSeparator, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
@@ -136,6 +137,11 @@ const BASIS_WORDS = {
   // Owner answer 254a: forum threads AskRigor's own reader read.
   forum_read: "forum threads read in full by AskRigor",
 } as const;
+const READER_BASIS_WORDS = {
+  ...BASIS_WORDS,
+  bounded_absence: "the searches shown found no records of what the finding says is missing",
+  forum_read: "forum threads read by AskRigor",
+} as const;
 const DATABASE_WORDS = { pubmed: "PubMed", europepmc: "Europe PMC", ctgov: "ClinicalTrials.gov" } as const;
 // Owner answer 252a: how AskRigor read a source, whether its printed figures match its own data, its retraction status,
 // where a quote was found, and how studies relate to what people report (HRP FormalAbsenceCannotEraseCommunitySignal's
@@ -186,6 +192,10 @@ const STATUS_WORDS = {
   lead: "Lead",
   superseded: "Superseded",
 } as const;
+
+function statusWords(kind: ShownFinding["status"]["kind"], readerLayout = atlasReaderLayout.getStore() === true): string {
+  return readerLayout && kind === "checked" ? "Page checked" : STATUS_WORDS[kind];
+}
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})/u;
 
@@ -267,6 +277,7 @@ export const SHOWN_AS_A_CHALLENGE = "A quick AI answer may already give it; it�
 /** How AskRigor's comment maps work (comment-maps-page.ts); the maps themselves are not shown (owner answer 208b). */
 export const COMMENT_MAPS_PATH = "/atlas/comment-maps";
 const CANONICAL_ORIGIN = "https://askrigor.com";
+const CRISIS_HELPLINE_URL = "https://www.iasp.info/crisis-centres-helplines/";
 
 /** The label on every finding no person has reviewed yet (owner answer 224a, 2 Nov 2026). */
 export const AI_LABEL = "Written by an AI, not yet reviewed by a person";
@@ -296,6 +307,8 @@ export const RESEARCH_REQUESTS_PATH = "/atlas/research-requests";
 // Each HTTP handler supplies its own setting to the shared layout, including error
 // pages and pages rendered after an asynchronous read. Direct renders default to off.
 export const atlasResearchRequests = new AsyncLocalStorage<boolean>();
+// Shared by every HTML response, including errors, private pages and person disputes.
+export const atlasReaderLayout = new AsyncLocalStorage<boolean>();
 /** The owner's private page (owner-pages.ts): only the signed-in owner can open it, and only the owner is shown a link. */
 export const PRIVATE_PAGES_PATH = "/atlas/account/private";
 
@@ -322,6 +335,9 @@ export interface PageFrame {
   description: string;
   current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
+  readerLayout?: boolean;
+  readerFinding?: boolean;
+  omitMedicalAdvice?: boolean;
   noReferrer?: boolean;
   body: SafeHtml;
 }
@@ -329,6 +345,23 @@ export interface PageFrame {
 export function page(frame: PageFrame): string {
   const current = (name: PageFrame["current"]) => frame.current === name ? html` aria-current="page"` : "";
   const reader = frame.reader;
+  const readerHeader = frame.readerLayout === true || atlasReaderLayout.getStore() === true;
+  const navigation = (includeHelp: boolean) => html`<nav aria-label="Atlas navigation"><ul class="nav-list">
+<li><a href="/atlas"${current("home")}>Atlas home</a></li>
+<li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
+<li><a href="/atlas/health"${current("health")}>Health</a></li>
+<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
+<li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
+<li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
+${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
+` : ""}${reader === undefined ? "" : reader.viewer === null
+    ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
+` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
+      ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
+${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
+` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
+${includeHelp ? html`<li><a href="#help">Crisis help</a></li>
+` : ""}</ul></nav>`;
   return html`<!doctype html>
 <html lang="en">
 <head>
@@ -343,32 +376,25 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
-<header class="site-header"><div class="shell masthead">
+<header class="site-header${readerHeader ? " reader-header" : ""}"><div class="shell masthead">
 <a class="brand" href="/atlas">AskRigor Atlas</a>
-<nav aria-label="Atlas navigation"><ul class="nav-list">
-<li><a href="/atlas"${current("home")}>Atlas home</a></li>
-<li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
-<li><a href="/atlas/health"${current("health")}>Health</a></li>
-<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
-<li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
-<li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
-${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
-` : ""}${reader === undefined ? "" : reader.viewer === null
-    ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
-` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
-      ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
-${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
-` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
-</ul></nav>
+${navigation(true)}
 ${searchForm("atlas-header-query")}
-</div></header>
-<main id="content" class="shell">
+</div>${readerHeader ? html`<div class="shell phone-header">
+<a class="brand" href="/atlas">AskRigor Atlas</a>
+<a class="crisis" href="#help">Crisis help</a>
+<details class="phone-menu"><summary>Menu</summary>
+${navigation(false)}
+${searchForm("atlas-phone-query")}
+</details></div>` : ""}</header>
+<main id="content" class="shell${frame.readerFinding ? " reader-finding" : ""}">
 ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
 </main>
+<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">look for a helpline in your country</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
 <footer class="site-footer"><div class="shell footer-row">
-<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>
+<p>${readerHeader && frame.omitMedicalAdvice === true ? "" : "The Atlas is not medical advice. "}Its findings are written without the people whose research produced them.</p>
 <nav aria-label="Footer navigation"><ul class="nav-list">
 <li><a href="${CANONICAL_ORIGIN}/privacy">Privacy</a></li>
 <li><a href="${CANONICAL_ORIGIN}/terms">Terms</a></li>
@@ -529,7 +555,8 @@ ${pager.length === 0 ? "" : html`<nav aria-label="Search result pages"><p>${join
 // A finding in a list ---------------------------------------------------------------------------------------------------
 
 function badge(finding: ShownFinding): SafeHtml {
-  return html`<p class="badge badge-${finding.status.kind}">${STATUS_WORDS[finding.status.kind]}</p>${needsChecking(finding)
+  const badgeKind = finding.status.kind === "checked" && atlasReaderLayout.getStore() === true ? "page-checked" : finding.status.kind;
+  return html`<p class="badge badge-${badgeKind}">${statusWords(finding.status.kind)}</p>${needsChecking(finding)
     ? html` <p class="badge badge-needs-checking">${NEEDS_CHECKING_LABEL}</p>` : ""}${finding.status.kind === "unreviewed"
     ? html`<p class="ai-label">${AI_LABEL}</p>` : ""}`;
 }
@@ -771,7 +798,7 @@ ${column.map((finding, row) => {
       const y = 45 + row * 88;
       const [first = "", second = ""] = wrapWords(finding.claim, 19, 2);
       return html`<a href="${findingPath(finding.publicationNumber)}">
-<title>${finding.publicationNumber}: ${finding.question ?? topicWords(finding)}. ${finding.claim}. ${STATUS_WORDS[finding.status.kind]}.</title>
+<title>${finding.publicationNumber}: ${finding.question ?? topicWords(finding)}. ${finding.claim}. ${statusWords(finding.status.kind)}.</title>
 <rect class="map-node" x="${x}" y="${y}" width="144" height="78" rx="5"/>
 <text x="${x + 6}" y="${y + 17}">${finding.question === null ? finding.publicationNumber
         : `${finding.publicationNumber} · ${questionNumber(finding)}`}</text>
@@ -804,7 +831,7 @@ ${questions.length === 0 ? html`<p>No public questions recorded yet.</p>` : html
     html`<li>Q${index + 1}: ${question}</li>`)}</ul>`}
 ${findings.length === 0 ? html`<p>No findings yet.</p>` : html`<ul>${findings.map((finding) => html`<li>
 <a href="${findingPath(finding.publicationNumber)}">${finding.publicationNumber}: ${finding.claim}</a>.
-${questionNumber(finding)}. ${STATUS_WORDS[finding.status.kind]}.
+${questionNumber(finding)}. ${statusWords(finding.status.kind)}.
 ${finding.certainty === null ? "Certainty not recorded" : html`Certainty: ${CERTAINTY_WORDS[finding.certainty]}`}.
 ${finding.status.kind === "lead" ? html`Open lead: ${finding.whatWouldChangeIt ?? "Further evidence needed"}.` : ""}
 </li>`)}</ul>`}
@@ -970,7 +997,7 @@ function cluster(topic: AtlasMapTopic, headingId: string): SafeHtml {
 <circle class="map-island" cx="${cx}" cy="${cy}" r="${island}"/>
 ${topic.findings.map((entry, index) => {
     const { finding, points } = entry;
-    return html`<a href="${findingPath(finding.publicationNumber)}"><title>${finding.publicationNumber}: ${finding.claim} (${STATUS_WORDS[finding.status.kind]}; ${pointsText(points.total)})</title>
+    return html`<a href="${findingPath(finding.publicationNumber)}"><title>${finding.publicationNumber}: ${finding.claim} (${statusWords(finding.status.kind)}; ${pointsText(points.total)})</title>
 ${statusMarks(finding.status.kind, round(cx + centres[index]!.x), round(cy + centres[index]!.y), radii[index]!)}</a>
 `;
   })}</svg>`;
@@ -1025,7 +1052,7 @@ export function renderAtlasMap(model: AtlasMapModel, reader?: AtlasPageReader): 
 <h1>Findings map</h1>
 <p class="lede">Published findings as circles, one cluster per topic. A bigger circle is a finding the Atlas holds more about, not a treatment that works better. Open a circle to read its finding.</p>
 <ul class="map-legend" aria-label="Map key">
-<li>${legendSwatch("checked")} Checked by supervisors</li>
+<li>${legendSwatch("checked")} ${statusWords("checked")}</li>
 <li>${legendSwatch("contested")} Contested: another checked finding disagrees</li>
 <li>${legendSwatch("unreviewed")} ${NOT_CHECKED_LABEL}</li>
 <li>${sizeLegend} 0, 3 and 7 points</li>
@@ -1108,7 +1135,7 @@ function challengeBox(finding: ShownFinding): SafeHtml | "" {
 `;
 }
 
-function statusBlock(finding: ShownFinding): SafeHtml {
+function statusBlock(finding: ShownFinding, readerLayout = false): SafeHtml {
   const status = finding.status;
   if (status.kind === "unreviewed") {
     return html`<div class="status status-unreviewed">
@@ -1119,8 +1146,11 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
     ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}</p>
 </div>`;
   }
-  const checked = html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
+  const checked = readerLayout
+    ? html`AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.`
+    : html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
   let detail: SafeHtml;
+  let label = statusWords(status.kind, readerLayout);
   switch (status.kind) {
     case "checked":
       detail = checked;
@@ -1133,7 +1163,16 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
       break;
     }
     case "lead":
-      detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
+      if (!readerLayout) {
+        detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
+      } else {
+        const missing = finding.verifiedBases.length === 0;
+        label = missing ? "Lead: page reviewed, no AskRigor research check on record" : "Lead: page reviewed";
+        detail = html`AskRigor’s owner reviewed this page on ${day(status.checkedOn)}. ${missing
+          ? "None of AskRigor’s own checks of the research behind it is on record yet."
+          : "It was kept as a lead."}${finding.research.some(({ retraction }) => retraction === "corrected_or_updated")
+          ? " A paper was corrected or updated." : ""}`;
+      }
       break;
     case "superseded":
       detail = finding.replacedBy.length === 0 ? html`${checked} A newer finding replaces it.`
@@ -1141,7 +1180,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
       break;
   }
   return html`<div class="status status-${status.kind}">
-<p class="status-label">${STATUS_WORDS[status.kind]}</p>
+<p class="status-label">${label}</p>
 <p>${detail}</p>
 </div>`;
 }
@@ -1418,6 +1457,15 @@ ${view.notice === null ? "" : html`<p class="notice-line" role="status">${view.n
 `;
 }
 
+function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml {
+  const groups = checkedSourceGroups(sources);
+  const link = (href: string, label: string | number) =>
+    html`<a href="${href}" rel="nofollow noopener noreferrer">${label}</a>`;
+  return joined(groups.map(({ name, links }, index) =>
+    html`${checkedSourceSeparator(index, groups.length)}${links.length === 1 ? link(links[0]!, name)
+      : html`${name} (${joined(links.map((href, i) => link(href, i + 1)), ", ")})`}`), "");
+}
+
 /**
  * Atlas Release B: a finding's own text with each mark styled apart, before its sentence (design 4.4; the owner's
  * wording): "Unverified claim of [kind]" in bold, then where it came from and "It might be false.", then the claim.
@@ -1429,6 +1477,7 @@ function personText(finding: ShownFinding, path: "claim" | "question" | "usualAn
   if (segments === undefined) return finding[path] ?? "";
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
+      : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
       : html`<span class="person-mark"><strong>${segment.head}</strong> · ${segment.line}${segment.href === null ? ""
         : html` <a href="${segment.href}" rel="nofollow ugc">(${segment.hrefText ?? "the thread"})</a>`}</span> ${segment.text}`),
   " ");
@@ -1448,7 +1497,7 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
-  if (model.readerLayout === true) return renderReaderFinding(model, participationView, reader);
+  if (model.readerLayout === true) return atlasReaderLayout.run(true, () => renderReaderFinding(model, participationView, reader));
   const finding = model.finding;
   const status = finding.status;
   const facts: SafeHtml[] = [];
@@ -1531,8 +1580,8 @@ ${sources}</ul>
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
     // Atlas Release B: an unverified claim about a person is never a title or a description (design 4.4).
-    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70)} | AskRigor Atlas`,
-    description: finding.personClaims?.neutralDescription ?? shortened(finding.claim, 160),
+    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 70)} | AskRigor Atlas`,
+    description: finding.personClaims?.neutralDescription ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 160),
     body,
   });
 }
@@ -1561,10 +1610,10 @@ function labelLine(finding: ShownFinding): SafeHtml {
 `;
   }
   if (status.kind === "checked") {
-    return html`<p class="label-line"><span class="badge badge-checked">${STATUS_WORDS.checked}</span> <span class="aside">AskRigor’s owner checked it on ${day(status.checkedOn)}</span></p>
+    return html`<p class="label-line"><span class="badge badge-page-checked">${statusWords("checked", true)}</span> <span class="aside">AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.</span></p>
 `;
   }
-  return statusBlock(finding);
+  return statusBlock(finding, true);
 }
 
 /**
@@ -1597,13 +1646,67 @@ function countsLine(finding: ShownFinding): SafeHtml {
   return html`${withoutEndPunctuation(entry.outcome)}: ${outOf100(option.events / option.total)} in 100 with ${option.name}, ${outOf100(comparator.events / comparator.total)} in 100 with ${comparator.name}, over ${withoutEndPunctuation(entry.followUp)}.`;
 }
 
-/** The sources a reader text's numbers come from, as links built from their identifiers. */
-function numbersFromLine(identifiers: readonly string[]): SafeHtml | "" {
-  const links = identifiers.flatMap((identifier) => {
+type ReaderSourceLink = { href: string; text: string };
+interface ReaderSourceGroup {
+  links: ReaderSourceLink[];
+  numberLinks: ReaderSourceLink[];
+  title: string | null;
+  year: number | null;
+  summaryOnly: boolean;
+}
+
+function readerSourceLink(identifier: { scheme: string; value: string }): ReaderSourceLink | undefined {
+  const names = { doi: "DOI record", pmid: "PubMed record", pmcid: "PubMed Central record", nct: "ClinicalTrials.gov record" };
+  if (!Object.hasOwn(names, identifier.scheme)) return undefined;
+  const link = sourceLink(identifier);
+  return link === undefined ? undefined : { href: link.href,
+    text: `${names[identifier.scheme as keyof typeof names]} ${identifier.value}` };
+}
+
+/** Join only exact canonical links, including source families the public record already groups together. */
+function readerSources(finding: ShownFinding): ReaderSourceGroup[] {
+  const groups: ReaderSourceGroup[] = [];
+  const distinct = (links: ReaderSourceLink[]) => [...new Map(links.map(link => [link.href, link])).values()];
+  for (const entry of finding.sources) {
+    const links = distinct(entry.identifiers.flatMap(id => readerSourceLink(id) ?? []));
+    if (links.length === 0) continue;
+    const matches = groups.filter(group => group.links.some(link => links.some(other => other.href === link.href)));
+    const group: ReaderSourceGroup = {
+      links: distinct([...matches.flatMap(match => match.links), ...links]),
+      numberLinks: [], title: matches.find(match => match.title !== null)?.title ?? (entry.title?.trim() || null),
+      year: matches.find(match => match.year !== null)?.year ?? entry.year,
+      summaryOnly: false,
+    };
+    if (matches.length === 0) groups.push(group);
+    else {
+      const first = groups.indexOf(matches[0]!);
+      for (const match of matches) groups.splice(groups.indexOf(match), 1);
+      groups.splice(first, 0, group);
+    }
+  }
+  for (const identifier of finding.reader?.numbersFrom ?? []) {
     const at = identifier.indexOf(":");
-    const link = at < 0 ? undefined : sourceLink({ scheme: identifier.slice(0, at), value: identifier.slice(at + 1) });
-    return link === undefined ? [] : [html`<a href="${link.href}">${link.text}</a>`];
-  });
+    const link = at < 0 ? undefined : readerSourceLink({ scheme: identifier.slice(0, at), value: identifier.slice(at + 1) });
+    if (link === undefined) continue;
+    let group = groups.find(candidate => candidate.links.some(other => other.href === link.href));
+    if (group === undefined) {
+      group = { links: [link], numberLinks: [], title: null, year: null, summaryOnly: true };
+      groups.push(group);
+    }
+    if (!group.numberLinks.some(other => other.href === link.href)) group.numberLinks.push(link);
+  }
+  return groups;
+}
+
+function namedReaderLinks(group: ReaderSourceGroup, links: ReaderSourceLink[]): SafeHtml {
+  return joined(links.map((link, index) => html`<a href="${link.href}">${index === 0
+    ? `${group.title ?? link.text}${group.year === null ? "" : ` (${group.year})`}` : link.text}</a>`), " · ");
+}
+
+/** Only the named sources of the summary's figures, with a link for each supplied identifier. */
+function numbersFromLine(groups: ReaderSourceGroup[]): SafeHtml | "" {
+  const links = groups.filter(group => group.numberLinks.length !== 0)
+    .map(group => namedReaderLinks(group, group.numberLinks));
   return links.length === 0 ? "" : html`<p class="meta">Numbers from: ${joined(links, " · ")}</p>
 `;
 }
@@ -1639,23 +1742,29 @@ function peoplePicture(finding: ShownFinding): SafeHtml | "" {
  * done; how much, as one big line with the fixed word for how sure beside it, then the detail; how sure, as a grade with
  * its reason; whom it applies to; and what was studied.
  */
-function glanceSection(finding: ShownFinding): SafeHtml {
+function glanceSection(finding: ShownFinding, sources: ReaderSourceGroup[]): SafeHtml {
   const text = finding.reader;
+  // A grade with an explicit object is one rating of that proposition, not a second hedge on the big result.
+  const scopedRating = text?.sureOf !== undefined && finding.certainty !== null
+    ? html`<p class="certainty-scope">How sure are we that ${text.sureOf}? <strong>${CERTAINTY_WORDS[finding.certainty]}</strong> <span class="aside">AskRigor’s rating</span></p>
+` : "";
   let howMuch: SafeHtml;
   if (text?.howMuchLine !== undefined) {
-    howMuch = html`<p class="big-line">${certaintyCue(finding.certainty)}${text.howMuchLine}</p>
-<p>${text.howMuch}</p>`;
+    howMuch = html`<p class="big-line">${scopedRating === "" ? certaintyCue(finding.certainty) : ""}${text.howMuchLine}</p>
+${scopedRating}<p>${text.howMuch}</p>`;
   } else if (text !== undefined) {
-    howMuch = html`${text.howMuch}`;
+    howMuch = scopedRating === "" ? html`${text.howMuch}` : html`<p>${text.howMuch}</p>${scopedRating}`;
   } else if (finding.numbers.length > 0) {
     howMuch = html`<p class="big-line">${certaintyCue(finding.certainty)}${countsLine(finding)}</p>`;
   } else {
     howMuch = countsLine(finding);
   }
   const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${howMuch}${peoplePicture(finding)}</dd>`];
-  if (finding.certainty !== null) {
+  if (scopedRating !== "") {
+    rows.push(html`<dt>Why this rating</dt><dd>${text?.howSureWhy ?? ""}</dd>`);
+  } else if (finding.certainty !== null) {
     rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
-      : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
+      : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating)</span></dd>`);
   }
   if (text !== undefined) rows.push(html`<dt>Who it applies to</dt><dd>${text.who}</dd>`);
   else if (finding.appliesTo !== null) rows.push(html`<dt>Who it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
@@ -1665,7 +1774,7 @@ function glanceSection(finding: ShownFinding): SafeHtml {
 ${researchDayLine(finding)}<dl class="glance-facts">
 ${joined(rows, "\n")}
 </dl>
-${text === undefined ? "" : numbersFromLine(text.numbersFrom)}</section>
+${text === undefined ? "" : numbersFromLine(sources)}</section>
 `;
 }
 
@@ -1956,30 +2065,34 @@ function renderReaderFinding(model: AtlasFindingModel, participationView?: Atlas
   }
   if (finding.direction !== null) recorded.push(html`<dt>Direction</dt><dd>${DIRECTION_WORDS[finding.direction]}</dd>`);
   if (finding.verifiedBases.length > 0) {
-    recorded.push(html`<dt>What the research verified</dt><dd>${joined(finding.verifiedBases.map((basis) => html`${BASIS_WORDS[basis]}`), "; ")}</dd>`);
+    recorded.push(html`<dt>What the research verified</dt><dd>${joined(finding.verifiedBases.map((basis) => html`${READER_BASIS_WORDS[basis]}`), "; ")}</dd>`);
   }
   if (finding.aiReadings === "caller") recorded.push(html`<dt>Who checked it</dt><dd>${ATLAS_CALLER_READINGS_SENTENCE}</dd>`);
   const dates: SafeHtml[] = [html`${finding.publicationNumber}`];
   if (status.kind !== "unreviewed") dates.push(html`Atlas number ${status.atlasNumber}`);
   if (finding.savedOn !== null) dates.push(html`Saved ${day(finding.savedOn)}`);
   if (status.kind !== "unreviewed") {
-    dates.push(html`${status.kind === "lead" ? "Reviewed" : "Checked"} by supervisors ${day(status.checkedOn)}`);
+    dates.push(html`${status.kind === "lead" ? "Page reviewed" : "Page checked"} ${day(status.checkedOn)}`);
   }
   if (finding.researchCheckedOn !== null) dates.push(html`Research last checked ${day(finding.researchCheckedOn)}`);
   if (finding.askrigorVersion !== null) dates.push(html`AskRigor ${finding.askrigorVersion}`);
-  const sources = finding.sources.map(source).filter((item): item is SafeHtml => item !== "");
+  const sourceGroups = readerSources(finding);
+  const sources = sourceGroups.map(group => html`<li>${namedReaderLinks(group, group.links)}${group.summaryOnly
+    ? " — used for the summary above" : ""}</li>`);
   const question = text !== undefined ? html`<p class="question"><span class="eyebrow">The question</span> ${text.question}</p>`
     : finding.question !== null ? html`<p class="question"><span class="eyebrow">The question</span> ${personText(finding, "question")}</p>`
       : "";
   const usual = finding.usualAnswer === null && finding.whyNotUsual === null ? "" : html`<dl class="facts">
-${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt><dd>${personText(finding, "usualAnswer")}</dd>
+${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that misses something (not AskRigor’s advice)</dt><dd>${personText(finding, "usualAnswer")}</dd>
 `}${finding.whyNotUsual === null ? "" : html`<dt>Why this finding isn’t it</dt><dd>${personText(finding, "whyNotUsual")}</dd>
 `}</dl>
 `;
   const made = status.kind === "unreviewed"
     ? html`An AI wrote this finding from the research below. ${quickAnswerWords(finding)}AskRigor’s owner has not reviewed it yet.${needsChecking(finding)
       ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
-    : html`${STATUS_WORDS[status.kind]}.`;
+    : status.kind === "lead" && finding.verifiedBases.length === 0
+      ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, ${READER_BASIS_WORDS.forum_read}, or a recorded search that found no records.`
+      : html`${statusWords(status.kind, true)}.`;
   const changes = text !== undefined || finding.whatWouldChangeIt !== null;
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
   if (text?.studies !== undefined) parts.push(["studies", "The studies"]);
@@ -2001,14 +2114,23 @@ ${finding.research.map(researchSource)}`);
 
   const home = model.placement?.home;
   const alsoIn = model.placement?.alsoIn ?? [];
-  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
+  const breadcrumbs = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
     : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
 ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map(({ path, label }) => html`<a href="${path}">${label}</a>`), " · ")}</p>
-`}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
-` : ""}${personBanner(finding)}${question}
+`}`;
+  const tags = model.topicTagLinks?.length ? html`<p class="meta">Tags: ${joined(model.topicTagLinks.map(name=>html`<a href="/atlas/findings?from=${finding.publicationNumber}&amp;tag=${encodeURIComponent(name)}">${name}</a>`)," · ")}</p>` : "";
+  const jumps = jumpLinks(parts);
+  // Only a finding with a vetted plain text may move its context. A marked finding keeps the original layout and
+  // each mark/note/link exactly once. Mutually exclusive context copies retain visual AND keyboard/reading order at
+  // each width; never duplicate the substantive finding, its status, or the glance. Safety notices stay first.
+  const wideContext = (content: SafeHtml | "") => text === undefined || content === "" ? content
+    : html`<div class="wide-context">${content}</div>`;
+  const phoneContext = text === undefined ? "" : html`<div class="phone-context">${breadcrumbs}${question}${tags}${jumps}</div>`;
+  const body = html`${wideContext(breadcrumbs)}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
+` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
-${model.topicTagLinks?.length ? html`<p class="meta">Tags: ${joined(model.topicTagLinks.map(name=>html`<a href="/atlas/findings?from=${finding.publicationNumber}&amp;tag=${encodeURIComponent(name)}">${name}</a>`)," · ")}</p>` : ""}
-${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${wideContext(tags)}
+${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>
@@ -2016,7 +2138,7 @@ ${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === unde
 <h2 id="change">What would change it</h2>
 <p>${text?.wouldChange ?? personText(finding, "whatWouldChangeIt")}</p>
 </section>
-`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${numbersPart}${folded("recorded", text === undefined ? "More about this finding" : "The finding as the research recorded it", html`${text === undefined ? ""
+`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${numbersPart}${folded("recorded", "Research record — for checking the finding", html`${text === undefined ? ""
     : html`<p class="recorded-claim">${personText(finding, "claim")}</p>
 `}${recorded.length === 0 ? "" : html`<dl class="facts">
 ${joined(recorded, "\n")}
@@ -2034,6 +2156,11 @@ ${text === undefined ? "" : html`<p>The plain-words summary at the top was writt
   const title = text?.title ?? finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70);
   return page({
     path: findingPath(finding.publicationNumber),
+    readerLayout: true,
+    readerFinding: true,
+    omitMedicalAdvice: home !== undefined && model.placement?.hasUnknownPlace !== true &&
+      [home, ...alsoIn].every(place => place.categoryKey === SOCIETY_AND_HISTORY.key &&
+        atlasPlaceOf(place.categoryKey, place.key, true) !== undefined),
     noindex: finding.status.kind === "unreviewed" || finding.kept || finding.personClaims?.noindex === true ||
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
@@ -2051,7 +2178,7 @@ function changeWords(entry: AtlasChangeEntry): SafeHtml {
     case "published":
       return html`Published`;
     case "accepted":
-      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`Checked by supervisors`;
+      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
     case "edited":
       return html`Wording edited by supervisors`;
     case "corrected":
@@ -2128,6 +2255,17 @@ export function renderAtlasNotFound(reader?: AtlasPageReader): string {
     body: html`<h1>Not found</h1>
 <p>There is no Atlas page at this address. The finding may have left the Atlas, or the address may be mistyped.</p>
 <p><a href="/atlas">Go to the Atlas home</a></p>`,
+  });
+}
+
+export function renderAtlasFindingUpdating(): string {
+  const sentence = "This finding isn't up yet. Please check back in a few minutes.";
+  return page({
+    path: null,
+    noindex: true,
+    title: "Finding not up yet | AskRigor Atlas",
+    description: sentence,
+    body: html`<h1>${sentence}</h1>`,
   });
 }
 
@@ -2714,6 +2852,30 @@ const ATLAS_PERSON_CSS = `.person-mark { display: inline; border-left: 3px solid
 .person-dispute { margin-top: 1.5em; font-size: 0.95em; }
 `;
 const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
+.badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }
+/* W71: the same navigation and search, in a native disclosure only on phones. The help link never folds. */
+.phone-header { display: none; }
+.wide-context { display: contents; }
+.phone-context { display: none; }
+@media (max-width: 40rem) {
+  .reader-header > .masthead { display: none; }
+  .phone-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; padding: 0.2rem 0; }
+  .phone-header a, .phone-menu summary { min-height: 44px; display: flex; align-items: center; }
+  .phone-header .brand { font-size: 1rem; }
+  .phone-header .crisis { font-size: 0.95rem; font-weight: 700; }
+  .phone-menu summary { cursor: pointer; display: list-item; line-height: 44px; white-space: nowrap; font-weight: 700; }
+  .phone-menu[open] { grid-column: 1 / -1; }
+  .phone-menu[open] summary { width: fit-content; margin-left: auto; }
+  .phone-menu .nav-list { display: grid; gap: 0; }
+  .phone-menu .atlas-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding-bottom: 0.5rem; }
+  .phone-menu .atlas-search label { grid-column: 1 / -1; }
+  .phone-menu .atlas-search input { min-width: 0; max-width: none; width: 100%; min-height: 44px; }
+  .phone-menu button { min-height: 44px; }
+  .reader-finding { padding-top: 0.7rem; }
+  .wide-context { display: none; }
+  .phone-context { display: block; }
+  .phone-context .jump-links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0 0 0.6rem; }
 .label-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 1.25rem; }
 .label-line .badge { font-size: 0.85rem; }
@@ -2744,6 +2906,7 @@ h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-heig
 .research-day { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--muted); }
 .big-line { margin: 0 0 0.45rem; font-size: 1.3rem; font-weight: 800; line-height: 1.3; }
 .big-line + p { margin: 0; }
+.glance .certainty-scope { margin: 0 0 0.55rem; overflow-wrap: anywhere; }
 .cue {
   display: inline-block;
   margin-right: 0.35rem;
@@ -2809,6 +2972,12 @@ svg.people-grid { display: block; width: 7.5rem; height: 7.5rem; }
   .glance-facts { grid-template-columns: 1fr; gap: 0.1rem; }
   .glance-facts dd { margin-bottom: 0.6rem; }
   .glance { padding: 0.85rem 1rem; }
+  /* Keep the existing type and full status; use the former whitespace to show the big line. */
+  .reader-finding h1.takeaway { margin-bottom: 0.5rem; }
+  .reader-finding .label-line { margin-bottom: 0.6rem; }
+  .reader-finding .status { padding: 0.35rem 0.65rem; margin: 0 0 0.25rem; }
+  .reader-finding .glance { margin: 0.3rem 0 1rem; padding: 0.55rem 0.75rem; }
+  .reader-finding .glance h2, .reader-finding .research-day { margin-bottom: 0.25rem; }
 }
 `;
 

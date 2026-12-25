@@ -49,7 +49,8 @@ const ATLAS_PERSON_FUNCTIONS = ["save_atlas_person_reading", "fail_atlas_person_
   "settle_atlas_person_spend", "claim_atlas_person_reading", "submit_atlas_person_dispute", "decide_atlas_person_claim",
   "list_atlas_person_queue", "take_atlas_person_hints", "ack_atlas_person_hint", "atlas_person_removed_texts_for",
   "take_atlas_person_notices", "record_atlas_person_notice", "list_atlas_person_notices",
-  "list_atlas_person_unchecked_removals", "purge_atlas_person_disputes"];
+  "list_atlas_person_unchecked_removals", "purge_atlas_person_disputes",
+  "record_atlas_claim_source", "remove_atlas_claim_source", "list_atlas_claim_sources"];
 const ATLAS_PARTICIPATION_FUNCTIONS = [
   "inspect_atlas_participant", "set_atlas_display_name", "set_atlas_vote", "post_atlas_comment", "delete_atlas_comment",
   "report_atlas_comment", "end_atlas_sessions", "atlas_session_current", "forget_atlas_participant",
@@ -318,8 +319,8 @@ describe("production living-evidence deployment", () => {
     // 0022's five moderation functions (decision 171), and since then 0024's, 0025's, 0026's, 0027's and 0030's,
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
-    // (Atlas news, stage 1), plus 0060’s lookup by digest and position and 0079’s four declaration/override functions, plus the reader-holds-copy, 0080 tag-correction and 0081 report/row grants.
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(87);
+    // (Atlas news, stage 1), plus 0060’s lookup by digest and position and 0079’s four declaration/override functions, plus the reader-holds-copy, 0080 tag-correction and 0081 report/row grants, and 0083’s three claim-source functions.
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(90);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -730,8 +731,8 @@ describe("production living-evidence deployment", () => {
         ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS]);
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
-    // functions (Atlas Release B), 0043's three news functions and 0079's four declaration/override functions, plus the reader-holds-copy, 0080 tag-correction and 0081 report/row grants.
-    expect(granted).toHaveLength(87);
+    // functions (Atlas Release B), 0043's three news functions and 0079's four declaration/override functions, plus the reader-holds-copy, 0080 tag-correction and 0081 report/row grants, and 0083’s three claim-source functions.
+    expect(granted).toHaveLength(90);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;
@@ -1230,7 +1231,8 @@ describe("production living-evidence deployment", () => {
     const runbook = (await read("infra/living-evidence-production/README.md")).replace(/\s+/gu, " ");
     const scheduler = (await read("docs/research-contribution-promotion-scheduler.md")).replace(/\s+/gu, " ");
 
-    expect(admin).toContain("new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore(config))");
+    expect(admin).toContain("new PostgresAtlasPromotionStore(config)");
+    expect(admin).toContain("new AtlasFindingPromotionRunner(store)");
     expect(admin).toContain("await promoteAtlasFindings(config);\n      if (contributionError !== undefined) throw contributionError;");
     expect(admin.indexOf("new PostgresResearchContributionPromotionRunner("))
       .toBeLessThan(admin.indexOf("await promoteAtlasFindings(config);"));
@@ -1255,7 +1257,7 @@ describe("production living-evidence deployment", () => {
     expect(scheduler).toContain("## Atlas findings queue");
     expect(scheduler).toContain("Strictly first in, first out");
     expect(scheduler).toContain("`FOR UPDATE NOWAIT`");
-    expect(scheduler).toContain("One Atlas intent per activation (choice 7)");
+    expect(scheduler).toContain("The Atlas queue drains in one activation, one transaction per intent");
     expect(scheduler).toContain("The systemd units are unchanged.");
   });
 

@@ -102,6 +102,30 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
+  it("W62a named video: only the four signed reading kinds for a named video may precede registration", () => {
+    const named = "fixture-vid";
+    const registered = (vids?: string[]) => issueResearchReceipt("plain_answer", {
+      claims: CLAIMS.map(plainAnswerClaimDigest), text: sha256(PLAIN_TEXT), target: researchTargetDigest(TARGET),
+      acct: ACCOUNT, t: 1000, ...(vids === undefined ? {} : { vids }), fr: "1",
+    }, { secret: SECRET });
+    for (const kind of ["youtube_video_metadata", "youtube_video_claims", "youtube_video_pending", "youtube_video_unread"] as const) {
+      const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
+      const result = check({ receipts: [reading(named), registered([named]), audit()] });
+      expect(result.plain_answer).toMatchObject({ status: "registered" });
+      expect(result.plain_answer_note).toContain("After looking up the video you named, before the rest of the research, the quick answer said:");
+      expect(result.plain_answer_note).not.toContain("Without AskRigor");
+      expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named), registered(), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named, 1500), registered([named]), audit()] }).plain_answer_note).toBe(NOTE);
+      expect(check({ receipts: [reading(named), audit(700), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+    }
+    const comments = issueResearchReceipt("youtube_comments_read", { video: named, t: 500 }, { secret: SECRET });
+    expect(check({ receipts: [comments, registered([named]), audit()] }).plain_answer).toMatchObject({ status: "after_research" });
+  });
+
   it("writes the note from the comparison, quoting the registered claims exactly and naming what backs a change", () => {
     const result = check();
     expect(result).toMatchObject({
@@ -172,12 +196,12 @@ describe("finalize_research compares the answer with the plain answer registered
       meaning_judge: { status: "ran", held: 0, notes: 1 } });
     expect((judged.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
-        "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked, and check the answer again."
+        "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
+        "give the sentence that states what the research found, and check the answer again."
     ]);
     // 13 Nov 2026 (Greptile's review of 12 Nov): a pass after a pass in the same turn is the turn's last check, and the
-    // judge can raise this doubt there for the first time. It asks for the comparison's declarations, an input, so it
-    // is for a later answer; it never asks for the check again.
+    // judge can raise this doubt there for the first time. It is about the answer's credit, so fix the answer
+    // in this turn without another check.
     const again = assertNextStepsContract(finalizeResearch({ ...base(), round_token: judged.round_token }, {
       secret: SECRET, plainAnswer: { note: true, account: ACCOUNT },
       meaningJudgment: { status: "ran", youtube: [], limits: [], standalone: [], sourceLines: [],
@@ -186,8 +210,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(again).toMatchObject({ status: result.status, turn_already_passed: true, plain_answer_note: NOTE });
     expect((again.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
-        "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked, for a later answer, with no further check in this turn."
+        "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
+        "give the sentence that states what the research found, with no further check in this turn."
     ]);
   });
 
@@ -641,9 +665,14 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
-      "later_inputs.framing, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
+      "later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
-      "Before any research call, write the short answer you would give without " +
+      "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
+      'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
+      'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
+      "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
+      "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
+      "Before research elsewhere, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +
       "most 250 characters each); and plainAnswer.researchTarget, the research target you will give the discovery " +
@@ -726,7 +755,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect(CLAIMS.map(plainAnswerClaimDigest).every((digest) => /^[a-f0-9]{16}$/u.test(digest))).toBe(true);
     // Neither the receipt nor the account row holds the plain answer, or the account key.
     for (const word of ["Vitamin", "colds", "1,000", service.accountKeyForSubject("auth0|paid")]) {
-      expect(decodeURIComponent(receipt)).not.toContain(word);
+      expect(JSON.stringify(verified)).not.toContain(word);
     }
     expect(JSON.stringify(store.allAccounts())).not.toContain("Vitamin");
     expect(text(registered)).toContain(`research_receipt: ${receipt}`);

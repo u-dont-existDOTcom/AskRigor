@@ -61,7 +61,7 @@
       "owner_answer": "Owner answer 298b, 13 Nov 2026 (docs/design-decisions/research.md#research-planner)",
       "since": "docs/audits/2026-11-13-research-planner-production-release.md#planner-settings",
       "finished": "yes",
-      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); at most USD 1.5 a day and 20 plans a day per account (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
+      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); the shared USD budget remains (the recorded release setting was USD 1.5 a day; current settings are not asserted here). The previous daily cap of 20 plans per account is retired (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
       "next_step": "The owner's question whether it goes to every account, which needs a spend ceiling and the notice to say the question goes to Anthropic (docs/design-decisions/research.md#research-planner).",
       "next_step_due": "awaiting owner date",
       "code": [
@@ -409,10 +409,11 @@
       "setting": "ASKRIGOR_OWN_AI_PLANNER",
       "modes": [
         "off",
-        "trial"
+        "trial",
+        "dev"
       ],
       "who": "dev",
-      "gates": "Inside a dev account's own test window, the person's AI can submit the research plan itself instead of AskRigor's paid planning call, for a comparison.",
+      "gates": "In trial, a development account can compare plans in a timed window. In dev, its own AI plans without a server first look and performs the three AI readings outside Gemini. Off (also unset, misspelt or unknown values) preserves the configured paid planner, judge, reviewer and second reader for development accounts where enabled; it is not a zero-spend fallback.",
       "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial)",
       "since": null,
       "finished": "untested",
@@ -422,6 +423,7 @@
       "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md#switched-off).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_OWN_AI_PLANNER",
+        "apps/research-mcp/src/atlas/account-features.ts#callerOwnedAi",
         "apps/research-mcp/src/register-tools.ts#ownAiPlannerFor",
         "apps/research-mcp/src/research-contributor-access-tool.ts#trialArm",
         "apps/research-mcp/src/research-contributor-access-tool.ts#ownAi",
@@ -2008,13 +2010,6 @@
       ]
     },
     {
-      "setting": "ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS",
-      "what": "cap: the planner's plans a day per account",
-      "code": [
-        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS"
-      ]
-    },
-    {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD",
       "what": "cap of the planner",
       "code": [
@@ -2063,13 +2058,6 @@
       "code": [
         "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID",
         "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID"
-      ]
-    },
-    {
-      "setting": "ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS",
-      "what": "cap: the review's calls a day per account",
-      "code": [
-        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS"
       ]
     },
     {

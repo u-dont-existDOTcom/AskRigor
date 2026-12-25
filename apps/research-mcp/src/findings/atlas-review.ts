@@ -76,6 +76,8 @@ import {
   type PreparedAtlasFindingIntent,
   withoutFormatCharacters,
 } from "@askrigor/evidence-repository";
+import { ATLAS_CLAIM_SOURCE_ACTIONS, reviewClaimSource, type ClaimSourceInput, type ClaimSourceHistory,
+  type ClaimSourceReviewDependencies } from "../atlas/claim-source-review.js";
 import type { CrossrefConfig, PubmedConfig } from "@askrigor/sources";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, type PublicationIntegrityAssessment } from "@askrigor/contracts";
@@ -257,6 +259,7 @@ export const ATLAS_REVIEW_ACTIONS = [
   ...ATLAS_DOSSIER_ACTIONS,
   // Atlas Release B (Fable's recheck): the owner's notices on claims about named people.
   ...ATLAS_PERSON_NOTICE_ACTIONS,
+  ...ATLAS_CLAIM_SOURCE_ACTIONS,
 ] as const;
 export type AtlasReviewAction = typeof ATLAS_REVIEW_ACTIONS[number];
 
@@ -525,6 +528,7 @@ export interface AtlasReviewRequest {
   dossierOverrideConflicts?: string[];
   /** Atlas Release B: the owner's notice to acknowledge, from later_inputs.personNotice. */
   personNotice?: number;
+  claimSource?: ClaimSourceInput;
   /** mark_challenge (the owner, 6 Nov 2026): the usual view, its source and the quick-answer verdict, from later_inputs. */
   usual_view?: AtlasChallengeRequest["usual_view"];
   usual_view_source_url?: AtlasChallengeRequest["usual_view_source_url"];
@@ -624,6 +628,9 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   // Atlas Release B: the notice to acknowledge comes in later_inputs.personNotice.
   list_person_notices: [],
   ack_person_notice: [],
+  record_claim_source: [],
+  remove_claim_source: [],
+  list_claim_sources: [],
 };
 
 /**
@@ -1120,6 +1127,7 @@ export interface AtlasReviewResult {
   dossiers?: AtlasDossiers;
   /** Atlas Release B: the owner's open notices on claims about named people, or the one acknowledged. */
   personNotices?: AtlasPersonNotices;
+  claimSources?: ClaimSourceHistory;
 }
 
 // Dependencies ----------------------------------------------------------------------------------------------------------
@@ -1175,6 +1183,7 @@ export interface AtlasReviewDependencies {
   glance?: AtlasGlanceStore;
   /** Atlas Release B: the owner's notices on claims about named people, through the review role's notice functions. */
   personNotices?: AtlasPersonNoticeStore;
+  claimSources?: ClaimSourceReviewDependencies;
   /**
    * The titles and years publish_cards publishes with a card's sources (plan
    * docs/superpowers/plans/2026-11-02-atlas-finding-pages-in-context.md), with the call's provider settings: production
@@ -1191,7 +1200,7 @@ export const ATLAS_FAILURE_EXPLANATIONS: Record<AtlasFindingPromotionFailureCode
   ATLAS_FINDING_ALREADY_WRITTEN: "a finding with this number is already stored",
   ATLAS_FINDING_MISSING: "the finding is not in the Atlas",
   ATLAS_FINDING_WITHDRAWN: "the finding is withdrawn, so it takes no further change",
-  ATLAS_VERSION_STALE: "the version sent was not the finding's latest; inspect it again and send its latest version",
+  ATLAS_VERSION_STALE: "the version sent was not the finding's latest, or an earlier queued change it depended on failed; inspect the finding again",
   ATLAS_TOPIC_MISSING: "the topic key is not in the Atlas and no topic label came with it",
   ATLAS_RECHECK_KEY_MISMATCH: "the re-check's question and claim match no version of the finding",
   ATLAS_LINK_TARGET_MISSING: "the other finding is not in the Atlas",
@@ -1350,6 +1359,12 @@ export class AtlasReview {
         case "state_dossier_living_person":
         case "read_dossier_privacy":
           return await this.dossierAction(request.action, request);
+        case "record_claim_source":
+        case "remove_claim_source":
+        case "list_claim_sources":
+          if (request.reviewerRole !== "primary") return errorOf("invalid_request","The main reviewer login is required.");
+          if (this.deps.claimSources === undefined) return errorOf("review_service_unavailable","Claim source review is not configured.");
+          return await reviewClaimSource(this.deps.claimSources,request.action,request.claimSource,this.now());
         case "list_person_notices":
         case "ack_person_notice":
           return await this.personNoticeAction(request.action, request);
@@ -1760,7 +1775,12 @@ export class AtlasReview {
         items,
       });
     }
-    const refused = intents.filter(({ status }) => status === "FAILED").map(intentView);
+    // The global queue view omits completed items; read each refused finding's history to tell whether
+    // a later request has already made the refusal good, including requests without an explicit retry ID.
+    const failures = intents.filter(({ status }) => status === "FAILED");
+    const histories = await Promise.all([...new Set(failures.map(({ publicNumber }) => publicNumber))]
+      .map((number) => this.deps.store.inspectIntents([number])));
+    const refused = failures.filter((intent) => !madeGood(intent, histories.flat())).map(intentView);
     const waitingForWriter = intents.filter(({ status }) => status === "PENDING").length;
     const findings: AtlasFindingsList = {
       refused, waitingForWriter, cards, nextCursor, unreadableCards: unreadable, setAsideLeftOut,
@@ -1853,7 +1873,10 @@ export class AtlasReview {
               ? wouldBecomeWords(item.wouldBecome, item.recheckOf, state)
               : `decided: ${decisionWords(item.decision.decision, item.decision.atlasNumber)}${reviewerText(
                 decisionFor(loaded.decisions, { itemKind: item.item === "finding" ? "finding" : "open_lead", itemNumber: item.number })
-              )}`}`).join("\n") +
+              )}`}${item.decision?.decision === "accepted" && item.decision.intentStatus === "FAILED" &&
+                item.decision.failureCode !== null ? `. The Atlas writer refused the accept with ${item.decision.failureCode}: ` +
+                  `${ATLAS_FAILURE_EXPLANATIONS[item.decision.failureCode]}. Accept its card item again to retry under the same number.`
+                : ""}`).join("\n") +
           heldLines(held) +
           (loaded.synced ? "" : "\nGitHub is not up to date with the decisions yet; the next inspect posts them."),
       };
@@ -1936,7 +1959,12 @@ export class AtlasReview {
   private async inspectFinding(publicNumber: string): Promise<AtlasReviewResult> {
     const status = await this.statusOf(publicNumber);
     if (status === undefined) {
-      return errorOf("finding_not_found", `No finding has the number ${publicNumber}.`);
+      const refused = (await this.deps.store.inspectIntents([publicNumber])).filter((intent) =>
+        intent.publicNumber === publicNumber && intent.status === "FAILED").map(intentView);
+      return errorOf("finding_not_found", refused.length === 0
+        ? `No finding has the number ${publicNumber}.`
+        : `${publicNumber} was not stored. Refused by the writer: ${refused.map((intent) =>
+          `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}.`);
     }
     // An erased finding's original wording may still be on the cards it was decided from (decision 7).
     const holding = status.wordingRemoved.length === 0 ? [] :
@@ -1951,10 +1979,10 @@ export class AtlasReview {
       this.deps.reader.readAtlasState({ publicNumbers: [publicNumber] }),
     ]);
     const own = intents.filter((intent) => intent.publicNumber === publicNumber ||
-      ("toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
-    const views = own.map(intentView);
+      (intent.payload !== null && "toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
+    const views = own.filter((intent) => !madeGood(intent, own)).map(intentView);
     const earlierSearchRule = own.some(({ payload, textsErasedAt, status }) =>
-      textsErasedAt === null && status !== "FAILED" && payload.kind === "accept" && payload.sources.length === 0 &&
+      textsErasedAt === null && status !== "FAILED" && payload?.kind === "accept" && payload.sources.length === 0 &&
       !payload.content.research?.forum_signal && !payload.content.verifiedBases.includes("zero_record_search") &&
       hasStoredAtlasSearchScope({ kind: payload.content.kind, direction: payload.content.direction,
         searches: payload.content.searchScope, verifiedBases: payload.content.verifiedBases }));
@@ -1965,7 +1993,16 @@ export class AtlasReview {
     if (finding === undefined) {
       const accept = [...own].reverse().find((intent) => intent.intentKind === "accept" &&
         intent.publicNumber === publicNumber);
-      if (accept === undefined || accept.payload.kind !== "accept") return undefined;
+      if (accept === undefined) return undefined;
+      if (accept.payload?.kind !== "accept") {
+        if (accept.status !== "FAILED") return undefined;
+        // The immutable decision and refusal metadata are readable even if the text is not.
+        return {
+          atlasNumber: publicNumber, entryKind: null, label: null, labelAfter: null, version: null, topic: null,
+          wording: null, ...fieldsView({}), wordingRemoved: [], researchCheckedOn: null, links: [],
+          intent: decided ?? intentView(accept), intents: views,
+        };
+      }
       const payload = accept.payload;
       return {
         atlasNumber: publicNumber,
@@ -2092,7 +2129,7 @@ export class AtlasReview {
       this.deps.store.inspectIntents(null),
     ]);
     // Once the matching finding is stored, its searches can be compared with this item.
-    const waitingFor = intents.find((intent) => intent.status === "PENDING" && intent.payload.kind === "accept" &&
+    const waitingFor = intents.find((intent) => intent.status === "PENDING" && intent.payload?.kind === "accept" &&
       (intent.payload.wordingKeys.card === item.cardWordingKey ||
         intent.payload.wordingKeys.accepted === item.cardWordingKey));
     if (item.ref.itemKind === "finding" && waitingFor !== undefined) {
@@ -2113,7 +2150,9 @@ export class AtlasReview {
         "atlasNumber.");
     }
     const plan = sourceChecks === undefined ? emptySourcePlan() : planSources(sourceChecks, state, request.confirm === true);
-    applyIntegrityReviews(plan, request.integrityReviews, accepted.wording);
+    const recheckWording = recheckOf === undefined ? undefined :
+      state.findings.find(({ publicNumber }) => publicNumber === recheckOf)!.versions.at(-1)!.content.wording;
+    applyIntegrityReviews(plan, request.integrityReviews, recheckWording ?? accepted.wording, recheckOf);
     problems.push(...plan.problems);
     const madeWith = madeWithOf(item.record.stamp);
     if (madeWith.protocols.length === 0) problems.push(stampProblem());
@@ -2128,9 +2167,9 @@ export class AtlasReview {
         "fields: give topicKey, such as velmor-syndrome, and topicLabel for a new topic." });
     } else if (recheckOf === undefined && topicKey !== undefined) {
       const stored = state.topics.find(({ canonicalKey }) => canonicalKey === topicKey);
-      const queued = intents.find((intent) => intent.status === "PENDING" && intent.payload.kind === "accept" &&
+      const queued = intents.find((intent) => intent.status === "PENDING" && intent.payload?.kind === "accept" &&
         intent.payload.topic.key === topicKey && intent.payload.topic.label !== null);
-      const queuedLabel = queued?.payload.kind === "accept" ? queued.payload.topic.label : null;
+      const queuedLabel = queued?.payload?.kind === "accept" ? queued.payload.topic.label : null;
       // The card's label goes with the card's key only; another key takes the owner's label.
       const label = request.topicLabel ?? (topicKey === cardTopic?.key ? cardTopic.label : undefined);
       if (stored !== undefined) {
@@ -2348,7 +2387,7 @@ export class AtlasReview {
     }
     const accept = intents.find((intent) => intent.intentKind === "accept" && intent.publicNumber === resolved &&
       intent.status === "COMPLETED");
-    if (accept === undefined || accept.payload.kind !== "accept") {
+    if (accept === undefined || accept.payload?.kind !== "accept") {
       return errorOf("review_service_unavailable", `The accepted intent of ${resolved} could not be read; nothing was ` +
         "recorded.");
     }
@@ -3257,7 +3296,7 @@ export class AtlasReview {
     numbers: readonly string[] = [subject],
   ): AtlasReviewResult | undefined {
     const pending = intents.filter((intent) => intent.status === "PENDING" && (numbers.includes(intent.publicNumber) ||
-      ("toPublicNumber" in intent.payload && numbers.includes(intent.payload.toPublicNumber))));
+      (intent.payload !== null && "toPublicNumber" in intent.payload && numbers.includes(intent.payload.toPublicNumber))));
     if (pending.length === 0) return undefined;
     const waits = (candidate: PreparedAtlasFindingIntent) => pending.some((intent) =>
       intent.intentKind === candidate.payload.kind && intent.publicNumber === subject &&
@@ -4155,6 +4194,38 @@ function linkStateOf(state: AtlasState): AtlasLinkState {
 
 // Views ---------------------------------------------------------------------------------------------------------------
 
+/** A later completed request of the same kind makes a refusal obsolete in the owner's current view.
+ * Do not mistake a different link or a narrower erasure for a repair of the failed one. */
+function madeGood(intent: AtlasIntentView, history: readonly AtlasIntentView[]): boolean {
+  if (intent.status !== "FAILED") return false;
+  return history.some((later) => {
+    if (later.status !== "COMPLETED" || later.queuePosition <= intent.queuePosition ||
+      later.publicNumber !== intent.publicNumber || later.intentKind !== intent.intentKind) return false;
+    if (later.retryOfIntentId === intent.intentId) return true;
+    const failed = intent.payload, completed = later.payload;
+    if (intent.intentKind === "link" || intent.intentKind === "unlink") {
+      return failed !== null && completed !== null && "toPublicNumber" in failed &&
+        "toPublicNumber" in completed && failed.toPublicNumber === completed.toPublicNumber &&
+        failed.relation === completed.relation;
+    }
+    if (failed?.kind === "erase" && failed.scope === "all_versions")
+      return completed?.kind === "erase" && completed.scope === "all_versions";
+    return true;
+  });
+}
+
+function refusalExplanation(intent: AtlasIntentView): string | null {
+  if (intent.failureCode === null) return null;
+  const reason = ATLAS_FAILURE_EXPLANATIONS[intent.failureCode];
+  if (intent.intentKind === "withdraw")
+    return reason + "; this withdrawal did not take the finding down; ask for the withdrawal again";
+  if (intent.intentKind === "erase")
+    return reason + "; this erasure did not remove the wording; ask for the erasure again";
+  if (intent.intentKind === "revise" && intent.failureCode === "ATLAS_VERSION_STALE")
+    return reason + "; send the edit again with the latest version";
+  return reason;
+}
+
 function intentView(intent: AtlasIntentView): z.infer<typeof intentViewSchema> {
   return {
     intentId: intent.intentId,
@@ -4163,7 +4234,7 @@ function intentView(intent: AtlasIntentView): z.infer<typeof intentViewSchema> {
     status: intent.status,
     createdAt: intent.createdAt,
     failureCode: intent.failureCode,
-    explanation: intent.failureCode === null ? null : ATLAS_FAILURE_EXPLANATIONS[intent.failureCode],
+    explanation: refusalExplanation(intent),
   };
 }
 
@@ -4175,11 +4246,14 @@ function statusSentence(status: AtlasStatus): string {
   const earlier = status.earlierSearchRule
     ? " This finding was accepted under the earlier search rule. Its record has no separate proof of zero records." : "";
   if (status.version === null) {
-    return status.intent?.status === "FAILED"
+    const refused = status.intents.filter((intent) => intent.status === "FAILED" && intent.intentId !== status.intent?.intentId);
+    const later = refused.length === 0 ? "" : ` Refused by the writer: ${refused.map((intent) =>
+      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}.`;
+    return (status.intent?.status === "FAILED"
       ? `The Atlas writer refused ${status.atlasNumber}'s accept with ${status.intent.failureCode}: ` +
         `${status.intent.explanation}. Accept its card item again to retry under the same number.`
       : `${status.atlasNumber} waits for the Atlas writer (about 5 minutes)` +
-        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.${earlier}`;
+        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.${earlier}`) + later;
   }
   const links = status.links.filter(({ withdrawn }) => !withdrawn);
   const refused = status.intents.filter(({ status: state }) => state === "FAILED");
@@ -4730,6 +4804,7 @@ function applyIntegrityReviews(
   plan: SourcePlan,
   reviews: readonly PublicationIntegrityAssessment[] | undefined,
   wording: string,
+  recheckOf?: string,
 ): void {
   for (const review of reviews ?? []) {
     const source = plan.sources.find(({ identifiers }) => identifiers.some(({ scheme, value }) =>
@@ -4737,7 +4812,9 @@ function applyIntegrityReviews(
     if (source === undefined || review.assessed_claim !== wording ||
         review.publication_status !== source.check.retractionStatus) {
       plan.problems.push({ code: "source_conflict",
-        message: "A publication-integrity review must name this finding's exact source, current checked status and final wording." });
+        message: recheckOf === undefined
+          ? "A publication-integrity review must name this finding's exact source, current checked status and final wording."
+          : `A publication-integrity review must name the exact source, current checked status and latest wording of ${recheckOf}, not the card's wording. Inspect the finding again.` });
       continue;
     }
     if (source.integrityAssessment !== undefined) {

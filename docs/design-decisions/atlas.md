@@ -1,5 +1,24 @@
 ## The Atlas and cards
 
+<a id="crisis-help"></a>
+
+**25 December 2026 · Every Atlas page has a crisis help line (owner answer 576a).**
+
+The owner chose the same quiet help box below the main content and above the footer
+on every Atlas page, including errors, with “Crisis help” last in the header
+navigation. The link jumps to the box and moves focus to it; the box links to
+IASP's helpline page in the same tab without a referrer. No country or number is
+named. Owner answer 577 (3a, 25 December 2026) changes only the link text to
+"look for a helpline in your country": the linked page cannot promise a free
+helpline everywhere. The address, link settings and the rest of the box stay.
+
+Why: help must be reachable even if a finding is not marked as being about suicide
+or self-harm. It must also be reachable from lists, the map and changes pages,
+which can mention a finding without being about it.
+Not chosen: a tick on a finding, a declared topic field, or matching words in
+the text. Those approaches can silently omit help, including when the content
+or its language changes.
+
 <a id="dossier-youtube-use"></a>
 
 **23 December 2026 · Check declared YouTube use before saving a dossier.**
@@ -197,3 +216,9 @@ origin, partner, filter, alias, search and lookup. A tag-read failure leaves ord
 ordinary search available without tags; a failed tag-filtered list answers 503, not a cached empty list.
 The existing cache can hold a previous snapshot for 60 seconds. The owner can inspect the held
 list and verdict privately. No setting change or release is authorized by this draft.
+
+<a id="reviewer-checked-claim-source"></a>
+
+**A reviewer may name sources that confirm an exact sentence that the Atlas's reading still marks unverified.**\
+Why: the reading only sees the evidence kept with the finding; a declaration or a register may confirm a sentence without being in that evidence. Only the main reviewer records one to four sources, confirming every claim in the sentence and never an accusation of wrongdoing. The records do not change the verdict, reading, digest, removal, noindex, hidden topic or exclusion of a person's sentence from lookup. The note is limited to the seven main text fields; a repeat outside them voids it.\
+Not done: auto-checking the source, new verdict kind, or treating a source recorded by reviewers as the same as a source supported by the stored reading. A removal anywhere or a stored dispute about a person ends the record; erasure deletes both tables' rows and prevents new ones. · Decided: 25 Dec 2026 (owner 578b and W60 GO).

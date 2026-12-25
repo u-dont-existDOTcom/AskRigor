@@ -74,6 +74,27 @@ describe("AskRigor Chat/Work authority policy", () => {
     expect(policy.ownerAuthority).toMatchObject({ paidModelInferenceAllowed: false, maximumModelApiSpendUsd: 0 });
   });
 
+  it("retains the earlier spending decisions but dates the retirement for dev accounts and describes the current files", () => {
+    for (const id of ["OWNER_ANSWER_298B", "OWNER_ANSWER_301A", "OWNER_ANSWER_497B"]) {
+      const decision = policy.paidModelInferenceDecisions?.find(({ decisionId }) => decisionId === id);
+      expect(decision?.ceiling.note).toContain("2026-12-23");
+      expect(decision?.ceiling.note).toContain("retired");
+    }
+    const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+    const map = read("docs/privacy-data-map.md").split("\n");
+    for (const prefix of ["| AskRigor's own planning call on", "| AskRigor's own review of a draft answer on"]) {
+      const row = map.find((line) => line.startsWith(prefix))!;
+      expect(row).not.toContain("_ACCOUNT_DAILY_CALLS");
+      expect(row).toContain("account_calls");
+      expect(row).toContain("shared");
+    }
+    const spending = read("docs/design-decisions/spending.md");
+    expect(spending).toContain("8 December 2026, 19:46 UTC");
+    expect(spending).toContain("before either serves any other account");
+    const switches = JSON.parse(read("docs/switches.json"));
+    expect(switches.switches.find(({id}: {id: string}) => id === "research-planner").paid).toContain("USD 1.5 a day");
+  });
+
   it("refuses a nonzero ceiling without a decision that names its date, scope, funding and ceiling", () => {
     const opened: ChatWorkPolicy = {
       ...policy,

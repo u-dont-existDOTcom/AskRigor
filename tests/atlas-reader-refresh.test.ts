@@ -11,7 +11,7 @@ vi.mock("../apps/research-mcp/src/atlas/person-dispute-pages.js", async importOr
 
 it("keeps exact pinned release-build bytes for all Atlas page families with reader pages off", async () => {
   const reference = JSON.parse(await readFile(new URL("./fixtures/atlas-reader-refresh-main.json", import.meta.url), "utf8"));
-  expect(reference.made.commit).toBe("50e4230d4f93721979b0b749773daebf4d399aae");
+  expect(reference.made.commit).toBe("588205b5850055bfd03238acc7736fb09412add3");
   const off = await atlasReaderRefreshScenario();
   expect(Object.keys(off)).toHaveLength(74);
   expect(off["person mark /atlas/findings/P-1001/person"]?.status).toBe(200);
@@ -24,4 +24,31 @@ it("retains the separate reader stylesheet without changing the existing stylesh
   expect(on["public /atlas/atlas.css"]?.body).toContain("h1.takeaway");
   expect(off["public /atlas/atlas.css"]?.body).not.toContain("h1.takeaway");
   expect(on["public /atlas/findings/P-1001"]?.body).toContain("class=\"label-line\"");
+});
+
+it.each([false, true])("keeps the approved crisis help on every HTML page (readerPages=%s)", async readerPages => {
+  const pages = await atlasReaderRefreshScenario(readerPages, readerPages);
+  const help = '<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+    '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
+    'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>';
+  const assetsOrDownloads = /(?:\/atlas\/atlas\.css|\/atlas\/sitemap\.xml|\/atlas\/users\.svg|\/download)$/u;
+  let htmlPages = 0;
+  for (const [path, { body }] of Object.entries(pages)) {
+    if (assetsOrDownloads.test(path)) {
+      expect(body, path).not.toContain('<aside id="help"');
+      continue;
+    }
+    htmlPages++;
+    expect(body, path).toMatch(/^<!doctype html>/u);
+    expect(body.match(/<a href="#help">Crisis help<\/a>/gu), path).toHaveLength(1);
+    expect(body.match(/id="help"/gu), path).toHaveLength(1);
+    expect(body.match(/<details class="phone-menu">/gu) ?? [], path).toHaveLength(readerPages ? 1 : 0);
+    expect(body.match(/<a class="crisis" href="#help">Crisis help<\/a>/gu) ?? [], path).toHaveLength(readerPages ? 1 : 0);
+    expect(body.match(/id="atlas-phone-query"/gu) ?? [], path).toHaveLength(readerPages ? 1 : 0);
+    expect(body, path).toContain(help);
+    expect(body.indexOf(help), path).toBeGreaterThan(body.indexOf("</main>"));
+    expect(body.indexOf(help) + help.length, path).toBeLessThan(body.indexOf("<footer"));
+  }
+  expect(htmlPages).toBe(readerPages ? 77 : 68);
 });

@@ -38,6 +38,8 @@ export interface AtlasReaderText {
   howMuch: string;
   /** Why the finding's grade (its certainty) is what it is, in a few words. */
   howSureWhy: string;
+  /** The proposition this certainty rating is about, after “How sure are we that”. */
+  sureOf?: string;
   /** Whom it applies to, in everyday words, and whom it wasn't tested in when that matters. */
   who: string;
   /** What was studied: the kind of study, how many people, who, where and when. */
@@ -111,12 +113,13 @@ export const ATLAS_READER_TEXT_LIMITS = {
   question: 160,
   howMuch: 420,
   howSureWhy: 200,
+  sureOf: 100,
   who: 200,
   studied: 260,
   means: 720,
   wouldChange: 300,
   numbersFrom: 6,
-  checkedBy: 200,
+  checkedBy: 290,
   howMuchLine: 130,
   studyScale: 120,
   studyRows: 6,
@@ -249,6 +252,7 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
     ["checkedBy", text.checkedBy, limits.checkedBy],
   ];
   for (const [field, value, limit] of texts) problems.push(...shownTextProblems(field, value, limit));
+  if (text.sureOf !== undefined) problems.push(...shownTextProblems("sureOf", text.sureOf, limits.sureOf));
   if (words(text.title) > limits.titleWords) problems.push(`title: more than ${limits.titleWords} words`);
   const howMuchNumbers = new Set(numbersIn(text.howMuch));
   for (const number of numbersIn(text.title)) {
@@ -282,7 +286,6 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
  */
 export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1284": {
-    findingDigest: "c790d26314cc06a25c278571b739c84f38d083d680da933bf25ab9011bc79780",
     title: "One US study linked vaccine aluminum to slightly more asthma; Denmark's didn't",
     question: "Is the aluminum in baby vaccines linked to asthma?",
     howMuch: "About 2 in 100 US children without eczema had lasting asthma between ages 2 and 5 (children with " +
@@ -339,136 +342,86 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     },
   },
   "P-1283": {
-    findingDigest: "9401d81c4f59885f76b957baab02dba39677c895c83068b4076d709651c7e99f",
-    title: "In 89 coastal hunter-gatherer groups, inequality tracked aquatic diets, not population density",
-    question: "Why did some hunter-gatherer peoples develop ranks and slavery while others stayed fairly equal?",
-    howMuch: "Not about health. Inequality was scored 0 to 3 (unequal food sharing, ranks within kin groups, " +
-      "slavery) in 89 groups from California to southeast Alaska; the full range occurred (counts per score aren't " +
-      "in the text read). Reliance on aquatic food (mainly fish), owned fishing sites, place and language " +
-      "explained 71% of the differences; in another model, population density and political-unit size showed no " +
-      "clear link.",
-    howSureWhy: "A careful comparison of many societies that allows for place, but not fully for related " +
-      "languages; it is one study of one region, from records at one point in time, and it shows links, not causes.",
-    who: "Hunter-gatherer peoples of the Pacific coast from California to southeast Alaska, around the time of " +
-      "European contact. It may not hold for farmers, inland foragers or other regions.",
-    studied: "A comparison of 89 Indigenous groups (34 on the Northwest Coast, 55 in California; most with several " +
-      "political units), using historical records, population and environmental data to test 10 measures of 4 " +
-      "theories, allowing for place and related languages.",
-    means: "Societies relying more on aquatic food (mainly fish), with owned fishing sites, were more unequal. The " +
-      "authors argue dense, predictable salmon and other fish runs let a few people, usually a leading kin group, " +
-      "control them, while southern foods like acorns were too spread out. Crowding, political-unit size, scarce " +
-      "food per person and raiding mattered little. It doesn't prove aquatic food caused inequality: the records " +
-      "are one snapshot in time; in one model, living farther north mattered almost as much as aquatic food; and " +
-      "groups with related languages resembled each other more than the models explain. The authors call the " +
-      "population and conflict results preliminary and say evidence over time is needed.",
-    wouldChange: "Independent tests in other regions and peoples, models that better account for related languages " +
-      "and other hidden shared causes, and studies tracking how inequality arose over time, such as archaeology.",
-    numbersFrom: ["doi:10.1073/pnas.2016134118"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Aquatic food, owned fishing sites, place and language explained 71% of differences; density and " +
-      "political-unit size: no clear link",
+    findingDigest: "5cdc991ef4b782874b63d56b9427f4863c1b146acc25382bad071d68961d8c97",
+    title: "California-to-Alaska hunter-gatherers: more aquatic food linked to more inequality",
+    question: "What went with inequality, such as ranks within kin groups and slavery, among hunter-gatherers from California to Alaska?",
+    howMuch: "Groups, not people, were scored: each of 89 got 0 to 3, one point each for unequal sharing of food and goods, ranks within kin groups, and slavery. The 34 Northwest Coast groups averaged 2.7 (diet about 80% aquatic, mainly salmon), the 55 California groups 0.5 (about 23%), though California was more crowded (0.62 against 0.36 people per square kilometer). Diet shares are estimates from old records.",
+    sureOf: "hunter-gatherer groups that ate more aquatic food were more unequal",
+    howSureWhy: "The link is clear, but the biggest fish-eaters lived farther north, and living north went with inequality almost as strongly, so fish and place can't be fully told apart. It is one moment in time.",
+    who: "Hunter-gatherers from southern California to southeast Alaska around first contact with Europeans, many of them inland. Not studied: the Chumash (no data), farmers, other regions or modern societies.",
+    studied: "89 Indigenous groups, from records made mostly in the first half of the 20th century, from people describing their grandparents' time. Four explanations were tested: scarce food, crowding or community size, raiding, and control of rich food sites.",
+    means: "Owned fishing sites went with more inequality. Owned plant-gathering sites were nearly as common in the more equal California groups. The authors think a few could control rich salmon runs, but didn't measure food concentration. Scarce food, crowding and community size showed little or no link; the authors call this preliminary. Raiding, far commoner on the Northwest Coast, added little; they think it likelier a result, but can't rule out a cause. In a study of 408 societies, farmers too, larger peoples more often had inherited classes. A critic says the score is circular, as it counts unequal food; the authors say it counts how food was shared. All this shows a link, not a cause.",
+    wouldChange: "Other teams' tests in other regions, methods that better separate diet from place and shared ancestry, and archaeology showing what came first: fishing, crowding, raiding or inequality.",
+    numbersFrom: [
+      "doi:10.1073/pnas.2016134118",
+      "doi:10.1007/s10814-025-09215-y",
+      "doi:10.1017/ehs.2021.32"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the main paper's full text and parts of two others; the finding was checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Inequality score (0–3): Northwest Coast 2.7 (diet about 80% aquatic), California 0.5 (about 23%); cause not shown"
   },
   "P-1279": {
     findingDigest: "89bbe06b71e6d117e4dea48fbc555ad6717b379ae1d42f7936dc5d3a241a38d7",
-    title: "In 1,173 archaeological sites, house sizes were more unequal in top-ranked settlements",
-    question: "Were house sizes more unequal in past settlements at the top of their local size ranking than in " +
-      "small ones at the bottom?",
-    howMuch: "Not counted in people. It measured how unequal house sizes were at each of 1,173 sites, on a scale " +
-      "from 0 (all the same) to 1. The 121 sites before or without common farming averaged 0.22. In the thousands " +
-      "of years between farming becoming common and the rise of large empires, settlements at the top of their " +
-      "local size ranking averaged about 0.10 higher than those at the bottom, and the gap tended to grow.",
-    howSureWhy: "Sites worldwide over thousands of years show a fairly consistent pattern, but house size only " +
-      "stands in for wealth, the sites are those researchers could get data for, and it shows links, not causes.",
-    who: "Preindustrial societies with measurable house remains, from before farming to about AD 1 in Eurasia and " +
-      "AD 1500 in the Americas. Highly mobile and tropical societies are under-represented.",
-    studied: "A comparison of 47,019 house remains at 1,173 archaeological sites spanning over 10,000 years, " +
-      "mostly in Asia, Europe and the Americas (14 in Africa, 24 in Oceania), each scored by its rank and the " +
-      "number of tiers in its local settlement hierarchy.",
-    means: "On average, house sizes were most unequal in the largest, top-ranked settlements, and the gap tended " +
-      "to grow; small settlements outside such hierarchies stayed fairly equal long after farming began. A " +
-      "combined score of a site's rank and hierarchy tiers predicted inequality in all 4 periods after farming " +
-      "became common, but not before or without farming, so the link isn't only about when farming arrived. Where " +
-      "land rather than labor limited farming, inequality was also higher, and much of the variation stays " +
-      "unexplained. It doesn't show that hierarchy caused inequality or the reverse: the authors ask which came " +
-      "first. House-size inequality is a rough guide to wealth inequality and probably understates it.",
-    wouldChange: "Independent, more representative samples with direct measures of wealth, more sites from " +
-      "under-represented mobile and tropical societies, Africa and Oceania, and studies designed to test whether " +
-      "settlement hierarchy causes inequality or the reverse.",
-    numbersFrom: ["doi:10.1073/pnas.2400691122"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "From common farming to large empires, top-ranked sites averaged about 0.10 more house-size " +
-      "inequality than bottom ones (0 to 1)",
+    title: "Past settlements ranked largest locally tended to have more unequal house sizes",
+    question: "Were house sizes more unequal in past settlements ranked largest in their area than in those ranked smallest?",
+    howMuch: "Houses, not people: 1,173 sites scored 0 (all the same size) to 1 (most unequal); average 0.30, or 0.22 at the 121 where farming wasn't common. Our example: nine in ten houses alike, the tenth six times as big, gives 0.30; four times as big, about 0.20. From early farming to empires, sites ranked largest in their area averaged about 0.10 above the smallest. The gap tended to grow; other differences may explain some.",
+    sureOf: "past settlements ranked largest in their area had more unequal house sizes",
+    howSureWhy: "A fairly consistent link worldwide, not proof of cause. House size only stands in for wealth, sites were picked by available data, and grand buildings, dug more often, can skew scores.",
+    who: "Preindustrial societies with measurable house remains. Sites after about AD 1 in Eurasia or AD 1500 in the Americas weren't sought systematically, but many Roman-age ones in Britain are included.",
+    studied: "47,019 house remains at 1,173 sites over 10,000 years, mostly Asia, Europe and the Americas (14 in Africa, 24 in Oceania). Each site's size rank was relative to other settlements in its area.",
+    means: "A link, not a cause: the authors leave open which came first, unequal houses or size ranking. With farming and other factors counted in, the link held in all 4 periods after farming spread. Before that no clear link showed, but most sites then weren't in a ranking. There are exceptions: some high-ranked Greek towns had very equal houses. Two later studies, one with largely the same data, asked about actual size, not local rank. In Southwest Asia, larger settlements were clearly more unequal only in states and empires; in central Europe's Carpathian Basin, they weren't found to be.",
+    wouldChange: "Independent, more representative samples with direct measures of wealth, more sites from under-represented mobile and tropical societies, Africa and Oceania, and studies designed to test whether ranking among settlements causes unequal houses, or the reverse.",
+    numbersFrom: [
+      "doi:10.1073/pnas.2400691122",
+      "doi:10.1126/sciadv.adu0323",
+      "doi:10.1371/journal.pone.0355479"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the main paper's full text and parts of two others; the finding was checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Early farming to empires, house-size inequality (0 all alike, 1 most unequal): largest-ranked sites about 0.10 above smallest"
   },
   "P-1276": {
     findingDigest: "306a30b0244198fa68117acfa1ec2f5e697964c0302f8f652bc46a75892eaff1",
-    title: "Saying visitors were donors made senior congressional meetings far more common",
-    question: "Does being known as a campaign donor make a meeting with your member of Congress or their chief of " +
-      "staff more likely?",
-    howMuch: "Offices were assigned at random to hear that the visitors were local campaign donors (64 offices) or " +
-      "only local constituents (127). Of the 64, 8 (12.5 in 100) offered a meeting with the member of Congress or " +
-      "chief of staff; of the 127, 3 (2.4 in 100) did: 10.1 more in 100 (range worked out from these counts: 2.7 " +
-      "to 20.5 more). About half of all offices offered some meeting either way, mostly with less senior staff.",
-    howSureWhy: "A real experiment that assigned offices at random, but small: the result rests on 11 meetings " +
-      "with a member or chief of staff, from one group's requests to one party's members about one bill in 2013.",
-    who: "Offices of 191 US House members of one party in 2013 who hadn't cosponsored the bill a liberal advocacy " +
-      "group was backing. It measured who met the visitors, not whether votes or laws changed.",
-    studied: "A randomized field experiment: in June to August 2013 a political group emailed 191 House offices " +
-      "asking for meetings with its local members who had given to campaigns; at random, a third of the offices " +
-      "were told the visitors were donors.",
-    means: "Revealing that the visitors were donors made the most senior officials, the member of Congress or " +
-      "chief of staff, far more likely to meet them, though such meetings stayed uncommon; offices offered some " +
-      "meeting about as often either way. It shows access, not that donations bought votes or laws, and the " +
-      "requests said only that the visitors were campaign donors, not that they had given to that member. It can't " +
-      "tell why offices responded: they may have hoped for donations, or expected donors to know more, care more " +
-      "or be a better guide to party activists' views. With so few top-level meetings, the true gap could be " +
-      "smaller or larger.",
-    wouldChange: "Repeat experiments with other groups, issues, parties and election cycles, and studies of why " +
-      "offices give donors more access and whether that access changes how officials vote or which laws pass.",
-    numbersFrom: ["doi:10.1111/ajps.12180"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Offered a meeting with the member or chief of staff: 12.5 in 100 offices told visitors were " +
-      "donors, against 2.4 in 100 when not",
+    title: "In one test, saying visitors were donors got more top-level congressional meetings",
+    question: "Does telling a US House office that visitors are campaign donors get them a meeting with the member or chief of staff?",
+    howMuch: "All visitors were local campaign donors. At random, offices were told so (64) or told only that they were constituents (127). A meeting with the member of Congress or chief of staff took place at 8 of the 64 (12.5 in 100) and 3 of the 127 (2.4 in 100): 10.1 more in 100. With so few, the true gap could be 2.7 to 20.5 (AskRigor's sum). About half of all offices gave some meeting, mostly with less senior staff.",
+    sureOf: "telling House offices that visitors are donors gets the visitors more senior meetings",
+    howSureWhy: "Offices were assigned by chance, but it rests on 11 top-level meetings, one group and one bill. It held after allowing for five comparisons; one overall test was borderline. No repeat was found.",
+    who: "Offices of 191 US House members of one party in 2013 who hadn't signed on to a bill to ban a chemical. It measured who met the visitors, not whether votes or laws changed.",
+    studied: "A randomized field experiment: in June to August 2013 a liberal group backing the bill asked 191 House offices to meet about a dozen local people from the group, all past campaign donors. A third of offices, picked at random, were told so.",
+    means: "It shows access, not bought votes or laws, nor what one person gets by saying they donate. The bill never came to a vote, and the same small share of offices in both groups signed on to it. Donors didn't clearly get more meetings, only more senior ones. For the lawmaker alone (5 of 64 against 3 of 127), the gap could be chance. In two experiments about any meeting or reply, donors did no clearly better than constituents or voters: 436 congressional staffers judged a made-up request; 1,392 US local governments got a records request. Offices weren't told the donations went to their own member, but may have assumed it. The group's staff knew who was told, a possible bias, but used scripts.",
+    wouldChange: "Repeat experiments with other groups, issues, parties and election cycles, and studies of whether and why offices give donors more access, and whether that changes how officials vote or which laws pass.",
+    numbersFrom: [
+      "doi:10.1111/ajps.12180",
+      "doi:10.1177/10659129221098743",
+      "doi:10.30636/jbpa.32.111"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the paper's full text and parts of two others; finding checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Gave a meeting with the lawmaker or chief of staff: 8 of 64 offices told visitors were donors, 3 of 127 not told"
   },
   "P-1251": {
-    findingDigest: "00b7a7b9824584a1b65e75d5e6725810d8afbb62708bf8131807fb2bcae39f66",
+    findingDigest: "ef6203fee9fec0ee8dc4f24e3e7f56d6e9f58b4b11e0067515c9467adc4575dc",
     title: "Emotional awareness and expression therapy eased older veterans' pain more than CBT",
     question: "Does emotional awareness and expression therapy ease chronic pain more than CBT?",
-    howMuch: "In the larger veteran trial, right after treatment 63 in 100 given emotional awareness and " +
-      "expression therapy (EAET) got at least 30% pain relief, against 17 in 100 with cognitive behavioral therapy " +
-      "(CBT, the usual talk therapy for pain); at 6 months, 41 against 14. In the smaller one, after treatment: 10 " +
-      "of 24 against 1 of 23 who finished. In fibromyalgia, EAET didn't clearly beat CBT on average pain or 30% " +
-      "relief.",
-    howSureWhy: "Two randomized veteran trials agree, but both are small, 92% men and from one team, and a " +
-      "developer of EAET worked on all three trials. In fibromyalgia it beat CBT on only some measures.",
-    who: "Older veterans (average age 72-74, 92% men) with lasting muscle or joint pain, and adults with " +
-      "fibromyalgia. One veteran trial excluded people whose main pain was hip or knee arthritis or nerve pain.",
-    studied: "Two trials at a Los Angeles veterans' hospital assigned 53 veterans (2017 to 2019) and 126 (2019 to " +
-      "2023) at random to 9 sessions of EAET or CBT; a Michigan trial assigned 230 adults with fibromyalgia at " +
-      "random to 8 sessions of EAET, CBT or education.",
-    means: "In older veterans, EAET, which helps people face and express emotions they avoid, cut pain more than " +
-      "CBT, and more had their pain at least halved right after treatment. In fibromyalgia it didn't differ from " +
-      "CBT on average pain or most other measures, nor from education classes on average pain, but more people had " +
-      "their pain at least halved at 6 months (22.5 against 8.3 in 100 with CBT). The veteran trials were small " +
-      "and mostly men; in the larger one, 37 in 100 had PTSD, which may have helped EAET, and the therapists' " +
-      "backgrounds differed between the two therapies. A developer of EAET who worked on all three trials reported " +
-      "in 2024 being paid to train health professionals in it.",
-    wouldChange: "Larger trials by other teams, in younger people, women and people who aren't veterans, with " +
-      "different kinds of chronic pain.",
-    numbersFrom: ["doi:10.1001/jamanetworkopen.2024.15842","doi:10.1093/pm/pnaa145","doi:10.1097/j.pain.0000000000001036"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the three trials' full texts, and checked sentence by sentence " +
-      "against them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Larger veteran trial, 30%+ relief: 63 in 100 on EAET against 17 on CBT, 41 against 14 at 6 " +
-      "months; fibromyalgia: no clear edge",
+    howMuch: "Larger veteran trial: pain reduced by at least 30% in 63 in 100 on emotional awareness and expression therapy (EAET) vs 17 on cognitive behavioral therapy (CBT, usual talk therapy for pain); 6 months later, 40 vs 14. Average pain fell 2.2 out of 10 vs 0.6; at 6 months 1.3 vs 0.3. In fibromyalgia, EAET didn't clearly beat CBT on average pain or 30% relief.",
+    sureOf: "emotional awareness and expression therapy eases older veterans' pain more than CBT",
+    howSureWhy: "Both veteran trials found less pain with EAET, but they were small, by one team with a developer of EAET, and patients knew their therapy. In the larger, CBT had more trainee therapists than EAET.",
+    who: "Older US veterans (average 72-74, 92% men) with lasting muscle or joint pain, not nerve pain or only hip or knee arthritis. The fibromyalgia trial: adults averaging 49, 94% women.",
+    studied: "LA veterans' hospital trials (2020, 2024): 53 and 126 veterans assigned at random to 9 EAET or CBT sessions. Michigan: 230 adults with fibromyalgia, a condition involving widespread pain, assigned at random in groups to 8 sessions of EAET, CBT or education.",
+    means: "In EAET, people face avoided feelings tied to trauma or stress, such as grief or rage, and put them into words; in CBT they learn coping skills such as muscle relaxation. In the larger veteran trial, EAET also did better on depression and felt change, not clearly on pain disrupting life. In the smaller, about 4 in 10 on EAET got at least 30% relief; on CBT, one person. In fibromyalgia, average pain (the main measure) didn't clearly differ at 6 months; EAET did better on 3 side measures: symptoms, widespread pain, pain halved (22.5 vs 8.3 in 100). Some there had worse pain or sleep on EAET, mostly briefly; a few veterans had worse pain on either. An EAET developer who is paid to teach it worked on all 3 trials.",
+    wouldChange: "Larger trials by independent teams, in younger people, women and people who aren't veterans, with different kinds of chronic pain. Larger trials against CBT are already running, but none is fully independent: a developer of EAET or the veterans' team takes part in each.",
+    numbersFrom: [
+      "doi:10.1001/jamanetworkopen.2024.15842",
+      "doi:10.1093/pm/pnaa145",
+      "doi:10.1097/j.pain.0000000000001036"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from two trials' full texts, one's abstract and one's register entry; the finding was checked by two other Claude agents. Gemini 4 (Google) read an earlier version. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Older veterans with pain reduced by at least 30%: 63 in 100 on EAET, 17 on CBT; 6 months: 40 vs 14"
   },
   "P-1248": {
-    findingDigest: "8b6c6372afdd3ffd0903b691d1cd9d5207c58b5d0844187cf4e99f0834e8b532",
     title: "MDMA results can differ with the product taken and how it's given",
     question: "Why do reports about MDMA's safety and benefits sometimes disagree?",
     howMuch: "A guide to reading MDMA evidence, backed by careful but small lab trials. Blood sodium fell too " +
@@ -497,7 +450,6 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1247": {
-    findingDigest: "92edb83cd15c5b47875bb6a7b2a981ef1b344d0e4dd125b4edcff48831f0b402",
     title: "Unlike research MDMA, street MDMA varies widely in strength and content",
     question: "Is the MDMA sold on the street the same as the MDMA tested in studies?",
     howMuch: "Of 222 MDMA powders or crystals seized in New South Wales, Australia (2021 to 2025), purity " +
@@ -527,7 +479,6 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1246": {
-    findingDigest: "3ced243ab999fe8127bacf84735be06707561431b80b56cabdb019284741130c",
     title: "MDMA often pushed blood sodium below normal, except in one fluid-limited study",
     question: "Can the way MDMA is taken, such as how much people drink or how hot it is, change its harms?",
     howMuch: "In careful Swiss lab trials, blood sodium fell below normal (under 135 mmol/L; 133 on average in " +
@@ -553,7 +504,6 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1245": {
-    findingDigest: "f33dabe06c815f7fd18a430bfff21bba2dc6bc567c2c09dcbe59a826ae5d7670",
     title: "A review of MDMA, empathy and emotion recognition prints self-contradicting numbers",
     question: "Can the numbers in the 2025 review of MDMA's effects on empathy and emotion recognition be trusted?",
     howMuch: "About the paper's printed numbers, not people; the clashes can be seen in the published text. One " +
@@ -584,7 +534,6 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "unknown",
   },
   "P-1244": {
-    findingDigest: "e942c30f555e1aa8be460dc983aa0f1904b621102d095cdb89d02f0c89e2c0c0",
     title: "Lab tests: MDMA slightly raised concern for others but lowered fear recognition",
     question: "Does MDMA really make people better at understanding others' feelings?",
     howMuch: "In a controlled lab trial, on the higher of two MDMA doses, 21 volunteers identified fearful faces " +
@@ -615,253 +564,169 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "to 9): 4.70 on MDMA against 4.45",
   },
   "P-1242": {
-    findingDigest: "1ced3b8f3cbc4d8677a1ec65efe74b89e746d67f4e7ec93469b8fedc0583a3cb",
-    title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
-    question: "Does inviting people to stool tests prevent as many bowel cancer deaths as inviting them to " +
-      "colonoscopy?",
-    howMuch: "At 10 years, the risk of dying of bowel cancer was 2.4 in 1,000 among people invited to a stool test " +
-      "(FIT) every 2 years (60 deaths in 26,719 analyzed) against 2.2 in 1,000 among those invited to one " +
-      "colonoscopy (55 in 26,332), whether they went or not: 0.2 more in 1,000 with the stool test (95% range 0.6 " +
-      "fewer to 1.0 more), under the 1.6 more in 1,000 the trial allowed for counting it as no worse.",
-    howSureWhy: "A large randomized trial, but bowel cancer deaths were rare, fewer than half of each analyzed " +
-      "group took part in any screening, and 4,353 of the 57,404 assigned weren't in the main analysis.",
-    who: "Healthy people aged 50 to 69 at average risk, invited to screening in Spain. Not about people with " +
-      "symptoms, a strong family history, past bowel cancer or polyps, or inflammatory bowel disease.",
-    studied: "A trial in 15 Spanish hospitals that assigned 57,404 people aged 50 to 69 at random, from 2009 to " +
-      "2021, to an invitation to one colonoscopy or to a stool test every 2 years; the 10-year risk was worked out " +
-      "for the 53,051 in the main analysis.",
-    means: "Over 10 years, inviting people to a stool test every 2 years did not lead to meaningfully more bowel " +
-      "cancer deaths than inviting them to one colonoscopy. In the analyzed groups, more people took part in some " +
-      "form of screening when offered the stool test (about 40 against 32 in 100), and the authors say the result " +
-      "rests on take-up like this: it compares screening programs as offered, not what happens if equal shares of " +
-      "people take up each one. The trial didn't compare either with no screening, and this finding doesn't weigh " +
-      "the harms of screening.",
-    wouldChange: "Longer follow-up comparing the two, with better tracking of harms and rates worked out on the " +
-      "same groups throughout.",
-    numbersFrom: ["doi:10.1016/s0140-6736(25)00145-x"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's abstract, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "10-year risk of bowel cancer death: 2.4 in 1,000 invited to a stool test every 2 years; 2.2 in " +
-      "1,000 invited to one colonoscopy",
+    findingDigest: "05deb94ff357d42090889070d1ad4bb5a8cd93b6d8d70f608e39aadf5d4b0aa5",
+    title: "Stool-test or colonoscopy invitations: similar bowel cancer deaths; under half took part",
+    question: "Does inviting people to stool tests prevent as many bowel cancer deaths as inviting them to colonoscopy?",
+    howMuch: "Estimated bowel cancer deaths in 10 years per 1,000 invited, allowing for shorter follow-ups: 2.4 with a stool test every 2 years (60 deaths among 26,719), 2.2 with one colonoscopy (55 among 26,332). That is 0.2 more with stool tests; plausibly 0.6 fewer to 1.0 more. The trial called under 1.6 extra per 1,000 \"no worse\", a wide limit. About 40 in 100 took the stool test, about 20 in 100 the colonoscopy.",
+    sureOf: "bowel cancer deaths are about as rare after stool-test as after colonoscopy invitations",
+    howSureWhy: "A large randomized trial, but only 115 people died of bowel cancer, the limit for \"no worse\" was wide next to such small risks, and fewer than half of each group took part in the trial's screening.",
+    who: "People aged 50 to 69 in Spain who were sent an invitation, whether they went or not. Not for those with symptoms, strong family history, past bowel cancer or polyps, or inflammatory bowel disease.",
+    studied: "57,404 people at 15 Spanish hospitals, assigned at random from June 2009 on and followed to the end of 2021. 53,051 were counted; the rest couldn't be reached, had died or weren't eligible. The FIT (hidden blood) maker gave some supplies and database help.",
+    means: "Which test protects you better if you do take it isn't known. About 24 in 100 of the colonoscopy group had a stool test, half outside the trial; that makes \"no worse\" easier to reach. A later, unplanned look at those tested leaned toward colonoscopy; too few died to be sure. Major complications, such as bleeding: about 3 in 1,000 invited in each group. Per 1,000 screened it was 10 (colonoscopy group) and 8 (stool-test group), not a fair comparison. Stool-group bleeds and bowel tears followed colonoscopy for a positive test. No group went uninvited, so how many deaths either prevents is unknown.",
+    wouldChange: "Longer follow-up, harms tracked for everyone invited, and a fair comparison of people who actually have each test.",
+    numbersFrom: [
+      "doi:10.1016/s0140-6736(25)00145-x",
+      "doi:10.1016/S0140-6736(25)01372-8",
+      "doi:10.1136/gutjnl-2026-338896"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's manuscript, a letter and a later analysis; the finding was checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Bowel cancer deaths in 10 years per 1,000 invited: 2.4 to stool tests, 2.2 to colonoscopy; too few deaths to rank them"
   },
   "P-1238": {
-    findingDigest: "09e72e33395010e2bb8a5e0df65650837a771c9fde3979c8e4df7d99ea2aa8fe",
-    title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; cancer deaths unclear",
-    question: "Does offering or having a screening colonoscopy lower the chance of getting or dying of bowel " +
-      "cancer, and by how much?",
-    howMuch: "Over 13 years, the estimated chance of getting bowel cancer was 1.46 in 100 for people invited to " +
-      "one colonoscopy, against 1.80 in 100 for those not invited: about 3 fewer in 1,000 (range 1.7 to 5.4 " +
-      "fewer). Bowel cancer deaths: 0.41 against 0.47 in 100, about 0.6 fewer in 1,000, but the range runs from " +
-      "1.6 fewer to 0.4 more, so there may be no difference. Only 42 in 100 invited went.",
-    howSureWhy: "A large trial that assigned people at random, but fewer than half of those invited had the " +
-      "colonoscopy, and cancer deaths were too few to show a clear difference.",
-    who: "People aged 55 to 64 drawn from population registries in Norway, Poland and Sweden, so at average risk " +
-      "as a group. Not about colonoscopy for symptoms or for people at high risk.",
-    studied: "A trial that assigned 84,583 people aged 55 to 64 in Norway, Poland and Sweden at random, 1 to " +
-      "2, to an invitation to one colonoscopy or to no screening, followed for 13 years " +
-      "in national registries.",
-    means: "One invitation to colonoscopy modestly cut new bowel cancers, mostly in the lower colon and rectum, " +
-      "and more clearly in men than women. Bowel cancer deaths did not clearly drop, maybe partly because, with " +
-      "better treatment, they were rarer than planned for (0.47 in 100 without screening, against 0.82 in 100 " +
-      "expected). If everyone invited had gone, the authors estimate bowel cancers would fall from about 1.8 to " +
-      "1.0 in 100, and bowel cancer deaths from 0.47 to 0.33 in 100, but the drop in deaths is still unclear. " +
-      "Deaths from any cause were about the same (16.30 against 16.34 in 100). Harms of colonoscopy were reported " +
-      "in an earlier paper, not this one. (Dividing raw counts gives 1.3 and 1.6 in 100 for cancers.)",
-    wouldChange: "Longer follow-up of this and similar trials, better tracking of harms from colonoscopy, and the " +
-      "same people counted in each group in every report.",
-    numbersFrom: ["doi:10.1016/s0140-6736(26)00508-8"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Bowel cancer over 13 years: 1.46 in 100 if invited to colonoscopy, against 1.80 in 100 if not; " +
-      "deaths: no clear difference",
+    findingDigest: "a99667490071a3d4d0d4ed304a94850de595041d78c4b6d66c01c20307501018",
+    title: "Fewer bowel cancers among people invited to colonoscopy, though most didn't go",
+    question: "Does being invited to one colonoscopy, a camera check of the bowel, lower the chance of getting or dying of bowel cancer?",
+    howMuch: "Over 13 years (measured): bowel cancer in 1.46 in 100 invited vs 1.80 not invited: 3.4 fewer in 1,000 (likely 1.7–5.4). Only 42 in 100 invited went. Bowel cancer deaths: 0.41 vs 0.47 in 100 (1.6 fewer to 0.4 more in 1,000); no clear drop. If all went, authors estimate 1.00 in 100: 8 fewer in 1,000 (likely 3.3–12.4), not measured.",
+    sureOf: "being invited to one colonoscopy lowers the chance of getting bowel cancer",
+    howSureWhy: "A large randomized invitation trial; low attendance limits what it says about taking the test, not invitation. Too few bowel cancer deaths to show a clear difference.",
+    who: "People aged 55 to 64 in Norway, Poland and Sweden, never screened before and invited once. Not about other ages, repeat colonoscopies, colonoscopy for symptoms or people at high risk.",
+    studied: "A trial that drew lots among people aged 55 to 64: 1 in 3 was invited to one colonoscopy, the others to nothing. Results cover 84,583 people in Norway, Poland and Sweden over 13 years. Dutch data (1 in 9 people, from both groups) weren't available.",
+    means: "The estimated benefit if all attended rests on assumptions; actual benefit for a person who goes and any effect on bowel cancer deaths remain uncertain. Of 11,843 who had the test in Norway, Poland and Sweden, 15 had major bleeding after a growth (polyp) was removed, none a hole in the bowel (one in excluded Dutch data), and none died of screening within 30 days. A US review found about 3 holes in 10,000. Of 9,201 answering, 20 in 100 had moderate or severe test pain. Four trials of lower-bowel checks found about 1 fewer bowel cancer death per 1,000 invited over 15 years; this trial's range allows that. None of this shows which test is better.",
+    wouldChange: "Longer follow-up of bowel cancer deaths here, though the authors aren't sure a clear drop will show. A Swedish trial with an uninvited group saw no drop in bowel cancers after about 5 years (too soon to tell); it will count deaths to the end of 2030. Long-term harm counts in both groups.",
+    numbersFrom: [
+      "doi:10.1016/s0140-6736(26)00508-8",
+      "doi:10.1001/jamainternmed.2016.0960",
+      "doi:10.7326/M22-0835",
+      "doi:10.1038/s41591-026-04225-9",
+      "doi:10.1001/jama.2021.4417"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from parts of 3 papers and 2 abstracts; other Claude agents checked the finding and test-read an earlier text. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "13 years: 3.4 fewer bowel cancers per 1,000 invited; estimated 8 fewer if all went. Deaths: no clear drop"
   },
   "P-1227": {
     findingDigest: "1f43ff5147727e21e08f3cbdf75aa3779b0482a1730d157efda454c03df888c4",
-    title: "Scyllo-inositol went with more serious medical problems in one Alzheimer's trial",
+    title: "Scyllo-inositol went with more serious medical problems in two Alzheimer's trials",
     question: "Did scyllo-inositol, a form of inositol tested as an Alzheimer's drug, cause serious harm?",
-    howMuch: "Over up to 78 weeks (less on the two higher doses, stopped early), serious medical problems hit " +
-      "about 22 in 100 people on each dose of scyllo-inositol (21.6 to 23.1, by dose) and 13 in 100 on " +
-      "dummy pills (13.3): roughly 8 to 10 more in 100. Deaths: 4 of 91 on 2,000 mg, 5 of 89 on 1,000 " +
-      "mg, 1 of 88 on 250 mg, none of 83 on dummy pills.",
-    howSureWhy: "People were given the drug or dummy pills at random, so the groups were alike; but it is one " +
-      "trial with 83 to 91 people per group, and the gap in serious problems wasn't tested for chance.",
-    who: "Adults aged 50 to 85 (average about 73) with mild to moderate Alzheimer's, given 250, 1,000 or " +
-      "2,000 mg of scyllo-inositol twice a day for up to 78 weeks. Other forms of inositol weren't " +
-      "tested.",
-    studied: "One trial at 58 sites in North America, 2007 to 2010: 353 people assigned at random to one of " +
-      "three doses or to dummy pills, for 78 weeks. The two higher doses were stopped early, after a " +
-      "48-week safety review found more infections and deaths.",
-    means: "It is a warning sign, not proof that the drug caused harm: the trial doctors judged 9 of the 10 " +
-      "deaths unrelated to it (most who died were older, with moderate Alzheimer's), the authors say " +
-      "the deaths and infections were in line with other Alzheimer's trials, and why higher doses went " +
-      "with more infections is unclear. The lowest dose was judged acceptably safe and continued, " +
-      "though it too had more serious problems than dummy pills. The drug didn't clearly help thinking " +
-      "or daily living. The trial tested only this form of inositol, as an experimental drug.",
-    wouldChange: "Independent trials that track infections and deaths, follow people after they stop the drug, and " +
-      "formally judge, case by case, whether the drug caused each problem.",
-    numbersFrom: ["doi:10.1212/wnl.0b013e3182309fa5"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Serious problems: about 22 in 100 on each dose against 13 on dummy pills; deaths: 4 of 91, 5 of " +
-      "89 and 1 of 88, against none of 83",
+    howMuch: "This isn't the usual inositol supplement. Second trial, 12 weeks: a serious medical problem, any cause, in 17 of 175 on it, 5 of 175 on dummy pills (about 10 and 3 in 100); no deaths. First trial, up to 78 weeks: 22–23 in 100 on each dose, 13 on dummies; maybe chance. The 2 higher doses stopped early, so their counts may be low. Deaths: 4 of 91 on 2,000 mg, 5 of 89 on 1,000 mg, 1 of 88 on 250 mg, 0 of 83 on dummies.",
+    sureOf: "scyllo-inositol raises the risk of serious medical problems in people with Alzheimer's",
+    howSureWhy: "Both trials assigned people at random. By our sums, chance could explain the first gap, but less easily the second. We found no journal paper on the second; the drug's makers ran both.",
+    who: "People with Alzheimer's, not ordinary inositol supplement users (usually myo-inositol). First trial: age 50–85, mild to moderate; second: 50–95, moderate to severe with agitation.",
+    studied: "First: 353 people, 58 North American sites, 2007 to 2010; 250, 1,000 or 2,000 mg or dummy pills twice a day. Second (US trial register NCT01735630): 350 people, 2012 to 2015; 1,000 mg twice a day for 4 weeks, then 250 mg twice a day, or dummy pills.",
+    means: "A warning sign, not proof that the drug caused harm. The first trial stopped its two higher doses early after more deaths and serious infections. Its own doctors judged 9 of the 10 deaths unrelated to the drug, and the authors say deaths and infections were like those in other Alzheimer's studies. But nobody on dummy pills died, the drug's maker Elan paid for the trial, and every author had ties to the makers. The paper calls the lowest dose acceptably safe; more people on it than on dummy pills had a serious problem, which could be chance. The drug didn't clearly help thinking, daily living or agitation.",
+    wouldChange: "A trial the drug's makers didn't run, with each serious problem judged case by case by people who don't know who got the drug, and patients followed after they stop.",
+    numbersFrom: [
+      "doi:10.1212/wnl.0b013e3182309fa5"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the first trial's paper and both register entries; other Claude agents checked the finding and test-read an earlier text. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Alzheimer's drug, not ordinary inositol. Serious medical problems in 12 weeks: 17 of 175 on it, 5 of 175 on dummy pills"
   },
   "P-1224": {
-    findingDigest: "778f8f43ec5953ecc0c71c2c74aefacb42f3779607448ef0c79a4aef749b3fd1",
-    title: "Resveratrol-copper didn't cut severe chemotherapy side effects overall in one small study",
-    question: "Does resveratrol with copper (the Mittra protocol) reduce the side effects of chemotherapy?",
-    howMuch: "During chemotherapy, 23 of 30 people (77 in 100) still had a severe side effect. Against 208 " +
-      "earlier patients at the same hospital, per 100 people: severe diarrhoea 10 vs 18 and hand-foot " +
-      "skin reactions 13 vs 23 (moderate ones counted too in the trial group), gaps that could be " +
-      "chance; a severe fall in infection-fighting white blood cells 60 vs 19, and fever with it 30 vs " +
-      "8.",
-    howSureWhy: "One small study with no comparison group of its own: it was compared with old hospital records, " +
-      "which the authors say missed some blood problems.",
-    who: "Adults with advanced stomach cancer (or where the gullet meets the stomach) on three-drug " +
-      "chemotherapy with docetaxel, taking small doses of resveratrol and copper three times a day, up " +
-      "to 6 months.",
-    studied: "One study at Tata Memorial Centre in Mumbai, India, 2019 to 2021: all 30 adults (median age 54, " +
-      "22 men) took resveratrol-copper with chemotherapy; their side effects were compared with records " +
-      "of 208 earlier patients there.",
-    means: "It doesn't show that resveratrol-copper protects against chemotherapy side effects: severe side " +
-      "effects overall weren't reduced, and the lower diarrhoea and hand-foot numbers rest on 3 and 4 " +
-      "people, with no test. The higher blood problems may partly reflect closer checking in a trial, " +
-      "since the authors say the old records under-counted them. Nobody was given a dummy pill, so the " +
-      "comparison is weak. The authors report no side effects from resveratrol-copper itself and call " +
-      "the fall in other side effects marked. The same trial found lower blood levels of the " +
-      "chemotherapy drug docetaxel than in 12 patients on chemotherapy alone.",
-    wouldChange: "A trial that assigns people at random to resveratrol-copper or a dummy pill and records side " +
-      "effects the same way in both groups.",
-    numbersFrom: ["doi:10.1007/s12032-022-01862-1"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "77 in 100 still had a severe side effect; severe white-cell falls hit 60 in 100, against 19 in " +
-      "100 of earlier patients",
+    findingDigest: "6706c824dc91cb621185dc511b08029591a0af6d53c91c3997abfb6f27e88c37",
+    title: "Resveratrol-copper wasn't shown to cut chemotherapy side effects in one small study",
+    question: "Do resveratrol and copper supplements (called the Mittra protocol) reduce chemotherapy side effects?",
+    howMuch: "23 of 30 takers (77 in 100) had a severe side effect; the study had hoped for 70 in 100, not the expected 90. Per 100, takers vs 208 earlier patients: severe diarrhoea 10 vs 18, moderate or severe hand-foot reactions (sore, red palms and soles) 13 vs 23, maybe chance; a severe drop in infection-fighting white blood cells 60 vs 19, fever with it 30 vs 8, too much for chance, but the groups differed in other ways too.",
+    sureOf: "taking resveratrol with copper cuts chemotherapy side effects",
+    howSureWhy: "One small study. Side effects were compared only with old hospital records, whose own report calls their blood-problem rates low, not with people treated at the same time.",
+    who: "Adults with advanced stomach cancer (or where the gullet meets the stomach) on three-drug chemotherapy with docetaxel, taking small doses of resveratrol and copper three times a day, up to 6 months.",
+    studied: "One study at Tata Memorial Centre in Mumbai, 2019 to 2021: all 30 adults (median age 54, 22 men) took resveratrol-copper with chemotherapy. Their side effects were compared with records of 208 patients treated there from 2012 to 2016.",
+    means: "It's no fair test: the earlier patients were treated years before and all on one drug mix; the trial used two. The developers' team reports far fewer non-blood side effects and no harm; old records can't show that. In their other trial, without the pair but on less capecitabine (one of the drugs), severe diarrhoea (7 in 100) and moderate or severe hand-foot reactions (9) were as rare; severe white-cell drops (21) and fever with them (5) were rarer, but not all drops were counted. Other trials without the pair: drops 12 to 64, fever mostly under 10, once 30 on higher doses. The blood results are a warning, not proof of harm. Takers had less docetaxel in their blood than 12 non-takers; effect unknown.",
+    wouldChange: "A trial that assigns people at random to resveratrol-copper or a dummy pill and records side effects the same way in both groups. In September 2026 the same hospital was enrolling people with various cancers in one, ReForM, mainly about severe mouth and skin side effects.",
+    numbersFrom: [
+      "doi:10.1007/s12032-022-01862-1",
+      "doi:10.4103/ijc.IJC_353_17",
+      "doi:10.1093/jncics/pkae054",
+      "pmid:25491381",
+      "pmid:20336533"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written from the full paper on 1 Dec; repaired by Claude Opus 5.6 from its abstract and two more papers. Finding checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Severe side effects: 23 of 30 takers. Fever with low white cells: 30 in 100 takers, 8 in past patients; no fair test"
   },
   "P-1223": {
     findingDigest: "285028cecf70232a7ba85259cd5be7ac048e6218c76346f40a860496a43e7db4",
     title: "One small study found less chemotherapy drug in the blood with resveratrol-copper",
-    question: "Could taking resveratrol with copper weaken chemotherapy by lowering the amount of drug in the " +
-      "blood?",
-    howMuch: "The study gave drug levels, not counts of people helped or harmed. It measured how much of the " +
-      "chemotherapy drug docetaxel, given into a vein, was in the blood over the 12 hours after a dose. " +
-      "In the 30 taking resveratrol-copper it averaged 58% of the amount in 12 patients on chemotherapy " +
-      "alone in the first cycle, and 65% in the second, and it left the blood faster. Whether this " +
-      "weakens chemotherapy wasn't tested.",
-    howSureWhy: "One small study: the 12 comparison patients weren't assigned at random, the drug-level part was " +
-      "too small to compare groups reliably, and tumour control wasn't compared with those 12.",
-    who: "Adults having docetaxel-based chemotherapy (here for advanced stomach cancer) who take " +
-      "resveratrol 5.6 mg with a tiny dose of copper three times a day. Other chemotherapy drugs " +
-      "weren't measured.",
-    studied: "One study at Tata Memorial Centre in Mumbai, India, 2019 to 2021: docetaxel blood levels over 12 " +
-      "hours after the dose, in the first two cycles, in all 30 people taking resveratrol-copper and in " +
-      "12 others on chemotherapy alone.",
-    means: "Less drug in the blood could mean the chemotherapy works less well, but no one tested that. The " +
-      "authors think the dose still reached enough, because blood side effects weren't lower and " +
-      "survival looked like that of earlier patients and other studies; with no random comparison, that " +
-      "can't settle it. They measured it because resveratrol affects the enzymes that break down " +
-      "docetaxel. AskRigor found no other trial of resveratrol-copper with chemotherapy that measured " +
-      "drug levels.",
-    wouldChange: "A trial that assigns people at random to chemotherapy with or without resveratrol-copper and " +
-      "measures both docetaxel levels and how the tumours respond.",
-    numbersFrom: ["doi:10.1007/s12032-022-01862-1"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Blood levels of the chemotherapy drug averaged 58% of those on chemotherapy alone in the first " +
-      "cycle, 65% in the second",
+    question: "Could the supplements resveratrol and copper weaken chemotherapy by lowering the drug level in the blood?",
+    howMuch: "The study measured how much docetaxel, a chemotherapy drug given into a vein, was in the blood over the 12 hours after a dose. With resveratrol-copper (30 people were in the study) it averaged 42% less than in 12 patients on chemotherapy alone in the first round of treatment (58% of their amount) and 35% less in the second (65%). Whether this weakens the treatment wasn't fairly tested, so it isn't known.",
+    sureOf: "resveratrol-copper lowers the level of the chemotherapy drug docetaxel in the blood",
+    howSureWhy: "One small study with only 12 comparison patients, not assigned at random. The lower level could be chance or come from other differences between the groups.",
+    who: "Adults on docetaxel chemotherapy (here with other drugs, for advanced stomach cancer) who take resveratrol 5.6 mg with a tiny dose of copper three times a day. Only docetaxel's level is given here.",
+    studied: "One study at Tata Memorial Centre in Mumbai, India, 2019 to 2021: docetaxel blood levels over 12 hours after the dose, in the first two rounds of treatment, in people taking resveratrol-copper (30 were in the study) and 12 others on chemotherapy alone.",
+    means: "This study didn't fairly test whether people on the supplements survive cancer less well. Less docetaxel in the blood could weaken chemotherapy. The authors say survival wasn't worse than in past patients (half of the 30 lived at least 16 months), but without a random comparison that can't settle it. AskRigor found no other published trial of this mix with chemotherapy that measured drug levels.",
+    wouldChange: "A trial that assigns people at random to chemotherapy with or without resveratrol-copper and measures both docetaxel levels and how the tumours respond.",
+    numbersFrom: [
+      "doi:10.1007/s12032-022-01862-1"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.5 from the full paper and checked by Gemini 4 (Google) on 1 Dec 2026. Reworded by Claude Opus 5.6 with only the abstract open. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Blood docetaxel with supplements vs chemo alone: round one 42% less, round two 35% less; may be chance, cancer effect unknown"
   },
   "P-1221": {
     findingDigest: "54af6e5d57aee300e40d74396cc3a8ffe36deb8a4d680eb9460f66c93401b9e4",
-    title: "Tiny trial: IP6 with inositol beat vitamin C on wellbeing during chemotherapy",
-    question: "Does IP6 (phytic acid) taken with inositol help women through breast-cancer chemotherapy?",
-    howMuch: "The study gave questionnaire scores out of 100, not counts of people helped; all 7 women per " +
-      "group answered once, at the end. Overall quality of life scored 78 with IP6 plus inositol and 48 " +
-      "with vitamin C; daily functioning 88 against 56; symptom scores 14 against 34, which the authors " +
-      "read as fewer side effects. White blood cells and platelets held steady with IP6 plus inositol " +
-      "and fell with vitamin C.",
-    howSureWhy: "Only 7 women per group, compared with vitamin C rather than a dummy powder, wellbeing asked only " +
-      "once at the end, and no cancer or infection outcomes.",
-    who: "Women with invasive breast cancer, after surgery, during six months of FEC chemotherapy. It " +
-      "tested IP6 and inositol together, not IP6 alone.",
-    studied: "One trial at a hospital in Zadar, Croatia, 2005 to 2007: 14 women assigned at random to 6 g a " +
-      "day of IP6 plus inositol or 6 g a day of vitamin C (called placebo) through 6 months of " +
-      "chemotherapy.",
-    means: "It hints that the women felt better, but can't show IP6 helps against cancer: whether the cancer " +
-      "came back, survival and infections weren't measured, tumour markers didn't change in either " +
-      "group, and wellbeing was asked once, at the end, of 7 women per group. Vitamin C at 6 g a day " +
-      "isn't a dummy powder, and the product mixed IP6 with inositol, so neither part was tested alone. " +
-      "The authors call it a pilot and ask for larger trials.",
-    wouldChange: "Larger independent trials that compare IP6, inositol and a powder with nothing active in it, " +
-      "measure side effects objectively, and decide in advance which health outcomes count, such as the " +
-      "cancer coming back.",
-    numbersFrom: ["doi:10.1186/1756-9966-29-12"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Quality-of-life score 78 out of 100 with IP6 plus inositol, against 48 with vitamin C, in 7 " +
-      "women per group",
+    title: "Tiny trial hints at better wellbeing during chemotherapy with IP6 plus inositol",
+    question: "Does a supplement of IP6 (phytic acid, found in plants) and inositol, a related substance, help women through breast-cancer chemotherapy?",
+    howMuch: "End-of-treatment questionnaire averages out of 100, not women helped (7 per group): wellbeing 78 with IP6 plus inositol vs 48 with vitamin C, daily function 88 vs 56 (higher better), symptoms 14 vs 34 (authors interpret lower as better). No starting scores. White blood cell counts fell 42% with vitamin C, barely changed with the mix; platelets for clotting didn't clearly differ.",
+    sureOf: "IP6 plus inositol improves wellbeing during breast cancer chemotherapy",
+    howSureWhy: "With 7 per group, the quality-of-life gap could be chance; that's less likely for daily functioning and white cells. But nobody asked how the women felt before, so the groups may have differed then.",
+    who: "Women with invasive breast cancer, after surgery, during six months of three-drug chemotherapy (FEC). IP6 alone wasn't tested.",
+    studied: "One trial at a hospital in Zadar, Croatia, 2005 to 2007. For 6 months, 14 women took 6 g a day of IP6 plus inositol or look-alike vitamin C, assigned at random. The paper doesn't say if they knew which they got.",
+    means: "This trial can't say whether the mix weakens chemotherapy: the paper reports nothing on the cancer coming back, survival, infections or side effects of the mix. It hints that women felt better at the end than with vitamin C, not that it fights cancer. The paper calls vitamin C a placebo, but it isn't inactive: if it made women feel worse (not shown), the mix would look better than it is. Two later small trials also reported better quality of life, but with IP6 as a skin gel (one added inositol capsules). The paper names the powder's company, not who paid.",
+    wouldChange: "Larger independent trials comparing IP6, inositol and both together with an inactive powder, that ask about wellbeing before and after, record side effects and decide in advance what to count, such as the cancer coming back.",
+    numbersFrom: [
+      "doi:10.1186/1756-9966-29-12",
+      "pmid:28724186",
+      "doi:10.3390/jpm11080756"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's full text, parts of a second paper and one abstract; other Claude agents checked the finding and test-read an earlier text. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Wellbeing score out of 100, 7 women each: 78 with IP6 plus inositol, 48 with vitamin C; effect on chemo not reported"
   },
   "P-1220": {
-    findingDigest: "8d476b9e0284dbedadf5131d47c34e36cd49bbaa5852ec7c3de5bf3ff11c6c25",
-    title: "In one small diabetes trial, IP6 capsules lowered two blood sugar markers",
-    question: "Does taking IP6 (phytate) improve blood sugar control in type 2 diabetes?",
-    howMuch: "The study gave averages, not counts of people helped. In 33 adults, after 12 weeks on IP6, HbA1c " +
-      "(a measure of average blood sugar) went from 7.8% to 7.5%, and AGEs, sugar-damaged proteins in " +
-      "the blood, fell about a quarter; neither changed clearly on the same diet without IP6. Fasting " +
-      "blood sugar and insulin didn't change. Both markers rose again in the 12 weeks after stopping.",
-    howSureWhy: "One small trial at one hospital; patients and the staff giving IP6 knew who was taking it. It " +
-      "measured blood markers, not the diabetes complications that matter.",
-    who: "Adults with stable, treated type 2 diabetes on a diet low in IP6-rich foods, taking 380 mg of " +
-      "calcium-magnesium IP6 with each of three meals for 12 weeks. Longer use wasn't tested.",
-    studied: "One trial at a hospital in Mallorca, Spain, published 2018: 33 adults (median age 64, 20 women) " +
-      "each spent 12 weeks on the diet with IP6 and 12 weeks without, in random order, with 12 weeks " +
-      "between.",
-    means: "It suggests IP6 may lower these blood markers, not that it prevents the eye, kidney or nerve " +
-      "damage of diabetes, which wasn't measured. The fall in HbA1c was small, and both markers went " +
-      "back up after IP6 stopped. The authors ask for a large blinded trial at several centres. No " +
-      "serious side effects from IP6 were reported, and iron levels didn't fall.",
-    wouldChange: "Larger independent trials in which nobody knows who takes IP6, measuring eye damage, kidney " +
-      "function, dangerously low blood sugar and long-term harms.",
-    numbersFrom: ["doi:10.1038/s41598-018-27853-9"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "HbA1c went from 7.8% to 7.5% over 12 weeks on IP6; it didn't clearly change without it",
+    findingDigest: "51a486b7ff0b8381682b7333adb0c5dbafdf65846b8da974d3f86c2c8dd85edc",
+    title: "One small diabetes trial: IP6 capsules lowered sugar-damaged proteins; health benefit untested",
+    question: "Do capsules of IP6 (phytate, found in beans, whole grains and nuts) improve blood sugar control in type 2 diabetes?",
+    howMuch: "Averages, not people helped. After 12 weeks on IP6, AGEs (sugar-damaged blood proteins) fell about a quarter; HbA1c, the long-term sugar test (percent of a blood protein with sugar stuck to it), went from 7.8% to 7.5%. Without IP6, AGEs stayed level and HbA1c went from 7.9% to 8.0%. Fasting blood sugar didn't clearly change. The authors think IP6 cut the sticking, so HbA1c can fall without lower blood sugar.",
+    sureOf: "IP6 capsules improve blood sugar control in type 2 diabetes",
+    howSureWhy: "One small trial, one hospital; patients and those giving IP6 knew who took it. Registration was confirmed after the first 33 began; a later report names another main outcome. Only blood was tested.",
+    who: "Adults with stable, treated type 2 diabetes who ate few beans, whole grains or nuts. Most were very overweight; over half on insulin. None had cancer, kidney failure or serious heart or liver disease.",
+    studied: "A Mallorca hospital trial, published 2018: 33 adults (typical age 64, 20 women) on a set diet avoiding beans, whole grains and nuts, 12 weeks with IP6 (380 mg with each of 3 meals) and 12 without, in random order, 12 weeks apart.",
+    means: "So the HbA1c test can look better without better blood sugar control; whether control itself improved wasn't shown. AGEs and HbA1c rose again after stopping. A 2023 report of the same trial has 39 people and no AGE result. Its summary says HbA1c was lower with IP6, but its chart marks no clear difference. Blood fats didn't favour IP6: cholesterol fell only without it (2018), and another fat was higher with it (2023); maybe chance. No serious side effects were reported; milder ones aren't counted. Only the 2023 report names a funder: a Spanish state institute.",
+    wouldChange: "Larger independent trials, nobody knowing who takes IP6, of eye and kidney damage and side effects over years. The same team has a 56-week dummy-pill trial in over-60s with diabetes and mild memory trouble, mainly on thinking and brain iron, also HbA1c and eyes; no results found by 24 December 2026.",
+    numbersFrom: [
+      "doi:10.1038/s41598-018-27853-9",
+      "doi:10.1038/s41387-023-00231-9",
+      "doi:10.3389/fendo.2024.1332237"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's two papers and part of a new trial's plan; the finding was checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Blood sugar control unproven: HbA1c 7.8% to 7.5% on IP6, 7.9% to 8.0% without; less clear in the trial's later report"
   },
   "P-1219": {
-    title: "Phytate-rich foods cut iron or zinc absorption in most short feeding studies",
+    findingDigest: "8f689e5dc28bafeeb991d95b884ec988f12a7809a0447f915ec5708e1d3d4aa7",
+    title: "Phytate-rich meals cut iron or zinc absorption in most studies lasting days",
     question: "Does phytate (IP6), found in grains and beans, reduce how much iron and zinc the body absorbs?",
-    howMuch: "The review counted studies, not people. In its table, 13 of 17 phytate feeding studies found " +
-      "less of some mineral absorbed (iron, zinc, calcium or manganese). Of the 14 that measured iron " +
-      "or zinc, 10 found less absorbed, 3 found no change and 1 is marked as an increase. It doesn't " +
-      "say how much less, or how many people ran short.",
-    howSureWhy: "A narrative review that didn't rate the quality of the studies it counted; most were small and " +
-      "lasted only days.",
-    who: "People eating phytate-rich foods such as whole grains and beans. It doesn't directly cover IP6 " +
-      "supplements taken on an empty stomach, or whether people become deficient over time.",
-    studied: "A 2024 narrative review (a summary without formal quality scoring) of 42 human studies from one " +
-      "database, 1990 to 2024. In the 17 phytate feeding studies, most lasted a few days; most had 5 to " +
-      "55 adults, two had 60 and 267 children.",
-    means: "In most of these studies phytate made the body take up less iron and zinc from food, which " +
-      "matters most for people who rely on grains and beans and are already short of these minerals. It " +
-      "doesn't show that phytate or IP6 capsules cause deficiency in people with a varied diet: the two " +
-      "studies in children, the largest and among the longest, found no effect. The review didn't judge " +
-      "how good each study was, and its text and its table don't always give the same counts.",
-    wouldChange: "An independent review that searches systematically and rates study quality, plus longer studies " +
-      "of IP6 supplements that check whether people actually run short of iron or zinc, and whether " +
-      "taking it with or between meals matters.",
-    numbersFrom: ["doi:10.3390/nu16234069"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the review's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "13 of 17 feeding studies found less of some mineral absorbed; how much less isn't given",
+    howMuch: "One review lists less iron or zinc absorbed in 10 of 14 studies, no change in 3 and more in 1; at least 2 of those verdicts are wrong. Of the 8 shortest (8 days or less) it lists 7 as less; of the other 6, only 3. It gives no average. An older review of zinc studies in adults does: with meals or diets high in phytate for their zinc, people absorbed about half as much zinc, 14 fewer of every 100 units.",
+    sureOf: "eating phytate-rich food cuts the iron or zinc absorbed from that meal",
+    howSureWhy: "Surer for a meal than for months. Mostly small, short, unrated. At least 2 of the review's 14 verdicts are wrong: one says 'no change' where bran cut iron uptake over 90%; one is backwards.",
+    who: "People eating phytate-rich foods such as whole grains and beans. It says little about IP6 supplements, with food or without, or whether people run short of iron or zinc over time.",
+    studied: "A 2024 review summing up 42 human studies, nearly all from one database. In 17, people ate phytate-rich or phytate-added food: 14 measured iron or zinc, 3 only calcium or magnesium. Of the 17, 15 had 5 to 55 adults each; one had 60 children and one 267.",
+    means: "Phytate most likely cuts how much iron and zinc you take up from a meal. That doesn't show that eating beans or grains daily leaves you short of them: most longer trials comparing more with less phytate found no difference in iron or zinc levels, such as 6 months of low-phytate against usual cereal in Swedish infants. But in 55 women past menopause, 6 weeks of soy protein with its phytate lowered iron stores. IP6 capsules are barely tested: in 33 people with type 2 diabetes told to eat little phytate, 12 weeks of them with meals didn't lower iron; zinc wasn't reported. Two review authors advise a seller of a phytate-breaking supplement; the paper says it had no role.",
+    wouldChange: "An independent review that finds all these studies and rates their quality, and capsule trials over 3 months that check iron and zinc and compare taking capsules with and between meals. A 56-week Spanish capsule trial measuring iron, not zinc, has started; no results found by 24 December 2026.",
+    numbersFrom: [
+      "doi:10.3390/nu16234069",
+      "doi:10.1111/nure.12105",
+      "doi:10.1093/ajcn/78.1.168",
+      "doi:10.1093/ajcn/84.4.774",
+      "doi:10.1038/s41598-018-27853-9",
+      "doi:10.3389/fendo.2024.1332237"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from parts of 5 papers and 4 abstracts; other Claude agents checked the finding and test-read an earlier text. Gemini 4 (Google) read an earlier version. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Short studies: often less iron or zinc absorbed, in one review zinc about halved; longer trials: levels mostly the same"
   },
   "P-1218": {
-    findingDigest: "49c0095f802a56d19f8d04af8a096b64feb7c0d89d3c3ded15a27c2a27347864",
     title: "One two-week trial: IP6 kept uric acid slightly lower than dummy drinks",
     question: "Does IP6 (phytic acid) lower high uric acid, which can lead to gout?",
     howMuch: "The study gave average blood uric acid, not counts of people helped. In the 25 people its main " +
@@ -891,34 +756,25 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1216": {
     findingDigest: "5f17086fd35684abd3957a45b1b83d307ade25725ec85ebcfb66bd94b7aa8628",
-    title: "Testosterone rose about a fifth on D-chiro-inositol in two tiny uncontrolled studies",
-    question: "Does D-chiro-inositol raise testosterone in men?",
-    howMuch: "Each study measured hormone levels before and after, with no comparison group. In 10 men aged 30 " +
-      "to 55 with normal testosterone, it rose 23% in a month (in 9 of the 10). In 10 men aged 65 to 75 " +
-      "with low testosterone, it rose 18%, from 223 to 263 ng/dL on average, still just under the " +
-      "normal range that study used (from 270).",
-    howSureWhy: "Two tiny studies with no comparison group and nobody assigned at random, each one month long, so " +
-      "the rises can't be pinned on the supplement.",
-    who: "Men on 1 to 1.2 g a day for a month: mostly overweight men aged 30 to 55 with normal " +
-      "testosterone, and overweight men aged 65 to 75 with low testosterone, poor insulin response and " +
-      "sexual problems.",
-    studied: "Two pilot studies published in 2021, each in 10 men, measuring blood hormones before and after " +
-      "30 days of D-chiro-inositol. Neither had a comparison group or a dummy pill.",
-    means: "The rises fit the idea that D-chiro-inositol shifts hormones toward testosterone, but without a " +
-      "comparison group a before-and-after rise can't be credited to the supplement. The older men also " +
-      "lost a little weight, gripped a little harder and reported better erections, again with nothing " +
-      "to compare against. No side effects were reported in a month. Longer use wasn't studied, and the " +
-      "first study's authors warn that long use could push testosterone too high.",
-    wouldChange: "Larger independent trials that assign men at random to D-chiro-inositol or a dummy pill.",
-    numbersFrom: ["doi:10.1186/s12610-021-00131-x","doi:10.1186/s12610-021-00146-4"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from both studies' full texts, and checked sentence by sentence " +
-      "against them by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Testosterone rose 23% in a month in one study of 10 men and 18% in another, with no comparison " +
-      "group",
+    title: "Testosterone rose in men taking D-chiro-inositol, but the studies can't show why",
+    question: "Does the supplement D-chiro-inositol raise men's testosterone?",
+    howMuch: "Neither study had untreated men. In 10 men aged 30 to 55 with normal testosterone, it rose 23% in a month (we can't check this figure). In 10 aged 65 to 75 with low levels, the average rose 18%, from 223 to 263 ng/dL (amount in the blood; normal there starts at 270). They also gripped a bit harder and reported slightly better erections. Oestradiol, an oestrogen, fell in the older men; in the younger it may be chance.",
+    sureOf: "the supplement D-chiro-inositol raises men's testosterone",
+    howSureWhy: "Two tiny studies, no untreated men, one company tied to both. Some figures clash; the 18% fits the printed averages, the 23% can't be checked.",
+    who: "Mostly overweight men aged 30 to 55 with normal testosterone; overweight men aged 65 to 75 with low testosterone, sexual problems and a weak response to insulin (the hormone that lowers blood sugar).",
+    studied: "Two 2021 pilot studies tested 10 men each before and after 30 days on 1 to 1.2 g a day of D-chiro-inositol, which the body also makes. Nobody got a dummy pill. Both name the same clinic in Rome, so they aren't independent checks.",
+    means: "The older men's paper doesn't say how many got back to normal; on average they didn't. Without untreated men, nobody can say it caused the rise. Lo.Li. Pharma paid for the younger men's study and employs one author. The other reports no funding, but the trial register names that firm as sponsor; the paper has men joining 2019-2020, the register from 2021. A 2026 study without controls gave 15 men with acne and metabolic syndrome mostly myo-inositol plus 0.3 g a day of D-chiro-inositol for 12 weeks; testosterone didn't clearly change. No side effects were reported in a month. One paper warns that long use might push levels too high, which can shrink testicles and cause infertility; neither study reported that.",
+    wouldChange: "Larger independent trials that assign men at random to D-chiro-inositol or a dummy pill. One more trial is registered, but it lists no comparison group, so it wouldn't settle this.",
+    numbersFrom: [
+      "doi:10.1186/s12610-021-00131-x",
+      "doi:10.1186/s12610-021-00146-4",
+      "pmid:42165798"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from both papers, a 2026 abstract and the trial register; finding checked against its sources by one other Claude agent. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "A month, 10 men each, all took it: testosterone up 18% in older, 23% in younger (can't be checked)"
   },
   "P-1185": {
-    findingDigest: "ad4e41a1912f7f27b2f458592dde288d50f95031c2dda04bd0c1b2313c9eaa2d",
     title: "One survey, no comparison: most patients' dental pain eased after leaf rinse",
     question: "Does a mouth rinse of boiled nguiguis leaves ease dental pain?",
     howMuch: "Pain eased in 97 in 100 patients who rinsed with boiled nguiguis leaves after having a tooth " +
@@ -949,133 +805,83 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "no comparison group",
   },
   "P-1183": {
-    findingDigest: "3c55a77b83e10b2df2079c0c36fbf99c3585eea1c605431c3cdf3121c0449d91",
-    title: "In epileptic rats, injected THC doubled seizure activity; injected CBD cut it",
-    question: "Do the THC and CBD in cannabis make absence seizures worse or better?",
-    howMuch: "Rats, not people. In 11 rats, higher doses of injected THC more than doubled the time spent in " +
-      "the brain-wave bursts that mark absence seizures (brief blank spells). In 8 rats, injected CBD " +
-      "cut that time by a quarter to a half, without clearly changing how many bursts there were. In 6 " +
-      "rats, smoke from high-THC cannabis raised the time in bursts; smoke from high-CBD cannabis made " +
-      "no clear difference.",
-    howSureWhy: "Small lab experiments (6 to 11 rats each) in a rat strain bred for absence seizures; the authors " +
-      "say injections may overstate effects, and people weren't tested.",
-    who: "People with absence epilepsy (brief blank spells) only by analogy: this was tested in rats bred " +
-      "to have such seizures, not in people.",
-    studied: "Lab experiments in Canada (2021) on rats bred for absence seizures: brain waves recorded for 2 " +
-      "hours after injected THC (11 rats), injected CBD (8) or cannabis smoke (6, two reused from the " +
-      "THC tests), against dummy injections or pre-smoke recordings.",
-    means: "In these rats, THC worsened the brain-wave bursts of absence seizures and injected CBD eased " +
-      "them, so cannabis products may push such seizures in opposite directions depending on their THC " +
-      "and CBD content. It does not show what happens in people, and it tested only short-term " +
-      "exposures, not daily use; the CBD and smoke tests used male rats only. High-CBD smoke did not " +
-      "help, possibly because it put far less CBD in the blood: an injection gave over 175 times as " +
-      "much. The authors call this initial evidence and note that most lab studies use injections, " +
-      "which may overstate effects compared with smoking.",
-    wouldChange: "Studies in people with absence epilepsy that measure what THC exposure does to their seizures.",
-    numbersFrom: ["pmid:33370468"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "In rats, higher injected THC doses more than doubled time in seizure-marking brain bursts; " +
-      "injected CBD cut it a quarter to a half",
+    findingDigest: "5215bb6664a1edf105988a9c2d794e558680c2be70edf84773eca7a0cf8b636f",
+    title: "In rats, injected THC worsened absence seizures; injected CBD eased them",
+    question: "Do THC and CBD in cannabis make absence seizures (brief blank spells) worse or better?",
+    howMuch: "Rats, not people. Injected THC raised the brain-wave bursts that mark absence seizures, more so at higher doses, to over 200% of their starting level: more than double. Injected CBD cut them by about 50%. The summary doesn't say whether they got fewer or shorter. High-THC cannabis smoke raised them too; high-CBD smoke made no clear difference, the authors think because too little CBD reached the rats' blood.",
+    sureOf: "THC worsens and CBD eases absence seizures in people",
+    howSureWhy: "Short experiments by one team in one rat strain. Two small CBD studies in people, without a comparison group, did not show the clear drop seen in the rats.",
+    who: "Rats bred to have absence seizures. Neither the THC result nor the CBD result has been shown to hold for people.",
+    studied: "In Canada (2021), rats bred for absence seizures had 2-hour brain-wave recordings, with injected THC, injected CBD or cannabis smoke. Two US studies gave CBD to people with absence seizures: 14 aged 6+ for 90 days, 20 hard-to-treat children for about 4 weeks.",
+    means: "Whether CBD helps or harms people with absence seizures isn't known. After 90 days on it, bursts had risen in 9 of 14 people and fallen in 5, which could be chance. The study in children, stopped early after a higher dose did no better, can't tell: some improved, others got worse. Doctors giving CBD for hard-to-treat epilepsy report fewer absence seizures, but without brain-wave checks or a comparison group: not proof. No study of THC alone in people with absence epilepsy was found.",
+    wouldChange: "A trial in people with absence epilepsy that compares CBD with a dummy treatment and counts seizures by brain-wave recording; any study in people of what THC does to these seizures; and a second laboratory repeating the rat work.",
+    numbersFrom: [
+      "pmid:33370468",
+      "pmid:37980860",
+      "pmid:37243404"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from abstracts, a trial record and part of a review; finding checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Rat brain-wave bursts marking absence seizures: more than doubled on injected THC, fell about 50% on injected CBD"
   },
   "P-1181": {
-    title: "One trial: probiotic with fiber eased long COVID fatigue; sold doses untested",
-    question: "Does SIM01, a probiotic with added fiber, ease long COVID fatigue, and do the versions on sale " +
-      "match the dose that was tested?",
-    howMuch: "Of people with fatigue at the start, 63 in 100 on SIM01 (123 of 196) had their fatigue ease enough " +
-      "to help daily life by 6 months, against 43 in 100 on dummy sachets (86 of 202): 20 more in 100. The trial " +
-      "gave 10 billion live bacteria twice a day (20 billion daily). SIM01 is sold as G-NiiB: Immunity+ lists 2 " +
-      "billion and Immunity Pro 10 billion per sachet, each one sachet a day; Elite lists 6 billion per sachet.",
-    howSureWhy: "One trial at one hospital that assigned people at random; fatigue was self-reported on a " +
-      "questionnaire validated only locally, two authors co-founded the seller, and doses on sale weren't tested.",
-    who: "Hong Kong Chinese adults whose symptoms limited daily life at least 4 weeks after mostly mild or " +
-      "symptom-free COVID. Not tested in pregnancy, breastfeeding, weak immunity or chronic fatigue syndrome.",
-    studied: "A Hong Kong hospital trial enrolled 463 adults with long COVID from June 2021 to August 2022 and " +
-      "gave them SIM01 or a look-alike dummy at random for 6 months (403 finished); 398 had fatigue at the start. " +
-      "SIM01 mixes 3 gut bacteria with 3 fibers that feed them.",
-    means: "In this trial, the tested dose eased fatigue in more people than a dummy; it doesn't show sold " +
-      "versions, at their own doses, do the same. Memory loss, trouble focusing, gut upset and feeling unwell also " +
-      "eased in more people. Nine other symptoms, like exercise, breathing and sleep problems, leaned the same " +
-      "way, not clearly; quality of life and physical activity didn't clearly differ. Health problems were about " +
-      "as common as on the dummy (10 against 11 in 100), all judged unlikely to be from the sachets. Two authors " +
-      "co-founded and own shares in GenieBiome, G-NiiB's seller, get patent royalties from it and are named on a " +
-      "SIM01 patent application licensed to it. They designed the study; GenieBiome did not fund it.",
-    wouldChange: "An independent trial of the versions actually sold, checking they hold the exact strains tested " +
-      "and measuring how many live bacteria they deliver, with delayed crashes after exertion tracked and daily " +
-      "function measured objectively.",
-    numbersFrom: ["doi:10.1016/s1473-3099(23)00685-0"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text and two retailer listings, and checked " +
-      "sentence by sentence by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Of those with fatigue at the start, 63 in 100 on SIM01 had it ease enough to help daily life, " +
-      "against 43 in 100 on dummy: 20 more",
+    findingDigest: "ccd68cf1e6ac153571342cd39336d8411b2b38ed832566abb322ba32c8855bbf",
+    title: "One trial: probiotic eased long COVID fatigue; sold versions lower-dose, untested",
+    question: "Does SIM01, a probiotic with added fiber, ease long COVID fatigue, and do the versions on sale match the dose that was tested?",
+    howMuch: "Of people with fatigue at the start, 123 of 196 (63 in 100) on the probiotic SIM01 said by 6 months it had eased enough to help daily activities, against 86 of 202 (43 in 100) on a dummy: 20 more in 100. The trial gave 20 billion live bacteria a day (10 billion twice). The maker's shop versions list the same kinds of ingredients, one sachet a day: 2 billion (G-NiiB Immunity+) or 6 billion (Immunity Elite).",
+    sureOf: "SIM01, at the trial's dose, eases long COVID fatigue",
+    howSureWhy: "One hospital's trial; people rated their own fatigue. After all had joined, its public record made symptom relief the main goal: a good result may have been picked. Two authors co-founded the maker.",
+    who: "Hong Kong Chinese adults whose symptoms limited daily life at least 4 weeks after mostly mild or symptom-free COVID. Not tested in pregnancy, breastfeeding, weak immunity or chronic fatigue syndrome.",
+    studied: "A Hong Kong hospital trial (sign-up June 2021 to August 2022) gave 463 adults with long COVID either SIM01 or a look-alike dummy at random for 6 months; 403 finished. Fatigue was one of 14 symptoms checked. SIM01 is 3 gut bacteria and 3 fibers that feed them.",
+    means: "At the tested dose, fatigue and 4 other symptoms eased in more people than on the dummy; quality of life and physical activity didn't clearly differ. Side effects or illnesses: 10 in 100 on SIM01, 11 on dummy. The maker cites this trial to sell Immunity+ and Elite, with a tenth and about a third of its dose; it doesn't show those work, and as its report doesn't name the exact strains, outsiders can't check that they match. The maker calls them suitable in pregnancy and from age 2; neither was tested. Two trial designers own maker shares and get patent royalties; the maker didn't fund it. A 2024 medical review called the fatigue evidence weak and found no outside trial.",
+    wouldChange: "An independent trial of the versions sold, checking for the exact strains tested and how many live bacteria they deliver. It should measure daily function objectively and track worse fatigue after exertion, common in long COVID.",
+    numbersFrom: [
+      "doi:10.1016/s1473-3099(23)00685-0",
+      "doi:10.1136/bmj-2024-081318"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the whole trial, part of the BMJ review and the maker's pages; finding checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Said their fatigue eased by 6 months: 63 in 100 on the probiotic, 43 on a dummy; quality of life: no clear difference"
   },
   "P-1177": {
-    findingDigest: "9eae330baf6fd40d507fc5a886042cd88fc0bae7b3c927268df426d0d245e6c2",
-    title: "Maker-funded trial: 24% on Urox cut night trips to one or none",
+    findingDigest: "800c69d6e36eaece287ae8cac9f3fea8f02635a7e5639a50198b7c9cbf4e8696",
+    title: "One maker-funded trial: fewer night bathroom trips on Urox herbs; unconfirmed",
     question: "Does the Urox herbal blend cut how often people get up at night to urinate?",
-    howMuch: "Among people who had been getting up at least twice a night, 24 in 100 on Urox (17 of 70) were down " +
-      "to once a night or less after 8 weeks, against under 2 in 100 on dummy capsules (1 of 60): about 23 more in " +
-      "100 (range worked out from these counts: 11.5 to 33.9). Night trips fell from an average of 4.0 to 2.2 a " +
-      "night with Urox, and from 3.4 to 3.1 with dummy capsules.",
-    howSureWhy: "One 8-week trial paid for by the maker, which employs the formula's inventor, an author; " +
-      "registered only after its data were collected; the groups differed at the start; results were self-reported.",
-    who: "Adults with bladder symptoms for at least 6 months, up at least twice a night, untreated; pregnancy, " +
-      "enlarged prostate, heart, kidney and other conditions excluded. Untested after failed treatment.",
-    studied: "A trial at two clinics in Brisbane, Australia, assigned 150 adults (average age 63.5, 59 in 100 " +
-      "women; 130 got up at least twice a night) at random to Urox or dummy capsules for 8 weeks. Urox: two 420 mg " +
-      "capsules a day of three plant extracts.",
-    means: "More people on Urox got down to one night trip or none, but the Urox group started with more night " +
-      "trips (4.0 against 3.4), so the groups weren't fully alike. All results were self-reported, mainly in " +
-      "bladder diaries, with no objective tests. The maker, Seipel Group, paid for the trial and employs the " +
-      "formula's inventor, an author who advised on its methods; the authors say the company had no role in " +
-      "collecting or analyzing data. Short-lived complaints were few (5 with Urox, 8 with dummy capsules), and " +
-      "none made anyone quit. Effects beyond 8 weeks, long-term safety, comparison with bladder medicines and use " +
-      "after failed treatment are untested. Urox contains extracts of Crataeva bark, horsetail and Lindera root.",
-    wouldChange: "A trial by researchers independent of the maker, registered before it starts, comparing Urox " +
-      "with dummy capsules for at least six months with objective measures, and showing who should avoid it and " +
-      "who benefits most.",
-    numbersFrom: ["doi:10.1186/s12906-018-2101-4"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "24 in 100 on Urox got down to once a night or less, against under 2 in 100 on dummy capsules",
+    howMuch: "Average trips a night, a main measure, fell in 8 weeks from 4.0 to 2.2 with Urox and from 3.4 to 3.1 with dummy capsules. All began with two or more, the Urox group higher. Down to one or none: 17 of 70 on Urox (24 in 100), against 1 of 60 on the dummy (under 2 in 100), about 23 more in 100 (allowing for chance, 11.5 to 33.9 more). That count may have been picked later.",
+    sureOf: "Urox herbs themselves cut night-time trips to the toilet",
+    howSureWhy: "One 8-week trial; the maker paid and employs an author. Its plan was registered after the data were in (before analysis, authors say) without the 24-in-100 count, maybe picked later. Own diaries.",
+    who: "Adults up 2+ times a night, bladder symptoms 6+ months, no bladder drug or remedy. Not: pregnant; big prostate; heart, kidney, liver, nerve disease; poor diabetes control; repeat infections; others.",
+    studied: "Two Australian natural-medicine clinics put 150 adults (average age 63.5, 59% women) at random on Urox (bark, horsetail and root extracts, two 420 mg capsules a day) or dummy capsules, 75 each, for 8 weeks. Only the 130 up at least twice a night count here.",
+    means: "We found no study of Urox after other bladder treatment failed, with warfarin or past 8 weeks, and it wasn't compared with any bladder drug. At 8 weeks the Urox group got up about once a night less than the dummy group, despite starting higher. Brief, non-serious complaints: 5 on Urox, 8 on dummies. Six left the Urox group (two needed surgery; one, put on the blood thinner warfarin, was told to stop taking part), two left the other; the authors blame none of it on Urox. Horsetail, one of its plants, acted as a water pill at a high dose in healthy men; a few cases tie other horsetail products to very low blood sodium, each with other possible causes.",
+    wouldChange: "An independent trial, registered before it starts, comparing Urox with dummy capsules for at least six months, using more than people's own diaries, and showing who should avoid it and who benefits most.",
+    numbersFrom: [
+      "doi:10.1186/s12906-018-2101-4"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's full text and register entry. Other Claude agents checked the finding and test-read earlier texts. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "After 8 weeks, the Urox group got up about once a night less than the dummy group: 2.2 against 3.1 times on average"
   },
   "P-1176": {
-    findingDigest: "46db8cd8449aa48aa69b04fdc362506cd9745e6a1199b45e433de215dbf395a8",
-    title: "Half had fewer epileptic spikes while smelling; a third had more afterwards",
+    findingDigest: "99c2aacd8ecf34420aceba4d2740c88e9b6bc7879815420190e9eb8a10e20f49",
+    title: "One epilepsy study: ylang-ylang smell didn't reliably reduce brain-wave spikes",
     question: "Does smelling a scent calm or trigger epileptic brain activity in temporal lobe epilepsy?",
-    howMuch: "Of 55 people with temporal lobe epilepsy, 28 (about half) had clearly fewer spikes per minute during " +
-      "a first 3-minute smell of ylang-ylang oil than in the 30 minutes before, and 7 had more. In the next 15 " +
-      "minutes, 18 (about a third) had more than before and 9 fewer. During a second smell, 26 had fewer and 14 " +
-      "more; one had a seizure, possibly set off by it. Spikes are brief abnormal brain-wave bursts between " +
-      "seizures.",
-    howSureWhy: "Brain recordings in 55 patients at seven centers, each judged against their own range in a " +
-      "30-minute resting recording; but there was no fake-smell comparison, and all were on seizure medicines.",
-    who: "Non-smoking adults with temporal lobe epilepsy and scarring deep in the brain (hippocampus), on seizure " +
-      "drugs, without smell problems or seizures that begin with a smell. Not tested during seizures.",
-    studied: "A study at seven centers in Brazil, Lithuania, Denmark, Uruguay and Turkey, 2009 to 2015, recorded " +
-      "brain waves in 55 people with this epilepsy, 53 with generalized epilepsy and 26 healthy people before, " +
-      "during and after two 3-minute smells of ylang-ylang oil.",
-    means: "In the temporal epilepsy group, spike counts moved both ways: they often fell while people smelled the " +
-      "oil but rose afterwards in some, so the study does not show that a scent can reliably calm epilepsy; only " +
-      "ylang-ylang was tested. The authors say the fall while smelling could simply come from being alerted by the " +
-      "test, and that a fake-smell comparison was missing. Averaged over the whole group, counts after smelling " +
-      "were not clearly different from before. The study did not test whether a scent stops a seizure once it has " +
-      "started, and the authors found seizures set off by smells rare. In the generalized epilepsy group, spikes " +
-      "also fell while smelling in about half, and afterwards fell more often than rose.",
-    wouldChange: "A study comparing a real scent with a fake one, given during actual seizures, that measures " +
-      "whether it stops them.",
-    numbersFrom: ["doi:10.1016/j.yebeh.2016.05.022"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against it " +
-      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "28 of 55 had fewer epileptic spikes while smelling ylang-ylang and 7 had more; afterwards 18 had " +
-      "more than before and 9 fewer",
+    howMuch: "Spikes are brief abnormal brain-wave bursts between seizures, not seizures. Of 55 people with temporal lobe epilepsy, 28 had fewer spikes during a first 3-minute smell of ylang-ylang oil than their usual range in the 30 minutes before, 20 stayed in it, 7 had more. In the next 15 minutes, 18 had more and 9 fewer. During a second smell, 26 had fewer and 14 more; one person had a seizure, possibly set off by it.",
+    sureOf: "smelling ylang-ylang calms abnormal brain-wave spikes in temporal lobe epilepsy",
+    howSureWhy: "Brain recordings in 55 patients at seven centers, each compared with their own 30 minutes at rest; but there was no fake-smell comparison, and all were on seizure medicines.",
+    who: "Non-smoking adults with temporal lobe epilepsy and scarring deep in the brain (hippocampus), on seizure drugs, without smell problems or seizures that begin with a smell. Not tested during seizures.",
+    studied: "At seven centers in five countries, 2009 to 2015, brain waves were recorded before, during and after two 3-minute smells of ylang-ylang oil in these 55, 26 healthy people (no spikes) and 53 with generalized epilepsy, which starts on both sides of the brain.",
+    means: "The study didn't test whether a smell prevents or stops seizures. The authors say fewer spikes during the smell may just reflect alertness. They credit the smell for later rises and falls in single patients, but all 55 together showed no clear change. One seizure can't prove a trigger. Of 53 people with another type, generalized epilepsy, four had seizures too, at no set stage; in these 53, spikes after the smell fell more often than rose. In another study, 18 of 24 people (4 more were left out) had fewer seizures after 3 months of lavender, without a comparison group. Eucalyptus and camphor oils have been linked to seizures; one report had ten eucalyptus cases, mostly steam.",
+    wouldChange: "A study comparing a scent with a fake one, given during actual seizures, that measures whether it stops them. A small US trial of rose scent, on breathing that stops during seizures, also counts seizures over 24 hours; no results yet, planned end May 2027.",
+    numbersFrom: [
+      "doi:10.1016/j.yebeh.2016.05.022",
+      "doi:10.1007/s10072-022-06376-2",
+      "doi:10.1002/epi4.12065"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the study's text and parts of two others; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Temporal lobe epilepsy: during first smell, spikes fell in 28 of 55, rose in 7; after, rose in 18, fell in 9"
   },
   "P-1169": {
-    findingDigest: "d1ed92b44d731407e6efaff057b98b089fbc203778fc010658d040f5fdc2c2c3",
     title: "Small trial: diabetes drug liraglutide beat usual capsules for bile acid diarrhea",
     question: "Does liraglutide work better than the usual capsules for bile acid diarrhea?",
     howMuch: "After 6 weeks, 77 in 100 on liraglutide (20 of 26) had at least a quarter fewer bowel movements " +
@@ -1105,70 +911,44 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "about 27 more in 100",
   },
   "P-1168": {
-    findingDigest: "915188f05371ac43a0da0d8b8cd676755ec751caf2b85c1e900e748fb5839caa",
-    title: "Yoga done lying down modestly eased ME/CFS in one small trial",
-    question: "Can yoga done lying down help people with ME/CFS, including those mostly in bed?",
-    howMuch: "On a doctor-rated 0-to-9 scale of daily functioning (9 means bedbound and needing constant " +
-      "help), the yoga group improved by 1.1 points on average against 0.3 with usual care alone. Those " +
-      "rated severe fell from 14 to 9 of 24 with yoga, and from 13 to 12 of 24 without. On a 0-to-33 " +
-      "fatigue questionnaire, scores improved by 5.1 points against 1.8.",
-    howSureWhy: "One small trial with no fake-yoga comparison; patients knew they did yoga, function was rated by " +
-      "their own doctors, and results ran only 12 weeks.",
-    who: "Adults aged 20 to 70 with ME/CFS (disabling fatigue with crashes after effort) still struggling " +
-      "after 3 months or more of usual care, from mild to mostly in bed; not those needing constant " +
-      "help.",
-    studied: "A trial at two Japanese hospitals, 2016 to 2019, assigning 48 adults with ME/CFS at random to " +
-      "yoga plus usual care or usual care alone for 12 weeks: 25-minute one-to-one sessions at clinic " +
-      "visits, mostly every 4 weeks, and home practice about 4 times a week.",
-    means: "It suggests adding yoga done lying down, adapted to each person, can improve daily functioning " +
-      "and fatigue over 12 weeks, though among the most severe and those with fibromyalgia (widespread " +
-      "body pain) only fatigue clearly beat usual care. It doesn't show lasting benefit, effects on " +
-      "crashes tracked over the days after activity, or effects in people needing constant help, as " +
-      "none took part. One patient felt worse when practising while unwell early on; no serious harms " +
-      "were reported. The program uses five slow poses that tense muscles at 30% to 50% of full " +
-      "strength without moving, then deep rest, and can be done in bed.",
-    wouldChange: "A study where the people rating results don't know who did yoga, with daily function measured by " +
-      "devices, crashes tracked for up to a week after activity, follow-up of a year or more, and " +
-      "separate tests in people who are fully bedbound.",
-    numbersFrom: ["doi:10.1186/s13030-025-00339-7"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Daily functioning improved 1.1 points on a 0-to-9 scale with yoga, against 0.3 with usual care " +
-      "alone",
+    findingDigest: "1b143177123462d11fbc006ed597bf44a7bcfa7e303cb528e1ab9d1a0d44b01d",
+    title: "Small ME/CFS trial: lying-down yoga group reported less fatigue",
+    question: "Can yoga done lying down ease fatigue in people with ME/CFS?",
+    howMuch: "On a fatigue questionnaire (0 to 33, higher is worse), the planned main result, scores fell 5.1 points with yoga, 1.8 with usual care alone; the paper doesn't say if people notice such a gap. Doctors who knew the groups rated daily functioning (0 healthy, 9 worst): it improved 1.1 against 0.3, not a planned main result. Those rated severe (7 or 8) went from 14 to 9 of 24 with yoga, 13 to 12 without: maybe chance.",
+    sureOf: "lying-down yoga itself eases fatigue in ME/CFS",
+    howSureWhy: "One small trial by the program's makers. Patients rated their own fatigue and knew their group, and the group without yoga got no extra sessions, so attention or hope may explain some gain.",
+    who: "Hospital patients aged 20 to 70 with ME/CFS (chronic fatigue syndrome; crashes after effort), from mild to mostly in bed, new to yoga, still ill after usual care. Nobody needing constant help.",
+    studied: "A trial at two Japanese hospitals, 2016 to 2019, assigning 50 adults at random to usual care with or without yoga for 12 weeks (48 counted): 25-minute one-to-one lessons at visits, mostly every 4 weeks, plus home practice about 4 times a week.",
+    means: "Whether this yoga sets off a crash the next day isn't known: crashes weren't measured, nor anything past 12 weeks. It may ease fatigue; this trial can't settle it. In the 27 rated severe (too ill for light work, or mostly in bed), fatigue also fell more (6.6 against 1.1 points), with no clear gain in functioning; the 16 mostly in bed have no separate fatigue result. One person got worse for a time after practising while unwell; no serious harm was reported. The team says some patients felt worse after ordinary yoga classes. It doesn't recommend its program to people needing constant help, and advises those mostly in bed to start with a doctor or instructor.",
+    wouldChange: "A trial by another team giving both groups the same one-to-one time, with raters who don't know who did yoga, daily function measured by devices, crashes tracked for up to a week, a year or more of follow-up, and separate results for people mostly in bed or needing constant help.",
+    numbersFrom: [
+      "doi:10.1186/s13030-025-00339-7"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial, parts of its register entries and a passage of the team's 2019 paper; finding checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Self-rated fatigue (0 to 33) fell 5.1 points with yoga, 1.8 with usual care alone; crashes after effort weren't measured"
   },
   "P-1157": {
-    findingDigest: "31c12c78ea600741b91473856cf00d10f85f3e5e6eee554b34e20b21475025d1",
-    title: "Facial eczema improved fast with tea compresses and cream; tea's role untested",
+    findingDigest: "52af46f059f9161449a3f0c68b2d0c40d68d479c7515592f518fade0193c3f5c",
+    title: "One small study can't show whether black tea compresses help facial eczema",
     question: "Do black tea compresses help eczema on the face?",
-    howMuch: "There was no comparison group, so the study can't say how many improved because of the " +
-      "treatment. In 22 adults (21 by day 6), the typical itch score fell from 4.25 out of 10 to 0 by " +
-      "day 6, and doctors' typical severity rating from 4 (severe) to 0.5 out of 5 (nearly clear). In 8 " +
-      "of the 22, every score was below a quarter of its starting value by day 3.",
-    howSureWhy: "One small study with no comparison group, lasting 6 days; it combined tea, wet compresses and " +
-      "cream, so it can't show the tea itself helped.",
-    who: "Adults with active eczema on the face (18 with atopic eczema, the usual long-term kind; 4 with " +
-      "contact eczema), given compresses up to five times a day under supervision.",
-    studied: "A before-and-after study of 22 adults aged 19 to 79 at a skin clinic in Lübeck, Germany, 2016 to " +
-      "2017. Gauze soaked in cooled, twice-brewed black tea went on the face for 20 minutes, 3 to 5 " +
-      "times a day for 6 days, each time followed by moisturising cream.",
-    means: "It shows facial eczema improved quickly during this routine, not that the tea caused it: the " +
-      "authors say the wet compress and the cream may each calm eczema on their own, and nothing was " +
-      "compared. They call it a small, uncontrolled pilot and want trials against standard steroid and " +
-      "other prescription creams. No side effects were linked to the tea; one patient developed a " +
-      "herpes infection of the eczema on day 5, which the authors put down to severe eczema, and one " +
-      "left after day 3. Whether the eczema came back after stopping wasn't measured.",
-    wouldChange: "A trial that assigns people at random to tea compresses, plain-water compresses or cream alone, " +
-      "and follows them long enough to see whether eczema comes back.",
-    numbersFrom: ["doi:10.1080/09546634.2019.1573306"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "The typical itch score fell from 4.25 out of 10 to 0 by day 6 (22 adults, 21 by day 6), with no " +
-      "comparison group",
+    howMuch: "In 22 adults (21 by day 6), the middle itch score fell from 4.25 out of 10 to 0: at least half had no itch by then, some still did. Doctors' middle severity rating fell from 4 out of 5 (severe) to 0.5 (clear to nearly clear). By day 3, 8 of the 22 had improved by over three quarters on all four scores. We found no count of people clearly better by day 6. A cream followed each compress; there was no comparison group.",
+    sureOf: "black tea compresses help facial eczema",
+    howSureWhy: "We can't be sure the routine helps: one small study, 6 days, no comparison group, and the doctors who scored it knew the treatment.",
+    who: "Adults with active, typically severe facial eczema: 18 atopic (usual long-term kind), 4 contact (from skin contact). Also treated: 5 with a rash around the mouth; 4 improved too little in a week.",
+    studied: "A before-and-after study of 22 adults at a skin clinic in Lübeck, Germany, 2016 to 2017. Cloth dipped in cooled black tea (the bag's second brew) lay on the face for 20 minutes, 3 to 5 times a day for 6 days, each time followed by a cream (60% peanut oil).",
+    means: "Whether plain cool water and the usual cream would do as well isn't known: cloths, cream or dropping other face products may each calm eczema. In other trials, on plain cream, 79% of 19 people with milder face/neck eczema were clear or nearly so in a week, but only 36% in a children's trial at 3 weeks. The study doesn't show that tea can replace cortisone cream. One of the 22 got a herpes infection of the eczema on day 5; the authors blamed the severe eczema, not tea. Blisters, raw spots or fever can mean such an infection, which needs a doctor fast. Some skin doctors advise against tea compresses with a nickel allergy. None of the 22 was checked after day 6 for the eczema's return.",
+    wouldChange: "A trial that assigns people at random to tea compresses, plain-water compresses or no compresses, all with the same cream, scored by doctors who don't know who got which, and long enough to see whether the eczema comes back.",
+    numbersFrom: [
+      "doi:10.1080/09546634.2019.1573306",
+      "pmcid:PMC12191366",
+      "pmid:19067708"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the second author's thesis on this study and the paper's abstract; checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Day 6: 21 of 22 counted; middle itch score (0–10) 4.25 before, 0 then; all used cream too, no comparison group"
   },
   "P-1153": {
-    findingDigest: "9a91672348572e41560c9eb7de7a3436d496cacbbc8920c262632dff50ffdf08",
     title: "In one trial, berberine eased IBS diarrhea; it mostly returned after stopping",
     question: "Does berberine ease diarrhea-type irritable bowel syndrome (IBS), and does the benefit last " +
       "after stopping?",
@@ -1200,73 +980,47 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "was back to 3.58 after stopping",
   },
   "P-1152": {
-    findingDigest: "28ddb4609f85bf30c901b8bf5fcde9611ddeba36c55b5cd61cb439c1bfbeecec",
-    title: "Guar fiber slightly eased IBS bloating and gas in one trial",
-    question: "Does partially hydrolyzed guar gum fiber (Sunfiber) help IBS symptoms such as bloating?",
-    howMuch: "The study gave average score changes, not how many people improved. On a one-week diary score " +
-      "for bloating that runs from 0 to 70, people taking the fiber improved by 4.1 points over 12 " +
-      "weeks, against 1.2 with a dummy powder: about 3 points more. A combined bloating-and-gas score " +
-      "moved similarly. 22 in 100 on the fiber dropped out, against 49 in 100 on the dummy.",
-    howSureWhy: "One trial; dropping out was twice as common in the dummy group as the fiber group, the fiber " +
-      "group started with worse symptoms, and the bloating gain was small.",
-    who: "Adults aged 18 to 77 with irritable bowel syndrome (IBS) of any type, most with mixed " +
-      "constipation and diarrhea, over 12 weeks. It tested one product, Sunfiber, against a dummy " +
-      "powder (maltodextrin).",
-    studied: "A trial at two Israeli hospitals that assigned 121 adults with IBS at random to " +
-      "Sunfiber (3 g a day for a week, then 6 g) or a dummy powder for 12 weeks, then 4 weeks off; 108 " +
-      "started treatment and were analysed. People kept a symptom diary.",
-    means: "It shows a small easing of bloating and gas with this fiber, but no clear gain in belly pain, stool " +
-      "frequency, overall IBS severity or quality of life, where the dummy group improved about as " +
-      "much. Only 68 of the 108 finished the 12-week treatment and 41 the 4-week follow-up, so the " +
-      "remaining groups may not be comparable. The authors say the bloating benefit held 4 weeks after " +
-      "stopping, though scores had started to rise. In each group, 9 people reported mild side effects. " +
-      "Two companies funded the trial; the authors say they ran it independently.",
-    wouldChange: "A larger independent trial against a dummy, with fewer dropouts, that sets in advance how much " +
-      "less bloating or better quality of life counts as meaningful, and shows the benefit lasts.",
-    numbersFrom: ["doi:10.1186/s12986-016-0070-5"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Bloating score improved 4.1 points on the fiber against 1.2 on a dummy powder (0 to 70 scale); " +
-      "22 against 49 in 100 dropped out",
+    findingDigest: "5b877c21d4c850c28d32836ba305e8a35038eb963cd0b82497f73a47f4547ada",
+    title: "One trial hints guar fiber slightly eases IBS bloating",
+    question: "Does Sunfiber, a partially hydrolyzed (broken-down) guar gum fiber, ease IBS symptoms?",
+    howMuch: "After 12 weeks, the average bloating diary score (0–70) had fallen 4.1 with fiber and 1.2 with dummy powder: about 3 points apart. The gap was 3 after 1 month, 7 after 2; why it shrank isn't explained. Over all 3 months together, chance wouldn't easily explain the gap; at week 12 alone, by our sums, it could. The paper doesn't say how many felt better or whether 3 points is noticeable.",
+    sureOf: "Sunfiber (guar fiber) slightly eases IBS bloating",
+    howSureWhy: "One trial, many dropouts (mostly dummy); fiber group began with worse pain and gas. Neither goal set before the trial, overall IBS severity or life quality, clearly improved more.",
+    who: "Adults with irritable bowel syndrome (IBS) of any type, most with mixed constipation and diarrhea; people aged 18 to 77 could join. It tested only Sunfiber, against a dummy powder (maltodextrin).",
+    studied: "At 2 Israeli hospitals, 121 adults were randomly assigned to Sunfiber (3 g a day for a week, then 6 g) or a dummy powder for 12 weeks. 13 left before starting. The other 108 were analysed; how quitters' missing scores were handled isn't said.",
+    means: "It suggests slightly less bloating, but no clear gain over the dummy in overall IBS severity, belly pain, stool frequency or quality of life. Bloating plus gas eased 4.3 points against 1.1; gas alone isn't reported. 11 of 49 people on the fiber and 29 of 59 on the dummy quit within 12 weeks; no reasons given. In each group, 9 reported mild side effects. The authors say the benefit lasted 4 weeks after stopping, though scores had begun rising; they give no figures, and only 41 stayed that long. One of the two funders, Sunwic, sells guar fiber; the authors say they ran the trial independently.",
+    wouldChange: "A larger independent trial against a dummy, with fewer dropouts, that sets in advance how much less bloating or better quality of life counts as meaningful, and shows the benefit lasts.",
+    numbersFrom: [
+      "doi:10.1186/s12986-016-0070-5"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's full text and register entry; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Bloating diary score (0–70): down 4.1 on fiber, 1.2 on dummy at 12 weeks; may be chance or too small to notice"
   },
   "P-1145": {
-    findingDigest: "92fe5d6dc3f7bf1a24a8aa4808ed145d0eb0be931b9b4f804f88a20871881466",
-    title: "In one trial, biofeedback eased constipation much more than ankle nerve stimulation",
-    question: "For women with both hard-to-empty bowels and urine leaks when they cough or strain, does " +
-      "biofeedback training or electrical stimulation at the ankle help more?",
-    howMuch: "Women's score on a constipation questionnaire (lower is better) fell on average from about 17 to " +
-      "about 6 after 15 sessions of biofeedback, and to about 7 with biofeedback plus ankle " +
-      "stimulation, but only to about 16 with ankle stimulation alone. The study gave averages, not how " +
-      "many women improved, so it can't be put as people out of 100.",
-    howSureWhy: "One small trial, measured only during the 5 weeks of treatment; the women knew their treatment " +
-      "and rated their own symptoms, and the bowel problem was judged from symptoms, not tests.",
-    who: "Women aged 18 to 60 with long-standing constipation and straining plus urine leaks on coughing " +
-      "or effort, whom drugs and diet changes hadn't helped. Not tested in men or in either problem " +
-      "alone.",
-    studied: "A trial that assigned 87 women at random to 3 groups of 29 at a university rehabilitation centre " +
-      "in Ahvaz, Iran, recruited from May 2023 to August 2024: 15 sessions over 5 weeks of biofeedback, " +
-      "ankle nerve stimulation, or both.",
-    means: "Women who trained with biofeedback (a probe in the anus shows on a screen how the pelvic floor " +
-      "muscles tighten and relax, so they learn to relax them when pushing) improved far more than " +
-      "those given only electrical stimulation through the skin near the ankle, which changed little. " +
-      "Adding ankle stimulation to biofeedback gave no clear extra benefit. Urine leaks fell the same " +
-      "way: from about 4 in 3 days to under 1 with biofeedback, but stayed near 4 with ankle " +
-      "stimulation alone. It doesn't show how long the benefit lasts, since nothing was measured after " +
-      "the last session, and only the biofeedback groups were taught exercises. Side effects weren't " +
-      "reported.",
-    wouldChange: "An independent trial in people who have only this bowel problem, confirmed by tests of how they " +
-      "push, with the same therapist time in every group and results checked months after treatment " +
-      "ends.",
-    numbersFrom: ["doi:10.1590/s0004-2803.24612025-123"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Women's constipation score fell from about 17 to about 6 with biofeedback, but only to about 16 " +
-      "with ankle stimulation alone",
+    findingDigest: "d748b7daa463eac46f0d50f2e7b81fcc94bb50b1d14c74a9250271e8865ffd1f",
+    title: "Constipated women with urine leaks: one trial favoured biofeedback over ankle stimulation",
+    question: "For women with both hard-to-empty bowels and urine leaks when they cough or strain, does biofeedback training or electrical stimulation at the ankle help more?",
+    howMuch: "After 15 sessions, average constipation score (0–30, lower better) fell from about 17 in each group: to 6 with biofeedback (a probe in the anus shows muscles at work, teaching relaxation when pushing), to 16 with ankle stimulation and to 7 with both. The paper doesn't say how many women improved, how noticeable the scores were or what happened later.",
+    sureOf: "biofeedback helps constipation more than ankle stimulation in women who also leak urine",
+    howSureWhy: "One small trial. The women knew their treatment and rated their own symptoms, 15 of 102 weren't counted, the bowel problem was judged from symptoms, and other small trials point both ways.",
+    who: "Women aged 18 to 60 with long-standing constipation and straining plus urine leaks on coughing or effort, whom drugs and diet changes hadn't helped enough. No men, and no one with just one problem.",
+    studied: "102 women in Ahvaz, Iran, joined a 2023-2024 randomised trial of 5 weeks of biofeedback, ankle stimulation or both. 87 were counted, 29 a group. Not counted: 5 because ankle stimulation wasn't helping them, 7 for distance, 3 unexplained.",
+    means: "This trial can't show how much muscle exercises helped: only the biofeedback groups did them. Two small Egyptian trials of hard-to-empty bowels, not selected for leaks, disagree. One score fell from about 16 to 5 with ankle stimulation, 8 with biofeedback; another score halved for 17 of 21 on biofeedback, 8 of 20 on stimulation. In Iran, both together weren't clearly better than biofeedback alone; a small gain is possible. Small trials in new mothers and children found added stimulation helped. Urine leaks fell with biofeedback from about 4 in 3 days to under 1, barely with stimulation. Iran's trial doesn't report side effects.",
+    wouldChange: "An independent trial in people with only this bowel problem, confirmed by tests of how they push, with equal therapist time in every group and results checked months later. Also the three-month check and quality-of-life results this trial planned but didn't report.",
+    numbersFrom: [
+      "doi:10.1590/s0004-2803.24612025-123",
+      "doi:10.7759/cureus.80885",
+      "doi:10.1186/s43166-022-00148-8",
+      "doi:10.22037/ghfbb.v19i01.3213",
+      "doi:10.1007/s00192-026-06564-0",
+      "doi:10.14309/ajg.0000000000002188"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the whole trial and parts of three papers; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Constipation score (0–30): 17 to 6 with biofeedback (muscle-control training); ankle stimulation 17 to 16. Other trials differ"
   },
   "P-1093": {
-    findingDigest: "32b196b1787fca05f514998fec30aa1a44b141c442947357e0d911809a2ac750",
     title: "Far fewer healed ulcers came back on DMSO in one old trial",
     question: "Can DMSO taken by mouth keep a healed duodenal ulcer from coming back?",
     howMuch: "Over one year, the ulcer came back in 2 of 31 people taking DMSO (about 6 in 100) and in 14 of " +
@@ -1301,131 +1055,85 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1081": {
     findingDigest: "8a6783822643cdb7ade8df1a2805b5e25c5f5443914a63e8a4cb2fde0917a4cf",
-    title: "One trial: diet advice cut young children's cold days by a third",
-    question: "Can eating green vegetables, beef, whole milk and butter help young children who keep catching " +
-      "colds?",
-    howMuch: "Children whose parents were advised to give green vegetables, beef, whole milk and butter had " +
-      "two or more cold symptoms on a typical 4.8 days a month in the last 3 months, against 7.7 days " +
-      "for the others: about 3 fewer days a month, over a third fewer. They had slightly fewer colds " +
-      "(5.7 against 6.8 in 6 months), but that gap could be chance. 17 in 100 got antibiotics, against " +
-      "45 in 100.",
-    howSureWhy: "One small trial; parents knew which group they were in and kept the symptom diaries themselves, " +
-      "which can tilt the results.",
-    who: "Dutch children aged 1 to 4 who had at least 3 colds in 3 months and no immune problem, over 6 " +
-      "months. Not tested in older children or adults, or with any one of the foods alone.",
-    studied: "A trial that assigned 125 children at random at two Dutch hospitals (2015 to 2017; 118 analysed) " +
-      "to usual care alone, or usual care plus advice to eat green vegetables 5 times a week, beef 3 " +
-      "times, 300 mL whole milk a day and butter on bread, for 6 months.",
-    means: "It suggests the diet advice shortened colds more than it prevented them: children had fewer days " +
-      "with cough, fever and a blocked nose. Fewer got antibiotics, but the authors note that parents " +
-      "who knew they were in the diet group may have asked for them less. The trial can't say which " +
-      "food mattered, and 6 months can't show long-term effects. Children followed the advice well " +
-      "(88%); the cholesterol balance and weight didn't differ between the groups, and no harms were " +
-      "noted. Children in the other group already ate about a third of the advised foods.",
-    wouldChange: "Another independent trial, registered in advance, in which the people judging the children's " +
-      "symptoms don't know which group each child is in.",
-    numbersFrom: ["doi:10.3390/nu12010272"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Days with two or more cold symptoms: a typical 4.8 a month with the diet advice, against 7.7 " +
-      "without it",
+    title: "One trial: diet advice may cut symptom days in cold-prone toddlers",
+    question: "Can eating green vegetables, beef, whole milk and butter help toddlers who keep catching colds?",
+    howMuch: "In the last 3 months, half in the advice group had at most 4.8 days a month with 2 or more symptoms; half in the other group at most 7.7: about 3 fewer, over a third. Over 6 months the number of colds (5.7 against 6.8) didn't clearly differ. Antibiotics: 17 in 100 with advice, 45 without; parents knew their group and may have asked less.",
+    sureOf: "diet advice cuts days with cold symptoms in toddlers who often catch colds",
+    howSureWhy: "One small trial by the diet's designers. Parents knew their group and kept the diaries, which can skew results, and the gap in symptom days could still be chance.",
+    who: "Dutch children aged 1 to 4 sent to a hospital clinic for repeated colds (at least 3 in 3 months), with no milk allergy, immune problem or special diet. Not tested in older children or adults.",
+    studied: "At two Dutch hospitals (2015 to 2017), 125 children (118 analysed) were assigned at random to usual care alone or with advice to eat green vegetables 5 times a week, beef 3 times, 300 mL whole milk a day and butter on bread, for 6 months.",
+    means: "Both groups improved: before the advice, both averaged about 14 days a month with 2 or more symptoms (an average, so not directly comparable with the middle child's 4.8 or 7.7). Days with cough, fever or a blocked nose were fewer with the advice; runny nose, sore throat, wheeze and ear trouble (1.6 days a month with the advice, 0.6 without) didn't clearly differ. By parents' records, the advice group ate 88% of the advised portions, the others 34%. The trial can't tell which food mattered. The authors noted no harms; cholesterol and weight didn't clearly differ at 6 months.",
+    wouldChange: "A trial by another team, publicly registered in advance (as this one was), where whoever judges symptoms doesn't know each child's group.",
+    numbersFrom: [
+      "doi:10.3390/nu12010272"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's full text; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Days/month with 2+ cold symptoms: advice group 4.8, other group 7.7; preventing colds not shown"
   },
   "P-1041": {
     findingDigest: "05e1c3be5db1fbfe3757aa5d837c2f9192bd82b4331014a9983476bf60d729a8",
-    title: "No cream for sale is confirmed as the 1995 shingles trial's cream",
-    question: "Can I buy the same Clinacanthus nutans (bi phaya yaw) cream that was tested on shingles?",
-    howMuch: "This isn't about health effects, so there are no people-out-of-100 figures. What the sources " +
-      "give: the 1995 trial's summary calls its cream a formulation of the plant's extract; the 1996 " +
-      "trial calls its cream only '5% Clinacanthus nutans cream'; a 2011 review lists all 4 trials of " +
-      "the cream as 5%, and says what that meant for just 1: 5 grams of a diluted alcohol extract of " +
-      "the plant in 100 grams of cream.",
-    howSureWhy: "Kept as a lead: no checked source backs it yet. The 1995 summary and the 1996 report don't say " +
-      "how their creams were made, and the full 1995 report wasn't available to check.",
-    who: "Anyone buying a Clinacanthus nutans cream today hoping to get the one tested on shingles. " +
-      "Matching it would need the trial cream's full recipe and how it was made.",
-    studied: "Two Thai trials of the cream against a dummy cream for shingles, from 1995 (51 people; summary " +
-      "only) and 1996 (120 people), and a 2011 review of all 4 trials of the cream, read for how the " +
-      "creams were made.",
-    means: "It doesn't say creams on sale are useless or unsafe, only that none has been confirmed to match " +
-      "the cream tested in 1995. The trial texts read so far don't give the full recipe or how the " +
-      "extract was made, and the research behind this lead notes that the amounts products list differ. " +
-      "A '5%' label alone can't show a cream matches: 5% says how much extract is in the cream, not how " +
-      "strong the extract is or how it was made. Any benefit seen in the trials may not carry over to a " +
-      "different preparation.",
-    wouldChange: "The original maker's specification for the trial cream, and a current maker's documents showing " +
-      "its cream is made the same way.",
-    numbersFrom: ["doi:10.1111/j.1365-4362.1996.tb03699.x","pmid:8576675","doi:10.1016/j.ctim.2010.12.003"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the 1995 trial's summary, the 1996 trial and a 2011 review, and " +
-      "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
+    title: "No Clinacanthus cream we found is confirmed to match the shingles trials",
+    question: "Can I buy the same Clinacanthus nutans (phaya yo, or bi phaya yaw) cream that was tested on shingles?",
+    howMuch: "The 1996 report says '5%' cream, but not 5% of what or how it was made. The 1995 summary gives no strength; a 2011 review calls that product a 5% cream, a 2018 Thai journal a 2% lotion. The Thai state drug maker's cream has about 4.3 grams of extract per 100 grams; without the trials' recipes that can't be compared with 5%. Use differs too: 5 times a day in 1995, 3 in 1996, 4 on that maker's label.",
+    sureOf: "a Clinacanthus cream on sale is the same as the one tested on shingles",
+    howSureWhy: "It rests on finding no proof of a match, not on proof that none exists. The full 1995 report couldn't be found, and makers' registered recipes weren't seen.",
+    who: "Anyone who wants to buy what was tested on shingles. The product labels compared were all from Thailand; there may be other creams.",
+    studied: "Papers and labels, not patients: the report of a 1996 Thai shingles trial (120 people joined), the summary of a 1995 one (51 people), a 2011 review of those two and two on genital herpes, a Thai journal note, a news report and product pages.",
+    means: "No maker's recipe was seen, so whether one matches isn't known. The nearest lead is the Thai state drug maker's cream: in 2009 the head of Thailand's Department of Medical Sciences, whose staff worked on both trials, said it treated shingles patients with its cream and taught that maker to make it. That department isn't neutral, and the news report names neither trial. A '5%' label alone doesn't show a match. Sores healed faster than with a dummy in both trials, but both were small and weak (the 1996 one lost track of 45 of 120); neither shows it can replace antiviral medicine. Creams on sale weren't checked for effect or safety. The 1996 report and 1995 summary don't say who paid.",
+    wouldChange: "The original recipe for what the trials used, perhaps in the full 1995 report, and a current maker's documents showing its cream is made the same way.",
+    numbersFrom: [
+      "doi:10.1111/j.1365-4362.1996.tb03699.x",
+      "pmid:8576675",
+      "doi:10.1016/j.ctim.2010.12.003",
+      "pmcid:PMC9246565"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the 1996 trial, the 1995 summary, parts of other papers and labels; finding checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "The 1996 trial's report gives a strength (5%) but no recipe; the 1995 summary gives neither, so no match could be checked"
   },
   "P-1040": {
-    title: "Herb cream unproven for lasting shingles pain or for clearing the virus",
-    question: "Does Clinacanthus nutans cream prevent lasting nerve pain after shingles, clear the virus, or " +
-      "help when used with antiviral medicine?",
-    howMuch: "There are no figures for using the cream with antiviral medicine or for clearing the virus: no " +
-      "study found tested either. On lasting pain, a 1996 trial counted pain still there 2 months " +
-      "later: 3 of 40 people on the cream (about 8 in 100) against 7 of 33 on a dummy cream (about 21 " +
-      "in 100), a gap that could be chance.",
-    howSureWhy: "Rests on searches and two small 1990s trials, one read only as a summary; the one count of " +
-      "lasting pain is small, and 45 of that trial's 120 patients dropped out.",
-    who: "People with shingles thinking of using Clinacanthus nutans cream instead of, or alongside, " +
-      "antiviral medicine. It is not a finding that the cream does nothing.",
-    studied: "Searches of PubMed and ClinicalTrials.gov (the US trial register) for trials of the cream in " +
-      "shingles or lasting nerve pain, re-run on 1 Dec 2026: they find 2 small Thai trials, from 1995 " +
-      "(51 people) and 1996 (120 people), and no trial with antiviral medicine.",
-    means: "It means claims for this cream beyond faster skin healing haven't been properly tested, not that " +
-      "they're false. The 1996 trial, where neither patients nor doctors knew who got the real cream, " +
-      "saw lasting pain less often with it, but the gap could be chance, and over a third of its " +
-      "patients dropped out. It left out people who needed antiviral medicine, so it says nothing about " +
-      "using both. Neither the 1996 trial nor the 1995 summary reports whether the cream clears the " +
-      "virus.",
-    wouldChange: "A trial that adds the cream to antiviral medicine and compares it with antiviral medicine alone, " +
-      "set up in advance to count lasting nerve pain months later.",
-    numbersFrom: ["pmid:8576675","doi:10.1111/j.1365-4362.1996.tb03699.x"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the 1995 trial's summary, the 1996 trial and a re-run of the " +
-      "searches, and checked sentence by sentence against them by Gemini 4 (Google); its corrections " +
-      "are in.",
-    howMuchLine: "Pain still there 2 months later: about 8 in 100 on the cream, against 21 in 100 on a dummy " +
-      "cream, a gap that could be chance",
+    findingDigest: "651f887a6b3c7f66deb4c56b856bc9f6ec72ea9e9141a8dae042bbe2933ee768",
+    title: "Herbal shingles cream unproven to prevent lasting pain or clear the virus",
+    question: "Does cream made from Clinacanthus nutans (Sabah snake grass) prevent lasting pain after shingles, clear the virus, or help when used with antiviral medicine?",
+    howMuch: "We found no patient study of the cream together with antiviral medicine, or of whether it clears the virus. On lasting pain, a 1996 trial counted those who came back at 2 months: 3 of 40 on the cream still had pain (about 8 in 100), against 7 of 33 on a dummy cream (about 21 in 100). That gap could be chance, and 47 of the 120 people who joined have no result.",
+    sureOf: "Clinacanthus cream prevents lasting shingles pain or clears the virus",
+    howSureWhy: "Weak on lasting pain: one small count, and the 47 missing people could tilt it either way. We found no trial on the other two questions, but Thailand's own trial register wasn't searched.",
+    who: "For people with shingles thinking of using it. The pain count is from people about 43 on average, none with eye shingles. Older people get lasting pain more often, so the count may not fit them.",
+    studied: "Searches of PubMed and ClinicalTrials.gov (the US trial register), re-run on 24 Dec 2026. They found 2 small Thai shingles trials, both against a dummy cream: one from 1995 (51 people; only its summary could be read) and one from 1996 (120 people).",
+    means: "Whether adding the cream to antiviral medicine speeds skin healing isn't known. No study that could be read shows the cream can replace antivirals; starting those within 72 hours of the rash is linked to milder shingles. The 1996 trial left out people who needed them, so its figures don't cover them; its patients and doctors didn't know who got the real cream. Two small trials reported faster skin healing, a separate question from lasting pain or the virus. That the cream kills the virus is an idea from lab tests. Unproven doesn't mean false. The Thai government department that developed the cream was behind both trials. Neither the 1996 report nor the 1995 summary says who paid.",
+    wouldChange: "A trial of antiviral medicine plus the cream against antiviral medicine alone, set up in advance to test for the virus and count lasting nerve pain months later.",
+    numbersFrom: [
+      "pmid:8576675",
+      "doi:10.1111/j.1365-4362.1996.tb03699.x",
+      "pmid:42688447"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the 1996 trial and summaries of the 1995 trial and a 2026 review. Other Claude agents checked the finding; they and Gemini 4 (Google) read earlier texts. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Pain at 2 months: 3 of 40 on cream, 7 of 33 on dummy; chance possible, 47 of 120 missing"
   },
   "P-1039": {
-    title: "Herb cream may heal shingles days sooner, two small old trials suggest",
+    findingDigest: "fed1a483a8fe750b2aeb551062edc18ab072c48e8356088b08bf966501640146",
+    title: "Herb cream might speed shingles skin healing; evidence weak",
     question: "Does Clinacanthus nutans (bi phaya yaw) cream help shingles blisters heal faster?",
-    howMuch: "In 1995 (per a 2011 review), 25 of 28 people on the cream (89 in 100) had all blisters crusted " +
-      "within 3 days, against 0 of 23 on a dummy cream, and 22 of 28 (79 in 100) healed within 7 days, " +
-      "against none. A larger 1996 trial found less: 11 of 40 (about 28 in 100) crusted within 3 days " +
-      "against 3 of 35 (9 in 100), and healing took 14 days on average against 18, but time to crusting " +
-      "didn't clearly differ.",
-    howSureWhy: "Two small 1990s Thai trials. The 1995 one's full report wasn't read; the larger 1996 one, where " +
-      "no one knew who got the real cream, found a much smaller effect and lost over a third of " +
-      "patients.",
-    who: "People with a new shingles rash using the cream 3 to 5 times a day until healed (7 to 14 days in " +
-      "the 1995 trial). Not tested as pills, for other skin problems, or alongside antiviral medicine.",
-    studied: "Two Thai trials comparing the cream with a dummy cream: 51 people in 1995 (summary read; counts " +
-      "from a 2011 review) and 120 people in 1996, of whom 75 were followed until their blisters " +
-      "crusted.",
-    means: "Both trials suggest more people's blisters crust within 3 days and heal sooner with the cream, " +
-      "and in 1995 pain eased faster. But in 1996 the average time to crusting wasn't clearly shorter, " +
-      "and the 1995 result (no one on the dummy cream crusted within 3 days or healed within 7) is " +
-      "unusual: a 2011 review says earlier, more frequent use or a less strict design may explain it, " +
-      "and didn't combine the trials because their results differed too much. In 1996, pain lasting 2 " +
-      "months was not clearly less common, and side effects such as itching and burning were as common " +
-      "with the dummy cream. No shingles trial tested the cream against or alongside antiviral " +
-      "medicine, and creams sold today may not match it.",
-    wouldChange: "Reading the 1995 trial's full report, and a new independent trial of a cream made the same way " +
-      "as the tested one.",
-    numbersFrom: ["pmid:8576675","doi:10.1016/j.ctim.2010.12.003","doi:10.1111/j.1365-4362.1996.tb03699.x"],
-    written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the 1995 trial's summary, the 1996 trial and a 2011 review, and " +
-      "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Crusted in 3 days: 89 in 100 on the cream, none on dummy; larger trial: 28 against 9, though " +
-      "crusting time didn't clearly differ",
+    howMuch: "Larger trial (1996): skin healed in 14 days on average on cream vs 18 on dummy, probably not chance. Blisters scabbed in 6.5 vs 7.7 days, within 3 days in 11 of 40 vs 3 of 35 (28 vs 9 in 100); both gaps could be chance. Smaller trial (1995): 25 of 28 scabbed within 3 days, 22 of 28 healed within 7 (89 and 79 in 100); neither happened in any of 23 on dummy.",
+    sureOf: "this herb cream (Clinacanthus nutans) makes shingles skin heal faster",
+    howSureWhy: "Two small, old Thai trials disagree on how much it helps. Over a third of patients stopped attending the larger. The smaller's full report wasn't read; its numbers come from a 2011 review.",
+    who: "Mostly younger adults (average ages 35 and 43) with new shingles. The larger trial left out shingles of the eye and people needing antiviral medicine (it didn't say who counted).",
+    studied: "Two Thai trials of the cream, 3 to 5 times a day until healed, against a dummy cream: 51 people in 1995, and 120 in 1996 (all also used salt-water compresses). In 1996, 45 stopped coming, mostly for no known reason, which left 75.",
+    means: "Healing faster doesn't mean the pain stops sooner: only the 1995 trial reports faster pain relief; in 1996, pain at 2 months wasn't clearly rarer. Nothing here shows the cream can replace antiviral medicine, which is best started within 3 days of the rash. A German guideline advises that medicine from age 50, for head or neck shingles, more than mild pain or weak immunity, and considering it for others. The 1995 result looks unusually good; its judges may have known who got the cream. In 1996, side effects matched the dummy's. The Thai government department that says it developed the cream was in both trials.",
+    wouldChange: "The 1995 trial's full report, and a new independent trial. Creams sold today may differ from the tested one.",
+    numbersFrom: [
+      "pmid:8576675",
+      "doi:10.1016/j.ctim.2010.12.003",
+      "doi:10.1111/j.1365-4362.1996.tb03699.x",
+      "doi:10.3205/id000045"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the 1996 trial, a 2011 review, the 1995 summary and a German guideline; finding checked by two other Claude agents. Gemini 4 (Google) read an earlier version. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Larger trial: skin healed in 14 days on cream, 18 on dummy. Not shown to replace antiviral drugs or prevent lasting pain"
   },
   "P-1032": {
-    findingDigest: "2a86a03f1976cb26a5693caa5b0647d0655ff2bfce832f528226bd5f9108ea78",
     title: "Galphimia may cause fewer, milder side effects than alprazolam, one trial suggests",
     question: "Does the herb Galphimia glauca cause fewer or milder side effects than alprazolam when taken for " +
       "anxiety?",
@@ -1459,7 +1167,6 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "with the herb",
   },
   "P-1031": {
-    findingDigest: "4e87a2e0232aa82edb87e20a8e3bef3e15e5fb66486cf048a25ca9421a36ab24",
     title: "Anxiety faded for many on Galphimia or alprazolam; one trial, no placebo",
     question: "Does the Mexican herb Galphimia glauca ease anxiety as well as the anti-anxiety drug alprazolam?",
     howMuch: "Among those who finished 10 weeks, 47 of 69 on Galphimia extract (68 in 100) and 38 of 66 on " +
@@ -1490,7 +1197,6 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "trial can't tell from chance",
   },
   "P-1014": {
-    findingDigest: "cfd6093af80cff0393654b5e9f711f7e759a188a1d56bae1426b2f7d7f2b8812",
     title: "A mineral powder cut swallowed lead's absorption by 86-90% in healthy adults",
     question: "Can a purified zeolite (clinoptilolite) powder stop the body taking in lead you swallow?",
     howMuch: "This counts lead reaching the blood, not health effects, so there are no people-out-of-100 " +
@@ -1521,6 +1227,376 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "it by Gemini 4 (Google); its corrections are in.",
     howMuchLine: "Taken with a tiny swallowed lead dose, 2 grams of the powder let 86% less reach the blood than a " +
       "dummy drink; 4 grams, 90% less",
+  },
+  "P-1006": {
+    findingDigest: "9145adcefb5b85c9832d107455854fb9d2d01ba0870ab2998c4223c6c4c2ad71",
+    title: "One small company-linked trial reports better erections with herb tablet",
+    question: "Does an eight-herb tablet with Tribulus and ashwagandha improve men's erections?",
+    howMuch: "After 90 days, about 60 in 100 men on the tablet reported no erection problems (how this was judged isn't stated), against 17 in 100 on dummy pills. On an erection score up to 30, both groups began near 13; they ended at 24.7 on the tablet and 17.5 on dummy pills. Only the 85 who finished are counted: 7 on the tablet and 6 on dummy pills dropped out, no reasons given.",
+    sureOf: "this eight-herb tablet itself improves erections",
+    howSureWhy: "One small trial, 13 of 98 men not counted, no repeat found. The paper contradicts itself: it thanks SAVA Healthcare for funding, then says it got none. Seven of its nine authors work there.",
+    who: "Men aged 21 to 50 in a steady relationship, with mild to moderate erection problems (most moderate). Left out: severe problems, ones linked to other illness, and men on hormones or mind-acting drugs.",
+    studied: "A 2018-2019 trial in India put 98 men at random on the tablet (two, twice a day) or placebo. About half its herb weight is Tribulus and ashwagandha; the rest is two asparagus roots (one is shatavari), Mucuna, Pueraria, nutmeg and Anacyclus.",
+    means: "The tablet's roughly 7-point lead on the 30-point score is surprisingly large for herbs: in other trials, top doses of prescription pills beat placebo by 7 to 10 points. Ashwagandha root powder didn't clearly beat placebo in a trial of psychological erection problems; Tribulus alone has mixed results. We found no independent repeat, and the paper reports no test for hidden drugs. Nothing shows this tablet has one, but some sex supplements hid erection drugs, dangerous with nitrate heart medicines. Side effects were mild, no more common than on placebo. Ashwagandha has been linked to liver injury, a concern with advanced liver disease.",
+    wouldChange: "A larger trial that counts every man who starts and has no tie to the company, and a lab test of the tablets for undeclared drugs.",
+    numbersFrom: [
+      "doi:10.7759/cureus.79613",
+      "doi:10.1038/sj.ijir.3901395",
+      "doi:10.1001/jamanetworkopen.2018.3337",
+      "doi:10.4103/0974-8520.93907",
+      "doi:10.3390/nu17071275",
+      "doi:10.7759/cureus.109764"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's full text and five other papers' abstracts; other Claude agents checked the finding; they and Gemini 4 (Google) read earlier texts. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "No erection problems left after 90 days, among men who finished: 60 in 100 on the tablet, 17 on dummy pills; no repeat found"
+  },
+  "P-1008": {
+    findingDigest: "badca8c25c4ffee560b33d07e84131dadecd33122257627bd4aac4ba4dfa33fe",
+    title: "The unnamed herbal erection tablet tested in India was probably SAVA's Mussk",
+    question: "Which tablet did the eight-herb erection trial test, and has it been on sale?",
+    howMuch: "This page checks which tablet was tested, not whether it works. Mussk's pack lists the trial paper's eight herbs, seven in the same amount; white musli root is 60 mg in the paper, 50 mg on the pack. The pack gives the tested dose, two tablets twice a day. SAVA's 2025 shop page said one or two, and sold it for sperm quality too (not tested here); that shop is now closed. No tablet on sale is known to match.",
+    sureOf: "the tablet tested in India was SAVA's Mussk",
+    howSureWhy: "The pack, SAVA's old shop page and the trial's register entry mostly fit together, though the shop's chart doesn't match the paper. No document we found says outright the tested tablet was Mussk.",
+    who: "Anyone checking whether Mussk was the tested tablet in men aged 21–50 with erection problems. Later tablets may have another recipe.",
+    studied: "Documents, not patients: the paper on a 90-day trial at four sites in India (85 men finished), its entry in India's trial register, photos of the Mussk pack and SAVA's archived shop pages.",
+    means: "The paper's text gives no brand name, but a lab chart in it reads \"Musk_25\", a weak clue. India's public trial list gives only a code, SHL 1046. A 2022 SAVA shop advert set Mussk against a dummy over 90 days, in a chart with no figures that doesn't match the paper. The register names Savesta, SAVA's US company, as paying; the paper thanks SAVA for funding, yet also says it got none. Seven of its nine authors work at SAVA. Unrelated product: the research question also named Nan Bao, a Chinese capsule. In 2019 Malaysia found the Viagra drug in two Nan Bao products, and in one the Cialis drug too: risky with nitrate heart medicines. That says nothing about Mussk.",
+    wouldChange: "A statement from SAVA that the tested tablet was, or wasn't, Mussk, and whether the recipe changed after the trial, since the pack shows less white musli than the paper.",
+    numbersFrom: [
+      "doi:10.7759/cureus.79613"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the paper, register, pack photos and shop pages; other Claude agents checked the finding and test-read an earlier text. Gemini 4 (Google) read an earlier version. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Mussk label: eight herbs match, seven amounts match; exact tested recipe not confirmed"
+  },
+  "P-1154": {
+    findingDigest: "d2a373d6adc1ae02af4265db33de1ee9b7517a0a62b6f5aafcf97e0afa626dc0",
+    title: "Maker's trials report asafoetida capsules ease indigestion; cooking spice untested",
+    question: "Does asafoetida (hing) ease long-lasting indigestion?",
+    howMuch: "2018: the average indigestion score (15 no trouble, 105 worst) went from about 44 to 19 in 30 days on Asafin, the maker's capsules, against 45 to 39 on dummies. That gap of about 20 points is unusually large for an herb, and doubtful: some of the paper's own figures don't fit each other. Its main text doesn't say how many on dummies felt clearly better, so the groups can't be compared on that.",
+    sureOf: "the maker's asafoetida capsules ease lasting indigestion",
+    howSureWhy: "Both small trials were paid for and co-written by the maker. The 2018 plan was registered after the trial; 2025 differs from its registered plan. A 2023 review rated 2018's symptom evidence low.",
+    who: "Adults in India with lasting indigestion of no known cause (functional dyspepsia), judged in 2018 from symptoms alone. Not people with ulcers or other major gut disease, or pregnant women.",
+    studied: "2018: 48 people got, at random, two Asafin capsules a day (180 or 210 mg of asafoetida resin, as the paper differs, in fenugreek fiber) or dummies for 30 days; 43 counted. 2025: 62 got one a day (a second if needed) or dummies for 14 days; 56 finished.",
+    means: "These trials didn't test the cooking spice, or the resin and the fenugreek fiber apart, so they can't show which one helped. We found results only from the maker. Neither paper says if people could tell dummies apart, so hope may explain part of the gap. In 2025, bad early fullness, bloating, belching and heartburn, each scored 0 to 4, eased 0.7 to 2 points more on Asafin; overall, upper-belly pain, burning and nausea didn't clearly differ. No side effects were reported; small trials can miss them. At about ten times the dose, plain resin slowed a test drug's breakdown in six people: some drugs, like the transplant drug ciclosporin, might build up.",
+    wouldChange: "A larger trial the maker doesn't pay for, registered before it starts, that reports whether people could tell the capsules apart and follows them afterwards. Also independent tests of how much resin the capsules hold, and a trial of the plain spice.",
+    numbersFrom: [
+      "doi:10.1155/2018/4813601",
+      "doi:10.1097/MD.0000000000044590",
+      "doi:10.1186/1477-7525-6-12",
+      "doi:10.1016/j.jsps.2014.03.004",
+      "doi:10.1002/14651858.CD013323.pub2"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from both trials' full texts; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "30 days, symptom score (15 best, 105 worst): 44 to 19 on capsules, 45 to 39 on dummies; real benefit unclear"
+  },
+  "P-1194": {
+    findingDigest: "eec5b91146082747c6d57de137d92c08776dbc098ebc7cf72837a789370db37b",
+    title: "Obesity: tirzepatide left 46% with little or no sleep apnea, placebo 15%",
+    question: "How well does tirzepatide (Zepbound) work for sleep apnea, and can it replace a CPAP breathing mask?",
+    howMuch: "“Little or no” means no apnea, or mild without daytime sleepiness. After a year, 42 in 100 people not using CPAP had that on tirzepatide, 16 on placebo (a dummy). CPAP users, after 7 days off the mask: 50 against 14. Both trials: 46 against 15. No apnea (under 5 breathing stops or shallow breaths an hour, the mildest not counted; on treatment only): 24 in 100 without CPAP, 36 in 100 CPAP users, 4 in 100 on placebo.",
+    sureOf: "tirzepatide eases moderate or severe sleep apnea in adults with obesity",
+    howSureWhy: "Two trials agree and the gap is large. But 26 in 100 left early on placebo, 9 on the drug; missing results were estimated. The maker, Eli Lilly, paid and ran the numbers.",
+    who: "Adults with obesity and moderate-to-severe sleep apnea (on average about 50 breathing stops or shallow breaths an hour), without diabetes. Not tested at normal weight or in mild sleep apnea.",
+    studied: "Two trials, nine countries, 2022-2024: 469 adults assigned by chance to weekly tirzepatide (10 or 15 mg) or placebo. 234 couldn't or wouldn't use CPAP; 235 used it. All got diet and exercise advice; weight fell 18 to 20% on the drug, 2% on placebo.",
+    means: "The trials didn't test whether apnea returns after stopping, or compare the drug with CPAP, so it isn't shown to replace the mask. The worse the apnea at first, the fewer got to little or none: 74 to 81 in 100 (placebo 27 to 31) from 15 to 29 stops an hour, 10 to 24 (0 to 3) from 70 up (rough: small groups, split afterwards, on treatment only). Nausea and diarrhea: 22 to 26 in 100 each (placebo 5 to 13). Inflamed pancreas: 2 of 233, on placebo 0. Serious events: 16 against 19; no deaths. US label: not if you or your family had medullary thyroid cancer (it caused such tumors in rats), nor with MEN 2 (an inherited tumor condition) or in pregnancy; it may weaken birth-control pills after starting or a dose rise.",
+    wouldChange: "A finished trial of the drug against CPAP (one has begun), sleep tests after people stop the drug (not done here; in another trial much lost weight came back), results beyond a year, or a repeat by a team the maker doesn't pay.",
+    numbersFrom: [
+      "doi:10.1056/nejmoa2404881",
+      "doi:10.1007/s44470-026-00162-z",
+      "pmcid:PMC12492172",
+      "doi:10.1093/sleep/zsag184",
+      "doi:10.1001/jama.2023.24945"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the main paper and parts of three later ones and one abstract; other Claude agents checked the finding and test-read an earlier text. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "After a year, no apnea or mild without sleepiness: 46 in 100 on tirzepatide, 15 on placebo; not compared with CPAP"
+  },
+  "P-1228": {
+    findingDigest: "12c87a50f143ffcf045f501df05c434aabfec9a0f9ca268e49dbdd928d50ce16",
+    title: "Unverified online account blames inositol for lastingly worse depression; cause unproven",
+    question: "Can the supplement inositol cause depression, anxiety or poor sleep that lasts after you stop?",
+    howMuch: "Posts can't show how common harm is: people who feel harmed post more. In two Reddit threads, 12 people said what inositol did to them: 6 felt worse (three wrote within two weeks of taking it), 4 both better and worse, 2 better. Only one clearly described trouble lasting months: nearly 3 years after stopping 18 to 24 g a day (high: some trials gave 12 to 18 g), they apparently weren't back to how they had been.",
+    sureOf: "inositol can leave depression worse long after stopping",
+    howSureWhy: "It rests on one unchecked account. Years before inositol, this person had a similar crash lasting years, which they blamed on something else.",
+    who: "Mainly one person with 11 years of sexual and emotional problems after stopping a common antidepressant (PSSD). One story can't show others' reactions.",
+    studied: "Two Reddit threads from 2021 and 2022, apparently started by the person with the lasting trouble; the other 11 people replied. 123 of 159 comments could be read; nobody verified them.",
+    means: "We found no study looking for this. The person says sleep and mood slowly worsened on inositol and anxiety began; after stopping, anxiety eased, low mood stayed. That doesn't show cause: they were somewhat depressed before and didn't say what else they took. Elsewhere on Reddit, a few describe weeks or months of trouble (one after 500 mg); some recovered, and one took 18 g for two months with only early stomach upset. In a small trial, half of those helped by inositol got depressed again soon after stopping it; none of those helped by dummy pills did. In a tiny bipolar trial, 2 of 9 got much worse, 4 much better; overall unclear.",
+    wouldChange: "Checked cases that record the product, dose, earlier symptoms, other drugs and supplements, and how things went later, plus a comparison of people who did and didn't take inositol.",
+    numbersFrom: [
+      "pmid:16542187",
+      "pmid:9169302",
+      "pmid:7622343"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from both Reddit threads and two study abstracts; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "One unchecked report of lasting trouble (18–24 g a day); others tell of weeks or months; how common is unknown"
+  },
+  "P-1233": {
+    findingDigest: "f379598f9a2d35b36c1759925b19276071726b355f0196c67009a2a696514b6c",
+    title: "Fibre powder \"ur gut\": no clear extra IBS benefit over psyllium",
+    question: "Does ur gut fibre (psyllium seed husk plus resistant, or hard-to-digest, starch) ease irritable bowel syndrome (IBS)? Would a home-made mix?",
+    howMuch: "Both groups took the same psyllium; ur gut adds a special starch, the other ordinary maize flour. On a 0 to 500 symptom score (higher is worse), the average fell 6 with ur gut, 8 with the other. Improving meant a fall over 50; the paper doesn't say how many did. In a daily diary, where the groups started apart, ur gut went from 139 to 173 (worse), the other from 186 to 181. Only 26 people: both gaps may be chance.",
+    sureOf: "adding resistant starch to psyllium (ur gut) eases IBS more than psyllium alone",
+    howSureWhy: "One small trial, only 10 days at full dose. Starch could still improve or worsen the score by 50 points.",
+    who: "Adults whose IBS was still moderate on average after a month or more on a low FODMAP diet (low in carbohydrates that ferment in the gut); 23 of 26 were women. Not tested off that diet.",
+    studied: "A trial in Perth, Australia, from July 2020. Of 29 people put at random into two groups, 3 quit or were lost (1 on ur gut), leaving 26. The dose rose to 40 g daily. Edith Cowan University ran it, partly paid for it and owns the brand.",
+    means: "No clear extra benefit from the starch. We found no trial of a home-made mix. In a review of trials, about 1.5 times as many people with IBS improved on psyllium as on a dummy powder. Both groups here got psyllium, so this trial can't show whether ur gut beats nothing. The one who quit ur gut had nausea; others on it had more gas or bloating at first. One kind of gut bacteria rose with ur gut; no health benefit shown. Stool acids, a main target of the starch, didn't clearly differ. The reported relief of gut-related anxiety could be chance among many tests. The starch was a special (high-amylose) maize starch, not potato.",
+    wouldChange: "A larger trial by people who don't own the brand, against a powder with nothing active in it, that counts everyone who starts and says how many improve. A home-made mix needs its own trial.",
+    numbersFrom: [
+      "doi:10.1007/s00394-026-04113-5",
+      "doi:10.1136/bmjgast-2020-000448",
+      "doi:10.1053/j.gastro.2026.07.027"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's full text, part of its plan and a review's abstract; finding checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Average IBS symptom score out of 500: down 6 with added starch, down 8 without; over 50 counts as improvement"
+  },
+  "P-1341": {
+    findingDigest: "ab1b0a4823040760eeeebe69e6980afc2acb4d3abb591aea59539b0e3bf35f4b",
+    title: "Small MDMA trial: fatigue was common even without reported jaw trouble",
+    question: "If someone mentions no jaw clenching after taking MDMA (ecstasy), does that mean they have no other complaints, such as fatigue?",
+    howMuch: "In the week after either of two sessions, 12 of 13 on MDMA mentioned fatigue. Only 1 didn't, so at least 4 of the 5 who never mentioned jaw trouble in those weeks mentioned fatigue. On placebo (dummy drug), 3 of 5 mentioned fatigue. Too few people to show MDMA caused it.",
+    sureOf: "fatigue can follow MDMA even when no jaw trouble is mentioned",
+    howSureWhy: "Fairly sure fatigue can follow without a jaw report: the trial's own counts show it. Not sure how often: the trial was tiny and noted only what people brought up.",
+    who: "Adults with anxiety about a life-threatening illness, nearly all with a tumor, who took a known dose of MDMA in a clinic. It didn't study people who take ecstasy elsewhere.",
+    studied: "A California trial, 2015 to 2018, gave 18 adults MDMA (13) or placebo (5) at random in two therapy sessions. Staff noted complaints people brought up then and in daily calls for 7 days after each. For comparison only: a 2026 Swiss study of 23 healthy people.",
+    means: "No jaw complaint isn't proof of a relaxed jaw; this trial can't say whether a truly relaxed jaw means less fatigue. It doesn't show MDMA caused the fatigue, which alone isn't proof of nerve damage. We found no study of magnesium against MDMA jaw clenching. At least 2 of the 13 mentioned clenching in a session and fatigue in a week after, but no jaw trouble in those weeks (maybe another session). A Swiss study asked 23 people about 50 complaints: in the first days after MDMA plus an extra dose, 16 had no clenching or grinding; at least 8 of them were tired. Tired then: 15 of 23; after placebo 10; before MDMA 14. MAPS, which promotes MDMA therapy, paid for the California trial and helped analyze and write it.",
+    wouldChange: "Each person's own records from the trial, if they showed these counts are wrong. Or a larger study that asks everyone about every symptom each day and finds that people without jaw trouble rarely have other complaints.",
+    numbersFrom: [
+      "doi:10.1038/s41598-020-75706-1",
+      "doi:10.1038/s41398-026-04148-6"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from parts of both papers; two other Claude agents checked the finding, and one read the text as an untrained reader. Gemini 4 (Google) read an earlier version. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Fatigue in the week after a session: 12 of 13 on MDMA (at least 4 of the 5 with no jaw report), 3 of 5 on a dummy drug"
+  },
+  "P-1342": {
+    findingDigest: "0427f7cba051c1660d8ceaa262966f0b8ec4943f5b917a60fcdc115bdce13806",
+    title: "No reported jaw clenching on MDMA doesn't rule out later fatigue",
+    question: "If someone on MDMA (ecstasy) reports no jaw clenching, does that rule out fatigue in the week after?",
+    howMuch: "In this trial, 13 of 26 people reported no jaw trouble in the sessions. In the week after, all but 3 of the 26 reported fatigue, so at least 10 of those 13 did; the trial doesn't say who had both. On 30 mg (a low dose, for comparison), none of 7 reported jaw trouble and 6 fatigue; on 75 mg, 4 of 7 jaw trouble and all 7 fatigue; on 125 mg, 9 of 12 jaw trouble and 10 fatigue.",
+    sureOf: "fatigue can follow MDMA even when no jaw clenching is mentioned",
+    howSureWhy: "The sums follow from the trial's own table. But it had only 26 people, and a complaint was counted only when someone brought it up.",
+    who: "Veterans and a few first responders with long-lasting post-traumatic stress disorder (PTSD), given MDMA in a clinic after stopping most psychiatric drugs. Not about ecstasy taken elsewhere.",
+    studied: "A South Carolina trial, from 2010, gave 26 people 30, 75 or 125 mg of MDMA at random (plus an optional half dose) in up to two day-long therapy sessions. Nobody got a placebo. Staff noted complaints people mentioned then and in daily calls for 7 days after.",
+    means: "Staff noted only what people brought up themselves; they didn't ask everyone about jaw clenching or tiredness. So no complaint isn't proof of no clenching. Fatigue isn't proof of nerve damage, which the trial didn't measure, and it gave no magnesium. It can't show that MDMA caused the fatigue: nobody got a placebo, and fatigue was about as common on the lowest dose. Other studies do show that MDMA can tire people: of 166 healthy volunteers, 49 lacked energy a day after it, against 5 after a placebo. MAPS, a group working to get MDMA therapy approved, paid for the trial and helped analyze it and write it up.",
+    wouldChange: "Each person's own records from the trial, if they showed other counts. Or a larger study with a placebo group that asks everyone about jaw trouble and fatigue each day and finds that people without jaw trouble rarely have fatigue.",
+    numbersFrom: [
+      "doi:10.1016/s2215-0366(18)30135-4",
+      "doi:10.1177/0269881117691569"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from parts of both papers and their tables; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "MDMA trial, no placebo: 13 of 26 reported no jaw trouble in sessions; at least 10 of them had fatigue the week after"
+  },
+  "P-1343": {
+    findingDigest: "0f9dbe39f0f12bfd7852d19a5762aafaa22d2c712ad2b375ee18cc9694bf9fee",
+    title: "MDMA trial table says 18 reported jaw clenching; dose groups total 15",
+    question: "How many people in a 2018 trial of MDMA (the drug in ecstasy) for post-traumatic stress disorder (PTSD) reported jaw clenching?",
+    howMuch: "Unsettled: table total says 18 of 28 (64 in 100) volunteered a jaw-clenching complaint on session days. Dose groups sum to 15 (54 in 100): 2 of 6 on 40 mg, 5 of 9 on 100 mg, 8 of 13 on 125 mg. Both can't be right: all together (64 in 100) can't exceed the highest group (62 in 100). Nothing found says which is wrong.",
+    sureOf: "the table's jaw-clenching total doesn't match its dose groups",
+    howSureWhy: "The mismatch is sure: anyone can redo the sum, and the journal's printed table has the same numbers. Which number is right, and why they differ, isn't known.",
+    who: "The 28 adults with long-lasting PTSD in this one trial. It's about how one table adds up, not how often MDMA causes jaw clenching in others.",
+    studied: "One table from a trial in Boulder, Colorado (2012 to 2017). The trial gave 28 people 40, 100 or 125 mg of MDMA at random in up to two eight-hour therapy sessions. The table counts only what people reported unasked, so more may have had jaw clenching.",
+    means: "Neither 15 nor 18 is safe to quote, or to use to work out how many also had other complaints, until the table is corrected. Four more session-day totals are higher than their groups add up to: anxiety (17 against 15), headache (13 against 11), dizziness (12 against 10) and fatigue (11 against 10). A 2025 review repeats these four and the 18: copies, not a second count. A few figures in two other tables don't match either, some of them on PTSD; this doesn't show the PTSD results are wrong. MAPS, a psychedelic research group, paid for the trial; all 12 authors declared research funds or salary from MAPS or its company. Nothing found ties this to the mismatch.",
+    wouldChange: "A corrected table, or each person's trial records. No correction was found in research-paper databases (PubMed, Europe PMC, Crossref) on 24 December 2026.",
+    numbersFrom: [
+      "doi:10.1177/0269881118806297",
+      "doi:10.5152/pcp.2025.241027"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the trial's tables and parts of both papers; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Jaw clenching reported on session days, one MDMA trial: 18 of 28 by the table's total, 15 by its dose groups; not settled"
+  },
+  "P-1347": {
+    findingDigest: "2f70d037046fa888ed749edcd389230245df47a3e4e00d680440dcf8a1f28f55",
+    title: "Cramp relief with magnesium spray isn't proof magnesium got through the skin",
+    question: "If a magnesium spray eases cramps, does that show the magnesium got into the body?",
+    howMuch: "6 people used the spray for 6 weeks. By week 3, 5 said their cramps had eased or gone. By week 6, blood magnesium had clearly risen in 2 of those 5: by more than 0.10 mmol/L, the study's own mark for a rise, not a normal level (below 0.66 counts as low). In the other 3 it changed less: up 0.08, up 0.03 and down 0.07. In the one person without relief it rose 0.05. Too few people for a rate out of 100.",
+    sureOf: "a magnesium spray gets magnesium into the body through the skin",
+    howSureWhy: "Six people, no dummy spray, and the paper doesn't say how cramps were recorded.",
+    who: "Five women and one man, aged 41 to 61, with an ileostomy (the small bowel opens through the belly), long-term low blood magnesium and calf cramps. No one with normal magnesium was included.",
+    studied: "A UK hospital study, recruiting 2016-2018. Seven people sprayed magnesium chloride twice a day; one, hospitalised at week 4 for Crohn's (bowel disease), isn't counted. Blood was tested at the start and weeks 1, 3 and 6. None of the 6 reported side effects.",
+    means: "Magnesium might get in without a clear rise in blood; this study can't tell whether, how fast or how much. Nor can it show that the spray works or fails. Cramps can ease on a dummy: in another trial, 46 older adults on dummy capsules for 4 weeks went from 8.5 to 5.5 night cramps a week, and magnesium ones did no better. One of the 3 with little blood change did without a planned magnesium drip and passed more magnesium in her urine, but one case proves little. The first blood test came after a week, and there was no dummy spray. Seller BetterYou paid for tests; its founder sat in on planning.",
+    wouldChange: "A trial that compares the spray with a dummy spray and records dated cramps beside blood magnesium. One was planned for people on dialysis, but its public record was never updated and shows no results.",
+    numbersFrom: [
+      "doi:10.1016/j.intf.2024.100018",
+      "doi:10.1001/jamainternmed.2016.9261"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the whole paper and one trial's abstract; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Low magnesium after bowel surgery, no dummy spray: 5 of 6 reported relief; blood magnesium clearly rose in 2 of the 5"
+  },
+  "P-1348": {
+    findingDigest: "ffc30affb59f4f5f1697083dff9503d84d6082e4e71b62eaa66b392dd9508949",
+    title: "Small study: after a sad film, men's pulse signals recovered before women's",
+    question: "After a sad film, whose pulse signals return to resting level sooner, men's or women's?",
+    howMuch: "After the film, men's pulse signals (travel time and strength, not heart rate or feelings) were back in their own resting range after 31.8 seconds on average, women's after 52.6: about 21 seconds sooner, in 72 people. The gap could be 2 to 40 seconds (AskRigor's estimate). Sex explained only about 5% of the spread in times; the groups overlapped a lot. The paper doesn't say how many of each sex recovered sooner.",
+    sureOf: "men's pulse signals settle sooner than women's after a sad film",
+    howSureWhy: "One unplanned comparison in 72 people after one film about a mother and daughter, which may explain the gap; later tests didn't all show it. A second way of analyzing the same data agreed.",
+    who: "36 men and 36 women aged 20 to 35, all white, recruited by a San Francisco survey firm. This experiment had no one under 20 or over 35, and no one who wasn't white.",
+    studied: "Published in 1998. All saw a film of a mother at her daughter's funeral, then 3 minutes of blank screen. Sensors timed the pulse's trip to ear and finger and gauged its fingertip strength. Resting range: each person's usual ups and downs just before the film.",
+    means: "The paper doesn't say whose sadness passed sooner. The signals time the pulse's trip and gauge its strength; they aren't heart rate, blood pressure or feelings. During the film, neither they nor reported feelings clearly differed by sex. The authors call the scene women-centred: women may have thought about it more. After preparing a speech, men were sooner again in one group of 57 students (about 22 against 35 seconds); two other groups (170), who then watched short films, showed no clear difference. Other teams' studies point both ways. It doesn't show that men recover sooner from stress in general, or handle feelings better.",
+    wouldChange: "The same timing after several sad films, some centred on men, in larger and more varied groups, planned from the start to compare men and women.",
+    numbersFrom: [
+      "doi:10.1080/026999398379718",
+      "doi:10.1023/A:1010796329158",
+      "doi:10.1037/0022-3514.86.2.320"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the 1998 paper and parts of two later ones; the finding was checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Pulse signals, not feelings, settled in 31.8 seconds on average in men, 52.6 in women; one unplanned comparison"
+  },
+  "P-1349": {
+    findingDigest: "a3c084de9b34c206fa6c280d9725d37ea18da51a11cdbc58a8cd50c5c427fbc1",
+    title: "Two stress tests didn't show whether men or women recover sooner",
+    question: "After a stressful test, who gets back to normal sooner, men or women?",
+    howMuch: "On 10% carbon dioxide, pulse rose from 79 to 95 beats a minute in women, 79 to 85 in men; over the next 10 minutes it dropped by about 1.4 beats each minute in women, 0.4 in men. After a mock job interview, men's cortisol, a stress hormone, rose more and fell faster, but in blood was still further above its start than women's after half an hour (later, no clear gap). Neither study counted who recovered sooner.",
+    sureOf: "one sex gets back to normal sooner than the other after stress",
+    howSureWhy: "34 studies of the same interview test also show men's cortisol rising and falling more. The pulse result is one study, with readings from about 110 of its 128 people; no repeat was found.",
+    who: "Gas test: ages 18 to 62, average 23; half had recent panic attacks, 45% a current psychiatric disorder. Interview test: healthy, 18 to 30; women early in their cycle, no hormonal birth control.",
+    studied: "Two US lab experiments. In one (2012), 128 people breathed air with 10% carbon dioxide for 4 minutes. In the other (2016), 282 people made a speech as job applicants and did mental arithmetic in front of interviewers.",
+    means: "A faster fall isn't a sooner recovery: a higher peak leaves more room to fall. Neither study timed the return to normal, and neither looked at a real argument or stressful day. Ten minutes after the gas, men's and women's heart rates were similar. Neither found a clear sex gap in anxiety changes (the mock interview raised none), though the gas gave women more physical panic signs. Other studies differ. After an interview test, only older men's heart rate got back to its start (26 people). In a test of 60, harassed men's readings settled less; women's heart readings tended to dip below the start. A study of 120 found no clear gap but can't rule one out.",
+    wouldChange: "Studies that follow the same men and women until each is back at their own starting level, and that take into account how far each person's heart rate and cortisol rose.",
+    numbersFrom: [
+      "doi:10.1016/j.janxdis.2011.10.008",
+      "doi:10.1016/j.psyneuen.2015.12.021",
+      "doi:10.1016/j.psyneuen.2017.04.007",
+      "doi:10.1016/j.psyneuen.2026.108027",
+      "doi:10.1207/s15327558ijbm1102_8",
+      "doi:10.1016/s0022-3999(98)00075-0"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from parts of four papers and two abstracts; other Claude agents checked the finding and test-read an earlier text. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Pulse fell faster in women, a stress hormone in men, but each had first risen more; neither study timed the return to normal"
+  },
+  "P-1350": {
+    findingDigest: "e37d3da93330422fa962205da09dcbf3bce72eb591381a6774b4268728491e69",
+    title: "In speeches, women's heart rate variability was slightly below men's; studies differ",
+    question: "Under the same stress, does heart rate variability differ between men and women, and who recovers sooner?",
+    howMuch: "Heart rate variability is how much time between heartbeats varies, not how calm someone feels. From the review's small score gap, a randomly paired man's variability is estimated higher than a woman's in about 58 of 100 pairs during speeches (50 = even); no pairs were actually tested this way. Afterwards about 53 of 100, possibly chance. Those are levels, not speed of recovery.",
+    sureOf: "women's heart rate variability is slightly below men's during a stressful speech",
+    howSureWhy: "The 17 studies mostly agree, but the gap is small, 26 more suitable studies lacked usable figures and might differ, the review reports no quality check, and other studies are mixed.",
+    who: "Healthy adults, 29 on average, stressed on purpose in a lab. It doesn't cover people who are ill, or long-lasting stress in daily life.",
+    studied: "A 2020 review that pooled 17 lab studies, 440 men and 489 women in all. Each recorded people's heartbeat during a stress test with public speaking; most studies also did so before and after.",
+    means: "Higher variability isn't proof of feeling calmer or coping better. Some studies saw women's variability fall further under stress; others no clear gap. In recovery women were higher in one (195 people), further above rest in another (258); one (77) found them higher before, during and after speeches. Review found no clear gap before. Its 58 mixes two measures: 11 studies of changes in gaps between successive heartbeats found a clear difference; 6 of breathing-linked changes didn't. Heart rate or breathing may partly explain it. Only 4 of 17 allowed for menstrual cycle.",
+    wouldChange: "A new review that adds missing and newer studies, allows for heart rate and breathing, and follows the same people from rest through the speech into recovery.",
+    numbersFrom: [
+      "doi:10.1016/j.neubiorev.2020.04.005",
+      "doi:10.1016/j.jpsychores.2018.04.011",
+      "doi:10.1016/j.psyneuen.2025.107440",
+      "doi:10.1016/j.ijpsycho.2021.01.015",
+      "doi:10.1111/psyp.70350",
+      "doi:10.1016/j.cpnec.2022.100159"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the review's full manuscript and parts of three studies; finding checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Lab speech, worked out from averages: a man's variability is higher in about 58 of 100 pairs (50 = even). Recovery: not timed"
+  },
+  "P-1351": {
+    findingDigest: "628e0c5fca9c91ba3298afb4a93cb46508ae4ee517a9b8c9d151d9cc7188d413",
+    title: "It's unclear whether reinterpreting upsetting events helps men or women more",
+    question: "Does seeing an upsetting event in a better light ease distress more in men or in women?",
+    howMuch: "100 young adults rated distress from upsetting pictures (1–4). Seeing them in a better light vs just looking cut women's average 0.46 (2.35 to 1.89), men's 0.31 (2.29 to 1.98); no clear sex gap when other tasks were pooled. In a 21,644-person trial, reinterpreting helped, more in women on four of six feeling ratings. Main text doesn't give size; big trials detect tiny gaps. Neither counts people helped.",
+    sureOf: "seeing upsetting events in a better light eases distress more in one sex",
+    howSureWhy: "The brain-scan studies are small, the big trial compared the sexes as one of many side questions, where chance findings are likelier, and the interview task was done poorly.",
+    who: "Adults, young except in the big trial (average 32), who saw upsetting pictures or had just done a mock job interview. Not shown for depression or anxiety. The big trial ran during COVID-19.",
+    studied: "Four brain-scan studies (23, 33, 100 and 105 people), an online trial of 21,644 people in 87 countries shown COVID-19 news photos, and 91 people who, after a mock job interview, wrote about it in a better light, dwelt on it, or wrote about jobs.",
+    means: "None of these studies tested a real argument. No clear sex gap doesn't prove equal relief: small studies can miss one and lean both ways. In one, women still felt more than men after toning feelings down; stress helped reinterpreting only in men in one study, only in women in another. Scans of 23 and 105 people found no clear gap in relief. The amygdala, an emotion-linked brain region, quieted more in men in two studies, no clear gap in a third, was busier in men in a fourth; that isn't felt relief. After a mock interview, people reinterpreted poorly and felt somewhat worse than those writing about jobs, no clear sex gap. Men who reinterpreted felt less in control but rated it less stressful than men who wrote.",
+    wouldChange: "A large trial after a real stressful event that checks whether people followed instructions and shows whether one sex gets more relief, and how much.",
+    numbersFrom: [
+      "doi:10.1007/s10548-023-00974-9",
+      "doi:10.1038/s41562-021-01173-x",
+      "doi:10.1177/1368430207088035",
+      "doi:10.1016/j.cpnec.2026.100351",
+      "doi:10.1016/j.ynstr.2023.100544",
+      "doi:10.1002/hbm.20903"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from one paper's full text, parts of four and one abstract; finding checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "100 people shown pictures: reinterpreting cut distress (1–4) by 0.46 in women, 0.31 in men, no clear gap; other studies vary"
+  },
+  "P-1352": {
+    findingDigest: "071a4e9eeb6f14512f0ddb08ab1ca6e48fd7fd747ce3a54414dc03b8af913465",
+    title: "Trouble managing emotions goes with suicidal thoughts, less consistently with suicide attempts",
+    question: "Is trouble managing emotions linked to suicidal thoughts and attempts?",
+    howMuch: "By our count of the review's table, trouble managing emotions went with suicidal thoughts in 30 of the 32 studies that give a separate result (2 mixed), and with suicide attempts in 15 of 26 (3 mixed, 8 no link); 24 of its 44 studies covered both. These are studies, not people. The review calls the link with thoughts weak to moderate, gives no strength for attempts. Some links vanished once depression was counted in.",
+    sureOf: "trouble managing emotions goes with suicidal thoughts, less consistently with attempts",
+    howSureWhy: "The studies show this pattern. Less sure the link with attempts is weaker: rare events can hide a link, and past attempts were often set beside current emotions. Study quality: weak to moderate.",
+    who: "Adults who filled in one questionnaire, mostly psychiatric patients and university students. Most studies (26 of 44) were from the USA. No one was under 18.",
+    studied: "A 2024 review of 44 studies from 2013 to 2023, with 60 to about 2,700 people each. All used one questionnaire, which asks, for example, about accepting feelings and controlling impulses. 40 looked at one point in time; only 4 followed people over time.",
+    means: "This review didn't test whether learning to manage feelings lowers the risk. A link doesn't show that one causes the other: distress or depression could partly explain both. In some studies the links shrank or vanished once such things were taken into account. The review doesn't say in how many, and our counts include several whose links vanished that way. Still, it found links with attempts too. It didn't compare men with women; if one sex attempts suicide more often, that alone doesn't show which manages emotions better (our own conclusion).",
+    wouldChange: "Studies that follow many men and women over time and measure hardship, distress, trouble managing emotions, and later suicidal thoughts and attempts, each separately.",
+    numbersFrom: [
+      "doi:10.3390/healthcare12020169"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the review's full text; other Claude agents checked the finding and test-read an earlier text. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "Linked to suicidal thoughts in 30 of 32 studies (a weak to moderate link), to suicide attempts in 15 of 26"
+  },
+  "P-1354": {
+    findingDigest: "1bafd4d551e19a878be787c41f97b18dc027f2b6be9042a0c231a3e05c84b0f7",
+    title: "PubMed search found no titles or summaries naming these four SCENAR devices",
+    question: "Are there studies of the exact SCENAR devices (electrical pulses through the skin, used for pain) sold as Sport D, Pro Plus C, Super Pro V2 and FORCE?",
+    howMuch: "0 records on 20 December 2026, and again on 24 December: the titles and summaries in PubMed, a large index of medical papers, were searched for \"SCENAR\" followed by Sport D, Pro Plus C, Super Pro V2 or FORCE. Other spellings or names could escape it. This counts papers, not patients.",
+    sureOf: "no paper title or summary in PubMed names these four SCENAR models",
+    howSureWhy: "Sure about the count only: the search was repeated with the same result. It doesn't rate how well they work. The maker is Russian, and Russian databases weren't searched.",
+    who: "Anyone looking for studies of these four models. The trials mentioned here used other, unclear or unnamed models.",
+    studied: "One search for the four exact names. Later checks also found none of them in Europe PMC, which searches many full papers, or in the trial register ClinicalTrials.gov.",
+    means: "This doesn't show that these devices were never tested or don't work. A maker's document tying them to a tested device could help; we know of none. Other SCENAR trials, none known to use these: a month after treatment, 23 of 33 women with sudden-urge urine leaks had symptoms at least halved, against 16 of 33 with a switched-off device. The authors say SCENAR worked; by our sums the gap could be chance. An author heading an institute teaching SCENAR paid some costs. In 37 women with fibromyalgia, a trial led from that institute found pain 1.9 points of 10 lower than with a fake device; 3 months later, no clear gap. In 60 with back or neck pain, one session wasn't clearly better than a switched-off device.",
+    wouldChange: "A study that names one of these four models, or proof that a tested device was one of them. A trial of SCENAR for lasting neck pain is under way in France, but its register entry names no model.",
+    numbersFrom: [
+      "pmid:36769409",
+      "pmid:33371148",
+      "pmid:34884273"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the search, 1 full paper, parts of 4; finding checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "0 papers on PubMed name these four SCENAR models in title or summary; that doesn't mean they were never tested"
+  },
+  "P-1355": {
+    findingDigest: "231b79867f7bdef6a7cb4a25287c5018610f237b6c1902adbb0c5cf59e32526d",
+    title: "Some studies link more sexual partners to more anxiety; cause isn't shown",
+    question: "Does having more sexual partners over a lifetime go with worse mental health?",
+    howMuch: "In a US survey, 11 in 100 took anxiety medicine, its measure of anxiety. Among people who first had sex at the same age, each extra lifetime partner went with about 1 more in 1,000 taking it (range 0 to 2). The study also linked gene differences tied to partner count with anxiety, depression, ADHD, bipolar disorder and PTSD (no head count). After it tried to allow for early sex, only the anxiety link stayed clear.",
+    sureOf: "people with more sexual partners more often have anxiety",
+    howSureWhy: "The gene differences are weak markers of partner count and can't cleanly separate it from early sex: the result isn't reliable. With 8 disorders tried, the anxiety link could be luck. One-time survey.",
+    who: "Gene study: people of European ancestry, with partner counts from the UK and mental disorders from Finnish health records. Survey: people in the US.",
+    studied: "A 2026 study. Its US survey compared 3,664 people's partner counts and health. Its gene part compared different groups: it took gene differences tied to partner count in 296,609 UK people and checked them against 8 disorders in Finns (21,519 with anxiety).",
+    means: "This doesn't show that more partners cause anxiety, nor which comes first. The genes may act through smoking or risk-taking: such genes also went with lung cancer, which sex isn't thought to cause. Or illness may come first: other gene studies tie a leaning to depression or ADHD to more partners. The survey linked depression too. A study of 1,037 New Zealanders, counting earlier illness, found no clear link with later anxiety or depression, but one with alcohol or cannabis dependence: at 21, 47 in 100 women with over 2.5 partners a year had it, against 7 with at most one (men 53 and 18). Risk-taking may be why.",
+    wouldChange: "Gene studies in other people that separate partner count from early sex, smoking and risk-taking, and test which comes first. Long-term studies so far disagree: a larger UK one (394,395 people; only summary read) linked more lifetime partners with more anxiety and depression, and argues for cause.",
+    numbersFrom: [
+      "doi:10.1002/cns.70861",
+      "doi:10.1007/s10508-012-0053-1",
+      "doi:10.1186/s12916-022-02233-3",
+      "doi:10.1111/pcn.13908",
+      "doi:10.1016/j.jad.2023.04.079",
+      "doi:10.1093/ije/dyac128"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from the study's text and tables and parts of two others; the finding was checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
+    howMuchLine: "About 1 more in 1,000 on anxiety medicine per extra partner, among people who first had sex at the same age"
+  },
+  "P-1353": {
+    title: "Four small papers don't show that the DENAS PCM Pro itself works",
+    question: "Has the DENAS PCM Pro, a handheld electric pain device, been tested on patients, and does it help?",
+    howMuch: "Only one trial compared it with no device, in 56 people after jaw surgery. Average pain out of 10, with it and without: 4.6 and 6.1 on day 3, 2.2 and 3.3 after a week, 1.4 and 2.4 after a month. At three months, 3 of 27 people with it (11 in 100) and 6 of 29 without (21 in 100) still had pain, never above 2; that gap could be chance. Nobody got a dummy device, so hope may explain some or all of the difference.",
+    howSureWhy: "Fairly sure what was tested: the four papers were read, but Russian journals may hold more. Much less sure that the device itself eases pain: one small trial, no dummy.",
+    who: "Adults after surgery on both jaws for a bad bite, and adults with jaw-joint pain, at two Russian clinics. No study of it was found for back, knee or nerve pain.",
+    studied: "Four papers, 2025–26, from two Russian clinics. Moscow: 58 people split at random after jaw surgery, 2 on the device later left out; a second paper on 32, likely some of the same. Saratov: two papers, 60 people each with jaw-joint pain, all given the device.",
+    means: "After jaw surgery, people who used the device at home with usual care reported less pain in the first month, and at one month opened their mouths about 5 mm wider. They knew they had it, so the trial can't tell if the current did it. The averages here join two kinds of bad bite. In the jaw-joint papers pain fell a lot, with no group left without it. No paper says if anyone had side effects, or if its devices match those on sale. The maker says not to use it with a pacemaker, and to ask a doctor first if pregnant or with a tumour, vein clot or unexplained fever. Moscow funding isn't stated. An older DENAS model had mixed results against a dummy in a maker-paid knee trial.",
+    wouldChange: "A larger trial that gives some people this exact model and others a dummy that looks the same, and measures pain or daily life. A search inside Russian journals could also turn up more papers.",
+    numbersFrom: [
+      "doi:10.37988/1811-153X_2025_3_100",
+      "doi:10.17116/stomat202510406143",
+      "doi:10.15275/ssmj2104379",
+      "doi:10.19163/2658-4514-2026-23-1-26-35"
+    ],
+    written: "2026-12-24",
+    checkedBy: "Written by Claude Opus 5.6 from parts of the four papers; the finding was checked against its sources by two other Claude agents. Gemini 4 (Google) read an earlier version.",
+    howMuchLine: "One trial, 56 people after jaw surgery: less pain with it than without, but no dummy device, so hope may explain it"
   },
 };
 

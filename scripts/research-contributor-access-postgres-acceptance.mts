@@ -87,6 +87,7 @@ import { readAtlasStateWith } from "../packages/evidence-repository/src/atlas-po
 import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.js";
 import { NOT_CHECKED_LABEL, loadAtlasFinding, loadAtlasHome } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasPageProblems, escapeHtml, renderAtlasFinding, renderAtlasHome } from "../apps/research-mcp/src/atlas/pages.js";
+import { personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { participantKeyFor } from "../apps/research-mcp/src/atlas/participation.js";
 import { AtlasPlacementReview } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
@@ -155,10 +156,10 @@ async function main(): Promise<void> {
   );
 }
 
-/** Install main's exact migration list at 23795dae0 in a disposable schema, without 0052. Then exercise the real
- * candidate migrator twice. A fresh install alone would not demonstrate a late lower-numbered migration. */
-async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
-  const schema = `atlas_0052_upgrade_${process.pid}`;
+/** Install the exact 588205b5850055bfd03238acc7736fb09412add3 migration list, including 0083 and 0086,
+ * in a disposable schema with existing findings. Run the real candidate migrator twice. */
+export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
+  const schema = `atlas_reader_upgrade_${process.pid}`;
   const mainIds = [
     "0001_living_evidence", "0002_research_frontier", "0003_community_forum_synthetic_lab",
     "0004_community_forum_composer_frontier_queues", "0005_community_forum_hostile_lifecycle_research", "0006_community_forum_closed_loop_hostile",
@@ -180,7 +181,10 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     "0055_research_record", "0056_research_call_record_insertion_order", "0057_research_save_lock_wait",
     "0058_research_record_pending_marker", "0060_atlas_reviewed_duplicate_hash", "0062_lean_chatgpt_log_route",
     "0068_owner_dossier_publication", "0071_dossier_privacy_marks", "0072_zero_record_search",
+    "0078_dossier_reader", "0082_research_record_deletion_speed", "0083_atlas_claim_sources", "0086_atlas_queue_dependencies",
   ];
+  const lateIds = ["0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
+    "0081_atlas_report_glance_reader_places"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
   const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
@@ -192,9 +196,29 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     pg_get_functiondef('${schema}.inspect_atlas_placements_with_also_in()'::regprocedure) AS inspector,
     (SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE tgrelid = '${schema}.atlas_placements'::regclass
        AND tgname = 'atlas_home_claims_its_place') AS trigger`)).rows;
+  // Compare every old table's rows with its original columns, even where a migration adds nullable columns.
+  const columns = async () => (await client.query<{ table_name: string; columns: string[] }>(
+    `SELECT c.table_name, array_agg(c.column_name::text ORDER BY c.ordinal_position) AS columns
+       FROM information_schema.columns c JOIN information_schema.tables t USING (table_catalog, table_schema, table_name)
+      WHERE c.table_schema=$1 AND t.table_type='BASE TABLE' AND c.table_name<>'schema_migrations'
+      GROUP BY c.table_name ORDER BY c.table_name`, [schema])).rows;
+  const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
+  const snapshot = async (tables: Awaited<ReturnType<typeof columns>>) => {
+    const rows = [];
+    for (const table of tables) {
+      const result = await client.query(`SELECT to_jsonb(prior) AS row FROM
+        (SELECT ${table.columns.map(quote).join(",")} FROM ${schema}.${quote(table.table_name)}) prior
+        ORDER BY to_jsonb(prior)::text`);
+      rows.push([table.table_name, result.rows]);
+    }
+    return rows;
+  };
+  const publications = new PostgresAtlasPublicationStore({ connectionString: adminUrl, schema });
+  const review = new PostgresAtlasReviewStore({ connectionString: adminUrl, schema });
+  const runner = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore({ connectionString: adminUrl, schema }));
   let created = false;
   try {
-    // No existing schema is reused. Mirror main's SQL+ledger order and its 0055 historical import in the empty fixture.
+    // No existing schema is reused. Mirror #813's SQL+ledger order and its 0055 historical import in the empty fixture.
     await client.query(`CREATE SCHEMA ${schema}`);
     created = true;
     await client.query("BEGIN");
@@ -211,42 +235,102 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     }
     await client.query("COMMIT");
     const before = await ledger();
-    assert(isDeepStrictEqual(before.map(({ migration_id }) => migration_id), mainIds), "ATLAS_0052_MAIN_LEDGER");
-    assert((await client.query(`SELECT to_regclass('${schema}.atlas_also_in') AS placement`)).rows[0]?.placement === null,
-      "ATLAS_0052_ALREADY_INSTALLED");
+    assert(isDeepStrictEqual(before.map(({ migration_id }) => migration_id), mainIds) &&
+      before.at(-1)?.migration_id === "0086_atlas_queue_dependencies", "ATLAS_READER_0086_BASE_LEDGER");
+    assert((await client.query(`SELECT to_regclass('${schema}.atlas_also_in') AS placement,
+      to_regclass('${schema}.atlas_classifications') AS classification,
+      to_regclass('${schema}.atlas_topic_tag_overrides') AS tags,
+      to_regclass('${schema}.atlas_report_reader_places') AS report_places`)).rows
+      .every(row => Object.values(row).every(value => value === null)), "ATLAS_READER_LATE_MIGRATIONS_ALREADY_INSTALLED");
+    const at = "2026-12-25T00:00:00.000Z";
+    const card = 9201, cardSha256 = atlasCardSha256(card);
+    const findings = ["Invented zentarine changes a fictional symptom.", "Invented Velmor Example sells an invented product."];
+    const pubs = await publications.publish({ cardNumber: card, cardSha256, revive: false, publishedAt: at,
+      findings: findings.map((claim, i) => ({ findingNumber: i + 1, state: "unreviewed", atlasNumber: null,
+        heldBecause: null, published: { schema: ATLAS_PUBLICATION_SCHEMA, topic: ATLAS_TOPIC, claim, certainty: "low",
+          applies_to: "Invented participants", kind: null, subject: null, subject_type: null, direction: null,
+          numbers: null, searches: null, sources: ["10.0000/synthetic-late-reader"],
+          why_not_usual: "Invented result.", what_would_change_it: "An invented trial.",
+          verified_bases: [], saved_on: at.slice(0, 10), askrigor_version: "0.1.0" } })) });
+    assert(pubs.length === 2, "ATLAS_READER_BASE_PUBLICATIONS");
+    const prepared = prepareAtlasFindingIntent(atlasAccept({ wording: findings[0]!, bases: ["full_text_audit"],
+      sources: [atlasSource("10.0000/synthetic-late-reader", at)] }));
+    const decision = await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding",
+      itemNumber: 1, decision: "accepted", cardSha256,
+      ownerReason: null, decidedAt: at, recheckedPublicNumber: null,
+      intent: { intentId: deterministicUuid("synthetic-late-reader"), ...prepared } });
+    assert(decision.publicNumber !== null, "ATLAS_READER_BASE_ACCEPT");
+    const promoted = await runner.promoteAccepted();
+    assert(promoted.result.status === "promoted" && promoted.failed.length === 0, "ATLAS_READER_BASE_PROMOTION");
+    await publications.decide({ cardNumber: card, findingNumber: 1, state: "accepted",
+      atlasNumber: decision.publicNumber!, decidedAt: at });
+    const publication = pubs[1]!.publicationNumber;
+    const key = personSentenceKey(findings[1]!);
+    const digest = atlasHex("synthetic-late-reader-reading");
+    const evidence = atlasHex("synthetic-late-reader-evidence");
+    const names = ["velmor example"];
+    const reading = { key, evidence, label: "organization", kind: "other", origin: null, backing: null,
+      support: "none", everyClaimSupported: false, favourable: false, privateIndividual: false,
+      repeats: null, foldedNames: names };
+    await client.query(`SELECT ${schema}.save_atlas_person_reading('publication',$1,$2,$3::jsonb,'synthetic',$4)`,
+      [publication, digest, JSON.stringify([reading]), at]);
+    const sources = [{ name: "the company's own page", link: "https://example.test/invented-declaration" }];
+    const details = [{ place: "Invented declaration", words: findings[1]!, part: findings[1]! }];
+    const record = await client.query<{ outcome: string }>(
+      `SELECT ${schema}.record_atlas_claim_source($1,$2,$3,$4,$5,$6::text[],$7,$8::jsonb,$9::jsonb,$10) AS outcome`,
+      [publication, key, digest, "organization", "other", names, evidence, JSON.stringify(sources), JSON.stringify(details), at]);
+    assert(record.rows[0]?.outcome === "recorded", "ATLAS_READER_BASE_CLAIM_SOURCE_NOT_RECORDED");
+    const claimRecords = async () => (await client.query(`SELECT * FROM ${schema}.list_atlas_claim_sources()`)).rows;
+    const oldClaim = await claimRecords();
+    assert(oldClaim.length === 1 && oldClaim[0]?.ended_at === null &&
+      isDeepStrictEqual(oldClaim[0]?.sources, sources) && isDeepStrictEqual(oldClaim[0]?.details, details),
+      "ATLAS_READER_BASE_CLAIM_SOURCE_MISSING");
     // An existing, invented home saved by the old image must remain unchanged during the upgrade.
+    const item = pubs[0]!.publicationNumber;
     await client.query(`SELECT ${schema}.set_atlas_placements($1::jsonb,$2::timestamptz)`,
-      [JSON.stringify([{ item: "P-9201", category: "health", subcategory: "sleep" }]), NOW]);
+      [JSON.stringify([{ item, category: "health", subcategory: "sleep" }]), at]);
     const oldHomes = await homes();
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
+    const oldColumns = await columns();
+    const oldRows = await snapshot(oldColumns);
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in", "0078_dossier_reader", "0079_atlas_classification", "0080_atlas_topic_tags",
-      "0081_atlas_report_glance_reader_places", "0082_research_record_deletion_speed"].includes(migration_id)), before),
-      "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
-    const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
-    const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
-    assert(added.length === 1 && added[0]!.migration_sha256 === createHash("sha256").update(migrationSql).digest("hex"),
-      "ATLAS_0052_LATE_LEDGER_MISSING");
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !lateIds.includes(migration_id)), before),
+      "ATLAS_READER_0086_BASE_LEDGER_CHANGED");
+    const added = upgraded.filter(({ migration_id }) => !mainIds.includes(migration_id));
+    assert(isDeepStrictEqual(added.map(({ migration_id }) => migration_id), lateIds),
+      "ATLAS_READER_LATE_LEDGER_MISMATCH");
+    for (const row of added) {
+      const sql = await readFile(new URL(`../packages/evidence-repository/migrations/${row.migration_id}.sql`, import.meta.url), "utf8");
+      assert(row.migration_sha256 === createHash("sha256").update(sql).digest("hex"), "ATLAS_READER_LATE_LEDGER_DIGEST");
+    }
+    assert(isDeepStrictEqual(await snapshot(oldColumns), oldRows), "ATLAS_READER_OLD_ROWS_CHANGED");
+    assert(isDeepStrictEqual(await claimRecords(), oldClaim), "ATLAS_READER_OLD_CLAIM_SOURCE_CHANGED");
+    assert((await client.query(`SELECT topic_tag_reading, combined_attempt_digest FROM ${schema}.atlas_person_readings`)).rows
+      .every(row => row.topic_tag_reading === null && row.combined_attempt_digest === null), "ATLAS_READER_OLD_READING_TAGS_ADDED");
     assert(isDeepStrictEqual(await homes(), oldHomes) && (await placementView())[0]?.also_in.length === 0,
       "ATLAS_0052_EXISTING_HOME_CHANGED");
     await client.query(`SELECT ${schema}.set_atlas_placements_with_also_in($1::jsonb,$2::timestamptz)`,
-      [JSON.stringify([{ item: "P-9201", category: "health", subcategory: "sleep", also_in: [
+      [JSON.stringify([{ item, category: "health", subcategory: "sleep", also_in: [
         { category: "health", subcategory: "vaccines" }, { category: "society-and-history", subcategory: "society-and-history" },
-      ] }]), NOW]);
+      ] }]), at]);
     const saved = await placementView();
     assert(saved.length === 1 && saved[0]?.also_in.length === 2, "ATLAS_0052_SECONDARIES_NOT_SAVED");
     const layout = await definitions();
+    const upgradedColumns = await columns();
+    const upgradedRows = await snapshot(upgradedColumns);
     await repository.migrate();
     assert(isDeepStrictEqual(await ledger(), upgraded) && isDeepStrictEqual(await placementView(), saved) &&
-      isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
-    checks.push("atlas_0052_applies_after_main_0072_and_replay_preserves_ledger_homes_secondary_rows_and_definitions");
+      isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout) &&
+      isDeepStrictEqual(await snapshot(upgradedColumns), upgradedRows) &&
+      isDeepStrictEqual(await claimRecords(), oldClaim), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
+    checks.push("atlas_0052_0079_0080_0081_apply_after_0083_0086_and_replay_preserves_claim_source_all_existing_rows_ledger_homes_and_definitions");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
   } finally {
     try {
-      await repository.close();
+      await Promise.all([repository.close(), publications.close(), review.close(), runner.close()]);
       if (created) await client.query(`DROP SCHEMA ${schema} CASCADE`);
     } finally {
       client.release();
@@ -314,7 +398,7 @@ async function verify(
     );
     assert(migrationRows.rowCount === 1, "MIGRATION_0009_NOT_APPLIED");
     checks.push("migration_0009_applied");
-    await verifyLateAtlas0052(adminUrl, admin, checks);
+    await verifyLateAtlasMigrations(adminUrl, admin, checks);
 
     const canonicalBefore = await canonicalCounts(admin);
     const freeView = await service.acceptFreeContributor(FREE_SUBJECT, {
@@ -851,6 +935,7 @@ async function verify(
     await verifyTopicLinks({ adminUrl, readerUrl, admin, service, reviewService, writer, checks });
     await verifyReviewBacklog(admin, checks);
     await verifyAtlasStorage({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasQueueFailures({ adminUrl, schema: SCHEMA, checks });
     await verifyAtlasScenario({ adminUrl, schema: SCHEMA, checks });
     await verifyAtlasCardFields({ adminUrl, schema: SCHEMA, checks });
     await verifyHeldYouTubeFindings({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
@@ -858,6 +943,7 @@ async function verify(
     await verifyAtlasPages({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPlacementOverrideOrder({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasForgottenUnpublishedClassification({ adminUrl, reviewUrl, schema: SCHEMA, checks });
+    await verifyAtlasPendingPage({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasParticipation({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
 
     const racePayload = researchFrontierFixture("research-review-withdraw-race");
@@ -3389,7 +3475,8 @@ const ATLAS_CHALLENGE_FUNCTIONS = ["inspect_atlas_challenges", "mark_atlas_chall
 // Codex's third review of 17 Nov 2026, finding 2 (migration 0041): show_on_pages records how it shows a finding.
 const ATLAS_SHOW_FUNCTIONS = ["show_atlas_publications"] as const;
 // Atlas Release B (migration 0042): the person-claim readings, claims, disputes, decisions, notices and spend.
-const ATLAS_PERSON_FUNCTIONS = ["ack_atlas_person_hint", "atlas_person_removed_texts_for", "claim_atlas_person_reading",
+const ATLAS_PERSON_FUNCTIONS = ["record_atlas_claim_source", "remove_atlas_claim_source", "list_atlas_claim_sources",
+  "ack_atlas_person_hint", "atlas_person_removed_texts_for", "claim_atlas_person_reading",
   "decide_atlas_person_claim", "fail_atlas_person_reading", "list_atlas_person_notices", "list_atlas_person_queue",
   "list_atlas_person_unchecked_removals",
   "purge_atlas_person_disputes", "record_atlas_person_notice", "reserve_atlas_person_spend", "save_atlas_person_reading",
@@ -5232,6 +5319,56 @@ export async function verifyAtlasForgottenUnpublishedClassification(context: {
   }
 }
 
+/** A direct pending-page check must work with the already provisioned reader, and stop on a failed exact accept. */
+export async function verifyAtlasPendingPage(context: {
+  adminUrl: string; reviewUrl: string; readerUrl: string; schema: string; checks: string[];
+}): Promise<void> {
+  const { adminUrl, reviewUrl, readerUrl, schema, checks } = context;
+  const admin = new Pool({ connectionString: adminUrl, max: 1 });
+  const review = new PostgresAtlasReviewStore({ connectionString: reviewUrl, schema });
+  const store = new PostgresAtlasPublicationStore({ connectionString: reviewUrl, schema });
+  const source = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+  const cardNumber = 7299;
+  const cardSha256 = atlasHex("synthetic-pending-page");
+  const at = "2026-11-06T16:00:00.000Z";
+  try {
+    const [row] = await store.publish({ cardNumber, cardSha256, revive: false, publishedAt: at, findings: [{
+      findingNumber: 1, state: "unreviewed", atlasNumber: null, heldBecause: null,
+      published: {
+        schema: ATLAS_PUBLICATION_SCHEMA, topic: { key: "pages-topic", label: "Invented topic" },
+        claim: "Invented pending claim.", certainty: "low", applies_to: "Adults", kind: null, subject: null,
+        subject_type: null, direction: null, numbers: null, searches: null,
+        sources: ["10.0000/pending-page"], why_not_usual: "Unclear.", what_would_change_it: "A trial.",
+        verified_bases: [], saved_on: "2026-11-06", askrigor_version: "0.1.0",
+      },
+    }] });
+    const prepared = prepareAtlasFindingIntent(atlasAccept({
+      wording: "Invented pending claim.", bases: ["full_text_audit"],
+      sources: [atlasSource("10.0000/pending-page", at)],
+    }));
+    const decision = await review.decide({
+      reviewerRole: "primary", cardNumber, itemKind: "finding", itemNumber: 1, decision: "accepted",
+      cardSha256, ownerReason: null, decidedAt: at, recheckedPublicNumber: null,
+      intent: { intentId: deterministicUuid("synthetic-pending-page"), ...prepared },
+    });
+    await store.decide({ cardNumber, findingNumber: 1, state: "accepted", atlasNumber: decision.publicNumber!,
+      decidedAt: at });
+    const waiting = () => source.read(async (reads) => await reads.awaitingFirstAcceptance?.(row!.publicationNumber));
+    assert(await waiting() === true, "ATLAS_PENDING_PAGE_READER_DID_NOT_RECOGNIZE_LIVE_ACCEPT");
+    await admin.query(
+      `UPDATE ${schema}.atlas_finding_intents SET status = 'FAILED', failed_at = $2::timestamptz,
+         failure_code = 'SOURCE_IDENTIFIER_CONFLICT' WHERE intent_id = $1::uuid`, [decision.intentId, at],
+    );
+    assert(await waiting() === false, "ATLAS_PENDING_PAGE_READER_EXPOSED_FAILED_ACCEPT");
+    await store.withdraw({ reason: "owner_unpublished", publicationNumbers: [row!.publicationNumber],
+      ownerReason: "Synthetic fixture cleanup.", withdrawnAt: at });
+    assert(await waiting() === false, "ATLAS_PENDING_PAGE_READER_EXPOSED_UNPUBLISHED");
+    checks.push("atlas_direct_pending_check_reads_only_boolean_with_existing_reader_and_excludes_failed_or_unpublished");
+  } finally {
+    await Promise.all([source.close(), store.close(), review.close(), admin.end()]);
+  }
+}
+
 export async function verifyAtlasPages(context: {
   adminUrl: string;
   reviewUrl: string;
@@ -6229,6 +6366,710 @@ export async function verifyAtlasScenario(context: { adminUrl: string; schema: s
   }
 }
 
+/** Isolated queue regressions; the numbered cases can also be run individually against local PostgreSQL. */
+export async function verifyAtlasQueueFailures(context: { adminUrl: string; schema: string; checks: string[] },
+  only?: string): Promise<void> {
+  const schema = `${context.schema}_atlas_queue`;
+  const options = { connectionString: context.adminUrl, schema };
+  const repository = new PostgresEvidenceRepository(options);
+  try { await repository.migrate(); } finally { await repository.close(); }
+  const admin = new Pool({ connectionString: context.adminUrl, max: 2 });
+  const review = new PostgresAtlasReviewStore(options);
+  const promotions = new PostgresAtlasPromotionStore(options);
+  const reader = new PostgresAtlasReader(options);
+  let instant = Date.parse("2026-10-22T12:00:00.000Z");
+  const tick = () => new Date(instant += 1000).toISOString();
+  const runner = new AtlasFindingPromotionRunner(promotions, { now: tick });
+  let sequence = 0;
+  const id = () => deterministicUuid(`atlas-queue-failure:${schema}:${++sequence}`);
+  const accept = async (question = ATLAS_QUESTION) => {
+    const intentId = id();
+    const card = 20_000 + sequence;
+    const wording = `Invented zentarine trial ${card} found a change in relapse.`;
+    const key = atlasWordingKey(question, wording);
+    const prepared = prepareAtlasFindingIntent({
+      ...atlasAccept({ wording, bases: ["full_text_audit"], sources: [atlasSource(`10.0000/synthetic-queue-${card}`, tick())] }),
+      question, wordingKeys: { card: key, accepted: key },
+    });
+    const decision = await review.decide({
+      reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1, decision: "accepted",
+      cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+      intent: { intentId, ...prepared }, recheckedPublicNumber: null,
+    });
+    return { intentId, publicNumber: decision.publicNumber! };
+  };
+  const record = (payload: unknown, retryOfIntentId: string | null = null) => {
+    const prepared = prepareAtlasFindingIntent(payload);
+    const intent = prepared.payload;
+    if (intent.kind === "accept" || intent.kind === "recheck") throw new Error("ATLAS_QUEUE_TEST_RECORD_KIND");
+    return review.recordIntent({
+      intentId: id(), intentKind: intent.kind, publicNumber: intent.publicNumber, ...prepared,
+      ownerReason: null, createdAt: tick(), retryOfIntentId,
+    });
+  };
+  const stateOf = async (intentId: string) => (await admin.query<{ status: string; failure_code: string | null }>(
+    `SELECT status, failure_code FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [intentId],
+  )).rows[0]!;
+  const canonical = async (intentId: string) => (await admin.query(
+    `SELECT intent_id FROM ${schema}.atlas_intent_applications WHERE intent_id = $1`, [intentId],
+  )).rowCount === 1;
+  const checkPermanent = async (name: string, broken: { intentId: string }, good: { intentId: string }) => {
+    const reported: unknown[] = [];
+    const run = await runner.promoteAccepted({ onFailed: (failure) => reported.push(failure) });
+    assert(run.failed.length === 1 && run.failed[0]!.intentId === broken.intentId &&
+      run.failed[0]!.failureCode === "CANONICAL_VALUE_INVALID" &&
+      isDeepStrictEqual(reported, run.failed) && !JSON.stringify(reported).includes("synthetic-private-test-text") &&
+      run.result.status === "promoted" && run.result.receipt.intentId === good.intentId &&
+      isDeepStrictEqual(await stateOf(broken.intentId), { status: "FAILED", failure_code: "CANONICAL_VALUE_INVALID" }) &&
+      (await stateOf(good.intentId)).status === "COMPLETED" &&
+      !(await canonical(broken.intentId)) && await canonical(good.intentId), `ATLAS_QUEUE_PERMANENT_${name}`);
+    context.checks.push(`atlas_queue_permanent_${name}_does_not_hold_unrelated_work`);
+  };
+  const makeFinding = async () => {
+    const finding = await accept();
+    const pass = await runner.promoteNext();
+    assert(pass.status === "promoted" && pass.receipt.intentId === finding.intentId, "ATLAS_QUEUE_FINDING_SETUP");
+    return finding.publicNumber;
+  };
+  const revise = (number: string, version: number, wording: string, retryOf: string | null = null) =>
+    record(atlasRevise(number, version, "edited", wording, null, tick()), retryOf);
+  const link = (from: string, to: string, rationale = "Both are invented trials.") => record({
+    schema: "askrigor.atlas-finding-intent.v1", kind: "link", publicNumber: from, toPublicNumber: to,
+    relation: "same_as", disagreement: null, rationale, decidedWith: ATLAS_DECIDED_WITH,
+  });
+  const withdraw = (number: string, version: number) => record({
+    schema: "askrigor.atlas-finding-intent.v1", kind: "withdraw", publicNumber: number, version,
+    note: "Synthetic withdrawal.", decidedWith: ATLAS_DECIDED_WITH,
+  });
+  const erase = (number: string, version: number, scope: "earlier_versions" | "all_versions") => record({
+    schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: number, version,
+    scope, reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH,
+  });
+  const assertFailed = async (intentId: string, code: string) => {
+    const pass = await runner.promoteNext();
+    assert(pass.status === "failed" && pass.intentId === intentId && pass.failureCode === code &&
+      isDeepStrictEqual(await stateOf(intentId), { status: "FAILED", failure_code: code }) &&
+      !(await canonical(intentId)), `ATLAS_QUEUE_EXPECTED_FAILED_${code} ${JSON.stringify(pass)}`);
+  };
+  const assertPromoted = async (intentId: string) => {
+    const pass = await runner.promoteNext();
+    assert(pass.status === "promoted" && pass.receipt.intentId === intentId &&
+      (await stateOf(intentId)).status === "COMPLETED" && await canonical(intentId),
+      `ATLAS_QUEUE_EXPECTED_PROMOTED ${JSON.stringify(pass)}`);
+  };
+  const ownerReview = async () => {
+    const { AtlasReview } = await import("../apps/research-mcp/src/findings/atlas-review.js");
+    const { GitHubFindingsReview } = await import("../apps/research-mcp/src/findings/github-findings-review.js");
+    const { DEFAULT_FINDINGS_REPOSITORY } = await import("../apps/research-mcp/src/findings/runtime.js");
+    const { FakeGitHub } = await import("../tests/helpers/fake-github-findings.js");
+    const github = new FakeGitHub();
+    const atlasReview = new AtlasReview({
+      store: review, reader, version: "0.1.0", build: "0123abc", protocols: async () => ATLAS_PROTOCOLS,
+      inbox: new GitHubFindingsReview({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+        fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+    });
+    const providers = { crossref: { mailto: "example@example.test" }, pubmed: {
+      tool: "askrigor-tests", email: "example@example.test",
+    } };
+    return { atlasReview, providers };
+  };
+  const questionOf = async (number: string) => (await admin.query<{
+    question_id: string; topic_id: string; normalized_question: string; finding_id: string; claim_id: string;
+  }>(`SELECT question.question_id, question.topic_id, question.normalized_question, finding.finding_id, claim.claim_id
+        FROM ${schema}.atlas_findings finding JOIN ${schema}.claims claim ON claim.claim_id = finding.claim_id
+        JOIN ${schema}.questions question ON question.question_id = claim.question_id
+        WHERE finding.public_number = $1`, [number])).rows[0]!;
+  const questionRows = async (question: string) => (await admin.query<{ question_id: string }>(
+    `SELECT question_id FROM ${schema}.questions WHERE normalized_question = $1 ORDER BY question_id`, [question],
+  )).rows.map(({ question_id }) => question_id);
+  const cases: Record<string, () => Promise<void>> = {
+    shape: async () => {
+      const broken = await accept(), good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json =
+        jsonb_set(payload_json - 'sources', '{content,wording}', '"synthetic-private-test-text"')
+        WHERE intent_id = $1`, [broken.intentId]);
+      await checkPermanent("shape", broken, good);
+    },
+    future_field: async () => {
+      const waiting = await accept(), good = await accept();
+      const [row] = (await admin.query<{ payload_json: Record<string, unknown> }>(
+        `SELECT payload_json FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [waiting.intentId])).rows;
+      const future = { ...row!.payload_json, futureOptionalField: "invented future field" };
+      const digest = createHash("sha256").update(stableJson(future)).digest("hex");
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = $2, payload_sha256 = $3
+        WHERE intent_id = $1`, [waiting.intentId, JSON.stringify(future), digest]);
+      const pass = await runner.promoteAccepted();
+      assert(pass.result.status === "intent_payload_not_applied" && pass.result.intentId === waiting.intentId &&
+        pass.failed.length === 0 && (await stateOf(waiting.intentId)).status === "PENDING" &&
+        (await stateOf(good.intentId)).status === "PENDING" && !(await canonical(waiting.intentId)),
+        "ATLAS_QUEUE_FUTURE_PAYLOAD_NOT_LEFT_PENDING");
+      // Emulate the succeeding image: it knows and validates this one new optional field,
+      // then writes the original hash-bound payload with the real canonical writer.
+      const unit = await promotions.begin();
+      assert(unit !== "none" && unit !== "busy" && unit.intent.intentId === waiting.intentId, "ATLAS_QUEUE_FUTURE_HEAD");
+      try {
+        const { futureOptionalField, ...oldShape } = unit.intent.payload as typeof future;
+        assert(futureOptionalField === "invented future field" &&
+          createHash("sha256").update(stableJson(unit.intent.payload)).digest("hex") === unit.intent.payloadSha256,
+          "ATLAS_QUEUE_FUTURE_READER_BINDING");
+        const known = prepareAtlasFindingIntent(oldShape);
+        const writerReceipt = await unit.apply({ ...unit.intent, payload: { ...known.payload, futureOptionalField } as AtlasFindingIntent }, tick());
+        const receipt = { receiptSchema: "askrigor.atlas-finding-promotion.v1" as const, intentId: unit.intent.intentId,
+          intentKind: unit.intent.intentKind, publicNumber: unit.intent.publicNumber, payloadSha256: unit.intent.payloadSha256,
+          writerReceipt, promotedAt: tick() };
+        await unit.complete(receipt, createHash("sha256").update(stableJson(receipt)).digest("hex"), receipt.promotedAt);
+      } finally { await unit.abandon(); }
+      assert((await stateOf(waiting.intentId)).status === "COMPLETED" && await canonical(waiting.intentId),
+        "ATLAS_QUEUE_FUTURE_READER_DID_NOT_APPLY");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_intact_future_payload_waits_and_applies_with_compatible_reader");
+    },
+    hash: async () => {
+      const broken = await accept(), good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [broken.intentId, "0".repeat(64)]);
+      await checkPermanent("hash", broken, good);
+    },
+    number: async () => {
+      const existing = await accept();
+      assert((await runner.promoteNext()).status === "promoted", "ATLAS_QUEUE_NUMBER_SETUP");
+      const broken = await record(atlasRevise(existing.publicNumber, 1, "edited",
+        "Invented wording changed to a more general statement.", null, tick()));
+      const good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json =
+        jsonb_set(payload_json, '{publicNumber}', to_jsonb($2::text)) WHERE intent_id = $1`,
+        [broken.intentId, good.publicNumber]);
+      await checkPermanent("number", broken, good);
+    },
+    recheck_integrity: async () => {
+      const a = await makeFinding();
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const previous = state.findings[0]!.versions[0]!;
+      const revision = await revise(a, 1, "Invented newer wording about the trial.");
+      await assertPromoted(revision.intentId);
+      const { integrityAssessment } = await import("../tests/helpers/publication-integrity.js");
+      const source = atlasSource("10.0000/synthetic-retracted", tick());
+      source.check.retractionStatus = "retracted";
+      source.check.ownerConfirmed = true;
+      const prepared = prepareAtlasFindingIntent({
+        schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: a,
+        cardWordingKey: previous.cardWordingKey, verifiedBases: ["full_text_audit"],
+        sources: [{ ...source, integrityAssessment: integrityAssessment({ assessed_claim: previous.content.wording }) }],
+        researchCheckedOn: "2026-10-21", madeWith: ATLAS_MADE_WITH,
+      });
+      const intentId = id(), card = 20_000 + sequence;
+      await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+        decision: "rechecked", cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+        intent: { intentId, ...prepared }, recheckedPublicNumber: a });
+      const good = await accept();
+      await assertFailed(intentId, "CANONICAL_CHECK_VIOLATION");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_recheck_assessment_for_old_wording_fails_with_fixed_conflict");
+    },
+    dependent: async () => {
+      const a = await makeFinding(), b = await makeFinding(), c = await makeFinding();
+      const broken = await revise(a, 99, "Invented stale change.");
+      const same = await revise(a, 1, "Invented dependent change.");
+      const otherEnd = await link(b, a);
+      const unrelated = await revise(c, 1, "Invented unrelated change.");
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      // The mark survives the next activation and an idempotent migration replay with failures already stored.
+      const again = new PostgresEvidenceRepository(options);
+      try { await again.migrate(); } finally { await again.close(); }
+      // A new owner decision may be recorded after the refusal even while old dependents drain.
+      const retry = await revise(a, 1, "Invented fresh retry.", broken.intentId);
+      const fresh = await link(b, a, "Both are invented trials, checked again.");
+      await assertFailed(same.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(otherEnd.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(unrelated.intentId);
+      await assertPromoted(retry.intentId);
+      await assertPromoted(fresh.intentId);
+      context.checks.push("atlas_queue_marks_only_already_queued_dependents_including_link_target_and_allows_fresh_retry");
+    },
+    recheck_dependent: async () => {
+      const a = await makeFinding();
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const previous = state.findings[0]!.versions[0]!;
+      const broken = await revise(a, 99, "Invented edit that cannot apply.");
+      const prepared = prepareAtlasFindingIntent({
+        schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: a,
+        cardWordingKey: previous.cardWordingKey, verifiedBases: ["full_text_audit"],
+        sources: [atlasSource("10.0000/synthetic-dependent-recheck", tick())],
+        researchCheckedOn: "2026-10-21", madeWith: ATLAS_MADE_WITH,
+      });
+      const intentId = id(), card = 20_000 + sequence;
+      await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+        decision: "rechecked", cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+        intent: { intentId, ...prepared }, recheckedPublicNumber: a });
+      const good = await accept();
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_recheck_behind_failed_edit_is_refused");
+    },
+    withdrawal_paired: async () => {
+      const a = await makeFinding();
+      // The finding is already at a withdrawn v2. The pair's withdrawal would fail, but its erasure
+      // would otherwise be valid on v2; the writer must not erase on behalf of that failed pair.
+      const initial = await withdraw(a, 1);
+      await assertPromoted(initial.intentId);
+      const createdAt = tick();
+      const input = (payload: unknown) => {
+        const prepared = prepareAtlasFindingIntent(payload);
+        const intent = prepared.payload;
+        if (intent.kind !== "withdraw" && intent.kind !== "erase") throw new Error("ATLAS_QUEUE_PAIR_KIND");
+        return { intentId: id(), intentKind: intent.kind, publicNumber: a, ...prepared,
+          ownerReason: null, createdAt, retryOfIntentId: null };
+      };
+      const [broken, paired] = await review.recordIntents([
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "withdraw", publicNumber: a, version: 1,
+          note: "Synthetic paired withdrawal.", decidedWith: ATLAS_DECIDED_WITH }),
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: a, version: 2,
+          scope: "all_versions", reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH }),
+      ]);
+      await assertFailed(broken!.intentId, "ATLAS_FINDING_WITHDRAWN");
+      await assertFailed(paired!.intentId, "ATLAS_VERSION_STALE");
+      const before = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(before.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_FAILED_WITHDRAWAL_ERASED_WORDING");
+      const independent = await erase(a, 2, "all_versions");
+      await assertPromoted(independent.intentId);
+      const after = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(after.findings[0]!.versions.every(({ erased }) => erased), "ATLAS_QUEUE_INDEPENDENT_ERASURE_NOT_APPLIED");
+      context.checks.push("atlas_queue_failed_withdrawal_blocks_its_valid_version_erasure_not_independent_retry");
+    },
+    concurrent: async () => {
+      const a = await makeFinding();
+      const broken = await revise(a, 99, "Invented stale edit.");
+      const dependent = await revise(a, 1, "Invented dependent edit.");
+      const good = await accept();
+      const second = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore(options), { now: tick });
+      const first = await promotions.begin();
+      assert(first !== "none" && first !== "busy" && first.intent.intentId === broken.intentId,
+        "ATLAS_QUEUE_CONCURRENT_WRONG_HEAD");
+      const next = second.promoteNext();
+      let ended = false;
+      void next.then(() => { ended = true; }, () => { ended = true; });
+      try {
+        // Synchronize on the database lock, not on the speed of either writer.
+        // The generous upper bound only prevents a broken lock setup hanging the test indefinitely.
+        let waiting = false;
+        for (let attempt = 0; attempt < 1_200 && !ended; attempt++) {
+          const lock = await admin.query("SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted");
+          if (lock.rowCount) { waiting = true; break; }
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        assert(waiting, "ATLAS_QUEUE_SECOND_WRITER_DID_NOT_WAIT");
+        await first.fail("ATLAS_VERSION_STALE", tick());
+        const result = await next;
+        assert(result.status === "failed" && result.intentId === dependent.intentId &&
+          result.failureCode === "ATLAS_VERSION_STALE" && !(await canonical(dependent.intentId)),
+          "ATLAS_QUEUE_SECOND_WRITER_SKIPPED_DEPENDENCY");
+        await assertPromoted(good.intentId);
+      } finally {
+        await first.abandon();
+        await next.catch(() => undefined);
+        await second.close();
+      }
+      context.checks.push("atlas_queue_two_writers_serialize_failure_and_dependency");
+    },
+    mark_crash: async () => {
+      const a = await makeFinding();
+      const broken = await revise(a, 99, "Invented stale edit.");
+      const dependent = await revise(a, 1, "Invented dependent edit.");
+      const good = await accept();
+      const marked = async () => (await admin.query<{ dependency_failed: boolean }>(
+        `SELECT dependency_failed FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [dependent.intentId],
+      )).rows[0]!.dependency_failed;
+      // Inject a transaction-aborting fault between writing FAILED and the dependency marks.
+      await admin.query(`CREATE FUNCTION ${schema}.w56_mark_crash() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.dependency_failed THEN
+          RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'synthetic mark crash'; END IF; RETURN NEW; END; $$;
+        CREATE TRIGGER w56_mark_crash BEFORE UPDATE OF dependency_failed ON ${schema}.atlas_finding_intents
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_mark_crash()`);
+      try {
+        await expectPgCode(() => runner.promoteNext(), "40001");
+        assert((await stateOf(broken.intentId)).status === "PENDING" &&
+          (await stateOf(dependent.intentId)).status === "PENDING" && !(await marked()) &&
+          !(await canonical(broken.intentId)) && !(await canonical(dependent.intentId)),
+          "ATLAS_QUEUE_FAILED_WITHOUT_ATOMIC_MARKS");
+      } finally {
+        await admin.query(`DROP TRIGGER w56_mark_crash ON ${schema}.atlas_finding_intents;
+          DROP FUNCTION ${schema}.w56_mark_crash()`);
+      }
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      assert(await marked(), "ATLAS_QUEUE_MARK_NOT_PERSISTED_ON_RETRY");
+      await assertFailed(dependent.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_failure_and_marks_rollback_together_then_retry");
+    },
+    accept_dependent: async () => {
+      const a = await makeFinding(), broken = await accept();
+      const same = await revise(broken.publicNumber, 1, "Invented change to a not yet stored finding.");
+      const otherEnd = await link(a, broken.publicNumber);
+      const unrelated = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [broken.intentId, "0".repeat(64)]);
+      await assertFailed(broken.intentId, "CANONICAL_VALUE_INVALID");
+      await assertFailed(same.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(otherEnd.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(unrelated.intentId);
+      context.checks.push("atlas_queue_failed_accept_holds_only_queued_dependents");
+    },
+    withdraw_dependent: async () => {
+      const a = await makeFinding(), b = await makeFinding();
+      const broken = await withdraw(a, 99);
+      const ordinary = await link(b, a);
+      const validWithdrawal = await withdraw(a, 1);
+      const validErasure = await erase(a, 2, "all_versions");
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(ordinary.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(validWithdrawal.intentId);
+      await assertPromoted(validErasure.intentId);
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const finding = state.findings.find(({ publicNumber }) => publicNumber === a)!;
+      assert(finding.versions.at(-1)!.status === "invalidated" && finding.versions.every(({ erased }) => erased),
+        "ATLAS_QUEUE_VALID_WITHDRAWAL_ERASURE_NOT_EFFECTIVE");
+      context.checks.push("atlas_queue_failed_withdrawal_holds_ordinary_work_but_valid_withdrawal_and_erasure_get_through");
+    },
+    paired: async () => {
+      const a = await makeFinding();
+      // An independent revision already moved the finding to v2; an earlier v1 edit now fails, but its paired erase
+      // also names v2. A numeric version match must not let this erase the version before the intended replacement.
+      const advance = await revise(a, 1, "Invented existing second version.");
+      await assertPromoted(advance.intentId);
+      const createdAt = tick();
+      const input = (payload: unknown) => {
+        const prepared = prepareAtlasFindingIntent(payload);
+        const intent = prepared.payload;
+        if (intent.kind === "accept" || intent.kind === "recheck") throw new Error("ATLAS_QUEUE_PAIR_KIND");
+        return { intentId: id(), intentKind: intent.kind, publicNumber: intent.publicNumber, ...prepared,
+          ownerReason: null, createdAt, retryOfIntentId: null };
+      };
+      const [broken, paired] = await review.recordIntents([
+        input(atlasRevise(a, 1, "edited", "Invented intended replacement that will fail.", null, tick())),
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: a, version: 2,
+          scope: "earlier_versions", reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH }),
+      ]);
+      await assertFailed(broken!.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(paired!.intentId, "ATLAS_VERSION_STALE");
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(state.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_WRONG_WORDING_ERASED");
+      context.checks.push("atlas_queue_paired_erasure_does_not_apply_after_failed_edit_even_if_version_matches");
+    },
+    paired_chain: async () => {
+      const a = await makeFinding();
+      // An independent revision already moved the finding to v2; an earlier v1 edit now fails, but its paired erase
+      // also names v2. A numeric version match must not let this erase the version before the intended replacement.
+      const advance = await revise(a, 1, "Invented existing second version.");
+      await assertPromoted(advance.intentId);
+      const blocker = await revise(a, 99, "Invented earlier failed edit.");
+      const createdAt = tick();
+      const input = (payload: unknown) => {
+        const prepared = prepareAtlasFindingIntent(payload);
+        const intent = prepared.payload;
+        if (intent.kind === "accept" || intent.kind === "recheck") throw new Error("ATLAS_QUEUE_PAIR_KIND");
+        return { intentId: id(), intentKind: intent.kind, publicNumber: intent.publicNumber, ...prepared,
+          ownerReason: null, createdAt, retryOfIntentId: null };
+      };
+      const [broken, paired] = await review.recordIntents([
+        input(atlasRevise(a, 1, "edited", "Invented intended replacement that will fail.", null, tick())),
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: a, version: 2,
+          scope: "earlier_versions", reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH }),
+      ]);
+      await assertFailed(blocker.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(broken!.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(paired!.intentId, "ATLAS_VERSION_STALE");
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(state.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_WRONG_WORDING_ERASED");
+      context.checks.push("atlas_queue_paired_erasure_does_not_apply_after_dependency_failed_edit");
+    },
+    erase_invalid_finished: async () => {
+      const a = await makeFinding();
+      const broken = await revise(a, 1, "synthetic-private-test-text");
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = payload_json - 'sources'
+        WHERE intent_id = $1`, [broken.intentId]);
+      await assertFailed(broken.intentId, "CANONICAL_VALUE_INVALID");
+      const before = (await admin.query(`SELECT intent_id, intent_kind, public_number, payload_sha256, status,
+        failure_code, created_at, failed_at FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [broken.intentId])).rows[0];
+      // These are new, valid and correctly versioned decisions made after seeing the edit's failure.
+      const freshEdit = await revise(a, 1, "Invented fresh general wording.");
+      const earlier = await erase(a, 2, "earlier_versions");
+      await assertPromoted(freshEdit.intentId);
+      await assertPromoted(earlier.intentId);
+      const down = await withdraw(a, 2);
+      const forgotten = await erase(a, 3, "all_versions");
+      const unrelated = await accept("Does zentarine affect an unrelated invented relapse measure?");
+      await assertPromoted(down.intentId);
+      await assertPromoted(forgotten.intentId);
+      await assertPromoted(unrelated.intentId);
+      const after = (await admin.query(`SELECT intent_id, intent_kind, public_number, payload_sha256, status,
+        failure_code, created_at, failed_at FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [broken.intentId])).rows[0];
+      const redacted = (await admin.query<{ payload_json: Record<string, unknown>; texts_erased_at: Date | null }>(
+        `SELECT payload_json, texts_erased_at FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [broken.intentId])).rows[0]!;
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const refused = (await review.inspectIntents([a])).find((intent) => intent.intentId === broken.intentId);
+      assert(refused?.status === "FAILED" && refused.failureCode === "CANONICAL_VALUE_INVALID" && refused.payload === null &&
+        isDeepStrictEqual(before, after) && redacted.texts_erased_at !== null &&
+        isDeepStrictEqual(redacted.payload_json, { schema: "askrigor.atlas-erased-unreadable-intent.v1",
+          wording: "[wording removed]" }) &&
+        state.findings[0]!.versions.every(({ erased }) => erased),
+        "ATLAS_QUEUE_VALID_ERASURE_OF_UNREADABLE_FAILED_INTENT_NOT_COMPLETED");
+      context.checks.push("atlas_queue_valid_later_erasure_redacts_an_unreadable_failed_item_without_holding_queue");
+    },
+    privacy_visibility: async () => {
+      const { atlasReview, providers } = await ownerReview();
+      const a = await makeFinding();
+      const brokenWithdrawal = await withdraw(a, 1);
+      const brokenErasure = await erase(a, 1, "all_versions");
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = payload_json - 'note'
+        WHERE intent_id = $1`, [brokenWithdrawal.intentId]);
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [brokenErasure.intentId, "0".repeat(64)]);
+      await assertFailed(brokenWithdrawal.intentId, "CANONICAL_VALUE_INVALID");
+      await assertFailed(brokenErasure.intentId, "CANONICAL_VALUE_INVALID");
+      const inspected = await atlasReview.run({ action: "inspect_finding", atlasNumber: a }, providers);
+      const listed = await atlasReview.run({ action: "list_findings" }, providers);
+      assert(inspected.ok && inspected.atlas?.intents.some((intent) => intent.intentId === brokenWithdrawal.intentId &&
+        intent.status === "FAILED" && intent.failureCode === "CANONICAL_VALUE_INVALID") &&
+        inspected.atlas.intents.some((intent) => intent.intentId === brokenErasure.intentId &&
+          intent.status === "FAILED" && intent.failureCode === "CANONICAL_VALUE_INVALID") &&
+        inspected.text.includes("withdraw (CANONICAL_VALUE_INVALID:") && inspected.text.includes("erase (CANONICAL_VALUE_INVALID:") &&
+        listed.ok && listed.text.includes(`${a}'s withdraw with CANONICAL_VALUE_INVALID`) &&
+        listed.text.includes(`${a}'s erase with CANONICAL_VALUE_INVALID`) &&
+        [inspected.text, listed.text].every((text) => text.includes("this withdrawal did not take the finding down; ask for the withdrawal again") &&
+          text.includes("this erasure did not remove the wording; ask for the erasure again")), "ATLAS_QUEUE_PRIVACY_FAILURES_HIDDEN");
+      const stale = await revise(a, 99, "Invented stale edit.");
+      await assertFailed(stale.intentId, "ATLAS_VERSION_STALE");
+      const staleView = await atlasReview.run({ action: "inspect_finding", atlasNumber: a }, providers);
+      assert(staleView.text.includes("send the edit again with the latest version"), "ATLAS_QUEUE_STALE_EDIT_NOT_EXPLAINED");
+      const retry = await revise(a, 1, "Invented valid edit.");
+      await assertPromoted(retry.intentId);
+      const retryWithdrawal = await withdraw(a, 2);
+      await assertPromoted(retryWithdrawal.intentId);
+      const retryErasure = await erase(a, 3, "all_versions");
+      await assertPromoted(retryErasure.intentId);
+      const finished = await atlasReview.run({ action: "inspect_finding", atlasNumber: a }, providers);
+      const finishedList = await atlasReview.run({ action: "list_findings" }, providers);
+      assert(finished.ok && !finished.atlas?.intents.some((intent) => intent.status === "FAILED") &&
+        finishedList.ok && !finishedList.findings?.refused.some((intent) => intent.atlasNumber === a),
+        "ATLAS_QUEUE_MADE_GOOD_REFUSALS_STILL_VISIBLE");
+      context.checks.push("atlas_queue_failed_withdrawal_and_erasure_visible_in_real_owner_inspection_and_refused_list");
+    },
+    privacy_unwritten: async () => {
+      const { atlasReview, providers } = await ownerReview();
+      // If the first accept itself is unreadable, there is no canonical finding to inspect; still identify a failed
+      // withdrawal, rather than make the entire owner's refused list unreadable.
+      const missing = await accept();
+      const missingWithdrawal = await withdraw(missing.publicNumber, 1);
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = payload_json - 'content'
+        WHERE intent_id = $1`, [missing.intentId]);
+      await assertFailed(missing.intentId, "CANONICAL_VALUE_INVALID");
+      await assertFailed(missingWithdrawal.intentId, "ATLAS_FINDING_MISSING");
+      const missingView = await atlasReview.run({ action: "inspect_finding", atlasNumber: missing.publicNumber }, providers);
+      const missingList = await atlasReview.run({ action: "list_findings" }, providers);
+      assert(missingView.text.includes("CANONICAL_VALUE_INVALID") && missingView.text.includes("ATLAS_FINDING_MISSING") &&
+        missingList.ok && missingList.text.includes(`${missing.publicNumber}'s withdraw with ATLAS_FINDING_MISSING`),
+        "ATLAS_QUEUE_FAILED_UNWRITTEN_FINDING_PRIVACY_FAILURE_HIDDEN");
+      context.checks.push("atlas_queue_failed_unwritten_finding_withdrawal_visible_to_owner");
+    },
+    transient_receipt: async () => {
+      // Unlike runner.promoteAccepted, the actual admin loop drains multiple successes and records receipts even
+      // when a later transient error stops the activation.
+      const { promoteAtlasFindings } = await import("../apps/research-mcp/src/living-evidence-admin.js");
+      const broken = await accept(), transient = await accept(), good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [broken.intentId, "0".repeat(64)]);
+      await admin.query(`CREATE FUNCTION ${schema}.w56_transient() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.public_number = '${transient.publicNumber}' THEN
+          RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'synthetic transient error'; END IF; RETURN NEW; END; $$;
+        CREATE TRIGGER w56_transient BEFORE INSERT ON ${schema}.atlas_findings
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_transient()`);
+      const receipts: Array<Record<string, unknown>> = [];
+      const config = { ...options, ssl: false as const, connectionTimeoutMillis: 5000,
+        queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000 };
+      const activate = () => promoteAtlasFindings(config, {
+        queue: { runner: { promoteNext: () => runner.promoteNext(), close: async () => undefined },
+          countPending: () => promotions.countPending() },
+        receipt: (receipt) => { receipts.push(receipt); },
+      });
+      try {
+        await expectPgCode(activate, "40001");
+        assert((await stateOf(broken.intentId)).status === "FAILED" &&
+          (await stateOf(transient.intentId)).status === "PENDING" &&
+          (await stateOf(good.intentId)).status === "PENDING" &&
+          receipts.some((r) => r.status === "intent_failed" && r.intent_id === broken.intentId &&
+            r.failure_code === "CANONICAL_VALUE_INVALID") &&
+          receipts.at(-1)?.status === "failed" && receipts.at(-1)?.failed === 1 && receipts.at(-1)?.pending === 2 &&
+          !JSON.stringify(receipts).includes("synthetic transient error"), "ATLAS_QUEUE_TRANSIENT_SKIPPED_OR_RECEIPT_MISSING");
+        // An unclassified database error is not evidence that the item can never succeed either.
+        await admin.query(`CREATE OR REPLACE FUNCTION ${schema}.w56_transient() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN IF NEW.public_number = '${transient.publicNumber}' THEN
+            RAISE EXCEPTION 'synthetic unexpected error'; END IF; RETURN NEW; END; $$`);
+        receipts.length = 0;
+        await expectPgCode(activate, "P0001");
+        assert((await stateOf(transient.intentId)).status === "PENDING" && (await stateOf(good.intentId)).status === "PENDING" &&
+          receipts.at(-1)?.status === "failed" && receipts.at(-1)?.failed === 0 &&
+          !JSON.stringify(receipts).includes("synthetic unexpected error"), "ATLAS_QUEUE_UNKNOWN_ERROR_MISCLASSIFIED");
+      } finally {
+        await admin.query(`DROP TRIGGER w56_transient ON ${schema}.atlas_findings; DROP FUNCTION ${schema}.w56_transient()`);
+      }
+      // A real oldest-row lock is also a stop, not permission to skip ahead.
+      const lock = await admin.connect();
+      try {
+        await lock.query("BEGIN");
+        await lock.query(`SELECT intent_id FROM ${schema}.atlas_finding_intents WHERE intent_id = $1 FOR UPDATE`,
+          [transient.intentId]);
+        const busy = await runner.promoteNext();
+        assert(busy.status === "atlas_queue_busy" && (await stateOf(good.intentId)).status === "PENDING",
+          "ATLAS_QUEUE_LOCK_SKIPPED_HEAD");
+      } finally { await lock.query("ROLLBACK"); lock.release(); }
+      receipts.length = 0;
+      await activate();
+      assert((await stateOf(transient.intentId)).status === "COMPLETED" && (await stateOf(good.intentId)).status === "COMPLETED" &&
+        isDeepStrictEqual(receipts.filter((r) => r.status === "intent_promoted").map((r) =>
+          (r.result as { receipt: { intentId: string } }).receipt.intentId), [transient.intentId, good.intentId]) &&
+        receipts.at(-1)?.status === "complete" && receipts.at(-1)?.pending === 0, "ATLAS_QUEUE_TRANSIENT_NOT_RETRIED");
+      context.checks.push("atlas_queue_admin_failure_receipt_survives_transient_stop_then_retries_exact_head");
+    },
+    question_refiled: async () => {
+      const question = "Does zentarine change the invented early sleep measure?";
+      const first = await accept(question);
+      await assertPromoted(first.intentId);
+      const before = await questionOf(first.publicNumber);
+      const down = await withdraw(first.publicNumber, 1);
+      const erased = await erase(first.publicNumber, 2, "all_versions");
+      await assertPromoted(down.intentId);
+      await assertPromoted(erased.intentId);
+      const marker = await questionOf(first.publicNumber);
+      assert(marker.question_id === before.question_id && marker.normalized_question === ATLAS_ERASED &&
+        (await questionRows(question)).length === 0, "ATLAS_QUESTION_NOT_ERASED");
+      const second = await accept(question);
+      // Old writer fails here with CANONICAL_UNIQUE_CONFLICT on the still-present erased question UUID.
+      await assertPromoted(second.intentId);
+      const fresh = await questionOf(second.publicNumber);
+      const stillErased = await questionOf(first.publicNumber);
+      assert(fresh.question_id !== before.question_id && fresh.topic_id === before.topic_id &&
+        fresh.normalized_question === question && isDeepStrictEqual(stillErased, marker) &&
+        isDeepStrictEqual(await questionRows(question), [fresh.question_id]),
+        "ATLAS_REFILED_QUESTION_NOT_SEPARATE");
+      const links = await admin.query(`SELECT 1 FROM ${schema}.atlas_finding_links
+        WHERE from_finding_id = ANY($1::uuid[]) AND to_finding_id = ANY($1::uuid[])`,
+        [[before.finding_id, fresh.finding_id]]);
+      const edges = await admin.query(`SELECT 1 FROM ${schema}.claim_edges edge
+        JOIN ${schema}.claim_versions origin ON origin.version_id = edge.from_claim_version_id
+        JOIN ${schema}.claim_versions target ON target.version_id = edge.to_claim_version_id
+        WHERE origin.claim_id = ANY($1::uuid[]) AND target.claim_id = ANY($1::uuid[])`,
+        [[before.claim_id, fresh.claim_id]]);
+      assert(links.rowCount === 0 && edges.rowCount === 0, "ATLAS_REFILED_QUESTION_LINKED_TO_ERASURE");
+      assert(before.question_id === deterministicUuid(`askrigor:atlas-question:${first.publicNumber}`) &&
+        fresh.question_id === deterministicUuid(`askrigor:atlas-question:${second.publicNumber}`) &&
+        fresh.question_id !== deterministicUuid(`askrigor:atlas-question:${fresh.topic_id}:${question}`),
+        "ATLAS_QUESTION_ID_STILL_FINGERPRINTS_TEXT");
+      context.checks.push("atlas_after_all_versions_erased_same_question_is_stored_separately_without_text_derived_id");
+    },
+    question_shared: async () => {
+      const question = "Does zentarine change the invented shared balance measure?";
+      const a = await accept(question), b = await accept(question);
+      assert((await stateOf(a.intentId)).status === "PENDING" && (await stateOf(b.intentId)).status === "PENDING" &&
+        (await questionRows(question)).length === 0, "ATLAS_QUESTION_SHARED_NOT_BOTH_PENDING");
+      // Both wait in a single real admin activation, which drains the queue.
+      const { promoteAtlasFindings } = await import("../apps/research-mcp/src/living-evidence-admin.js");
+      const config = { ...options, ssl: false as const, connectionTimeoutMillis: 5000,
+        queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000 };
+      await promoteAtlasFindings(config, {
+        queue: { runner: { promoteNext: () => runner.promoteNext(), close: async () => undefined },
+          countPending: () => promotions.countPending() },
+        receipt: () => undefined,
+      });
+      const aRow = await questionOf(a.publicNumber), bRow = await questionOf(b.publicNumber);
+      assert((await stateOf(a.intentId)).status === "COMPLETED" && (await stateOf(b.intentId)).status === "COMPLETED" &&
+        aRow.question_id === bRow.question_id && isDeepStrictEqual(await questionRows(question), [aRow.question_id]),
+        "ATLAS_QUESTION_NOT_SHARED_IN_ONE_RUN");
+      const c = await accept(question);
+      await assertPromoted(c.intentId);
+      assert((await questionOf(c.publicNumber)).question_id === aRow.question_id &&
+        isDeepStrictEqual(await questionRows(question), [aRow.question_id]), "ATLAS_QUESTION_NOT_SHARED_LATER");
+      const down = await withdraw(a.publicNumber, 1);
+      const erased = await erase(a.publicNumber, 2, "all_versions");
+      await assertPromoted(down.intentId);
+      await assertPromoted(erased.intentId);
+      assert(isDeepStrictEqual(await questionOf(a.publicNumber), aRow) &&
+        isDeepStrictEqual(await questionOf(b.publicNumber), bRow) &&
+        (await questionOf(c.publicNumber)).question_id === aRow.question_id &&
+        isDeepStrictEqual(await questionRows(question), [aRow.question_id]),
+        "ATLAS_SHARED_QUESTION_ERASED");
+      const state = await reader.readAtlasState({ publicNumbers: [a.publicNumber] });
+      assert(state.findings.find(({ publicNumber }) => publicNumber === a.publicNumber)!.versions.every(({ erased }) => erased),
+        "ATLAS_SHARED_FINDING_NOT_ERASED");
+      context.checks.push("atlas_same_question_shared_in_one_run_and_later_and_kept_when_one_finding_erased");
+    },
+    question_retry: async () => {
+      const question = "Does zentarine change the invented retry measure?";
+      const next = await accept(question);
+      // The question and claim are inserted before this finding insert. Record the actual proposed question UUID in
+      // a synthetic SQLSTATE detail, then abort the transaction and confirm the same UUID after retry.
+      await admin.query(`CREATE FUNCTION ${schema}.w61_question_retry() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.public_number = '${next.publicNumber}' THEN
+          RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'synthetic retry',
+            DETAIL = (SELECT question_id::text FROM ${schema}.claims WHERE claim_id = NEW.claim_id);
+          END IF; RETURN NEW; END; $$;
+        CREATE TRIGGER w61_question_retry BEFORE INSERT ON ${schema}.atlas_findings
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w61_question_retry()`);
+      let attempted: string | undefined;
+      try {
+        try { await runner.promoteNext(); }
+        catch (error) {
+          if (!isPgCode(error, "40001") || typeof error !== "object" || error === null ||
+              !("detail" in error) || typeof error.detail !== "string") throw error;
+          attempted = error.detail;
+        }
+        assert(attempted !== undefined && (await stateOf(next.intentId)).status === "PENDING" &&
+          !(await canonical(next.intentId)) && (await questionRows(question)).length === 0 &&
+          (await admin.query(`SELECT 1 FROM ${schema}.claims WHERE claim_id = $1`,
+            [deterministicUuid(`askrigor:atlas-claim:${next.publicNumber}`)])).rowCount === 0,
+          "ATLAS_QUESTION_RETRY_NOT_ROLLED_BACK");
+      } finally {
+        await admin.query(`DROP TRIGGER w61_question_retry ON ${schema}.atlas_findings;
+          DROP FUNCTION ${schema}.w61_question_retry()`);
+      }
+      await assertPromoted(next.intentId);
+      const actual = await questionOf(next.publicNumber);
+      assert(actual.question_id === attempted && isDeepStrictEqual(await questionRows(question), [attempted]),
+        "ATLAS_QUESTION_RETRY_CHANGED_ID");
+      context.checks.push("atlas_question_id_survives_retry_of_a_partially_written_transaction");
+    },
+    not_null: async () => {
+      const broken = await accept(), good = await accept();
+      // A real not-null constraint rejection during the canonical write, after earlier canonical inserts.
+      await admin.query(`CREATE FUNCTION ${schema}.w56_bad_value() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.public_number = '${broken.publicNumber}' THEN NEW.public_number := NULL; END IF;
+        RETURN NEW; END; $$;
+        CREATE TRIGGER w56_bad_value BEFORE INSERT ON ${schema}.atlas_findings
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_bad_value()`);
+      try {
+        await expectPgCode(() => runner.promoteNext(), "23502");
+        assert((await stateOf(broken.intentId)).status === "PENDING" &&
+          (await stateOf(good.intentId)).status === "PENDING" && !(await canonical(broken.intentId)),
+          "ATLAS_QUEUE_NOT_NULL_MUST_WAIT");
+      } finally { await admin.query(`DROP TRIGGER w56_bad_value ON ${schema}.atlas_findings;
+        DROP FUNCTION ${schema}.w56_bad_value()`); }
+      await assertPromoted(broken.intentId);
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_not_null_writer_fault_stays_pending_and_retries");
+    },
+  };
+  try {
+    if (only !== undefined) {
+      if (cases[only] === undefined) throw new Error("UNKNOWN_ATLAS_QUEUE_TEST");
+      await cases[only]();
+    } else for (const test of Object.values(cases)) await test();
+  } finally {
+    await Promise.allSettled([review.close(), runner.close(), reader.close()]);
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+}
+
 /** The owner's Atlas decisions through the review role, and the runner's canonical writes. */
 async function verifyAtlasPlacementAdapters(context: {
   reviewUrl: string;
@@ -6580,12 +7421,13 @@ export async function verifyAtlasStorage(context: {
         `${stale.intentId}:ATLAS_VERSION_STALE`,
         `${conflicting.intentId}:SOURCE_IDENTIFIER_CONFLICT`,
         `${missing.intentId}:ATLAS_FINDING_MISSING`,
-      ].join() && moved.result.status === "promoted" && moved.result.receipt.intentId === sameAs.intentId,
+        `${sameAs.intentId}:ATLAS_VERSION_STALE`,
+      ].join() && moved.result.status === "no_pending_promotion",
       `ATLAS_FAILURE_CODES_MISMATCH ${JSON.stringify(moved)}`,
     );
     const unwritten = await admin.query<{ count: number }>(
       `SELECT count(*)::int AS count FROM ${schema}.atlas_intent_applications WHERE intent_id = ANY($1::uuid[])`,
-      [[stale.intentId, conflicting.intentId!, missing.intentId]],
+      [[stale.intentId, conflicting.intentId!, missing.intentId, sameAs.intentId]],
     );
     const shown = await review.inspectIntents(null);
     assert(
@@ -6593,7 +7435,11 @@ export async function verifyAtlasStorage(context: {
         shown.some(({ intentId, failureCode }) => intentId === missing.intentId && failureCode === "ATLAS_FINDING_MISSING"),
       "ATLAS_FAILED_INTENT_WROTE_ROWS_OR_IS_HIDDEN",
     );
-    checks.push("atlas_stale_version_missing_finding_and_identifier_conflict_fail_with_codes_and_the_next_intent_promotes");
+    // The link on the stale edit's finding is refused as dependent, but a new decision after the failure goes ahead.
+    const retriedLink = await record(sameAs.payload, sameAs.intentId);
+    assert((await promote("ATLAS_REVIEWED_LINK_AFTER_FAILURE")).receipt.intentId === retriedLink.intentId,
+      "ATLAS_REVIEWED_LINK_AFTER_FAILURE_WRONG_INTENT");
+    checks.push("atlas_stale_version_missing_finding_identifier_conflict_and_dependency_fail_and_fresh_link_promotes");
 
     // The failed accept is retried under its number, with a source that does not conflict.
     const retried = await decide(9005, "finding", 1, "accepted", atlasAccept({

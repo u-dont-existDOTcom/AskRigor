@@ -1,5 +1,13 @@
 ## Research and sources
 
+<a id="findings-card-figure-meaning"></a>
+
+**Keep the meaning of a figure in the findings card.**
+
+Owner answer 573a (24 December 2026): add the nine approved lines to `FindingsCardForAPerson` in HRP 20.6.58. When uptake, stopping or switching matters, the claim gives the result for everyone, the share and stopping because of harm where applicable, and a source-supported estimate for participants only where its method preserves chance assignment, with its assumptions. In such a trial, adjusted comparisons of selected participants may be explained in the answer, not put in the claim. For claims of similar or no effect, give both sides of the range and the study’s pre-set margin if it has one, or say when the source supplies no range. These instructions apply by meaning, regardless of language; neither adds anything when inapplicable. They are model-facing wording only: no new tool input, server-side word list or final-check change.
+
+Owner answer 577 (3a, 25 December 2026): HRP 20.6.59 adds “In such a trial,” to the comparison sentence. This confines that exclusion to the trials it describes, rather than dropping useful figures from a study that is not a trial. Everything else in the rule stays.
+
 <a id="question-specific-instruction-delivery"></a>
 
 **Select instructions for the current question and step**

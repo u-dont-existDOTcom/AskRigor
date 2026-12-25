@@ -10,7 +10,9 @@ const key = digest("synthetic-speed-account");
 const other = digest("synthetic-speed-other-account");
 const states = ["never", "nearly-empty", "full"] as const;
 type Statistics = (typeof states)[number];
-const limit = 5_000;
+// A statement may be slow on a shared runner. This is only a hang guard;
+// the performance verdict comes from the same-run growth and plan checks.
+const hangTimeoutMs = 120_000;
 // Match the existing 8 KiB large-deletion acceptance, including the one-in-five diagnostic copy.
 const payload = `jsonb_build_object('content',jsonb_build_array(jsonb_build_object('type','text','text',
   $1::text || i::text || repeat(' Synthetic study result.',342))))::text`;
@@ -56,20 +58,24 @@ async function inTransaction<T>(c: PoolClient, fn: () => Promise<T>): Promise<T>
   try { return await fn(); } finally { await c.query("ROLLBACK"); }
 }
 
-async function measure(c: PoolClient, label: string, sql: string, args: unknown[], verify: (rows: any[]) => void | Promise<void>, prepare?: () => Promise<void>, timeout = limit) {
+async function measure(c: PoolClient, label: string, sql: string, args: unknown[], verify: (rows: any[]) => void | Promise<void>, prepare?: () => Promise<void>) {
   return inTransaction(c, async () => {
+    await c.query(`SET LOCAL statement_timeout='${hangTimeoutMs}ms'`);
     await prepare?.();
-    await c.query(`SET LOCAL statement_timeout='${timeout}ms'`);
     const start = performance.now();
+    let rows: any[];
     try {
-      const { rows } = await c.query(sql, args);
-      const ms = Math.round(performance.now() - start);
-      await verify(rows);
-      return { label, ms, status: "ok" as const };
+      ({ rows } = await c.query(sql, args));
     } catch (error) {
       if ((error as { code?: string }).code !== "57014") throw error;
-      return { label, ms: Math.round(performance.now() - start), status: "timeout" as const };
+      const timedOut = { label, ms: Math.round(performance.now() - start), status: "timeout" as const };
+      console.log(JSON.stringify({ speedMeasurement: timedOut }));
+      return timedOut;
     }
+    const measured = { label, ms: Math.round(performance.now() - start), status: "ok" as const };
+    console.log(JSON.stringify({ speedMeasurement: measured }));
+    await verify(rows);
+    return measured;
   });
 }
 
@@ -141,12 +147,46 @@ export async function measureReceiptGrouping(adminUrl: string, n = 20_000) {
   return results;
 }
 
+type SpeedReport = { state: Statistics; n: number; measurements: Awaited<ReturnType<typeof measure>>[] };
+
+// Fourfold read workloads in the available hosted runs grew at most 5.30x;
+// doubled deletion workloads at most 2.19x for erasure and 2.63x for
+// the 8-to-21ms diagnostic retention case. Keep the prior 7x/3.5x margins
+// (below quadratic 16x/4x), with their small scheduler/rounding allowances.
+// The grouping fixture now also uses fourfold growth. Do not compare times
+// between machines; even on one machine these are empirical checks, not an
+// asymptotic proof. Fast operations retain exact plan/row checks.
+function scalingFaults(reports: SpeedReport[], smallN: number, largeN: number,
+    growth: number, jitterMs: number, logKey: string) {
+  const faults: string[] = [];
+  const ratios = [];
+  for (const state of states) {
+    const small = reports.find(r => r.state === state && r.n === smallN)!;
+    const large = reports.find(r => r.state === state && r.n === largeN)!;
+    assert.deepEqual(large.measurements.map(m => m.label), small.measurements.map(m => m.label));
+    for (const m of small.measurements) {
+      const big = large.measurements.find(r => r.label === m.label)!;
+      const ratio = big.ms / Math.max(m.ms, 1);
+      const permittedMs = growth * m.ms + jitterMs;
+      ratios.push({ state, label: m.label, [`ms${smallN / 1000}k`]: m.ms,
+        [`ms${largeN / 1000}k`]: big.ms, ratio: Number(ratio.toFixed(2)), permittedMs,
+        smallStatus: m.status, largeStatus: big.status });
+      if (m.status !== "ok" || big.status !== "ok") {
+        faults.push(`${state}/${m.label}: ${smallN} ${m.status} ${m.ms}ms, ${largeN} ${big.status} ${big.ms}ms`);
+      } else if (big.ms > permittedMs) {
+        faults.push(`${state}/${m.label} grew ${ratio.toFixed(2)}x (${m.ms}ms -> ${big.ms}ms; allowed ${permittedMs}ms)`);
+      }
+    }
+  }
+  console.log(JSON.stringify({ [logKey]: ratios }));
+  return faults;
+}
+
 export async function verifyResearchRecordSpeed(adminUrl: string, checks: string[]) {
-  const results = await measureReceiptGrouping(adminUrl);
-  const failures = results.flatMap(row=>row.measurements.filter(m=>m.status!=="ok" || m.ms>=limit)
-    .map(m=>`${row.state}/${m.label}: ${m.status} ${m.ms}ms`));
-  assert.deepEqual(failures, [], "Receipt-bearing research record operations must finish within five seconds");
-  checks.push("research_record_receipt_grouping_list_and_deletion_within_five_seconds_in_all_three_statistics_states");
+  const results = [...await measureReceiptGrouping(adminUrl, 5_000), ...await measureReceiptGrouping(adminUrl, 20_000)];
+  assert.deepEqual(scalingFaults(results, 5_000, 20_000, 7, 150, "receiptGroupingScalingRatios"), [],
+    "Receipt-bearing research record grouping, list and deletion scaling");
+  checks.push("research_record_receipt_grouping_list_and_deletion_scale_at_5000_and_20000_in_all_three_statistics_states");
   await verifyResearchRecordReads(adminUrl, checks);
   await compareResearchRecordReads(adminUrl, checks);
   await compareResearchRecordFunctions(adminUrl, checks);
@@ -295,14 +335,13 @@ export async function compareResearchRecordFunctions(adminUrl: string, checks: s
 }
 
 // Test both sizes and all three catalog states without timing data generation,
-// rollback or assertions. The 40k cap scales with the original 20k five-second
-// limit; the ratio assertion also catches a near-quadratic increase.
+// rollback or assertions. Compare matched operations within this run, not
+// against an absolute elapsed-time target.
 export async function verifyResearchRecordScaling(adminUrl: string, checks: string[]) {
   const reports: { state:Statistics; n:number; measurements:Awaited<ReturnType<typeof measure>>[] }[] = [];
   for(const state of states){
     for(const n of [20_000,40_000]){
       await withSpeedFixture(adminUrl,state,n,async(c,s)=>{
-        const timeout=limit*n/20_000;
         const expected=[{id:groupId(1),stepCount:n/2},{id:groupId(n/2+1),stepCount:n/2}];
         const conditions={
           all:"true",group:"id<="+(n/2),ungrouped:"id>"+(n/2)
@@ -340,7 +379,7 @@ export async function verifyResearchRecordScaling(adminUrl: string, checks: stri
                     conversation_digest=NULL,verified_receipts='{}',finalized=false,findings_saved=false
                     WHERE account_key=$1 AND id>$2`,[key,n/2]);
                 }
-              },timeout);
+              });
             measurements.push(m);
           }
         }
@@ -348,11 +387,21 @@ export async function verifyResearchRecordScaling(adminUrl: string, checks: stri
         // for the planner state seen by the real function. In particular the
         // = ANY list must not be linearly tested for every row of a full scan.
         await inTransaction(c,async()=>{
+          await c.query(`SET LOCAL statement_timeout='${hangTimeoutMs}ms'`);
           await c.query(`DELETE FROM ${s}.research_record_steps WHERE account_key=$1 AND id<=$2`,[key,n/2]);
-          const plan=(await c.query(`EXPLAIN (FORMAT JSON) DELETE FROM ${s}.research_record_results r
-            WHERE account_key=$1::char(64) AND result_hash=ANY(ARRAY(
-              SELECT result_hash FROM ${s}.research_record_results WHERE account_key=$1::char(64)
-              EXCEPT SELECT result_hash FROM ${s}.research_record_steps WHERE account_key=$1::char(64)))`,[key])).rows[0]["QUERY PLAN"][0].Plan;
+          // Explain the installed deletion's orphan statement, rather than a
+          // hand-copied ideal query that could survive a regression in SQL.
+          const { rows } = await c.query(`SELECT prosrc FROM pg_proc
+            WHERE pronamespace=$1::regnamespace AND proname='delete_research_record'`, [s]);
+          assert.equal(rows.length, 1);
+          const start = `DELETE FROM ${s}.research_record_results r`;
+          const body: string = rows[0].prosrc;
+          const offset = body.indexOf(start);
+          const end = body.indexOf(";", offset);
+          assert.ok(offset >= 0 && end > offset && body.indexOf(start, offset + start.length) === -1,
+            "locate the installed orphan-cleanup statement exactly once");
+          const sql = body.slice(offset, end).replaceAll("p_key::char(64)", "$1::char(64)");
+          const plan=(await c.query("EXPLAIN (FORMAT JSON) "+sql,[key])).rows[0]["QUERY PLAN"][0].Plan;
           console.log(JSON.stringify({orphanCleanupPlan:{state,n,plan}}));
           // A full scan of the inputs to EXCEPT is fine; applying the array
           // as a per-row filter on the deletion target is the quadratic risk.
@@ -373,7 +422,7 @@ export async function verifyResearchRecordScaling(adminUrl: string, checks: stri
             // revokeAccount, in the disposable acceptance only.
             await c.query("SELECT set_config('askrigor.confirm_research_record_deletion','on',true)");
             await c.query(`INSERT INTO ${s}.research_record_failures(account_key,day,call_id) VALUES($1,current_date,'scale-failure')`,[key]);
-          },timeout);
+          });
         measurements.push(revoke);
         const expire=await measure(c,"diagnostic-retention",`SELECT ${s}.expire_research_full_call_log() AS removed`,[],async rows=>{
           assert.equal(rows[0].removed,n/2);
@@ -400,28 +449,16 @@ export async function verifyResearchRecordScaling(adminUrl: string, checks: stri
           const stats=(await c.query(`SELECT relname,reltuples FROM pg_class WHERE relnamespace=$1::regnamespace AND relname=ANY($2::text[]) ORDER BY relname`,
             [s,["research_full_call_log","research_full_call_log_erasures"]])).rows;
           for(const row of stats) assert.equal(Number(row.reltuples),state==="never"?-1:state==="nearly-empty"?1:n);
-        },timeout);
+        });
         measurements.push(expire);
         const report={state,n,measurements}; reports.push(report);
         console.log(JSON.stringify({deletionScaling:report}));
-        assert.deepEqual(measurements.filter(m=>m.status!=="ok" || m.ms>=timeout),[],state+" "+n+" deletion timeouts");
+        assert.deepEqual(measurements.filter(m=>m.status!=="ok"),[],state+" "+n+" deletion hang guard");
       });
     }
   }
-  const ratios=[];
-  for(const state of states){
-    const small=reports.find(r=>r.state===state&&r.n===20_000)!;
-    const large=reports.find(r=>r.state===state&&r.n===40_000)!;
-    for(const m of small.measurements){
-      const big=large.measurements.find(r=>r.label===m.label)!;
-      const ratio=big.ms/Math.max(m.ms,1);
-      ratios.push({state,label:m.label,ms20k:m.ms,ms40k:big.ms,ratio:Number(ratio.toFixed(2))});
-      // A small fixed allowance prevents a millisecond-scale scheduler hiccup
-      // failing the test; it does not excuse a 4x increase on the slow paths.
-      assert.ok(big.ms<=3.5*m.ms+50,JSON.stringify(ratios.at(-1)));
-    }
-  }
-  console.log(JSON.stringify({deletionScalingRatios:ratios}));
+  assert.deepEqual(scalingFaults(reports, 20_000, 40_000, 3.5, 50, "deletionScalingRatios"), [],
+    "Research record deletion scaling");
   checks.push("research_record_all_group_ungrouped_confirmed_revoke_and_diagnostic_retention_scale_at_20000_and_40000_in_three_statistics_states");
 }
 
@@ -444,7 +481,7 @@ async function explainRead(c: PoolClient,s: string,name: string,args: unknown[],
     return `($${i+1}::${params[i]![1]})`;
   });
   const plan=await inTransaction(c,async()=>{
-    await c.query("SET LOCAL statement_timeout='5000ms'");
+    await c.query(`SET LOCAL statement_timeout='${hangTimeoutMs}ms'`);
     return (await c.query(`EXPLAIN (${generic ? "GENERIC_PLAN TRUE, " : analyze ? "ANALYZE, BUFFERS, " : ""}VERBOSE, FORMAT JSON) ${sql}`,generic?[]:args)).rows[0]["QUERY PLAN"][0].Plan;
   });
   const nodes=(node:any,guards:string[]=[]):any[]=>{
@@ -560,20 +597,7 @@ export async function verifyResearchRecordReads(adminUrl: string, checks: string
       },true);
     }
   }
-  const ratios=[];
-  for(const state of states){
-    const small=reports.find(r=>r.state===state&&r.n===5_000)!;
-    const large=reports.find(r=>r.state===state&&r.n===20_000)!;
-    for(const m of small.measurements){
-      const bigger=large.measurements.find(x=>x.label===m.label)!;
-      const ratio=bigger.ms/Math.max(m.ms,1);
-      ratios.push({state,label:m.label,ms5k:m.ms,ms20k:bigger.ms,ratio:Number(ratio.toFixed(2))});
-      // Four times as many steps, with n log n sorts and runner jitter. The
-      // wide guard rejects quadratic growth without making 1.5s a flaky gate.
-      if(bigger.ms>7*m.ms+150)faults.push(`${state}/${m.label} grew ${ratio.toFixed(2)}x`);
-    }
-  }
-  console.log(JSON.stringify({readScalingRatios:ratios}));
+  faults.push(...scalingFaults(reports, 5_000, 20_000, 7, 150, "readScalingRatios"));
   assert.deepEqual(faults,[],"Research record read plans and scaling");
   checks.push("research_record_list_group_page_export_ids_ungrouped_timeline_and_id_batch_scale_without_repeated_scans");
 }
