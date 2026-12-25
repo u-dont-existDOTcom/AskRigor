@@ -649,6 +649,12 @@ function readStoredIntent(input: unknown, expected: { kind: AtlasIntentKind; pub
   return verifyIntent(storedIntentSchema.parse(input), expected);
 }
 
+/** Only known, deterministic failures of reading the stored payload, not arbitrary runtime errors. */
+function invalidStoredIntent(error: unknown): boolean {
+  return error instanceof z.ZodError || error instanceof AtlasIntentMismatchError ||
+    (error instanceof Error && error.message.startsWith("PROHIBITED_PERSISTENT_KEY path="));
+}
+
 function verifyIntent(parsed: AtlasFindingIntent, expected: NonNullable<Parameters<typeof prepareAtlasFindingIntent>[1]>):
   PreparedAtlasFindingIntent {
   const payload = JSON.parse(JSON.stringify(parsed)) as AtlasFindingIntent;
@@ -731,7 +737,7 @@ export function atlasPromotionFailureCode(error: unknown): AtlasFindingPromotion
   }
   if (sqlState === "23505") return "CANONICAL_UNIQUE_CONFLICT";
   if (sqlState === "23503") return "CANONICAL_REFERENCE_MISSING";
-  if (sqlState.startsWith("22")) return "CANONICAL_VALUE_INVALID";
+  if (sqlState === "23502" || sqlState.startsWith("22")) return "CANONICAL_VALUE_INVALID";
   return undefined;
 }
 
@@ -2996,24 +3002,33 @@ export class AtlasFindingPromotionRunner {
         await unit.abandon();
         return { status: "intent_kind_not_applied", intentId: stored.intentId, intentKind: stored.intentKind };
       }
-      // A stored payload that no longer parses or hashes as recorded is an incident, not a conflict: it stays pending.
-      const intent = prepareStoredAtlasIntent(stored);
+      const fail = async (failureCode: AtlasFindingPromotionFailureCode): Promise<AtlasFindingPromotionFailure> => {
+        const failedAt = this.now();
+        await unit.fail(failureCode, failedAt);
+        return {
+          status: "failed",
+          intentId: stored.intentId,
+          intentKind: stored.intentKind,
+          publicNumber: stored.publicNumber,
+          failureCode,
+          failedAt,
+        };
+      };
+      let intent: PreparedAtlasStoredIntent;
+      try {
+        intent = prepareStoredAtlasIntent(stored);
+      } catch (error) {
+        if (!invalidStoredIntent(error)) throw error;
+        // The row can never be applied unchanged. Persist only its fixed failure code, never the validation error.
+        return await fail("CANONICAL_VALUE_INVALID");
+      }
       let writerReceipt: AtlasWriterReceipt;
       try {
         writerReceipt = await unit.apply(intent, this.now());
       } catch (error) {
         const failureCode = atlasPromotionFailureCode(error);
         if (failureCode === undefined) throw error;
-        const failedAt = this.now();
-        await unit.fail(failureCode, failedAt);
-        return {
-          status: "failed",
-          intentId: intent.intentId,
-          intentKind: intent.intentKind,
-          publicNumber: intent.publicNumber,
-          failureCode,
-          failedAt,
-        };
+        return await fail(failureCode);
       }
       if (writerReceipt.intentId !== intent.intentId || writerReceipt.payloadSha256 !== intent.payloadSha256 ||
         writerReceipt.publicNumber !== intent.publicNumber) {

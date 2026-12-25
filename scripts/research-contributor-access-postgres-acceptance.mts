@@ -744,6 +744,7 @@ async function verify(
     await verifyTopicLinks({ adminUrl, readerUrl, admin, service, reviewService, writer, checks });
     await verifyReviewBacklog(admin, checks);
     await verifyAtlasStorage({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasQueueFailures({ adminUrl, schema: SCHEMA, checks });
     await verifyAtlasScenario({ adminUrl, schema: SCHEMA, checks });
     await verifyAtlasCardFields({ adminUrl, schema: SCHEMA, checks });
     await verifyHeldYouTubeFindings({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
@@ -5949,6 +5950,113 @@ export async function verifyAtlasScenario(context: { adminUrl: string; schema: s
     context.checks.push("atlas_scenario_save_list_inspect_accept_lead_link_correct_forget_and_scan_against_postgresql");
   } finally {
     await Promise.allSettled([review.close(), reader.close(), promotions.close(), admin.end()]);
+  }
+}
+
+/** Isolated queue regressions; the numbered cases can also be run individually against local PostgreSQL. */
+export async function verifyAtlasQueueFailures(context: { adminUrl: string; schema: string; checks: string[] },
+  only?: string): Promise<void> {
+  const schema = `${context.schema}_atlas_queue`;
+  const options = { connectionString: context.adminUrl, schema };
+  const repository = new PostgresEvidenceRepository(options);
+  try { await repository.migrate(); } finally { await repository.close(); }
+  const admin = new Pool({ connectionString: context.adminUrl, max: 2 });
+  const review = new PostgresAtlasReviewStore(options);
+  const promotions = new PostgresAtlasPromotionStore(options);
+  const reader = new PostgresAtlasReader(options);
+  let instant = Date.parse("2026-10-22T12:00:00.000Z");
+  const tick = () => new Date(instant += 1000).toISOString();
+  const runner = new AtlasFindingPromotionRunner(promotions, { now: tick });
+  let sequence = 0;
+  const id = () => deterministicUuid(`atlas-queue-failure:${schema}:${++sequence}`);
+  const accept = async () => {
+    const intentId = id();
+    const card = 20_000 + sequence;
+    const prepared = prepareAtlasFindingIntent(atlasAccept({
+      wording: `Invented zentarine trial ${card} found a change in relapse.`,
+      bases: ["full_text_audit"], sources: [atlasSource(`10.0000/synthetic-queue-${card}`, tick())],
+    }));
+    const decision = await review.decide({
+      reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1, decision: "accepted",
+      cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+      intent: { intentId, ...prepared }, recheckedPublicNumber: null,
+    });
+    return { intentId, publicNumber: decision.publicNumber! };
+  };
+  const record = (payload: unknown, retryOfIntentId: string | null = null) => {
+    const prepared = prepareAtlasFindingIntent(payload);
+    const intent = prepared.payload;
+    if (intent.kind === "accept" || intent.kind === "recheck") throw new Error("ATLAS_QUEUE_TEST_RECORD_KIND");
+    return review.recordIntent({
+      intentId: id(), intentKind: intent.kind, publicNumber: intent.publicNumber, ...prepared,
+      ownerReason: null, createdAt: tick(), retryOfIntentId,
+    });
+  };
+  const stateOf = async (intentId: string) => (await admin.query<{ status: string; failure_code: string | null }>(
+    `SELECT status, failure_code FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [intentId],
+  )).rows[0]!;
+  const canonical = async (intentId: string) => (await admin.query(
+    `SELECT intent_id FROM ${schema}.atlas_intent_applications WHERE intent_id = $1`, [intentId],
+  )).rowCount === 1;
+  const checkPermanent = async (name: string, broken: { intentId: string }, good: { intentId: string }) => {
+    const reported: unknown[] = [];
+    const run = await runner.promoteAccepted({ onFailed: (failure) => reported.push(failure) });
+    assert(run.failed.length === 1 && run.failed[0]!.intentId === broken.intentId &&
+      run.failed[0]!.failureCode === "CANONICAL_VALUE_INVALID" &&
+      isDeepStrictEqual(reported, run.failed) && !JSON.stringify(reported).includes("synthetic-private-test-text") &&
+      run.result.status === "promoted" && run.result.receipt.intentId === good.intentId &&
+      isDeepStrictEqual(await stateOf(broken.intentId), { status: "FAILED", failure_code: "CANONICAL_VALUE_INVALID" }) &&
+      (await stateOf(good.intentId)).status === "COMPLETED" &&
+      !(await canonical(broken.intentId)) && await canonical(good.intentId), `ATLAS_QUEUE_PERMANENT_${name}`);
+    context.checks.push(`atlas_queue_permanent_${name}_does_not_hold_unrelated_work`);
+  };
+  const cases: Record<string, () => Promise<void>> = {
+    shape: async () => {
+      const broken = await accept(), good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json =
+        jsonb_set(payload_json - 'sources', '{content,wording}', '"synthetic-private-test-text"')
+        WHERE intent_id = $1`, [broken.intentId]);
+      await checkPermanent("shape", broken, good);
+    },
+    hash: async () => {
+      const broken = await accept(), good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [broken.intentId, "0".repeat(64)]);
+      await checkPermanent("hash", broken, good);
+    },
+    number: async () => {
+      const existing = await accept();
+      assert((await runner.promoteNext()).status === "promoted", "ATLAS_QUEUE_NUMBER_SETUP");
+      const broken = await record(atlasRevise(existing.publicNumber, 1, "edited",
+        "Invented wording changed to a more general statement.", null, tick()));
+      const good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json =
+        jsonb_set(payload_json, '{publicNumber}', to_jsonb($2::text)) WHERE intent_id = $1`,
+        [broken.intentId, good.publicNumber]);
+      await checkPermanent("number", broken, good);
+    },
+    not_null: async () => {
+      const broken = await accept(), good = await accept();
+      // A real not-null constraint rejection during the canonical write, after earlier canonical inserts.
+      await admin.query(`CREATE FUNCTION ${schema}.w56_bad_value() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.public_number = '${broken.publicNumber}' THEN NEW.public_number := NULL; END IF;
+        RETURN NEW; END; $$;
+        CREATE TRIGGER w56_bad_value BEFORE INSERT ON ${schema}.atlas_findings
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_bad_value()`);
+      try { await checkPermanent("not_null", broken, good); }
+      finally { await admin.query(`DROP TRIGGER w56_bad_value ON ${schema}.atlas_findings;
+        DROP FUNCTION ${schema}.w56_bad_value()`); }
+    },
+  };
+  try {
+    if (only !== undefined) {
+      if (cases[only] === undefined) throw new Error("UNKNOWN_ATLAS_QUEUE_TEST");
+      await cases[only]();
+    } else for (const test of Object.values(cases)) await test();
+  } finally {
+    await Promise.allSettled([review.close(), runner.close(), reader.close()]);
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
   }
 }
 
