@@ -319,7 +319,13 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
       out.push(readerLine(l.text+possibleWords(e,v,g.rows),l.refs),...g.rows.flatMap(r=>[...kindUncertainty(r.t),...reportingNote(r.t)]));
     }
   } else if(!selected.payers.length) {
-    if(e.people.length)add("For "+(e.people.length===1?"the identified member":"the "+e.people.length+" members checked")+", the records show no direct or indirect link.");
+    if(e.people.length) {
+      const unread=e.people.some(p=>p.declarationRead!=="yes");
+      const members=e.people.length===1
+        ? "the identified member"+(unread?", whose declaration AskRigor has not read":"")
+        : "the "+e.people.length+(unread?(e.coverage.roster.complete?" listed members":" identified members"):" members checked");
+      add("For "+members+", the records show no direct or indirect link."+(unread&&e.people.length>1?" AskRigor has not read every member’s declaration.":""));
+    }
     else add("AskRigor could not identify the panel members.");
   }
   for(const p of selected.payers)out.push(readerLine(p.name+": "+(v.step===1?"the funder stands to gain directly":"the funder could benefit indirectly")+". "+p.control,p.refs));

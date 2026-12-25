@@ -48,7 +48,7 @@
 
 <p>The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
-<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></p><p>AskRigor could identify 1 panel member.</p><p>For the identified member, the records show no direct or indirect link.</p><p>Discussion (1 identified member): 1 with participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></p><p>AskRigor could identify 1 panel member.</p><p>For the identified member, whose declaration AskRigor has not read, the records show no direct or indirect link.</p><p>Discussion (1 identified member): 1 with participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></p><p>Decision (1 identified member): 1 with decision participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>

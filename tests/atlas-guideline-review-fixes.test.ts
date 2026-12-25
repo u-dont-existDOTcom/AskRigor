@@ -63,3 +63,22 @@ it("report status only holds a mark a page would otherwise earn", () => {
     expect(earnsView.mark).toBe(false);
   }
 });
+
+import { firstWho } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
+it("a single identified member with an unread declaration is not presented as fully checked", () => {
+  const e=readGuidelines().find(e=>e.slug==="bmj-2025-colonoscopy-polyp-detection")!;
+  const sentence="For the identified member, whose declaration AskRigor has not read, the records show no direct or indirect link.";
+  expect(firstWho(e,guidelineView(e,e.checked)).some(l=>l.text===sentence)).toBe(true);
+  expect(renderGuideline(e,e.checked,false)).toContain(sentence);
+  expect(renderMarkdown(e)).toContain(sentence);
+  const fullyRead=atStep(5);
+  fullyRead.people=fullyRead.people.slice(0,1);
+  expect(firstWho(fullyRead,guidelineView(fullyRead,day)).some(l=>l.text==="For the identified member, the records show no direct or indirect link.")).toBe(true);
+});
+
+it("an incomplete set of declarations qualifies the no-link sentence for a larger invented panel", () => {
+  const e=atStep(5);
+  e.people[1]!.declarationRead="no";
+  expect(firstWho(e,guidelineView(e,day)).some(l=>l.text.includes("AskRigor has not read every member’s declaration."))).toBe(true);
+});
