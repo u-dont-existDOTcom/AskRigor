@@ -8,8 +8,9 @@ import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
 import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 
-// Only an explicitly supplied disposable database; existing migrations, no W72 migration.
-const URL = process.env.ASKRIGOR_W72_PG_URL;
+// The hosted PostgreSQL wrapper supplies this URL for each file’s own disposable database.
+// Existing migrations only; no W72 migration.
+const URL = process.env.ASKRIGOR_PERSON_PG_URL;
 describe.skipIf(URL === undefined)("W72 official warnings real PostgreSQL round trip", () => {
   it("stores a declaration in existing publication and version JSON, updates, removes and erases it", {timeout:120_000}, async () => {
     const options={connectionString:URL!,schema:"living_evidence"};
