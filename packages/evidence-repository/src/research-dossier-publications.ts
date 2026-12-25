@@ -153,6 +153,17 @@ export interface ResearchDossierTopicCopy {
 /** At most this many candidates a page; the server pages through all of them. */
 export const CONFLICT_CANDIDATES_PER_PAGE = 200;
 
+// Only the explicitly requested, hash-bound action can use this entry. Regular publication
+// through an accepted contributor notice never invokes it.
+export interface OwnerDossierPublisher {
+  privateReadingReason?(account: string, version: string): Promise<string | undefined>;
+  inspectOwn(accountKey: string, number: string, version: number): Promise<{
+    versionId: string; payload: Record<string, unknown>; digest: string;
+  } | null>;
+  publishOwn(input: ResearchDossierPublishInput, digest: string): Promise<ResearchDossierPublishResult>;
+  conflictCandidates: ResearchDossierPublisher["conflictCandidates"];
+}
+
 /** The research-access role's side. */
 export interface ResearchDossierPublisher {
   publish(input: ResearchDossierPublishInput): Promise<ResearchDossierPublishResult>;
@@ -207,6 +218,8 @@ export interface ResearchDossierPublicationRow {
 }
 
 export interface ResearchDossierPublicationDetail extends ResearchDossierPublicationRow {
+  /** Internal routing only. Do not expose the writer's account or preference in review results. */
+  readerHold?: boolean;
   relatedTopicKeys: string[];
   payload: Record<string, unknown> | null;
   payloadSha256: string | null;
@@ -693,22 +706,50 @@ const iso = (value: Date | string) => value instanceof Date ? value.toISOString(
 // PostgreSQL ---------------------------------------------------------------------------------------------------------
 
 /** The research-access role's side, on the access store's pool (its dossierPublisher()). */
-export class PostgresResearchDossierPublisher implements ResearchDossierPublisher {
+export class PostgresResearchDossierPublisher implements ResearchDossierPublisher, OwnerDossierPublisher {
   constructor(private readonly pool: Pool, private readonly schema: string,
     private readonly reads: Pool = pool) {}
 
+  async privateReadingReason(account: string, version: string): Promise<string | undefined> {
+    const { rows } = await this.pool.query<{ status: string }>(
+      `SELECT ${this.schema}.dossier_reader('policy',$1::jsonb)->>'status' AS status`, [JSON.stringify({ account, version })]);
+    return rows[0]!.status === "ordinary" ? undefined : rows[0]!.status;
+  }
+
+  async inspectOwn(accountKey: string, number: string, version: number) {
+    if (!HEX_64.test(accountKey) || !/^ARD-[0-9]{4,12}$/u.test(number) ||
+      !Number.isSafeInteger(version) || version < 1) return null;
+    const result = await this.reads.query<{ version_id: string; payload_json: Record<string, unknown>; payload_sha256: string }>(
+      `SELECT version_id, payload_json, payload_sha256
+       FROM ${this.schema}.inspect_own_research_dossier($1, $2, $3)`, [accountKey, number, version]);
+    const row = result.rows[0];
+    if (!row || sha256(stableJson(row.payload_json)) !== row.payload_sha256) return null;
+    return { versionId: row.version_id, payload: row.payload_json, digest: row.payload_sha256 };
+  }
+
+  async publishOwn(input: ResearchDossierPublishInput, digest: string): Promise<ResearchDossierPublishResult> {
+    if (typeof digest !== "string" || !HEX_64.test(digest)) throw new ResearchDossierPublicationError("INPUT_INVALID");
+    return this.submit(input, digest);
+  }
+
   async publish(input: ResearchDossierPublishInput): Promise<ResearchDossierPublishResult> {
+    return this.submit(input);
+  }
+
+  private async submit(input: ResearchDossierPublishInput, digest?: string): Promise<ResearchDossierPublishResult> {
     assertPublishInput(input);
+    const method = digest === undefined ? "publish_research_dossier_version" : "publish_own_research_dossier";
     const result = await this.pool.query<{ outcome: string; public_number: string | null; state: string | null;
       hold_reasons: string[] | null; conflicts_with: string[] | null }>(
       `SELECT outcome, public_number, state, hold_reasons, conflicts_with
-         FROM ${this.schema}.publish_research_dossier_version(
-         $1, $2::uuid, $3::jsonb, $4::text[], $5, $6::text[], $7::timestamptz)`,
+         FROM ${this.schema}.${method}(
+         $1, $2::uuid, $3::jsonb, $4::text[], $5, $6::text[], $7::timestamptz${digest === undefined ? "" : ", $8::text"})`,
       [input.accountKey, input.versionId, JSON.stringify(input.payload), [...input.compared], input.conflictCheck,
-        [...input.conflictFindings], input.at.toISOString()],
+        [...input.conflictFindings], input.at.toISOString(), ...(digest === undefined ? [] : [digest])],
     );
     const row = result.rows[0];
     if (row === undefined) throw new Error("RESEARCH_DOSSIER_PUBLISH_RESULT_MISSING");
+    if (row.outcome === "own_reader" || row.outcome === "reader_enrolled") return { outcome: "version_refused" };
     if (row.outcome === "account_refused" || row.outcome === "version_refused" || row.outcome === "payload_refused" ||
       row.outcome === "comparison_stale") {
       return { outcome: row.outcome };
@@ -857,11 +898,14 @@ export class PostgresResearchDossierPublicationReview implements ResearchDossier
 
   async inspect(publicNumber: string): Promise<ResearchDossierPublicationDetail[]> {
     if (!PUBLIC_DOSSIER_NUMBER.test(publicNumber)) throw new ResearchDossierPublicationError("INPUT_INVALID");
-    const result = await this.pool.query<ReviewRow & { related_topic_keys: string[];
+    const result = await this.pool.query<ReviewRow & { reader_hold: boolean; related_topic_keys: string[];
       public_payload: Record<string, unknown> | null; public_sha256: string | null }>(
-      `SELECT * FROM ${this.schema}.inspect_research_dossier_publication($1)`, [publicNumber]);
+      `SELECT copy.*, (${this.schema}.reader_holds_copy($1) OR
+        copy.public_payload #>> '{checked,privacy_reader}' = 'own_reader') AS reader_hold
+        FROM ${this.schema}.inspect_research_dossier_publication($1) copy`, [publicNumber]);
     return result.rows.map((row) => ({
       ...reviewRowOf({ ...row, question: typeof row.public_payload?.question === "string" ? row.public_payload.question : null }),
+      ...(row.reader_hold ? { readerHold: true } : {}),
       relatedTopicKeys: row.related_topic_keys,
       payload: row.public_payload,
       payloadSha256: row.public_sha256,

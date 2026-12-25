@@ -198,6 +198,9 @@ export interface ResearchReviewer {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
+  /** Current UTC day's in-memory spending and reservations; null if the initial count was unreadable.
+   * Read-only: no call, state-file read/write, or day rollover. Present only while running. */
+  spentTodayUsd?(): number | null;
   review(source: ResearchReviewerSource, accountKey: string): Promise<ResearchReviewerCall>;
 }
 
@@ -315,7 +318,7 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">):
 const RESERVED_USD = 0.5;
 // Measured on the API on 13 November 2026 at medium effort: 23 to 39 seconds with one or two searches.
 const DEFAULT_TIMEOUT_SECONDS = 60;
-const DEFAULT_DAILY_CAP_USD = 3;
+export const DEFAULT_DAILY_CAP_USD = 3;
 // As the planner's: room to think, and a bound on what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
 
@@ -385,6 +388,8 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const given = new Map<string, { until: number; call: object }>();
   let day = "";
   let spent = 0;
+  // An unreadable initial count cannot establish a total for this UTC day. This only affects the monitor.
+  let unknownSpendDay: string | undefined;
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE?.trim() || undefined;
   const writeFile = dependencies.writeFile ?? replaceFile;
@@ -393,11 +398,19 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   // a day still to come, with a line in the log, since the next change replaces it.
   if (stateFile !== undefined) {
     let text: string | undefined;
-    try { text = readFile(stateFile); } catch { text = undefined; }
+    try { text = readFile(stateFile); } catch (error) {
+      if (!(error !== null && typeof error === "object" && "code" in error && error.code === "ENOENT")) {
+        unknownSpendDay = today();
+      }
+    }
     if (text !== undefined) {
       const kept = plannerStateOf(text);
-      if (kept === undefined || kept.utc_day > today()) log("state_file_malformed");
-      else if (kept.utc_day === today()) {
+      if (kept !== undefined && (!Number.isFinite(Date.parse(kept.utc_day)) ||
+        new Date(kept.utc_day).toISOString().slice(0, 10) !== kept.utc_day)) unknownSpendDay = today();
+      if (kept === undefined || kept.utc_day > today()) {
+        unknownSpendDay = today();
+        log("state_file_malformed");
+      } else if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
       }
@@ -492,6 +505,10 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   return {
     enabled: true,
     dailyCapUsd: cap,
+    spentTodayUsd() {
+      const current = today();
+      return unknownSpendDay === current || day > current ? null : day === current ? spent : 0;
+    },
     async review(source, accountKey) {
       const current = now();
       // Keyed by the account and the question: the person's words when given, otherwise the research target.

@@ -391,7 +391,7 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
       }
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      // Read the live legacy core group explicitly.
       const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol, section: replay } });
       expect(response.isError).not.toBe(true);

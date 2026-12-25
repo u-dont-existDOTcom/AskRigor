@@ -125,3 +125,20 @@ it("checks a percentage against disjoint response categories only when explicitl
     { outcome: "review", detail: "rate_mismatch", rates: [{ possible_total: null, calculated_percent: 80 }] }
   ]);
 });
+
+it("requires a confirmed comma convention and respects a table's conflicting or contrary mark", () => {
+  const sample = { ...table, cells: table.cells.map(c => c.index === 3 ? { ...c, text: "1,2" } : c) };
+  const mean = {
+    kind: "mean_difference", ...reading, decimal_comma_verified: true,
+    refs: [cell("1,2"), text("3", next), text("2", next)]
+  };
+  expect(run([mean], index, { tables: [{ ...sample, decimal_mark: { kind: "decided", mark: "," } }] })[0].outcome).toBe("review");
+  const marks: Array<{ kind: "decided"; mark: string } | { kind: "conflicting"; marks: string[] }> = [
+    { kind: "decided", mark: "." }, { kind: "conflicting", marks: [".", ","] }
+  ];
+  for (const decimal_mark of marks) {
+    expect(run([mean], index, { tables: [{ ...sample, decimal_mark }] })[0]).toMatchObject({
+      outcome: "skip", detail: "ambiguous_numeric_form"
+    });
+  }
+});
