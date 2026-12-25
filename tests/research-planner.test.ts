@@ -3143,6 +3143,59 @@ describe("the development trial for planning in the caller", () => {
     expect(signed.ok && Number(signed.claims.t)).toBeGreaterThan(order);
   });
 
+  it("W62a step 4: binds the source rubric and requires the outcome from the signed registration", async () => {
+    const { call, seen } = await fixture("dev");
+    const original = { ...lookupRegistration, later_inputs: { asked: lookupRegistration.later_inputs.asked, source_first: "supplied" } };
+    const first = await call(original);
+    const request = first.structuredContent?.own_ai_planner as { rubric: string; version: string; instruction: string };
+    expect(request.version).not.toBe(RESEARCH_PLANNER_RUBRIC_VERSION);
+    expect(request.rubric).not.toContain("search the web first");
+    expect(request.rubric).toContain("supplied source");
+    const token = from(first);
+    const plan = { ...lookup, screen_searches: 0 };
+    for (const source_first of [undefined, "clarified", "incidental"]) {
+      const refused = await call({ ...submit(token, plan, original), later_inputs: {
+        ...submit(token, plan, original).later_inputs, source_first,
+      } });
+      expect(refused.isError, words(refused)).toBe(true);
+      expect(refused.structuredContent).not.toHaveProperty("research_plan");
+      expect(words(refused)).toContain("inspected");
+    }
+    const accepted = await call({ ...submit(token, plan, original), later_inputs: {
+      ...submit(token, plan, original).later_inputs, source_first: "inspected",
+    } });
+    expect(accepted.isError, words(accepted)).not.toBe(true);
+    expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    expect(verifyResearchReceipt(from(accepted), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied", source_result: "inspected" },
+    });
+    const later = accepted.structuredContent?.planned_later_inputs;
+    const menu = await call({ action: "plan_research", later_inputs: later });
+    expect(menu.isError, words(menu)).not.toBe(true);
+    const fallback = await call({ ...submit(token, { status: "unavailable" }, original), later_inputs: {
+      ...submit(token, { status: "unavailable" }, original).later_inputs, source_first: "inaccessible_disclosed",
+    } });
+    expect(fallback.structuredContent).toMatchObject({ planner_trial: { status: "unavailable" }, menu_outline: expect.any(Object) });
+    expect(verifyResearchReceipt(from(fallback), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_result: "inaccessible_disclosed" },
+    });
+    const ambiguity = await call({ ...lookupRegistration, later_inputs: { asked: ["What is XYZ?"], source_first: "ambiguous_term" } });
+    expect(words(ambiguity)).toContain("register anew");
+    const revised = { ...lookupRegistration,
+      plainAnswer: { ...lookupRegistration.plainAnswer, researchTarget: "XYZ means xylophone tuning here" },
+      later_inputs: { asked: ["What is XYZ?", "I mean xylophone tuning."], source_first_receipt: from(ambiguity) } };
+    const clarified = await call(revised);
+    const revisedToken = from(clarified);
+    const clarifiedPlan = await call({ ...submit(revisedToken, plan, revised), later_inputs: {
+      ...submit(revisedToken, plan, revised).later_inputs, source_first: "clarified",
+    } });
+    expect(clarifiedPlan.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    expect(verifyResearchReceipt(from(clarifiedPlan), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "ambiguous_term", source_result: "clarified" },
+    });
+    expect(seen).toHaveLength(0);
+  });
+
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
   it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);

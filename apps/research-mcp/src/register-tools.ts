@@ -2739,7 +2739,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2748,6 +2748,8 @@ function defineResearchOperations(
                 ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
                   { originalOrder: Number(verified.claims.original_order) } : {}),
                 ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.

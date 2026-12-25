@@ -1,4 +1,4 @@
-import { prerequisite, sourceReading, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite } from "./source-first.js";
+import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -159,7 +159,7 @@ import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type Researc
   type ResearchPlannerCall } from "./research-planner.js";
 import {
   OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REGISTER_DEV, OWN_AI_REPAIR,
-  checkedOwnAiPlan, ownAiAdditionsGiven, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
+  checkedOwnAiPlan, ownAiAdditionsGiven, sourceOwnAiRegister, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
 } from "./own-ai-planner.js";
 import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
@@ -463,6 +463,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "allocation inside researchMenu, to be sent after replacing <true|false> in person_answered with whether the " +
       "person has answered this menu in a message of their own."),
   menu_outline: correctedMenuSchema.optional(),
+  corrected_own_ai_later_inputs: z.object({ own_ai_plan: z.unknown(), source_first: z.string() }).strict().optional(),
   own_ai_planner: z.object({
     rubric: z.string(), version: z.string(), today: z.string(), reply_schema: z.unknown(),
     submission: z.unknown(), instruction: z.string(),
@@ -889,7 +890,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; issueOrder?: number; originalOrder?: number;
+    ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -1623,7 +1624,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         return accessError("invalid_request", "later_inputs.source_first_receipt goes only with a repeat registration.");
       }
       if (parsed.source_first !== undefined && parsed.action !== "plan_research" && (parsed.action !== "register_plain_answer" ||
-        !SOURCE_FIRST_START.some(value => value === parsed.source_first))) {
+        (parsed.own_ai_plan === undefined && !SOURCE_FIRST_START.some(value => value === parsed.source_first)))) {
         return accessError("invalid_request", "Use a source_first declaration with register_plain_answer.");
       }
       if (parsed.own_ai_plan !== undefined && parsed.action !== "register_plain_answer") {
@@ -2253,12 +2254,16 @@ async function registerPlainAnswer(
   if (source?.receipt !== undefined && previous?.before === undefined) {
     return accessError("invalid_request", "source_first_receipt must be a current signed source-first registration of this account.");
   }
-  const before = previous?.before ?? prerequisite(source?.declaration, personWords, plainAnswer.researchTarget,
-    namedVideoIdsIn(personWords ?? "").length > 0);
   const ownAi = trial?.arm === "own_ai";
+  const submission = ownAi && trial.submission !== undefined ? ownAiPlanSubmission.safeParse(trial.submission) : undefined;
+  if (submission?.success === false) return ownAiRepair(ownAiShapeProblems(submission.error.issues, "own_ai_plan"));
+  const prior = submission === undefined ? undefined : plain?.read?.(submission.data.receipt, account.accountKey);
+  // The result has the same name as the declaration, so never infer a submission's rules from its arguments.
+  const before = submission !== undefined ? prior?.before : previous?.before ??
+    prerequisite(source?.declaration, personWords, plainAnswer.researchTarget, namedVideoIdsIn(personWords ?? "").length > 0);
   // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
   const ownAiAlways = ownAi && trial.always === true;
-  const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth };
+  const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth, ...(before === undefined ? {} : { sourceFirst: true }) };
   // Owner answer 303a: with learn mode on, AskRigor's own planning call gets the account's own earlier menu choices; a
   // history that cannot be read is none. With ASKRIGOR_OWN_AI_PLANNER dev, the account's own AI's planning request
   // carries them instead, and the registration's digest binds them, so a changed history needs a new registration.
@@ -2276,14 +2281,27 @@ async function registerPlainAnswer(
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
   let originalOrder: number | undefined;
-  if (ownAi && trial.submission !== undefined) {
-    const submitted = ownAiPlanSubmission.safeParse(trial.submission);
-    if (!submitted.success) return ownAiRepair(ownAiShapeProblems(submitted.error.issues, "own_ai_plan"));
-    const prior = plain?.read?.(submitted.data.receipt, account.accountKey);
-    if (prior?.ownAiDigest !== ownAiDigest || prior?.target !== researchTargetDigest(plainAnswer.researchTarget)) {
+  let sourceResult: SourceResult | undefined;
+  if (submission !== undefined) {
+    const submitted = submission;
+    if (prior === undefined || prior.ownAiDigest !== ownAiDigest || prior.target !== researchTargetDigest(plainAnswer.researchTarget)) {
       return accessError("invalid_request", "This plan does not match the current account, the original registration " +
         "or its planning rules. " + (ownAiAlways ? "Register again with the current planning inputs." :
           "Use the same quick answer, question, framing and receipt in the active test window."));
+    }
+    if (before !== undefined) {
+      const problem = sourceStepMissing(before, source?.declaration);
+      if (problem !== undefined) {
+        const corrected = { own_ai_plan: submitted.data, source_first: SOURCE_FIRST_RETRY[before] };
+        const message = "No plan accepted. Complete the source or term check and repeat register_plain_answer with the same arguments, " +
+          "replacing only later_inputs.source_first with the actual result: " + SOURCE_FIRST_RETRY[before] + ".";
+        return { isError: true, content: [{ type: "text", text: message + " " + JSON.stringify(corrected) }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false, next_step: message, problems: [message],
+            corrected_own_ai_later_inputs: corrected, planner_trial: { source: "caller", status: "not_ready", cost_usd: 0 } }) };
+      }
+      sourceResult = SOURCE_FIRST_RESULT.find(value => value === source?.declaration);
+    } else if (submitted.data.status === "submitted" && submitted.data.screen_searches === 0) {
+      return ownAiRepair(["own_ai_plan.screen_searches needs the value specified in the planning instructions."]);
     }
     if (submitted.data.status === "unavailable") {
       callerFallback = true;
@@ -2307,6 +2325,7 @@ async function registerPlainAnswer(
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(before === undefined ? {} : { source_before: before }),
+    ...(sourceResult === undefined ? {} : { source_result: sourceResult }),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
     ...(originalOrder === undefined ? {} : { original_order: originalOrder }),
@@ -2432,16 +2451,17 @@ async function registerPlainAnswer(
   }
   if (given === undefined) return accessError("receipts_unavailable", "The server could not sign the accepted menu.");
   const selected = improved?.menu ?? plan;
-  const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: selected.menuFor(given) },
+  const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: {
+    ...selected.menuFor(given), ...(before === undefined ? {} : { provisional_answer: selected.about }),
+  } },
     ...(ownAi ? { ownAi: true as const } : {}) };
   const request = plannerTrial?.status === "pending" && !omitTrialRequest
-    ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined) : undefined;
+    ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
     sourceReading(before) + screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
-    SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder).";
-  const markedRegister = before === undefined ? ownAiRegister : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
-    sourceReading(before) + ownAiRegister;
+    SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
+  const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);
   const isFallback = callerFallback || omitTrialRequest;
   const trialFields = plannerTrial === undefined ? {} : {
     planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : review === undefined
@@ -2449,13 +2469,19 @@ async function registerPlainAnswer(
         additions: additionsReport(review.call, added !== undefined, callerPlan!.tasks.length, review.sizeFallback === true) },
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
-  if (outline !== undefined && before !== undefined) outline.source_first = SOURCE_FIRST_RETRY[before];
+  if (outline !== undefined && before !== undefined && sourceResult === undefined) outline.source_first = SOURCE_FIRST_RETRY[before];
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const firstStep = request !== undefined ? markedRegister : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
-    : markedScreen ?? framingGuidance(account.steering, framing, accounting, plain);
+  const sourceFallback = (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " The source or term check is recorded. " +
+    "Disclose any reading gap or unresolved ambiguity; screen only the meaning it leaves open. " + screenFirst(accounting, plain, true);
+  const plannedSource = before !== undefined && made !== undefined ? (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) +
+    " The source or term result is signed. Use the meaning in research_plan.about, keep the original signed research target. " +
+    "If the person clarifies, register anew with the prior receipt in later_inputs.source_first_receipt. " : undefined;
+  const firstStep = request !== undefined ? markedRegister : made !== undefined
+    ? (plannedSource ?? "") + plannedGuidance(framing, made, review?.compact !== true, before)
+    : (sourceResult === undefined ? markedScreen : sourceFallback) ?? framingGuidance(account.steering, framing, accounting, plain);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2498,7 +2524,8 @@ async function registerPlainAnswer(
       { type: "text", text: firstStep },
       ...(sameDepth && !lookUp ? [{ type: "text" as const, text: BALANCED_READING }] : []),
       ...(additionsSaid === undefined ? [] : [{ type: "text" as const, text: additionsSaid }]),
-      ...(isFallback ? [{ type: "text" as const, text: OWN_AI_FALLBACK }] : []),
+      ...(isFallback ? [{ type: "text" as const, text: before === undefined ? OWN_AI_FALLBACK :
+        "AskRigor made no paid planning call; use your own menu after the source or term check." }] : []),
       ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
       ...(fallbackLine === undefined ? [] : [{ type: "text" as const, text: fallbackLine }]),
       ...(outline === undefined ? [] : [{ type: "text" as const, text: "Fill in menu_outline for your plan_research call." }]),
@@ -2520,10 +2547,10 @@ async function registerPlainAnswer(
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
-      next_step: `${(request !== undefined ? markedRegister : made !== undefined ? plannedNextStep(framing, made)
-        : `${markedScreen ?? framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+      next_step: `${(request !== undefined ? markedRegister : made !== undefined ? (plannedSource ?? "") + plannedNextStep(framing, made, before)
+        : `${(sourceResult === undefined ? markedScreen : sourceFallback) ?? framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
-        (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
+        (isFallback ? (before === undefined ? ` ${OWN_AI_FALLBACK}` : " AskRigor made no paid planning call; use your own menu after the source or term check.") : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
@@ -3084,7 +3111,8 @@ async function planResearchAction(
   if (learning !== undefined && learningNow === undefined) plan = withoutLane(plan);
   const accountKey = service.accountKeyForSubject(subject);
   const read = plan.plain_answer_receipt === undefined ? undefined : plain?.read?.(plan.plain_answer_receipt, accountKey);
-  const missing = sourceStepMissing(read?.before, sourceFirst);
+  const effectiveSource = read?.sourceResult ?? sourceFirst;
+  const missing = sourceStepMissing(read?.before, effectiveSource);
   if (missing !== undefined && read?.before !== undefined) {
     const example = correctedMenu(plan);
     example.source_first = SOURCE_FIRST_RETRY[read.before];
@@ -3092,8 +3120,8 @@ async function planResearchAction(
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false,
         error: { code: "invalid_request", message: missing }, corrected_later_inputs: example, problems: [missing] }) };
   }
-  const outcome = SOURCE_FIRST_RESULT.find(value => value === sourceFirst);
-  const sourceCarry = read?.before !== undefined && outcome !== undefined ?
+  const outcome = SOURCE_FIRST_RESULT.find(value => value === effectiveSource);
+  const sourceCarry = read?.before !== undefined && read.sourceResult === undefined && outcome !== undefined ?
     ` Keep later_inputs.source_first="${outcome}" beside researchMenu on later menu calls with this receipt.` : "";
   const problems: string[] = [];
   if (plan.plain_answer_receipt !== undefined && read === undefined) {

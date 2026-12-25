@@ -1,4 +1,4 @@
-import { SOURCE_FIRST_RESULT, type SourceFirst } from "./source-first.js";
+import { SOURCE_FIRST_RESULT, type SourceFirst, type Prerequisite } from "./source-first.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -1330,7 +1330,7 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
   : DOUBT_BEFORE_PAID_PLAN;
 
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
-export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true): string {
+export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true, before?: Prerequisite): string {
   return [
     URGENT_FIRST,
     planned.ownAi === true
@@ -1338,6 +1338,7 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
         "rules apply. Use this menu for the next call."
       : `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so do not ` +
         "screen and do not write a menu of your own.",
+    before !== undefined ? `What the question is about: ${JSON.stringify(planned.about)}. Disclose any unread part or unresolved meaning.` :
     (planned.ownAi === true ? "What the question is about: " : "What the question is about, as that call found it: ") +
       `${JSON.stringify(planned.about)}. If your plain answer or ` +
       "your research target rests on another reading, say so in one line at the start of your reply; and when the " +
@@ -1345,7 +1346,7 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
       "target, with the same later_inputs.asked, before the next step" + (planned.ownAi === true
         ? " and follow the new registration's planning instructions." : " (the plan is kept)."),
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
-    ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
+    ...((framing?.premise_doubts ?? []).length > 0 && before === undefined ? [doubtBeforePlan(planned.ownAi === true)] : []),
     "Then call manage_research_access with action plan_research and " +
       (inlineInputs ? "these later_inputs, which carry the plan, changing nothing but what the next sentence adds: " +
         JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only what the next sentence adds.") + " " +
@@ -1357,17 +1358,18 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
 }
 
 /** The same for an app that hands its model only the structured content: the call is in planned_later_inputs. */
-export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch): string {
-  return ((framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
+export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch, before?: Prerequisite): string {
+  return (before === undefined && (framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
     (planned.ownAi === true ? "AskRigor checked the structure of your plan. " :
       "AskRigor planned this research itself: do not screen. ") +
     "Call action plan_research now with planned_later_inputs, " +
     `as given, adding only a go-ahead as the next sentence says; its result says whether to ask the person first. ` +
     `${PERSON_GO_AHEAD_RULE} ` +
-    "research_plan.about says what the question " +
-    "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
-    "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
-    "again for the corrected one first, with the same later_inputs.asked." +
+    (before !== undefined ? "research_plan.about names the meaning; disclose any access gap or remaining ambiguity. Keep the signed target." :
+      "research_plan.about says what the question " +
+      "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
+      "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
+      "again for the corrected one first, with the same later_inputs.asked.") +
     (planned.lane === "light" ? ` ${LIGHT_LANE_PLANNED}` : "") +
     (planned.asked ? "" : " Next time give later_inputs.asked with the plain answer: the person's own words about " +
       "the question, word for word.");
