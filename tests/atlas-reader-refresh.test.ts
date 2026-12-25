@@ -9,9 +9,9 @@ vi.mock("../apps/research-mcp/src/atlas/person-dispute-pages.js", async importOr
   newPersonDisputeToken: () => "a".repeat(24),
 }));
 
-it("keeps exact pinned main bytes for all Atlas page families with reader pages off", async () => {
+it("keeps exact pinned release-build bytes for all Atlas page families with reader pages off", async () => {
   const reference = JSON.parse(await readFile(new URL("./fixtures/atlas-reader-refresh-main.json", import.meta.url), "utf8"));
-  expect(reference.made.commit).toBe("23795dae0dbd2e28f29ae1c7ba56f69111e13793");
+  expect(reference.made.commit).toBe("50e4230d4f93721979b0b749773daebf4d399aae");
   const off = await atlasReaderRefreshScenario();
   expect(Object.keys(off)).toHaveLength(74);
   expect(off["person mark /atlas/findings/P-1001/person"]?.status).toBe(200);
