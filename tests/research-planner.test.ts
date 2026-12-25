@@ -3039,7 +3039,7 @@ describe("the development trial for planning in the caller", () => {
   };
 
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
-  it.each([undefined, "off", "on", "true"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
+  it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);
     const config = await call(openWindow(true));
     expect(config.isError).toBe(true);
@@ -3432,6 +3432,8 @@ describe("the development trial for planning in the caller", () => {
       });
       const stale = await call(submit(staleReceipt));
       expect(stale.isError).toBe(true);
+      expect(words(stale)).toContain("Register again with the current planning inputs.");
+      expect(words(stale)).not.toContain("active test window");
       expect(stale.structuredContent).not.toHaveProperty("research_plan");
 
       const refreshed = await call(registration);

@@ -2264,7 +2264,8 @@ async function registerPlainAnswer(
     const prior = plain?.read?.(submitted.data.receipt, account.accountKey);
     if (prior?.ownAiDigest !== ownAiDigest || prior?.target !== researchTargetDigest(plainAnswer.researchTarget)) {
       return accessError("invalid_request", "This plan does not match the current account, the original registration " +
-        "or its planning rules. Use the same quick answer, question, framing and receipt in the active test window.");
+        "or its planning rules. " + (ownAiAlways ? "Register again with the current planning inputs." :
+          "Use the same quick answer, question, framing and receipt in the active test window."));
     }
     if (submitted.data.status === "unavailable") {
       callerFallback = true;

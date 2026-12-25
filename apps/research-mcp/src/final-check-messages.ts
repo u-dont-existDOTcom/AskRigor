@@ -145,7 +145,8 @@ export const CALLER_READINGS_NOTE = "This call left the final check's AI reading
 // setting leaves to the app all the same. No caller-reading declaration was made.
 export const CALLER_READINGS_DEV_NOTE = "On this dev account the server's setting leaves the final check's AI " +
   "readings to the app that sent the call: the review of the draft, the second reading and the meaning judge. " +
-  "AskRigor's server made none of them, and its rule checks ran as always. If the readings are still outstanding, " +
+  "AskRigor's server made none of them, and its rule checks ran as always. For a light look-up, omit the draft review. " +
+  "If the applicable readings are still outstanding, " +
   "make them before giving the answer with your own AI: an authenticated local Claude, Codex or Gemini CLI where " +
   "you have one, otherwise this app's own; never a paid model API. If the readings change the checked claims or " +
   "declarations, submit the revised draft and declarations for another final check before giving the answer. A pass " +

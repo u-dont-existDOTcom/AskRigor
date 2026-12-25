@@ -285,6 +285,7 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       expect(disclosure).toContain("If the readings change the checked claims or declarations, submit the revised draft");
       expect(disclosure).not.toContain("the app that ran the research made the AI readings");
       expect(disclosure).toContain("This call did not declare that the app made the AI readings.");
+      expect(disclosure).toContain("For a light look-up, omit the draft review.");
       expect(notesOf(dev)).not.toContain(CALLER_READINGS_NOTE);
       expect(calls).toEqual({ review: 0, second: 0 });
       // Another value than "caller" does not bring AskRigor's own readings back, and no note says it would.
@@ -309,7 +310,7 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
   it("leaves the Gemini route as before, and so do modes off and trial", async () => {
     const service = await accounts();
     for (const [mode, surface] of [["dev", "/mcp/gemini"], ["off", "/mcp/claude"], ["trial", "/mcp/claude"],
-      [undefined, "/mcp/claude"]] as const) {
+      [undefined, "/mcp/claude"], ["DEV", "/mcp/claude"], ["Trial", "/mcp/claude"]] as const) {
       vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
       const { calls, researchReviewer, secondReader } = readers();
       // Legacy full handler only: Gemini's published read-only check is a separate registration.
