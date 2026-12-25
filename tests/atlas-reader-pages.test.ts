@@ -4,7 +4,7 @@ import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } f
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { atlasReaderPlacement, withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
-import { atlasReaderLayout, renderAtlasChanges, renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasMap, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
+import { ATLAS_CSS, ATLAS_READER_CSS, atlasReaderLayout, renderAtlasChanges, renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasMap, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { quoteLine, researchSource, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
 import {
@@ -872,7 +872,7 @@ it("W76 point 4: a checked page does not mean a certain result", () => {
   const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" }, reader: READER });
   const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
   const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
-  expect(on).toContain('<span class="badge badge-checked">Page checked</span>');
+  expect(on).toContain('<span class="badge badge-page-checked">Page checked</span>');
   expect(on).toContain('AskRigor’s owner checked this page on <time datetime="2026-11-20">20 Nov 2026</time>; that doesn’t make the result certain.');
   expect(on).not.toContain("Checked by supervisors");
   expect(on).toContain("<strong>Low</strong>");
@@ -889,9 +889,26 @@ it("W76 point 4: list, map and history use the same page-review label only with 
     () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
       finding: shown, labelBefore: null, labelAfter: "checked", note: null }] }),
   ]) {
-    expect(atlasReaderLayout.run(true, draw)).toContain("Page checked");
-    expect(atlasReaderLayout.run(false, draw)).toContain("Checked by supervisors");
+    expect(atlasReaderLayout.run(true, draw)).toContain('<p class="badge badge-page-checked">Page checked</p>');
+    expect(atlasReaderLayout.run(false, draw)).toContain('<p class="badge badge-checked">Checked by supervisors</p>');
     expect(atlasReaderLayout.run(false, draw)).not.toContain("Page checked");
+  }
+});
+
+it("W85: Page checked uses the reader-only neutral badge and meets text contrast in both themes", () => {
+  expect(ATLAS_READER_CSS).toContain(".badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }");
+  expect(ATLAS_CSS).not.toContain(".badge-page-checked");
+  expect(ATLAS_CSS).toContain(".badge-checked { background: var(--checked-surface); color: var(--checked); }");
+  const foregrounds = [...ATLAS_READER_CSS.matchAll(/--quiet: #([0-9a-f]{6});/gu)].map((m) => m[1]!);
+  const backgrounds = [...ATLAS_READER_CSS.matchAll(/--quiet-surface: #([0-9a-f]{6});/gu)].map((m) => m[1]!);
+  const luminance = (hex: string) => [0, 2, 4].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+  expect(foregrounds).toHaveLength(2);
+  expect(backgrounds).toHaveLength(2);
+  for (const [i, foreground] of foregrounds.entries()) {
+    const a = luminance(foreground), b = luminance(backgrounds[i]!);
+    expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
   }
 });
 

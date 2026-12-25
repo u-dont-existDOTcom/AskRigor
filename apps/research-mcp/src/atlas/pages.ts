@@ -555,7 +555,8 @@ ${pager.length === 0 ? "" : html`<nav aria-label="Search result pages"><p>${join
 // A finding in a list ---------------------------------------------------------------------------------------------------
 
 function badge(finding: ShownFinding): SafeHtml {
-  return html`<p class="badge badge-${finding.status.kind}">${statusWords(finding.status.kind)}</p>${needsChecking(finding)
+  const badgeKind = finding.status.kind === "checked" && atlasReaderLayout.getStore() === true ? "page-checked" : finding.status.kind;
+  return html`<p class="badge badge-${badgeKind}">${statusWords(finding.status.kind)}</p>${needsChecking(finding)
     ? html` <p class="badge badge-needs-checking">${NEEDS_CHECKING_LABEL}</p>` : ""}${finding.status.kind === "unreviewed"
     ? html`<p class="ai-label">${AI_LABEL}</p>` : ""}`;
 }
@@ -1609,7 +1610,7 @@ function labelLine(finding: ShownFinding): SafeHtml {
 `;
   }
   if (status.kind === "checked") {
-    return html`<p class="label-line"><span class="badge badge-checked">${statusWords("checked", true)}</span> <span class="aside">AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.</span></p>
+    return html`<p class="label-line"><span class="badge badge-page-checked">${statusWords("checked", true)}</span> <span class="aside">AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.</span></p>
 `;
   }
   return statusBlock(finding, true);
@@ -2851,6 +2852,7 @@ const ATLAS_PERSON_CSS = `.person-mark { display: inline; border-left: 3px solid
 .person-dispute { margin-top: 1.5em; font-size: 0.95em; }
 `;
 const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
+.badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }
 /* W71: the same navigation and search, in a native disclosure only on phones. The help link never folds. */
 .phone-header { display: none; }
 .wide-context { display: contents; }
