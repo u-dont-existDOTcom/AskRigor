@@ -1285,10 +1285,12 @@ export class AtlasReview {
     try {
       switch (request.action) {
         case "list_findings": return await this.list(request);
-        case "inspect_finding":
-          return request.atlasNumber !== undefined
+        case "inspect_finding": {
+          const result = request.atlasNumber !== undefined
             ? await this.inspectFinding(normalizedNumber(request.atlasNumber))
             : await this.inspectCard(request, providers);
+          return await this.withTagInspection(request,result);
+        }
         case "accept_finding": return await this.decideItem(request, providers, "accept");
         case "edit_finding":
           return request.version === undefined
@@ -1519,7 +1521,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "The rows at a glance are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasGlanceReview({ glance, now: this.now }).run({
+    const result = await new AtlasGlanceReview({ glance, now: this.now, readerPages:this.deps.atlasReaderPages === true }).run({
       action,
       ...(request.glanceRow === undefined ? {} : { glanceRow: request.glanceRow }),
       ...(request.glanceRowId === undefined ? {} : { glanceRowId: request.glanceRowId }),
@@ -1541,7 +1543,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "People's reports are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasReportReview({ reports, now: this.now }).run({
+    const result = await new AtlasReportReview({ reports, now: this.now, readerPages:this.deps.atlasReaderPages === true }).run({
       action,
       ...(request.reportState === undefined ? {} : { reportState: request.reportState }),
       ...(request.report === undefined ? {} : { report: request.report }),
@@ -1790,6 +1792,28 @@ export class AtlasReview {
   }
 
   // inspect_finding ---------------------------------------------------------------------------------------------------
+
+  private async withTagInspection(request:AtlasReviewRequest,result:AtlasReviewResult): Promise<AtlasReviewResult> {
+    const store=this.deps.classifications;
+    if (!result.ok || !this.deps.atlasReaderPages || store?.inspectTagReadings === undefined || request.lead !== undefined) return result;
+    try {
+      const rows=await store.inspectTagReadings(request.atlasNumber !== undefined
+        ? {atlasNumber:normalizedNumber(request.atlasNumber)}
+        : {cardNumber:findingsCardNumber(request.card!)!,cardSha256:result.card!.cardSha256,
+          ...(request.finding===undefined ? {} : {findingNumber:request.finding})});
+      if (!rows.length) return result;
+      const lines=rows.map(row=>{
+        const reading=row.reading as {tags?:unknown;label?:unknown} | null;
+        return `Finding ${row.findingNumber}${row.publicationNumber ? " ("+row.publicationNumber+")" : ""}: `+
+          (reading == null ? "tag list not read" : `tag list read: ${JSON.stringify(reading.tags)}; verdict: ${String(reading.label)}`)+
+          (row.declared == null ? "" : `; latest declaration: ${JSON.stringify(row.declared)}`)+
+          (row.override == null ? "" : `; reviewer override: ${JSON.stringify(row.override)}`);
+      });
+      return {...result,text:result.text+"\nTopic tags (owner inspection only):\n"+lines.join("\n")};
+    } catch {
+      return {...result,text:result.text+"\nTopic tag inspection unavailable; try again."};
+    }
+  }
 
   private async inspectCard(request: AtlasReviewRequest, providers: AtlasProviderConfig): Promise<AtlasReviewResult> {
     const cardNumber = findingsCardNumber(request.card!)!;

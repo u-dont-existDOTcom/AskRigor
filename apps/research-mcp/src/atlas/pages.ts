@@ -489,7 +489,7 @@ const count = (value: number) => value.toLocaleString("en-US");
 const searchPageHref = (text: string, page: number) =>
   `/atlas/search?q=${queryParameter(text)}${page === 1 ? "" : `&amp;page=${page}`}`;
 
-export function renderAtlasSearch(model: { text: string; message: string | null; results: AtlasSearchModel | null },
+export function renderAtlasSearch(model: { text: string; message: string | null; results: AtlasSearchModel | null; readerLayout?: boolean },
   reader?: AtlasPageReader): string {
   const results = model.results;
   const family = atlasSearchFamily(model.text);
@@ -507,11 +507,12 @@ export function renderAtlasSearch(model: { text: string; message: string | null;
     body: html`<h1>Search findings</h1>
  ${searchForm("atlas-query", model.text)}
 ${family === undefined ? "" : html`<p><strong>Related forms are included:</strong> this search also finds IP6 / phytate research. <a href="${topicPath(family.key)}">See the consolidated inositol overview</a>.</p>`}
-<p>Search reads each finding’s whole text: its wording, question, whom it applies to, subject, topic, numbers, searches, why it isn’t the usual answer, what would change it, its sources and its number.</p>
+<p>Search reads each finding’s whole text: its wording, question, whom it applies to, subject, topic, numbers, searches, why it isn’t the usual answer, what would change it, its sources${model.readerLayout === true ? ", its number and the other names an AI gave its topic" : " and its number"}.</p>
 <ul>
 <li>Every word you type must be there. Case and accents don’t matter.</li>
 <li>A word can be part of a longer one (for example, vitamin also finds vitamins). A word of one or two letters of an alphabet with capitals or digits (for example, the D in vitamin D, MS or D3) counts only where it stands on its own, and a number never counts inside a longer number (for example, 50 doesn’t find 500).</li>
-<li>Findings whose wording holds all your words come first. Then whole words come before parts of words, your words as you typed them (for example a number such as P-1003, or a phrase) before the same words apart, stronger claims before weaker ones, and newer findings before older ones.</li>
+<li>Findings whose wording holds all your words come first. Then whole words come before parts of words, your words as you typed them (for example a number such as P-1003, or a phrase) before the same words apart, stronger claims before weaker ones, and newer findings before older ones.</li>${model.readerLayout === true ? html`
+<li>Other names count only as whole words, and findings found only by them come last.</li>` : ""}
 </ul>
 ${model.message === null ? "" : html`<p role="status">${model.message}</p>`}
 ${results === null ? "" : html`<h2>Results for “${queryText(model.text)}”</h2>

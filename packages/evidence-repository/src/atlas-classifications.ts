@@ -10,7 +10,11 @@ export interface AtlasClassificationReview {
   publication: string | null; findingNumber: number; places: unknown; topicTags: unknown;
   problems: string[]; declaredAt: string; cursorDigest: string;
 }
+export interface AtlasTagReadingInspection {
+  findingNumber: number; publicationNumber: string | null; declared: unknown; reading: unknown; override: unknown;
+}
 export interface AtlasClassificationStore {
+  inspectTagReadings?(input:{cardNumber?:number;cardSha256?:string;findingNumber?:number;atlasNumber?:string}): Promise<AtlasTagReadingInspection[]>;
   correctTags?(item: string, tags: object[], at: string): Promise<boolean>;
   save(declaration: AtlasClassificationWrite): Promise<void>;
   effective(): Promise<{itemNumber:string; placeKeys:string[] | null; cleared:boolean}[]>;
@@ -33,6 +37,12 @@ export class PostgresAtlasClassificationStore implements AtlasClassificationStor
     const {rows} = await this.pool.query(`SELECT ${this.schema}.correct_atlas_topic_tags($1,$2::jsonb,$3::timestamptz) AS changed`,
       [item, JSON.stringify(tags), at]);
     return rows[0]?.changed === true;
+  }
+  async inspectTagReadings(input: Parameters<NonNullable<AtlasClassificationStore["inspectTagReadings"]>>[0]): Promise<AtlasTagReadingInspection[]> {
+    const {rows} = await this.pool.query(`SELECT * FROM ${this.schema}.inspect_atlas_tag_readings($1,$2,$3,$4)`,
+      [input.cardNumber ?? null,input.cardSha256 ?? null,input.findingNumber ?? null,input.atlasNumber ?? null]);
+    return rows.map(r=>({findingNumber:r.finding_number,publicationNumber:r.publication_number,
+      declared:r.declared,reading:r.reading,override:r.reviewer_override}));
   }
   async close(): Promise<void> { await this.pool.end(); }
   async effective(): Promise<{itemNumber:string;placeKeys:string[] | null;cleared:boolean}[]> {

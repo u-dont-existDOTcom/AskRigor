@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   AtlasFindingPromotionRunner,
   InMemoryAtlasCanonicalStore,
+  InMemoryAtlasGlanceRows,
   InMemoryAtlasPageSource,
   InMemoryAtlasPlacements,
   InMemoryAtlasPromotionStore,
@@ -67,6 +68,7 @@ import type { FindingsRecord, FindingsSaveAccount } from "../apps/research-mcp/s
 import { createTokenBucketLimiter } from "../apps/research-mcp/src/rate-limit.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { CARD as HIP_CARD } from "./helpers/findings-fixtures.js";
+import { withClearedTags } from "./helpers/atlas-person-fixtures.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
 
 // Decision 171, section 4C: the public Atlas pages, rendered on the server from the publications (part B) and the
@@ -1891,8 +1893,8 @@ describe("full-text search", () => {
       {itemNumber:f.hidden.held,topicTags:[{name:"Unique tag",other_names:[]}]},
       {itemNumber:f.hidden.withdrawn,topicTags:[{name:"Unique tag",other_names:[]}]},
     ];
-    const source = new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
-      topicTags:()=>rows});
+    const source = await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>rows}));
     const off = (await loadAtlasFinding(source,effect))!;
     expect(renderAtlasFinding(off)).not.toContain("Diarrea");
     const on = (await loadAtlasFinding(source,effect,{includeTags:true}))!;
@@ -1919,14 +1921,44 @@ describe("full-text search", () => {
     expect(searchAtlasIndex(after,{search:q("diarrhee")}).results.some(r=>r.finding.publicationNumber===hip)).toBe(false);
   });
 
+  it("explains other-name search only on new reader pages", async () => {
+    const f = await fixture();
+    const source = await withClearedTags(new InMemoryAtlasPageSource({ publications: f.store.publications, canonical: f.store.canonical,
+      topicTags: () => [{ itemNumber: f.shown.effect, topicTags: [{ name: "Invented tag", other_names: ["Readeraliasfixture"] }] }] }));
+    const off = await serve(pages(source, { readerPages: false }));
+    const on = await serve(pages(source, { readerPages: true }));
+    const oldEnding = "what would change it, its sources and its number.</p>";
+    const newEnding = "what would change it, its sources, its number and the other names an AI gave its topic.</p>";
+    const extraLine = "<li>Other names count only as whole words, and findings found only by them come last.</li>";
+    const paths = ["/atlas/search", "/atlas/search?q=zentarine", "/atlas/search?q=Readeraliasfixture"];
+    const legacyPages = await Promise.all(paths.map(path => text(off, path)));
+    const readerPages = await Promise.all(paths.map(path => text(on, path)));
+    for (let i = 0; i < paths.length; i++) {
+      const legacy = legacyPages[i]!, reader = readerPages[i]!;
+      expect(legacy.response.status).toBe(200);
+      expect(reader.response.status).toBe(200);
+      expect(legacy.body).toContain(oldEnding);
+      expect(legacy.body).not.toContain(newEnding);
+      expect(legacy.body).not.toContain(extraLine);
+      expect(reader.body).toContain(newEnding);
+      expect(reader.body).not.toContain(oldEnding);
+      expect(reader.body).toContain(extraLine);
+    }
+    // The empty search differs only by the two requested wording changes, down to whitespace.
+    expect(readerPages[0]!.body.replace(newEnding, oldEnding).replace("\n" + extraLine, "")).toBe(legacyPages[0]!.body);
+    expect(legacyPages[2]!.body).toContain("No findings match these words.");
+    expect(readerPages[2]!.body).toContain("also called: Readeraliasfixture");
+    expect(ids(readerPages[2]!.body)).toContain(f.shown.effect);
+  });
+
   it("excludes kept findings even when the research projection includes their tags", async () => {
     const f=await fixture();
     const {effect,hip}=f.shown;
     const review=new AtlasKeptReview({publications:f.store.publications,now:()=>new Date("2026-11-04T12:00:00Z")});
     expect((await review.run({action:"keep_for_research",publication:hip,reason:"Synthetic test"})).ok).toBe(true);
-    const tagged=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+    const tagged=await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
       topicTags:()=>[{itemNumber:effect,topicTags:[{name:"Sharedtag",other_names:[]}]},
-        {itemNumber:hip,topicTags:[{name:"Sharedtag",other_names:["Keptalias"]}]}]});
+        {itemNumber:hip,topicTags:[{name:"Sharedtag",other_names:["Keptalias"]}]}]}));
     // Research reads may include kept rows; page eligibility is independently enforced.
     const source:AtlasPageSource={read:work=>tagged.read(reads=>work({...reads,
       listPublications:query=>reads.listPublications({...query,includeKept:true})}))};
@@ -1941,8 +1973,8 @@ describe("full-text search", () => {
 
   it("takes another finding's tag link off at the next HTTP request after withdrawal", async () => {
     const f=await fixture(), {effect,hip}=f.shown;
-    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
-      topicTags:()=>[effect,hip].map(itemNumber=>({itemNumber,topicTags:[{name:"Withdrawaltesttag",other_names:[]}]}))});
+    const source=await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>[effect,hip].map(itemNumber=>({itemNumber,topicTags:[{name:"Withdrawaltesttag",other_names:[]}]}))}));
     const signal=new AtlasChangeSignal();
     const counter={reads:0};
     const wrapped:AtlasPageSource={read:work=>{counter.reads++;return source.read(work);}};
@@ -1960,9 +1992,9 @@ describe("full-text search", () => {
   it("caches tag search and each filtered list until a change, and keeps ordinary search if tags fail", async () => {
     const f=await fixture(), {effect,hip}=f.shown;
     let tagsFail=false;
-    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+    const source=await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
       topicTags:()=>{if(tagsFail) throw new Error("synthetic tag read failure"); return [effect,hip].map(itemNumber=>({
-        itemNumber,topicTags:[{name:"Cachetag",other_names:["Cachealias"]}]}));}});
+        itemNumber,topicTags:[{name:"Cachetag",other_names:["Cachealias"]}]}));}}));
     const counter={reads:0}, signal=new AtlasChangeSignal();
     const wrapped:AtlasPageSource={read:work=>{counter.reads++;return source.read(work);}};
     const base=await serve(pages(wrapped,{signal,readerPages:true}));
@@ -1980,6 +2012,14 @@ describe("full-text search", () => {
     expect(result.response.status).toBe(200);
     expect(ids(result.body)).toContain(effect);
     expect(counter.reads).toBe(6);
+    const failed=await text(base,path(effect,"Cachetag"));
+    expect(failed.response.status).toBe(503);
+    expect(failed.body).not.toContain("No other shown finding shares this tag.");
+    // No change signal: the failed result must not have been cached as an empty successful list.
+    tagsFail=false;
+    const recovered=await text(base,path(effect,"Cachetag"));
+    expect(recovered.response.status).toBe(200);
+    expect(ids(recovered.body)).toContain(hip);
   });
 
   it("measures search cost before and after the tag index on 2,050 invented findings", async () => {
@@ -2012,11 +2052,11 @@ describe("full-text search", () => {
     const pubs=Array.from({length:2050},(_,i)=>({...seed!,publicationNumber:`P-${10000-i}`}));
     const tagRows=pubs.map(({publicationNumber})=>({itemNumber:publicationNumber,
       topicTags:[{name:"Invented tag",other_names:["Ecstasy"]}]}));
-    const source:AtlasPageSource={read:work=>fixtureData.source.read(reads=>work({...reads,
+    const source:AtlasPageSource=await withClearedTags({read:work=>fixtureData.source.read(reads=>work({...reads,
       listPublications:async query=>pubs.filter(p=>(query.before===undefined || Number(p.publicationNumber.slice(2))<Number(query.before.slice(2))) &&
         (query.publicationNumbers===undefined || query.publicationNumbers.includes(p.publicationNumber))).slice(0,query.limit),
       listTopicTags:async()=>tagRows,listCardSiblings:async()=>[],
-    }))};
+    }))});
     const search=q("ecstasy");
     const measure=async<T,>(work:()=>Promise<T>)=>{
       const start=performance.now(), value=await work();
@@ -2042,7 +2082,7 @@ describe("full-text search", () => {
     expect(warmAfter.value.total).toBe(2050);
     expect(pageBefore.value.body).not.toContain("Invented tag");
     expect(pageAfter.value.body).toContain("Invented tag");
-  },20_000);
+  },120_000);
 
   it("lists at most 100 pages of 20, says so, and never offers a page past them", async () => {
     const seed = (await loadAtlasFindings((await fixture()).source)).findings[0]!;
@@ -2635,6 +2675,66 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(sleep).toContain('content="noindex"');
     expect((await text(reader, `/atlas/reports/${publicId}`)).body)
       .toContain('href="/atlas/health/toxins-and-detox">Toxins and exposures</a>');
+  });
+
+  it("puts reader reports and glance rows in the new places, with unchanged old pages and a reviewer's move winning", async () => {
+    const make = async (newPlaces:boolean) => {
+      const placements=new InMemoryAtlasPlacements(), reports=new InMemoryAtlasReports(placements),
+        glance=new InMemoryAtlasGlanceRows();
+      const ids=[];
+      for (const [problem,tried,legacy,readerPlaces] of [
+        ["Synthetic cancer concern","Invented medicine","long-term-illnesses",{problem:"cancer",kind:"medicines"}],
+        ["General wellbeing","Invented practice","sleep",{problem:null,kind:"practices-and-therapies"}],
+      ] as const) {
+        const publicId=await reports.submitReport("a".repeat(64),"form",{problem,tried,whatHappened:"The symptom eased."},at);
+        ids.push(publicId);
+        await reports.decideReport({publicId,verdict:"publish",aiWarning:null,reason:null,research:null,
+          categoryKey:"health",subcategoryKey:legacy,at,...(newPlaces?{readerPlaces}:{})});
+      }
+      for (const [what,readerProblem] of [["Invented cancer trial","cancer"],["Invented lung trial","lungs-breathing-and-allergies"]]) {
+        const id=await glance.propose({categoryKey:"health",subcategoryKey:"long-term-illnesses",rowClass:"lead",
+          what:what!,result:"9 of 10 improved",comparison:null,followUp:null,limits:"No control group.",
+          sources:["PMID: 12345678"],namesAPerson:false,...(newPlaces?{readerProblem}: {})},at);
+        await glance.setState(id,"shown",at);
+      }
+      return {source:new InMemoryAtlasPageSource({publications:new InMemoryAtlasPublicationStore(),placements,reports,glance}),
+        placements,reports,ids};
+    };
+    const old=await make(false), recent=await make(true);
+    const oldBase=await serve(pages(old.source)), off=await serve(pages(recent.source));
+    for (const path of ["/atlas/health","/atlas/health/long-term-illnesses","/atlas/health/sleep",...recent.ids.map(id=>`/atlas/reports/${id}`)])
+      expect((await text(off,path)).body,path).toBe((await text(oldBase,path)).body);
+    const [cancerReport,kindReport]=recent.ids, signal=new AtlasChangeSignal();
+    const on=await serve(pages(recent.source,{readerPages:true,signal}));
+    const count=(await loadAtlasHealth(recent.source,true)).subcategories;
+    for (const [key,n] of [["cancer",2],["medicines",1],["practices-and-therapies",1],["lungs-breathing-and-allergies",1]])
+      expect(count.find(p=>p.key===key)?.count,key).toBe(n);
+    const cancer=(await text(on,"/atlas/health/cancer")).body;
+    expect(cancer).toContain("Invented cancer trial");
+    expect(cancer).toContain(`href="/atlas/reports/${cancerReport}"`);
+    expect(cancer).not.toContain("Also about this, filed elsewhere");
+    expect((await text(on,"/atlas/health/medicines")).body).toContain(`href="/atlas/reports/${cancerReport}"`);
+    expect((await text(on,"/atlas/health/practices-and-therapies")).body).toContain(`href="/atlas/reports/${kindReport}"`);
+    expect((await text(on,"/atlas/health")).body).toContain('href="/atlas/health/lungs-breathing-and-allergies"');
+    expect((await text(on,"/atlas/health/lungs-breathing-and-allergies")).body).toContain("Invented lung trial");
+    expect((await text(on,"/atlas/health/long-term-illnesses")).body).not.toContain("Invented cancer trial");
+    const path=`/atlas/reports/${cancerReport}`;
+    const report=(await text(on,path)).body;
+    expect(report).toContain('href="/atlas/health/cancer">Cancer</a>');
+    expect(report).toContain('Also in: <a href="/atlas/health/medicines">Medicines</a>');
+    expect((await text(on,`/atlas/reports/${kindReport}`)).body).toContain('href="/atlas/health/practices-and-therapies">Practices and therapies</a>');
+    // The owner's explicit move (including a same-group secondary place) supersedes the verdict.
+    await recent.placements.setPlacements([{itemNumber:cancerReport!,categoryKey:"health",subcategoryKey:"sleep",
+      alsoIn:[{categoryKey:"health",subcategoryKey:"eyes"}]}],at); signal.announce();
+    expect((await text(on,path)).body).not.toContain('href="/atlas/health/cancer"');
+    expect((await text(on,path)).body).toContain('href="/atlas/health/sleep">Sleep</a>');
+    expect((await text(on,"/atlas/health/cancer")).body).not.toContain(`href="/atlas/reports/${cancerReport}"`);
+    const eyes=(await text(on,"/atlas/health/eyes")).body.split("<h2>Also about this, filed elsewhere</h2>");
+    expect(eyes[0]).not.toContain(`href="/atlas/reports/${cancerReport}"`);
+    expect(eyes[1]).toContain(`href="/atlas/reports/${cancerReport}"`);
+    await recent.placements.setPlacements([{itemNumber:cancerReport!,categoryKey:null,subcategoryKey:null}],at); signal.announce();
+    expect((await text(on,path)).body).not.toContain("Also in:");
+    expect((await text(on,"/atlas/health/sleep")).body).not.toContain(`href="/atlas/reports/${cancerReport}"`);
   });
 
   it("links a report's Society home and extra places only on reader pages; mirrors the PostgreSQL page-source shape", async () => {

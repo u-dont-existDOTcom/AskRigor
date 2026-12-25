@@ -1,7 +1,7 @@
 {
   "made": {
-    "commit": "23795dae0dbd2e28f29ae1c7ba56f69111e13793",
-    "how": "Ran atlasReaderRefreshScenario() against this exact main tree after building the workspace packages. Vitest substitutes a fixed person-dispute token; all other response body bytes (including CSS, SVG, XML and downloads) are hashed unchanged, with status and byte length. No HTTP listener."
+    "commit": "50e4230d4f93721979b0b749773daebf4d399aae",
+    "how": "Ran atlasReaderRefreshScenario() against the exact #795 release-build tree after building the workspace packages. Vitest substitutes a fixed person-dispute token; all other response body bytes (including CSS, SVG, XML and downloads) are hashed unchanged, with status and byte length. No HTTP listener."
   },
   "pages": {
     "public /atlas": {
@@ -226,8 +226,8 @@
     },
     "public /atlas/findings/P-1002": {
       "status": 200,
-      "bytes": 5585,
-      "sha256": "b58c0f9cf8f055134613da56d7b0517fa6b54964741d63c202d022d575b8f535"
+      "bytes": 5566,
+      "sha256": "b958b6708856a7f215eecfbf00f77c18dd3f7f27ef54fc8b1f4125e5baec2cdf"
     },
     "public /atlas/findings/P-1003": {
       "status": 200,
@@ -306,8 +306,8 @@
     },
     "signed-in /atlas/account": {
       "status": 200,
-      "bytes": 7550,
-      "sha256": "40cde28a875a6d4ea2ed5ef4401bb8dedcf31710cca33987efa31e665cc2463c"
+      "bytes": 7551,
+      "sha256": "da773e87d75d442c150cfd76215e3a1529254225cfd8c5813a7ec71a505c3166"
     },
     "signed-in /atlas/account/comments": {
       "status": 200,

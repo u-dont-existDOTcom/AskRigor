@@ -12,6 +12,7 @@ import { RESEARCH_OPERATIONS, registerTools } from "../apps/research-mcp/src/reg
 import { observeSearchAttempts } from "../apps/research-mcp/src/research-error-log-attempts.js";
 import { buildResearchErrorLogEntry } from "../apps/research-mcp/src/research-error-log-entry.js";
 import { publications } from "./helpers/atlas-participation-fixture.js";
+import { withClearedTags } from "./helpers/atlas-person-fixtures.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // The owner, 5 Nov 2026: an answer says beside each key study it cites how it was read, its words copied in
@@ -60,8 +61,8 @@ describe("Atlas lookup through the existing public search tool", () => {
     expect(verifyResearchReceipt(output.research_receipt!, { ...receipt, now: () => new Date("2026-11-06T12:00:00Z") }).ok).toBe(false);
   });
   it("uses the same visible aliases as the pages, with a reason only while reader pages are on", async () => {
-    const fixture = new InMemoryAtlasPageSource({publications:await publications(),
-      topicTags:()=>[{itemNumber:"P-1001",topicTags:[{name:"Diarrea",other_names:["Diarrhée","Диарея"]}]}]});
+    const fixture = await withClearedTags(new InMemoryAtlasPageSource({publications:await publications(),
+      topicTags:()=>[{itemNumber:"P-1001",topicTags:[{name:"Diarrea",other_names:["Diarrhée","Диарея"]}]}]}));
     const off = await lookupAtlas({query:"диарея"},{source:fixture,reader,now});
     expect(off.findings).toEqual([]);
     const on = await lookupAtlas({query:"ДИАРЕЯ"},{source:fixture,reader,now,readerPages:true});

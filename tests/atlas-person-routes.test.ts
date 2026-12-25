@@ -348,21 +348,22 @@ describe("Codex's second review of B, across the routes (the round-3 fixes)", ()
     const glance = new InMemoryAtlasGlanceRows();
     const sub = HEALTH.subcategories[0]!.key;
     const at = "2026-11-19T09:30:00.000Z";
-    const id = await glance.propose({ categoryKey: HEALTH.key, subcategoryKey: sub, rowClass: "practitioner",
+    const id = await glance.propose({ categoryKey: HEALTH.key, subcategoryKey: sub, readerProblem:"cancer", rowClass: "practitioner",
       what: "The clinic programme", result: "Dr Invented Zentaro faked the clinic results to sell it.", comparison: null,
       followUp: null, limits: "One clinic, no comparison group.", sources: ["https://example.org/clinic-report"],
       namesAPerson: false }, at);
     await glance.setState(id, "shown", at);
     const source = new InMemoryAtlasPageSource({ publications, glance, personClaims: { since: MARK_SINCE, store: person } });
-    const page = async () => {
+    const page = async (readerPages = false) => {
       let body = "";
-      await serve({ enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person } }, async (base) => {
-        body = await (await fetch(`${base}/atlas/health/${sub}`)).text();
+      await serve({ enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person }, readerPages }, async (base) => {
+        body = await (await fetch(`${base}/atlas/health/${readerPages?"cancer":sub}`)).text();
       });
       return body;
     };
     // Unread, the row is not shown at all; read, its unverified claim about a person is left out, its other text shows.
     expect(await page()).not.toContain("faked the clinic");
+    expect(await page(true)).not.toContain("The clinic programme");
     const reader = ruleReader(rule);
     await new AtlasPersonReadingWorker({ source, store: person, reader, capUsd: 1, now, log: () => undefined }).pass();
     expect(reader.calls).toContain(id);
@@ -370,6 +371,10 @@ describe("Codex's second review of B, across the routes (the round-3 fixes)", ()
     expect(after).not.toContain("faked the clinic");
     expect(after).toContain("A claim about a named person was left out because no source supports it.");
     expect(after).toContain("The clinic programme");
+    const projected=await page(true);
+    expect(projected).not.toContain("faked the clinic");
+    expect(projected).toContain("The clinic programme");
+    expect(projected).toContain("A claim about a named person was left out because no source supports it.");
   });
 
   it("lists removals on the changes page in fixed words, and hands back a removal whose finding changed meanwhile", async () => {
@@ -544,4 +549,199 @@ describe("what a signed-out reader sees of the claims 366b leaves out", () => {
       expect(page).toContain('<meta name="robots" content="noindex">');
     });
   });
+});
+
+describe("W57 ordinary readings of tag lists", () => {
+  it("doesn't expose a held list, keeps the cleared exact list across a later declaration, and clears it on []", async () => {
+    const { publications, person, numbers, now } = await scenario([
+      ["held", 4601, TRIAL, null], ["safe", 4602, TRIAL, null], ["partner", 4603, TRIAL, null],
+    ]);
+    const original = [{name:"Shared invented tag",other_names:["Inventedalias"]}];
+    const held = [{name:"Shared invented tag",other_names:["Dr Invented Name"]}];
+    let current = original;
+    let correction: string | null = null;
+    const source = new InMemoryAtlasPageSource({ publications, personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[
+        {itemNumber:numbers.held!,topicTags:held},
+        {itemNumber:numbers.safe!,topicTags:current,correctedAt:correction},
+        {itemNumber:numbers.partner!,topicTags:original},
+      ]});
+    const base = ruleReader(()=>undefined);
+    const bundles: unknown[] = [];
+    const reader = {...base, async read(finding: Parameters<typeof base.read>[0], bundle: Parameters<typeof base.read>[1]) {
+      bundles.push(bundle.topic_tags);
+      const call = await base.read(finding,bundle);
+      return {...call,tagReading:bundle.topic_tags === undefined ? null :
+        {tags:bundle.topic_tags,label:finding.publicationNumber===numbers.held ? "person" as const : "none" as const}};
+    }};
+    const worker = new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,log:()=>{}});
+    const pass = await worker.pass();
+    expect(pass.read).toHaveLength(3);
+    expect(bundles).toContainEqual(held);
+    const index = () => loadAtlasSearchIndex(source,false,true);
+    const search = async (name:string) => searchAtlasIndex(await index(),{search:atlasSearchQuery(name).query!});
+    expect((await search("Dr Invented Name")).total).toBe(0);
+    expect((await loadAtlasFinding(source,numbers.held!,{includeTags:true}))?.finding.claim).toContain(TRIAL);
+    expect((await loadAtlasFinding(source,numbers.held!,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await search("Inventedalias")).results.map(r=>r.finding.publicationNumber).sort()).toEqual([numbers.safe,numbers.partner].sort());
+    expect((await loadAtlasFindings(source,{tag:{from:numbers.safe!,name:"Shared invented tag"}})).findings.map(f=>f.publicationNumber)).toEqual([numbers.partner]);
+    current = [{name:"New invented tag",other_names:["Newalias"]}];
+    expect((await worker.pass()).read).toEqual([]);
+    expect((await search("Newalias")).total).toBe(0);
+    expect((await search("Inventedalias")).total).toBe(2);
+    current = [];
+    expect((await search("Inventedalias")).total).toBe(1);
+    current = [{name:"Reviewer invented tag",other_names:["Reviewalias"]}];
+    correction = now().toISOString();
+    expect((await search("Reviewalias")).total).toBe(1);
+    expect(base.calls).toHaveLength(3);
+  });
+
+  it("allows three ordinary attempts after a failed combined attempt, even after restarting the worker", async () => {
+    const {publications,person,numbers,now} = await scenario([["one",4601,TRIAL,null]]);
+    const source = new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:numbers.one!,topicTags:[{name:"Invented tag",other_names:[]}]}]});
+    const base = ruleReader(()=>undefined);
+    const sent: boolean[]=[];
+    const reader = {...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]) {
+      sent.push(bundle.topic_tags!==undefined);
+      const call=await base.read(finding,bundle);
+      return sent.length<4 ? {...call,sentences:null,failure:"refusal" as const} : call;
+    }};
+    for(let i=0;i<4;i++) {
+      const worker=new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,log:()=>{}});
+      const result=await worker.pass();
+      if(i<3) expect(result.failed[0]?.parked).toBe(false);
+      else expect(result.read).toEqual([numbers.one]);
+    }
+    expect(sent).toEqual([true,false,false,false]);
+    expect((await loadAtlasFinding(source,numbers.one!))?.finding.claim).toContain(TRIAL);
+  });
+
+  it("W57 keeps ordinary work available when the combined reserve or optional tag query fails", async()=>{
+    const {publications,person,numbers,now}=await scenario([["budget",4601,TRIAL,null],["query",4602,TRIAL,null]]);
+    let fail=false;
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>{if(fail)throw new Error("synthetic unavailable list query");return Object.values(numbers).map(itemNumber=>({
+        itemNumber,topicTags:[{name:"Budgettag",other_names:["Budgetalias"]}]}));}});
+    const base=ruleReader(()=>undefined);
+    const reserves:boolean[]=[];
+    const reader={...base,reserveUsd(bundle:Parameters<typeof base.reserveUsd>[0]){
+      reserves.push(bundle.topic_tags!==undefined);return bundle.topic_tags===undefined ? 0.05 : 2;
+    }};
+    const worker=new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,perPass:1,log:()=>{}});
+    expect((await worker.pass()).read).toHaveLength(1);
+    expect(reserves).toEqual([true,false]);
+    fail=true;
+    expect((await worker.pass()).read).toHaveLength(1);
+    expect(reserves).toEqual([true,false,false]);
+    for(const number of Object.values(numbers)) {
+      expect((await loadAtlasFinding(source,number,{includeTags:true}))?.finding.claim).toContain(TRIAL);
+      expect((await loadAtlasFinding(source,number,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    }
+    const index=await loadAtlasSearchIndex(source,false,true);
+    expect(index.entries.every(entry=>entry.tagNames===undefined)).toBe(true);
+  });
+
+  it("W57 compares current taken-off names and reviewer dates, without a tag-only rereading",async()=>{
+    const {publications,person,numbers,now}=await scenario([["name",4601,PLANTED,null],["clear",4602,TRIAL,null]]);
+    const tags=[{name:"Invented Zentaro method",other_names:["Inventedalias"]}];
+    let correctedAt:string|null=null;
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:numbers.clear!,topicTags:tags,correctedAt}]});
+    const base=ruleReader(rule);
+    const reader={...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]){
+      return {...await base.read(finding,bundle),tagReading:bundle.topic_tags ? {tags:bundle.topic_tags,label:"none" as const}:null};
+    }};
+    const worker=new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,now,capUsd:1,log:()=>{}});
+    expect((await worker.pass()).read).toHaveLength(2);
+    const search=async()=>searchAtlasIndex(await loadAtlasSearchIndex(source,false,true),{search:atlasSearchQuery("Inventedalias").query!}).total;
+    expect(await search()).toBe(1);
+    const original=(await loadAtlasFinding(source,numbers.name!))!.finding.personClaims!;
+    const at=now().toISOString();
+    expect((await person.submitDispute({idempotencyKey:"W57-removal-000001",publicationNumber:numbers.name!,
+      sentenceKey:personSentenceKey(PLANTED),kind:"wrong",wanted:"taken_off",legal:false,addressKey:"f".repeat(64),
+      foldedNames:["invented zentaro"],contextKeys:[],sentence:PLANTED,whatIsWrong:"Synthetic",sourceLink:null,email:null,at,
+      readingDigest:original.readingDigest,contentDigest:original.contentDigest})).outcome).toBe("taken_off");
+    expect(await search()).toBe(0);
+    correctedAt=at;
+    expect(await search()).toBe(0);
+    correctedAt=new Date(Date.parse(at)+1000).toISOString();
+    expect(await search()).toBe(1);
+    expect((await worker.pass()).read).toEqual([]);
+    expect(base.calls).toHaveLength(2);
+    const off=new InMemoryAtlasPageSource({publications,topicTags:()=>[{itemNumber:numbers.clear!,topicTags:tags,correctedAt}]});
+    expect(searchAtlasIndex(await loadAtlasSearchIndex(off,false,true),{search:atlasSearchQuery("Inventedalias").query!}).total).toBe(0);
+  });
+
+
+  it("W58 preserves a cleared list across a failed report rereading and its ordinary retry", async()=>{
+    const {publications,person,numbers,now}=await scenario([["one",4601,TRIAL,null]]);
+    const item=numbers.one!;
+    const tags=[{name:"Invented cleared tag",other_names:["Clearedalias"]}];
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:item,topicTags:tags}]});
+    const base=ruleReader(()=>undefined);
+    const sent:unknown[]=[];
+    let offset=0;
+    const clock=()=>new Date(now().getTime()+offset);
+    const reader={...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]){
+      sent.push(bundle.topic_tags);
+      const call=await base.read(finding,bundle);
+      if(sent.length===2) return {...call,sentences:null,failure:"error" as const};
+      return {...call,tagReading:bundle.topic_tags ? {tags:bundle.topic_tags,label:"none" as const}:null};
+    }};
+    const worker=()=>new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now:clock,log:()=>{}});
+    const search=async()=>searchAtlasIndex(await loadAtlasSearchIndex(source,false,true),{search:atlasSearchQuery("Clearedalias").query!}).total;
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search()).toBe(1);
+    await person.submitDispute({idempotencyKey:"W58-cleared-report-0001",publicationNumber:item,
+      sentenceKey:personSentenceKey(TRIAL),kind:"missed",wanted:"queued",legal:false,addressKey:"a".repeat(64),
+      foldedNames:[],sentence:TRIAL,whatIsWrong:"Synthetic missed claim",sourceLink:null,email:null,
+      at:clock().toISOString(),readingDigest:null});
+    expect((await worker().pass()).failed).toHaveLength(1);
+    offset=16*60_000;
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search()).toBe(1);
+    expect(sent).toEqual([tags,undefined,undefined]);
+  });
+
+  it("W58 does not rejudge the same held list on a report, but a different declaration can accompany one",async()=>{
+    const {publications,person,numbers,now}=await scenario([["one",4601,TRIAL,null]]);
+    const item=numbers.one!;
+    const held=[{name:"Invented held tag",other_names:["Heldalias"]}];
+    const changed=[{name:"Invented new tag",other_names:["Newalias"]}];
+    let current=held;
+    const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:item,topicTags:current}]});
+    const base=ruleReader(()=>undefined);
+    const sent:unknown[]=[];
+    const reader={...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]){
+      sent.push(bundle.topic_tags);
+      const call=await base.read(finding,bundle);
+      return {...call,tagReading:bundle.topic_tags ? {tags:bundle.topic_tags,label:sent.length===1 ? "person" as const:"none" as const}:null};
+    }};
+    const worker=()=>new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,log:()=>{}});
+    const search=async(name:string)=>searchAtlasIndex(await loadAtlasSearchIndex(source,false,true),{search:atlasSearchQuery(name).query!}).total;
+    const report=async(i:number)=>person.submitDispute({idempotencyKey:`W58-held-report-000${i}`,publicationNumber:item,
+      sentenceKey:personSentenceKey(TRIAL),kind:"missed",wanted:"queued",legal:false,addressKey:String(i).repeat(64),
+      foldedNames:[],sentence:TRIAL,whatIsWrong:"Synthetic missed claim",sourceLink:null,email:null,
+      at:now().toISOString(),readingDigest:null});
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search("Heldalias")).toBe(0);
+    // PostgreSQL jsonb can reorder object keys; compare the normalized list's values, not JSON serialization.
+    const prior=(await source.read(reads=>reads.personClaims!.readReadings([item])))[0]!;
+    await person.saveReading({publicationNumber:item,digest:prior.digest!,sentences:prior.sentences,model:"fixture",at:now().toISOString(),
+      tagReading:{tags:[{other_names:["Heldalias"],name:"Invented held tag"}],label:"person"}});
+    await report(1);
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(await search("Heldalias")).toBe(0);
+    expect(sent).toEqual([held,undefined]);
+    current=changed;
+    await report(2);
+    expect((await worker().pass()).read).toEqual([item]);
+    expect(sent).toEqual([held,undefined,changed]);
+    expect(await search("Newalias")).toBe(1);
+  });
+
 });

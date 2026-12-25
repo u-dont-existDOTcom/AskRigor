@@ -277,6 +277,7 @@ export class PostgresEvidenceRepository {
       "0078_dossier_reader",
       "0079_atlas_classification",
       "0080_atlas_topic_tags",
+      "0081_atlas_report_glance_reader_places",
       "0082_research_record_deletion_speed",
     ].map(async (migrationId) => ({
       migrationId,

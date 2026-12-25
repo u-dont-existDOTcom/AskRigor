@@ -155,7 +155,7 @@ export function announcingGlanceStore(store: AtlasGlanceStore, signal: AtlasChan
   return {
     propose: (row, at) => store.propose(row, at),
     setState: (publicId, state, at) => announcing(signal, () => store.setState(publicId, state, at)),
-    inspect: (state, after, limit) => store.inspect(state, after, limit),
+    inspect: (state, after, limit, readerPlaces) => store.inspect(state, after, limit, readerPlaces),
   };
 }
 

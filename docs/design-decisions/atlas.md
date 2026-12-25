@@ -170,3 +170,30 @@ Placing items waits for the protocol the owner requested on 8 December. He asked
 **A finding's home is its problem page; when no problem applies, its kind page.** (Owner answer 567a, approved 24 December 2026.) Its saving AI may declare one problem and one kind and, where justified, one more place. An absent or faulty declaration does not stop the save. The reason and any suggestion remain private; only the live place keys of visible findings are shown. A reviewer's choice, including clearing the places altogether, wins over the declaration. The reader-page switch enables this projection, not ingestion; a new card saved while the switch is off can use its stored declaration once it is on. No existing findings are classified in this draft.
 
 Migration 0079 stores these declarations and the optional tag names and alternate names alongside the old card and publication, keyed by the checked card digest and kept finding number. It does not widen the strict JSON records. The review list shows declarations and structural faults in a bounded date-ordered list. The AI gets the full instruction on the first eligible saving plan, not on inspect. A missing declaration never calls for another final check. Draft 1 only: tags are private and not searched or displayed. Later tag visibility must use the same authoritative visibility query as the findings; measure before adding an extra visibility counter. No report or glance-row classification here, no release.
+
+<a id="atlas-shared-tags-and-report-places"></a>
+
+**Shared topic tags help readers find findings by their other names; reports and rows at a glance can be placed in the new reader tree too.** Draft 2 (#792, migration 0080) shows shared topic tags from eligible visible findings. Search also matches their other names as whole words; findings found only by another name come last and show the name that matched. A reviewer's correction wins, and the same visibility changes invalidate the kept tag index. Draft 3 (#793, migration 0081) gives people's reports and curated rows their new reader places without changing their legacy keys. A report can appear at its home and a second place without being duplicated at its old home; a row uses its new problem when one is assigned, otherwise its old one. Existing legacy placements remain when the reader pages are off.
+
+These changes are built and tested in the stacked drafts, not a decision to publish tags. Public tag display and search await the owner's release question. No automatic reclassification of existing items or change to the live setting is authorized here.
+
+
+<a id="atlas-topic-tags-person-reading"></a>
+
+**Topic tags are read too (W57, draft only).** An ordinary reading with reader pages on may send the exact
+list of topic names and grouped other names to the same reader; its separate whole-list verdict is saved with
+the sentence labels and body digest in the existing reading row. Any person, organization accusation or uncertain
+list stays out; a malformed list verdict does not invalidate good sentence labels. A body-only save keeps the
+verdict at the same digest and drops it at another digest. A report at the same digest never sends a list again
+after clearance or if the declared list matches a held list; a different declaration after a held list may go along.
+One combined attempt, then three ordinary attempts after a failure or crash, use the existing claim, cap and lease.
+A finding read before reader pages are switched on shows no AI-declared tags until it is read again. A later nonempty
+AI declaration leaves the previously cleared list visible until the body digest changes, a taken-off name matches,
+the newest declaration is explicitly empty, or a reviewer overrides it. That cleared list may show again if the AI
+later declares a nonempty list. Tag changes alone never cause readings.
+An eligible reviewed list needs no further model reading; a matching taken-off name is allowed only when its
+correction is newer than the removal. Mark off or held body means no public tags. One gate governs every tag
+origin, partner, filter, alias, search and lookup. A tag-read failure leaves ordinary work, finding pages and
+ordinary search available without tags; a failed tag-filtered list answers 503, not a cached empty list.
+The existing cache can hold a previous snapshot for 60 seconds. The owner can inspect the held
+list and verdict privately. No setting change or release is authorized by this draft.

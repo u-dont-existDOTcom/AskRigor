@@ -71,6 +71,7 @@ import {
   type AtlasFindingIntent,
   type AtlasFindingPromotionRun,
   type AtlasIntentView,
+  type AtlasPageReads,
   type AtlasNewsDayCommit,
   type AtlasPublicationDraft,
   type AtlasPublishedFinding,
@@ -80,6 +81,8 @@ import {
   type ResearchErrorLogEntry,
 } from "../packages/evidence-repository/src/index.js";
 import { prepareResearchRecordBackfill, backfillResearchRecord } from "../packages/evidence-repository/src/research-record-backfill.js";
+import { atlasReportTextOf } from "../packages/evidence-repository/src/atlas-reports.js";
+import { ATLAS_GLANCE_PAGE_SQL, atlasGlanceRowOf, type AtlasGlanceRowRecord } from "../packages/evidence-repository/src/atlas-glance.js";
 import { readAtlasStateWith } from "../packages/evidence-repository/src/atlas-postgres.js";
 import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.js";
 import { NOT_CHECKED_LABEL, loadAtlasFinding, loadAtlasHome } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -218,7 +221,8 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags"].includes(migration_id)), before),
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in", "0078_dossier_reader", "0079_atlas_classification", "0080_atlas_topic_tags",
+      "0081_atlas_report_glance_reader_places", "0082_research_record_deletion_speed"].includes(migration_id)), before),
       "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
     const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
     const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
@@ -3371,13 +3375,14 @@ const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_pub
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
 const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
   "inspect_atlas_placements_with_also_in", "set_atlas_placements_with_also_in",
-  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override", "correct_atlas_topic_tags"] as const;
+  "inspect_atlas_classifications", "inspect_atlas_effective_places", "save_atlas_classification", "set_atlas_placements_with_override", "correct_atlas_topic_tags", "inspect_atlas_tag_readings"] as const;
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = [
   "forget_atlas_reports", "set_atlas_report_answer", "submit_atlas_report", "take_down_atlas_report",
 ] as const;
 const ATLAS_REPORT_REVIEW_FUNCTIONS = ["decide_atlas_report", "inspect_atlas_reports"] as const;
 // The owner, 3 Nov: migration 0027's three functions for a problem's rows at a glance.
+const ATLAS_REPORT_GLANCE_READER_FUNCTIONS = ["decide_atlas_report_with_reader_places", "propose_atlas_glance_row_with_reader_place", "inspect_atlas_glance_rows_reader_places"] as const;
 const ATLAS_GLANCE_FUNCTIONS = ["inspect_atlas_glance_rows", "propose_atlas_glance_row", "set_atlas_glance_row_state"] as const;
 // The owner, 6 Nov: migration 0030's two functions for findings that challenge the usual view.
 const ATLAS_CHALLENGE_FUNCTIONS = ["inspect_atlas_challenges", "mark_atlas_challenges"] as const;
@@ -3388,7 +3393,8 @@ const ATLAS_PERSON_FUNCTIONS = ["ack_atlas_person_hint", "atlas_person_removed_t
   "decide_atlas_person_claim", "fail_atlas_person_reading", "list_atlas_person_notices", "list_atlas_person_queue",
   "list_atlas_person_unchecked_removals",
   "purge_atlas_person_disputes", "record_atlas_person_notice", "reserve_atlas_person_spend", "save_atlas_person_reading",
-  "settle_atlas_person_spend", "submit_atlas_person_dispute", "take_atlas_person_hints", "take_atlas_person_notices"] as const;
+  "settle_atlas_person_spend", "submit_atlas_person_dispute", "take_atlas_person_hints", "take_atlas_person_notices",
+  "claim_atlas_person_reading_with_tags", "fail_atlas_person_reading_with_tags", "save_atlas_person_reading_with_tags"] as const;
 const ATLAS_PARTICIPATION_FUNCTIONS = [
   "atlas_session_current", "delete_atlas_comment", "end_atlas_sessions", "forget_atlas_participant",
   "inspect_atlas_participant", "post_atlas_comment", "report_atlas_comment", "set_atlas_display_name", "set_atlas_vote",
@@ -6910,7 +6916,7 @@ export async function verifyAtlasStorage(context: {
     assert(
       executable.rows.map(({ proname }) => proname).join() ===
         [...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, ...ATLAS_MODERATION_FUNCTIONS,
-          ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
+          ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS, ...ATLAS_REPORT_GLANCE_READER_FUNCTIONS,
           ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS,
           ...CONTRIBUTION_REVIEW_FUNCTIONS, ...HELD_REVIEW_FUNCTIONS, ...DOSSIER_REVIEW_FUNCTIONS,
           ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...DOSSIER_PUBLICATION_REVIEW_FUNCTIONS].sort().join(),
@@ -7098,6 +7104,220 @@ export async function verifyAtlasStorage(context: {
         "ATLAS_GLANCE_ROWS_MISMATCH");
     });
     checks.push("atlas_glance_rows_proposed_shown_on_the_owners_yes_and_withdrawn");
+    // These fixtures normally live in rollback-only role checks. Commit at the page-read checkpoints so
+    // the real reader connection sees them, then continue through the roles and remove the fixtures below.
+    const readCommittedPages = async <T>(
+      client: import("pg").PoolClient, work: (reads: AtlasPageReads) => Promise<T>,
+    ): Promise<T> => {
+      await client.query("COMMIT");
+      const pages = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+      try {
+        return await pages.read(work);
+      } finally {
+        await pages.close();
+        await client.query("BEGIN");
+        await client.query("SET LOCAL ROLE askrigor_reader");
+        await client.query(`SET LOCAL search_path TO ${schema}, public`);
+      }
+    };
+    // Migration 0081: keep the review's new keys separate from the legacy reader's data.
+    // The SELECTs marked old reader below are from main b3b91cade39b014fc84df1253ffa35458f2a1aba.
+    // The report text and glance row parsers are unchanged from that commit.
+    const migration0081 = "0081_atlas_report_glance_reader_places";
+    const readerPlacesSql = await readFile(new URL(`../packages/evidence-repository/migrations/${migration0081}.sql`,
+      import.meta.url), "utf8");
+    const ledger = await admin.query<{ migration_sha256: string }>(
+      `SELECT migration_sha256 FROM ${schema}.schema_migrations WHERE migration_id=$1`, [migration0081]);
+    assert(ledger.rows[0]?.migration_sha256 === createHash("sha256").update(readerPlacesSql).digest("hex"),
+      "ATLAS_REPORT_GLANCE_READER_MIGRATION_LEDGER");
+    for (const role of ["askrigor_reader", "askrigor_research_access", "askrigor_research_review"]) {
+      for (const table of ["atlas_report_reader_places", "atlas_glance_reader_places"]) {
+        await expectPermissionDenied(() => asRole(role, (client) => client.query(`SELECT * FROM ${table}`)));
+      }
+      if (role !== "askrigor_reader") {
+        for (const view of ["atlas_report_reader_places_visible", "atlas_glance_reader_places_visible"]) {
+          await expectPermissionDenied(() => asRole(role, (client) => client.query(`SELECT * FROM ${view}`)));
+        }
+      }
+      if (role !== "askrigor_research_review") {
+        for (const call of [
+          "SELECT * FROM decide_atlas_report_with_reader_places(NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL)",
+          "SELECT * FROM propose_atlas_glance_row_with_reader_place(NULL,NULL,NULL)",
+          "SELECT * FROM inspect_atlas_glance_rows_reader_places(NULL,NULL,20)",
+        ]) await expectPermissionDenied(() => asRole(role, (client) => client.query(call)));
+      }
+    }
+
+    await asRole("askrigor_research_access", async (client) => {
+      const author = "c".repeat(64);
+      const other = "d".repeat(64);
+      const report = JSON.stringify({ problem: "Synthetic symptom", tried: "An invented remedy", whatHappened: "It eased." });
+      const submit = async (key: string) => (await client.query<{ report_public_id: string }>(
+        "SELECT report_public_id FROM submit_atlas_report($1, 'form', $2::jsonb, $3::timestamptz)",
+        [key, report, now])).rows[0]!.report_public_id;
+      const both = await submit(author);
+      const kindOnly = await submit(other);
+      const move = await submit(other);
+      const clear = await submit(other);
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      const decide = (id: string, problem: string | null, kind: string | null) => client.query<{ report_state: string }>(
+        `SELECT report_state FROM decide_atlas_report_with_reader_places($1, 'publish_with_warning',
+          'Synthetic warning.', NULL, NULL, 'health', 'gut-health', $2::timestamptz, $3, $4)`,
+        [id, now, problem, kind]);
+      // A malformed key must roll back even the legacy verdict and placement.
+      await client.query("SAVEPOINT invalid_report_place");
+      await expectMessage(() => decide(both, "medicines", null), "ATLAS_REPORT_INPUT_INVALID");
+      await client.query("ROLLBACK TO SAVEPOINT invalid_report_place");
+      await client.query("RELEASE SAVEPOINT invalid_report_place");
+      const waiting = await client.query<{ report_number: string }>("SELECT * FROM inspect_atlas_reports('received', NULL, 20)");
+      assert(waiting.rows.some(({ report_number }) => `R-${report_number}` === both),
+        "ATLAS_REPORT_BAD_READER_PLACE_DECIDED_LEGACY");
+      for (const [id, problem, kind] of [[both, "cancer", "medicines"], [kindOnly, null, "vaccines"],
+        [move, "lungs-breathing-and-allergies", null], [clear, "cancer", null]] as const) {
+        assert((await decide(id, problem, kind)).rows[0]?.report_state === "published", "ATLAS_REPORT_READER_NOT_PUBLISHED");
+      }
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const projected = async () => (await client.query<{ item_number: string; place_keys: string[] }>(
+        "SELECT item_number, place_keys FROM atlas_report_reader_places_visible ORDER BY item_number")).rows;
+      const readerPlaces = new Map((await projected()).map(({ item_number, place_keys }) => [item_number, place_keys.join()]));
+      assert(readerPlaces.get(both) === "cancer,medicines" && readerPlaces.get(kindOnly) === "vaccines" &&
+        readerPlaces.get(move) === "lungs-breathing-and-allergies" && readerPlaces.get(clear) === "cancer",
+        "ATLAS_REPORT_READER_PLACES_MISMATCH");
+      // Old reader: the actual original query and text parser on these same newly written reports.
+      const oldPlacement = async () => (await client.query<{ item_number: string; category_key: string; subcategory_key: string }>(
+        "SELECT item_number, category_key, subcategory_key FROM atlas_placements ORDER BY item_number")).rows;
+      const oldPlaces = (await oldPlacement()).filter(({ item_number }) => [both, kindOnly, move, clear].includes(item_number));
+      assert(oldPlaces.length === 4 &&
+        oldPlaces.every(({ category_key, subcategory_key }) => category_key === "health" && subcategory_key === "gut-health"),
+        "ATLAS_REPORT_LEGACY_PLACE_CHANGED");
+      const oldReport = (await client.query(`SELECT stored.report_number, stored.display_name, stored.problem, stored.tried, stored.dose,
+       stored.how_used, stored.how_long, stored.what_happened, stored.how_long_lasted, stored.side_effects,
+       stored.other_changes, stored.research, stored.ai_warning, stored.checked_at,
+       (SELECT count(*) FROM atlas_report_answers answer
+         WHERE answer.report_number = stored.report_number AND answer.answer = 'worked') AS worked,
+       (SELECT count(*) FROM atlas_report_answers answer
+         WHERE answer.report_number = stored.report_number AND answer.answer = 'did_not') AS did_not,
+       stored.participant_key = $1::text AS own,
+       (SELECT answer.answer FROM atlas_report_answers answer
+         WHERE answer.report_number = stored.report_number AND answer.participant_key = $1::text) AS viewer_answer
+  FROM atlas_reports stored
+ WHERE stored.state = 'published' ORDER BY stored.report_number DESC`, [null])).rows
+        .find((row) => `R-${row.report_number}` === both);
+      assert(oldReport && atlasReportTextOf(oldReport).whatHappened === "It eased." &&
+        oldReport.ai_warning === "Synthetic warning." && Number(oldReport.worked) === 0 &&
+        Number(oldReport.did_not) === 0, "ATLAS_REPORT_LEGACY_READER_CONTENT");
+      // Replay the exact migration SQL over populated sidecars, not just an empty schema.
+      const beforeReplay = await projected();
+      await client.query("RESET ROLE");
+      await client.query(readerPlacesSql.replaceAll("__SCHEMA__", schema));
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert(isDeepStrictEqual(await projected(), beforeReplay), "ATLAS_REPORT_READER_REPLAY_CHANGED_ROWS");
+      const reportItems = [both, kindOnly, move, clear];
+      const readPlacements = () => readCommittedPages(client, async (reads) =>
+        (await reads.listPlacements({ alsoIn: true })).filter(({ itemNumber }) => reportItems.includes(itemNumber)));
+      const newPlace = (itemNumber: string, subcategoryKey: string, alsoIn: { categoryKey: string; subcategoryKey: string }[] = []) =>
+        ({ itemNumber, categoryKey: "health", subcategoryKey, alsoIn, automatic: true });
+      assert(isDeepStrictEqual(await readPlacements(), [
+        newPlace(both, "cancer", [{ categoryKey: "health", subcategoryKey: "medicines" }]),
+        newPlace(kindOnly, "vaccines"),
+        newPlace(move, "lungs-breathing-and-allergies"),
+        newPlace(clear, "cancer"),
+      ]), "ATLAS_REPORT_PAGE_READER_PLACES_MISMATCH");
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      await client.query("SELECT set_atlas_placements($1::jsonb, now())",
+        [JSON.stringify([{ item: move, category: "health", subcategory: "sleep" }])]);
+      await client.query("SELECT set_atlas_placements_with_also_in($1::jsonb, now())",
+        [JSON.stringify([{ item: clear, category: null, subcategory: null }])]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert(!(await projected()).some(({ item_number }) => item_number === move || item_number === clear),
+        "ATLAS_REPORT_READER_PLACE_OVERRULED_MANUAL");
+      const moved = await oldPlacement();
+      assert(moved.find(({ item_number }) => item_number === move)?.subcategory_key === "sleep" &&
+        !moved.some(({ item_number }) => item_number === clear), "ATLAS_REPORT_MANUAL_MOVE_OR_CLEAR_MISSING");
+      assert(isDeepStrictEqual(await readPlacements(), [
+        newPlace(both, "cancer", [{ categoryKey: "health", subcategoryKey: "medicines" }]),
+        newPlace(kindOnly, "vaccines"),
+        { itemNumber: move, categoryKey: "health", subcategoryKey: "sleep", alsoIn: [] },
+      ]), "ATLAS_REPORT_PAGE_READER_MANUAL_MOVE_OR_CLEAR_MISMATCH");
+      await client.query("SET LOCAL ROLE askrigor_research_access");
+      assert((await client.query<{ removed: boolean }>("SELECT take_down_atlas_report($1, $2) AS removed",
+        [author, both])).rows[0]?.removed === true, "ATLAS_REPORT_READER_TAKEDOWN_FAILED");
+      assert(Number((await client.query<{ reports_deleted: string }>("SELECT * FROM forget_atlas_reports($1)",
+        [other])).rows[0]?.reports_deleted) === 3, "ATLAS_REPORT_READER_FORGET_FAILED");
+      await client.query("RESET ROLE");
+      assert((await client.query("SELECT 1 FROM atlas_report_reader_places")).rows.length === 0,
+        "ATLAS_REPORT_READER_PLACES_NOT_ERASED");
+      await client.query("COMMIT");
+    });
+    checks.push("atlas_report_reader_places_atomic_groups_legacy_reads_roles_and_manual_removal_or_forget");
+    checks.push("atlas_report_page_reader_uses_each_new_home_once_and_honours_manual_move_or_clear");
+
+    await asRole("askrigor_research_review", async (client) => {
+      const row = JSON.stringify({ category: "health", subcategory: "gut-health", rowClass: "lead",
+        what: "An invented historical lead", result: "9 of 10 reported better", comparison: null, followUp: "1 year",
+        limits: "Selected cases; no comparison.", sources: ["PMID: 12345678"], namesAPerson: false });
+      const propose = (problem: string) => client.query<{ row_public_id: string }>(
+        "SELECT row_public_id FROM propose_atlas_glance_row_with_reader_place($1::jsonb,$2::timestamptz,$3)",
+        [row, now, problem]);
+      await client.query("SAVEPOINT invalid_glance_place");
+      await expectMessage(() => propose("medicines"), "ATLAS_GLANCE_INPUT_INVALID");
+      await client.query("ROLLBACK TO SAVEPOINT invalid_glance_place");
+      await client.query("RELEASE SAVEPOINT invalid_glance_place");
+      const id = (await propose("cancer")).rows[0]!.row_public_id;
+      const number = Number(id.slice(2));
+      const oldInspect = await client.query<{ subcategory_key: string }>(
+        "SELECT * FROM inspect_atlas_glance_rows('proposed',NULL,20)");
+      const newInspect = await client.query<{ subcategory_key: string }>(
+        "SELECT * FROM inspect_atlas_glance_rows_reader_places('proposed',NULL,20)");
+      assert(oldInspect.rows.length === 1 && oldInspect.rows[0]?.subcategory_key === "gut-health" &&
+        newInspect.rows.length === 1 && newInspect.rows[0]?.subcategory_key === "cancer",
+        "ATLAS_GLANCE_READER_REVIEW_OR_ROLLBACK");
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const visible = () => client.query<{ problem_key: string }>(
+        "SELECT problem_key FROM atlas_glance_reader_places_visible WHERE row_number=$1", [number]);
+      assert((await visible()).rows.length === 0, "ATLAS_GLANCE_READER_PROPOSED_EXPOSED");
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      await client.query("SELECT * FROM set_atlas_glance_row_state($1,'shown',$2::timestamptz)", [id, now]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert((await visible()).rows[0]?.problem_key === "cancer", "ATLAS_GLANCE_READER_SHOWN_MISSING");
+      // Old reader: unchanged original query and parser from main, not the new projection.
+      const old = (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf)
+        .find(({ publicId }) => publicId === id);
+      assert(old?.subcategoryKey === "gut-health" && old.result === "9 of 10 reported better",
+        "ATLAS_GLANCE_LEGACY_READER_CONTENT");
+      await client.query("RESET ROLE");
+      await client.query(readerPlacesSql.replaceAll("__SCHEMA__", schema));
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert((await visible()).rows[0]?.problem_key === "cancer", "ATLAS_GLANCE_READER_REPLAY_CHANGED_ROW");
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      // A legacy proposal without a new key must keep its old place in both reader layouts.
+      const legacyId = (await client.query<{ row_public_id: string }>(
+        "SELECT row_public_id FROM propose_atlas_glance_row($1::jsonb,$2::timestamptz)", [row, now])).rows[0]!.row_public_id;
+      await client.query("SELECT * FROM set_atlas_glance_row_state($1,'shown',$2::timestamptz)", [legacyId, now]);
+      const glancePlaces = await readCommittedPages(client, async (reads) => {
+        const placesOf = (rows: Awaited<ReturnType<AtlasPageReads["listGlanceRows"]>>) => rows
+          .filter(({ publicId }) => publicId === id || publicId === legacyId)
+          .map(({ publicId, subcategoryKey }) => ({ publicId, subcategoryKey }));
+        return { reader: placesOf(await reads.listGlanceRows(true)), legacy: placesOf(await reads.listGlanceRows()) };
+      });
+      assert(isDeepStrictEqual(glancePlaces, {
+        reader: [{ publicId: id, subcategoryKey: "cancer" }, { publicId: legacyId, subcategoryKey: "gut-health" }],
+        legacy: [{ publicId: id, subcategoryKey: "gut-health" }, { publicId: legacyId, subcategoryKey: "gut-health" }],
+      }), "ATLAS_GLANCE_PAGE_READER_PLACES_MISMATCH");
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      await client.query("SELECT * FROM set_atlas_glance_row_state($1,'withdrawn',$2::timestamptz)", [id, now]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert((await visible()).rows.length === 0, "ATLAS_GLANCE_READER_WITHDRAWN_VISIBLE");
+      await client.query("RESET ROLE");
+      assert((await client.query("SELECT 1 FROM atlas_glance_reader_places WHERE row_number=$1", [number])).rows.length === 0,
+        "ATLAS_GLANCE_READER_WITHDRAWN_PLACE_NOT_ERASED");
+      // Restore the isolation of the original rollback-only acceptance fixtures.
+      await client.query("DELETE FROM atlas_glance_rows WHERE row_number=ANY($1::bigint[])",
+        [[number, Number(legacyId.slice(2))]]);
+      await client.query("COMMIT");
+    });
+    checks.push("atlas_glance_reader_place_atomic_groups_owner_visibility_legacy_reads_and_withdrawal");
+    checks.push("atlas_glance_page_reader_uses_new_place_and_legacy_fallback");
     await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
       `SELECT * FROM record_atlas_finding_intent($1::uuid, 'withdraw', 'F-1001', '{}'::jsonb, $2, NULL,
          $3::timestamptz, NULL)`,
