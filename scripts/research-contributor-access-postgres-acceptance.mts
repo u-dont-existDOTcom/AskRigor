@@ -6297,7 +6297,24 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
           intent.status === "FAILED" && intent.failureCode === "CANONICAL_VALUE_INVALID") &&
         inspected.text.includes("withdraw (CANONICAL_VALUE_INVALID:") && inspected.text.includes("erase (CANONICAL_VALUE_INVALID:") &&
         listed.ok && listed.text.includes(`${a}'s withdraw with CANONICAL_VALUE_INVALID`) &&
-        listed.text.includes(`${a}'s erase with CANONICAL_VALUE_INVALID`), "ATLAS_QUEUE_PRIVACY_FAILURES_HIDDEN");
+        listed.text.includes(`${a}'s erase with CANONICAL_VALUE_INVALID`) &&
+        [inspected.text, listed.text].every((text) => text.includes("this withdrawal did not take the finding down; ask for the withdrawal again") &&
+          text.includes("this erasure did not remove the wording; ask for the erasure again")), "ATLAS_QUEUE_PRIVACY_FAILURES_HIDDEN");
+      const stale = await revise(a, 99, "Invented stale edit.");
+      await assertFailed(stale.intentId, "ATLAS_VERSION_STALE");
+      const staleView = await atlasReview.run({ action: "inspect_finding", atlasNumber: a }, providers);
+      assert(staleView.text.includes("send the edit again with the latest version"), "ATLAS_QUEUE_STALE_EDIT_NOT_EXPLAINED");
+      const retry = await revise(a, 1, "Invented valid edit.");
+      await assertPromoted(retry.intentId);
+      const retryWithdrawal = await withdraw(a, 2);
+      await assertPromoted(retryWithdrawal.intentId);
+      const retryErasure = await erase(a, 3, "all_versions");
+      await assertPromoted(retryErasure.intentId);
+      const finished = await atlasReview.run({ action: "inspect_finding", atlasNumber: a }, providers);
+      const finishedList = await atlasReview.run({ action: "list_findings" }, providers);
+      assert(finished.ok && !finished.atlas?.intents.some((intent) => intent.status === "FAILED") &&
+        finishedList.ok && !finishedList.findings?.refused.some((intent) => intent.atlasNumber === a),
+        "ATLAS_QUEUE_MADE_GOOD_REFUSALS_STILL_VISIBLE");
       context.checks.push("atlas_queue_failed_withdrawal_and_erasure_visible_in_real_owner_inspection_and_refused_list");
     },
     privacy_unwritten: async () => {

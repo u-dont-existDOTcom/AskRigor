@@ -1747,7 +1747,12 @@ export class AtlasReview {
         items,
       });
     }
-    const refused = intents.filter(({ status }) => status === "FAILED").map(intentView);
+    // The global queue view omits completed items; read each refused finding's history to tell whether
+    // a later request has already made the refusal good, including requests without an explicit retry ID.
+    const failures = intents.filter(({ status }) => status === "FAILED");
+    const histories = await Promise.all([...new Set(failures.map(({ publicNumber }) => publicNumber))]
+      .map((number) => this.deps.store.inspectIntents([number])));
+    const refused = failures.filter((intent) => !madeGood(intent, histories.flat())).map(intentView);
     const waitingForWriter = intents.filter(({ status }) => status === "PENDING").length;
     const findings: AtlasFindingsList = {
       refused, waitingForWriter, cards, nextCursor, unreadableCards: unreadable, setAsideLeftOut,
@@ -1818,7 +1823,10 @@ export class AtlasReview {
               ? wouldBecomeWords(item.wouldBecome, item.recheckOf, state)
               : `decided: ${decisionWords(item.decision.decision, item.decision.atlasNumber)}${reviewerText(
                 decisionFor(loaded.decisions, { itemKind: item.item === "finding" ? "finding" : "open_lead", itemNumber: item.number })
-              )}`}`).join("\n") +
+              )}`}${item.decision?.decision === "accepted" && item.decision.intentStatus === "FAILED" &&
+                item.decision.failureCode !== null ? `. The Atlas writer refused the accept with ${item.decision.failureCode}: ` +
+                  `${ATLAS_FAILURE_EXPLANATIONS[item.decision.failureCode]}. Accept its card item again to retry under the same number.`
+                : ""}`).join("\n") +
           heldLines(held) +
           (loaded.synced ? "" : "\nGitHub is not up to date with the decisions yet; the next inspect posts them."),
       };
@@ -1922,7 +1930,7 @@ export class AtlasReview {
     ]);
     const own = intents.filter((intent) => intent.publicNumber === publicNumber ||
       (intent.payload !== null && "toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
-    const views = own.map(intentView);
+    const views = own.filter((intent) => !madeGood(intent, own)).map(intentView);
     const earlierSearchRule = own.some(({ payload, textsErasedAt, status }) =>
       textsErasedAt === null && status !== "FAILED" && payload?.kind === "accept" && payload.sources.length === 0 &&
       !payload.content.research?.forum_signal && !payload.content.verifiedBases.includes("zero_record_search") &&
@@ -1935,7 +1943,16 @@ export class AtlasReview {
     if (finding === undefined) {
       const accept = [...own].reverse().find((intent) => intent.intentKind === "accept" &&
         intent.publicNumber === publicNumber);
-      if (accept === undefined || accept.payload?.kind !== "accept") return undefined;
+      if (accept === undefined) return undefined;
+      if (accept.payload?.kind !== "accept") {
+        if (accept.status !== "FAILED") return undefined;
+        // The immutable decision and refusal metadata are readable even if the text is not.
+        return {
+          atlasNumber: publicNumber, entryKind: null, label: null, labelAfter: null, version: null, topic: null,
+          wording: null, ...fieldsView({}), wordingRemoved: [], researchCheckedOn: null, links: [],
+          intent: decided ?? intentView(accept), intents: views,
+        };
+      }
       const payload = accept.payload;
       return {
         atlasNumber: publicNumber,
@@ -4127,6 +4144,38 @@ function linkStateOf(state: AtlasState): AtlasLinkState {
 
 // Views ---------------------------------------------------------------------------------------------------------------
 
+/** A later completed request of the same kind makes a refusal obsolete in the owner's current view.
+ * Do not mistake a different link or a narrower erasure for a repair of the failed one. */
+function madeGood(intent: AtlasIntentView, history: readonly AtlasIntentView[]): boolean {
+  if (intent.status !== "FAILED") return false;
+  return history.some((later) => {
+    if (later.status !== "COMPLETED" || later.queuePosition <= intent.queuePosition ||
+      later.publicNumber !== intent.publicNumber || later.intentKind !== intent.intentKind) return false;
+    if (later.retryOfIntentId === intent.intentId) return true;
+    const failed = intent.payload, completed = later.payload;
+    if (intent.intentKind === "link" || intent.intentKind === "unlink") {
+      return failed !== null && completed !== null && "toPublicNumber" in failed &&
+        "toPublicNumber" in completed && failed.toPublicNumber === completed.toPublicNumber &&
+        failed.relation === completed.relation;
+    }
+    if (failed?.kind === "erase" && failed.scope === "all_versions")
+      return completed?.kind === "erase" && completed.scope === "all_versions";
+    return true;
+  });
+}
+
+function refusalExplanation(intent: AtlasIntentView): string | null {
+  if (intent.failureCode === null) return null;
+  const reason = ATLAS_FAILURE_EXPLANATIONS[intent.failureCode];
+  if (intent.intentKind === "withdraw")
+    return reason + "; this withdrawal did not take the finding down; ask for the withdrawal again";
+  if (intent.intentKind === "erase")
+    return reason + "; this erasure did not remove the wording; ask for the erasure again";
+  if (intent.intentKind === "revise" && intent.failureCode === "ATLAS_VERSION_STALE")
+    return reason + "; send the edit again with the latest version";
+  return reason;
+}
+
 function intentView(intent: AtlasIntentView): z.infer<typeof intentViewSchema> {
   return {
     intentId: intent.intentId,
@@ -4135,7 +4184,7 @@ function intentView(intent: AtlasIntentView): z.infer<typeof intentViewSchema> {
     status: intent.status,
     createdAt: intent.createdAt,
     failureCode: intent.failureCode,
-    explanation: intent.failureCode === null ? null : ATLAS_FAILURE_EXPLANATIONS[intent.failureCode],
+    explanation: refusalExplanation(intent),
   };
 }
 
