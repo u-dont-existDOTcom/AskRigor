@@ -844,7 +844,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
   ])("keeps no-steer input %j silent through runtime parsing, re-plan=%j", async (person_steered, replanned) => {
     const { call } = await accessTool();
     const result = await call({ action: "plan_research", later_inputs: { researchMenu: {
-      research_target: plain.researchTarget, steering_could_help: true,
+      research_target: plain.researchTarget, steering_choice: "Which outcome matters most to you?",
       ...(replanned ? { done: [1] } : {}),
       ...(person_steered === undefined ? {} : { person_steered }),
       tasks: [{ task: "Find the study", kind: "study_search", could_change: "conclusion" },

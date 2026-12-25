@@ -3064,15 +3064,16 @@ function steeringChoiceUnclearRefusal(plan: ResearchMenuInput, source?: string):
   };
 }
 
-function steeringChoiceRefusal(plan: ResearchMenuInput, source?: string): CallToolResult {
+function steeringChoiceRefusal(plan: ResearchMenuInput, source: string | undefined, requireNamedChoice: boolean): CallToolResult {
   const example = correctedMenu(plan, true);
   if (source !== undefined) example.source_first = source;
   const message = "plan_research planned nothing yet: whether this menu asks the person first rests on your " +
-    "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out (steering_could_help alone, " +
-    "true or false, does not replace it). Call it again with corrected_later_inputs, after replacing " +
+    "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out" +
+    (requireNamedChoice ? " (steering_could_help alone, true or false, does not replace it)"
+      : " (give one question or the word none)") + ". Call it again with corrected_later_inputs, after replacing " +
     `${MENU_PLACEHOLDERS.steering_choice} with that question or with the word none: ${STEERING_CHOICE}.`;
   return {
-    content: [{ type: "text", text: steeringChoiceRefusalText(example) }],
+    content: [{ type: "text", text: steeringChoiceRefusalText(example, requireNamedChoice) }],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: false,
       error: { code: "invalid_request", message },
@@ -3207,9 +3208,10 @@ async function planResearchAction(
   // judgment plans nothing until it names the question the AI would ask this person, or none; the yes or no alone
   // no longer answers there. So the AI decides a short menu, not the default, and decides it by trying to name a
   // choice of the person's first.
-  // switch: named-question
-  if (devFeatureEnabled(devAccount, () => steeringChoiceLeftOut(plan, account.steering, menu, claims, additions))) {
-    const refused = steeringChoiceRefusal(plan, outcome);
+  // W75: on other accounts a missing judgment or bare yes also returns to the AI, but a bare no still counts.
+  if ((devAccount || plan.steering_could_help !== false) &&
+      steeringChoiceLeftOut(plan, account.steering, menu, claims, additions)) {
+    const refused = steeringChoiceRefusal(plan, outcome, devAccount);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }

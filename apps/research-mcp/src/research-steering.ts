@@ -723,11 +723,12 @@ export const STEERING_CHOICE = "the one question you would ask this person befor
   "you picked (HRP StructuredUserSteeringAndApproval)";
 
 /** The refusal's text for a short menu that names no question: what is asked, and the call to send. */
-export function steeringChoiceRefusalText(example: CorrectedMenu): string {
+export function steeringChoiceRefusalText(example: CorrectedMenu, requireNamedChoice = true): string {
   return [
     "AskRigor planned nothing yet. Whether this menu asks the person first rests on your steering judgment, " +
-      "later_inputs.researchMenu.steering_choice, which this call left out (steering_could_help alone, true or " +
-      `false, does not replace it): ${STEERING_CHOICE}.`,
+      "later_inputs.researchMenu.steering_choice, which this call left out" +
+      (requireNamedChoice ? " (steering_could_help alone, true or false, does not replace it)"
+        : " (give one question or the word none)") + `: ${STEERING_CHOICE}.`,
     "Call manage_research_access with action plan_research again with these later_inputs, which are yours, after " +
       `replacing ${MENU_PLACEHOLDERS.steering_choice} with that question or with the word none: ` +
       JSON.stringify(example),
