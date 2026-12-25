@@ -3,8 +3,8 @@
  * reader that labels sentences by rule (no network), for the hermetic tests.
  */
 import type { MeaningJudgeClient } from "../../apps/research-mcp/src/meaning-judge.js";
-import type { ShownFinding, ShownQuoteLine, ShownResearchSource } from "../../apps/research-mcp/src/atlas/page-data.js";
-import { parsePersonReply, type PersonBundle } from "../../apps/research-mcp/src/atlas/person-claims.js";
+import { allShown, type ShownFinding, type ShownQuoteLine, type ShownResearchSource } from "../../apps/research-mcp/src/atlas/page-data.js";
+import { parsePersonReply, personBundleOf, personDigestOf, type PersonBundle } from "../../apps/research-mcp/src/atlas/person-claims.js";
 import type { PersonReader, PersonReadingCall } from "../../apps/research-mcp/src/atlas/person-reading.js";
 
 export function personFinding(overrides: Partial<ShownFinding> = {}): ShownFinding {
@@ -79,4 +79,28 @@ export function scriptedClient(messages: Array<Record<string, unknown>>): Meanin
       },
     },
   };
+}
+
+
+/** Supply actual body and exact-list readings for route tests that exercise the reader tag projection. */
+export async function withClearedTags(source: import("@askrigor/evidence-repository").AtlasPageSource) {
+  const { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims } = await import("@askrigor/evidence-repository");
+  const person = new InMemoryAtlasPersonClaims();
+  const personClaims = await new InMemoryAtlasPageSource({personClaims:{since:"2026-11-01T00:00:00Z",store:person}})
+    .read(async reads=>reads.personClaims!);
+  await source.read(async reads=>{
+    const rows=await reads.listTopicTags?.() ?? [];
+    const tags=new Map(rows.map(row=>[row.itemNumber,row.topicTags]));
+    for await (const finding of allShown(reads,undefined,true,true)) {
+      const list=tags.get(finding.publicationNumber) as PersonBundle["topic_tags"];
+      const bundle=personBundleOf(finding,[],null,list);
+      const parsed=parsePersonReply({...ruleReply(bundle,()=>undefined),tag_verdict:"none"},finding,bundle);
+      if (!parsed.ok) throw new Error(parsed.problem);
+      await person.saveReading({publicationNumber:finding.publicationNumber,digest:personDigestOf(finding),
+        sentences:parsed.sentences,model:"fixture",at:"2026-11-20T00:00:00Z",
+        tagReading:list?.length ? {tags:list,label:"none"} : null});
+    }
+  });
+  return {read:<T>(work:(reads:import("@askrigor/evidence-repository").AtlasPageReads)=>Promise<T>) =>
+    source.read(reads=>work({...reads,personClaims}))};
 }

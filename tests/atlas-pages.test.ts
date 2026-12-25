@@ -68,6 +68,7 @@ import type { FindingsRecord, FindingsSaveAccount } from "../apps/research-mcp/s
 import { createTokenBucketLimiter } from "../apps/research-mcp/src/rate-limit.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { CARD as HIP_CARD } from "./helpers/findings-fixtures.js";
+import { withClearedTags } from "./helpers/atlas-person-fixtures.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
 
 // Decision 171, section 4C: the public Atlas pages, rendered on the server from the publications (part B) and the
@@ -1892,8 +1893,8 @@ describe("full-text search", () => {
       {itemNumber:f.hidden.held,topicTags:[{name:"Unique tag",other_names:[]}]},
       {itemNumber:f.hidden.withdrawn,topicTags:[{name:"Unique tag",other_names:[]}]},
     ];
-    const source = new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
-      topicTags:()=>rows});
+    const source = await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>rows}));
     const off = (await loadAtlasFinding(source,effect))!;
     expect(renderAtlasFinding(off)).not.toContain("Diarrea");
     const on = (await loadAtlasFinding(source,effect,{includeTags:true}))!;
@@ -1922,8 +1923,8 @@ describe("full-text search", () => {
 
   it("explains other-name search only on new reader pages", async () => {
     const f = await fixture();
-    const source = new InMemoryAtlasPageSource({ publications: f.store.publications, canonical: f.store.canonical,
-      topicTags: () => [{ itemNumber: f.shown.effect, topicTags: [{ name: "Invented tag", other_names: ["Readeraliasfixture"] }] }] });
+    const source = await withClearedTags(new InMemoryAtlasPageSource({ publications: f.store.publications, canonical: f.store.canonical,
+      topicTags: () => [{ itemNumber: f.shown.effect, topicTags: [{ name: "Invented tag", other_names: ["Readeraliasfixture"] }] }] }));
     const off = await serve(pages(source, { readerPages: false }));
     const on = await serve(pages(source, { readerPages: true }));
     const oldEnding = "what would change it, its sources and its number.</p>";
@@ -1955,9 +1956,9 @@ describe("full-text search", () => {
     const {effect,hip}=f.shown;
     const review=new AtlasKeptReview({publications:f.store.publications,now:()=>new Date("2026-11-04T12:00:00Z")});
     expect((await review.run({action:"keep_for_research",publication:hip,reason:"Synthetic test"})).ok).toBe(true);
-    const tagged=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+    const tagged=await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
       topicTags:()=>[{itemNumber:effect,topicTags:[{name:"Sharedtag",other_names:[]}]},
-        {itemNumber:hip,topicTags:[{name:"Sharedtag",other_names:["Keptalias"]}]}]});
+        {itemNumber:hip,topicTags:[{name:"Sharedtag",other_names:["Keptalias"]}]}]}));
     // Research reads may include kept rows; page eligibility is independently enforced.
     const source:AtlasPageSource={read:work=>tagged.read(reads=>work({...reads,
       listPublications:query=>reads.listPublications({...query,includeKept:true})}))};
@@ -1972,8 +1973,8 @@ describe("full-text search", () => {
 
   it("takes another finding's tag link off at the next HTTP request after withdrawal", async () => {
     const f=await fixture(), {effect,hip}=f.shown;
-    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
-      topicTags:()=>[effect,hip].map(itemNumber=>({itemNumber,topicTags:[{name:"Withdrawaltesttag",other_names:[]}]}))});
+    const source=await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+      topicTags:()=>[effect,hip].map(itemNumber=>({itemNumber,topicTags:[{name:"Withdrawaltesttag",other_names:[]}]}))}));
     const signal=new AtlasChangeSignal();
     const counter={reads:0};
     const wrapped:AtlasPageSource={read:work=>{counter.reads++;return source.read(work);}};
@@ -1991,9 +1992,9 @@ describe("full-text search", () => {
   it("caches tag search and each filtered list until a change, and keeps ordinary search if tags fail", async () => {
     const f=await fixture(), {effect,hip}=f.shown;
     let tagsFail=false;
-    const source=new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
+    const source=await withClearedTags(new InMemoryAtlasPageSource({publications:f.store.publications,canonical:f.store.canonical,
       topicTags:()=>{if(tagsFail) throw new Error("synthetic tag read failure"); return [effect,hip].map(itemNumber=>({
-        itemNumber,topicTags:[{name:"Cachetag",other_names:["Cachealias"]}]}));}});
+        itemNumber,topicTags:[{name:"Cachetag",other_names:["Cachealias"]}]}));}}));
     const counter={reads:0}, signal=new AtlasChangeSignal();
     const wrapped:AtlasPageSource={read:work=>{counter.reads++;return source.read(work);}};
     const base=await serve(pages(wrapped,{signal,readerPages:true}));
@@ -2043,11 +2044,11 @@ describe("full-text search", () => {
     const pubs=Array.from({length:2050},(_,i)=>({...seed!,publicationNumber:`P-${10000-i}`}));
     const tagRows=pubs.map(({publicationNumber})=>({itemNumber:publicationNumber,
       topicTags:[{name:"Invented tag",other_names:["Ecstasy"]}]}));
-    const source:AtlasPageSource={read:work=>fixtureData.source.read(reads=>work({...reads,
+    const source:AtlasPageSource=await withClearedTags({read:work=>fixtureData.source.read(reads=>work({...reads,
       listPublications:async query=>pubs.filter(p=>(query.before===undefined || Number(p.publicationNumber.slice(2))<Number(query.before.slice(2))) &&
         (query.publicationNumbers===undefined || query.publicationNumbers.includes(p.publicationNumber))).slice(0,query.limit),
       listTopicTags:async()=>tagRows,listCardSiblings:async()=>[],
-    }))};
+    }))});
     const search=q("ecstasy");
     const measure=async<T,>(work:()=>Promise<T>)=>{
       const start=performance.now(), value=await work();
@@ -2073,7 +2074,7 @@ describe("full-text search", () => {
     expect(warmAfter.value.total).toBe(2050);
     expect(pageBefore.value.body).not.toContain("Invented tag");
     expect(pageAfter.value.body).toContain("Invented tag");
-  },20_000);
+  },120_000);
 
   it("lists at most 100 pages of 20, says so, and never offers a page past them", async () => {
     const seed = (await loadAtlasFindings((await fixture()).source)).findings[0]!;

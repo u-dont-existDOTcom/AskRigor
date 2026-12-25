@@ -254,7 +254,8 @@ export interface AtlasPageReads {
   /** The owner's picks for the home page, in order. */
   listHomePicks(): Promise<AtlasPageHomePick[]>;
   /** Where each item sits in the categories (owner answer 229a), by item number. */
-  listTopicTags?(): Promise<Array<{itemNumber:string;topicTags:unknown}>>;
+  listTopicTags?(): Promise<Array<{itemNumber:string;topicTags:unknown;correctedAt?:string|null}>>;
+  listTopicTagInputs?(): Promise<Array<{itemNumber:string;topicTags:unknown;correctedAt?:string|null}>>;
   listPlacements(options?: { alsoIn?: boolean; items?: readonly string[] }): Promise<AtlasPagePlacement[]>;
   /** A published report (owner answer 229a), with the signed-in viewer's own answer when a key is given; else null. */
   readReport(publicId: string, viewerKey: string | null): Promise<AtlasPageReport | null>;
@@ -853,9 +854,14 @@ function postgresReads(client: PoolClient): AtlasPageReads {
     },
 
     async listTopicTags() {
-      const {rows} = await client.query<{item_number:string;topic_tags:unknown}>(
-        "SELECT item_number,topic_tags FROM atlas_topic_tags_visible");
-      return rows.map(row=>({itemNumber:row.item_number,topicTags:row.topic_tags}));
+      const {rows} = await client.query<{item_number:string;topic_tags:unknown;corrected_at:Date|null}>(
+        "SELECT item_number,topic_tags,corrected_at FROM atlas_topic_tags_visible");
+      return rows.map(row=>({itemNumber:row.item_number,topicTags:row.topic_tags,correctedAt:row.corrected_at?.toISOString() ?? null}));
+    },
+    async listTopicTagInputs() {
+      const {rows} = await client.query<{item_number:string;topic_tags:unknown;corrected_at:Date|null}>(
+        "SELECT item_number,topic_tags,corrected_at FROM atlas_topic_tags_for_reading");
+      return rows.map(row=>({itemNumber:row.item_number,topicTags:row.topic_tags,correctedAt:row.corrected_at?.toISOString() ?? null}));
     },
     async listPlacements(options) {
       if (options?.alsoIn === true) {
@@ -983,7 +989,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
     glance?: InMemoryAtlasGlanceRows;
     /** Atlas Release B's readings and disputes, with when the mark was switched on; the mark is off without it. */
     personClaims?: { since: string; store: InMemoryAtlasPersonClaims };
-    topicTags?: () => Array<{itemNumber:string;topicTags:unknown}>;
+    topicTags?: () => Array<{itemNumber:string;topicTags:unknown;correctedAt?:string|null}>;
   }) {}
 
   async read<T>(work: (reads: AtlasPageReads) => Promise<T>): Promise<T> {
@@ -1165,6 +1171,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
       listGlanceRows: async (readerPlaces) => this.stores.glance?.shownRows(readerPlaces) ?? [],
 
       listTopicTags: async () => this.stores.topicTags?.() ?? [],
+      listTopicTagInputs: async () => this.stores.topicTags?.() ?? [],
       listPlacements: async (options) => {
         const items = options?.items === undefined ? undefined : new Set(options.items);
         const rows: AtlasPagePlacement[] = options?.alsoIn === true

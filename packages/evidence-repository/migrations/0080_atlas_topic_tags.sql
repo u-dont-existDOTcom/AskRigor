@@ -1,5 +1,107 @@
 SET search_path TO __SCHEMA__, public;
 
+-- W57: independent whole-list verdict bound to the same digest/save as the ordinary sentence reading.
+-- The combined-attempt digest is written before the call, so a failure or crash leaves three body-only attempts.
+ALTER TABLE atlas_person_readings ADD COLUMN IF NOT EXISTS topic_tag_reading jsonb
+  CHECK (topic_tag_reading IS NULL OR (jsonb_typeof(topic_tag_reading) = 'object'
+    AND topic_tag_reading->>'label' IN ('none','person','organization','unsure')
+    AND jsonb_typeof(topic_tag_reading->'tags') = 'array'));
+ALTER TABLE atlas_person_readings ADD COLUMN IF NOT EXISTS combined_attempt_digest text
+  CHECK (combined_attempt_digest IS NULL OR combined_attempt_digest ~ '^[a-f0-9]{64}$');
+
+CREATE OR REPLACE FUNCTION save_atlas_person_reading(p_subject_kind text, p_subject_id text, p_digest text,
+  p_sentences jsonb, p_model text, p_at timestamptz)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+BEGIN
+  IF p_digest IS NULL OR p_digest !~ '^[a-f0-9]{64}$' OR p_sentences IS NULL OR jsonb_typeof(p_sentences) <> 'array'
+    OR p_model IS NULL OR p_at IS NULL THEN
+    RAISE EXCEPTION 'ATLAS_PERSON_READING_INVALID';
+  END IF;
+  IF NOT coalesce(atlas_person_subject_known(p_subject_kind, p_subject_id), false) THEN
+    RAISE EXCEPTION 'ATLAS_PERSON_READING_UNKNOWN_SUBJECT';
+  END IF;
+  PERFORM atlas_person_lock_subject(p_subject_kind, p_subject_id);
+  INSERT INTO atlas_person_readings AS stored (subject_kind, subject_id, digest, sentences, read_at, model,
+    attempt_digest, attempts, parked, updated_at)
+  VALUES (p_subject_kind, p_subject_id, p_digest, p_sentences, p_at, p_model, NULL, 0, false, p_at)
+  ON CONFLICT (subject_kind, subject_id) DO UPDATE SET digest = EXCLUDED.digest, sentences = EXCLUDED.sentences,
+    read_at = EXCLUDED.read_at, model = EXCLUDED.model, topic_tag_reading = NULL,
+    combined_attempt_digest = CASE WHEN stored.attempt_digest IS DISTINCT FROM EXCLUDED.digest
+      AND stored.claimed_until > EXCLUDED.updated_at THEN stored.combined_attempt_digest END,
+    -- A save leaves another digest's running claim whole, its owner, attempts and parking too (Codex's fourth and fifth
+    -- reviews of B): that call's own save or failure ends it.
+    attempt_digest = CASE WHEN stored.attempt_digest IS DISTINCT FROM EXCLUDED.digest AND stored.claimed_until > EXCLUDED.updated_at
+      THEN stored.attempt_digest END,
+    attempts = CASE WHEN stored.attempt_digest IS DISTINCT FROM EXCLUDED.digest AND stored.claimed_until > EXCLUDED.updated_at
+      THEN stored.attempts ELSE 0 END,
+    parked = CASE WHEN stored.attempt_digest IS DISTINCT FROM EXCLUDED.digest AND stored.claimed_until > EXCLUDED.updated_at
+      THEN stored.parked ELSE false END,
+    claimed_until = CASE WHEN stored.attempt_digest IS DISTINCT FROM EXCLUDED.digest AND stored.claimed_until > EXCLUDED.updated_at
+      THEN stored.claimed_until END,
+    updated_at = EXCLUDED.updated_at;
+END
+$function$;
+REVOKE ALL ON FUNCTION save_atlas_person_reading(text, text, text, jsonb, text, timestamptz) FROM PUBLIC;
+
+
+CREATE OR REPLACE FUNCTION save_atlas_person_reading_with_tags(p_kind text,p_id text,p_digest text,
+  p_sentences jsonb,p_model text,p_at timestamptz,p_tags jsonb)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+BEGIN
+  -- A forgotten publication must not regain the exact list from a call already in flight.
+  IF p_tags IS NOT NULL THEN
+    PERFORM 1 FROM atlas_publications WHERE publication_number=p_id AND p_kind='publication'
+       AND texts_erased_at IS NULL AND card_sha256 IS NOT NULL FOR SHARE;
+    IF NOT FOUND THEN p_tags := NULL; END IF;
+  END IF;
+  PERFORM save_atlas_person_reading(p_kind,p_id,p_digest,p_sentences,p_model,p_at);
+  UPDATE atlas_person_readings SET topic_tag_reading=p_tags WHERE subject_kind=p_kind AND subject_id=p_id;
+END
+$$;
+REVOKE ALL ON FUNCTION save_atlas_person_reading_with_tags(text,text,text,jsonb,text,timestamptz,jsonb) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION claim_atlas_person_reading_with_tags(p_kind text,p_id text,p_digest text,
+  p_again boolean,p_at timestamptz,p_limit integer,p_lease integer,p_combined boolean)
+RETURNS TABLE(claimed boolean,attempts integer,parked boolean)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+DECLARE prior record; result record;
+BEGIN
+  PERFORM atlas_person_lock_subject(p_kind,p_id);
+  SELECT r.attempt_digest,r.attempts,r.parked,r.combined_attempt_digest INTO prior
+    FROM atlas_person_readings r WHERE subject_kind=p_kind AND subject_id=p_id;
+  -- Stale candidates cannot send a second combined call or attach one after body-only attempts.
+  IF p_combined AND prior.attempt_digest=p_digest AND prior.attempts>0 THEN
+    RETURN QUERY SELECT false,prior.attempts,prior.parked; RETURN;
+  END IF;
+  SELECT * INTO result FROM claim_atlas_person_reading(p_kind,p_id,p_digest,p_again,p_at,
+    p_limit + CASE WHEN p_combined OR (prior.attempt_digest=p_digest AND prior.combined_attempt_digest=p_digest) THEN 1 ELSE 0 END,p_lease);
+  IF result.claimed AND (p_combined OR prior.attempt_digest IS DISTINCT FROM p_digest) THEN
+    UPDATE atlas_person_readings SET combined_attempt_digest=CASE WHEN p_combined THEN p_digest END WHERE subject_kind=p_kind AND subject_id=p_id;
+  END IF;
+  RETURN QUERY SELECT result.claimed,result.attempts,result.parked;
+END
+$$;
+REVOKE ALL ON FUNCTION claim_atlas_person_reading_with_tags(text,text,text,boolean,timestamptz,integer,integer,boolean) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION fail_atlas_person_reading_with_tags(p_kind text,p_id text,p_digest text,
+  p_reason text,p_at timestamptz,p_limit integer)
+RETURNS TABLE(attempts integer,parked boolean)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
+DECLARE extra integer;
+BEGIN
+  PERFORM atlas_person_lock_subject(p_kind,p_id);
+  SELECT CASE WHEN attempt_digest=p_digest AND combined_attempt_digest=p_digest THEN 1 ELSE 0 END INTO extra
+    FROM atlas_person_readings WHERE subject_kind=p_kind AND subject_id=p_id;
+  RETURN QUERY SELECT * FROM fail_atlas_person_reading(p_kind,p_id,p_digest,p_reason,p_at,p_limit+coalesce(extra,0));
+END
+$$;
+REVOKE ALL ON FUNCTION fail_atlas_person_reading_with_tags(text,text,text,text,timestamptz,integer) FROM PUBLIC;
+
+
 -- Reviewer choices live beside, not inside, the declaration or the strict publication/card JSON.
 CREATE TABLE IF NOT EXISTS atlas_topic_tag_overrides (
   item_number text PRIMARY KEY CHECK (item_number ~ '^[PF]-[1-9][0-9]{3,}$'),
@@ -36,16 +138,21 @@ REVOKE ALL ON FUNCTION correct_atlas_topic_tags(text,jsonb,timestamptz) FROM PUB
 -- A fresh projection: no raw declarations, private card ids, review reasons or person readings.
 -- Conservative withholding of tags for a recorded person/uncertain reading or removal; the page layer
 -- additionally applies the exact current Release B sentence view (including stale/unread and cross-card removals).
-CREATE OR REPLACE VIEW atlas_topic_tags_visible AS
- SELECT p.publication_number AS item_number, coalesce(o.topic_tags,c.topic_tags) AS topic_tags
+CREATE OR REPLACE VIEW atlas_topic_tags_for_reading AS
+ SELECT p.publication_number AS item_number, coalesce(o.topic_tags,c.topic_tags) AS topic_tags,o.corrected_at
  FROM atlas_publications p
  LEFT JOIN atlas_classifications c ON c.card_sha256=p.card_sha256 AND c.finding_number=p.finding_number
- LEFT JOIN LATERAL (SELECT topic_tags FROM atlas_topic_tag_overrides r
+ LEFT JOIN LATERAL (SELECT topic_tags,corrected_at FROM atlas_topic_tag_overrides r
    WHERE r.item_number IN (p.publication_number,p.atlas_number)
    ORDER BY r.corrected_at DESC,(r.item_number=p.publication_number) DESC LIMIT 1) o ON true
- WHERE p.state IN ('unreviewed','accepted','edited') AND p.kept_for_research_at IS NULL
+ WHERE p.state IN ('unreviewed','accepted','edited')
    AND p.texts_erased_at IS NULL AND p.card_sha256 IS NOT NULL AND p.published_json IS NOT NULL
-   AND coalesce(o.topic_tags,c.topic_tags) IS NOT NULL
+   AND coalesce(o.topic_tags,c.topic_tags) IS NOT NULL;
+REVOKE ALL ON TABLE atlas_topic_tags_for_reading FROM PUBLIC;
+CREATE OR REPLACE VIEW atlas_topic_tags_visible AS
+ SELECT input.item_number,input.topic_tags,input.corrected_at
+ FROM atlas_topic_tags_for_reading input JOIN atlas_publications p ON p.publication_number=input.item_number
+ WHERE p.kept_for_research_at IS NULL
    AND NOT EXISTS (SELECT 1 FROM atlas_person_readings r, LATERAL jsonb_array_elements(r.sentences) s
       WHERE r.subject_kind='publication' AND r.subject_id=p.publication_number
         AND s->>'label' IN ('person','unsure','organization'))
@@ -56,6 +163,7 @@ REVOKE ALL ON TABLE atlas_topic_tags_visible FROM PUBLIC;
 CREATE OR REPLACE FUNCTION erase_atlas_tag_override()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $$
 BEGIN
+ UPDATE atlas_person_readings SET topic_tag_reading=NULL WHERE subject_kind='publication' AND subject_id=OLD.publication_number;
  DELETE FROM atlas_topic_tag_overrides WHERE item_number=OLD.publication_number;
  IF OLD.atlas_number IS NOT NULL AND NOT EXISTS (SELECT 1 FROM atlas_publications p
    WHERE p.atlas_number=OLD.atlas_number AND p.card_sha256 IS NOT NULL AND p.texts_erased_at IS NULL) THEN
@@ -79,10 +187,13 @@ DO $$
 BEGIN
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_reader') THEN
    REVOKE ALL ON TABLE atlas_topic_tag_overrides FROM askrigor_reader;
-   GRANT SELECT ON atlas_topic_tags_visible TO askrigor_reader;
+   GRANT SELECT ON atlas_topic_tags_visible,atlas_topic_tags_for_reading TO askrigor_reader;
  END IF;
  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_review') THEN
    GRANT EXECUTE ON FUNCTION correct_atlas_topic_tags(text,jsonb,timestamptz) TO askrigor_research_review;
+   GRANT EXECUTE ON FUNCTION save_atlas_person_reading_with_tags(text,text,text,jsonb,text,timestamptz,jsonb),
+     claim_atlas_person_reading_with_tags(text,text,text,boolean,timestamptz,integer,integer,boolean),
+     fail_atlas_person_reading_with_tags(text,text,text,text,timestamptz,integer) TO askrigor_research_review;
  END IF;
 END
 $$;

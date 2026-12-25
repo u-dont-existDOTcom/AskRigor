@@ -550,3 +550,71 @@ describe("what a signed-out reader sees of the claims 366b leaves out", () => {
     });
   });
 });
+
+describe("W57 ordinary readings of tag lists", () => {
+  it("doesn't expose a held list, keeps the cleared exact list across a later declaration, and clears it on []", async () => {
+    const { publications, person, numbers, now } = await scenario([
+      ["held", 4601, TRIAL, null], ["safe", 4602, TRIAL, null], ["partner", 4603, TRIAL, null],
+    ]);
+    const original = [{name:"Shared invented tag",other_names:["Inventedalias"]}];
+    const held = [{name:"Shared invented tag",other_names:["Dr Invented Name"]}];
+    let current = original;
+    let correction: string | null = null;
+    const source = new InMemoryAtlasPageSource({ publications, personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[
+        {itemNumber:numbers.held!,topicTags:held},
+        {itemNumber:numbers.safe!,topicTags:current,correctedAt:correction},
+        {itemNumber:numbers.partner!,topicTags:original},
+      ]});
+    const base = ruleReader(()=>undefined);
+    const bundles: unknown[] = [];
+    const reader = {...base, async read(finding: Parameters<typeof base.read>[0], bundle: Parameters<typeof base.read>[1]) {
+      bundles.push(bundle.topic_tags);
+      const call = await base.read(finding,bundle);
+      return {...call,tagReading:bundle.topic_tags === undefined ? null :
+        {tags:bundle.topic_tags,label:finding.publicationNumber===numbers.held ? "person" as const : "none" as const}};
+    }};
+    const worker = new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,log:()=>{}});
+    const pass = await worker.pass();
+    expect(pass.read).toHaveLength(3);
+    expect(bundles).toContainEqual(held);
+    const index = () => loadAtlasSearchIndex(source,false,true);
+    const search = async (name:string) => searchAtlasIndex(await index(),{search:atlasSearchQuery(name).query!});
+    expect((await search("Dr Invented Name")).total).toBe(0);
+    expect((await loadAtlasFinding(source,numbers.held!,{includeTags:true}))?.finding.claim).toContain(TRIAL);
+    expect((await loadAtlasFinding(source,numbers.held!,{includeTags:true}))?.topicTagLinks).toBeUndefined();
+    expect((await search("Inventedalias")).results.map(r=>r.finding.publicationNumber).sort()).toEqual([numbers.safe,numbers.partner].sort());
+    expect((await loadAtlasFindings(source,{tag:{from:numbers.safe!,name:"Shared invented tag"}})).findings.map(f=>f.publicationNumber)).toEqual([numbers.partner]);
+    current = [{name:"New invented tag",other_names:["Newalias"]}];
+    expect((await worker.pass()).read).toEqual([]);
+    expect((await search("Newalias")).total).toBe(0);
+    expect((await search("Inventedalias")).total).toBe(2);
+    current = [];
+    expect((await search("Inventedalias")).total).toBe(1);
+    current = [{name:"Reviewer invented tag",other_names:["Reviewalias"]}];
+    correction = now().toISOString();
+    expect((await search("Reviewalias")).total).toBe(1);
+    expect(base.calls).toHaveLength(3);
+  });
+
+  it("allows three ordinary attempts after a failed combined attempt, even after restarting the worker", async () => {
+    const {publications,person,numbers,now} = await scenario([["one",4601,TRIAL,null]]);
+    const source = new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
+      topicTags:()=>[{itemNumber:numbers.one!,topicTags:[{name:"Invented tag",other_names:[]}]}]});
+    const base = ruleReader(()=>undefined);
+    const sent: boolean[]=[];
+    const reader = {...base,async read(finding:Parameters<typeof base.read>[0],bundle:Parameters<typeof base.read>[1]) {
+      sent.push(bundle.topic_tags!==undefined);
+      const call=await base.read(finding,bundle);
+      return sent.length<4 ? {...call,sentences:null,failure:"refusal" as const} : call;
+    }};
+    for(let i=0;i<4;i++) {
+      const worker=new AtlasPersonReadingWorker({source,store:person,reader,readerPages:true,capUsd:1,now,log:()=>{}});
+      const result=await worker.pass();
+      if(i<3) expect(result.failed[0]?.parked).toBe(false);
+      else expect(result.read).toEqual([numbers.one]);
+    }
+    expect(sent).toEqual([true,false,false,false]);
+    expect((await loadAtlasFinding(source,numbers.one!))?.finding.claim).toContain(TRIAL);
+  });
+});
