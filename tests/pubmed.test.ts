@@ -98,6 +98,41 @@ afterEach(() => {
 });
 
 describe("PubMed ESearch", () => {
+  it.each([
+    [{ errorlist: { fieldsnotfound: ["fakefield"] } }, "partial", false, "fakefield"],
+    [{ ERROR: "Invalid search syntax" }, "partial", false, "Invalid search syntax"],
+    [{ errorlist: { phrasesnotfound: ["unknown name"] } }, "complete", true, "unknown name"],
+    [{ warninglist: { quotedphrasesnotfound: ["unknown quoted name"] } }, "complete", true, "unknown quoted name"],
+    [{ errorlist: { fieldsnotfound: [], phrasesnotfound: [] }, warninglist: { quotedphrasesnotfound: [] }, ERROR: "" },
+      "complete", true, undefined],
+  ] as const)("reports ESearch query diagnostics without confusing a true zero with a failed search (%j)",
+    async (diagnostics, status, exhausted, message) => {
+      const body = JSON.parse(esearchBody([]));
+      Object.assign(body.esearchresult, diagnostics);
+      const requests = stubNcbi(JSON.stringify(body), "{}");
+      const result = await searchPubmed({ query: "invented example" }, NCBI);
+      expect(result.access_status).toBe(status);
+      expect(result.pagination.exhausted).toBe(exhausted);
+      expect(result.pagination.next_cursor).toBeUndefined();
+      expect(result.raw_metadata).toEqual({ total_count: 0 });
+      if (message === undefined) expect(result.limitations).toEqual([]);
+      else expect(result.limitations.join(" ")).toContain(message);
+      expect(requests).toHaveLength(1);
+    });
+
+  it("keeps an ERROR without count as an error and reports a top-level ERROR alongside a zero as partial", async () => {
+    stubNcbi(JSON.stringify({ esearchresult: { ERROR: "Invalid search syntax" } }), "{}");
+    expect(await searchPubmed({ query: "invented example" }, NCBI)).toMatchObject({
+      access_status: "error", pagination: { exhausted: false },
+    });
+    const body = JSON.parse(esearchBody([]));
+    stubNcbi(JSON.stringify({ ...body, ERROR: "Invalid search syntax" }), "{}");
+    const result = await searchPubmed({ query: "invented example" }, NCBI);
+    expect(result.access_status).toBe("partial");
+    expect(result.pagination.exhausted).toBe(false);
+    expect(result.limitations.join(" ")).toContain("Invalid search syntax");
+  });
+
   it("returns stable PMIDs and an adapter-validated opaque next cursor", async () => {
     const body = await fixture("esearch-page-1.json");
     const requests = stubNcbi(body, PAGE_1_SUMMARY);

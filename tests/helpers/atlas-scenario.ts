@@ -313,7 +313,7 @@ export async function runAtlasScenario(
     // 3. Finding 2 has no verified basis: a lead. Every finding then has a decision, so the card is closed as reviewed.
     const accepted2 = await call("accept 2", { action: "accept_finding", card: "ARF-0042", finding: 2, cardSha256 });
     assert.ok(accepted2.text.startsWith("Accepted ARF-0042 finding 2 as a lead, F-1002, of kind nothing_found, " +
-      "direction descriptive, about zentarine (supplement), with 1 search that found nothing: it has no verified basis."),
+      "direction descriptive, about zentarine (supplement), with 1 search: it has no verified basis."),
       accepted2.text);
     later(5);
     await promote("promote F-1002", "F-1002");
