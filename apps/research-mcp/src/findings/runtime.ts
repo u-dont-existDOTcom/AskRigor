@@ -17,6 +17,7 @@ import {
   announcingPlacementStore,
   announcingReportReviewStore,
   announcingGlanceStore,
+  announcingClaimSourceStore,
   announcingPublicationStore,
   announcingReviewStore,
   announcingDossierReview,
@@ -249,7 +250,7 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
       // Atlas Release B (Fable's recheck): the owner's notices on claims about named people, listed and acknowledged
       // under his login, through the same role's notice functions.
       personNotices: personStore,
-      ...(claimSourcePages === undefined ? {} : { claimSources: { store:personStore,
+      ...(claimSourcePages === undefined ? {} : { claimSources: { store:announcingClaimSourceStore(personStore),
         load:(publicationNumber:string)=>loadAtlasFinding(claimSourcePages,publicationNumber,{inspectClaimSources:true}) } }),
       reader: new PostgresAtlasReader({
         connectionString: reader.connectionString,
