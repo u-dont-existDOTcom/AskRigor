@@ -1,3 +1,6 @@
+import * as heldModule from "../apps/research-mcp/src/askrigor-holds.js";
+import { HRP_CORE_RESULT_LIMITS } from "../apps/research-mcp/src/hrp-core.js";
+import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
 import { SERVER_INSTRUCTIONS } from "../apps/research-mcp/src/config.js";
 import { previousSpendStateSchema } from "./helpers/previous-spend-state-schema.js";
 import { createHash } from "node:crypto";
@@ -1688,14 +1691,16 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     // earlier clarification, and the plan then rested on words the person had not written in that chat.
     expect(ASKED_REQUEST).toContain("Give only what they wrote in this conversation: nothing from memory or from " +
       "earlier conversations, and no note or explanation of yours.");
-    // Any other account, and a dev account while the planner is off or absent, is asked for nothing more.
+    // Every account needs the actual named-video link to bind its reading exception; only the paid planner requests all question messages.
     const person = await on.call({ action: "inspect" }, "auth0|person");
-    expect(words(person)).not.toContain("later_inputs.asked");
+    expect(words(person)).toContain("For a named video, give later_inputs.asked");
+    expect(words(person)).not.toContain("AskRigor passes them to that call");
     expect(person.structuredContent).toHaveProperty("next_step", planBuildingLine(false));
     for (const planner of [undefined, { enabled: false, plan: async () => { throw new Error("never"); } } as ResearchPlanner]) {
       const off = await tool(planner);
       const plain = await off.call({ action: "inspect" });
-      expect(words(plain)).not.toContain("later_inputs.asked");
+      expect(words(plain)).toContain("For a named video, give later_inputs.asked");
+      expect(words(plain)).not.toContain("AskRigor passes them to that call");
       expect(plain.structuredContent).toHaveProperty("next_step", planBuildingLine(false));
     }
     expect(laterInputNames("manage_research_access")).toContain("asked");
@@ -3109,21 +3114,26 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
-  it("W62a step 5: a search between own-AI calls does not lose the comparison or full-research permission", async () => {
+  it.each([false, true])("W62a step 5: a search between own-AI calls does not lose the comparison or full-research permission (named video: %s)", async named => {
     const { call, finalize } = await fixture("dev", ["auth0|dev"], { findingsLibrary: false });
     const grant = "Please perform the complete research.";
-    const original = { ...registration, later_inputs: { asked: ["What is known about this symptom?", grant],
-      full_research_authorization: grant } };
+    const original = { ...registration, later_inputs: { asked: [named
+      ? "What is known about this symptom described in https://www.youtube.com/watch?v=fixture-vid?" : "What is known about this symptom?", grant],
+      full_research_authorization: grant, ...(named ? { source_first: "supplied" } : {}) } };
     const first = from(await call(original));
     const initial = verifyResearchReceipt(first, { secret: SECRET });
     if (!initial.ok) throw new Error("First registration must verify.");
     const order = Number(initial.claims.t);
     const search = issueResearchReceipt("pubmed_record", { doi: "10.1000/source-order", read: "abstract", t: order + 1 }, { secret: SECRET });
-    const accepted = await call(submit(first, submitted, original));
+    const reading = issueResearchReceipt("youtube_video_claims", { video: "fixture-vid", t: order + 1 }, { secret: SECRET });
+    const submission = submit(first, submitted, original);
+    const accepted = await call({ ...submission, later_inputs: {
+      ...submission.later_inputs, ...(named ? { source_first: "inspected" } : {}),
+    } });
     expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
     const receipt = from(accepted);
     const checked = await finalize({
-      research_target: original.plainAnswer.researchTarget, receipts: [receipt, search],
+      research_target: original.plainAnswer.researchTarget, receipts: [receipt, ...(named ? [reading] : []), search],
       research_depth: "deep", safety_question: false, treatment_choice: "not_compared",
       community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
       not_relevant_reason: "Synthetic fixture for registration chronology.",
@@ -3142,6 +3152,7 @@ describe("the development trial for planning in the caller", () => {
     const signed = verifyResearchReceipt(receipt, { secret: SECRET });
     expect(signed).toMatchObject({ ok: true, claims: { original_order: String(order) } });
     expect(signed.ok && Number(signed.claims.t)).toBeGreaterThan(order);
+    if (named) expect(signed).toMatchObject({ ok: true, claims: { vids: ["fixture-vid"] } });
   });
 
   it("W62a step 4: binds the source rubric and requires the outcome from the signed registration", async () => {
@@ -3152,6 +3163,7 @@ describe("the development trial for planning in the caller", () => {
     expect(request.version).not.toBe(RESEARCH_PLANNER_RUBRIC_VERSION);
     expect(request.rubric).not.toContain("search the web first");
     expect(request.rubric).toContain("supplied source");
+    expect(request.instruction).toContain("If a needed search is unavailable or you cannot produce a checked plan");
     const token = from(first);
     const plan = { ...lookup, screen_searches: 0 };
     for (const source_first of [undefined, "clarified", "incidental"]) {
@@ -3227,6 +3239,102 @@ describe("the development trial for planning in the caller", () => {
     const ordinary = await call(lookupRegistration);
     expect(ordinary.structuredContent).toMatchObject({ research_plan: { source: "askrigor_planning_call" } });
     expect(seen).toHaveLength(1);
+  });
+
+  it("W62a prints source responses from both paths, keeps urgent action first, and uses only the post-reading lookup", async () => {
+    const output: Record<string, unknown> = {};
+    const capture = (name: string, result: Result) => {
+      output[name] = result;
+      expect(Buffer.byteLength(JSON.stringify(result)), name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
+      expect(JSON.stringify(result.structuredContent).length, name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
+      expect(result.content.at(-1), name).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(Buffer.byteLength(JSON.stringify({ ...result, content: result.content.slice(0, -1) })), name)
+        .toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.chatGptBytes);
+      return result;
+    };
+    const spy = vi.spyOn(heldModule, "heldFor");
+    try {
+      for (const mode of ["off", "dev"]) {
+        const { call } = await fixture(mode);
+        capture(mode + "-inspect", await call({ action: "inspect" }));
+        const original = { ...lookupRegistration, later_inputs: { asked: ["What does XYZ mean in this video? https://www.youtube.com/watch?v=fixture-vid"],
+          source_first: "supplied" } };
+        spy.mockClear();
+        const first = capture(mode + "-register", await call(original));
+        expect(first.isError, words(first)).not.toBe(true);
+        expect(first.content[0]).toMatchObject({ text: expect.stringMatching(/^If the question is about an emergency/) });
+        expect(first.structuredContent?.next_step).toContain("inspect the supplied source");
+        expect(spy).not.toHaveBeenCalled();
+        const receipt = from(first);
+        const menu = { research_target: original.plainAnswer.researchTarget, plain_answer_receipt: receipt,
+          provisional_answer: "XYZ means xylophone tuning.", steering_choice: "none",
+          tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }] };
+        if (mode === "dev") {
+          const refused = capture(mode + "-refused", await call({ ...submit(receipt, lookup, original), later_inputs: {
+            ...submit(receipt, lookup, original).later_inputs, source_first: undefined,
+          } }));
+          expect(refused.isError).toBe(true);
+          const accepted = capture(mode + "-accepted", await call({ ...submit(receipt, lookup, original), later_inputs: {
+            ...submit(receipt, lookup, original).later_inputs, source_first: "inspected",
+          } }));
+          expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+          expect(spy).not.toHaveBeenCalled();
+          capture(mode + "-menu", await call({ action: "plan_research", later_inputs: accepted.structuredContent?.planned_later_inputs }));
+          expect(spy).toHaveBeenCalledWith(expect.anything(), lookup.reply.about + " " + lookup.reply.tasks[0]!.task);
+          spy.mockClear();
+          const fallback = capture(mode + "-unavailable", await call({ ...submit(receipt, { status: "unavailable" }, original),
+            later_inputs: { ...submit(receipt, { status: "unavailable" }, original).later_inputs, source_first: "inaccessible_disclosed" } }));
+          expect(fallback.structuredContent).toMatchObject({ planner_trial: { status: "unavailable" } });
+          expect(spy).not.toHaveBeenCalled();
+        } else {
+          capture(mode + "-refused", await call({ action: "plan_research", later_inputs: { researchMenu: menu } }));
+          capture(mode + "-menu", await call({ action: "plan_research", later_inputs: { researchMenu: menu, source_first: "inspected" } }));
+          expect(spy).toHaveBeenCalledWith(expect.anything(), "XYZ means xylophone tuning. Check xylophone tuning");
+        }
+        const urgent = capture(mode + "-urgent", await call({ ...original, later_inputs: {
+          asked: ["This invented emergency cannot wait. What does the supplied video say? https://example.org/video"],
+          source_first: "supplied",
+        } }));
+        expect((urgent.content[0] as { text: string }).text.startsWith(URGENT_FIRST)).toBe(true);
+        expect(String(urgent.structuredContent?.next_step).startsWith(URGENT_FIRST)).toBe(true);
+        const long = capture(mode + "-long", await call({ ...original, plainAnswer: {
+          ...original.plainAnswer, researchTarget: "Explain XYZ in the supplied source. " + "long question ".repeat(320),
+        }, later_inputs: { ...original.later_inputs, asked: ["Read the supplied source. " + "long question ".repeat(400)] } }));
+        expect(long.isError, words(long)).not.toBe(true);
+        expect(long.structuredContent?.next_step).toContain("inspect the supplied source");
+        if (mode === "dev") expect(long.structuredContent).toHaveProperty("own_ai_planner");
+        capture(mode + "-ambiguous", await call({ ...lookupRegistration, later_inputs: {
+          asked: ["What does XYZ mean?"], source_first: "ambiguous_term",
+        } }));
+      }
+    } finally {
+      if (process.env.W62A_PRINT_OUTPUTS) writeFileSync(process.env.W62A_PRINT_OUTPUTS, JSON.stringify(output, null, 2));
+      spy.mockRestore();
+    }
+  });
+
+  it("W62a ordinary response comparison capture (no supplied source or ambiguity)", async () => {
+    const snapshots: Record<string, unknown> = {};
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "off");
+    const ordinary = await tool(undefined);
+    const plain = await ordinary.call(lookupRegistration);
+    snapshots.ordinaryRegister = plain;
+    snapshots.ordinaryMenu = await ordinary.call({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(plain),
+      steering_choice: "none", tasks: [{ task: "Read the comparative article", kind: "full_text", could_change: "conclusion", sources: 1 }],
+    } } });
+    const { call } = await fixture("dev");
+    const first = await call(lookupRegistration);
+    snapshots.ownAiRegister = first;
+    const accepted = await call(submit(from(first), lookup, lookupRegistration));
+    snapshots.ownAiAccepted = accepted;
+    snapshots.ownAiMenu = await call({ action: "plan_research", later_inputs: accepted.structuredContent?.planned_later_inputs });
+    for (const response of Object.values(snapshots) as Result[]) expect(response.isError, words(response)).not.toBe(true);
+    if (process.env.W62A_ORDINARY_SNAPSHOT) {
+      // Receipts are newly signed each call, including the intentional chronology claim. Compare every other byte.
+      const normalized = JSON.stringify(snapshots).replace(/rr1~[^\s"\\]+/gu, "<signed-receipt>");
+      writeFileSync(process.env.W62A_ORDINARY_SNAPSHOT, normalized);
+    }
   });
 
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.

@@ -1907,10 +1907,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // inspect is as with the call off, and says nothing of the pause, so the person's AI is not told of a test.
       const ownAi = plain !== undefined && plannerTrialArm(options, accountKey, devAccount) === "own_ai";
       const planned = plain !== undefined && !ownAi && activePlanner(options, accountKey, devAccount) !== undefined;
-      const askedRequest = ownAi && additionsWindowOpen(options, accountKey, devAccount)
-        ? "Except for source-first questions, tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
-          "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
-          "give later_inputs.asked with only their messages about this question from this conversation, word for " +
+      const transferDisclosure = ownAi && additionsWindowOpen(options, accountKey, devAccount)
+        ? "Except for source-first questions, tell the person that AskRigor may send their words about this question from this conversation, the quick answer and its claims, the question and " +
+          "framing, and your checked plan to Anthropic to suggest missing research tasks."
+        : undefined;
+      const askedRequest = transferDisclosure !== undefined
+        ? "For register_plain_answer, give later_inputs.asked with only their messages about this question from this conversation, word for " +
           "word and in order. Leave out earlier conversations, memories and your own notes."
         : planned ? ASKED_REQUEST : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
@@ -1955,7 +1957,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
@@ -1991,7 +1993,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference, transferDisclosure].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
@@ -2020,7 +2022,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ok: true,
           access,
           ...(plain === undefined ? {} : { plainAnswer: { requested: true, note: plain.note } }),
-          ...(parsed.action === "inspect" && plainRequest !== undefined ? { plain_answer_request: plainRequest } : {}),
+          ...(parsed.action === "inspect" && plainRequest !== undefined ? { plain_answer_request: [transferDisclosure, plainRequest].filter(Boolean).join(" ") } : {}),
           ...(settings === undefined ? {} : { detailedLessonReports: settings.detailedLessonReports }),
           // switch: findings-save-off
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
@@ -2365,6 +2367,8 @@ async function registerPlainAnswer(
     "final check compares the answer with the latest plain answer this account registered for the research target " +
     "before the research's first receipt, so one registered after research began is not compared; if one for this " +
     "research target was registered before the research began, pass that receipt too. " +
+    (namedVideos.length === 0 ? "" : "A signed reading of a YouTube video the person named does not count as research elsewhere; " +
+      "other research receipts do. ") +
     // Owner answer 413a (the review of 24 Nov 2026, F3): AskRigor's own plan (lane) has accounted for the claims, and is to
     // be sent as it is; where there is none, the AI's menu does.
     (accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)

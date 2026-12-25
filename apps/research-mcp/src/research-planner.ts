@@ -510,7 +510,8 @@ export function researchPlannerRubric(rules: PlannerRules): { text: string; vers
       "Then use up to two web searches only for what remains open; zero when nothing remains for the initial screen. " +
       "If a claim, figure or comparison remains unclear, use the search to find who makes it and what exactly it compares. " +
       "In about, state the meaning the research takes and the nearest one it leaves out (or conditional meanings), two sentences " +
-      "at most, under 60 words. If the registered target or quick answer rests on another reading, say so; keep the signed target.\n\n");
+      "at most, under 60 words. If the registered target or quick answer rests on another reading, say so; keep the signed target.\n\n")
+    .replace("never replaces your own search in step 1", "never replaces your source or term check or any needed search in step 1");
   return { text, version: ordinary.version + "+source-first.1" };
 }
 /** The rubric with the claims' accounting alone (owner answer 413a). Any account without it plans with the rubric itself. */

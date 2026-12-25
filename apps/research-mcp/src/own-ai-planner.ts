@@ -77,7 +77,7 @@ export const OWN_AI_REGISTER_DEV = URGENT_FIRST + " Use your authenticated local
 export function sourceOwnAiRegister(before: Prerequisite, dev: boolean): string {
   const ordinary = dev ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   return URGENT_FIRST + " " + sourceReading(before) +
-    "Then screen only what remains open and make the plan with own_ai_planner. " +
+    "Then screen only what remains open." +
     ordinary.slice(URGENT_FIRST.length).replace("Wait for the plan check before deep research.",
       "Wait for the plan check before further research.") +
     " With the submission, replace the declaration with later_inputs.source_first=" + SOURCE_FIRST_RETRY[before] +
@@ -149,8 +149,9 @@ export function ownAiPlannerRequest(rules: PlannerRules, receipt: string,
       REQUIREMENTS_GUIDANCE,
       ...(before === undefined ? [dev === undefined ? OWN_AI_REGISTER : OWN_AI_REGISTER_DEV] : []),
       "Keep the final check. A lookup can use the light lane for a named source. " +
-      (before === undefined ? "If you cannot use your own web search " : "If a needed search is unavailable ") +
-      "or produce a checked plan, submit only status unavailable and the same receipt in own_ai_plan." +
+      (before === undefined ? "If you cannot use your own web search " : "If a needed search is unavailable or you cannot ") +
+      (before === undefined ? "or produce a checked plan, " : "produce a checked plan, ") +
+      "submit only status unavailable and the same receipt in own_ai_plan." +
       (before === undefined ? "" : " Give the actual source_first result beside own_ai_plan even when unavailable."),
     ].join(" "),
   };
