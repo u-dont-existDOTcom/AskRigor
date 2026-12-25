@@ -1639,13 +1639,67 @@ function countsLine(finding: ShownFinding): SafeHtml {
   return html`${withoutEndPunctuation(entry.outcome)}: ${outOf100(option.events / option.total)} in 100 with ${option.name}, ${outOf100(comparator.events / comparator.total)} in 100 with ${comparator.name}, over ${withoutEndPunctuation(entry.followUp)}.`;
 }
 
-/** The sources a reader text's numbers come from, as links built from their identifiers. */
-function numbersFromLine(identifiers: readonly string[]): SafeHtml | "" {
-  const links = identifiers.flatMap((identifier) => {
+type ReaderSourceLink = { href: string; text: string };
+interface ReaderSourceGroup {
+  links: ReaderSourceLink[];
+  numberLinks: ReaderSourceLink[];
+  title: string | null;
+  year: number | null;
+  summaryOnly: boolean;
+}
+
+function readerSourceLink(identifier: { scheme: string; value: string }): ReaderSourceLink | undefined {
+  const names = { doi: "DOI record", pmid: "PubMed record", pmcid: "PubMed Central record", nct: "ClinicalTrials.gov record" };
+  if (!Object.hasOwn(names, identifier.scheme)) return undefined;
+  const link = sourceLink(identifier);
+  return link === undefined ? undefined : { href: link.href,
+    text: `${names[identifier.scheme as keyof typeof names]} ${identifier.value}` };
+}
+
+/** Join only exact canonical links, including source families the public record already groups together. */
+function readerSources(finding: ShownFinding): ReaderSourceGroup[] {
+  const groups: ReaderSourceGroup[] = [];
+  const distinct = (links: ReaderSourceLink[]) => [...new Map(links.map(link => [link.href, link])).values()];
+  for (const entry of finding.sources) {
+    const links = distinct(entry.identifiers.flatMap(id => readerSourceLink(id) ?? []));
+    if (links.length === 0) continue;
+    const matches = groups.filter(group => group.links.some(link => links.some(other => other.href === link.href)));
+    const group: ReaderSourceGroup = {
+      links: distinct([...matches.flatMap(match => match.links), ...links]),
+      numberLinks: [], title: matches.find(match => match.title !== null)?.title ?? (entry.title?.trim() || null),
+      year: matches.find(match => match.year !== null)?.year ?? entry.year,
+      summaryOnly: false,
+    };
+    if (matches.length === 0) groups.push(group);
+    else {
+      const first = groups.indexOf(matches[0]!);
+      for (const match of matches) groups.splice(groups.indexOf(match), 1);
+      groups.splice(first, 0, group);
+    }
+  }
+  for (const identifier of finding.reader?.numbersFrom ?? []) {
     const at = identifier.indexOf(":");
-    const link = at < 0 ? undefined : sourceLink({ scheme: identifier.slice(0, at), value: identifier.slice(at + 1) });
-    return link === undefined ? [] : [html`<a href="${link.href}">${link.text}</a>`];
-  });
+    const link = at < 0 ? undefined : readerSourceLink({ scheme: identifier.slice(0, at), value: identifier.slice(at + 1) });
+    if (link === undefined) continue;
+    let group = groups.find(candidate => candidate.links.some(other => other.href === link.href));
+    if (group === undefined) {
+      group = { links: [link], numberLinks: [], title: null, year: null, summaryOnly: true };
+      groups.push(group);
+    }
+    if (!group.numberLinks.some(other => other.href === link.href)) group.numberLinks.push(link);
+  }
+  return groups;
+}
+
+function namedReaderLinks(group: ReaderSourceGroup, links: ReaderSourceLink[]): SafeHtml {
+  return joined(links.map((link, index) => html`<a href="${link.href}">${index === 0
+    ? `${group.title ?? link.text}${group.year === null ? "" : ` (${group.year})`}` : link.text}</a>`), " · ");
+}
+
+/** Only the named sources of the summary's figures, with a link for each supplied identifier. */
+function numbersFromLine(groups: ReaderSourceGroup[]): SafeHtml | "" {
+  const links = groups.filter(group => group.numberLinks.length !== 0)
+    .map(group => namedReaderLinks(group, group.numberLinks));
   return links.length === 0 ? "" : html`<p class="meta">Numbers from: ${joined(links, " · ")}</p>
 `;
 }
@@ -1681,7 +1735,7 @@ function peoplePicture(finding: ShownFinding): SafeHtml | "" {
  * done; how much, as one big line with the fixed word for how sure beside it, then the detail; how sure, as a grade with
  * its reason; whom it applies to; and what was studied.
  */
-function glanceSection(finding: ShownFinding): SafeHtml {
+function glanceSection(finding: ShownFinding, sources: ReaderSourceGroup[]): SafeHtml {
   const text = finding.reader;
   // A grade with an explicit object is one rating of that proposition, not a second hedge on the big result.
   const scopedRating = text?.sureOf !== undefined && finding.certainty !== null
@@ -1713,7 +1767,7 @@ ${scopedRating}<p>${text.howMuch}</p>`;
 ${researchDayLine(finding)}<dl class="glance-facts">
 ${joined(rows, "\n")}
 </dl>
-${text === undefined ? "" : numbersFromLine(text.numbersFrom)}</section>
+${text === undefined ? "" : numbersFromLine(sources)}</section>
 `;
 }
 
@@ -2015,7 +2069,9 @@ function renderReaderFinding(model: AtlasFindingModel, participationView?: Atlas
   }
   if (finding.researchCheckedOn !== null) dates.push(html`Research last checked ${day(finding.researchCheckedOn)}`);
   if (finding.askrigorVersion !== null) dates.push(html`AskRigor ${finding.askrigorVersion}`);
-  const sources = finding.sources.map(source).filter((item): item is SafeHtml => item !== "");
+  const sourceGroups = readerSources(finding);
+  const sources = sourceGroups.map(group => html`<li>${namedReaderLinks(group, group.links)}${group.summaryOnly
+    ? " — used for the summary above" : ""}</li>`);
   const question = text !== undefined ? html`<p class="question"><span class="eyebrow">The question</span> ${text.question}</p>`
     : finding.question !== null ? html`<p class="question"><span class="eyebrow">The question</span> ${personText(finding, "question")}</p>`
       : "";
@@ -2067,7 +2123,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${wideContext(tags)}
-${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>

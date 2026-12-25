@@ -597,7 +597,7 @@ describe("a finding's page in the reader layout, next version", () => {
   it("folds the research record, the sources and how the page was made, keeping their words", () => {
     const html = page(finding({ reader: READER_WITH_STUDIES }));
     expect(html).toContain('<details class="fold" id="recorded">\n<summary><h2>The finding as the research recorded it</h2></summary>');
-    expect(html).toContain('<details class="fold" id="sources">\n<summary><h2>Sources (1)</h2></summary>');
+    expect(html).toContain('<details class="fold" id="sources">\n<summary><h2>Sources (2)</h2></summary>');
     expect(html).toContain('<details class="fold made" id="made">\n<summary><h2>How this page was made</h2></summary>');
     expect(html).toContain("In the zentarine cohort the association attenuated");
     expect(html).not.toMatch(/<details[^>]* open/u);
@@ -864,4 +864,46 @@ it("W76 point 4: list, map and history use the same page-review label only with 
     expect(atlasReaderLayout.run(false, draw)).toContain("Checked by supervisors");
     expect(atlasReaderLayout.run(false, draw)).not.toContain("Page checked");
   }
+});
+
+describe("W76 point 5: sources behind the numbers and the record", () => {
+  const show = (shown: ShownFinding) => renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const sourceSection = (html: string) => html.slice(html.indexOf('id="sources"'), html.indexOf('id="made"'));
+  it("uses names, merges a known source's identifiers, labels summary-only papers, and keeps every valid link", () => {
+    const shown = finding({ reader: { ...READER, numbersFrom: ["pmid:12345678", "doi:10.5555/zentarine.2025.1", "pmid:12345678",
+      "pmcid:PMC1234567", "nct:NCT12345678", "doi:10.5555/other.1", "https://invalid.example", "toString:123"] },
+      sources: [
+        { title: "Zentarine & Velmor", year: 2025, identifiers: [{ scheme: "doi", value: "10.5555/zentarine.2025.1" }, { scheme: "pmid", value: "12345678" }] },
+        { title: " ", year: null, identifiers: [{ scheme: "pmid", value: "12345678" }, { scheme: "pmcid", value: "PMC1234567" }] },
+        { title: " ", year: 2024, identifiers: [{ scheme: "pmid", value: "98765432" }] },
+        { title: "<img src=x>", year: null, identifiers: [{ scheme: "doi", value: "10.5555/record.1" }] },
+        { title: "Unlinked", year: null, identifiers: [{ scheme: "doi", value: "javascript:alert(1)" }] },
+      ] });
+    const html = show(shown);
+    const sources = sourceSection(html);
+    expect(sources).toContain("Sources (5)");
+    expect(sources).toContain('Zentarine &amp; Velmor (2025)</a>');
+    expect(html.slice(html.indexOf("Numbers from:"), html.indexOf("</section>", html.indexOf("Numbers from:")))).toContain("Zentarine &amp; Velmor (2025)");
+    for (const [label, href] of [
+      ["PubMed record 98765432 (2024)", "https://pubmed.ncbi.nlm.nih.gov/98765432/"],
+      ["PubMed Central record PMC1234567", "https://pmc.ncbi.nlm.nih.gov/articles/PMC1234567/"],
+      ["ClinicalTrials.gov record NCT12345678", "https://clinicaltrials.gov/study/NCT12345678"],
+      ["DOI record 10.5555/other.1", "https://doi.org/10.5555/other.1"],
+      ["&lt;img src=x&gt;", "https://doi.org/10.5555/record.1"],
+    ]) expect(sources).toContain(`<a href="${href}">${label}</a>`);
+    expect(sources.match(/used for the summary above/gu)).toHaveLength(2);
+    expect(sources.match(/href="https:\/\/pubmed.ncbi.nlm.nih.gov\/12345678\//gu)).toHaveLength(1);
+    expect(sources).not.toContain("Unlinked");
+    expect(html).not.toContain("invalid.example");
+    expect(atlasPageProblems(html)).toEqual([]);
+    const legacy = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+    expect(legacy).not.toContain("used for the summary above");
+    expect(legacy).not.toContain("10.5555/other.1");
+  });
+  it("does not add summary-only links when the plain text was held", () => {
+    const changed = { ...BOUND_READER, claim: BOUND_READER.claim + " Changed." };
+    const page = readerPage(changed);
+    expect(page).not.toContain("used for the summary above");
+    expect(page).not.toContain("Numbers from:");
+  });
 });
