@@ -5969,13 +5969,15 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
   const runner = new AtlasFindingPromotionRunner(promotions, { now: tick });
   let sequence = 0;
   const id = () => deterministicUuid(`atlas-queue-failure:${schema}:${++sequence}`);
-  const accept = async () => {
+  const accept = async (question = ATLAS_QUESTION) => {
     const intentId = id();
     const card = 20_000 + sequence;
-    const prepared = prepareAtlasFindingIntent(atlasAccept({
-      wording: `Invented zentarine trial ${card} found a change in relapse.`,
-      bases: ["full_text_audit"], sources: [atlasSource(`10.0000/synthetic-queue-${card}`, tick())],
-    }));
+    const wording = `Invented zentarine trial ${card} found a change in relapse.`;
+    const key = atlasWordingKey(question, wording);
+    const prepared = prepareAtlasFindingIntent({
+      ...atlasAccept({ wording, bases: ["full_text_audit"], sources: [atlasSource(`10.0000/synthetic-queue-${card}`, tick())] }),
+      question, wordingKeys: { card: key, accepted: key },
+    });
     const decision = await review.decide({
       reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1, decision: "accepted",
       cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
@@ -6183,6 +6185,39 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
       const state = await reader.readAtlasState({ publicNumbers: [a] });
       assert(state.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_WRONG_WORDING_ERASED");
       context.checks.push("atlas_queue_paired_erasure_does_not_apply_after_dependency_failed_edit");
+    },
+    erase_invalid_finished: async () => {
+      const a = await makeFinding();
+      const broken = await revise(a, 1, "synthetic-private-test-text");
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = payload_json - 'sources'
+        WHERE intent_id = $1`, [broken.intentId]);
+      await assertFailed(broken.intentId, "CANONICAL_VALUE_INVALID");
+      const before = (await admin.query(`SELECT intent_id, intent_kind, public_number, payload_sha256, status,
+        failure_code, created_at, failed_at FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [broken.intentId])).rows[0];
+      // These are new, valid and correctly versioned decisions made after seeing the edit's failure.
+      const freshEdit = await revise(a, 1, "Invented fresh general wording.");
+      const earlier = await erase(a, 2, "earlier_versions");
+      await assertPromoted(freshEdit.intentId);
+      await assertPromoted(earlier.intentId);
+      const down = await withdraw(a, 2);
+      const forgotten = await erase(a, 3, "all_versions");
+      const unrelated = await accept("Does zentarine affect an unrelated invented relapse measure?");
+      await assertPromoted(down.intentId);
+      await assertPromoted(forgotten.intentId);
+      await assertPromoted(unrelated.intentId);
+      const after = (await admin.query(`SELECT intent_id, intent_kind, public_number, payload_sha256, status,
+        failure_code, created_at, failed_at FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [broken.intentId])).rows[0];
+      const redacted = (await admin.query<{ payload_json: Record<string, unknown>; texts_erased_at: Date | null }>(
+        `SELECT payload_json, texts_erased_at FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [broken.intentId])).rows[0]!;
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const refused = (await review.inspectIntents([a])).find((intent) => intent.intentId === broken.intentId);
+      assert(refused?.status === "FAILED" && refused.failureCode === "CANONICAL_VALUE_INVALID" && refused.payload === null &&
+        isDeepStrictEqual(before, after) && redacted.texts_erased_at !== null &&
+        isDeepStrictEqual(redacted.payload_json, { schema: "askrigor.atlas-erased-unreadable-intent.v1",
+          wording: "[wording removed]" }) &&
+        state.findings[0]!.versions.every(({ erased }) => erased),
+        "ATLAS_QUEUE_VALID_ERASURE_OF_UNREADABLE_FAILED_INTENT_NOT_COMPLETED");
+      context.checks.push("atlas_queue_valid_later_erasure_redacts_an_unreadable_failed_item_without_holding_queue");
     },
     privacy_visibility: async () => {
       const { atlasReview, providers } = await ownerReview();

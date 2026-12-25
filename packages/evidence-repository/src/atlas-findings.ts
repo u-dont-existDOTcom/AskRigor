@@ -650,7 +650,7 @@ function readStoredIntent(input: unknown, expected: { kind: AtlasIntentKind; pub
 }
 
 /** Only known, deterministic failures of reading the stored payload, not arbitrary runtime errors. */
-function invalidStoredIntent(error: unknown): boolean {
+export function invalidStoredIntent(error: unknown): boolean {
   return error instanceof z.ZodError || error instanceof AtlasIntentMismatchError ||
     (error instanceof Error && error.message.startsWith("PROHIBITED_PERSISTENT_KEY path="));
 }
@@ -1195,6 +1195,14 @@ export interface AtlasIntentErasure {
   version: number;
   /** Whether the finding's question now reads as the fixed marker. */
   questionErased: boolean;
+}
+
+/** A failed payload that cannot be read has no trustworthy text fields to erase individually. */
+export const ATLAS_ERASED_UNREADABLE_INTENT = {
+  schema: "askrigor.atlas-erased-unreadable-intent.v1", wording: ATLAS_ERASED_TEXT,
+} as const;
+export function isAtlasErasedUnreadableIntent(payload: unknown): boolean {
+  return stableJson(payload) === stableJson(ATLAS_ERASED_UNREADABLE_INTENT);
 }
 
 /**
@@ -2632,7 +2640,7 @@ function intentFromRow(row: IntentRow): AtlasIntentView {
   let payload: AtlasFindingIntent | null;
   if (textsErasedAt !== null) {
     // An erased, unreadable failed item still must not be treated as a trusted payload.
-    payload = row.status === "FAILED" && row.failure_code === "CANONICAL_VALUE_INVALID"
+    payload = row.status === "FAILED" && isAtlasErasedUnreadableIntent(row.payload_json)
       ? null : row.payload_json as AtlasFindingIntent;
   } else {
     try {

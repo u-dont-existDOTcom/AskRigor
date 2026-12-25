@@ -4,7 +4,10 @@ import { z } from "zod";
 import {
   assertSafeAtlasSchema,
   ATLAS_ERASED_TEXT,
+  ATLAS_ERASED_UNREADABLE_INTENT,
   AtlasWriteConflict,
+  invalidStoredIntent,
+  isAtlasErasedUnreadableIntent,
   atlasErasedIntentPayload,
   atlasPool,
   atlasRunId,
@@ -697,9 +700,14 @@ async function eraseIntentTextsWith(client: PoolClient, erasure: AtlasIntentEras
     intent_id: string;
     public_number: string;
     status: "COMPLETED" | "FAILED";
-    payload_json: AtlasFindingIntent;
+    payload_json: unknown;
+    intent_kind: AtlasStoredIntent["intentKind"];
+    payload_sha256: string;
+    created_at: Date | string;
+    texts_erased_at: Date | null;
   }>(
-    `SELECT intent_id, public_number, status, payload_json FROM atlas_finding_intents
+    `SELECT intent_id, public_number, status, payload_json, intent_kind, payload_sha256::text,
+            created_at, texts_erased_at FROM atlas_finding_intents
       WHERE status <> 'PENDING'
         AND (public_number = $1
              OR (intent_kind IN ('link', 'unlink') AND payload_json ->> 'toPublicNumber' = $1))
@@ -707,8 +715,26 @@ async function eraseIntentTextsWith(client: PoolClient, erasure: AtlasIntentEras
     [erasure.publicNumber],
   );
   for (const row of intents.rows) {
-    const payload = atlasErasedIntentPayload(
-      { publicNumber: row.public_number, status: row.status, payload: row.payload_json },
+    let payload: AtlasFindingIntent | typeof ATLAS_ERASED_UNREADABLE_INTENT | undefined;
+    if (row.status === "FAILED") {
+      // A later valid erasure must not be held up by the same unreadable finished item.
+      // Keep its row metadata and original digest, but erase the untrusted payload rather than trying to
+      // interpret its fields. A readable failed intent still uses the usual field-level erasure.
+      if (row.texts_erased_at !== null && isAtlasErasedUnreadableIntent(row.payload_json)) continue;
+      if (row.texts_erased_at === null) {
+        try {
+          prepareStoredAtlasIntent({
+            intentId: row.intent_id, intentKind: row.intent_kind, publicNumber: row.public_number,
+            payload: row.payload_json, payloadSha256: row.payload_sha256, createdAt: new Date(row.created_at).toISOString(),
+          });
+        } catch (error) {
+          if (!invalidStoredIntent(error)) throw error;
+          payload = ATLAS_ERASED_UNREADABLE_INTENT;
+        }
+      }
+    }
+    payload ??= atlasErasedIntentPayload(
+      { publicNumber: row.public_number, status: row.status, payload: row.payload_json as AtlasFindingIntent },
       applied,
     );
     if (payload === undefined) continue;
