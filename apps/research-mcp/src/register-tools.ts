@@ -3828,6 +3828,11 @@ function defineResearchOperations(
         ledgerMemory.update(ledgerKey, (remembered) =>
           settleFindingsLedger(result, { late: lateFindings, coverage: lateCoverage, remembered })?.remember);
       }
+      if (checkedInput?.community_searches?.some(({ access_boundary }) =>
+        access_boundary === "blocked" || access_boundary === "login_required" || access_boundary === "retrieval_failed")) {
+        result.notes = [...(result.notes ?? []),
+          "If you tried a place through your own search or reader, report what happened as your own report."];
+      }
       // This is reporting guidance, not a finding or a check of any third-party retrieval.
       const reviewRetrievalLimited = checkedInput?.community_searches?.some(({ platform, access_boundary, review_corpora }) =>
         platform === "review_site" &&

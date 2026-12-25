@@ -140,7 +140,7 @@ import {
   type SourceReading
 } from "./findings/research-behind.js";
 // How two links to one thread compare, and the digest a forum_thread_read receipt signs: kept apart, so the save reads them too.
-import { comparableUrl, forumSiteDigest, forumThreadDigest, isSignedSubreddit, NON_THREAD_PARAMETER } from "./forum-thread-links.js";
+import { comparableUrl, forumPageDigest, forumSiteDigest, forumThreadDigest, isSignedSubreddit, NON_THREAD_PARAMETER } from "./forum-thread-links.js";
 import {
   discoveryQueryDigest,
   issueResearchReceipt,
@@ -2585,6 +2585,14 @@ export function finalizeResearch(
     const states = forumSiteStates.get(text(claims.sd)) ?? new Set<string>();
     states.add(text(claims.s));
     forumSiteStates.set(text(claims.sd), states);
+    // A shared platform host is not one community. Keep exact page stops (legacy receipts have only the thread digest).
+    const page = text(claims.w), thread = text(claims.u);
+    const key = page !== "" ? `page:${page}` : thread !== "" ? `thread:${thread}` : undefined;
+    if (key !== undefined) {
+      const pageStates = forumSiteStates.get(key) ?? new Set<string>();
+      pageStates.add(text(claims.s));
+      forumSiteStates.set(key, pageStates);
+    }
   }
   const readerStops = (search: CommunitySearch) => readerStopsAt(search, forumSiteStates);
   const unsearchableSubreddits = new Set(verified.filter(({ kind, claims }) => kind === "forum_search" &&
@@ -8249,8 +8257,10 @@ const FITTING_READER_STOPS: Readonly<Record<string, ReadonlySet<string>>> = {
 /** What the page reader's receipts show stopped it at an entry's site, and whether that backs the entry's boundary. */
 interface ReaderStops { states: string[]; fits: boolean }
 function readerStopsAt(search: CommunitySearch, siteStates: ReadonlyMap<string, ReadonlySet<string>>): ReaderStops {
+  const sharedHost = PLATFORM_HOSTS[search.platform] !== undefined;
   const sites = new Set([search.url, ...search.threads_read.map(({ url }) => url)]
-    .flatMap((url) => url === undefined ? [] : [forumSiteDigest(url)])
+    .flatMap((url) => url === undefined ? [] : sharedHost
+      ? [`page:${forumPageDigest(url)}`, `thread:${forumThreadDigest(url)}`] : [forumSiteDigest(url)])
     .filter((site): site is string => site !== undefined));
   const states = [...new Set([...sites].flatMap((site) => [...siteStates.get(site) ?? []]))].sort();
   const fitting = search.access_boundary === undefined ? undefined : FITTING_READER_STOPS[search.access_boundary];
@@ -8868,32 +8878,31 @@ function communityCoverage(
     // Recorded, so a community the user named is not asked for again, but no discussion pool of its own.
     if (search.access_boundary === "not_found") unfound.add(key);
     if (search.access_boundary === "not_found" || search.access_boundary === "supplied_by_user") unsearched.add(key);
-    // A forum's or a patient organization's site, which the reader is made to read, refused or couldn't serve the pages
-    // of a community the reader read nothing of only as a receipt of the reader's own stop there shows, and only one whose
-    // state fits the declared boundary (the owner regressions on #412's build, judged 6 Nov 2026: q135-urgent declared
-    // National Snakebite Support blocked with no read of it tried, and its limit said the community blocked access; the
-    // review of #421: a thread declared from the AI's own search turned this off, and so did a receipt whatever it said).
-    // Without one, the limit says only what wasn't read, and a note asks for the reader's attempt. A note, as the
-    // communities' other receipt notes are.
-    const stops = search.access_boundary !== undefined && ATTEMPTED_BOUNDARIES.has(search.access_boundary) &&
-      SITE_READER_PLATFORMS.has(search.platform) && !readByReader.has(key) ? readerStops(search) : undefined;
+    // Every attempted-access reason needs a fitting verified stop; a successful read of another page is
+    // not evidence of a failed attempt. Keep the existing advisory only on the paths the reader serves.
+    const stops = search.access_boundary !== undefined && ATTEMPTED_BOUNDARIES.has(search.access_boundary)
+      ? readerStops(search) : undefined;
+    const reviewsRead = search.platform === "review_site" && site !== undefined && reviewSitesWithReads.has(site);
+    const partial = withThreads.has(key) || reviewsRead;
     if (stops !== undefined && !stops.fits) {
-      out.addStep("research", stops.states.length === 0
-        ? joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, `,
-          "but no receipt in this call shows AskRigor's reader tried its site: try one of its pages with read_forum_thread, ",
-          "which signs what stops it, and pass that research_receipt; if no read of it was tried, leave it out of ",
-          "community_searches and name it in open_leads as a community not reached.")
-        : joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, but `,
-          rule`AskRigor's reader was stopped at its site only as ${stops.states.join(", ")}, which that boundary doesn't fit: `,
-          "give the boundary that fits (blocked for blocked or robots_disallowed; login_required for login_required; ",
-          "retrieval_failed for unavailable, not_found or needs_a_browser), or try another of its pages."));
+      if (SITE_READER_PLATFORMS.has(search.platform) && !readByReader.has(key)) {
+        out.addStep("research", stops.states.length === 0
+          ? joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, `,
+            "but no receipt in this call shows AskRigor's reader tried its site: try one of its pages with read_forum_thread, ",
+            "which signs what stops it, and pass that research_receipt; if no read of it was tried, leave it out of ",
+            "community_searches and name it in open_leads as a community not reached.")
+          : joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, but `,
+            rule`AskRigor's reader was stopped at its site only as ${stops.states.join(", ")}, which that boundary doesn't fit: `,
+            "give the boundary that fits (blocked for blocked or robots_disallowed; login_required for login_required; ",
+            "retrieval_failed for unavailable, not_found or needs_a_browser), or try another of its pages."));
+      }
       out.requireLimit(rule`${name} was not read here; say so, without a reason no receipt shows.`,
-        withThreads.has(key)
+        partial
           ? `${completedCaveat("Some pages of a community were not read here:", name)} Reports on those pages are not included.`
           : `${completedCaveat("A community not read here:", name)} Reports there are not included.`);
     } else if (search.access_boundary !== undefined) {
-      const reviewsRead = search.platform === "review_site" && site !== undefined && reviewSitesWithReads.has(site);
-      const pagesLeft = readByReader.has(key) || reviewsRead ? pagesLeftCaveat(name, search.access_boundary) : undefined;
+      const pagesLeft = (stops !== undefined ? partial : readByReader.has(key) || reviewsRead)
+        ? pagesLeftCaveat(name, search.access_boundary) : undefined;
       out.requireLimit(
         pagesLeft !== undefined ? rule`Some pages of ${name}, a community read here, stopped at an access boundary (${search.access_boundary}); say so.` : search.access_boundary === "supplied_by_user" ? rule`The user supplied reports from ${name}; AskRigor did not search that community itself.` : search.access_boundary === "no_relevant_results" ? rule`The search of ${name} found no relevant reports; say so.` : search.access_boundary === "not_found" ? rule`${name} could not be found; say so.` : rule`The search of ${name} ended at an access boundary (${search.access_boundary}); say so.`,
         pagesLeft ?? boundaryCaveat(name, search.access_boundary)
