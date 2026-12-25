@@ -587,12 +587,12 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     findingDigest: "a99667490071a3d4d0d4ed304a94850de595041d78c4b6d66c01c20307501018",
     title: "Fewer bowel cancers among people invited to colonoscopy, though most didn't go",
     question: "Does being invited to one colonoscopy, a camera check of the bowel, lower the chance of getting or dying of bowel cancer?",
-    howMuch: "Over 13 years: bowel cancer in 1.46 in 100 invited vs 1.80 not invited: 3.4 fewer in 1,000 (likely 1.7–5.4). Only 42 in 100 invited went. If all went, authors estimate 1.00 in 100: 8 fewer in 1,000 (likely 3.3–12.4), not measured. Bowel cancer deaths: 0.41 vs 0.47 in 100 (range 1.6 fewer to 0.4 more in 1,000); no clear drop.",
+    howMuch: "Over 13 years (measured): bowel cancer in 1.46 in 100 invited vs 1.80 not invited: 3.4 fewer in 1,000 (likely 1.7–5.4). Only 42 in 100 invited went. Bowel cancer deaths: 0.41 vs 0.47 in 100 (1.6 fewer to 0.4 more in 1,000); no clear drop. If all went, authors estimate 1.00 in 100: 8 fewer in 1,000 (likely 3.3–12.4), not measured.",
     sureOf: "being invited to one colonoscopy lowers the chance of getting bowel cancer",
     howSureWhy: "A large randomized invitation trial; low attendance limits what it says about taking the test, not invitation. Too few bowel cancer deaths to show a clear difference.",
     who: "People aged 55 to 64 in Norway, Poland and Sweden, never screened before and invited once. Not about other ages, repeat colonoscopies, colonoscopy for symptoms or people at high risk.",
     studied: "A trial that drew lots among people aged 55 to 64: 1 in 3 was invited to one colonoscopy, the others to nothing. Results cover 84,583 people in Norway, Poland and Sweden over 13 years. Dutch data (1 in 9 people, from both groups) weren't available.",
-    means: "The estimated benefit if all attended rests on assumptions; actual benefit for a person who goes and any effect on bowel cancer deaths remain uncertain. Of 11,843 screened in Norway, Poland and Sweden, 15 had major bleeding after a growth (polyp) was removed, none a hole in the bowel (one in excluded Dutch data), and none died of screening within 30 days. A US review found about 3 holes in 10,000. Of 9,201 answering, 20 in 100 had moderate or severe test pain. Four trials of lower-bowel checks found about 1 fewer bowel cancer death per 1,000 invited over 15 years; this trial's range allows that. None of this shows which test is better.",
+    means: "The estimated benefit if all attended rests on assumptions; actual benefit for a person who goes and any effect on bowel cancer deaths remain uncertain. Of 11,843 who had the test in Norway, Poland and Sweden, 15 had major bleeding after a growth (polyp) was removed, none a hole in the bowel (one in excluded Dutch data), and none died of screening within 30 days. A US review found about 3 holes in 10,000. Of 9,201 answering, 20 in 100 had moderate or severe test pain. Four trials of lower-bowel checks found about 1 fewer bowel cancer death per 1,000 invited over 15 years; this trial's range allows that. None of this shows which test is better.",
     wouldChange: "Longer follow-up of bowel cancer deaths here, though the authors aren't sure a clear drop will show. A Swedish trial with an uninvited group saw no drop in bowel cancers after about 5 years (too soon to tell); it will count deaths to the end of 2030. Long-term harm counts in both groups.",
     numbersFrom: [
       "doi:10.1016/s0140-6736(26)00508-8",
@@ -661,7 +661,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     ],
     written: "2026-12-24",
     checkedBy: "Written by Claude Opus 5.5 from the full paper and checked by Gemini 4 (Google) on 1 Dec 2026. Reworded by Claude Opus 5.6 with only the abstract open. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
-    howMuchLine: "Docetaxel in the blood with the supplements: 42% less in round one, 35% less in round two; may be chance, effect on cancer unknown"
+    howMuchLine: "Blood docetaxel with supplements vs chemo alone: round one 42% less, round two 35% less; may be chance, cancer effect unknown"
   },
   "P-1221": {
     findingDigest: "54af6e5d57aee300e40d74396cc3a8ffe36deb8a4d680eb9460f66c93401b9e4",
@@ -772,7 +772,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     ],
     written: "2026-12-24",
     checkedBy: "Written by Claude Opus 5.6 from both papers, a 2026 abstract and the trial register; finding checked against its sources by one other Claude agent. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
-    howMuchLine: "Month-long studies, 10 men each, no untreated men: testosterone up 18%, and 23% (can't be checked)"
+    howMuchLine: "A month, 10 men each, all took it: testosterone up 18% in older, 23% in younger (can't be checked)"
   },
   "P-1185": {
     title: "One survey, no comparison: most patients' dental pain eased after leaf rinse",
@@ -946,7 +946,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     ],
     written: "2026-12-24",
     checkedBy: "Written by Claude Opus 5.6 from the second author's thesis on this study and the paper's abstract; checked by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
-    howMuchLine: "Middle itch score (0–10): 4.25 before, 0 on day 6 (21 of 22 counted); all used a cream too, no comparison group"
+    howMuchLine: "Day 6: 21 of 22 counted; middle itch score (0–10) 4.25 before, 0 then; all used cream too, no comparison group"
   },
   "P-1153": {
     title: "In one trial, berberine eased IBS diarrhea; it mostly returned after stopping",
@@ -1001,7 +1001,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     findingDigest: "d748b7daa463eac46f0d50f2e7b81fcc94bb50b1d14c74a9250271e8865ffd1f",
     title: "Constipated women with urine leaks: one trial favoured biofeedback over ankle stimulation",
     question: "For women with both hard-to-empty bowels and urine leaks when they cough or strain, does biofeedback training or electrical stimulation at the ankle help more?",
-    howMuch: "After 15 sessions, average constipation score (0–30, lower better) fell from about 17 to 6 with biofeedback (a probe in the anus shows muscles at work, teaching relaxation when pushing), only to 16 with ankle stimulation and to 7 with both. The paper doesn't say how many women improved, how noticeable the scores were or what happened later.",
+    howMuch: "After 15 sessions, average constipation score (0–30, lower better) fell from about 17 in each group: to 6 with biofeedback (a probe in the anus shows muscles at work, teaching relaxation when pushing), to 16 with ankle stimulation and to 7 with both. The paper doesn't say how many women improved, how noticeable the scores were or what happened later.",
     sureOf: "biofeedback helps constipation more than ankle stimulation in women who also leak urine",
     howSureWhy: "One small trial. The women knew their treatment and rated their own symptoms, 15 of 102 weren't counted, the bowel problem was judged from symptoms, and other small trials point both ways.",
     who: "Women aged 18 to 60 with long-standing constipation and straining plus urine leaks on coughing or effort, whom drugs and diet changes hadn't helped enough. No men, and no one with just one problem.",
@@ -1018,7 +1018,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     ],
     written: "2026-12-24",
     checkedBy: "Written by Claude Opus 5.6 from the whole trial and parts of three papers; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
-    howMuchLine: "Constipation score (0–30): 17 to 6 with biofeedback (muscle-control training), to 16 with ankle stimulation; other trials differ"
+    howMuchLine: "Constipation score (0–30): 17 to 6 with biofeedback (muscle-control training); ankle stimulation 17 to 16. Other trials differ"
   },
   "P-1093": {
     title: "Far fewer healed ulcers came back on DMSO in one old trial",
@@ -1057,7 +1057,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     findingDigest: "8a6783822643cdb7ade8df1a2805b5e25c5f5443914a63e8a4cb2fde0917a4cf",
     title: "One trial: diet advice may cut symptom days in cold-prone toddlers",
     question: "Can eating green vegetables, beef, whole milk and butter help toddlers who keep catching colds?",
-    howMuch: "In the trial's last 3 months, half the children had at most 4.8 days a month with 2 or more symptoms on the advice, 7.7 without: about 3 fewer, over a third. Over 6 months the number of colds (5.7 against 6.8) didn't clearly differ. Antibiotics: 17 in 100 with advice, 45 without; parents knew their group and may have asked less.",
+    howMuch: "In the last 3 months, half in the advice group had at most 4.8 days a month with 2 or more symptoms; half in the other group at most 7.7: about 3 fewer, over a third. Over 6 months the number of colds (5.7 against 6.8) didn't clearly differ. Antibiotics: 17 in 100 with advice, 45 without; parents knew their group and may have asked less.",
     sureOf: "diet advice cuts days with cold symptoms in toddlers who often catch colds",
     howSureWhy: "One small trial by the diet's designers. Parents knew their group and kept the diaries, which can skew results, and the gap in symptom days could still be chance.",
     who: "Dutch children aged 1 to 4 sent to a hospital clinic for repeated colds (at least 3 in 3 months), with no milk allergy, immune problem or special diet. Not tested in older children or adults.",
@@ -1069,7 +1069,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     ],
     written: "2026-12-24",
     checkedBy: "Written by Claude Opus 5.6 from the trial's full text; the finding was checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
-    howMuchLine: "Days/month with 2+ cold symptoms: 4.8 with diet advice, 7.7 without; preventing colds not shown"
+    howMuchLine: "Days/month with 2+ cold symptoms: advice group 4.8, other group 7.7; preventing colds not shown"
   },
   "P-1041": {
     findingDigest: "05e1c3be5db1fbfe3757aa5d837c2f9192bd82b4331014a9983476bf60d729a8",
@@ -1260,7 +1260,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howSureWhy: "The pack, SAVA's old shop page and the trial's register entry mostly fit together, though the shop's chart doesn't match the paper. No document we found says outright the tested tablet was Mussk.",
     who: "Anyone checking whether Mussk was the tested tablet in men aged 21–50 with erection problems. Later tablets may have another recipe.",
     studied: "Documents, not patients: the paper on a 90-day trial at four sites in India (85 men finished), its entry in India's trial register, photos of the Mussk pack and SAVA's archived shop pages.",
-    means: "The paper's text gives no brand name, but a lab chart in it reads \"Musk_25\", a weak clue. India's public trial list gives only a code, SHL 1046. A 2022 SAVA shop advert set Mussk against a dummy over 90 days, in a chart with no figures that doesn't match the paper. The register names Savesta, SAVA's US company, as paying; the paper thanks SAVA for funding, yet also says it got none. Seven of its nine authors work at SAVA. This page's research question also named Nan Bao, an unrelated Chinese capsule. In 2019 Malaysia found the Viagra drug in two Nan Bao products, and in one the Cialis drug too: risky with nitrate heart medicines. That says nothing about Mussk.",
+    means: "The paper's text gives no brand name, but a lab chart in it reads \"Musk_25\", a weak clue. India's public trial list gives only a code, SHL 1046. A 2022 SAVA shop advert set Mussk against a dummy over 90 days, in a chart with no figures that doesn't match the paper. The register names Savesta, SAVA's US company, as paying; the paper thanks SAVA for funding, yet also says it got none. Seven of its nine authors work at SAVA. Unrelated product: the research question also named Nan Bao, a Chinese capsule. In 2019 Malaysia found the Viagra drug in two Nan Bao products, and in one the Cialis drug too: risky with nitrate heart medicines. That says nothing about Mussk.",
     wouldChange: "A statement from SAVA that the tested tablet was, or wasn't, Mussk, and whether the recipe changed after the trial, since the pack shows less white musli than the paper.",
     numbersFrom: [
       "doi:10.7759/cureus.79613"
@@ -1359,7 +1359,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     question: "If someone mentions no jaw clenching after taking MDMA (ecstasy), does that mean they have no other complaints, such as fatigue?",
     howMuch: "In the week after either of two sessions, 12 of 13 on MDMA mentioned fatigue. Only 1 didn't, so at least 4 of the 5 who never mentioned jaw trouble in those weeks mentioned fatigue. On placebo (dummy drug), 3 of 5 mentioned fatigue. Too few people to show MDMA caused it.",
     sureOf: "fatigue can follow MDMA even when no jaw trouble is mentioned",
-    howSureWhy: "Fairly sure that the answer is no: the trial's own counts show it. Not sure how often it happens: the trial was tiny and noted only what people brought up themselves.",
+    howSureWhy: "Fairly sure fatigue can follow without a jaw report: the trial's own counts show it. Not sure how often: the trial was tiny and noted only what people brought up.",
     who: "Adults with anxiety about a life-threatening illness, nearly all with a tumor, who took a known dose of MDMA in a clinic. It didn't study people who take ecstasy elsewhere.",
     studied: "A California trial, 2015 to 2018, gave 18 adults MDMA (13) or placebo (5) at random in two therapy sessions. Staff noted complaints people brought up then and in daily calls for 7 days after each. For comparison only: a 2026 Swiss study of 23 healthy people.",
     means: "No jaw complaint isn't proof of a relaxed jaw; this trial can't say whether a truly relaxed jaw means less fatigue. It doesn't show MDMA caused the fatigue, which alone isn't proof of nerve damage. We found no study of magnesium against MDMA jaw clenching. At least 2 of the 13 mentioned clenching in a session and fatigue in a week after, but no jaw trouble in those weeks (maybe another session). A Swiss study asked 23 people about 50 complaints: in the first days after MDMA plus an extra dose, 16 had no clenching or grinding; at least 8 of them were tired. Tired then: 15 of 23; after placebo 10; before MDMA 14. MAPS, which promotes MDMA therapy, paid for the California trial and helped analyze and write it.",
@@ -1375,7 +1375,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1342": {
     findingDigest: "0427f7cba051c1660d8ceaa262966f0b8ec4943f5b917a60fcdc115bdce13806",
     title: "No reported jaw clenching on MDMA doesn't rule out later fatigue",
-    question: "Does having no jaw clenching on MDMA (ecstasy) rule out fatigue in the week after?",
+    question: "If someone on MDMA (ecstasy) reports no jaw clenching, does that rule out fatigue in the week after?",
     howMuch: "In this trial, 13 of 26 people reported no jaw trouble in the sessions. In the week after, all but 3 of the 26 reported fatigue, so at least 10 of those 13 did; the trial doesn't say who had both. On 30 mg (a low dose, for comparison), none of 7 reported jaw trouble and 6 fatigue; on 75 mg, 4 of 7 jaw trouble and all 7 fatigue; on 125 mg, 9 of 12 jaw trouble and 10 fatigue.",
     sureOf: "fatigue can follow MDMA even when no jaw clenching is mentioned",
     howSureWhy: "The sums follow from the trial's own table. But it had only 26 people, and a complaint was counted only when someone brought it up.",
@@ -1493,7 +1493,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     ],
     written: "2026-12-24",
     checkedBy: "Written by Claude Opus 5.6 from the review's full manuscript and parts of three studies; finding checked against its sources by two other Claude agents. On 25 December 2026 GPT 6.2 (OpenAI) suggested changes; Claude checked each one.",
-    howMuchLine: "Lab speech: a man's variability estimated above a woman's in about 58 of 100 random pairs (50 = even). Recovery speed: not shown"
+    howMuchLine: "Lab speech, worked out from averages: a man's variability is higher in about 58 of 100 pairs (50 = even). Recovery: not timed"
   },
   "P-1351": {
     findingDigest: "628e0c5fca9c91ba3298afb4a93cb46508ae4ee517a9b8c9d151d9cc7188d413",
