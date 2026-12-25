@@ -212,9 +212,52 @@ const literature = new Set(["study_search", "trial_registry"]);
 const community = new Set(["forum_thread", "video_comments"]);
 const lightReading = new Set(["full_text", "trial_registry", "other"]);
 
-/** Shape errors name fields, with no copy of rejected input or caller-supplied extra names. */
-export function ownAiShapeProblems(issues: readonly z.core.$ZodIssue[], field: string): string[] {
-  return issues.slice(0, 12).map(({ path }) => [field, ...path].join(".") + " needs the value specified in the planning instructions.");
+const shapeField = (field: string, path: readonly PropertyKey[] = []) => [field, ...path].join(".");
+const shapeFallback = (field: string) => field + " needs the value specified in the planning instructions.";
+
+/** Use the schema side of the issue, never its default message, input value or extra keys. */
+function ownAiShapeProblem(issue: z.core.$ZodRawIssue, field: string): string {
+  const name = shapeField(field, issue.path);
+  if (issue.input === undefined) return name + " is missing.";
+  if (issue.code === "invalid_union" && Array.isArray(issue.options) && issue.options.length > 0) {
+    // A discriminated union gives the containing object, not the offending discriminator, as input.
+    if (issue.discriminator !== undefined && typeof issue.input === "object" && issue.input !== null &&
+        (issue.input as Record<string, unknown>)[issue.discriminator] === undefined) return name + " is missing.";
+    return name + " must be one of: " + issue.options.join(", ") + ".";
+  }
+  if (issue.code === "invalid_value") return name + " must be one of: " + issue.values.join(", ") + ".";
+  if (issue.code === "unrecognized_keys" && issue.inst instanceof z.ZodObject) {
+    return name + " has a field its shape doesn't have; it takes: " + Object.keys(issue.inst.shape).join(", ") + ".";
+  }
+  if (issue.code === "too_big" || issue.code === "too_small") {
+    const limit = issue.code === "too_big" ? issue.maximum : issue.minimum;
+    const bound = issue.code === "too_big" ? (issue.inclusive ? "at most" : "less than") :
+      (issue.inclusive ? "at least" : "more than");
+    if (issue.origin === "number") return name + " must be " + bound + " " + String(limit) + ".";
+    if (issue.origin === "string" || issue.origin === "array") {
+      return name + " must have " + bound + " " + String(limit) +
+        (issue.origin === "string" ? " characters." : " items.");
+    }
+  }
+  return shapeFallback(name);
+}
+
+function ownAiShapeProblems(issues: readonly z.core.$ZodIssue[], field: string, safeMessages: ReadonlySet<string>): string[] {
+  return issues.slice(0, 12).map(issue => safeMessages.has(issue.message) ? issue.message :
+    shapeFallback(shapeField(field, issue.path)));
+}
+
+/** Read the originating schema while Zod formats the issue, before it discards that metadata.
+ * Only return messages we produced ourselves: a schema-specific or default message may quote the input.
+ */
+export function parseOwnAiShape<T extends z.ZodType>(schema: T, input: unknown, field: string) {
+  const safeMessages = new Set<string>();
+  const parsed = schema.safeParse(input, { error: issue => {
+    const message = ownAiShapeProblem(issue, field);
+    safeMessages.add(message);
+    return message;
+  } });
+  return parsed.success ? parsed : { success: false as const, problems: ownAiShapeProblems(parsed.error.issues, field, safeMessages) };
 }
 
 type SubmittedPlan = Extract<z.output<typeof ownAiPlanSubmission>, { status: "submitted" }>;
@@ -222,8 +265,8 @@ type SubmittedPlan = Extract<z.output<typeof ownAiPlanSubmission>, { status: "su
 export function checkedOwnAiPlan(
   given: SubmittedPlan, personWords: boolean, claims?: readonly string[],
 ): { plan: ResearchPlan } | { problems: string[] } {
-  const parsed = (claims === undefined ? replyShape : claimsReplyShape).safeParse(given.reply);
-  if (!parsed.success) return { problems: ownAiShapeProblems(parsed.error.issues, "own_ai_plan.reply") };
+  const parsed = parseOwnAiShape(claims === undefined ? replyShape : claimsReplyShape, given.reply, "own_ai_plan.reply");
+  if (!parsed.success) return { problems: parsed.problems };
 
   const reply = parsed.data;
   const { open_discovery, open_discovery_not_applicable_reason, community_discovery, options_checklist,

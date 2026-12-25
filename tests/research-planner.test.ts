@@ -3044,6 +3044,90 @@ describe("the development trial for planning in the caller", () => {
       discovery_searches: [] },
   };
 
+  const { reply: submittedReply, ...withoutSubmittedReply } = submitted;
+  const { reply: lookupReply, ...withoutLookupReply } = lookup;
+  const { requirements: _requirements, ...withoutRequirements } = submitted;
+  const unknownSubmissionField = "own_ai_plan has a field its shape doesn't have; it takes: status, receipt, screen_searches, requirements, reply.";
+
+  it.each([
+    { name: "research plan under the wrong field", plan: { ...withoutSubmittedReply, plan: submittedReply },
+      problems: ["own_ai_plan.reply is missing.", unknownSubmissionField] },
+    { name: "lookup plan under the wrong field", plan: { ...withoutLookupReply, plan: lookupReply },
+      problems: ["own_ai_plan.reply is missing.", unknownSubmissionField] },
+    { name: "requirements omitted", plan: withoutRequirements,
+      problems: ["own_ai_plan.requirements is missing."] },
+    { name: "wrong submission status", plan: { ...submitted, status: "planned" },
+      problems: ["own_ai_plan.status must be one of: submitted, unavailable."] },
+  ])("W64: $name", async ({ plan, problems }) => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const refused = await call(submit(token, plan));
+    expect(refused.structuredContent).toMatchObject({ ok: false, problems, planner_trial: { status: "not_ready" } });
+    for (const problem of problems) expect(words(refused)).toContain(problem);
+  });
+
+  it("W64: names a nested missing field, schema values and bounds, without rejected input", async () => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const { person_asked: _personAsked, ...incompleteTask } = submitted.reply.tasks[0]!;
+    const badValue = "SYNTHETIC_PRIVATE_VALUE";
+    const refused = await call(submit(token, { ...submitted, reply: {
+      ...submitted.reply, tasks: [{ ...incompleteTask, kind: badValue, sources: 99 }, ...submitted.reply.tasks.slice(1)],
+    } }));
+    const problems = refused.structuredContent?.problems as string[];
+    expect(problems).toContain("own_ai_plan.reply.tasks.0.person_asked is missing.");
+    expect(problems.some(problem => problem.startsWith("own_ai_plan.reply.tasks.0.kind must be one of: study_search,"))).toBe(true);
+    expect(problems).toContain("own_ai_plan.reply.tasks.0.sources must be at most 10.");
+    for (const problem of problems) expect(words(refused)).toContain(problem);
+    expect(words(refused)).not.toContain(badValue);
+    const missingStatus = await call(submit(token, { ...submitted, status: undefined }));
+    expect(missingStatus.structuredContent?.problems).toEqual(["own_ai_plan.status is missing."]);
+    const wrongChecklistStatus = await call(submit(token, { ...submitted, requirements: {
+      ...submitted.requirements, options_checklist: { status: badValue },
+    } }));
+    expect(wrongChecklistStatus.structuredContent?.problems).toEqual([
+      "own_ai_plan.requirements.options_checklist.status must be one of: required, not_applicable.",
+    ]);
+    expect(words(wrongChecklistStatus)).not.toContain(badValue);
+  });
+
+  it("W64: lists only allowed fields at each object, never strange extra names or values", async () => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const strangeKey = "SYNTHETIC_PRIVATE_KEY\n<strange>";
+    const strangeValue = "SYNTHETIC_PRIVATE_VALUE";
+    const wrongOuter = await call(submit(token, { ...submitted, [strangeKey]: strangeValue }));
+    expect(wrongOuter.structuredContent?.problems).toEqual([unknownSubmissionField]);
+    const wrongFallback = await call(submit(token, { status: "unavailable", [strangeKey]: strangeValue }));
+    expect(wrongFallback.structuredContent?.problems).toEqual([
+      "own_ai_plan has a field its shape doesn't have; it takes: status, receipt.",
+    ]);
+    const wrongNested = await call(submit(token, { ...submitted, reply: { ...submitted.reply,
+      tasks: [{ ...submitted.reply.tasks[0]!, [strangeKey]: strangeValue }, ...submitted.reply.tasks.slice(1)] } }));
+    expect(wrongNested.structuredContent?.problems).toEqual([
+      "own_ai_plan.reply.tasks.0 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, claims.",
+    ]);
+    for (const refused of [wrongOuter, wrongFallback, wrongNested]) {
+      expect(refused.structuredContent?.ok).toBe(false);
+      expect(words(refused)).not.toContain("SYNTHETIC_PRIVATE_KEY");
+      expect(words(refused)).not.toContain(strangeValue);
+      for (const problem of refused.structuredContent?.problems as string[]) expect(words(refused)).toContain(problem);
+    }
+  });
+
+  it("W64: keeps the twelve-line cap and accepts the unchanged valid plan", async () => {
+    const { call, seen } = await fixture("dev");
+    const token = from(await call(registration));
+    const tooManyIssues = await call(submit(token, { ...submitted, reply: {
+      ...submitted.reply, tasks: [{}, {}, {}, {}],
+    } }));
+    expect(tooManyIssues.structuredContent?.problems).toHaveLength(12);
+    const accepted = await call(submit(token));
+    expect(accepted.structuredContent).toMatchObject({ ok: true,
+      research_plan: { source: "caller" }, planner_trial: { status: "accepted", cost_usd: 0 } });
+    expect(seen).toHaveLength(0);
+  });
+
   it("W62a review 1: accepts community work outside open discovery and names conflicting fields", async () => {
     const { call } = await fixture("dev");
     const first = await call(registration);
