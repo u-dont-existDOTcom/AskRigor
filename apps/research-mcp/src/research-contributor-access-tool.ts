@@ -2043,6 +2043,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (error instanceof ResearchAccessError && error.code === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
         return recordRevokeWarning(options.service.accountKeyForSubject(auth.subject));
       }
+      if (input.action === "plan_research" && !(error instanceof ResearchAccessError)) {
+        return accessError("invalid_request", "plan_research could not return a usable menu; field: none identified. " +
+          "If the service is available, try again once with the same researchMenu and receipt. If it still refuses, " +
+          "stop repeating the call and tell the person that the research plan is unavailable.");
+      }
       return mappedAccessError(error);
     }
   };

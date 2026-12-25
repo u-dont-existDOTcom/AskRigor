@@ -1606,6 +1606,20 @@ describe("the planning call's signed go-on menu (owner answer 304a)", () => {
       expect(result.structuredContent!.researchMenu).not.toHaveProperty("went_on_as_asked");
     });
 
+  it("W74 case 4 contract: a transient account read failure gives the same caller a way on", async () => {
+    const { call, data, service } = await session();
+    const request = { action: "plan_research", later_inputs: data.planned_later_inputs };
+    const active = vi.spyOn(service, "activeAccount").mockRejectedValueOnce(new Error("fixture: temporary store failure"));
+    const refused = await call(request);
+    active.mockRestore();
+    expect(refused.structuredContent).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    console.log("W74 plan generic bytes", Buffer.byteLength(JSON.stringify(refused)));
+    expect(words(refused)).toContain("plan_research");
+    expect(words(refused)).toContain("try again");
+    const corrected = await call(request);
+    expect(corrected.structuredContent).toMatchObject({ ok: true });
+  });
+
   it("keeps a signed mark through a refused menu and goes on when its correction is returned unchanged", async () => {
     const { call, data } = await session();
     const menu = data.planned_later_inputs.researchMenu;
