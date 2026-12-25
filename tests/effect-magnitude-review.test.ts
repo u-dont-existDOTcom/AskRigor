@@ -89,6 +89,17 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(unchanged(fixed)).toEqual(unchanged(output(await handler(call(passage)))));
   });
 
+  it("does not tell a failed check to leave its draft unchanged or stop checking", async () => {
+    const handler = tools().get("finalize_research")!;
+    const incomplete = { ...call(missing, unresolved), receipts: [] };
+    const result = output(await handler(incomplete));
+    expect(result.status).toBe("not_ready");
+    expect(result.next_steps.length).toBeGreaterThan(0);
+    expect(notes(result)).toHaveLength(1);
+    expect(notes(result)[0]).toMatch(/Declaration feedback only; this note itself asks for nothing\.$/u);
+    expect(notes(result)[0]).not.toContain("no change to this checked draft or additional check");
+  });
+
   it("shows the report-shaped frequency, duration and persistence omission against the same ordinary check", async () => {
     const handler = tools().get("finalize_research")!;
     const draft = "In the fictional animal experiment, the intervention reduced seizure frequency and duration, with lasting benefits.";

@@ -3885,7 +3885,9 @@ function defineResearchOperations(
         const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources,
           result.source_reading ?? []);
         const advisory = effectNotes.map((note, index) => index === effectNotes.length - 1
-          ? note + " Declaration feedback only, for later answers; no change to this checked draft or additional check."
+          ? note + (passing
+            ? " Declaration feedback only, for later answers; no change to this checked draft or additional check."
+            : " Declaration feedback only; this note itself asks for nothing.")
           : note);
         if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
