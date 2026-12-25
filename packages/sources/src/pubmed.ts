@@ -1,3 +1,4 @@
+import type { RegistryByline } from "./registry-byline.js";
 import {
   errorEnvelope,
   okEnvelope,
@@ -136,6 +137,9 @@ const ABSTRACT_SECTIONS = new WeakMap<PubmedRecord, readonly PubmedAbstractSecti
 /** The sections of a record's abstract as PubMed gave them, for a record this module read. */
 export const pubmedAbstractSections = (record: PubmedRecord): readonly PubmedAbstractSection[] | undefined =>
   ABSTRACT_SECTIONS.get(record);
+
+const BYLINES = new WeakMap<PubmedRecord, RegistryByline>();
+export const pubmedRegistryByline = (record: PubmedRecord): RegistryByline | undefined => BYLINES.get(record);
 
 export interface PubmedRecord {
   pmid?: string;
@@ -623,7 +627,7 @@ const parseArticleRecord = (article: XmlElement): PubmedRecord => {
   const pmcid = parsePmcid(articleIdsAt(pubmedData));
   const dates = parseArticleDates(citation, articleData, pubmedData);
 
-  return withAbstractSections(recordFromFields({
+  return withRegistryByline(withAbstractSections(recordFromFields({
     pmid,
     title,
     abstract,
@@ -633,7 +637,7 @@ const parseArticleRecord = (article: XmlElement): PubmedRecord => {
     doi,
     pmcid,
     publicationTypes
-  }), sections);
+  }), sections), elementAt(articleData, "AuthorList"), dates);
 };
 
 const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
@@ -660,7 +664,7 @@ const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
   const pmcid = parsePmcid([...articleIdsAt(document), ...articleIdsAt(pubmedData)]);
   const dates = parseBookDates(document, book, pubmedData);
 
-  return withAbstractSections(recordFromFields({
+  return withRegistryByline(withAbstractSections(recordFromFields({
     pmid,
     title,
     abstract,
@@ -669,7 +673,7 @@ const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
     doi,
     pmcid,
     publicationTypes
-  }), sections);
+  }), sections), elementAt(document, "AuthorList"), dates);
 };
 
 interface RecordFields {
@@ -725,6 +729,30 @@ const withAbstractSections = (record: PubmedRecord, sections: readonly PubmedAbs
   if (sections.length > 0) ABSTRACT_SECTIONS.set(record, sections);
   return record;
 };
+
+function withRegistryByline(record: PubmedRecord, list: XmlElement | undefined, dates: PubmedRecordDate[]): PubmedRecord {
+  const authors = elementsAt(list, "Author");
+  const first = authors[0];
+  const group = textAt(elementAt(first, "CollectiveName")) !== undefined;
+  const family = group ? undefined : textAt(elementAt(first, "LastName"));
+  // An incomplete list of one cannot establish that this is the sole author.
+  const more = authors.length > 1 ? true : list !== undefined && attributeAt(list, "@CompleteYN") === "N" ? undefined : false;
+  // Prefer the journal/book publication date, then an actual electronic/print publication date,
+  // not dates of indexing or revision. Do not choose a year from an ambiguous multi-year date.
+  let year: string | undefined;
+  for (const type of ["publication", "electronic", "epublish", "ppublish"]) {
+    const matching = dates.filter((date) => date.type === type);
+    if (matching.length === 0) continue;
+    const years = matching.map(({ value }) => [...new Set(value.match(/\b\d{4}\b/gu) ?? [])]);
+    const distinct = new Set(years.flat());
+    if (distinct.size === 1 && years.every((values) => values.length === 1)) year = [...distinct][0];
+    break;
+  }
+  BYLINES.set(record, { ...(group ? { group: true as const } : family === undefined ? {} : { family }),
+    ...((family !== undefined || group) && more !== undefined ? { more } : {}),
+    ...(year === undefined ? {} : { year }) });
+  return record;
+}
 
 const parseAuthors = (authorList: XmlElement | undefined): string[] =>
   elementsAt(authorList, "Author").flatMap((author) => {

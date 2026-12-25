@@ -2650,6 +2650,24 @@ out of the panel field. The preview adds no requests to outside providers and st
   are returned only to the same caller, expire after 24 hours, and are not stored or logged. A PubMed record's receipt
   also signs whether the record had an abstract (`abs`, `1` or `0`; the review of 5 November 2026, built, not yet
   released), never the abstract, so the final check shows an abstract read only when there was one.
+- W78 (25 December 2026, draft): a resolved PubMed record or Crossref DOI with its existing
+  registered-page receipt may also sign the public first author's registry family name (`af`), or a group-author
+  flag without a group name (`ag`), whether more authors are listed (`am`), and publication year (`ay`).
+  No title, given name, full author list or new source lookup is added; unknown fields and values exceeding the
+  existing receipt budget are omitted. A missing family leaves the year alone unless the record identifies a group
+  author. Older receipts remain valid. These are public citation details but a person's family name is personal data.
+  The client receives the readable signed (not encrypted) token and can pass it back to the final check for 24 hours;
+  this is verification expiry, not erasure of copies. The check shows the nonconflicting recorded values only for
+  papers in the answer's source list and beside its own supplied source label and identifier, in its text and
+  structured reading summary. These cues do not change reading counts, checks, or public contribution fields.
+  Unless saved by the existing account choices, processing is request-local. The account's private research record,
+  when enabled, keeps the receipts, later arguments and summary; the account holder and authorized maintainer can
+  read it. It remains until deletion (turning recording off only stops new writes); ordinary backup rotation removes
+  deleted copies after 14 days on a successful daily copy, with older copies retained until success if a copy fails.
+  The independent full call log, when enabled, may keep the same material within its existing caps and 30-day
+  retention, excluded from backups, and deletes it on disable or revoke. Developer defaults and other accounts'
+  opt-in settings are unchanged. The normal content-free call record, error log, owner-only review exclusions and
+  public contributions gain no author metadata. A connected AI's own copies remain subject to its own policy.
 - MCP research receipts (`research_receipt`) are HMAC-SHA256 tokens under a
   domain-separated key derived from the finalization signing secret, or else the
   YouTube continuation secret. They carry only public identifiers (YouTube
@@ -2659,7 +2677,8 @@ out of the panel field. The preview adds no requests to outside providers and st
   when product identity was declared, completion states, a refusal's fixed
   code for a video not read, counts, the publication dates a literature search
   was restricted to (two dates, no query text), and the issue
-  time; never comments or source text. The Atlas-lookup exception below carries query words that may reveal the user's topic. Other receipt kinds carry no questions or user data. Discovery
+  time; never comments or source text. The resolved-paper byline values in W78 are the bounded public citation
+  details described just above. The Atlas-lookup exception below carries query words that may reveal the user's topic. Other receipt kinds carry no questions or user data. Discovery
   receipts (surveys, searches, scouts, one-call community audits) also carry
   `q`, the first 12 hex characters of a SHA-256 over the round's normalized
   search terms, so the gate can tell rounds from different angles apart, and

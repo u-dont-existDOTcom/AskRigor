@@ -1,3 +1,4 @@
+import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -115,6 +116,9 @@ import {
   fetchClinicalTrial,
   fetchPubmedRecord,
   pubmedAbstractSections,
+  pubmedRegistryByline,
+  crossrefRegistryByline,
+  type RegistryByline,
   type PubmedRecord,
   checkRetractionStatus,
   resolveDoi,
@@ -439,6 +443,7 @@ import {
 import {
   discoveryQueryDigest,
   issueResearchReceipt,
+  issueRegistryPaperReceipt,
   pageKey,
   plainAnswerAccountBinding,
   receiptText, receiptIssueOrder,
@@ -1777,13 +1782,14 @@ function defineResearchOperations(
         // The receipt records whether PubMed lists a DOI or a PMC copy, which
         // decides whether finalize_research may accept this PMID as a lead
         // without acquisition.
-        const record = result.data as { pmid?: string; doi?: string; pmcid?: string; abstract?: string } | undefined;
+        const record = result.data as PubmedRecord | undefined;
         const retrieved = result.access_status === "api_visible_complete" || result.access_status === "complete";
         // The receipt signs whether the record had an abstract (abs), so the final check shows an abstract read only
         // when there was one (the review of 5 Nov 2026).
         const abstract = (record?.abstract ?? "").trim() !== "";
         const receipt = retrieved && record?.pmid === pmid
-          ? researchReceipt("pubmed_record", { pmid, doi: record.doi, pmcid: record.pmcid, abs: abstract ? "1" : "0" })
+          ? registryPaperReceipt("pubmed_record", { pmid, doi: record.doi, pmcid: record.pmcid, abs: abstract ? "1" : "0" },
+            pubmedRegistryByline(record))
           : undefined;
         // The owner, 5 Nov 2026: a signed record names how the study was read from it (source-reading.ts).
         const reading = receipt === undefined ? "" : ` ${readingResultNote(READING_RESULT_WHEN.record,
@@ -1969,7 +1975,8 @@ function defineResearchOperations(
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
         const receipt = typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
-          ? researchReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url })
+          ? registryPaperReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url },
+            crossrefRegistryByline(candidate))
           : undefined;
         // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
         const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
@@ -3953,6 +3960,7 @@ function defineResearchOperations(
           (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
             `the answer is not in English), so the reader sees how much AskRigor read: ${result.reading_summary.sentence}` +
             "\nIts counts are of every research receipt passed to this check, earlier research in this chat included.") +
+          (result.reading_summary?.bylines === undefined ? "" : `\n${registryBylineGuidance(result.reading_summary.bylines)}`) +
           (result.source_lines?.some(sourceLineConfirmed) !== true ? "" :
             `\nBoth quotes were found for ${result.source_lines.filter(sourceLineConfirmed).map(({ label }) => label).join(", ")}: ` +
               `beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
@@ -5240,6 +5248,12 @@ function researchReceipt(
   return secret === undefined
     ? undefined
     : issueResearchReceipt(kind, { ...claims, t: receiptSequence() }, { secret });
+}
+
+function registryPaperReceipt(kind: "pubmed_record" | "doi_resolution", claims: ResearchReceiptClaims,
+  byline: RegistryByline | undefined): string | undefined {
+  const secret = researchReceiptSecretFromEnv();
+  return secret === undefined ? undefined : issueRegistryPaperReceipt(kind, { ...claims, t: receiptSequence() }, byline, { secret });
 }
 
 // 5 Nov 2026: comments returned outside an audit raise leads for studies too, so their result asks for the loop

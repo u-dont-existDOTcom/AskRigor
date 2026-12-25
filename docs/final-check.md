@@ -1214,3 +1214,17 @@ rather than evicting live reservations. Expired records are swept. A restart los
 not share a global attempt cap. See the [privacy data map](privacy-data-map.md), the
 [research and evaluation limits](whole-answer-review-evaluation.md) and the
 [implementation plan and review dispositions](superpowers/plans/2026-12-03-whole-answer-review-reliability.md).
+
+
+### W78 — registry byline cues (draft, 25 December 2026)
+
+When returning an ordinary signed PubMed record or resolved Crossref DOI receipt, the server may sign
+the first listed author's family as the registry gives it, the presence of further authors, and the
+publication year. A collective is recorded as “group author”, without the group's name. When the
+first family is absent the year alone may be available; a given name or a later author is not a
+substitute. The title is not signed. The optional runtime `reading_summary.bylines` lists cues only
+for the answer's declared key sources and other exactly linked studies; its source name is the
+answer's own label, not a title independently verified by the check. Identifiers are grouped by
+verified records; conflicting values are omitted. Old receipts count as before without new cues.
+The final check supplies this as citation-writing guidance, not a new integrity check or claim of
+deeper reading. No outside request or change to published tool definitions.

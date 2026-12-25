@@ -37,7 +37,7 @@ import {
   verifiedAnswerReading, type AnswerReading, type LinkedReadingCheck, type ShownReading, type SourceReadingCheck,
   type SourceReadingQuote
 } from "./source-reading.js";
-import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
+import { readingSummarySchema, researchReadingSummary, registryBylineCue, searchRecords } from "./reading-summary.js";
 import { checkOwnAccountReadings, ownReadingOutputSchema, type LinkRecord, type OwnReadingOutput }
   from "./own-account-readings.js";
 import { sourceLinkProse } from "./source-link-prose.js";
@@ -5796,7 +5796,20 @@ export function finalizeResearch(
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
   // every status that has research receipts (reading-summary.ts).
   const readingSummary = researchReadingSummary(verified, normalizeIdentifier);
-  if (readingSummary !== undefined) output.reading_summary = readingSummary;
+  if (readingSummary !== undefined) {
+    const byPaper = linkedPapers.attributedReceipts(verified.filter(({ kind }) =>
+      kind === "pubmed_record" || kind === "doi_resolution"));
+    const seen = new Set<string>();
+    const bylines = [...input.key_sources.map((source) => ({ source: source.id, name: keySourceName(source).text })),
+      ...linkedReadings].flatMap(({ source, name }) => {
+      const identity = linkedPapers.identity(source);
+      if (seen.has(identity)) return [];
+      seen.add(identity);
+      const cue = registryBylineCue(source, name, byPaper.get(identity) ?? []);
+      return cue === undefined ? [] : [cue];
+    });
+    output.reading_summary = { ...readingSummary, ...(bylines.length === 0 ? {} : { bylines }) };
+  }
   // This research's map (owner answer 143a): filed here; offered with the save, for submit_research_contribution after
   // the user's yes; or, for a free contributor whose research did such work, not filed, which the note says to do.
   // None of them holds back the answer.

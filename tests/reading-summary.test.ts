@@ -9,13 +9,13 @@ import {
 } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
 import {
-  europePmcRecordGroups, readingSummarySentence, researchReadingSummary, type ReadingSummary
+  europePmcRecordGroups, readingSummarySentence, registryBylineGuidance, researchReadingSummary, type ReadingSummary
 } from "../apps/research-mcp/src/reading-summary.js";
 import {
   communitySkipCaveat, finalizeResearch, normalizeIdentifier, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
-  discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt
+  discoveryQueryDigest, issueRegistryPaperReceipt, issueResearchReceipt, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
@@ -74,6 +74,102 @@ const NOT_LOOKED_UP_NOTE = (names: string) => `The answer links ${names}, for wh
   "Only if you don't, say beside it that AskRigor did not look it up.";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+describe("registry bylines only beside answer sources", () => {
+  const paper = "10.1000/byline-synthetic";
+  const pubmed = (claims: Record<string, string> = {}) => sign("pubmed_record",
+    { pmid: "12349999", doi: paper, abs: "1", ...claims });
+  const crossref = (claims: Record<string, string> = {}) => sign("doi_resolution",
+    { doi: paper, url: "https://journal.example/byline", ...claims });
+  const cited = (receipts: string[]) => check({ receipts: [...receipts, AUDIT,
+      sign("doi_resolution", { doi: "10.1000/unrelated", af: "NeverCited", ay: "2019" })],
+    answer_draft: draft(STUDY, "[Synthetic title](https://pubmed.ncbi.nlm.nih.gov/12349999/) is a second paper.")
+  });
+  it("shows the records beside the answer's own label and identifier, not unlisted papers", () => {
+    const output = cited([pubmed({ af: "Vale", am: "1", ay: "2024" }), crossref({ af: "Vale", am: "1", ay: "2024" })]);
+    expect(output.reading_summary?.bylines).toEqual([
+      { source: "12349999", name: '"Synthetic title" (12349999)', family: "Vale", more_authors: true, year: "2024" }
+    ]);
+    expect(output.reading_summary?.sentence).toBe(cited([pubmed(), crossref()]).reading_summary?.sentence);
+    expect(cited([pubmed(), crossref()]).reading_summary?.bylines).toBeUndefined();
+  });
+  it("omits disputed individual values and never guesses a family", () => {
+    expect(cited([pubmed({ af: "Vale", am: "1", ay: "2024" }), crossref({ af: "Lane", am: "1", ay: "2024" })])
+      .reading_summary?.bylines).toEqual([{ source: "12349999", name: '"Synthetic title" (12349999)', year: "2024" }]);
+    expect(cited([pubmed({ af: "Vale", am: "1", ay: "2024" }), crossref({ af: "Vale", am: "0", ay: "2025" })])
+      .reading_summary?.bylines).toEqual([{ source: "12349999", name: '"Synthetic title" (12349999)', family: "Vale" }]);
+    expect(cited([pubmed({ ag: "1", am: "1", ay: "2024" })]).reading_summary?.bylines).toEqual([
+      { source: "12349999", name: '"Synthetic title" (12349999)', group_author: true, more_authors: true, year: "2024" }
+    ]);
+    expect(cited([pubmed({ ay: "2024" })]).reading_summary?.bylines).toEqual([
+      { source: "12349999", name: '"Synthetic title" (12349999)', year: "2024" }
+    ]);
+    expect(cited([pubmed({ af: "Unverified" }).slice(0, -6) + "xxxxxx", crossref()]).reading_summary?.bylines).toBeUndefined();
+  });
+  it("measures the wire overhead of 40 resolved papers, including eight double registrations", () => {
+    // Fictional registry-shaped data: common short, compound, accented and non-Latin families, group and unknown authors.
+    const families = ["Vale", "Bennett", "Dubois", "de la Cruz", "Al Mansouri", "Ndiaye", "García",
+      "O'Rourke", "Müller", "王", "佐藤", "김", "محمد", "Παπαδόπουλος", "Иванова", "रामन",
+      "Schmidt", "Smith-Jones", "Silva", "Martin", "Santos", "Hernández", "López",
+      "Osei", "Okafor", "Fischer", "Rossi", "Kowalski", "Andersson", "Patel", "Khan", "Chen", "Tran",
+      "Van der Meer", "Leung", "Adebayo", "Fernández de la Vega"];
+    const baseline: string[] = [], added: string[] = [], perPaper: number[] = [];
+    const keys = Array.from({ length: 40 }, (_, i) => {
+      const doi = `10.1000/w78-budget-${i}`;
+      const year = String(1990 + i % 36);
+      const byline = i === 37 ? { group: true as const, more: false, year }
+        : i >= 38 ? { year } : { family: families[i]!, more: i % 5 !== 0, year };
+      const pm = { pmid: String(12340000 + i), doi, abs: "1", t: 10_000 + i };
+      const cr = { doi, url: `https://journal.example/articles/w78-budget-${i}`, t: 11_000 + i };
+      const n = baseline.length;
+      const issue = (kind: "pubmed_record" | "doi_resolution", claims: typeof pm | typeof cr) => {
+        baseline.push(issueResearchReceipt(kind, claims, { secret: SECRET }));
+        added.push(issueRegistryPaperReceipt(kind, claims, byline, { secret: SECRET }));
+      };
+      if (i < 24) issue("pubmed_record", pm);
+      if (i >= 16) issue("doi_resolution", cr);
+      perPaper.push(added.slice(n).reduce((b, token, j) => b + Buffer.byteLength(token) - Buffer.byteLength(baseline[n+j]!), 0));
+      return { id: doi, status: "lead_only", read_depth: "metadata_only", answer_marker: `Synthetic study ${i+1}` };
+    });
+    const bytes = (tokens: string[]) => tokens.reduce((sum, token) => sum + Buffer.byteLength(token), 0);
+    const before = bytes(baseline), after = bytes(added), growth = after - before;
+    const answers = keys.map(({ id, answer_marker }) => `[${answer_marker}](https://doi.org/${id})`).join("\n");
+    const a = check({ receipts: baseline, key_sources: keys, answer_draft: answers });
+    const b = check({ receipts: added, key_sources: keys, answer_draft: answers });
+    const structured = Buffer.byteLength(JSON.stringify(b.reading_summary)) - Buffer.byteLength(JSON.stringify(a.reading_summary));
+    const cueText = Buffer.byteLength(registryBylineGuidance(b.reading_summary!.bylines!));
+    console.log("W78 40-paper measurement", JSON.stringify({ papers: keys.length, receipts: added.length,
+      before, after, growth, averagePerReceipt: growth / added.length, averagePerPaper: growth / keys.length,
+      maxPerReceipt: Math.max(...added.map((token, i) => Buffer.byteLength(token) - Buffer.byteLength(baseline[i]!))),
+      maxPerPaper: Math.max(...perPaper), structured, cueText, twoWirePasses: growth * 2 + structured + cueText }));
+    expect(added).toHaveLength(48);
+    expect(added.every((token) => verifyResearchReceipt(token, { secret: SECRET }).ok)).toBe(true);
+    expect(growth).toBeLessThanOrEqual(3000);
+    expect(b.reading_summary?.bylines).toHaveLength(40);
+    expect(b.reading_summary?.sentence).toBe(a.reading_summary?.sentence);
+  });
+
+  it("keeps the original receipt when optional metadata would exceed the existing cap", () => {
+    const base = { doi: paper, url: "https://journal.example/" + "a".repeat(1900) };
+    let claims = base;
+    while (issueResearchReceipt("doi_resolution", claims, { secret: SECRET }).length < 2044) {
+      claims = { ...claims, url: claims.url + "a" };
+    }
+    const token = issueRegistryPaperReceipt("doi_resolution", claims, { family: "Vale", more: true, year: "2024" }, { secret: SECRET });
+    expect(verifyResearchReceipt(token, { secret: SECRET })).toMatchObject({ ok: true, kind: "doi_resolution", claims });
+    expect(token.length).toBeLessThanOrEqual(2048);
+  });
+
+  it("includes key source labels and deduplicates linked aliases", () => {
+    const output = check({
+      receipts: [AUDIT, sign("pubmed_record", { doi: TRIAL, pmid: "31415926", af: "王", am: "0", ay: "2020" })],
+      answer_draft: draft(STUDY, "[Another label](https://pubmed.ncbi.nlm.nih.gov/31415926/) is the same paper.")
+    });
+    expect(output.reading_summary?.bylines).toEqual([
+      { source: TRIAL, name: `"Trial" (${TRIAL})`, family: "王", more_authors: false, year: "2020" }
+    ]);
+  });
+});
 
 describe("the research-wide reading, counted exactly from the receipts", () => {
   it("counts each study once, at the deepest reading its receipts show", () => {
@@ -409,6 +505,25 @@ describe("the panel", () => {
 });
 
 describe("through the tool", () => {
+  it.each(["/mcp", "/mcp/claude"] as const)("returns recorded citation cues as text and structured content on %s", async (mcpSurface) => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+    const server = createAskRigorServer("standard", { mcpSurface, researchAccessRequired: false, findingsLibrary: false });
+    const client = new Client({ name: "byline-test", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    try {
+      await server.connect(b); await client.connect(a);
+      const response = await client.callTool({ name: "finalize_research", arguments: input({
+        receipts: [AUDIT, sign("pubmed_record", { doi: TRIAL, af: "Vale", am: "1", ay: "2024" })] }) });
+      expect(response.isError).not.toBe(true);
+      expect((response.structuredContent as FinalizeResearchOutput).reading_summary?.bylines).toEqual([
+        { source: TRIAL, name: `"Trial" (${TRIAL})`, family: "Vale", more_authors: true, year: "2024" }
+      ]);
+      expect((response.content as Array<{ text: string }>)[0]!.text).toContain(
+        `"Trial" (${TRIAL}): first author family: Vale; more authors listed; year: 2024.`);
+    } finally { await client.close(); await server.close(); }
+  });
+
   it.each(["/mcp", "/mcp/claude"] as const)("signs a Europe PMC search's records and gives the lines on %s", async (mcpSurface) => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
     vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");

@@ -38,6 +38,46 @@ const DEPTHS = ["audited", "full_text", "part_text", "abstract", "record", "list
 type Depth = typeof DEPTHS[number];
 const DEPTH_ORDER: Readonly<Record<Depth, number>> = { audited: 6, full_text: 5, part_text: 4, abstract: 3, record: 2, listed: 1 };
 
+const registryBylineSchema = z.object({
+  source: z.string(),
+  name: z.string(),
+  family: z.string().optional(),
+  group_author: z.literal(true).optional(),
+  more_authors: z.boolean().optional(),
+  year: z.string().optional()
+}).strict();
+type RegistryBylineCue = z.output<typeof registryBylineSchema>;
+
+/** A cue is not a new reading, and neither the answer's label nor a caller-supplied name is registry evidence.
+ * A missing value in a legacy or incomplete record says nothing; conflicting recorded values are omitted.
+ */
+export function registryBylineCue(source: string, name: string, receipts: readonly SummaryReceipt[]): RegistryBylineCue | undefined {
+  const records = receipts.filter(({ kind }) => kind === "pubmed_record" || kind === "doi_resolution")
+    .map(({ claims }) => claims);
+  const agreed = (values: string[]) => {
+    const distinct = [...new Set(values.filter(Boolean))];
+    return distinct.length === 1 ? distinct[0] : undefined;
+  };
+  const author = agreed(records.map((claims) => claims.ag === "1" ? "group" :
+    text(claims.af) === "" ? "" : `family:${text(claims.af)}`));
+  const more = author === undefined ? undefined : agreed(records.map((claims) =>
+    (claims.ag === "1" || text(claims.af) !== "") && (claims.am === "1" || claims.am === "0") ? claims.am : ""));
+  const year = agreed(records.map((claims) => /^\d{4}$/u.test(text(claims.ay)) ? text(claims.ay) : ""));
+  if (author === undefined && year === undefined) return undefined;
+  return { source, name, ...(author === "group" ? { group_author: true as const } :
+    author === undefined ? {} : { family: author.slice("family:".length) }),
+    ...(more === undefined ? {} : { more_authors: more === "1" }), ...(year === undefined ? {} : { year }) };
+}
+
+/** This is advice for writing a citation, not a sentence the person must be shown word for word. */
+export function registryBylineGuidance(cues: readonly RegistryBylineCue[]): string {
+  return "Registry byline cues for sources in your answer (the label is your own, not checked by the registry). " +
+    "Use only the recorded values; do not guess missing ones. " + cues.map((cue) =>
+      `${cue.name}: ${[cue.group_author ? "group author" : cue.family === undefined ? undefined : `first author family: ${cue.family}`,
+        cue.more_authors === undefined ? undefined : cue.more_authors ? "more authors listed" : "no more authors listed",
+        cue.year === undefined ? undefined : `year: ${cue.year}`].filter(Boolean).join("; ")}.`).join(" ");
+}
+
 export const readingSummarySchema = z.object({
   audited: z.number().int().nonnegative(),
   audited_from_ai_copies: z.number().int().nonnegative(),
@@ -49,7 +89,9 @@ export const readingSummarySchema = z.object({
   listed_not_read: z.number().int().nonnegative().optional()
     .describe("Records the searches listed that no receipt shows read (books, theses and patents among them, which " +
       "the records don't tell apart); left out when a search receipt doesn't name its records exactly."),
-  sentence: z.string()
+  sentence: z.string(),
+  // Runtime only; the published tool list contains no reading summary.
+  bylines: z.array(registryBylineSchema).optional()
 }).strict();
 export type ReadingSummary = z.output<typeof readingSummarySchema>;
 
