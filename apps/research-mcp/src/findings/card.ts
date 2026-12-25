@@ -11,6 +11,7 @@ import {
   ATLAS_SUBJECT_MAX_CHARACTERS,
   ATLAS_SUBJECT_TYPES,
   withoutFormatCharacters,
+  officialWarningsSchema, officialWarningTexts, officialWarningLinks,
   type AtlasNumberEntry,
   type HeldYouTubeFindingContent
 } from "@askrigor/evidence-repository";
@@ -334,6 +335,12 @@ export type LaterFindingNumberEntry = z.output<typeof laterFindingNumberEntrySch
  * fields of the later shape too, so the published tool list stays as it is (owner answer 189a); research-behind.ts
  * holds their shapes and exact checks.
  */
+/** W72: optional, checked for shape and privacy only; a bad declaration does not drop the card. */
+export const OFFICIAL_WARNINGS_REQUEST = "For a finding about use of a medicine, give official_warnings for the label or safety notice for that product and use, the relevant warnings and their basis, or say what happened (not looked for is fine).";
+export const officialWarningsCardSchema = officialWarningsSchema.refine((d) =>
+  officialWarningTexts(d).every(t => screenFindingsText(t) === undefined && !holdsYouTubeReference(t)) &&
+  officialWarningLinks(d).every(link => !containsSecretLikeData(link)), "declaration must pass the card's privacy checks");
+
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
@@ -345,7 +352,8 @@ export const laterFindingSchema = findingsCardSchema.shape.findings.element.exte
   draws_on_youtube_comments: z.boolean().optional().describe(DRAWS_ON_YOUTUBE_COMMENTS_DESCRIPTION),
   backing: z.array(findingBackingSchema).max(BACKING_LIMITS.lines).optional().describe(BACKING_DESCRIPTION),
   forum_signal: forumSignalSchema.optional().describe(FORUM_SIGNAL_DESCRIPTION),
-  named_videos: z.array(cardText(300)).max(NAMED_VIDEOS_PER_FINDING).optional().describe(NAMED_VIDEOS_DESCRIPTION)
+  named_videos: z.array(cardText(300)).max(NAMED_VIDEOS_PER_FINDING).optional().describe(NAMED_VIDEOS_DESCRIPTION),
+  official_warnings: officialWarningsCardSchema.optional().catch(undefined)
 }).strict();
 
 /** The findings card with each finding's declaration of owner answer 219b, as finalize_research and the save read it. */

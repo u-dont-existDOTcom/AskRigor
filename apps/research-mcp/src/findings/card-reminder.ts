@@ -1,3 +1,5 @@
+import { OFFICIAL_WARNINGS_REQUEST } from "./card.js";
+
 /**
  * AskRigor#475 (the owner's report, 15 Nov 2026): a serious-adverse-event imbalance from a randomized trial and a forum
  * safety report reached the Atlas only after the owner asked "did you put this in the Atlas?". The save path worked; the
@@ -30,7 +32,7 @@ export const FINDINGS_CARD_REMINDER = "This check passed with no findings_card, 
   "and each person counted once. Within the card's five-finding limit, keep the answer's decision-changing primary " +
   "result as well as distinct secondary results, including uncertain unintended effects, with their actual comparator, " +
   "certainty and reading depth. Send no card only when no finding qualifies, or when the person asked not to save " +
-  "their findings.";
+  "their findings. " + OFFICIAL_WARNINGS_REQUEST;
 
 export interface FindingsCardReminderInput {
   /** The final check's findings mode for the account: "save" for a free contributor whose library is open. */
