@@ -155,10 +155,10 @@ async function main(): Promise<void> {
   );
 }
 
-/** Install main's exact migration list at 23795dae0 in a disposable schema, without 0052. Then exercise the real
- * candidate migrator twice. A fresh install alone would not demonstrate a late lower-numbered migration. */
-async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
-  const schema = `atlas_0052_upgrade_${process.pid}`;
+/** Install the exact 4f76a6b2614a3f4b7324487332fb97cb5ecf0a10 migration list, including 0086,
+ * in a disposable schema with existing findings. Run the real candidate migrator twice. */
+async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
+  const schema = `atlas_reader_upgrade_${process.pid}`;
   const mainIds = [
     "0001_living_evidence", "0002_research_frontier", "0003_community_forum_synthetic_lab",
     "0004_community_forum_composer_frontier_queues", "0005_community_forum_hostile_lifecycle_research", "0006_community_forum_closed_loop_hostile",
@@ -180,7 +180,10 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     "0055_research_record", "0056_research_call_record_insertion_order", "0057_research_save_lock_wait",
     "0058_research_record_pending_marker", "0060_atlas_reviewed_duplicate_hash", "0062_lean_chatgpt_log_route",
     "0068_owner_dossier_publication", "0071_dossier_privacy_marks", "0072_zero_record_search",
+    "0078_dossier_reader", "0082_research_record_deletion_speed", "0086_atlas_queue_dependencies",
   ];
+  const lateIds = ["0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
+    "0081_atlas_report_glance_reader_places"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
   const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
@@ -192,9 +195,29 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     pg_get_functiondef('${schema}.inspect_atlas_placements_with_also_in()'::regprocedure) AS inspector,
     (SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE tgrelid = '${schema}.atlas_placements'::regclass
        AND tgname = 'atlas_home_claims_its_place') AS trigger`)).rows;
+  // Compare every old table's rows with its original columns, even where a migration adds nullable columns.
+  const columns = async () => (await client.query<{ table_name: string; columns: string[] }>(
+    `SELECT c.table_name, array_agg(c.column_name::text ORDER BY c.ordinal_position) AS columns
+       FROM information_schema.columns c JOIN information_schema.tables t USING (table_catalog, table_schema, table_name)
+      WHERE c.table_schema=$1 AND t.table_type='BASE TABLE' AND c.table_name<>'schema_migrations'
+      GROUP BY c.table_name ORDER BY c.table_name`, [schema])).rows;
+  const quote = (name: string) => '"' + name.replaceAll('"', '""') + '"';
+  const snapshot = async (tables: Awaited<ReturnType<typeof columns>>) => {
+    const rows = [];
+    for (const table of tables) {
+      const result = await client.query(`SELECT to_jsonb(prior) AS row FROM
+        (SELECT ${table.columns.map(quote).join(",")} FROM ${schema}.${quote(table.table_name)}) prior
+        ORDER BY to_jsonb(prior)::text`);
+      rows.push([table.table_name, result.rows]);
+    }
+    return rows;
+  };
+  const publications = new PostgresAtlasPublicationStore({ connectionString: adminUrl, schema });
+  const review = new PostgresAtlasReviewStore({ connectionString: adminUrl, schema });
+  const runner = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore({ connectionString: adminUrl, schema }));
   let created = false;
   try {
-    // No existing schema is reused. Mirror main's SQL+ledger order and its 0055 historical import in the empty fixture.
+    // No existing schema is reused. Mirror #801's SQL+ledger order and its 0055 historical import in the empty fixture.
     await client.query(`CREATE SCHEMA ${schema}`);
     created = true;
     await client.query("BEGIN");
@@ -211,42 +234,81 @@ async function verifyLateAtlas0052(adminUrl: string, admin: Pool, checks: string
     }
     await client.query("COMMIT");
     const before = await ledger();
-    assert(isDeepStrictEqual(before.map(({ migration_id }) => migration_id), mainIds), "ATLAS_0052_MAIN_LEDGER");
-    assert((await client.query(`SELECT to_regclass('${schema}.atlas_also_in') AS placement`)).rows[0]?.placement === null,
-      "ATLAS_0052_ALREADY_INSTALLED");
+    assert(isDeepStrictEqual(before.map(({ migration_id }) => migration_id), mainIds) &&
+      before.at(-1)?.migration_id === "0086_atlas_queue_dependencies", "ATLAS_READER_0086_BASE_LEDGER");
+    assert((await client.query(`SELECT to_regclass('${schema}.atlas_also_in') AS placement,
+      to_regclass('${schema}.atlas_classifications') AS classification,
+      to_regclass('${schema}.atlas_topic_tag_overrides') AS tags,
+      to_regclass('${schema}.atlas_report_reader_places') AS report_places`)).rows
+      .every(row => Object.values(row).every(value => value === null)), "ATLAS_READER_LATE_MIGRATIONS_ALREADY_INSTALLED");
+    const at = "2026-12-25T00:00:00.000Z";
+    const card = 9201, cardSha256 = atlasCardSha256(card);
+    const findings = ["Invented zentarine changes a fictional symptom.", "Invented zentarine has an uncertain fictional effect."];
+    const pubs = await publications.publish({ cardNumber: card, cardSha256, revive: false, publishedAt: at,
+      findings: findings.map((claim, i) => ({ findingNumber: i + 1, state: "unreviewed", atlasNumber: null,
+        heldBecause: null, published: { schema: ATLAS_PUBLICATION_SCHEMA, topic: ATLAS_TOPIC, claim, certainty: "low",
+          applies_to: "Invented participants", kind: null, subject: null, subject_type: null, direction: null,
+          numbers: null, searches: null, sources: ["10.0000/synthetic-late-reader"],
+          why_not_usual: "Invented result.", what_would_change_it: "An invented trial.",
+          verified_bases: [], saved_on: at.slice(0, 10), askrigor_version: "0.1.0" } })) });
+    assert(pubs.length === 2, "ATLAS_READER_BASE_PUBLICATIONS");
+    const prepared = prepareAtlasFindingIntent(atlasAccept({ wording: findings[0]!, bases: ["full_text_audit"],
+      sources: [atlasSource("10.0000/synthetic-late-reader", at)] }));
+    const decision = await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding",
+      itemNumber: 1, decision: "accepted", cardSha256,
+      ownerReason: null, decidedAt: at, recheckedPublicNumber: null,
+      intent: { intentId: deterministicUuid("synthetic-late-reader"), ...prepared } });
+    assert(decision.publicNumber !== null, "ATLAS_READER_BASE_ACCEPT");
+    const promoted = await runner.promoteAccepted();
+    assert(promoted.result.status === "promoted" && promoted.failed.length === 0, "ATLAS_READER_BASE_PROMOTION");
+    await publications.decide({ cardNumber: card, findingNumber: 1, state: "accepted",
+      atlasNumber: decision.publicNumber!, decidedAt: at });
+    await client.query(`SELECT ${schema}.save_atlas_person_reading('publication',$1,$2,'[]'::jsonb,'synthetic',$3)`,
+      [pubs[1]!.publicationNumber, atlasHex("synthetic-late-reader-reading"), at]);
     // An existing, invented home saved by the old image must remain unchanged during the upgrade.
+    const item = pubs[0]!.publicationNumber;
     await client.query(`SELECT ${schema}.set_atlas_placements($1::jsonb,$2::timestamptz)`,
-      [JSON.stringify([{ item: "P-9201", category: "health", subcategory: "sleep" }]), NOW]);
+      [JSON.stringify([{ item, category: "health", subcategory: "sleep" }]), at]);
     const oldHomes = await homes();
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
+    const oldColumns = await columns();
+    const oldRows = await snapshot(oldColumns);
     await repository.migrate();
     const upgraded = await ledger();
-    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !["0052_atlas_also_in", "0078_dossier_reader", "0079_atlas_classification", "0080_atlas_topic_tags",
-      "0081_atlas_report_glance_reader_places", "0082_research_record_deletion_speed"].includes(migration_id)), before),
-      "ATLAS_0052_HIGHER_MIGRATION_LEDGER_CHANGED");
-    const added = upgraded.filter(({ migration_id }) => migration_id === "0052_atlas_also_in");
-    const migrationSql = await readFile(new URL("../packages/evidence-repository/migrations/0052_atlas_also_in.sql", import.meta.url), "utf8");
-    assert(added.length === 1 && added[0]!.migration_sha256 === createHash("sha256").update(migrationSql).digest("hex"),
-      "ATLAS_0052_LATE_LEDGER_MISSING");
+    assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !lateIds.includes(migration_id)), before),
+      "ATLAS_READER_0086_BASE_LEDGER_CHANGED");
+    const added = upgraded.filter(({ migration_id }) => !mainIds.includes(migration_id));
+    assert(isDeepStrictEqual(added.map(({ migration_id }) => migration_id), lateIds),
+      "ATLAS_READER_LATE_LEDGER_MISMATCH");
+    for (const row of added) {
+      const sql = await readFile(new URL(`../packages/evidence-repository/migrations/${row.migration_id}.sql`, import.meta.url), "utf8");
+      assert(row.migration_sha256 === createHash("sha256").update(sql).digest("hex"), "ATLAS_READER_LATE_LEDGER_DIGEST");
+    }
+    assert(isDeepStrictEqual(await snapshot(oldColumns), oldRows), "ATLAS_READER_OLD_ROWS_CHANGED");
+    assert((await client.query(`SELECT topic_tag_reading, combined_attempt_digest FROM ${schema}.atlas_person_readings`)).rows
+      .every(row => row.topic_tag_reading === null && row.combined_attempt_digest === null), "ATLAS_READER_OLD_READING_TAGS_ADDED");
     assert(isDeepStrictEqual(await homes(), oldHomes) && (await placementView())[0]?.also_in.length === 0,
       "ATLAS_0052_EXISTING_HOME_CHANGED");
     await client.query(`SELECT ${schema}.set_atlas_placements_with_also_in($1::jsonb,$2::timestamptz)`,
-      [JSON.stringify([{ item: "P-9201", category: "health", subcategory: "sleep", also_in: [
+      [JSON.stringify([{ item, category: "health", subcategory: "sleep", also_in: [
         { category: "health", subcategory: "vaccines" }, { category: "society-and-history", subcategory: "society-and-history" },
-      ] }]), NOW]);
+      ] }]), at]);
     const saved = await placementView();
     assert(saved.length === 1 && saved[0]?.also_in.length === 2, "ATLAS_0052_SECONDARIES_NOT_SAVED");
     const layout = await definitions();
+    const upgradedColumns = await columns();
+    const upgradedRows = await snapshot(upgradedColumns);
     await repository.migrate();
     assert(isDeepStrictEqual(await ledger(), upgraded) && isDeepStrictEqual(await placementView(), saved) &&
-      isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
-    checks.push("atlas_0052_applies_after_main_0072_and_replay_preserves_ledger_homes_secondary_rows_and_definitions");
+      isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout) &&
+      isDeepStrictEqual(await snapshot(upgradedColumns), upgradedRows), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
+    checks.push("atlas_0052_0079_0080_0081_apply_after_0086_and_replay_preserves_all_existing_rows_ledger_homes_and_definitions");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
   } finally {
     try {
-      await repository.close();
+      await Promise.all([repository.close(), publications.close(), review.close(), runner.close()]);
       if (created) await client.query(`DROP SCHEMA ${schema} CASCADE`);
     } finally {
       client.release();
@@ -314,7 +376,7 @@ async function verify(
     );
     assert(migrationRows.rowCount === 1, "MIGRATION_0009_NOT_APPLIED");
     checks.push("migration_0009_applied");
-    await verifyLateAtlas0052(adminUrl, admin, checks);
+    await verifyLateAtlasMigrations(adminUrl, admin, checks);
 
     const canonicalBefore = await canonicalCounts(admin);
     const freeView = await service.acceptFreeContributor(FREE_SUBJECT, {
