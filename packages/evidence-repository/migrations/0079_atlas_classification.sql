@@ -71,6 +71,14 @@ BEGIN
     SELECT value ->> 'item' FROM jsonb_array_elements(new_placements)
     WHERE value ->> 'item' ~ '^[PF]-[1-9][0-9]{3,}$'
     ON CONFLICT DO NOTHING;
+  -- Giving a finding a home supersedes older explicit clears of its publications.
+  -- A later explicit clear of a P number can still remove that publication from the tree.
+  DELETE FROM atlas_placement_overrides o
+    USING atlas_publications p, jsonb_array_elements(new_placements) AS entry(value)
+    WHERE o.item_number = p.publication_number
+      AND p.atlas_number = entry.value ->> 'item'
+      AND entry.value ->> 'item' ~ '^F-[1-9][0-9]{3,}$'
+      AND entry.value ->> 'subcategory' IS NOT NULL;
   RETURN changed;
 END
 $$;
