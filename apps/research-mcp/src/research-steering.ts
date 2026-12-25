@@ -1,3 +1,4 @@
+import { SOURCE_FIRST_RESULT, type SourceFirst, type Prerequisite } from "./source-first.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -489,19 +490,21 @@ function readMenu(menu: Record<string, unknown>, path: string, ignored: string[]
  * left out and named as before.
  */
 export function readResearchMenu(later: Record<string, unknown>, accounting = false): MenuReading {
+  const extra = later.source_first === undefined ? {} : { source_first: later.source_first };
   const fields = accounting ? CLAIMS_MENU_FIELDS : MENU_FIELDS;
   const ignored: string[] = [];
   const moved: Array<[string, string]> = [];
   const menuKey = Object.hasOwn(later, "researchMenu") ? "researchMenu"
     : Object.keys(later).find((key) => snakeKey(key) === "research_menu");
   if (menuKey === undefined) {
-    const flat = inOwnNames(later, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
-    return { later: {}, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
+    const { source_first: _sourceFirst, ...rest } = later;
+    const flat = inOwnNames(rest, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
+    return { later: extra, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
   }
   const given = later[menuKey];
   const menu = isRecord(given) ? readMenu(given, `later_inputs.${menuKey}`, ignored, fields) : given;
   for (const [key, value] of Object.entries(later)) {
-    if (key === menuKey) continue;
+    if (key === menuKey || key === "source_first") continue;
     const name = snakeKey(key);
     // A test run's marker goes on beside the menu (withResearchMenuReading), never inside it.
     if (name === "findings_save") continue;
@@ -516,7 +519,7 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
       moved.push([`later_inputs.${key}`, `researchMenu.${field}`]);
     } else ignored.push(`later_inputs.${key}`);
   }
-  return { later: { researchMenu: menu }, menu, ignored, moved };
+  return { later: { researchMenu: menu, ...extra }, menu, ignored, moved };
 }
 
 /** What the result says about a menu read so (one sentence), or nothing when it was read as given. */
@@ -551,6 +554,7 @@ export const MENU_PLACEHOLDERS = Object.freeze({
 
 /** The refusal's example, as structuredContent carries it: placeholders stand where a value is missing or not one. */
 export const correctedMenuSchema = z.object({
+  source_first: z.string().optional(),
   researchMenu: z.object({
     research_target: z.string(),
     plain_answer_receipt: z.string().optional(),
@@ -1088,9 +1092,12 @@ export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
  * to 9 calls, and none of the 21 turns ended with the question AskRigor said to ask, so the screen says how short it is
  * and that an ask ends the turn, before the model starts it.
  */
-const screenFirst = (accounting: boolean, plain = false): string =>
-  "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
-  "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
+export const screenFirst = (accounting: boolean, plain = false, source = false): string =>
+  (source ? "After the source or term check, screen in a few calls (about eight) of searches, abstracts and thread titles. " +
+    "Leave further full-text reading, long threads and video audits for the plan; the Atlas material comes with plan_research. " +
+    "End with a provisional short answer naming the settled or conditional meaning. " :
+    "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
+    "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. ") + "For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
   (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
@@ -1265,13 +1272,13 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
  * message ends is the list's to say (latestMessage).
  */
 export const ASKED_LIMIT = 6_000;
-export const ASKED_REQUEST = "On this account AskRigor plans the research itself, with its own model call, when the " +
+export const ASKED_REQUEST = "Except for source-first questions, on this account AskRigor plans the research itself, with its own model call, when the " +
   "plain answer is registered. With the plain answer, also give later_inputs.asked: the person's own words about " +
   "this question, word for word and in order (their question, and after it every later message of theirs about it: " +
   "an answer to a question of yours, a correction, a request to go on), as one text or a list with one message " +
   `each, at most ${ASKED_LIMIT.toLocaleString("en-US")} characters in all; with more than one message, give the ` +
   "list. Give only what they wrote in this conversation: nothing from memory or from earlier " +
-  "conversations, and no note or explanation of yours. AskRigor passes them to that call and keeps none of them.";
+  "conversations, and no note or explanation of yours. AskRigor passes them to that call only when it makes the plan, and keeps none of them.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
  * registration result that carries the planner's texts also asks for the person's words there.
@@ -1323,7 +1330,7 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
   : DOUBT_BEFORE_PAID_PLAN;
 
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
-export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true): string {
+export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true, before?: Prerequisite): string {
   return [
     URGENT_FIRST,
     planned.ownAi === true
@@ -1331,6 +1338,7 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
         "rules apply. Use this menu for the next call."
       : `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so do not ` +
         "screen and do not write a menu of your own.",
+    before !== undefined ? `What the question is about: ${JSON.stringify(planned.about)}. Disclose any unread part or unresolved meaning.` :
     (planned.ownAi === true ? "What the question is about: " : "What the question is about, as that call found it: ") +
       `${JSON.stringify(planned.about)}. If your plain answer or ` +
       "your research target rests on another reading, say so in one line at the start of your reply; and when the " +
@@ -1338,7 +1346,7 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
       "target, with the same later_inputs.asked, before the next step" + (planned.ownAi === true
         ? " and follow the new registration's planning instructions." : " (the plan is kept)."),
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
-    ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
+    ...((framing?.premise_doubts ?? []).length > 0 && before === undefined ? [doubtBeforePlan(planned.ownAi === true)] : []),
     "Then call manage_research_access with action plan_research and " +
       (inlineInputs ? "these later_inputs, which carry the plan, changing nothing but what the next sentence adds: " +
         JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only what the next sentence adds.") + " " +
@@ -1350,17 +1358,18 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
 }
 
 /** The same for an app that hands its model only the structured content: the call is in planned_later_inputs. */
-export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch): string {
-  return ((framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
+export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch, before?: Prerequisite): string {
+  return (before === undefined && (framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
     (planned.ownAi === true ? "AskRigor checked the structure of your plan. " :
       "AskRigor planned this research itself: do not screen. ") +
     "Call action plan_research now with planned_later_inputs, " +
     `as given, adding only a go-ahead as the next sentence says; its result says whether to ask the person first. ` +
     `${PERSON_GO_AHEAD_RULE} ` +
-    "research_plan.about says what the question " +
-    "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
-    "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
-    "again for the corrected one first, with the same later_inputs.asked." +
+    (before !== undefined ? "research_plan.about names the meaning; disclose any access gap or remaining ambiguity. Keep the signed target." :
+      "research_plan.about says what the question " +
+      "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
+      "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
+      "again for the corrected one first, with the same later_inputs.asked.") +
     (planned.lane === "light" ? ` ${LIGHT_LANE_PLANNED}` : "") +
     (planned.asked ? "" : " Next time give later_inputs.asked with the plain answer: the person's own words about " +
       "the question, word for word.");
@@ -2260,6 +2269,7 @@ export function offersYouDecide(result: ResearchPlanResult): boolean {
  * the call is sent (PERSON_ANSWER_DECLARED).
  */
 export const youDecideLaterInputsSchema = z.object({
+  source_first: z.enum(SOURCE_FIRST_RESULT).optional(),
   researchMenu: claimsResearchMenuSchema.extend({
     person_answered: z.literal(MENU_PLACEHOLDERS.person_answered),
   }).strict(),
