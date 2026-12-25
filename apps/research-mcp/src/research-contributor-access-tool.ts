@@ -891,7 +891,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
+    registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -2282,26 +2282,40 @@ async function registerPlainAnswer(
   const historyBinding = ownAiAlways ? choices.map(({ chosenAt }, i) => ({
     ...menuHistory[i], chosenAt, days_ago: undefined,
   })) : undefined;
-  // The submission repeats the inputs registered before the AI screened. No plan or input text is stored here.
+  // Bind the registered answer, question and planning rules, not framing: the AI may resolve its doubts after
+  // reading the source or screening. The guidance below uses the newest framing. No input text is stored here.
   const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules,
-    [plainAnswer, personWords, trial.latest, framing, ...(ownAiAlways ? [historyBinding] : [])]) : undefined;
+    [plainAnswer, personWords, trial.latest, ...(ownAiAlways ? [historyBinding] : [])]) : undefined;
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
   let originalOrder: number | undefined;
   let sourceResult: SourceResult | undefined;
   if (submission !== undefined) {
     const submitted = submission;
-    if (prior === undefined || prior.ownAiDigest !== ownAiDigest || prior.target !== researchTargetDigest(plainAnswer.researchTarget)) {
-      return accessError("invalid_request", "This plan does not match the current account, the original registration " +
-        "or its planning rules. " + (ownAiAlways ? "Register again with the current planning inputs." :
-          "Use the same quick answer, question, framing and receipt in the active test window."));
+    if (prior === undefined || prior.ownAiDigest === undefined) {
+      return accessError("invalid_request", "own_ai_plan.receipt must be a current signed caller-plan registration for this account.");
+    }
+    const changedFields: string[] = [];
+    if (prior.target !== researchTargetDigest(plainAnswer.researchTarget)) changedFields.push("plainAnswer.researchTarget");
+    if (prior.registeredClaims !== undefined &&
+        JSON.stringify(prior.registeredClaims) !== JSON.stringify(plainAnswer.claims.map(plainAnswerClaimDigest))) {
+      changedFields.push("plainAnswer.claims");
+    }
+    if (changedFields.length > 0 || prior.ownAiDigest !== ownAiDigest) {
+      return accessError("invalid_request", (changedFields.length > 0
+        ? "These fields differ from the signed registration: " + changedFields.join(", ") + ". "
+        : "The plan digest differs. Compare the exact plainAnswer.text, plainAnswer.researchTarget, plainAnswer.claims, " +
+          "later_inputs.asked (including the latest message), and the planning rules" +
+          (ownAiAlways ? " and menu history" : "") + ". ") +
+        "later_inputs.framing may change. " + (ownAiAlways ? "Register again with the current planning inputs." :
+          "Use the original bound inputs and receipt in the active test window, or register again."));
     }
     if (before !== undefined) {
       const problem = sourceStepMissing(before, source?.declaration);
       if (problem !== undefined) {
         const corrected = { own_ai_plan: submitted.data, source_first: SOURCE_FIRST_RETRY[before] };
-        const message = "No plan accepted. Complete the source or term check and repeat register_plain_answer with the same arguments, " +
-          "replacing only later_inputs.source_first with the actual result: " + SOURCE_FIRST_RETRY[before] + ".";
+        const message = "No plan accepted. Complete the source or term check and repeat register_plain_answer with the original bound inputs " +
+          "(framing may change), replacing later_inputs.source_first with the actual result: " + SOURCE_FIRST_RETRY[before] + ".";
         return { isError: true, content: [{ type: "text", text: message + " " + JSON.stringify(corrected) }],
           structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false, next_step: message, problems: [message],
             corrected_own_ai_later_inputs: corrected, planner_trial: { source: "caller", status: "not_ready", cost_usd: 0 } }) };

@@ -3143,12 +3143,15 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
-  it.each([false, true])("W62a step 5: a search between own-AI calls does not lose the comparison or full-research permission (named video: %s)", async named => {
+  it.each([{ named: false, changed: false }, { named: true, changed: false },
+    { named: true, changed: true }, { named: false, changed: true }])(
+    "W62a step 5 / review 2: keeps comparison and full-research permission (named video: $named, changed framing: $changed)", async ({ named, changed }) => {
     const { call, finalize } = await fixture("dev", ["auth0|dev"], { findingsLibrary: false });
     const grant = "Please perform the complete research.";
     const original = { ...registration, later_inputs: { asked: [named
       ? "What is known about this symptom described in https://www.youtube.com/watch?v=fixture-vid?" : "What is known about this symptom?", grant],
-      full_research_authorization: grant, ...(named ? { source_first: "supplied" } : {}) } };
+      full_research_authorization: grant, ...(named ? { source_first: "supplied" } : {}),
+      ...(changed ? { framing: { likely_question: "What could the symptom mean?", premise_doubts: [] } } : {}) } };
     const first = from(await call(original));
     const initial = verifyResearchReceipt(first, { secret: SECRET });
     if (!initial.ok) throw new Error("First registration must verify.");
@@ -3158,8 +3161,13 @@ describe("the development trial for planning in the caller", () => {
     const submission = submit(first, submitted, original);
     const accepted = await call({ ...submission, later_inputs: {
       ...submission.later_inputs, ...(named ? { source_first: "inspected" } : {}),
+      ...(changed ? { framing: { likely_question: "What is known about this symptom?", premise_doubts: ["Could the reported effect be false?"] } } : {}),
     } });
     expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    if (!named && changed) {
+      expect(accepted.structuredContent?.next_step).toContain("If a premise could be false");
+      expect(words(accepted)).toContain("If a premise could be false");
+    }
     const receipt = from(accepted);
     const checked = await finalize({
       research_target: original.plainAnswer.researchTarget, receipts: [receipt, ...(named ? [reading] : []), search],
@@ -3182,6 +3190,34 @@ describe("the development trial for planning in the caller", () => {
     expect(signed).toMatchObject({ ok: true, claims: { original_order: String(order) } });
     expect(signed.ok && Number(signed.claims.t)).toBeGreaterThan(order);
     if (named) expect(signed).toMatchObject({ ok: true, claims: { vids: ["fixture-vid"] } });
+  });
+
+  it("W62a review 2: names bound target and claims on submitted and unavailable plans", async () => {
+    const { call } = await fixture("dev");
+    const original = { ...lookupRegistration, plainAnswer: { ...lookupRegistration.plainAnswer,
+      text: "The article reports a score of two. The score is an average." },
+      later_inputs: { ...lookupRegistration.later_inputs, source_first: "supplied" } };
+    const receipt = from(await call(original));
+    for (const plan of [lookup, { status: "unavailable" }]) {
+      const input = submit(receipt, plan, original);
+      const later_inputs = { ...input.later_inputs, source_first: "inspected" };
+      for (const [plainAnswer, field] of [
+        [{ ...original.plainAnswer, researchTarget: "Score in that article" }, "plainAnswer.researchTarget"],
+        [{ ...original.plainAnswer, claims: ["The score is an average."] }, "plainAnswer.claims"],
+        [{ ...original.plainAnswer, text: original.plainAnswer.text + " This is another sentence." }, "plainAnswer.text"],
+      ] as const) {
+        const refused = await call({ ...input, plainAnswer, later_inputs });
+        expect(refused.isError, words(refused)).toBe(true);
+        expect(words(refused)).toContain(field);
+      }
+      const fallback = await call({ ...input, later_inputs: { ...later_inputs,
+        asked: [...original.later_inputs.asked, "A different question."] } });
+      expect(fallback.isError, words(fallback)).toBe(true);
+      expect(words(fallback)).toContain("later_inputs.asked");
+      const accepted = await call({ ...input, later_inputs: { ...later_inputs,
+        framing: { likely_question: "The score is now clear." } } });
+      expect(accepted.structuredContent).toMatchObject({ ok: true });
+    }
   });
 
   it("W62a step 4: binds the source rubric and requires the outcome from the signed registration", async () => {
@@ -3623,7 +3659,7 @@ describe("the development trial for planning in the caller", () => {
       expect(String(result.structuredContent?.next_step).startsWith(OWN_AI_REGISTER_DEV)).toBe(true);
       // K26: literal closing instruction, not merely the imported production constant.
       const closing = "Use own_ai_planner to make the plan. Then call manage_research_access with action " +
-        "register_plain_answer again, keeping the original arguments and adding the requested later_inputs.own_ai_plan. " +
+        "register_plain_answer again, keeping the original arguments (except framing, which may change) and adding the requested later_inputs.own_ai_plan. " +
         "Wait for the plan check before deep research.";
       expect(words(result)).toContain(closing);
       expect(String(result.structuredContent?.next_step)).toContain(closing);

@@ -2750,6 +2750,7 @@ function defineResearchOperations(
                 ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
                 ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
                   source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.

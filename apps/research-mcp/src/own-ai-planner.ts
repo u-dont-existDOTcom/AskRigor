@@ -65,13 +65,13 @@ export const OWN_AI_REPAIR = "Fix the listed parts and send the whole plan again
 export const OWN_AI_FALLBACK = "Use the ordinary brief screen and write the research menu yourself. AskRigor made no " +
   "paid planning call. Keep the registered quick answer and follow the normal planning and final-check steps.";
 export const OWN_AI_REGISTER = URGENT_FIRST + " Use own_ai_planner to make the plan. Then call manage_research_access with action " +
-  "register_plain_answer again, keeping the original arguments and adding the requested later_inputs.own_ai_plan. " +
+  "register_plain_answer again, keeping the original arguments (except framing, which may change) and adding the requested later_inputs.own_ai_plan. " +
   "Wait for the plan check before deep research.";
 // ASKRIGOR_OWN_AI_PLANNER dev: the same step, saying which AI makes the plan, since no paid planning call stands behind it.
 export const OWN_AI_REGISTER_DEV = URGENT_FIRST + " Use your authenticated local Claude/Codex/Gemini CLI when " +
   "available; otherwise use this caller's own subscription-backed AI and web tools. Do not invoke a paid model API or fall back to one. " +
   "Use own_ai_planner to make the plan. Then call manage_research_access with action register_plain_answer again, " +
-  "keeping the original arguments and adding the requested later_inputs.own_ai_plan. Wait for the plan check before " +
+  "keeping the original arguments (except framing, which may change) and adding the requested later_inputs.own_ai_plan. Wait for the plan check before " +
   "deep research. " + DEV_AI_READINGS_FIRST_CHECK;
 
 export function sourceOwnAiRegister(before: Prerequisite, dev: boolean): string {
@@ -81,7 +81,7 @@ export function sourceOwnAiRegister(before: Prerequisite, dev: boolean): string 
     ordinary.slice(URGENT_FIRST.length).replace("Wait for the plan check before deep research.",
       "Wait for the plan check before further research.") +
     " With the submission, replace the declaration with later_inputs.source_first=" + SOURCE_FIRST_RETRY[before] +
-    " (one actual outcome, beside own_ai_plan). " + sourceOutcomes(before) + " Keep the original registration arguments and receipt. " +
+    " (one actual outcome, beside own_ai_plan). " + sourceOutcomes(before) + " Keep the original bound registration arguments and receipt; framing may change. " +
     "When the person clarifies, register anew as above before submitting a plan.";
 }
 
