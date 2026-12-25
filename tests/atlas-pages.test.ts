@@ -396,6 +396,29 @@ it("links to Support AskRigor in the shared Atlas footer", () => {
   expect(footer).toContain('<a href="https://askrigor.com/support">Support AskRigor</a>');
 });
 
+it.each([
+  ["front page", "/atlas", 200],
+  ["findings list", "/atlas/findings", 200],
+  ["finding page", "finding", 200],
+  ["not-found page", "/atlas/findings/P-999999", 404],
+] as const)("offers crisis help on the %s", async (_name, path, status) => {
+  const { source, shown } = await fixture();
+  const base = await serve(pages(source));
+  const { response, body } = await text(base, path === "finding" ? `/atlas/findings/${shown.effect}` : path);
+  expect(response.status).toBe(status);
+  const nav = /<nav aria-label="Atlas navigation"><ul class="nav-list">([\s\S]*?)<\/ul><\/nav>/u.exec(body)?.[1];
+  expect(nav?.trimEnd()).toMatch(/<li><a href="https:\/\/askrigor\.com\/">AskRigor<\/a><\/li>\s*<li><a href="#help">Crisis help<\/a><\/li>$/u);
+  expect(body.match(/id="help"/gu)).toHaveLength(1);
+  const box = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
+  expect(box?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+    '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+    'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>');
+  expect(box?.[1]).not.toMatch(/\d/u);
+  expect(box!.index).toBeGreaterThan(body.indexOf("</main>"));
+  expect(box!.index + box![0].length).toBeLessThan(body.indexOf("<footer"));
+});
+
 describe("the finding pages", () => {
   it("show an unreviewed finding with the exact label, its numbers worked out and its sources as built links", async () => {
     const { source, shown } = await fixture();

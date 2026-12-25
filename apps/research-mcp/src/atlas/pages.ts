@@ -252,6 +252,7 @@ export const SHOWN_AS_A_CHALLENGE = "A quick AI answer may already give it; itâ€
 /** How AskRigor's comment maps work (comment-maps-page.ts); the maps themselves are not shown (owner answer 208b). */
 export const COMMENT_MAPS_PATH = "/atlas/comment-maps";
 const CANONICAL_ORIGIN = "https://askrigor.com";
+const CRISIS_HELPLINE_URL = "https://www.iasp.info/crisis-centres-helplines/";
 
 /** The label on every finding no person has reviewed yet (owner answer 224a, 2 Nov 2026). */
 export const AI_LABEL = "Written by an AI, not yet reviewed by a person";
@@ -344,6 +345,7 @@ ${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}
       ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
 ${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
 ` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
+<li><a href="#help">Crisis help</a></li>
 </ul></nav>
 ${searchForm("atlas-header-query")}
 </div></header>
@@ -352,6 +354,7 @@ ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
 </main>
+<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you donâ€™t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">find a free helpline where you live</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
 <footer class="site-footer"><div class="shell footer-row">
 <p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>
 <nav aria-label="Footer navigation"><ul class="nav-list">
