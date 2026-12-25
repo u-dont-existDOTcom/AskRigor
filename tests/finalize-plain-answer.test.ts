@@ -665,9 +665,14 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
-      "later_inputs.framing, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
+      "later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
-      "Before any research call, write the short answer you would give without " +
+      "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
+      'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
+      'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
+      "Give later_inputs.asked with the person's actual words, including the supplied video link if named. For a framing reply repeat registration " +
+      "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
+      "Before research elsewhere, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +
       "most 250 characters each); and plainAnswer.researchTarget, the research target you will give the discovery " +

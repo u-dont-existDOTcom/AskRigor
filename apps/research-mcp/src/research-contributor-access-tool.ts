@@ -1,4 +1,4 @@
-import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
+import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -510,7 +510,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     tasks: z.array(z.number().int().min(1)),
     reason: z.enum(["third_arm_off", "research_target", "menu_changed"]).optional(),
   }).strict().optional(),
-  corrected_later_inputs: correctedMenuSchema.optional()
+  corrected_later_inputs: z.union([correctedMenuSchema, z.object({ researchMenu: claimsResearchMenuSchema,
+    source_first: z.string(), findings_save: z.literal("off").optional() }).strict()]).optional()
     .describe("With a plan_research call whose menu could not be read: its later_inputs as they should be, built from " +
       "its own; replace each <...> with one of the values it lists."),
   // Owner answer 298b (13 Nov 2026; runtime only): with register_plain_answer on a dev account, the plan AskRigor's
@@ -1130,10 +1131,10 @@ export function noticeAcceptanceSentence(acceptance: ResearchAccessView["accepta
  */
 export function plainAnswerRequest(note: boolean, accounting = false, planned = false): string {
   const { textCharacters, claims, claimCharacters } = PLAIN_ANSWER_LIMITS;
-  return "A research run goes: action register_plain_answer with later_inputs.framing, a short screen, action " +
+  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action " +
     "plan_research, the tasks chosen, then finalize_research; when a result says to ask the person and wait, your " +
-    "reply is that question and the turn ends there. " +
-    "Before any research call, write the short answer you would give without AskRigor's tools, and register it " +
+    "reply is that question and the turn ends there. " + SOURCE_FIRST_REGISTER +
+    "Before research elsewhere, write the short answer you would give without AskRigor's tools, and register it " +
     "with action register_plain_answer: plainAnswer.text, that answer (at most " +
     `${textCharacters.toLocaleString("en-US")} characters); ` +
     (accounting ? claimsWanted(claims, claimCharacters) : `plainAnswer.claims, its main claims, 1 to ${claims} ` +
@@ -1907,7 +1908,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const ownAi = plain !== undefined && plannerTrialArm(options, accountKey, devAccount) === "own_ai";
       const planned = plain !== undefined && !ownAi && activePlanner(options, accountKey, devAccount) !== undefined;
       const askedRequest = ownAi && additionsWindowOpen(options, accountKey, devAccount)
-        ? "Tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
+        ? "Except for source-first questions, tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
           "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
           "give later_inputs.asked with only their messages about this question from this conversation, word for " +
           "word and in order. Leave out earlier conversations, memories and your own notes."
@@ -2459,7 +2460,10 @@ async function registerPlainAnswer(
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
-    sourceReading(before) + screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
+    sourceReading(before) + "After that, honor the person’s research style: ask for confirmation in guided research, " +
+    "or ask only a remaining redirecting question when their style calls for it. Do not ask a question the source answered. " +
+    "If their answer changes the target, register anew with the prior source_first_receipt. " +
+    screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
     SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
   const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);
   const isFallback = callerFallback || omitTrialRequest;
@@ -3114,8 +3118,9 @@ async function planResearchAction(
   const effectiveSource = read?.sourceResult ?? sourceFirst;
   const missing = sourceStepMissing(read?.before, effectiveSource);
   if (missing !== undefined && read?.before !== undefined) {
-    const example = correctedMenu(plan);
-    example.source_first = SOURCE_FIRST_RETRY[read.before];
+    // The menu is already parsed and valid. Keep it whole, including discovery, claim accounting and save-off.
+    const example = { researchMenu: plan, source_first: SOURCE_FIRST_RETRY[read.before],
+      ...(callSavingOff ? { findings_save: "off" as const } : {}) };
     return { content: [{ type: "text", text: missing + " " + JSON.stringify(example) }], isError: true,
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false,
         error: { code: "invalid_request", message: missing }, corrected_later_inputs: example, problems: [missing] }) };

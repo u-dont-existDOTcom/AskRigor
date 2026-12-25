@@ -1,3 +1,4 @@
+import { SERVER_INSTRUCTIONS } from "../apps/research-mcp/src/config.js";
 import { previousSpendStateSchema } from "./helpers/previous-spend-state-schema.js";
 import { createHash } from "node:crypto";
 import { linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -3194,6 +3195,26 @@ describe("the development trial for planning in the caller", () => {
       ok: true, claims: { source_before: "ambiguous_term", source_result: "clarified" },
     });
     expect(seen).toHaveLength(0);
+  });
+
+  it("W62a step 6: inspect and server instructions name the source exception and correction keeps the entire menu", async () => {
+    expect(Buffer.byteLength(SERVER_INSTRUCTIONS)).toBeLessThanOrEqual(2048);
+    expect(SERVER_INSTRUCTIONS).toContain("read the supplied source");
+    for (const mode of ["off", "dev"]) {
+      const { call } = await fixture(mode);
+      const result = await call({ action: "inspect" });
+      expect(result.structuredContent?.plain_answer_request).toContain('source_first="supplied"');
+      expect(result.structuredContent?.plain_answer_request).toContain("before the screen");
+      const source = await call({ ...lookupRegistration, later_inputs: { source_first: "supplied" } });
+      const menu = { research_target: lookupRegistration.plainAnswer.researchTarget,
+        plain_answer_receipt: from(source), steering_choice: "none", provisional_answer: "XYZ means xylophone tuning.",
+        tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+        discovery_searches: [{ source: "pubmed", query: "xylophone tuning", sort: "relevance" }] };
+      const refused = await call({ action: "plan_research", later_inputs: { researchMenu: menu, findings_save: "off" } });
+      expect(refused.structuredContent?.corrected_later_inputs).toEqual({
+        researchMenu: menu, findings_save: "off", source_first: "<inspected, inaccessible_disclosed or ambiguity_disclosed>",
+      });
+    }
   });
 
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.

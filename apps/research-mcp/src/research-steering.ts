@@ -1272,13 +1272,13 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
  * message ends is the list's to say (latestMessage).
  */
 export const ASKED_LIMIT = 6_000;
-export const ASKED_REQUEST = "On this account AskRigor plans the research itself, with its own model call, when the " +
+export const ASKED_REQUEST = "Except for source-first questions, on this account AskRigor plans the research itself, with its own model call, when the " +
   "plain answer is registered. With the plain answer, also give later_inputs.asked: the person's own words about " +
   "this question, word for word and in order (their question, and after it every later message of theirs about it: " +
   "an answer to a question of yours, a correction, a request to go on), as one text or a list with one message " +
   `each, at most ${ASKED_LIMIT.toLocaleString("en-US")} characters in all; with more than one message, give the ` +
   "list. Give only what they wrote in this conversation: nothing from memory or from earlier " +
-  "conversations, and no note or explanation of yours. AskRigor passes them to that call and keeps none of them.";
+  "conversations, and no note or explanation of yours. AskRigor passes them to that call only when it makes the plan, and keeps none of them.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
  * registration result that carries the planner's texts also asks for the person's words there.
