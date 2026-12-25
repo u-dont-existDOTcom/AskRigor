@@ -6164,6 +6164,122 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
       await assertPromoted(fresh.intentId);
       context.checks.push("atlas_queue_marks_only_already_queued_dependents_including_link_target_and_allows_fresh_retry");
     },
+    recheck_dependent: async () => {
+      const a = await makeFinding();
+      const state = await reader.readAtlasState({ publicNumbers: [a] });
+      const previous = state.findings[0]!.versions[0]!;
+      const broken = await revise(a, 99, "Invented edit that cannot apply.");
+      const prepared = prepareAtlasFindingIntent({
+        schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: a,
+        cardWordingKey: previous.cardWordingKey, verifiedBases: ["full_text_audit"],
+        sources: [atlasSource("10.0000/synthetic-dependent-recheck", tick())],
+        researchCheckedOn: "2026-10-21", madeWith: ATLAS_MADE_WITH,
+      });
+      const intentId = id(), card = 20_000 + sequence;
+      await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+        decision: "rechecked", cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+        intent: { intentId, ...prepared }, recheckedPublicNumber: a });
+      const good = await accept();
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      await assertFailed(intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_recheck_behind_failed_edit_is_refused");
+    },
+    withdrawal_paired: async () => {
+      const a = await makeFinding();
+      // The finding is already at a withdrawn v2. The pair's withdrawal would fail, but its erasure
+      // would otherwise be valid on v2; the writer must not erase on behalf of that failed pair.
+      const initial = await withdraw(a, 1);
+      await assertPromoted(initial.intentId);
+      const createdAt = tick();
+      const input = (payload: unknown) => {
+        const prepared = prepareAtlasFindingIntent(payload);
+        const intent = prepared.payload;
+        if (intent.kind !== "withdraw" && intent.kind !== "erase") throw new Error("ATLAS_QUEUE_PAIR_KIND");
+        return { intentId: id(), intentKind: intent.kind, publicNumber: a, ...prepared,
+          ownerReason: null, createdAt, retryOfIntentId: null };
+      };
+      const [broken, paired] = await review.recordIntents([
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "withdraw", publicNumber: a, version: 1,
+          note: "Synthetic paired withdrawal.", decidedWith: ATLAS_DECIDED_WITH }),
+        input({ schema: "askrigor.atlas-finding-intent.v1", kind: "erase", publicNumber: a, version: 2,
+          scope: "all_versions", reasonCode: "could_identify_a_person", decidedWith: ATLAS_DECIDED_WITH }),
+      ]);
+      await assertFailed(broken!.intentId, "ATLAS_FINDING_WITHDRAWN");
+      await assertFailed(paired!.intentId, "ATLAS_VERSION_STALE");
+      const before = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(before.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_FAILED_WITHDRAWAL_ERASED_WORDING");
+      const independent = await erase(a, 2, "all_versions");
+      await assertPromoted(independent.intentId);
+      const after = await reader.readAtlasState({ publicNumbers: [a] });
+      assert(after.findings[0]!.versions.every(({ erased }) => erased), "ATLAS_QUEUE_INDEPENDENT_ERASURE_NOT_APPLIED");
+      context.checks.push("atlas_queue_failed_withdrawal_blocks_its_valid_version_erasure_not_independent_retry");
+    },
+    concurrent: async () => {
+      const a = await makeFinding();
+      const broken = await revise(a, 99, "Invented stale edit.");
+      const dependent = await revise(a, 1, "Invented dependent edit.");
+      const good = await accept();
+      const second = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore(options), { now: tick });
+      const first = await promotions.begin();
+      assert(first !== "none" && first !== "busy" && first.intent.intentId === broken.intentId,
+        "ATLAS_QUEUE_CONCURRENT_WRONG_HEAD");
+      const next = second.promoteNext();
+      let ended = false;
+      void next.then(() => { ended = true; }, () => { ended = true; });
+      try {
+        // Synchronize on the database lock, not on the speed of either writer.
+        // The generous upper bound only prevents a broken lock setup hanging the test indefinitely.
+        let waiting = false;
+        for (let attempt = 0; attempt < 1_200 && !ended; attempt++) {
+          const lock = await admin.query("SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted");
+          if (lock.rowCount) { waiting = true; break; }
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        assert(waiting, "ATLAS_QUEUE_SECOND_WRITER_DID_NOT_WAIT");
+        await first.fail("ATLAS_VERSION_STALE", tick());
+        const result = await next;
+        assert(result.status === "failed" && result.intentId === dependent.intentId &&
+          result.failureCode === "ATLAS_VERSION_STALE" && !(await canonical(dependent.intentId)),
+          "ATLAS_QUEUE_SECOND_WRITER_SKIPPED_DEPENDENCY");
+        await assertPromoted(good.intentId);
+      } finally {
+        await first.abandon();
+        await next.catch(() => undefined);
+        await second.close();
+      }
+      context.checks.push("atlas_queue_two_writers_serialize_failure_and_dependency");
+    },
+    mark_crash: async () => {
+      const a = await makeFinding();
+      const broken = await revise(a, 99, "Invented stale edit.");
+      const dependent = await revise(a, 1, "Invented dependent edit.");
+      const good = await accept();
+      const marked = async () => (await admin.query<{ dependency_failed: boolean }>(
+        `SELECT dependency_failed FROM ${schema}.atlas_finding_intents WHERE intent_id = $1`, [dependent.intentId],
+      )).rows[0]!.dependency_failed;
+      // Inject a transaction-aborting fault between writing FAILED and the dependency marks.
+      await admin.query(`CREATE FUNCTION ${schema}.w56_mark_crash() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.dependency_failed THEN
+          RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'synthetic mark crash'; END IF; RETURN NEW; END; $$;
+        CREATE TRIGGER w56_mark_crash BEFORE UPDATE OF dependency_failed ON ${schema}.atlas_finding_intents
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_mark_crash()`);
+      try {
+        await expectPgCode(() => runner.promoteNext(), "40001");
+        assert((await stateOf(broken.intentId)).status === "PENDING" &&
+          (await stateOf(dependent.intentId)).status === "PENDING" && !(await marked()) &&
+          !(await canonical(broken.intentId)) && !(await canonical(dependent.intentId)),
+          "ATLAS_QUEUE_FAILED_WITHOUT_ATOMIC_MARKS");
+      } finally {
+        await admin.query(`DROP TRIGGER w56_mark_crash ON ${schema}.atlas_finding_intents;
+          DROP FUNCTION ${schema}.w56_mark_crash()`);
+      }
+      await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      assert(await marked(), "ATLAS_QUEUE_MARK_NOT_PERSISTED_ON_RETRY");
+      await assertFailed(dependent.intentId, "ATLAS_VERSION_STALE");
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_failure_and_marks_rollback_together_then_retry");
+    },
     accept_dependent: async () => {
       const a = await makeFinding(), broken = await accept();
       const same = await revise(broken.publicNumber, 1, "Invented change to a not yet stored finding.");
