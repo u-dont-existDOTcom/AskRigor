@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { AtlasPersonReading, AtlasPersonSentenceReading, AtlasClaimSourceRecord } from "@askrigor/evidence-repository";
 import { applyPersonClaims, machineFinding, personDigestOf, personEvidenceKey, personSentenceKey, personSentencesOf } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { renderAtlasPersonDispute, personDisputeReply } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
-import { personFinding, researchSource } from "./helpers/atlas-person-fixtures.js";
+import { personFinding, researchSource, quoteLine } from "./helpers/atlas-person-fixtures.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 
 const text = "Velmor Example sells its own invented product.";
@@ -80,6 +81,45 @@ describe("W60 exact source note, without changing a verdict", () => {
       expect(draw(f,reading(f,patch),[]).personClaims!.claimSourceReview?.find(s=>s.text===text)?.reason).toContain(reason);
     }
     expect(draw(base,{...reading(base),digest:"stale"},[]).personClaims!.claimSourceReview?.find(s=>s.text===text)?.reason).toContain("current");
+  });
+  it.each([
+    ["none","a7a9a54a83c37742ee7cb2c89dc6f655265c9bc2b1e63c4c673fff4cd4fea901"],
+    ["person","d7d80c75ffb56670e1cc5cf6afcae4887f4000a3d7c6411e17fa1860fe98cfa9"],
+    ["organization","b39b5f5f96368c8b6ce110aaa00f73df34055a0a2aa9fd47b89d8e67a90cf7ba"],
+  ] as const)("matches the no-record %s model, machine view and page at 4f76a6b2 byte for byte",(label,hash)=>{
+    const r=reading(base,{label,kind:label==="none"?null:"other",foldedNames:label==="none"?[]:["velmor example"]});
+    const shown=applyPersonClaims(base,{since,now,reading:r,removals:[],removedNames:[],claimSources:[]})!;
+    expect(createHash("sha256").update(JSON.stringify([shown,machineFinding(shown),
+      renderAtlasFinding({finding:shown,siblings:[],participation:null})])).digest("hex")).toBe(hash);
+  });
+  it("does not promote a sentence that only inherits an unverified quote verdict",()=>{
+    const quote="Invented person says it is so.";
+    const f={...base,research:[researchSource("Invented paper",[quoteLine(quote)])]};
+    const r=reading(f,{origin:{type:"research",index:0},backing:{source:0,line:0,part:"sentence"},support:"own_statement",everyClaimSupported:true});
+    r.sentences.find(s=>s.key===personSentenceKey(quote))!.label="person";
+    r.sentences.find(s=>s.key===personSentenceKey(quote))!.kind="other";
+    const shown=draw(f,r,[]);
+    expect(shown.personClaims!.sentences.find(s=>s.text===text)?.verdict).toBe("unverified");
+    expect(shown.personClaims!.claimSourceReview?.find(s=>s.text===text)?.reason).toContain("own and final");
+  });
+  it("checks stored links again and never uses a note after a removal or an unread or stale state",()=>{
+    expect(draw().claim).toContain(note);
+    expect(draw(base,reading(base),[{...record(),sources:[{name:"the paper",link:"https://youtube.com/watch?v=synthetic"}]}]).claim).toContain("It might be false");
+    expect(draw(base,{...reading(base),digest:"a".repeat(64)}).claim).not.toContain(note);
+    const removal={removalNumber:1,publicationNumber:"P-971002",sentenceKey:personSentenceKey(text),
+      state:"taken_off" as const,foldedNames:[],changedAt:now.toISOString()};
+    expect(draw(base,reading(base),[record()],{globalRemovals:[removal]}).claim).not.toContain(note);
+    expect(draw(base,reading(base),[record()],{removals:[{...removal,publicationNumber:base.publicationNumber,state:"disputed"}]}).claim).not.toContain(note);
+  });
+  it("keeps the ordinary neutral title if another person's warning has no record",()=>{
+    const other="A second invented person sells another product.";
+    const f={...base,question:other};
+    const r=reading(f);
+    Object.assign(r.sentences.find(s=>s.key===personSentenceKey(other))!,{label:"person",kind:"other",foldedNames:["second"]});
+    const shown=draw(f,r,[record()]);
+    expect(shown.claim).toContain(note);
+    expect(shown.question).toContain("It might be false");
+    expect(shown.personClaims!.neutralTitle).toContain("unverified claim");
   });
   it("keeps existing no-record output and digest",()=>{
     const r=reading(base);

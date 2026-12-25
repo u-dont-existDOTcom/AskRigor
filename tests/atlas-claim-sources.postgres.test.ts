@@ -1,6 +1,16 @@
 import pg from "pg";
 import { describe, expect, it } from "vitest";
-import { PostgresEvidenceRepository } from "@askrigor/evidence-repository";
+import { PostgresEvidenceRepository, PostgresAtlasPageSource, PostgresAtlasPersonClaimStore } from "@askrigor/evidence-repository";
+
+import { planCardPublication } from "../apps/research-mcp/src/atlas/publication.js";
+import { recordOf, FREE } from "./helpers/atlas-participation-fixture.js";
+import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
+import { loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/atlas/page-data.js";
+import { personDigestOf, personEvidenceKey, personSentencesOf, relevantRemovalNumbers, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { reviewClaimSource } from "../apps/research-mcp/src/atlas/claim-source-review.js";
+import { personDisputeOf, personDisputeReply } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
+import { renderAtlasFinding,renderAtlasFindings } from "../apps/research-mcp/src/atlas/pages.js";
 
 const URL = process.env.ASKRIGOR_PERSON_PG_URL;
 const digest = "a".repeat(64), evidence = "b".repeat(64);
@@ -44,6 +54,13 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
       expect(await record(971001,k(1),digest,"2026-12-26T12:00:00Z")).toBe("unchanged");
       expect(await records()).toHaveLength(1);
       expect((await records())[0].recorded_at.toISOString()).toBe("2026-12-25T12:00:00.000Z");
+      // A changed detail is not idempotent: it ends the prior record without overwriting its first date or words.
+      expect((await db.query("SELECT record_atlas_claim_source($1,$2,$3,'person','other',ARRAY['velmor'],$4,$5,$6,$7) AS result",
+        ["P-971001",k(1),digest,evidence,JSON.stringify(source),JSON.stringify([{...details[0],place:"Invented second place"}]),"2026-12-26"])).rows[0].result).toBe("recorded");
+      const history=await records();
+      expect(history).toHaveLength(2);
+      expect(history[0]).toMatchObject({end_reason:"replaced",details});
+      expect(history[1].details[0].place).toBe("Invented second place");
       await db.query("RESET ROLE");
       await pub(971002,"F-971002"); await read(971002,k(1)); expect(await record(971002,k(1))).toBe("recorded");
       await db.query("INSERT INTO atlas_person_removals(subject_kind,subject_id,sentence_key,state,changed_at) VALUES ('publication','P-971002',$1,'taken_off',$2)", [k(1),day]);
@@ -84,6 +101,96 @@ describe.skipIf(URL === undefined)("W60 claim sources, PostgreSQL", () => {
         }
       }
       expect((await db.query("SELECT count(*)::int AS n FROM atlas_claim_source_details")).rows[0].n).toBe(0);
+
+      // The production readers and reviewer store, each on its actual restricted role, not an alternate page view.
+      await db.query("ALTER ROLE askrigor_reader LOGIN PASSWORD 'synthetic-reader'; ALTER ROLE askrigor_research_review LOGIN PASSWORD 'synthetic-review'");
+      await db.query("GRANT EXECUTE ON FUNCTION save_atlas_person_reading(text,text,text,jsonb,text,timestamptz), submit_atlas_person_dispute(text,text,text,text,text,text,boolean,text,text[],text[],text,text,text,text,timestamptz,integer,integer,integer,integer,text,text), decide_atlas_person_claim(text,text,text,text,text,text[],text[],bigint,text,timestamptz) TO askrigor_research_review");
+      const roleUrl = (name:string,password:string) => {
+        const url=new globalThis.URL(URL!);url.username=name;url.password=password;return url.toString();
+      };
+      const options={connectionString:roleUrl("askrigor_reader","synthetic-reader"),schema:"living_evidence"};
+      const rawPages=new PostgresAtlasPageSource(options),
+        pages=new PostgresAtlasPageSource({...options,personClaimsSince:"2026-12-25T00:00:00Z"});
+      const reviewer=new PostgresAtlasPersonClaimStore({connectionString:roleUrl("askrigor_research_review","synthetic-review"),schema:"living_evidence"});
+      try {
+        const text="Invented Velmor Example sells its own invented product.";
+        const plan=planCardPublication({record:recordOf({...VELMOR_CARD,findings:[{...VELMOR_CARD.findings[0]!,claim:text}]}),
+          setAside:false,route:{route:"save",account:FREE}});
+        const json=plan.drafts[0]!.published;
+        const currentDigest=async(raw:import("../apps/research-mcp/src/atlas/page-data.js").ShownFinding)=>
+          personDigestOf(raw,relevantRemovalNumbers(raw,await pages.read(reads=>reads.personClaims!.listTakenOffMemory())));
+        const populate=async(n:number,label:"person"|"organization")=>{
+          await db.query(`INSERT INTO atlas_publications(publication_number,card_number,card_sha256,finding_number,
+            published_json,state,published_at,state_changed_at) VALUES($1,$2,$3,1,$4,'unreviewed',$5,$5)`,
+            [`P-${n}`,n,k(n),JSON.stringify(json),day]);
+          const raw=(await loadAtlasFinding(rawPages,`P-${n}`))!.finding;
+          await reviewer.saveReading({publicationNumber:raw.publicationNumber,digest:await currentDigest(raw),model:"synthetic",at:day,
+            sentences:personSentencesOf(raw).map(s=>({key:s.key,evidence:personEvidenceKey(raw),
+              label:s.text===text?label:"none",kind:s.text===text?"other":null,origin:null,backing:null,support:"none",
+              everyClaimSupported:false,favourable:false,privateIndividual:false,repeats:null,foldedNames:s.text===text?["velmor example"]:[]}))});
+          return raw.publicationNumber;
+        };
+        const person=await populate(973001,"person"), company=await populate(973002,"organization"), other=await populate(973003,"person");
+        const deps={store:reviewer,load:(p:string)=>loadAtlasFinding(pages,p,{inspectClaimSources:true})};
+        const date=new Date(day);
+        for(const id of [person,company]){
+          const before=await loadAtlasFinding(pages,id);
+          expect(before!.finding.claim).toContain("It might be false");
+          const result=await reviewClaimSource(deps,"record_claim_source",{publicationNumber:id,sentence:text,
+            sources:[{name:"the paper",link:"https://example.test/declaration",place:"Declaration",words:text,part:text}]},date);
+          expect(result.ok,result.text).toBe(true);
+          const after=(await loadAtlasFinding(pages,id))!;
+          expect(after.finding.claim).toContain("Checked against the paper");
+          expect(after.finding.personClaims!.sentences.find(s=>s.text===text)?.verdict).toBe("unverified");
+          expect(after.finding.personClaims!.contentDigest).toBe(before!.finding.personClaims!.contentDigest);
+          const html=renderAtlasFinding(after);
+          expect(html).toContain('href="https://example.test/declaration" rel="nofollow noopener noreferrer"');
+          expect(after.finding.personClaims!.noindex).toBe(id===person);
+        }
+        expect((await loadAtlasFinding(pages,other))!.finding.claim).toContain("It might be false");
+        const list=renderAtlasFindings(await loadAtlasFindings(pages));
+        expect(list).toContain("Checked against the paper");
+        expect(list).not.toContain("https://example.test/declaration");
+        const lookup=await lookupAtlas({topic_key:json.topic!.key,limit:20},{source:pages,now:()=>date});
+        expect(lookup.findings.find(f=>f.publication_number===person)?.wording).toContain("Left out here: a claim about a named person.");
+        expect(lookup.findings.find(f=>f.publication_number===person)?.wording).not.toContain(text);
+        expect(lookup.findings.find(f=>f.publication_number===company)?.wording).toContain("Checked against the paper");
+        const listed=await reviewClaimSource(deps,"list_claim_sources",undefined,date);
+        expect(listed.claimSources?.filter(r=>r.applies).map(r=>r.publicationNumber)).toEqual([person,company]);
+        // A new copy elsewhere invalidates a previously valid note even when the reviewer re-reads it.
+        const dispute=async(id:string,token:string)=>{
+          const finding=(await loadAtlasFinding(pages,id))!.finding;
+          const parsed=personDisputeOf(new URLSearchParams({token,sentence:personSentenceKey(text),what:"Invented dispute."}),finding,token,date);
+          if(!parsed.ok)throw Error(parsed.problem);
+          return reviewer.submitDispute(parsed.input);
+        };
+        expect((await dispute(company,"synthetic-company-token")).outcome).toBe("queued");
+        expect((await loadAtlasFinding(pages,company))!.finding.claim).toContain("Checked against the paper");
+        expect(personDisputeReply("queued",false,false,true).text).toContain("it stays as it is until then");
+        const changed={...json,source_details:[{source:json.sources[0]!,title:text,year:null}]};
+        await db.query("UPDATE atlas_publications SET published_json=$2 WHERE publication_number=$1",[person,JSON.stringify(changed)]);
+        const changedRaw=(await loadAtlasFinding(rawPages,person))!.finding;
+        await reviewer.saveReading({publicationNumber:person,digest:await currentDigest(changedRaw),model:"synthetic",at:day,
+          sentences:personSentencesOf(changedRaw).map(s=>({key:s.key,evidence:personEvidenceKey(changedRaw),
+            label:s.text===text?"person":"none",kind:s.text===text?"other":null,origin:null,backing:null,support:"none",
+            everyClaimSupported:false,favourable:false,privateIndividual:false,repeats:null,foldedNames:s.text===text?["velmor example"]:[]}))});
+        expect((await loadAtlasFinding(pages,person))!.finding.claim).toContain("It might be false");
+        expect((await reviewClaimSource(deps,"list_claim_sources",undefined,date)).claimSources?.find(r=>r.publicationNumber===person&&r.endedAt===null)?.reason).toContain("outside");
+        expect((await reviewClaimSource(deps,"record_claim_source",{publicationNumber:person,sentence:text,
+          sources:[{name:"the paper",link:"https://example.test/declaration",place:"Declaration",words:text,part:text}]},date)).text).toContain("outside");
+        const removed=await dispute(person,"synthetic-person-token");
+        expect(removed.outcome).toBe("taken_off");
+        expect((await loadAtlasFinding(pages,person))!.finding.claim).not.toContain(text);
+        expect((await loadAtlasFinding(pages,company))!.finding.claim).not.toContain(text);
+        const ended=(await reviewer.listClaimSources()).filter(r=>[person,company].includes(r.publicationNumber));
+        expect(ended.every(r=>r.endedAt!==null)).toBe(true);
+        expect(await reviewer.decide({publicationNumber:person,sentenceKey:personSentenceKey(text),action:"restore",
+          sentence:null,foldedNames:[],contextKeys:[],disputeNumber:removed.disputeNumber,resolution:"Invented put-back",at:day})).toBe(true);
+        const restored=(await loadAtlasFinding(pages,person))!.finding;
+        expect(restored.claim).toContain("It might be false");
+        expect(restored.claim).not.toContain("Checked against");
+
+      } finally {await rawPages.close();await pages.close();await reviewer.close();}
     } finally { await db.end(); }
   });
 });
