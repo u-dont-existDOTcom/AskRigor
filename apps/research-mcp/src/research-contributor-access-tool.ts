@@ -1,3 +1,4 @@
+import { prerequisite, SOURCE_FIRST_START, type SourceFirst, type Prerequisite } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -888,7 +889,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string; ownAiAdditions?: string;
+    ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -1616,6 +1617,13 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (parsed.asked !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.asked goes only with action register_plain_answer.");
       }
+      if (parsed.source_first_receipt !== undefined && parsed.action !== "register_plain_answer") {
+        return accessError("invalid_request", "later_inputs.source_first_receipt goes only with a repeat registration.");
+      }
+      if (parsed.source_first !== undefined && (parsed.action !== "register_plain_answer" ||
+        !SOURCE_FIRST_START.some(value => value === parsed.source_first))) {
+        return accessError("invalid_request", "Use a source_first declaration with register_plain_answer.");
+      }
       if (parsed.own_ai_plan !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.own_ai_plan goes only with action register_plain_answer.");
       }
@@ -1701,7 +1709,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health);
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt });
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
@@ -2223,6 +2231,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
+  source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined },
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2238,6 +2247,12 @@ async function registerPlainAnswer(
     if (earlier >= 0) problems.push(`plainAnswer.claims[${index}] repeats plainAnswer.claims[${earlier}]: give each claim once.`);
   });
   if (problems.length > 0) return rejectedPlainAnswer(problems);
+  const previous = source?.receipt === undefined ? undefined : plain?.read?.(source.receipt, account.accountKey);
+  if (source?.receipt !== undefined && previous?.before === undefined) {
+    return accessError("invalid_request", "source_first_receipt must be a current signed source-first registration of this account.");
+  }
+  const before = previous?.before ?? prerequisite(source?.declaration, personWords, plainAnswer.researchTarget,
+    namedVideoIdsIn(personWords ?? "").length > 0);
   const ownAi = trial?.arm === "own_ai";
   // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
   const ownAiAlways = ownAi && trial.always === true;
@@ -2287,6 +2302,7 @@ async function registerPlainAnswer(
     ...(fullResearch ? { fr: "1" } : {}),
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
+    ...(before === undefined ? {} : { source_before: before }),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),

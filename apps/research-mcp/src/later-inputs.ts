@@ -1,3 +1,5 @@
+import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
+import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
@@ -373,6 +375,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional(),
+    source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional(),
     ownerDossier: z.object({
       number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
       version: z.number().int().positive().max(2147483647),

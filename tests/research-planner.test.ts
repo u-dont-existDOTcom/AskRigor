@@ -3038,6 +3038,35 @@ describe("the development trial for planning in the caller", () => {
       discovery_searches: [] },
   };
 
+  it("W62a step 1: signs explicit attachments and preserves the mark on a revised registration", async () => {
+    const { call } = await fixture("dev");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      asked: ["Was bedeutet der Ausdruck in der Anlage?"], source_first: "supplied",
+    } });
+    expect(first.isError, words(first)).not.toBe(true);
+    expect(verifyResearchReceipt(from(first), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied" },
+    });
+    const revised = await call({ ...lookupRegistration, later_inputs: {
+      asked: ["Was bedeutet der Ausdruck in der Anlage?", "Die zweite Tabelle."],
+      source_first_receipt: from(first),
+    } });
+    expect(verifyResearchReceipt(from(revised), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied" },
+    });
+    const invalid = await call({ ...lookupRegistration, later_inputs: { source_first_receipt: "forged" } });
+    expect(invalid.isError).toBe(true);
+    for (const [asked, declaration, mark] of [
+      ["Open https://example.org/article", undefined, "supplied"],
+      ["Open https://www.youtube.com/watch?v=example1234", "incidental", undefined],
+      ["What does XYZ mean?", "ambiguous_term", "ambiguous_term"],
+    ] as const) {
+      const reply = await call({ ...lookupRegistration, later_inputs: { asked, ...(declaration ? { source_first: declaration } : {}) } });
+      const verified = verifyResearchReceipt(from(reply), { secret: SECRET });
+      expect(verified.ok && verified.claims.source_before).toBe(mark);
+    }
+  });
+
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
   it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);
