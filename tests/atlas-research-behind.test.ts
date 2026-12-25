@@ -1548,7 +1548,7 @@ it("W72 carries a warning from the signed card through its saved record and publ
   expect(published.verified_bases).toEqual(["full_text_audit"]);
 });
 
-it("W72 displays a short attributed section and every evidence basis without changing old or not-applicable pages", async () => {
+it("W72 displays a short attributed section with reports and animal evidence without changing old or not-applicable pages", async () => {
   const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
     form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "no date printed",
     opened_on: "2026-11-04", url: "https://medicines.example/label-a", language: "français",
@@ -1578,4 +1578,29 @@ it("W72 displays a short attributed section and every evidence basis without cha
     expect(p).toContain(expected);
     expect(p).not.toContain("The label lists more.");
   }
+});
+
+it("W72 shows blood levels, unstated basis and a stated human denominator without conflating another product", async () => {
+  const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
+    form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "2024",
+    opened_on: "2026-11-04", url: "https://medicines.example/label-a",
+    warnings: [
+      { warning: "The label describes a blood-level change.", basis: "blood_levels" as const, evidence: "No human harm rate is given." },
+      { warning: "The label describes a further signal.", basis: "not_stated" as const, evidence: "The basis is not described." },
+      { warning: "The label describes an event in a study.", basis: "human_rate" as const, evidence: "Adults in the invented study.",
+        rate: { events: 1, denominator: 50 } },
+    ] };
+  const page = await (await publishedPages([{...STORED_QUOTED, official_warnings: { entries: [read, {
+    ...read, status: "read_other", country: "Otherland", product: "Example A plus B",
+    route: "injection", mismatch: "Combination product and different route.", source_type: "notice",
+    warnings: [{ warning: "The other product had a different signal.", basis: "animals", evidence: "Animal evidence only." }],
+    withdrawal: { year: 2019, reason: "Invented reason.", after: "Unknown." },
+  }] }}]))("P-1001");
+  expect(atlasPageProblems(page)).toEqual([]);
+  expect(page).toContain("Evidence: Blood levels. No human harm rate is given.");
+  expect(page).toContain("Evidence: Basis not stated. The basis is not described.");
+  expect(page).toContain("Evidence: Rate in people; 1 of 50. Adults in the invented study.");
+  expect(page).toContain("Example A plus B");
+  expect(page.indexOf("Combination product and different route.")).toBeLessThan(page.indexOf("The other product had a different signal."));
+  expect(page).toContain("Afterwards: Unknown.");
 });
