@@ -350,6 +350,15 @@ export function atlasReaderPlacement(numbers: readonly string[], placements: Rea
   for (const number of numbers) {
     const stored = placements.get(number);
     if (stored === undefined) continue;
+    if (stored.cleared) return undefined;
+    if (stored.automatic) {
+      const places = [stored, ...(stored.alsoIn ?? [])].flatMap(({categoryKey,subcategoryKey}) => {
+        const place = atlasPlaceOf(categoryKey,subcategoryKey,true);
+        return place === undefined ? [] : [place];
+      });
+      const [home,...alsoIn] = places;
+      return home === undefined ? undefined : { home, alsoIn };
+    }
     const home = atlasPlaceOf(stored.categoryKey, stored.subcategoryKey, true);
     if (home === undefined) continue;
     const alsoIn = (stored.alsoIn ?? []).flatMap(({ categoryKey, subcategoryKey }) => {

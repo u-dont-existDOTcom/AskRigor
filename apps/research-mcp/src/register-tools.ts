@@ -1,3 +1,6 @@
+import { splitAtlasClassificationCall, classificationProblems, type ClassificationEntry } from "./atlas/classification.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "./atlas/classification-guidance.js";
+import { atlasReaderPagesEnabledFromEnv } from "./config.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -37,6 +40,7 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
+import { apifySourceFitEnabledFor, sourceFitAdvisorySchema, withApifySourceFitShadow, withoutOversizeApifySourceFitShadow } from "./apify-source-fit-shadow.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
   senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -362,6 +366,7 @@ import {
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
   StudyCheckSizeError,
+  StudyChecksUnavailableForHandleError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -1918,10 +1923,15 @@ function defineResearchOperations(
         // Owner answer 249a, runtime only (owner answer 189a): what the record registered, beside the published data.
         const { registration, ...trial } = result.data;
         const content = { ...result, data: trial, ...(registration === undefined ? {} : { registration }) };
-        return clinicalTrialsToolResult(
-          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.`,
+        // A returned registration is a record read here, not a paper or an audited trial.
+        const receipt = result.access_status === "api_visible_complete" && result.error === undefined &&
+          result.pagination.returned === 1 && result.primary_identifier === nct_id
+          ? researchReceipt("clinical_trial_record", { nct: nct_id }) : undefined;
+        return withResearchReceipt(clinicalTrialsToolResult(
+          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
+            (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "part of the trial record read, not its posted results, not audited")}`),
           content
-        );
+        ), receipt);
       } catch (error) {
         return clinicalTrialsToolResult(
           `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.`,
@@ -2668,6 +2678,7 @@ function defineResearchOperations(
       researchReviewer: () => configuredReviewer(options),
       // The owner, 14 Nov 2026: what AskRigor already holds for a registered question, for every account.
       askrigorHolds: ASKRIGOR_HOLDS,
+      atlasClassification: atlasReaderPagesEnabledFromEnv() && (options.findingsLibrary ?? findingsLibraryEnabledFromEnv()),
       // AskRigor#477 stage 1: plan_research asks for the research dossier where one can be saved.
       ...(options.researchDossiers === undefined ? {} : { researchDossiers: true }),
       // AskRigor#477 stage 2: stage 2's declarations in the shape only while public dossiers are on.
@@ -3253,8 +3264,9 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
-        : { ordinary: rawInput, envelope: undefined };
+      const classification = splitAtlasClassificationCall(rawInput as Record<string, unknown>);
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(classification.input)
+        : { ordinary: classification.input, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3570,6 +3582,7 @@ function defineResearchOperations(
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const callSavingOff = findingsSaveOff(input);
+      const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
@@ -3601,6 +3614,8 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
+          ...(classification.entries.length ? {classification: classification.entries,
+            onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
@@ -3630,7 +3645,7 @@ function defineResearchOperations(
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
           result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
-          addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
+          addLateNote(unsavedCardNote(kept.card_id, unsaved, result.status === "ready" || result.status === "ready_with_limits"), { checker: "call", call: true });
         }
       }
       // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
@@ -3645,8 +3660,12 @@ function defineResearchOperations(
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
-        result.findings_card.problems = [...result.findings_card.problems, cardReminder];
+        result.findings_card.problems = [...result.findings_card.problems, cardReminder,
+          ...(atlasReaderPagesEnabledFromEnv() ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])];
       }
+      const atlasDeclarationNotes = [...classificationProblems(classification.entries),
+        ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+      if (atlasDeclarationNotes.length) result.notes = [...(result.notes ?? []), ...atlasDeclarationNotes];
       // The privacy notice says a card's id lets its deletion be requested, and a kept copy's does too.
       if (keptCardId !== undefined && result.finalization_receipt !== undefined) {
         const line = findingsKeptLine(keptCardId);
@@ -4026,6 +4045,30 @@ function defineResearchOperations(
         ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
         ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
       } : result as unknown as Record<string, unknown>;
+      // The trial is retrospective: only a completed, passing ordinary check on the intended owner's Claude route.
+      // No new planning/read call, receipt, or change to the checked answer. In particular, a passing check with
+      // full research outstanding is not the end of the research. This gate uses the handler's
+      // own pending-work state before any optional lane lookup; the advisory helper independently
+      // checks the shaped result so a future caller cannot attach it to an unfinished check.
+      let sourceFit = false;
+      try {
+        // switch: apify-source-fit-shadow
+        if (devResearcher && options.mcpSurface === "/mcp/claude" &&
+            (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            (result.status === "ready" || result.status === "ready_with_limits") &&
+            !researchPending && !fullResearchPendingOf(result) && result.full_research_next === undefined &&
+            checkedInput !== undefined && !shortLookupDeclared(checkedInput)) {
+          const auth = authorizedSubject(extra, undefined);
+          if (!("error" in auth) && apifySourceFitEnabledFor(auth.subject)) {
+            const found = await lane?.catch(() => undefined);
+            sourceFit = found !== "light" && found !== "aside";
+          }
+        }
+      } catch { /* The optional trial cannot fail an ordinary check. */ }
+      // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
+      // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
+      const withSourceFit = (ordinary: CallToolResult) => withApifySourceFitShadow(ordinary, sourceFit,
+        (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -4033,11 +4076,11 @@ function defineResearchOperations(
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
               summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return successfulToolResult(summary, withPanel);
+            return withSourceFit(successfulToolResult(summary, withPanel));
           }
         }
       }
-      return successfulToolResult(summary, structured);
+      return withSourceFit(successfulToolResult(summary, structured));
     }
   );
 
@@ -4100,7 +4143,9 @@ function registerFindingsSave(
       if (checked?.ok === true && checked.kind === "finalization" && checked.claims.fs === "off") {
         return reply({ status: "call_saving_off", retryable: false });
       }
-      return reply(await (options.findingsSave ?? saveResearchFindings)({
+      const entries = (input as typeof input & { atlasClassificationEntries?: ClassificationEntry[] }).atlasClassificationEntries ?? [];
+      const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
+      const saved = await (options.findingsSave ?? saveResearchFindings)({
         findings_card: input.findings_card,
         finalization_receipt: input.finalization_receipt,
         contributor: account.accountKey,
@@ -4110,7 +4155,14 @@ function registerFindingsSave(
         toolCatalogSha256: toolCatalogSha256(),
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
-      }));
+        ...(entries.length ? {classification: entries,
+          onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
+      });
+      const response = reply(saved);
+      const problems = [...classificationProblems(entries),
+        ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+      if (problems.length) response.content.push({ type: "text", text: problems.join(" ") });
+      return response;
     },
   );
 }
@@ -5608,7 +5660,7 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
-    if (error instanceof StudyCheckSizeError) {
+    if (error instanceof StudyCheckSizeError || error instanceof StudyChecksUnavailableForHandleError) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
@@ -6115,7 +6167,7 @@ function collectResearchOperations(
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional(),
-          owner_atlas_save: z.string().optional() })
+          owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
           selection_guide: z.string().optional(),
@@ -6130,7 +6182,8 @@ function collectResearchOperations(
           candidate_list: callerListOutputSchema.optional(),
           candidate_list_issues: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional()
         })
-        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend(CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE)
+        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend({
+            ...CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE, ...RESEARCH_RECEIPT_OUTPUT_SHAPE })
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
@@ -6200,6 +6253,13 @@ function collectResearchOperations(
             INSPECT_REMINDER_WAIT_MS, undefined);
           return account === undefined ? result : remind(result, account.accountKey);
         };
+      const ordinaryExecute = withPlainFinalizeReminder(guardedExecute, options);
+      // Second size guard, intentionally redundant if no wrapper expands the result: the inner
+      // finalizer cannot see the later additions. Drop only the optional advisory, not ordinary output.
+      const finalExecute: ResearchOperationHandler = name === "finalize_research"
+        ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
+          (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
+        : ordinaryExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
@@ -6225,7 +6285,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: withPlainFinalizeReminder(guardedExecute, options),
+        execute: finalExecute,
         mcpConfig
       }));
       return undefined;

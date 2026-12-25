@@ -1,3 +1,4 @@
+import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import {
   ATLAS_PLACEMENTS_PER_CALL,
   AtlasPlacementError,
@@ -53,6 +54,9 @@ export const atlasPlacementsSchema = z.object({
     claim: z.string().nullable().describe("The finding's claim, at most 200 characters of it."),
   }).strict()).max(UNPLACED_PER_PAGE),
   nextCursor: z.string().nullable(),
+  declarations: z.array(z.object({ source: z.literal("AI declaration"), publication:z.string().nullable(),
+    findingNumber:z.number(), places:z.unknown(), topicTags:z.unknown(), problems:z.array(z.string()),
+    cutFields:z.array(z.string()).optional().describe("Paths whose displayed text is cut, not the full original."), declaredAt:z.string() }).strict()).optional(),
 }).strict();
 export type AtlasPlacements = z.infer<typeof atlasPlacementsSchema>;
 
@@ -60,6 +64,7 @@ export interface AtlasPlacementRequest {
   action: AtlasPlacementAction;
   placements?: z.infer<typeof placementsInputSchema>;
   cursor?: string;
+  classificationSince?: string;
 }
 
 export interface AtlasPlacementResult {
@@ -81,10 +86,51 @@ const labelOf = (key: string, readerPages: boolean) => {
 
 export class AtlasPlacementReview {
   constructor(private readonly deps: { placements: AtlasPlacementStore; publications?: AtlasPublicationStore;
-    now: () => Date; readerPages?: boolean }) {}
+    now: () => Date; readerPages?: boolean; classifications?: AtlasClassificationStore }) {}
 
   async run(request: AtlasPlacementRequest): Promise<AtlasPlacementResult> {
-    return request.action === "place_items" ? await this.place(request.placements) : await this.unplaced(request.cursor);
+    return request.action === "place_items" ? await this.place(request.placements)
+      : request.classificationSince !== undefined ? await this.declarations(request.classificationSince,request.cursor)
+      : await this.unplaced(request.cursor);
+  }
+
+  private async declarations(since: string, cursor?: string): Promise<AtlasPlacementResult> {
+    const store = this.deps.classifications;
+    const invalid = (): AtlasPlacementResult => ({ok:false,text:"Use a valid UTC date and the declaration cursor returned by list_unplaced.",
+      error:{code:"invalid_request",message:"Invalid classification date or cursor."}});
+    if (!this.deps.readerPages || !store) return {ok:false,text:"AI declaration review is not enabled.",
+      error:{code:"invalid_request",message:"AI declaration review is not enabled."}};
+    const date = new Date(since + "T00:00:00.000Z");
+    if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0,10) !== since) return invalid();
+    let before: {at:string;digest:string;position:number} | undefined;
+    if (cursor !== undefined) {
+      try {
+        if (!cursor.startsWith("d")) return invalid();
+        const [from,at,digest,position] = JSON.parse(Buffer.from(cursor.slice(1),"base64url").toString("utf8"));
+        if (from !== since || typeof at !== "string" || !Number.isFinite(Date.parse(at)) ||
+            typeof digest !== "string" || !/^[a-f0-9]{64}$/u.test(digest) || !Number.isInteger(position) ||
+            position < 1 || position > 5) return invalid();
+        before = {at,digest,position};
+      } catch { return invalid(); }
+    }
+    const rows = await store.inspect(date.toISOString(),before);
+    const selected = rows.slice(0,50);
+    const last = selected.at(-1);
+    const nextCursor = rows.length > 50 && last ? "d" + Buffer.from(JSON.stringify(
+      [since,last.declaredAt,last.cursorDigest,last.findingNumber])).toString("base64url") : null;
+    const declarations = selected.map(({cursorDigest: _digest,...row}) => {
+      const cutFields = row.problems.flatMap(problem => {
+        const cut = /^(places\.(?:problem|kind|further)\.(?:reason|suggested_name)): cut to (?:150|40) characters$/u.exec(problem);
+        return cut ? [cut[1]!] : [];
+      });
+      return {source:"AI declaration" as const,...row,...(cutFields.length ? {cutFields: [...new Set(cutFields)]} : {})};
+    });
+    return {ok:true,outcome:"unplaced_listed",
+      text:`${declarations.length} AI declaration(s) since ${since}; reasons and suggestions are AI-written, not reviewer decisions. ` +
+        (declarations.some(row => row.cutFields?.length)
+          ? "Every field listed in cutFields is cut: it shows only the beginning, not the whole original text. " : "") +
+        JSON.stringify(declarations) + (nextCursor ? " Next cursor: " + nextCursor : ""),
+      placements:{changed:null,subcategories:subcategories(true),unplaced:[],nextCursor,declarations}};
   }
 
   private async place(placements: AtlasPlacementRequest["placements"]): Promise<AtlasPlacementResult> {
@@ -137,6 +183,13 @@ export class AtlasPlacementReview {
     const placed = new Set((await this.deps.placements.listPlacements())
       .filter(({ categoryKey, subcategoryKey }) => atlasPlaceOf(categoryKey, subcategoryKey, readerPages) !== undefined)
       .map(({ itemNumber }) => itemNumber));
+    const cleared = new Set<string>();
+    if (readerPages && this.deps.classifications) {
+      for (const row of await this.deps.classifications.effective()) {
+        if (row.cleared) cleared.add(row.itemNumber);
+        else if (row.placeKeys?.some(key=>atlasPlaceByKey(key,true) !== undefined)) placed.add(row.itemNumber);
+      }
+    }
     // A publication kept for AskRigor's research shows on no list, so it needs no place (owner answers 229a and 231a).
     const kept = new Set((await this.deps.publications.inspectKept()).map(({ publicationNumber }) => publicationNumber));
     const unplaced: AtlasPlacements["unplaced"] = [];
@@ -147,7 +200,8 @@ export class AtlasPlacementReview {
         limit: INSPECT_PAGE, ...(below === undefined ? {} : { before: below }) });
       for (const view of page) {
         if ((view.state === "unreviewed" && view.published === null) || kept.has(view.publicationNumber)) continue;
-        if (placed.has(view.publicationNumber) || (view.atlasNumber !== null && placed.has(view.atlasNumber))) continue;
+        if (!cleared.has(view.publicationNumber) && (placed.has(view.publicationNumber) ||
+            (view.atlasNumber !== null && placed.has(view.atlasNumber)))) continue;
         if (unplaced.length === UNPLACED_PER_PAGE) {
           nextCursor = `u${unplaced.at(-1)!.publication.slice(2)}`;
           break;

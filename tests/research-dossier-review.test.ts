@@ -382,9 +382,41 @@ describe("numeric Europe PMC search operands", () => {
     expect((stored!.payload as any).searches.map(({ query }: { query: string }) => query))
       .toEqual(value.searches.map(({ query }: { query: string }) => query));
   });
+  it.each([
+    ["12121212[pmid]", "pubmed"],
+    ["34343434[UID]", "pubmed"],
+    ["(12121212[pmid] OR 56565656[uid]) AND cramps", "pubmed"],
+    ['EXT_ID:"12121212"', "europepmc"],
+    ["EXT_ID:(12121212 OR 56565656)", "europepmc"],
+    ['(EXT_ID:"34343434" OR EXT_ID:(12121212 OR 56565656)) AND cramps', "europepmc"],
+  ] as const)("saves exact signed record-number syntax %s in %s", async (query, database) => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => d.searches.push({ id: "number-query", database, query }));
+    const result = await saveResearchDossier(store, request({
+      receipts: [...BASE_RECEIPTS, searchReceipt(query, database)],
+    }, value));
+    expect(result?.disposition, query).toMatchObject({ status: "saved" });
+    const version = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((version!.payload as any).searches.at(-1).query).toBe(query);
+  });
   it("keeps screening an unconfirmed number, a continuation, other text, other databases and altered searches", async () => {
     for (const [query, database, signed] of [
       ["EXT_ID:89898989", "europepmc", true],
+      ['EXT_ID:"89898989"', "europepmc", true],
+      ["EXT_ID:(12121212 OR 89898989)", "europepmc", true],
+      ["EXT_ID:(89898989 OR 12121212)", "europepmc", true],
+      ["EXT_ID:(12121212 OR 34343434) 42", "europepmc", true],
+      ["89898989[pmid]", "pubmed", true],
+      ["42[pmid]", "pubmed", true],
+      ["EXT_ID:(12121212 OR 42)", "europepmc", true],
+      ["12121212[pmid] OR 89898989[uid]", "pubmed", true],
+      ["89898989[uid] OR 12121212[pmid]", "pubmed", true],
+      ["12121212[pmid] 42", "pubmed", true],
+      ["555 12121212[uid]", "pubmed", true],
+      ["12121212[pmid] AND my husband", "pubmed", true],
+      ["12121212[pmid]", "europepmc", true],
+      ["12121212[pmid]", "pubmed", false],
+      ["EXT_ID:(12121212 OR 34343434)", "europepmc", false],
       ["EXT_ID:12121212 42", "europepmc", true],
       ["EXT_ID:12121212-42", "europepmc", true],
       ["call EXT_ID:12121212", "europepmc", true],

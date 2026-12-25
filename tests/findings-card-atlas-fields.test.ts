@@ -368,6 +368,20 @@ describe("a search that found nothing (owner decision 3b's bounded absence)", ()
       [receipt({ q: discoveryQueryDigest(["another query"]) })], [receipt({ dr: "2020-01-01/2021-01-01" })]]) {
       expect(run(receipts).findings_card?.status).toBe("rejected");
     }
+    // A positive count or returned record from any page of the same search defeats a zero,
+    // independent of receipt order. An unrelated search or an unfinished empty attempt does not.
+    for (const conflict of [receipt({ n: 4, ret: 4 }), receipt({ n: 4, ret: 0, pa: "1" }),
+      receipt({ n: 0, ret: 1 }), receipt({ ids: "12345678", ret: 0, n: 0 })]) {
+      for (const receipts of [[receipt({}), conflict], [conflict, receipt({})]]) {
+        expect(run(receipts).findings_card?.status).toBe("rejected");
+        const withStudy = check(CARD, { receipts: [audit, ...receipts] });
+        expect(signedClaim(withStudy, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence"]);
+      }
+    }
+    for (const other of [receipt({ x: "0" }), receipt({ n: 2, ret: 2, q: discoveryQueryDigest(["other"]) }),
+      receipt({ n: 2, ret: 2, dr: "2020-01-01/2021-01-01" }), receipt({ n: 2, ret: 2, src: "europepmc" })]) {
+      expect(run([other, receipt({})]).findings_card?.status).toBe("checked");
+    }
     const badDirection = laterFindingsCardSchema.parse({ ...searchOnly, findings: [{ ...searchOnly.findings[0]!,
       direction: "no_effect" }] });
     expect(run([receipt({})], badDirection).findings_card?.status).toBe("rejected");

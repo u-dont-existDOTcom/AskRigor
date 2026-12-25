@@ -335,6 +335,7 @@ export {
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
   hasAtlasSearchOnlyBasis,
+  atlasRevisionConflict,
   hasStoredAtlasSearchScope,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
@@ -751,3 +752,5 @@ export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignIn
 export * from "./research-full-call-log.js";
 export * from "./research-stored-result.js";
 export * from "./research-record.js";
+
+export * from "./atlas-classifications.js";

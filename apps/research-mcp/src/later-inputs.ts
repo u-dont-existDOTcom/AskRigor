@@ -1,3 +1,4 @@
+import { splitAtlasClassificationCall } from "./atlas/classification.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
@@ -151,6 +152,14 @@ export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: u
   const { balance: declaration, ...later_inputs } = raw.later_inputs;
   return { ordinary: { ...ordinary, later_inputs }, declaration };
 }
+
+// The returned cursor and the next-call input must accept the same exact marker representation.
+export const proposalPageCursorSchema = z.object({
+  viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  mode: z.enum(["inspect", "decision"]),
+  check: z.string().regex(/^[a-f0-9]{8}$/u),
+}).strict();
 
 const LATER_INPUT_SHAPES = Object.freeze({
   submit_research_contribution: {
@@ -437,6 +446,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
+      .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
+    reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
@@ -780,7 +792,9 @@ export function withLaterInputs(
     publishedInputSchema: publication,
     runtimeSchema,
     execute: async (supplied, extra) => {
-      const raw = withoutResearchRecordInputs(supplied);
+      const ordinary = withoutResearchRecordInputs(supplied);
+      const classification = tool === "save_research_findings" ? splitAtlasClassificationCall(ordinary) : undefined;
+      const raw = classification?.input ?? ordinary;
       if (runtime.handler === "merges") return execute(raw, extra);
       if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
         return inputError(["Give study_checks only in later_inputs."]);
@@ -835,7 +849,7 @@ export function withLaterInputs(
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(parsed.data, extra);
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
     },
   };
 }

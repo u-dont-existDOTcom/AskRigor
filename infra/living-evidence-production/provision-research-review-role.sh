@@ -130,6 +130,14 @@ GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_also_in(json
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_placements_with_also_in()
   TO askrigor_research_review;
+-- Migration 0079: saving AI declarations and explicit reviewer overrides.
+GRANT EXECUTE ON FUNCTION living_evidence.save_atlas_classification(integer,text,smallint,jsonb,text[],jsonb,jsonb,timestamptz)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_classifications(timestamptz,timestamptz,text,smallint,integer)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_effective_places() TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_override(jsonb,timestamptz)
+  TO askrigor_research_review;
 -- Owner answer 229a (migration 0026): the check's queue and its verdicts on people's reports.
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_reports(text, bigint, integer)
   TO askrigor_research_review;
@@ -152,6 +160,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.show_atlas_publications(text[], text[]
   TO askrigor_research_review;
 -- AskRigor#477 stage 1 (migration 0037): forget_card erases the dossiers of the research thread it forgets, by its
 -- thread key alone (never by a card number, which several people's saves share).
+GRANT EXECUTE ON FUNCTION living_evidence.reader_holds_copy(text) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.erase_dossier_privacy_history(text)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.erase_research_dossiers(text, timestamptz)

@@ -6,7 +6,7 @@ import {
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
 import {
-  ANSWER_READING_LABELS, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_READINGS, ownBracketWords,
+  ANSWER_READINGS, bracketWords, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_READINGS, ownBracketWords,
   SHOWN_READING_LABELS
 } from "./source-reading.js";
 import { EVIDENCE_AMBIGUOUS_PAGE, EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
@@ -17,6 +17,8 @@ import { FINAL_CHECK_PANEL_FINDINGS_LEAD } from "./findings-ledger.js";
 import { SAFETY_LIMIT_PREFIXES } from "./safety-limits.js";
 
 // Each displayed declaration carries the same provenance mark as its source note.
+const PANEL_READING_WORDS = Object.fromEntries(ANSWER_READINGS.map((reading) => [reading, bracketWords(reading)]));
+const PANEL_LINKED_WORDS = { ...LINKED_READING_LABELS, ...PANEL_READING_WORDS };
 const OWN_READING_PANEL_WORDS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(OWN_READINGS.map(
   (reading) => [reading, ownBracketWords(reading)])));
 
@@ -90,9 +92,9 @@ const DIFFERENCE_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_DIFFERENCE_LEAD)};
 const SAFETY_LIMIT_PREFIXES = ${JSON.stringify(SAFETY_LIMIT_PREFIXES)};
 const NO_COMPARISON = ${JSON.stringify(FINAL_CHECK_PANEL_NO_COMPARISON)};
 const SOURCE_LINES_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_SOURCE_LINES_LEAD)};
-const ANSWER_READING_LABELS = ${JSON.stringify(ANSWER_READING_LABELS)};
+const ANSWER_READING_LABELS = ${JSON.stringify(PANEL_READING_WORDS)};
 const SHOWN_READING_LABELS = ${JSON.stringify(SHOWN_READING_LABELS)};
-const LINKED_READING_LABELS = ${JSON.stringify(LINKED_READING_LABELS)};
+const LINKED_READING_LABELS = ${JSON.stringify(PANEL_LINKED_WORDS)};
 const OWN_READING_WORDS = ${JSON.stringify(OWN_READING_PANEL_WORDS)};
 const OTHER_TOOL_WORDS = ${JSON.stringify(OTHER_TOOL_PANEL_WORDS)};
 const FINDINGS_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_FINDINGS_LEAD)};
@@ -263,18 +265,17 @@ function renderFinalCheck(doc, structuredContent) {
       const count = own.linked === 1
         ? (own.read === 1 ? "AskRigor read part or all of the source at this answer's only link."
           : "AskRigor has no record of reading the source at this answer's only link.")
-        : "AskRigor read part or all of " + own.read + " of the " + own.linked + " links in this answer.";
+        : own.read === 0 ? "AskRigor has no record of reading the sources at this answer's " + own.linked + " links."
+        : "AskRigor read part or all of the sources at " + own.read + " of this answer's " + own.linked + " links.";
       appendText("p", count, checked);
     }
     const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
       typeof entry.source === "string" && Object.hasOwn(OWN_READING_WORDS, entry.reading)) : [];
-    if (ownReadings.length > 0) {
-      appendText("p", "What the AI says it read: " +
-        ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]).join("; ") + ".", checked);
-    }
+    const ownAccounts = ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]);
     const explorerRows = result.evidence_explorer?.rows;
     const hasExplorer = Array.isArray(explorerRows);
     if (hasExplorer) {
+      if (ownAccounts.length > 0) appendText("p", "What the AI says it read: " + ownAccounts.join("; ") + ".", checked);
       renderEvidenceExplorer(doc, checked, explorerRows, appendText);
     } else {
       const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
@@ -285,14 +286,14 @@ function renderFinalCheck(doc, structuredContent) {
         appendText("p", "What AskRigor read: " + shownReadings.map((entry) => entry.name + ", " +
           ANSWER_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
-      if (apart.length > 0) {
+      if (apart.length > 0 || ownAccounts.length > 0) {
         /* Owner answer 493 point 2: a reading through another tool says how much that tool read (tool_read). */
-        appendText("p", "What the AI says it read: " + apart.map((entry) =>
+        appendText("p", "What the AI says it read: " + [...ownAccounts, ...apart.map((entry) =>
           entry.name + ", " + (entry.reading === "other_tool" && Object.hasOwn(OTHER_TOOL_WORDS, entry.tool_read)
             ? OTHER_TOOL_WORDS[entry.tool_read] : ANSWER_READING_LABELS[entry.reading]) +
           (entry.reading === "other_tool" ? "" : ", unseen by AskRigor") +
           (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
-            ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : "")).join("; ") + ".", checked);
+            ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : ""))].join("; ") + ".", checked);
       }
       const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];

@@ -215,6 +215,9 @@ export interface AtlasPageHomePick {
 
 /** An item's home and up to two additional places (owner answer 453, migrations 0025 and 0052). */
 export interface AtlasPagePlacement {
+  /** Only reader-on automatic declarations or explicit review clears set these. */
+  automatic?: boolean;
+  cleared?: boolean;
   alsoIn?: readonly AtlasPlaceKey[];
   itemNumber: string;
   categoryKey: string;
@@ -845,14 +848,33 @@ function postgresReads(client: PoolClient): AtlasPageReads {
     },
 
     async listPlacements(options) {
-      const extra = options?.alsoIn === true ? ", also_in" : "";
-      const table = options?.alsoIn === true ? "atlas_placements_with_also_in" : "atlas_placements";
-      const result = await client.query<{ item_number: string; category_key: string; subcategory_key: string;
-        also_in?: AtlasPlaceKey[] }>(
-        `SELECT item_number, category_key, subcategory_key${extra} FROM ${table}
+      if (options?.alsoIn === true) {
+        // Read the manual choices and currently visible declarations in the same snapshot. Do not cache a
+        // second visibility index, or expose reasons, suggestions, tags, or the private card identity.
+        const { rows } = await client.query<{ item_number: string; category_key: string | null;
+          subcategory_key: string | null; also_in: AtlasPlaceKey[]; place_keys: string[] | null; cleared: boolean }>(
+          `SELECT item_number,category_key,subcategory_key,also_in,NULL::text[] AS place_keys,false AS cleared
+             FROM atlas_placements_with_also_in WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+           UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,place_keys,false
+             FROM atlas_declared_places_visible WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+           UNION ALL SELECT item_number,NULL,NULL,'[]'::jsonb,NULL::text[],true
+             FROM atlas_cleared_placements WHERE ($1::text[] IS NULL OR item_number=ANY($1))
+           ORDER BY item_number`, [options.items ?? null]);
+        const keyOf = (key: string) => ({ categoryKey: key === "society-and-history" ? key : "health", subcategoryKey: key });
+        return rows.flatMap((row): AtlasPagePlacement[] => {
+          if (row.cleared) return [{ itemNumber: row.item_number, categoryKey:"", subcategoryKey:"", cleared:true }];
+          if (row.place_keys !== null) {
+            const [home,...extra] = row.place_keys;
+            return home === undefined ? [] : [{ itemNumber:row.item_number,...keyOf(home),alsoIn:extra.map(keyOf),automatic:true }];
+          }
+          return [{ itemNumber:row.item_number,categoryKey:row.category_key!,subcategoryKey:row.subcategory_key!,alsoIn:row.also_in }];
+        });
+      }
+      const result = await client.query<{ item_number: string; category_key: string; subcategory_key: string }>(
+        `SELECT item_number, category_key, subcategory_key FROM atlas_placements
           WHERE ($1::text[] IS NULL OR item_number = ANY($1)) ORDER BY item_number`, [options?.items ?? null]);
-      return result.rows.map(({ item_number: itemNumber, category_key: categoryKey, subcategory_key: subcategoryKey,
-        also_in: alsoIn }) => ({ itemNumber, categoryKey, subcategoryKey, ...(alsoIn === undefined ? {} : { alsoIn }) }));
+      return result.rows.map(({ item_number: itemNumber, category_key: categoryKey, subcategory_key: subcategoryKey }) =>
+        ({ itemNumber, categoryKey, subcategoryKey }));
     },
   };
 }
