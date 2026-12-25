@@ -165,6 +165,44 @@ describe("requests that carry a token have their own slots", () => {
     expect((await send(bearer)).status).toBe(429);
   });
 
+  it("moves a refused sign-in to the public slots, retaining the 429 order and releasing both pools", async () => {
+    const publicSlots = createConcurrencyLimiter(1);
+    const bearerSlots = createConcurrencyLimiter(1);
+    const seen: number[][] = [];
+    const send = await start({
+      rateLimiter: fixedLimiter(3), accountRateLimiter: fixedLimiter(10),
+      concurrencyLimiter: publicSlots, bearerConcurrencyLimiter: bearerSlots,
+      createMcpServer: () => {
+        seen.push([publicSlots.inFlight, bearerSlots.inFlight]);
+        if (seen.length === 2) throw new Error("synthetic server creation failure");
+        return createAskRigorServer();
+      },
+    });
+    const refused = "Bearer not-a-token";
+    expect((await send(refused)).status).toBe(406);
+    expect(seen).toEqual([[1, 0]]);
+    expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([0, 0]);
+    expect((await send(refused)).status).toBe(500);
+    expect(seen).toEqual([[1, 0], [1, 0]]);
+    expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([0, 0]);
+
+    const held = publicSlots.tryAcquire()!;
+    try {
+      const busy = await send(refused);
+      expect(busy.status).toBe(503);
+      expect(await busy.text()).toBe(FULL);
+      expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([1, 0]);
+      const over = await send(refused);
+      expect(over.status).toBe(429);
+      expect(await over.text()).toBe(LIMITED);
+      expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([1, 0]);
+      expect((await send("Bearer " + await tokenFor("accepted"))).status).toBe(406);
+      expect(seen.at(-1)).toEqual([1, 1]);
+      expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([1, 0]);
+    } finally { held(); }
+    expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([0, 0]);
+  });
+
   it("refuses a request with a token when those slots are taken", async () => {
     const taken = createConcurrencyLimiter(1);
     taken.tryAcquire();

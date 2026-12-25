@@ -925,7 +925,7 @@ export function createAskRigorHttpServer(
       return;
     }
 
-    const releasePermit = (carriesBearer ? bearerConcurrencyLimiter : concurrencyLimiter).tryAcquire();
+    let releasePermit = (carriesBearer ? bearerConcurrencyLimiter : concurrencyLimiter).tryAcquire();
     if (releasePermit === undefined) {
       writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
       return;
@@ -952,6 +952,17 @@ export function createAskRigorHttpServer(
         if (!allowed) {
           writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
           return;
+        }
+        if (typeof account !== "string" || account.length === 0) {
+          // The bearer pool bounds authentication itself, not the anonymous work after a refusal.
+          const publicPermit = concurrencyLimiter.tryAcquire();
+          if (publicPermit === undefined) {
+            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            return;
+          }
+          const releaseBearer = releasePermit;
+          releasePermit = publicPermit;
+          releaseBearer();
         }
       }
 
