@@ -87,6 +87,7 @@ import { readAtlasStateWith } from "../packages/evidence-repository/src/atlas-po
 import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.js";
 import { NOT_CHECKED_LABEL, loadAtlasFinding, loadAtlasHome } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasPageProblems, escapeHtml, renderAtlasFinding, renderAtlasHome } from "../apps/research-mcp/src/atlas/pages.js";
+import { personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { participantKeyFor } from "../apps/research-mcp/src/atlas/participation.js";
 import { AtlasPlacementReview } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
@@ -155,9 +156,9 @@ async function main(): Promise<void> {
   );
 }
 
-/** Install the exact 4f76a6b2614a3f4b7324487332fb97cb5ecf0a10 migration list, including 0086,
+/** Install the exact 588205b5850055bfd03238acc7736fb09412add3 migration list, including 0083 and 0086,
  * in a disposable schema with existing findings. Run the real candidate migrator twice. */
-async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
+export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
   const schema = `atlas_reader_upgrade_${process.pid}`;
   const mainIds = [
     "0001_living_evidence", "0002_research_frontier", "0003_community_forum_synthetic_lab",
@@ -180,7 +181,7 @@ async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: 
     "0055_research_record", "0056_research_call_record_insertion_order", "0057_research_save_lock_wait",
     "0058_research_record_pending_marker", "0060_atlas_reviewed_duplicate_hash", "0062_lean_chatgpt_log_route",
     "0068_owner_dossier_publication", "0071_dossier_privacy_marks", "0072_zero_record_search",
-    "0078_dossier_reader", "0082_research_record_deletion_speed", "0086_atlas_queue_dependencies",
+    "0078_dossier_reader", "0082_research_record_deletion_speed", "0083_atlas_claim_sources", "0086_atlas_queue_dependencies",
   ];
   const lateIds = ["0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
     "0081_atlas_report_glance_reader_places"];
@@ -217,7 +218,7 @@ async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: 
   const runner = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore({ connectionString: adminUrl, schema }));
   let created = false;
   try {
-    // No existing schema is reused. Mirror #801's SQL+ledger order and its 0055 historical import in the empty fixture.
+    // No existing schema is reused. Mirror #813's SQL+ledger order and its 0055 historical import in the empty fixture.
     await client.query(`CREATE SCHEMA ${schema}`);
     created = true;
     await client.query("BEGIN");
@@ -243,7 +244,7 @@ async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: 
       .every(row => Object.values(row).every(value => value === null)), "ATLAS_READER_LATE_MIGRATIONS_ALREADY_INSTALLED");
     const at = "2026-12-25T00:00:00.000Z";
     const card = 9201, cardSha256 = atlasCardSha256(card);
-    const findings = ["Invented zentarine changes a fictional symptom.", "Invented zentarine has an uncertain fictional effect."];
+    const findings = ["Invented zentarine changes a fictional symptom.", "Invented Velmor Example sells an invented product."];
     const pubs = await publications.publish({ cardNumber: card, cardSha256, revive: false, publishedAt: at,
       findings: findings.map((claim, i) => ({ findingNumber: i + 1, state: "unreviewed", atlasNumber: null,
         heldBecause: null, published: { schema: ATLAS_PUBLICATION_SCHEMA, topic: ATLAS_TOPIC, claim, certainty: "low",
@@ -263,8 +264,27 @@ async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: 
     assert(promoted.result.status === "promoted" && promoted.failed.length === 0, "ATLAS_READER_BASE_PROMOTION");
     await publications.decide({ cardNumber: card, findingNumber: 1, state: "accepted",
       atlasNumber: decision.publicNumber!, decidedAt: at });
-    await client.query(`SELECT ${schema}.save_atlas_person_reading('publication',$1,$2,'[]'::jsonb,'synthetic',$3)`,
-      [pubs[1]!.publicationNumber, atlasHex("synthetic-late-reader-reading"), at]);
+    const publication = pubs[1]!.publicationNumber;
+    const key = personSentenceKey(findings[1]!);
+    const digest = atlasHex("synthetic-late-reader-reading");
+    const evidence = atlasHex("synthetic-late-reader-evidence");
+    const names = ["velmor example"];
+    const reading = { key, evidence, label: "organization", kind: "other", origin: null, backing: null,
+      support: "none", everyClaimSupported: false, favourable: false, privateIndividual: false,
+      repeats: null, foldedNames: names };
+    await client.query(`SELECT ${schema}.save_atlas_person_reading('publication',$1,$2,$3::jsonb,'synthetic',$4)`,
+      [publication, digest, JSON.stringify([reading]), at]);
+    const sources = [{ name: "the company's own page", link: "https://example.test/invented-declaration" }];
+    const details = [{ place: "Invented declaration", words: findings[1]!, part: findings[1]! }];
+    const record = await client.query<{ outcome: string }>(
+      `SELECT ${schema}.record_atlas_claim_source($1,$2,$3,$4,$5,$6::text[],$7,$8::jsonb,$9::jsonb,$10) AS outcome`,
+      [publication, key, digest, "organization", "other", names, evidence, JSON.stringify(sources), JSON.stringify(details), at]);
+    assert(record.rows[0]?.outcome === "recorded", "ATLAS_READER_BASE_CLAIM_SOURCE_NOT_RECORDED");
+    const claimRecords = async () => (await client.query(`SELECT * FROM ${schema}.list_atlas_claim_sources()`)).rows;
+    const oldClaim = await claimRecords();
+    assert(oldClaim.length === 1 && oldClaim[0]?.ended_at === null &&
+      isDeepStrictEqual(oldClaim[0]?.sources, sources) && isDeepStrictEqual(oldClaim[0]?.details, details),
+      "ATLAS_READER_BASE_CLAIM_SOURCE_MISSING");
     // An existing, invented home saved by the old image must remain unchanged during the upgrade.
     const item = pubs[0]!.publicationNumber;
     await client.query(`SELECT ${schema}.set_atlas_placements($1::jsonb,$2::timestamptz)`,
@@ -285,6 +305,7 @@ async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: 
       assert(row.migration_sha256 === createHash("sha256").update(sql).digest("hex"), "ATLAS_READER_LATE_LEDGER_DIGEST");
     }
     assert(isDeepStrictEqual(await snapshot(oldColumns), oldRows), "ATLAS_READER_OLD_ROWS_CHANGED");
+    assert(isDeepStrictEqual(await claimRecords(), oldClaim), "ATLAS_READER_OLD_CLAIM_SOURCE_CHANGED");
     assert((await client.query(`SELECT topic_tag_reading, combined_attempt_digest FROM ${schema}.atlas_person_readings`)).rows
       .every(row => row.topic_tag_reading === null && row.combined_attempt_digest === null), "ATLAS_READER_OLD_READING_TAGS_ADDED");
     assert(isDeepStrictEqual(await homes(), oldHomes) && (await placementView())[0]?.also_in.length === 0,
@@ -301,8 +322,9 @@ async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: 
     await repository.migrate();
     assert(isDeepStrictEqual(await ledger(), upgraded) && isDeepStrictEqual(await placementView(), saved) &&
       isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout) &&
-      isDeepStrictEqual(await snapshot(upgradedColumns), upgradedRows), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
-    checks.push("atlas_0052_0079_0080_0081_apply_after_0086_and_replay_preserves_all_existing_rows_ledger_homes_and_definitions");
+      isDeepStrictEqual(await snapshot(upgradedColumns), upgradedRows) &&
+      isDeepStrictEqual(await claimRecords(), oldClaim), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
+    checks.push("atlas_0052_0079_0080_0081_apply_after_0083_0086_and_replay_preserves_claim_source_all_existing_rows_ledger_homes_and_definitions");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
