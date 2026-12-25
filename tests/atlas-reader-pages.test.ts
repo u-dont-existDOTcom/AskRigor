@@ -4,7 +4,7 @@ import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } f
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
-import { renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
+import { atlasReaderLayout, renderAtlasChanges, renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasMap, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { quoteLine, researchSource, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
 import {
@@ -837,4 +837,31 @@ describe("W76 point 3: optional certainty object", () => {
       }
     } finally { delete catalog[raw.publicationNumber]; }
   });
+});
+
+it("W76 point 4: a checked page does not mean a certain result", () => {
+  const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" }, reader: READER });
+  const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+  expect(on).toContain('<span class="badge badge-checked">Page checked</span>');
+  expect(on).toContain('AskRigor’s owner checked this page on <time datetime="2026-11-20">20 Nov 2026</time>; that doesn’t make the result certain.');
+  expect(on).not.toContain("Checked by supervisors");
+  expect(on).toContain("<strong>Low</strong>");
+  expect(off).toContain("Checked by supervisors");
+  expect(off).not.toContain("that doesn’t make the result certain");
+});
+
+it("W76 point 4: list, map and history use the same page-review label only with the switch on", () => {
+  const shown = finding({ status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
+  for (const draw of [
+    () => readerList(shown),
+    () => renderAtlasMap({ topics: [{ topic: shown.topic, count: 1, findings: [{ finding: shown,
+      points: { total: 2, checked: 2, certainty: 0, numbers: 0, sources: 0, recent: 0 } }] }], newSince: "2026-11-01" }),
+    () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
+      finding: shown, labelBefore: null, labelAfter: "checked", note: null }] }),
+  ]) {
+    expect(atlasReaderLayout.run(true, draw)).toContain("Page checked");
+    expect(atlasReaderLayout.run(false, draw)).toContain("Checked by supervisors");
+    expect(atlasReaderLayout.run(false, draw)).not.toContain("Page checked");
+  }
 });

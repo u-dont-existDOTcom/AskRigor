@@ -188,6 +188,10 @@ const STATUS_WORDS = {
   superseded: "Superseded",
 } as const;
 
+function statusWords(kind: ShownFinding["status"]["kind"], readerLayout = atlasReaderLayout.getStore() === true): string {
+  return readerLayout && kind === "checked" ? "Page checked" : STATUS_WORDS[kind];
+}
+
 const DAY = /^(\d{4})-(\d{2})-(\d{2})/u;
 
 /** A day as "4 Nov 2026", in a time element; an instant is read as its UTC day. */
@@ -545,7 +549,7 @@ ${pager.length === 0 ? "" : html`<nav aria-label="Search result pages"><p>${join
 // A finding in a list ---------------------------------------------------------------------------------------------------
 
 function badge(finding: ShownFinding): SafeHtml {
-  return html`<p class="badge badge-${finding.status.kind}">${STATUS_WORDS[finding.status.kind]}</p>${needsChecking(finding)
+  return html`<p class="badge badge-${finding.status.kind}">${statusWords(finding.status.kind)}</p>${needsChecking(finding)
     ? html` <p class="badge badge-needs-checking">${NEEDS_CHECKING_LABEL}</p>` : ""}${finding.status.kind === "unreviewed"
     ? html`<p class="ai-label">${AI_LABEL}</p>` : ""}`;
 }
@@ -787,7 +791,7 @@ ${column.map((finding, row) => {
       const y = 45 + row * 88;
       const [first = "", second = ""] = wrapWords(finding.claim, 19, 2);
       return html`<a href="${findingPath(finding.publicationNumber)}">
-<title>${finding.publicationNumber}: ${finding.question ?? topicWords(finding)}. ${finding.claim}. ${STATUS_WORDS[finding.status.kind]}.</title>
+<title>${finding.publicationNumber}: ${finding.question ?? topicWords(finding)}. ${finding.claim}. ${statusWords(finding.status.kind)}.</title>
 <rect class="map-node" x="${x}" y="${y}" width="144" height="78" rx="5"/>
 <text x="${x + 6}" y="${y + 17}">${finding.question === null ? finding.publicationNumber
         : `${finding.publicationNumber} · ${questionNumber(finding)}`}</text>
@@ -820,7 +824,7 @@ ${questions.length === 0 ? html`<p>No public questions recorded yet.</p>` : html
     html`<li>Q${index + 1}: ${question}</li>`)}</ul>`}
 ${findings.length === 0 ? html`<p>No findings yet.</p>` : html`<ul>${findings.map((finding) => html`<li>
 <a href="${findingPath(finding.publicationNumber)}">${finding.publicationNumber}: ${finding.claim}</a>.
-${questionNumber(finding)}. ${STATUS_WORDS[finding.status.kind]}.
+${questionNumber(finding)}. ${statusWords(finding.status.kind)}.
 ${finding.certainty === null ? "Certainty not recorded" : html`Certainty: ${CERTAINTY_WORDS[finding.certainty]}`}.
 ${finding.status.kind === "lead" ? html`Open lead: ${finding.whatWouldChangeIt ?? "Further evidence needed"}.` : ""}
 </li>`)}</ul>`}
@@ -986,7 +990,7 @@ function cluster(topic: AtlasMapTopic, headingId: string): SafeHtml {
 <circle class="map-island" cx="${cx}" cy="${cy}" r="${island}"/>
 ${topic.findings.map((entry, index) => {
     const { finding, points } = entry;
-    return html`<a href="${findingPath(finding.publicationNumber)}"><title>${finding.publicationNumber}: ${finding.claim} (${STATUS_WORDS[finding.status.kind]}; ${pointsText(points.total)})</title>
+    return html`<a href="${findingPath(finding.publicationNumber)}"><title>${finding.publicationNumber}: ${finding.claim} (${statusWords(finding.status.kind)}; ${pointsText(points.total)})</title>
 ${statusMarks(finding.status.kind, round(cx + centres[index]!.x), round(cy + centres[index]!.y), radii[index]!)}</a>
 `;
   })}</svg>`;
@@ -1041,7 +1045,7 @@ export function renderAtlasMap(model: AtlasMapModel, reader?: AtlasPageReader): 
 <h1>Findings map</h1>
 <p class="lede">Published findings as circles, one cluster per topic. A bigger circle is a finding the Atlas holds more about, not a treatment that works better. Open a circle to read its finding.</p>
 <ul class="map-legend" aria-label="Map key">
-<li>${legendSwatch("checked")} Checked by supervisors</li>
+<li>${legendSwatch("checked")} ${statusWords("checked")}</li>
 <li>${legendSwatch("contested")} Contested: another checked finding disagrees</li>
 <li>${legendSwatch("unreviewed")} ${NOT_CHECKED_LABEL}</li>
 <li>${sizeLegend} 0, 3 and 7 points</li>
@@ -1135,9 +1139,11 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
     ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}</p>
 </div>`;
   }
-  const checked = html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
+  const checked = readerLayout
+    ? html`AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.`
+    : html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
   let detail: SafeHtml;
-  let label: string = STATUS_WORDS[status.kind];
+  let label = statusWords(status.kind, readerLayout);
   switch (status.kind) {
     case "checked":
       detail = checked;
@@ -1484,7 +1490,7 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
-  if (model.readerLayout === true) return renderReaderFinding(model, participationView, reader);
+  if (model.readerLayout === true) return atlasReaderLayout.run(true, () => renderReaderFinding(model, participationView, reader));
   const finding = model.finding;
   const status = finding.status;
   const facts: SafeHtml[] = [];
@@ -1597,7 +1603,7 @@ function labelLine(finding: ShownFinding): SafeHtml {
 `;
   }
   if (status.kind === "checked") {
-    return html`<p class="label-line"><span class="badge badge-checked">${STATUS_WORDS.checked}</span> <span class="aside">AskRigor’s owner checked it on ${day(status.checkedOn)}</span></p>
+    return html`<p class="label-line"><span class="badge badge-checked">${statusWords("checked", true)}</span> <span class="aside">AskRigor’s owner checked this page on ${day(status.checkedOn)}; that doesn’t make the result certain.</span></p>
 `;
   }
   return statusBlock(finding, true);
@@ -2005,7 +2011,7 @@ function renderReaderFinding(model: AtlasFindingModel, participationView?: Atlas
   if (status.kind !== "unreviewed") dates.push(html`Atlas number ${status.atlasNumber}`);
   if (finding.savedOn !== null) dates.push(html`Saved ${day(finding.savedOn)}`);
   if (status.kind !== "unreviewed") {
-    dates.push(html`${status.kind === "lead" ? "Reviewed" : "Checked"} by supervisors ${day(status.checkedOn)}`);
+    dates.push(html`${status.kind === "lead" ? "Page reviewed" : "Page checked"} ${day(status.checkedOn)}`);
   }
   if (finding.researchCheckedOn !== null) dates.push(html`Research last checked ${day(finding.researchCheckedOn)}`);
   if (finding.askrigorVersion !== null) dates.push(html`AskRigor ${finding.askrigorVersion}`);
@@ -2023,7 +2029,7 @@ ${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt
       ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
     : status.kind === "lead" && finding.verifiedBases.length === 0
       ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, forum threads AskRigor itself read in full, or a recorded search that found no records.`
-      : html`${STATUS_WORDS[status.kind]}.`;
+      : html`${statusWords(status.kind, true)}.`;
   const changes = text !== undefined || finding.whatWouldChangeIt !== null;
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
   if (text?.studies !== undefined) parts.push(["studies", "The studies"]);
@@ -2106,7 +2112,7 @@ function changeWords(entry: AtlasChangeEntry): SafeHtml {
     case "published":
       return html`Published`;
     case "accepted":
-      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`Checked by supervisors`;
+      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
     case "edited":
       return html`Wording edited by supervisors`;
     case "corrected":
