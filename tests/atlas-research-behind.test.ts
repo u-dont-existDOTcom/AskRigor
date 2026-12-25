@@ -535,7 +535,7 @@ describe("the final check signs the research behind each finding", () => {
     const bare = card({ quote: { backing: undefined }, forum: null });
     const result = finalizeResearch(fixture({ findings_card: laterFindingsCardSchema.parse(bare) }), OPTIONS);
     expect(result.findings_card?.status).toBe("checked");
-    expect(result.notes).toContain(RESEARCH_BEHIND_NOTE);
+    expect(result.notes).toContain(RESEARCH_BEHIND_NOTE.replace("Then check the answer again.", "That is for a later answer."));
     expect(finalizeResearch(fixture({ findings_card: laterFindingsCardSchema.parse(card()) }), OPTIONS).notes ?? [])
       .not.toContain(RESEARCH_BEHIND_NOTE);
   });
