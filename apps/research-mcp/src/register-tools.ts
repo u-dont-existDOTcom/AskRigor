@@ -5657,7 +5657,7 @@ function decisionMapForCall(options: RegisterToolsOptions, extra: ResearchOperat
   return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
-async function invokeOpenFullTextMcp(
+export async function invokeOpenFullTextMcp(
   operationId: string,
   body: unknown,
   runtime?: AcquireOpenFullTextRuntime,
@@ -5730,6 +5730,23 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") {
+      const acquire = operationId === "acquire_open_full_text";
+      if (code === "action_input_invalid") {
+        const parsed = (acquire ? acquireOpenFullTextActionInputSchema : continueOpenFullTextActionInputSchema).safeParse(body);
+        const fields = parsed.success ? "request" : [...new Set(parsed.error.issues.map(({ path }) =>
+          path.length === 0 ? "request" : path.map(String).join(".")))].slice(0, 5).join(", ");
+        const correction = acquire
+          ? "Call acquire_open_full_text with a real doi, pmcid or pmid and only valid public candidate declarations."
+          : "Call continue_open_full_text with the exact document_handle returned by a successful acquisition.";
+        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${correction}` }],
+          _meta: { "askrigor/errorCode": code } };
+      }
+      if (code === "open_full_text_handle_invalid_or_expired") {
+        return { isError: true, content: [{ type: "text", text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle." }],
+          _meta: { "askrigor/errorCode": code } };
+      }
+    }
     if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
       return { isError: true, content: [{ type: "text",
         text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
