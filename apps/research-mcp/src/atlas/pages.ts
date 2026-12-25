@@ -1477,7 +1477,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>
 `}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
-<h2 id="searches">What was searched, and found nothing</h2>
+<h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
 </section>
@@ -1631,6 +1631,7 @@ ${features.state === "sign-in-again" ? html`<p>To see your AskRigor features her
     : html`<p>How AskRigor stands for the account you signed in with: whether each feature is on for you, who pays
 for it and its limit. Your AI app uses this same account when you connect it to AskRigor with the same sign-in.
 AskRigor reads these each time you open this page and keeps no copy.</p>
+${features.rows.some(row => row.id.startsWith("credit-")) ? html`<p><strong>Provider balances are not visible here.</strong> The numbers below show AskRigor’s own limits, not whether you need to buy more credit from a provider. Low means at least 80% of an AskRigor limit is used.</p>` : ""}
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>

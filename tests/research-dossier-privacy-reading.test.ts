@@ -160,7 +160,7 @@ describe("the reading on the research planner's API path", () => {
     ...overrides,
   }) as unknown as Anthropic.Beta.BetaMessage;
   function planner(answer: (body: Body) => Anthropic.Beta.BetaMessage | Promise<Anthropic.Beta.BetaMessage>,
-    env: Record<string, string> = {}) {
+    env: Record<string, string> = {}, missingStateIsEnoent = false) {
     const bodies: Body[] = [];
     const states: string[] = [];
     const client = (): ResearchPlannerClient => ({ beta: { messages: { create: async (body) => {
@@ -168,7 +168,10 @@ describe("the reading on the research planner's API path", () => {
       return await answer(body);
     } } } });
     const made = createResearchPlanner({ env: { ...ENV, ...env } as NodeJS.ProcessEnv, client, log: () => undefined,
-      readFile: (path) => { if (path === ENV.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE) return `${KEY}\n`; throw new Error("absent"); },
+      readFile: (path) => {
+        if (path === ENV.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE) return `${KEY}\n`;
+        throw missingStateIsEnoent ? Object.assign(new Error("absent"), { code: "ENOENT" }) : new Error("absent");
+      },
       writeFile: (_path, text) => { states.push(text); }, now: () => NOW.getTime() });
     return { made, bodies, states };
   }
@@ -265,10 +268,10 @@ describe("the reading on the research planner's API path", () => {
 
   const READING_ALONE = { ASKRIGOR_RESEARCH_PLANNER: "", ASKRIGOR_DOSSIER_PRIVACY_READING: "on" };
 
-  it("reads with the planning call off: no plan, no additions, no lane, and the same count of the day's spend", async () => {
-    const { made, bodies, states } = planner(() => reply({ decision: "pass", reason: "none", path: "" }), READING_ALONE);
+  it.each([false, true])("reads with the planning call off: no plan, no additions, no lane, and the same count of the day's spend (known absent: %s)", async (knownAbsent) => {
+    const { made, bodies, states } = planner(() => reply({ decision: "pass", reason: "none", path: "" }), READING_ALONE, knownAbsent);
     expect(Object.keys(made).sort()).toEqual(
-      ["dailyCapUsd", "enabled", "lane", "plan", "readDossierConflicts", "readDossierPrivacy"]);
+      ["dailyCapUsd", "enabled", "lane", "plan", "readDossierConflicts", "readDossierPrivacy", "spentTodayUsd"]);
     expect(made.enabled).toBe(false);
     expect(made.dailyCapUsd).toBe(planner(() => reply({})).made.dailyCapUsd);
     await expect(made.plan({ researchTarget: "Magnesium for night cramps in adults" } as never, ACCOUNT)).resolves
@@ -276,15 +279,20 @@ describe("the reading on the research planner's API path", () => {
     await expect(made.lane("Does magnesium help?", ACCOUNT)).resolves.toBeUndefined();
     expect(bodies).toEqual([]);
     expect(states).toEqual([]);
+    expect(made.spentTodayUsd!()).toBe(knownAbsent ? 0 : null);
+    expect(states).toEqual([]);
     await expect(made.readDossierPrivacy!(TEXTS)).resolves.toEqual({ status: "pass" });
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toMatchObject({ model: DOSSIER_PRIVACY_READING_MODEL,
       max_tokens: DOSSIER_PRIVACY_READING_LIMITS.outputTokens });
-    const withPlanner = planner(() => reply({ decision: "pass", reason: "none", path: "" }));
+    const withPlanner = planner(() => reply({ decision: "pass", reason: "none", path: "" }), {}, knownAbsent);
     await withPlanner.made.readDossierPrivacy!(TEXTS);
     expect(bodies).toEqual(withPlanner.bodies);
     expect(states).toEqual(withPlanner.states);
     expect(afterReading(states).spent_usd).toBeGreaterThan(0);
+    expect(made.spentTodayUsd!()).toBe(knownAbsent ? afterReading(states).spent_usd : null);
+    expect(made.spentTodayUsd!()).toBe(withPlanner.made.spentTodayUsd!());
+    expect(states).toEqual(withPlanner.states);
   });
 
   it("compares a public copy's findings with the planning call off, on the same count", async () => {
@@ -448,11 +456,41 @@ describe("finalize_research with the reading on", () => {
 });
 
 import { readerRequest, createReaderLimits, dispatchReader, startReaderSweep, type ReaderCommand } from "../apps/research-mcp/src/server.js";
-import { READER_RUBRIC, researchDossierLine, dossierScreenTexts, researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
+import { READER_RUBRIC, researchDossierLine, dossierScreenTexts, researchDossierDigest, passesOwnReaderScreen }
+  from "../apps/research-mcp/src/findings/dossier.js";
 import { renderDossierPage } from "../apps/research-mcp/src/atlas/dossier-pages.js";
 import { ownerDossierAction, publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { announcingDossierReview } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { AtlasDossierReview, readPendingDossierPrivacy } from "../apps/research-mcp/src/atlas/dossier-review.js";
+
+describe("the own reader's second privacy screen for search operands", () => {
+  const cases = [
+    ["PubMed PMID, stamped", "pubmed", "12121212[pmid]", ["12121212"], true],
+    ["PubMed PMID, unstamped", "pubmed", "12121212[pmid]", ["34343434"], false],
+    ["PubMed UID, stamped", "pubmed", "42[uid]", ["42"], true],
+    ["PubMed UID, unstamped", "pubmed", "42[uid]", [], false],
+    ["Europe PMC bare, stamped", "europepmc", "EXT_ID:12121212", ["12121212"], true],
+    ["Europe PMC bare, unstamped", "europepmc", "EXT_ID:12121212", [], false],
+    ["Europe PMC quoted, stamped", "europepmc", 'EXT_ID:"12121212"', ["12121212"], true],
+    ["Europe PMC quoted, unstamped", "europepmc", 'EXT_ID:"12121212"', [], false],
+    ["Europe PMC group, both stamped", "europepmc", "EXT_ID:(12121212 OR 42)", ["12121212", "42"], true],
+    ["Europe PMC group, one unstamped", "europepmc", "EXT_ID:(12121212 OR 42)", ["12121212"], false],
+    ["another database, stamped", "openalex", "12121212[pmid]", ["12121212"], false],
+    ["another database, unstamped", "openalex", "12121212[pmid]", [], false],
+  ] as const;
+
+  it.each(cases)("%s", (_name, database, query, verified_search_pmids, passes) => {
+    const stamp = { privacy_reader: "own_reader", privacy_reading: "pass", verified_search_pmids };
+    const dossier = publicDossierOf({
+      question: "Does an invented device improve sleep?",
+      topic: { key: "invented-device", name: "Invented device" },
+      searches: [{ id: "q1", database, query, records_found: 0 }],
+      stamp,
+    });
+    expect(passesOwnReaderScreen(dossier, stamp)).toBe(passes);
+    expect(dossier.searches[0]!.query).toBe(query);
+  });
+});
 
 describe("private dossiers with a named reader", () => {
   afterEach(() => vi.unstubAllEnvs());
