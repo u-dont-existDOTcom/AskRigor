@@ -1043,4 +1043,3 @@ function cardTexts(card: FindingsCard): Array<[string, string]> {
     ...card.open_leads.map((lead, index): [string, string] => [`open_leads[${index}]`, lead])
   ];
 }
-
