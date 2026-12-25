@@ -3237,6 +3237,7 @@ async function planResearchAction(
   // no longer answers there. So the AI decides a short menu, not the default, and decides it by trying to name a
   // choice of the person's first.
   // W75: on other accounts a missing judgment or bare yes also returns to the AI, but a bare no still counts.
+  // switch: named-question
   if ((devAccount || plan.steering_could_help !== false) &&
       steeringChoiceLeftOut(plan, account.steering, menu, claims, additions)) {
     const refused = steeringChoiceRefusal(plan, outcome, devAccount);
