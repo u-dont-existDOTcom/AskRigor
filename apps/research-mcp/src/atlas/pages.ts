@@ -1691,7 +1691,7 @@ function glanceSection(finding: ShownFinding): SafeHtml {
   const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${howMuch}${peoplePicture(finding)}</dd>`];
   if (finding.certainty !== null) {
     rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
-      : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
+      : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating)</span></dd>`);
   }
   if (text !== undefined) rows.push(html`<dt>Who it applies to</dt><dd>${text.who}</dd>`);
   else if (finding.appliesTo !== null) rows.push(html`<dt>Who it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);

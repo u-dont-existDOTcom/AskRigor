@@ -779,3 +779,12 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
     expect(off).not.toContain(missing);
   });
 });
+
+it("W76 point 2: says whose rating it is without GRADE jargon in the reader glance", () => {
+  const shown = finding({ reader: READER });
+  const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+  expect(on).toContain('<span class="aside">(AskRigor’s rating)</span>');
+  expect(on).not.toContain("not formal GRADE");
+  expect(off).toContain("not formal GRADE");
+});
