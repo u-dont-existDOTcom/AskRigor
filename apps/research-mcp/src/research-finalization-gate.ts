@@ -1393,9 +1393,14 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
 
 function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
+  const explanations: Readonly<Record<string, string>> = {
+    answer_draft: "answer_draft is the actual answer to check (nonblank text, up to 60,000 characters)",
+    research_target: "research_target is the question the research answered (nonblank text, up to 5,000 characters)",
+  };
   const message = fields.length === 0
-    ? "The final check needs a call object with answer_draft and research_target."
-    : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`;
+    ? "The final check needs a call object: answer_draft is the actual answer to check; research_target is the question the research answered. Send them in a finalize_research call object."
+    : `The final check needs usable ${fields.join(" and ")}: ${fields.map((field) =>
+      Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`;
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
