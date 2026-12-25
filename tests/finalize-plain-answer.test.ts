@@ -173,7 +173,7 @@ describe("finalize_research compares the answer with the plain answer registered
     expect((judged.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
         "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked, and check the answer again."
+        "research found, or give it as not_checked. That is for a later answer."
     ]);
     // 13 Nov 2026 (Greptile's review of 12 Nov): a pass after a pass in the same turn is the turn's last check, and the
     // judge can raise this doubt there for the first time. It asks for the comparison's declarations, an input, so it

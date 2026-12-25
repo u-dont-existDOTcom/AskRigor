@@ -3866,8 +3866,8 @@ describe("findings card at the final gate", () => {
       expect(result.notes).toContainEqual("This research read YouTube comments, and findings_card.findings[2] does not " +
         "say whether it draws on them, so AskRigor holds it privately for its owner's review and never publishes it. " +
         "Give each finding draws_on_youtube_comments: true when any part of it rests on what commenters wrote, false " +
-        "when none does. Send the whole card, with that field in each finding, in later_inputs.findings_card, and check " +
-        "the answer again.");
+        "when none does. Send the whole card, with that field in each finding, in later_inputs.findings_card. " +
+        "That is for a later answer.");
       // 13 Nov 2026 (Greptile's review of 12 Nov): after a pass that followed a pass in the same turn, the turn's last
       // check, the note asks for the card with a later answer, and for no further check.
       const again = finalizeResearch({ ...input, round_token: result.round_token }, options);
@@ -3949,7 +3949,7 @@ describe("findings card at the final gate", () => {
         "the panel still lists it.",
       "The meaning judge reads findings_card.findings[1] as not making sense on its own to a reader of the public Atlas " +
         "who never saw the question (It leans on this research). Rewrite its claim to say what was found, about what " +
-        "and in whom, and applies_to to say whom it holds for, then send the card and check the answer again.",
+        "and in whom, and applies_to to say whom it holds for, then send the card. That is for a later answer.",
     ]);
     expect(judged.meaning_judge).toEqual({ status: "ran", held: 1, notes: 3 });
     // A finding held already is not held again, and with no comments read its YouTube judgments count for nothing.

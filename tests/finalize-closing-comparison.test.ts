@@ -177,8 +177,8 @@ describe("owner answer 416a, change 1: what was read counts, and the note says h
     expect(notes(result)).toContain("plain_answer_comparison[0] and plain_answer_comparison[1] rest on a study read " +
       "here but give no source_sentence, so the note says the AI says this research found them. To show what the " +
       "paper says, give each the study's own sentence the point rests on as source_sentence, copied whole and exactly " +
-      "in the paper's language, in the whole comparison sent in later_inputs.plain_answer_comparison, and check the " +
-      "answer again.");
+      "in the paper's language, in the whole comparison sent in later_inputs.plain_answer_comparison. " +
+      "That is for a later answer.");
   });
 });
 
@@ -280,7 +280,7 @@ describe("owner answer 416a, change 2: the note shows the sentence found, or say
     expect(notes(result)).toContain("plain_answer_comparison[0].source_sentence isn't in the text AskRigor holds for " +
       `"Audited trial" (${AUDITED}), so the note says the AI says this research confirmed that. Copy the paper's own ` +
       "sentence the point rests on, whole and exactly, in the paper's language, with no ellipsis, or leave " +
-      "source_sentence out, and check the answer again.");
+      "source_sentence out. That is for a later answer.");
   });
 
   it("says the AI says it of a sentence found only in a copy the AI supplied, and shows it as that copy's", async () => {

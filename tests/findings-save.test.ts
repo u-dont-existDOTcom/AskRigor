@@ -949,7 +949,8 @@ describe("finalize_research, save_research_findings and the findings library", (
     const passed = first.structuredContent as unknown as FinalizeResearchOutput;
     expect(passed).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran", notes: 1 } });
     expect(passed).not.toHaveProperty("turn_already_passed");
-    expect(passed.notes).toEqual([RESEARCH_BEHIND_NOTE, `${doubt("It leans on this research")} and check the answer again.`]);
+    expect(passed.notes).toEqual([RESEARCH_BEHIND_NOTE.replace("Then check the answer again.", "That is for a later answer."),
+      `${doubt("It leans on this research")}. That is for a later answer.`]);
     expect(text(first)).toContain(`\n${PASSING_NOTES_HEADING}\n${passed.notes!.map((note) => `- ${note}`).join("\n")}\n`);
     expect(text(first)).toContain(`\n${CLOSING_QUESTIONS_GUIDANCE}\n`);
     expect(text(first)).toContain(` ${restore} For a later question, register its plain answer before researching it.\n`);
