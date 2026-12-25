@@ -1544,3 +1544,22 @@ it("W72 carries a warning from the signed card through its saved record and publ
   expect(researchKeeping(canonical, () => false)?.official_warnings).toEqual(official_warnings);
   expect(published.verified_bases).toEqual(["full_text_audit"]);
 });
+
+it("W72 displays a short attributed section and every evidence basis without changing old or not-applicable pages", async () => {
+  const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
+    form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "no date printed",
+    opened_on: "2026-11-04", url: "https://medicines.example/label-a", language: "français",
+    warnings: [{warning: "The label reports an interaction and a warning about stopping.", basis: "reports_unknown_rate" as const, evidence: "Reports; rate unknown."}] };
+  const plain = await (await publishedPages([STORED_QUOTED]))("P-1001");
+  expect(await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[{status:"not_applicable",reason:"Wastewater, not medicinal use."}]}}]))("P-1001")).toBe(plain);
+  const page = await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[read,{...read,status:"read_other",country:"Otherland",route:"injection",mismatch:"Different route and group.",source_type:"notice", warnings:[{warning:"An animal signal was described.",basis:"animals",evidence:"Not a human rate."}],withdrawal:{year:2019,reason:"Invented reason.",after:"Different form returned in 2020."}}]}}]))("P-1001");
+  expect(atlasPageProblems(page)).toEqual([]);
+  for(const word of ["Official warnings", "The AI that wrote this finding", "Exampleland", "Otherland", "Different route and group.", "no date printed", "français", "Reports; rate unknown.", "Not a human rate.", "Different form returned in 2020.", "The label lists more.", "AskRigor didn&#39;t check them.", "https://medicines.example/label-a"]) expect(page).toContain(word);
+  expect(page.indexOf('id="official-warnings"')).toBeGreaterThan(page.indexOf('id="numbers"'));
+  expect(page.indexOf('id="official-warnings"')).toBeLessThan(page.indexOf('id="research"'));
+  for (const [entry, expected] of [[{status:"not_looked_for"},"Not looked for"],[{status:"none_found",where:"Example office"},"none found"],[{status:"could_not_open",where:"Example office"},"could not be opened"]] as const) {
+    const p = await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[entry]}} as never]))("P-1001");
+    expect(p).toContain(expected);
+    expect(p).not.toContain("The label lists more.");
+  }
+});
