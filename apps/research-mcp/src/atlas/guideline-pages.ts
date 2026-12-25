@@ -276,14 +276,21 @@ export function guidelineSubjects(e: GuidelineEntry) {
     const names = e.people.filter(p => note.text.includes(p.name)).map(p => p.name.normalize("NFKC").toLowerCase());
     if (names.length) subjects.push({ text: note.text, names });
   }
-  subjects.push({ text: GENERAL_REPORT, names: [] });
-  return subjects.map(s => ({ ...s, key: createHash("sha256").update(e.slug + "\n" + s.text).digest("hex") }));
+  subjects.unshift({ text: GENERAL_REPORT, names: [] });
+  const unique = new Map<string, { text: string; names: string[]; key: string }>();
+  for (const subject of subjects) {
+    const key = createHash("sha256").update(e.slug + "\n" + subject.text).digest("hex");
+    const previous = unique.get(key);
+    if (previous) previous.names = [...new Set([...previous.names, ...subject.names])];
+    else unique.set(key, { ...subject, key });
+  }
+  return [...unique.values()];
 }
 function reportFormBody(title: string, path: string, token: string, options: {key:string;label:string}[]) {
   return html`<p><a href="${path}">${title}</a></p><h1>${PERSON_DISPUTE_LINK}</h1>
 <p>If you report an error, AskRigor will check this page again. Nobody else sees your message, link or email address.
 AskRigor keeps your message while the report is open. After 90 days it deletes the link and email, and deletes the message once the report is closed. It keeps the date, the sentence and what was done.</p>
-${disputeForm(path + "/person", token, options)}
+${disputeForm(path + "/person", token, options, true)}
 <p>You can also write to <a href="mailto:joel@askrigor.com">joel@askrigor.com</a>.</p>`;
 }
 function reportOptions(e: GuidelineEntry, forFingerprint = false) {

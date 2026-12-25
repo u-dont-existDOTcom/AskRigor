@@ -28,3 +28,23 @@ it("both the detail and list tables scroll locally without breaking words", () =
   expect(GUIDELINE_CSS).toMatch(/\.guideline-table-scroll\s*\{[^}]*overflow-x:\s*auto/u);
   expect(GUIDELINE_CSS).toMatch(/\.guideline-table-scroll table\s*\{[^}]*overflow-wrap:\s*normal;[^}]*word-break:\s*normal/u);
 });
+
+import { guidelineSubjects, renderGuidelineDispute } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
+import { disputeForm } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+it("guideline report options have unique keys, a blank choice and the general option first", () => {
+  for(const entry of readGuidelines()){
+    const subjects=guidelineSubjects(entry);
+    expect(new Set(subjects.map(s=>s.key)).size===subjects.length,entry.slug).toBe(true);
+    const markup=renderGuidelineDispute(entry,"invented-token");
+    const choices=[...markup.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/gu)];
+    expect(choices[0]![1]).toBe("");
+    expect(choices[0]![2]).toBe("Choose a sentence");
+    expect(choices[1]![2]).toBe("Something about a person on this page is missing or wrong.");
+    expect(new Set(choices.map(o=>o[1])).size===choices.length,entry.slug).toBe(true);
+    expect(choices.slice(1).some(o=>o[0].includes("selected"))).toBe(false);
+  }
+  const finding=disputeForm("/atlas/findings/P-1234/person","invented-token",[{key:"invented",label:"Invented sentence"}]).value;
+  expect(finding).toContain('<option value="invented">Invented sentence</option>');
+  expect(finding).not.toContain("Choose a sentence");
+});
