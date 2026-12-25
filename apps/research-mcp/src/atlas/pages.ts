@@ -1477,7 +1477,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>
 `}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
-<h2 id="searches">What was searched, and found nothing</h2>
+<h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
 </section>
@@ -1614,6 +1614,7 @@ export interface AtlasAccountView {
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
+  readings?: SafeHtml;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1630,6 +1631,7 @@ ${features.state === "sign-in-again" ? html`<p>To see your AskRigor features her
     : html`<p>How AskRigor stands for the account you signed in with: whether each feature is on for you, who pays
 for it and its limit. Your AI app uses this same account when you connect it to AskRigor with the same sign-in.
 AskRigor reads these each time you open this page and keeps no copy.</p>
+${features.rows.some(row => row.id.startsWith("credit-")) ? html`<p><strong>Provider balances are not visible here.</strong> The numbers below show AskRigor’s own limits, not whether you need to buy more credit from a provider. Low means at least 80% of an AskRigor limit is used.</p>` : ""}
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>
@@ -1701,6 +1703,7 @@ ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option
 </select>
 <button type="submit" class="quiet">Save preference</button>
 </form>`}
+${view.readings}
 ${view.researchRecord}
 <div class="account">
 <form method="post" action="/atlas/auth/logout">
@@ -2169,3 +2172,69 @@ button:hover, button:focus-visible { background: var(--accent-hover); border-col
 .person-banner { border-left: 3px solid #b45309; padding-left: 0.5em; }
 .person-dispute { margin-top: 1.5em; font-size: 0.95em; }
 `;
+
+// Private account page only. No credential, candidate, raw verdict or excerpt in this view.
+export function readerSection(data: Record<string, unknown>, enabled: boolean, csrf: (purpose: string) => string,
+  now: Date): SafeHtml | undefined {
+  const jobs = Array.isArray(data.jobs) ? data.jobs as Record<string, unknown>[] : [];
+  const pending = Array.isArray(data.pendingComparisons) ? data.pendingComparisons as Record<string, unknown>[] : [];
+  if (!enabled && !data.paired && !data.confirming && !jobs.length && !pending.length) return;
+  const time = (value: unknown) => new Date(String(value)).toUTCString();
+  const dayAgo = now.getTime() - 86_400_000;
+  const asleep = enabled && jobs.some(j => j.status === "waiting" && Date.parse(String(j.written)) <= dayAgo) &&
+    (!data.lastSeen || Date.parse(String(data.lastSeen)) <= dayAgo);
+  const outcome = (job: Record<string, unknown>) => {
+    switch (job.status) {
+      case "waiting": return !enabled ? "Reader service switched off. This waiting copy is due for deletion."
+        : (job.triedAt ? `Your reader tried this on ${time(job.triedAt)} and gave no answer. ` : "") +
+        `Waiting for your reader until ${time(job.expires)}.`;
+      case "stored": return `Your reader reported a pass. Stored privately as ${job.number}, version ${job.version}.`;
+      case "duplicate": return `Already stored as ${job.number}, version ${job.version}.`;
+      case "refused": {
+        const why = `${String(job.reason).replaceAll("_", " ")} in ${job.path}`;
+        return Date.parse(String(job.correctUntil)) > now.getTime()
+          ? `Not stored as a dossier. Until ${time(job.correctUntil)}, tell the chat that wrote it: the dossier was refused for ${why}. Correct it and send it again. Never disguise personal details.`
+          : `Not stored as a dossier. Refused for ${why}. The receipts expired on ${time(job.correctUntil)}. That research can no longer be resubmitted.`;
+      }
+      case "expired": return "Expired before your reader finished. Not stored as a dossier.";
+      case "superseded": return "Replaced by a newer dossier from the same research.";
+      case "revoked": return "Access revoked. Not stored as a dossier.";
+      case "saving_off": return "Saving stopped or your agreement changed. Not stored as a dossier.";
+      case "switched_off": return "Reader service switched off. Not stored as a dossier.";
+      default: return "Reader unavailable.";
+    }
+  };
+  return html`<h2 id="readings">Readings</h2>
+<p>Your reader checks dossiers for personal details. AskRigor can verify the connection you paired.
+It cannot verify which AI read a dossier or whether the reading happened. Dossiers stay private unless the designated owner
+explicitly approves a public copy of that exact version of their own dossier.</p>
+${pending.map(copy => html`<p>${String(copy.number)}, version ${String(copy.version)} is not public. It is waiting for comparison with published dossiers.</p>`)}
+${!enabled ? html`<p>Reader service switched off. No paid reading will replace your reader while paired.</p>` : ""}
+${enabled ? html`<p>With saving on, run this command in a built AskRigor checkout on your laptop with Claude signed in.</p>
+<pre>node --import tsx scripts/own-dossier-reader.mts check once</pre>
+<p>After pairing, run the command whenever you want a check. To check every 15 minutes, adapt
+this cron line to your checkout and Node path.</p>
+<pre>*/15 * * * * cd /path/to/AskRigor &amp;&amp; /path/to/node --import tsx scripts/own-dossier-reader.mts check once</pre>
+` : ""}
+${data.paired || data.confirming ? html`<p>${data.paired
+    ? `Your reader key was issued on ${time(data.pairedAt)}. Last used ${data.lastSeen ? time(data.lastSeen) : "never"}.`
+    : "Code confirmed. Leave the helper running to finish pairing."}</p>
+${asleep ? html`<p>Your reader has not checked for a day while a dossier waits. Run the helper on your laptop.</p>` : ""}
+<p>If your laptop says it isn't paired, revoke access here and pair again.</p>
+<p>Revoking access erases waiting copies and restores AskRigor’s usual reading service for future dossiers.</p>
+<form method="post" action="/atlas/account/reader-revoke">${hiddenFields(csrf("reader-revoke"), ACCOUNT_PATH)}
+<button type="submit" class="quiet">Revoke reader access</button></form>` : enabled ? html`
+<p>Enter only a code you just requested on your own laptop. It works once for ten minutes. The helper receives a key
+that can fetch waiting dossier text for this account and return verdicts. It sends the text to Claude, whose retention
+rules apply. We cannot tell whether your plan bills extra use. Check before pairing.</p>
+<p>AskRigor will hold each complete dossier for up to seven days, up to ten at once. No paid API reading replaces
+your reader while paired.</p>
+<form method="post" action="/atlas/account/reader-pair">${hiddenFields(csrf("reader-pair"), ACCOUNT_PATH)}
+<label for="reader-code">Pairing code</label>
+<input id="reader-code" name="code" autocomplete="off" required maxlength="10">
+<label><input type="checkbox" name="confirm" value="yes" required> Allow this reader to fetch my dossier text and return verdicts</label>
+<button type="submit" class="quiet">Pair my reader</button></form>` : ""}
+${jobs.length ? html`<p>Your full call log or research record still holds what was sent if you keep it, including
+when a dossier was refused or expired. Results stay here for seven days.</p>
+<ul>${jobs.map(job => html`<li>${time(job.written)} — ${outcome(job)}</li>`)}</ul>` : ""}`;
+}

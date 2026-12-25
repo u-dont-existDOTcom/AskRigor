@@ -479,7 +479,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
         expect(response.isError).not.toBe(true);
         expect(response.structuredContent).toMatchObject({ ok: true, complete: true, text: canonical });
       }
-      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      // Read the live legacy core group explicitly.
       const replay = protocolSections("hrp", text).filter((section) => section.core).map(({ name }) => name).join(",");
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);

@@ -1763,7 +1763,8 @@ Install the reviewed `read-research-error-log.sh` as root-owned mode `0555` at
 root-only, and keep the script's parent directories, both Compose files and their
 referenced configuration, `/opt/askrigor/.env` if present, and the image selector
 writable only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
-to the exact reviewed image before running either reader. The
+to the exact reviewed image before running either reader. Write one unquoted
+ASKRIGOR_RESEARCH_IMAGE assignment; a final newline is optional. The
 `askrigor-error-log-coordinator` group and reviewed
 `askrigor-error-log-maintainer.sudoers` rule are optional for a future non-root
 coordinator account; do not create the group or install the rule for this release.
@@ -1772,7 +1773,9 @@ From a fresh root coordinator session, verify that a date window works and an
 attempted Compose option such as `--entrypoint` is rejected by the fixed reader
 command. For private fault diagnosis, pass two UTC timestamps. The command starts a one-shot container on the private
 database network with the root-only password bind. It returns the counts and
-entries in a read-only snapshot that excludes expired rows. Keep that terminal
+entries in a read-only snapshot that excludes expired rows. Sign-in diagnostic
+fields (route and sign_in) require the terminal reader described below; the
+coordinator date-window command does not return those fields. Keep that terminal
 output out of shared logs, reports and backups.
 
 ```sh
