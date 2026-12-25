@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
+import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
@@ -227,6 +227,58 @@ describe("withReaderTexts", () => {
     expect(readerFindingDigest(shown)).toBe(ATLAS_READER_TEXTS["P-1251"]!.findingDigest);
     expect(withReaderTexts({ finding: shown }).finding.reader).toBeUndefined();
   });
+
+  it.each(["claim", "question", "usualAnswer", "appliesTo", "subject", "whyNotUsual", "whatWouldChangeIt"] as const)(
+    "keeps the checked company's source note and links, not the reader text, in %s", field => {
+      const company = "Invented Zentara Company sells its invented product.";
+      const raw = finding({ publicationNumber: "P-971001", [field]: company });
+      // Give this invented finding an otherwise eligible text. No shipped wording or binding is changed.
+      const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+      expect(catalog[raw.publicationNumber]).toBeUndefined();
+      const bound = { ...READER, findingDigest: readerFindingDigest(raw) };
+      catalog[raw.publicationNumber] = bound;
+      try {
+        expect(withReaderTexts({ finding: plainView(raw) }).finding.reader).toBe(bound);
+        const reading = readingFor(raw, text => text === company
+          ? "organization|other|-|-|-|n|n|n|-|Invented Zentara Company" : undefined);
+        const entry = reading.sentences.find(sentence => sentence.key === personSentenceKey(company))!;
+        expect(entry).toMatchObject({ label: "organization", kind: "other" });
+        const record: AtlasClaimSourceRecord = {
+          recordNumber: 1, publicationNumber: raw.publicationNumber, sentenceKey: entry.key,
+          label: "organization", claimKind: "other", foldedNames: entry.foldedNames, evidenceKey: entry.evidence,
+          sources: [{ name: "the company's own page", link: "https://example.test/invented-declaration" },
+            { name: "the paper", link: "https://example.test/invented-paper" }],
+          recordedAt: MARK_NOW.toISOString(), endedAt: null, endReason: null,
+        };
+        const shown = applyPersonClaims(raw, { since: MARK_SINCE, now: MARK_NOW, reading,
+          removals: [], removedNames: [], claimSources: [record] })!;
+        expect(shown.personClaims!.sentences.find(sentence => sentence.key === entry.key)).toMatchObject({
+          verdict: "unverified", label: "organization", checkedByReviewers: true,
+        });
+        // Even if the binding matches the checked projection (including its decorated claim), the mark forbids attachment.
+        const matching = { ...bound, findingDigest: readerFindingDigest(shown) };
+        catalog[raw.publicationNumber] = matching;
+        expect(atlasReaderText(shown)).toBe(matching);
+        expect(withReaderTexts({ finding: { ...shown, reader: matching } }).finding.reader).toBeUndefined();
+        const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+        const on = readerPage(shown);
+        const note = /<span class="person-note">Checked against .*?<\/span>/gu;
+        const offNotes = off.match(note);
+        expect(offNotes).toHaveLength(1);
+        expect(on.match(note)).toEqual(offNotes);
+        expect(offNotes![0]).toContain('href="https://example.test/invented-declaration" rel="nofollow noopener noreferrer">the company&#39;s own page</a>');
+        expect(offNotes![0]).toContain('href="https://example.test/invented-paper" rel="nofollow noopener noreferrer">the paper</a>');
+        expect(offNotes![0]!.replace(/<[^>]+>/gu, "")).toBe(
+          "Checked against the company&#39;s own page and the paper by AskRigor&#39;s reviewers, AI included, on 1 December 2026.");
+        for (const page of [off, on]) {
+          expect(page).toContain(company);
+          expect(page).not.toContain("It might be false");
+          expect(page).not.toContain(escaped(READER.title));
+        }
+      } finally {
+        delete catalog[raw.publicationNumber];
+      }
+    });
 
   it.each(["disputed", "taken_off"] as const)("withholds a text when a sentence is %s", (state) => {
     const raw = { ...BOUND_READER, whyNotUsual: "One trial measured a secondary outcome." };
