@@ -7444,7 +7444,7 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   const unchecked = compared.filter(({ outcome, saidChecked }) => outcome === "not_checked" && saidChecked !== true)
     .map(({ claim }) => claim);
   const unbacked = compared.filter(({ saidChecked }) => saidChecked === true).map(({ claim }) => claim);
-  const leadFirst = namedVideoFirst ? "After opening the video you named, before the rest of the research, the quick answer" :
+  const leadFirst = namedVideoFirst ? "After looking up the video you named, before the rest of the research, the quick answer" :
     "Without AskRigor, a quick answer would have";
   const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence }, index) => {
     const lead = index === 0 ? leadFirst : namedVideoFirst ? "It also" : "It would also have";

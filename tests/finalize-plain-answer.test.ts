@@ -112,7 +112,7 @@ describe("finalize_research compares the answer with the plain answer registered
       const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
       const result = check({ receipts: [reading(named), registered([named]), audit()] });
       expect(result.plain_answer).toMatchObject({ status: "registered" });
-      expect(result.plain_answer_note).toContain("After opening the video you named, before the rest of the research, the quick answer said:");
+      expect(result.plain_answer_note).toContain("After looking up the video you named, before the rest of the research, the quick answer said:");
       expect(result.plain_answer_note).not.toContain("Without AskRigor");
       expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
         .toMatchObject({ status: "after_research" });
