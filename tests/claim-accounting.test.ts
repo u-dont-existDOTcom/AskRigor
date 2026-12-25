@@ -360,7 +360,7 @@ describe("the menu an account with accounting gets (owner answer 413a)", () => {
   it("gives every decision made from the menu the same lifted tasks", () => {
     // A re-plan whose one open task is detail: with nothing recommended it goes on; the claim it covers makes it ask.
     const open: ResearchMenuInput = { research_target: TARGET, steering_could_help: false, done: [1], tasks: [
-      task({ claims: [1] }), task({ task: "Look up how the leaves are dried", could_change: "detail", minutes: [12, 12], claims: [2] })] };
+      task({ claims: [1] }), task({ task: "Look up how the leaves are dried", could_change: "detail", claims: [2] })] };
     const claims = accountsOf(open);
     expect(planResearch(open, BALANCED).next).toBe("go_on");
     expect(planResearch(open, BALANCED, undefined, undefined, claims).next).toBe("ask");

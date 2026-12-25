@@ -1760,9 +1760,10 @@ export function planResearch(
       chosen.push({ task: task.n, minutes });
       total += minutes;
     }
-    // W75: details can fill the time left by that unchanged pass, in menu order. Unlike the first pass, an
-    // overlong detail never gets an exception; paid additions and the person's marks still come on top below.
-    if (!asLight && goAhead !== "all") {
+    // W75: only in the research's first menu, details can fill the time left by that unchanged pass, in menu
+    // order. Unlike the first pass, an overlong detail never gets an exception; paid additions and the person's
+    // marks still come on top below.
+    if (firstMenu && !asLight && goAhead !== "all") {
       for (const task of open.filter((task) => !addition(task.n) && task.could_change === "detail")
         .sort((left, right) => left.n - right.n)) {
         const minutes = middle(task);
