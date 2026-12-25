@@ -480,6 +480,7 @@ describe("self-contained panel document", () => {
     expect(csp).not.toContain("connect-src");
     expect(html).toContain("p { margin: 0; white-space: pre-wrap; }");
     expect(html).toContain("details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;");
+    expect(html.match(/details > pre \{[^}]*\}/u)?.[0]).toContain("unicode-bidi: plaintext;");
     // Schema/validation URL strings in the installed bundle are data, not resource loads.
     expect(html).not.toMatch(/\b(?:src|href|action)\s*=\s*["']?\s*(?:https?:|\/\/)/iu);
     expect(html).not.toMatch(/@import\s+(?:url\(\s*)?["']?\s*(?:https?:|\/\/)/iu);

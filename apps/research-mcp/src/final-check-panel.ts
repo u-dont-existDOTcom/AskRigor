@@ -430,7 +430,7 @@ main { max-width: 72ch; margin: auto; overflow-wrap: anywhere; }
 p { margin: 0; white-space: pre-wrap; }
 h2 { font-size: 1em; margin: 12px 0 4px; }
 summary { margin: 12px 0 4px; cursor: pointer; }
-details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; }
+details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; unicode-bidi: plaintext; }
 ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }
 .evidence-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
