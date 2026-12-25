@@ -6042,6 +6042,22 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
       (await stateOf(intentId)).status === "COMPLETED" && await canonical(intentId),
       `ATLAS_QUEUE_EXPECTED_PROMOTED ${JSON.stringify(pass)}`);
   };
+  const ownerReview = async () => {
+    const { AtlasReview } = await import("../apps/research-mcp/src/findings/atlas-review.js");
+    const { GitHubFindingsReview } = await import("../apps/research-mcp/src/findings/github-findings-review.js");
+    const { DEFAULT_FINDINGS_REPOSITORY } = await import("../apps/research-mcp/src/findings/runtime.js");
+    const { FakeGitHub } = await import("../tests/helpers/fake-github-findings.js");
+    const github = new FakeGitHub();
+    const atlasReview = new AtlasReview({
+      store: review, reader, version: "0.1.0", build: "0123abc", protocols: async () => ATLAS_PROTOCOLS,
+      inbox: new GitHubFindingsReview({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+        fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+    });
+    const providers = { crossref: { mailto: "example@example.test" }, pubmed: {
+      tool: "askrigor-tests", email: "example@example.test",
+    } };
+    return { atlasReview, providers };
+  };
   const cases: Record<string, () => Promise<void>> = {
     shape: async () => {
       const broken = await accept(), good = await accept();
@@ -6074,6 +6090,9 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
       const otherEnd = await link(b, a);
       const unrelated = await revise(c, 1, "Invented unrelated change.");
       await assertFailed(broken.intentId, "ATLAS_VERSION_STALE");
+      // The mark survives the next activation and an idempotent migration replay with failures already stored.
+      const again = new PostgresEvidenceRepository(options);
+      try { await again.migrate(); } finally { await again.close(); }
       // A new owner decision may be recorded after the refusal even while old dependents drain.
       const retry = await revise(a, 1, "Invented fresh retry.", broken.intentId);
       const fresh = await link(b, a, "Both are invented trials, checked again.");
@@ -6164,6 +6183,104 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
       const state = await reader.readAtlasState({ publicNumbers: [a] });
       assert(state.findings[0]!.versions.every(({ erased }) => !erased), "ATLAS_QUEUE_WRONG_WORDING_ERASED");
       context.checks.push("atlas_queue_paired_erasure_does_not_apply_after_dependency_failed_edit");
+    },
+    privacy_visibility: async () => {
+      const { atlasReview, providers } = await ownerReview();
+      const a = await makeFinding();
+      const brokenWithdrawal = await withdraw(a, 1);
+      const brokenErasure = await erase(a, 1, "all_versions");
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = payload_json - 'note'
+        WHERE intent_id = $1`, [brokenWithdrawal.intentId]);
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [brokenErasure.intentId, "0".repeat(64)]);
+      await assertFailed(brokenWithdrawal.intentId, "CANONICAL_VALUE_INVALID");
+      await assertFailed(brokenErasure.intentId, "CANONICAL_VALUE_INVALID");
+      const inspected = await atlasReview.run({ action: "inspect_finding", atlasNumber: a }, providers);
+      const listed = await atlasReview.run({ action: "list_findings" }, providers);
+      assert(inspected.ok && inspected.atlas?.intents.some((intent) => intent.intentId === brokenWithdrawal.intentId &&
+        intent.status === "FAILED" && intent.failureCode === "CANONICAL_VALUE_INVALID") &&
+        inspected.atlas.intents.some((intent) => intent.intentId === brokenErasure.intentId &&
+          intent.status === "FAILED" && intent.failureCode === "CANONICAL_VALUE_INVALID") &&
+        inspected.text.includes("withdraw (CANONICAL_VALUE_INVALID:") && inspected.text.includes("erase (CANONICAL_VALUE_INVALID:") &&
+        listed.ok && listed.text.includes(`${a}'s withdraw with CANONICAL_VALUE_INVALID`) &&
+        listed.text.includes(`${a}'s erase with CANONICAL_VALUE_INVALID`), "ATLAS_QUEUE_PRIVACY_FAILURES_HIDDEN");
+      context.checks.push("atlas_queue_failed_withdrawal_and_erasure_visible_in_real_owner_inspection_and_refused_list");
+    },
+    privacy_unwritten: async () => {
+      const { atlasReview, providers } = await ownerReview();
+      // If the first accept itself is unreadable, there is no canonical finding to inspect; still identify a failed
+      // withdrawal, rather than make the entire owner's refused list unreadable.
+      const missing = await accept();
+      const missingWithdrawal = await withdraw(missing.publicNumber, 1);
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_json = payload_json - 'content'
+        WHERE intent_id = $1`, [missing.intentId]);
+      await assertFailed(missing.intentId, "CANONICAL_VALUE_INVALID");
+      await assertFailed(missingWithdrawal.intentId, "ATLAS_FINDING_MISSING");
+      const missingView = await atlasReview.run({ action: "inspect_finding", atlasNumber: missing.publicNumber }, providers);
+      const missingList = await atlasReview.run({ action: "list_findings" }, providers);
+      assert(missingView.text.includes("CANONICAL_VALUE_INVALID") && missingView.text.includes("ATLAS_FINDING_MISSING") &&
+        missingList.ok && missingList.text.includes(`${missing.publicNumber}'s withdraw with ATLAS_FINDING_MISSING`),
+        "ATLAS_QUEUE_FAILED_UNWRITTEN_FINDING_PRIVACY_FAILURE_HIDDEN");
+      context.checks.push("atlas_queue_failed_unwritten_finding_withdrawal_visible_to_owner");
+    },
+    transient_receipt: async () => {
+      // Unlike runner.promoteAccepted, the actual admin loop drains multiple successes and records receipts even
+      // when a later transient error stops the activation.
+      const { promoteAtlasFindings } = await import("../apps/research-mcp/src/living-evidence-admin.js");
+      const broken = await accept(), transient = await accept(), good = await accept();
+      await admin.query(`UPDATE ${schema}.atlas_finding_intents SET payload_sha256 = $2 WHERE intent_id = $1`,
+        [broken.intentId, "0".repeat(64)]);
+      await admin.query(`CREATE FUNCTION ${schema}.w56_transient() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.public_number = '${transient.publicNumber}' THEN
+          RAISE EXCEPTION USING ERRCODE = '40001', MESSAGE = 'synthetic transient error'; END IF; RETURN NEW; END; $$;
+        CREATE TRIGGER w56_transient BEFORE INSERT ON ${schema}.atlas_findings
+          FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_transient()`);
+      const receipts: Array<Record<string, unknown>> = [];
+      const config = { ...options, ssl: false as const, connectionTimeoutMillis: 5000,
+        queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000 };
+      const activate = () => promoteAtlasFindings(config, {
+        queue: { runner: { promoteNext: () => runner.promoteNext(), close: async () => undefined },
+          countPending: () => promotions.countPending() },
+        receipt: (receipt) => { receipts.push(receipt); },
+      });
+      try {
+        await expectPgCode(activate, "40001");
+        assert((await stateOf(broken.intentId)).status === "FAILED" &&
+          (await stateOf(transient.intentId)).status === "PENDING" &&
+          (await stateOf(good.intentId)).status === "PENDING" &&
+          receipts.some((r) => r.status === "intent_failed" && r.intent_id === broken.intentId &&
+            r.failure_code === "CANONICAL_VALUE_INVALID") &&
+          receipts.at(-1)?.status === "failed" && receipts.at(-1)?.failed === 1 && receipts.at(-1)?.pending === 2 &&
+          !JSON.stringify(receipts).includes("synthetic transient error"), "ATLAS_QUEUE_TRANSIENT_SKIPPED_OR_RECEIPT_MISSING");
+        // An unclassified database error is not evidence that the item can never succeed either.
+        await admin.query(`CREATE OR REPLACE FUNCTION ${schema}.w56_transient() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN IF NEW.public_number = '${transient.publicNumber}' THEN
+            RAISE EXCEPTION 'synthetic unexpected error'; END IF; RETURN NEW; END; $$`);
+        receipts.length = 0;
+        await expectPgCode(activate, "P0001");
+        assert((await stateOf(transient.intentId)).status === "PENDING" && (await stateOf(good.intentId)).status === "PENDING" &&
+          receipts.at(-1)?.status === "failed" && receipts.at(-1)?.failed === 0 &&
+          !JSON.stringify(receipts).includes("synthetic unexpected error"), "ATLAS_QUEUE_UNKNOWN_ERROR_MISCLASSIFIED");
+      } finally {
+        await admin.query(`DROP TRIGGER w56_transient ON ${schema}.atlas_findings; DROP FUNCTION ${schema}.w56_transient()`);
+      }
+      // A real oldest-row lock is also a stop, not permission to skip ahead.
+      const lock = await admin.connect();
+      try {
+        await lock.query("BEGIN");
+        await lock.query(`SELECT intent_id FROM ${schema}.atlas_finding_intents WHERE intent_id = $1 FOR UPDATE`,
+          [transient.intentId]);
+        const busy = await runner.promoteNext();
+        assert(busy.status === "atlas_queue_busy" && (await stateOf(good.intentId)).status === "PENDING",
+          "ATLAS_QUEUE_LOCK_SKIPPED_HEAD");
+      } finally { await lock.query("ROLLBACK"); lock.release(); }
+      receipts.length = 0;
+      await activate();
+      assert((await stateOf(transient.intentId)).status === "COMPLETED" && (await stateOf(good.intentId)).status === "COMPLETED" &&
+        isDeepStrictEqual(receipts.filter((r) => r.status === "intent_promoted").map((r) =>
+          (r.result as { receipt: { intentId: string } }).receipt.intentId), [transient.intentId, good.intentId]) &&
+        receipts.at(-1)?.status === "complete" && receipts.at(-1)?.pending === 0, "ATLAS_QUEUE_TRANSIENT_NOT_RETRIED");
+      context.checks.push("atlas_queue_admin_failure_receipt_survives_transient_stop_then_retries_exact_head");
     },
     not_null: async () => {
       const broken = await accept(), good = await accept();

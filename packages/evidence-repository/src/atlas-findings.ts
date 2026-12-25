@@ -1894,8 +1894,8 @@ export interface AtlasIntentView {
   queuePosition: number;
   intentKind: AtlasIntentKind;
   publicNumber: string;
-  /** The payload as stored; its wording may have been erased (textsErasedAt), and then its hash no longer matches. */
-  payload: AtlasFindingIntent;
+  /** The payload as stored; its wording may have been erased. Null only for an unreadable FAILED item. */
+  payload: AtlasFindingIntent | null;
   payloadSha256: string;
   ownerReason: string | null;
   status: "PENDING" | "COMPLETED" | "FAILED";
@@ -2624,17 +2624,28 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
 
 /**
  * An intent row as the review sees it. Its payload is re-validated against its hash unless its wording was erased,
- * and a completed intent's receipt against the receipt hash.
+ * and a completed intent's receipt against the receipt hash. A refused unreadable item retains only its trusted
+ * row metadata in the view: do not let its invalid payload hide the failure or the other refused items.
  */
 function intentFromRow(row: IntentRow): AtlasIntentView {
   const textsErasedAt = nullableInstant(row.texts_erased_at);
-  const payload = textsErasedAt === null
-    ? readStoredIntent(row.payload_json, {
-      kind: row.intent_kind,
-      publicNumber: row.public_number,
-      payloadSha256: row.payload_sha256,
-    }).payload
-    : row.payload_json as AtlasFindingIntent;
+  let payload: AtlasFindingIntent | null;
+  if (textsErasedAt !== null) {
+    // An erased, unreadable failed item still must not be treated as a trusted payload.
+    payload = row.status === "FAILED" && row.failure_code === "CANONICAL_VALUE_INVALID"
+      ? null : row.payload_json as AtlasFindingIntent;
+  } else {
+    try {
+      payload = readStoredIntent(row.payload_json, {
+        kind: row.intent_kind,
+        publicNumber: row.public_number,
+        payloadSha256: row.payload_sha256,
+      }).payload;
+    } catch (error) {
+      if (row.status !== "FAILED" || !invalidStoredIntent(error)) throw error;
+      payload = null;
+    }
+  }
   const receipt = row.receipt_json === null ? null : atlasPromotionReceiptSchema.parse(row.receipt_json);
   if (receipt !== null && sha256(stableJson(receipt)) !== row.receipt_sha256) {
     throw new Error("ATLAS_PROMOTION_RECEIPT_SHA256_MISMATCH");

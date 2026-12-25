@@ -1901,7 +1901,12 @@ export class AtlasReview {
   private async inspectFinding(publicNumber: string): Promise<AtlasReviewResult> {
     const status = await this.statusOf(publicNumber);
     if (status === undefined) {
-      return errorOf("finding_not_found", `No finding has the number ${publicNumber}.`);
+      const refused = (await this.deps.store.inspectIntents([publicNumber])).filter((intent) =>
+        intent.publicNumber === publicNumber && intent.status === "FAILED").map(intentView);
+      return errorOf("finding_not_found", refused.length === 0
+        ? `No finding has the number ${publicNumber}.`
+        : `${publicNumber} was not stored. Refused by the writer: ${refused.map((intent) =>
+          `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}.`);
     }
     // An erased finding's original wording may still be on the cards it was decided from (decision 7).
     const holding = status.wordingRemoved.length === 0 ? [] :
@@ -1916,10 +1921,10 @@ export class AtlasReview {
       this.deps.reader.readAtlasState({ publicNumbers: [publicNumber] }),
     ]);
     const own = intents.filter((intent) => intent.publicNumber === publicNumber ||
-      ("toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
+      (intent.payload !== null && "toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
     const views = own.map(intentView);
     const earlierSearchRule = own.some(({ payload, textsErasedAt, status }) =>
-      textsErasedAt === null && status !== "FAILED" && payload.kind === "accept" && payload.sources.length === 0 &&
+      textsErasedAt === null && status !== "FAILED" && payload?.kind === "accept" && payload.sources.length === 0 &&
       !payload.content.research?.forum_signal && !payload.content.verifiedBases.includes("zero_record_search") &&
       hasStoredAtlasSearchScope({ kind: payload.content.kind, direction: payload.content.direction,
         searches: payload.content.searchScope, verifiedBases: payload.content.verifiedBases }));
@@ -1930,7 +1935,7 @@ export class AtlasReview {
     if (finding === undefined) {
       const accept = [...own].reverse().find((intent) => intent.intentKind === "accept" &&
         intent.publicNumber === publicNumber);
-      if (accept === undefined || accept.payload.kind !== "accept") return undefined;
+      if (accept === undefined || accept.payload?.kind !== "accept") return undefined;
       const payload = accept.payload;
       return {
         atlasNumber: publicNumber,
@@ -2057,7 +2062,7 @@ export class AtlasReview {
       this.deps.store.inspectIntents(null),
     ]);
     // Once the matching finding is stored, its searches can be compared with this item.
-    const waitingFor = intents.find((intent) => intent.status === "PENDING" && intent.payload.kind === "accept" &&
+    const waitingFor = intents.find((intent) => intent.status === "PENDING" && intent.payload?.kind === "accept" &&
       (intent.payload.wordingKeys.card === item.cardWordingKey ||
         intent.payload.wordingKeys.accepted === item.cardWordingKey));
     if (item.ref.itemKind === "finding" && waitingFor !== undefined) {
@@ -2093,9 +2098,9 @@ export class AtlasReview {
         "fields: give topicKey, such as velmor-syndrome, and topicLabel for a new topic." });
     } else if (recheckOf === undefined && topicKey !== undefined) {
       const stored = state.topics.find(({ canonicalKey }) => canonicalKey === topicKey);
-      const queued = intents.find((intent) => intent.status === "PENDING" && intent.payload.kind === "accept" &&
+      const queued = intents.find((intent) => intent.status === "PENDING" && intent.payload?.kind === "accept" &&
         intent.payload.topic.key === topicKey && intent.payload.topic.label !== null);
-      const queuedLabel = queued?.payload.kind === "accept" ? queued.payload.topic.label : null;
+      const queuedLabel = queued?.payload?.kind === "accept" ? queued.payload.topic.label : null;
       // The card's label goes with the card's key only; another key takes the owner's label.
       const label = request.topicLabel ?? (topicKey === cardTopic?.key ? cardTopic.label : undefined);
       if (stored !== undefined) {
@@ -2313,7 +2318,7 @@ export class AtlasReview {
     }
     const accept = intents.find((intent) => intent.intentKind === "accept" && intent.publicNumber === resolved &&
       intent.status === "COMPLETED");
-    if (accept === undefined || accept.payload.kind !== "accept") {
+    if (accept === undefined || accept.payload?.kind !== "accept") {
       return errorOf("review_service_unavailable", `The accepted intent of ${resolved} could not be read; nothing was ` +
         "recorded.");
     }
@@ -3222,7 +3227,7 @@ export class AtlasReview {
     numbers: readonly string[] = [subject],
   ): AtlasReviewResult | undefined {
     const pending = intents.filter((intent) => intent.status === "PENDING" && (numbers.includes(intent.publicNumber) ||
-      ("toPublicNumber" in intent.payload && numbers.includes(intent.payload.toPublicNumber))));
+      (intent.payload !== null && "toPublicNumber" in intent.payload && numbers.includes(intent.payload.toPublicNumber))));
     if (pending.length === 0) return undefined;
     const waits = (candidate: PreparedAtlasFindingIntent) => pending.some((intent) =>
       intent.intentKind === candidate.payload.kind && intent.publicNumber === subject &&
@@ -4140,11 +4145,14 @@ function statusSentence(status: AtlasStatus): string {
   const earlier = status.earlierSearchRule
     ? " This finding was accepted under the earlier search rule. Its record has no separate proof of zero records." : "";
   if (status.version === null) {
-    return status.intent?.status === "FAILED"
+    const refused = status.intents.filter((intent) => intent.status === "FAILED" && intent.intentId !== status.intent?.intentId);
+    const later = refused.length === 0 ? "" : ` Refused by the writer: ${refused.map((intent) =>
+      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}.`;
+    return (status.intent?.status === "FAILED"
       ? `The Atlas writer refused ${status.atlasNumber}'s accept with ${status.intent.failureCode}: ` +
         `${status.intent.explanation}. Accept its card item again to retry under the same number.`
       : `${status.atlasNumber} waits for the Atlas writer (about 5 minutes)` +
-        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.${earlier}`;
+        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.${earlier}`) + later;
   }
   const links = status.links.filter(({ withdrawn }) => !withdrawn);
   const refused = status.intents.filter(({ status: state }) => state === "FAILED");
