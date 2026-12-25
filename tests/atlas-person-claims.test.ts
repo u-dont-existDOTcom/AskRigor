@@ -26,6 +26,7 @@ import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-p
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import {
   forumSignal,
+  legacyCodeUnitNameCases,
   personFinding,
   quoteLine,
   researchSource,
@@ -57,6 +58,7 @@ const zentaro: PersonRule = (text) => text.includes("Zentaro") ? "person|coi|-|-
 
 // Synthetic text/name pairs exercise both consumers of the folded-name matching rule.
 const shortNameCases = [
+  ...legacyCodeUnitNameCases,
   { name: "Li", text: "Lithium is a mineral.", match: false },
   { name: "Li", text: "Li's report is available.", match: true },
   { name: "Li", text: "Li, the author, wrote a report.", match: true },
@@ -75,26 +77,42 @@ const shortNameCases = [
   { name: "ནུཔ", text: "ནུཔགྱི་སྙན་ཞུ།", match: true },
   // Two graphemes in a space-delimited script, despite FOUR UTF-16 code units.
   { name: "किरा", text: "किरा ने रिपोर्ट लिखी।", match: true },
-  { name: "किरा", text: "किराला ने रिपोर्ट लिखी।", match: false },
   { name: "ઝુ", text: "ઝુએ અહેવાલ લખ્યો.", match: false },
   { name: "قف", text: "قف كتب التقرير.", match: true },
   { name: "قف", text: "قفر كتب التقرير.", match: false },
   { name: "X", text: "Dr. X wrote a report.", match: false },
   { name: "𠮷", text: "𠮷の報告。", match: false },
-  { name: "क्षि", text: "क्षि ने रिपोर्ट लिखी।", match: false },
   // Preserve the old long-name substring semantics even without a word boundary.
   { name: "Zentaro", text: "Zentaroline was reported.", match: true },
   { name: "Zentaro", text: "Zentara was reported.", match: false },
 ];
 
 describe("W68 folded short names", () => {
-  it("keeps two- and three-grapheme names from ordinary readings, never a single grapheme", () => {
+  it("keeps two- and three-grapheme names and retains the previous four-unit names", () => {
     const claim = "Synthetic report.";
     const finding = personFinding({ claim });
     const names = "Li;Qe\u0301z;Qéz;朦桔;ヌポ;ぬぽ;눌봄;นูป;किरा;क्षि;𠮷;X;Dr Invented Zentaro";
     const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + names : undefined);
     expect(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames).toEqual(
-      ["Li", "Qéz", "朦桔", "ヌポ", "ぬぽ", "눌봄", "นูป", "किरा", "Dr Invented Zentaro"].map(atlasSearchFold));
+      ["Li", "Qéz", "朦桔", "ヌポ", "ぬぽ", "눌봄", "นูป", "किरा", "क्षि", "Dr Invented Zentaro"].map(atlasSearchFold));
+  });
+
+  it("W68 review keeps every legacy code-unit name and preserves the 120-code-unit cap", () => {
+    const claim = "Synthetic report.";
+    const finding = personFinding({ claim });
+    for (const { name } of legacyCodeUnitNameCases) {
+      const folded = atlasSearchFold(name);
+      expect(folded.length).toBeGreaterThanOrEqual(4);
+      expect(Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(folded)).length).toBeLessThan(4);
+      const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + name : undefined);
+      expect.soft(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames, name).toEqual([folded]);
+    }
+    const limit = "किरा".repeat(30);
+    const over = limit + "क";
+    expect(atlasSearchFold(limit).length).toBe(120);
+    expect(atlasSearchFold(over).length).toBe(121);
+    const reading = readingFor(finding, text => text === claim ? "person|other|-|-|-|n|n|n|-|" + over + ";" + limit : undefined);
+    expect(reading.sentences.find(({ key }) => key === personSentenceKey(claim))?.foldedNames).toEqual([atlasSearchFold(limit)]);
   });
 
   it("selects a removal by its short name alone (not its topic or sources)", () => {

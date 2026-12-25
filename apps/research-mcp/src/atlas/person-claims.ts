@@ -299,9 +299,10 @@ const joinedNameScript = /[\p{Script_Extensions=Han}\p{Script_Extensions=Hiragan
 /** Both inputs have already had atlasSearchFold applied. A name match initiates reading, not a removal. */
 export function foldedPersonNameMatches(text: string, name: string): boolean {
   if (!name || !text.includes(name)) return false;
-  const length = foldedNameLength(name);
-  if (length < 2) return false;
-  if (length >= 4) return true; // Preserve the existing substring rule for long names.
+  // Preserve every legacy match, including names with vowel signs and attached endings.
+  // Only names the old UTF-16 length rule dropped are subject to the new grapheme and script rules.
+  if (name.length >= 4) return true;
+  if (foldedNameLength(name) < 2) return false;
   const letters = Array.from(name).filter((character) => /\p{L}/u.test(character));
   if (letters.length > 0 && letters.every((character) => joinedNameScript.test(character))) return true;
   // A whole word in any spaced script: letters, marks, numbers, connectors and joiners continue a word.
@@ -477,7 +478,7 @@ export function parsePersonReply(reply: unknown, finding: ShownFinding, bundle: 
       repeats = removedRefs.get(repeatsRef!)!;
     }
     const foldedNames = [...new Set(who.split(";").map((name) => atlasSearchFold(name).trim())
-      .filter((name) => foldedNameLength(name) <= 120 && foldedPersonNameMatches(name, name)))].slice(0, 10);
+      .filter((name) => name.length <= 120 && foldedPersonNameMatches(name, name)))].slice(0, 10);
     parsed.push({ key: sentence.key, evidence, label, kind, origin, backing, support, everyClaimSupported: YES_NO[all!]!,
       favourable: YES_NO[fav!]!, privateIndividual: YES_NO[priv!]!, repeats, foldedNames });
   }
