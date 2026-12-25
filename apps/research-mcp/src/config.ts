@@ -19,6 +19,8 @@ export const PROTOCOL_ACTION_TEXT_MAX_BYTES = 48_000;
 // structured content, and says exactly how much it shows of how much (the review of 12 Nov 2026).
 export const MCP_RESULT_MAX_BYTES = 40_000;
 export const PUBLIC_MCP_CONCURRENCY_LIMIT = 16;
+/** Requests that carry a bearer token have their own slots, so requests without one can't crowd them out. */
+export const BEARER_MCP_CONCURRENCY_LIMIT = 32;
 export const PUBLIC_MCP_BROWSER_ORIGINS = [
   "https://gemini.google.com"
 ] as const;
@@ -70,6 +72,19 @@ export interface ResearchContributionReviewConfig {
 export const PUBLIC_RATE_LIMIT = {
   capacity: 60,
   refillTokensPerMinute: 60,
+  maxKeys: 10_000,
+  idleTtlMs: 5 * 60_000
+} as const;
+
+/**
+ * MCP requests of a signed-in account, counted by account. An app such as ChatGPT sends many people's requests from
+ * its own addresses, and a reverse proxy can make every request look like one address, so a per-address limit stopped
+ * research that one person was running in a few chats. This one only stops a runaway client: building the tool server
+ * costs 50 to 90 ms of processor time a request (measured 25 Dec 2026), so 600 a minute is up to a full core.
+ */
+export const ACCOUNT_RATE_LIMIT = {
+  capacity: 600,
+  refillTokensPerMinute: 600,
   maxKeys: 10_000,
   idleTtlMs: 5 * 60_000
 } as const;
