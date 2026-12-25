@@ -39,6 +39,10 @@ describe("a problem's rows at a glance (the owner, 3 Nov)", () => {
     expect(model.glance.encouraging).toMatchObject([{ publicationNumber: null, kind: "practitioner", claim: ROW.what,
       result: ROW.result, followUp: ROW.followUp, limits: ROW.limits }]);
     const page = renderAtlasSubcategory(model);
+    expect(model.findings).toEqual([]);
+    expect(model.reports).toEqual([]);
+    expect(page).toContain(ROW.result);
+    expect(page).not.toContain("Nothing is here yet.");
     expect(page).toContain("A named practitioner’s published results");
     expect(page).toContain('href="https://pubmed.ncbi.nlm.nih.gov/12345678/"');
     expect(page).toContain('href="https://journal.example/articles/invented-series"');

@@ -263,6 +263,7 @@ export function renderAtlasSubcategory(model: AtlasSubcategoryModel, reader?: At
   const health = model.category.key === HEALTH.key;
   const elsewhere = model.filedElsewhere;
   const hasElsewhere = elsewhere !== undefined && (elsewhere.findings.length !== 0 || elsewhere.reports.length !== 0);
+  const glance = glanceSection(model.glance);
   return page({ path: health ? healthPath(model.subcategory.key) : SOCIETY_AND_HISTORY_PATH,
     title: `${model.subcategory.label} | AskRigor Atlas`,
     // Reports are checked by an AI only, so a page of them alone stays out of search engines too.
@@ -272,8 +273,8 @@ export function renderAtlasSubcategory(model: AtlasSubcategoryModel, reader?: At
     body: html`<p class="meta">${health ? html`<a href="${healthPath()}">${model.category.label}</a>`
       : html`<a href="/atlas">Atlas</a>`}</p>
 <h1>${model.subcategory.label}</h1>
-${glanceSection(model.glance)}
-${model.findings.length === 0 && model.reports.length === 0 && !hasElsewhere ? html`<p>Nothing is here yet.</p>` : ""}
+${glance}
+${model.findings.length === 0 && model.reports.length === 0 && !hasElsewhere && glance === "" ? html`<p>Nothing is here yet.</p>` : ""}
 ${model.reports.length === 0 ? "" : html`<h2>People’s reports</h2>
 <p class="meta">Each is one person’s experience in their words, checked by an AI, with the research around it.</p>
 ${reportList(model.reports)}
