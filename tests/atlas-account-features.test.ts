@@ -264,6 +264,44 @@ describe("Your AskRigor features on the account page", () => {
     }
   });
 
+  it.each([false, true])("counts the dossier-only budget before admitting the reviewer and shows it on the dev account page (owner: %s)", async (owner) => {
+    const client = () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } });
+    const planner = plannerRuntime.createResearchPlanner({
+      env: { ASKRIGOR_RESEARCH_PLANNER: "off", ASKRIGOR_DOSSIER_PRIVACY_READING: "on",
+        ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key", ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1.5" },
+      otherDailyCapUsd: 1.5, readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+    });
+    expect(planner.enabled).toBe(false);
+    expect(planner.dailyCapUsd).toBe(1.5);
+    const judgeGetter = vi.spyOn(judgeRuntime, "meaningJudgeFromEnv").mockReturnValue({
+      ...createMeaningJudge({ env: {} }), enabled: true, dailyCapUsd: 1.5,
+    });
+    const plannerGetter = vi.spyOn(plannerRuntime, "researchPlannerFromEnv").mockReturnValue(planner);
+    const reviewerGetter = vi.spyOn(reviewerRuntime, "researchReviewerFromEnv").mockImplementation(otherDailyCapUsd =>
+      reviewerRuntime.createResearchReviewer({
+        env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key",
+          ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4.5" },
+        otherDailyCapUsd, readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+      }));
+    const subject = owner ? OWNER : SUBJECT;
+    try {
+      vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+      const { f, service } = await atlas({ dev: [subject], serverRuntime: atlasServerFeaturesFromEnv() });
+      await service.acceptFreeContributor(subject, agreement());
+      const page = await f.get("/atlas/account", await f.signIn(subject));
+      expect(page.response.status).toBe(200);
+      const readings = featureOf(page.body, "meaning-judge");
+      const plan = featureOf(page.body, "research-planner");
+      expect.soft(readings.limit).toContain("draft reviewer is off");
+      expect.soft(plan.limit).toContain("Enabled dossier checks use the planner's shared $1.50 daily budget.");
+    } finally {
+      vi.unstubAllEnvs();
+      reviewerGetter.mockRestore();
+      plannerGetter.mockRestore();
+      judgeGetter.mockRestore();
+    }
+  });
+
   it("keeps a developer account's findings in the private review queue in the research-access row", async () => {
     const { f, service } = await atlas({ dev: [SUBJECT] });
     await service.acceptFreeContributor(SUBJECT, agreement());

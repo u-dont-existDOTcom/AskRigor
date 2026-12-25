@@ -57,7 +57,7 @@ export interface AtlasServerFeatures {
   callerOwnedAi: boolean;
   /** The meaning judge (owner answer 221), and its daily cap in USD while it is on. */
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
-  /** AskRigor's own planning call (owner answer 298b), with its daily cap in USD while on; no per-account ceiling. */
+  /** AskRigor's own planning call (owner answer 298b), with its daily cap in USD while planning or dossier readings are on; no per-account ceiling. */
   researchPlanner: { on: boolean; dailyCapUsd: number | null };
   /** Remaining paid server readings, where configured. */
   researchReviewer?: { on: boolean; dailyCapUsd: number | null };
@@ -349,7 +349,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
   const readingLimits = remainingReadings.map(([name, value]) => name + (value?.on && value.dailyCapUsd !== null
     ? ` has a shared ${dollars(value.dailyCapUsd)} daily budget` : " is off")).join("; ") + ".";
   const callerLimits = "Provider-owned subscription and usage limits apply; no AskRigor per-account call cap.";
-  const dossierLimit = server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
+  const dossierLimit = server.researchPlanner.dailyCapUsd !== null
     ? `Enabled dossier checks use the planner's shared ${dollars(server.researchPlanner.dailyCapUsd)} daily budget.`
     : "The planner's paid API path for dossier checks is off.";
   const perHourAndDay = (what: string) => `${HOURLY_ATTEMPT_LIMIT} ${what} an hour and ${DAILY_ATTEMPT_LIMIT} a day, ` +
@@ -614,7 +614,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
     const judge = liveEnv ? meaningJudgeFromEnv() : createMeaningJudge({ env });
     const judgeCap = judge.enabled ? judge.dailyCapUsd : undefined;
     const planner = liveEnv ? researchPlannerFromEnv(judgeCap) : createResearchPlanner({ env, otherDailyCapUsd: judgeCap });
-    const combined = (judgeCap ?? 0) + (planner.enabled ? planner.dailyCapUsd ?? 0 : 0);
+    const combined = (judgeCap ?? 0) + (planner.dailyCapUsd ?? 0);
     const reviewer = liveEnv ? researchReviewerFromEnv(combined) : createResearchReviewer({ env, otherDailyCapUsd: combined });
     const second = liveEnv ? { enabled: secondReaderEnabled, dailyCapUsd: secondReaderDailyCapUsd } : createSecondReader({ env });
     const features: AtlasServerFeatures = {
@@ -625,7 +625,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       videoSecondsLeft,
       callerOwnedAi,
       meaningJudge: { on: judge.enabled, dailyCapUsd: judge.enabled ? judge.dailyCapUsd ?? null : null },
-      researchPlanner: { on: planner.enabled, dailyCapUsd: planner.enabled ? planner.dailyCapUsd ?? null : null },
+      researchPlanner: { on: planner.enabled, dailyCapUsd: planner.dailyCapUsd ?? null },
       researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null },
       secondReader: { on: second.enabled, dailyCapUsd: second.enabled ? second.dailyCapUsd ?? null : null },
       ownerLibrary,
