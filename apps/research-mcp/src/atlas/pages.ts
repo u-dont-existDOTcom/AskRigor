@@ -1124,7 +1124,7 @@ function challengeBox(finding: ShownFinding): SafeHtml | "" {
 `;
 }
 
-function statusBlock(finding: ShownFinding): SafeHtml {
+function statusBlock(finding: ShownFinding, readerLayout = false): SafeHtml {
   const status = finding.status;
   if (status.kind === "unreviewed") {
     return html`<div class="status status-unreviewed">
@@ -1137,6 +1137,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
   }
   const checked = html`AskRigor’s owner checked it on ${day(status.checkedOn)}.`;
   let detail: SafeHtml;
+  let label: string = STATUS_WORDS[status.kind];
   switch (status.kind) {
     case "checked":
       detail = checked;
@@ -1149,7 +1150,16 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
       break;
     }
     case "lead":
-      detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
+      if (!readerLayout) {
+        detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
+      } else {
+        const missing = finding.verifiedBases.length === 0;
+        label = missing ? "Lead: page reviewed, research not yet verified" : "Lead: page reviewed";
+        detail = html`AskRigor’s owner reviewed this page on ${day(status.checkedOn)}. ${missing
+          ? "None of AskRigor’s own checks of the research behind it is on record yet."
+          : "It was kept as a lead."}${finding.research.some(({ retraction }) => retraction === "corrected_or_updated")
+          ? " A paper was corrected or updated." : ""}`;
+      }
       break;
     case "superseded":
       detail = finding.replacedBy.length === 0 ? html`${checked} A newer finding replaces it.`
@@ -1157,7 +1167,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
       break;
   }
   return html`<div class="status status-${status.kind}">
-<p class="status-label">${STATUS_WORDS[status.kind]}</p>
+<p class="status-label">${label}</p>
 <p>${detail}</p>
 </div>`;
 }
@@ -1590,7 +1600,7 @@ function labelLine(finding: ShownFinding): SafeHtml {
     return html`<p class="label-line"><span class="badge badge-checked">${STATUS_WORDS.checked}</span> <span class="aside">AskRigor’s owner checked it on ${day(status.checkedOn)}</span></p>
 `;
   }
-  return statusBlock(finding);
+  return statusBlock(finding, true);
 }
 
 /**
@@ -2005,7 +2015,9 @@ ${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt
   const made = status.kind === "unreviewed"
     ? html`An AI wrote this finding from the research below. ${quickAnswerWords(finding)}AskRigor’s owner has not reviewed it yet.${needsChecking(finding)
       ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
-    : html`${STATUS_WORDS[status.kind]}.`;
+    : status.kind === "lead" && finding.verifiedBases.length === 0
+      ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, forum threads AskRigor itself read in full, or a recorded search that found no records.`
+      : html`${STATUS_WORDS[status.kind]}.`;
   const changes = text !== undefined || finding.whatWouldChangeIt !== null;
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
   if (text?.studies !== undefined) parts.push(["studies", "The studies"]);

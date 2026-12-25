@@ -751,3 +751,31 @@ describe("pictures of people and the 1-in-N line", () => {
     expect(page(finding({ numbers: figureOf(6, 4) }))).not.toContain("nnt-line");
   });
 });
+
+describe("W76 point 1: reader lead review and recorded verification are distinct", () => {
+  const status = { kind: "lead", atlasNumber: "F-1001", checkedOn: "2026-11-20" } as const;
+  const missing = "None of AskRigor’s own checks of the research behind it is on record yet.";
+  it("says what is missing from the record, not that evidence is missing", () => {
+    const html = readerPage(finding({ status }));
+    expect(html).toContain("Lead: page reviewed, research not yet verified");
+    expect(html).toContain("AskRigor’s owner reviewed this page on <time");
+    expect(html).toContain(missing);
+    expect(html).not.toContain("no verified basis backs it yet");
+    for (const words of ["full text", "something is absent", "correction", "forum threads", "search that found no records"]) {
+      expect(html.slice(html.indexOf('id="made"'))).toContain(words);
+    }
+  });
+  it("reports a recorded paper correction without saying it caused the lead", () => {
+    const research = [{ ...researchSource("Invented paper", []), retraction: "corrected_or_updated" as const }];
+    const html = readerPage(finding({ status, research }));
+    expect(html).toContain("A paper was corrected or updated.");
+    expect(html).toContain("This paper has been corrected or updated since it was published.");
+    expect(readerPage(finding({ status }))).not.toContain("A paper was corrected or updated.");
+    const older = readerPage(finding({ status, verifiedBases: ["full_text_audit"] }));
+    expect(older).not.toContain(missing);
+    expect(older).not.toContain("research not yet verified");
+    const off = renderAtlasFinding({ finding: finding({ status, research }), siblings: [], participation: null });
+    expect(off).toContain("kept it as a lead: no verified basis backs it yet.");
+    expect(off).not.toContain(missing);
+  });
+});
