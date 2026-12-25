@@ -11,7 +11,7 @@ vi.mock("../apps/research-mcp/src/atlas/person-dispute-pages.js", async importOr
 
 it("keeps exact pinned release-build bytes for all Atlas page families with reader pages off", async () => {
   const reference = JSON.parse(await readFile(new URL("./fixtures/atlas-reader-refresh-main.json", import.meta.url), "utf8"));
-  expect(reference.made.commit).toBe("4f76a6b2614a3f4b7324487332fb97cb5ecf0a10");
+  expect(reference.made.commit).toBe("588205b5850055bfd03238acc7736fb09412add3");
   const off = await atlasReaderRefreshScenario();
   expect(Object.keys(off)).toHaveLength(74);
   expect(off["person mark /atlas/findings/P-1001/person"]?.status).toBe(200);
@@ -30,7 +30,7 @@ it.each([false, true])("keeps the approved crisis help on every HTML page (reade
   const pages = await atlasReaderRefreshScenario(readerPages, readerPages);
   const help = '<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
     '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
-    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">find a free helpline where you live</a>. ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
     'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>';
   const assetsOrDownloads = /(?:\/atlas\/atlas\.css|\/atlas\/sitemap\.xml|\/atlas\/users\.svg|\/download)$/u;
   let htmlPages = 0;

@@ -1,5 +1,5 @@
 /** Fixed, invented page inputs for the 24 Dec reader-layout refresh. No listener or provider transport. The same
- * file is runnable against exact release-build 4f76a6b2 (which ignores readerPages) and the draft. Hash raw response bytes. */
+ * file is runnable against exact release-build 588205b5 (which ignores readerPages) and the draft. Hash raw response bytes. */
 import { createHash } from "node:crypto";
 import { Readable, Writable } from "node:stream";
 import type { IncomingMessage, ServerResponse } from "node:http";
