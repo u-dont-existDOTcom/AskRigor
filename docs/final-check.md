@@ -132,6 +132,49 @@ with N limits below." In both cases the panel adds "The answer in the chat may b
 passing result with a draft gets that verdict and closing line; a result with no checked draft to display makes no
 claim about the chat answer. The caller-readings sentence still follows the closing line when applicable.
 
+### Dormant panel-as-answer trial (C)
+
+This is an offline-built trial, not released or enabled. It requires a signed-in development account, the ordinary
+ChatGPT connector (not the lean catalog or action route), the server setting `ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER=trial`
+and that account's own active `panelAnswer` test window. The owner opens it by asking in chat using the existing
+`manage_research_access` action `set_research_trial`, with `later_inputs.researchTrial.panelAnswer: true` for at most
+120 minutes; 0 minutes ends the window. The setting is off when unset or unknown. The window is read once per
+final check. When it expires, is ended by the person, or a server restart clears it, the next check returns the
+ordinary full answer in chat, with no added sentence. No per-call panel availability signal is used: if no panel
+shows, the full answer comes on request.
+
+In the trial only, each passing result refers to a single canonical, trimmed checked_answer whose UTF-8 SHA-256
+equals the finalization receipt's answer claim; both display and copy use that string, not the submitted version
+with outer whitespace. Each result identifies its UTC check time and first 12 hex digits of its draft fingerprint
+(or no fingerprint if no draft was supplied); a failed result labels the submitted fingerprint as not passed.
+A signed round token or a matching signed finalization receipt identifies an earlier C pass of the same research.
+When a later check fails or is unfinished, the panel and chat say the earlier panel no longer stands.
+Even after the window ends or the switch is set back to off, this same-research warning remains while its signed token or receipt is valid.
+Without evidence of an earlier panel, the chat instruction begins “If you answer without a pass, say this:” and the
+warning is conditional; an ordinary first failed check does not instruct the AI to speak before continuing. An earlier panel in the chat cannot be withdrawn
+or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
+requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
+The at-most-three chat sentences must always carry the checked conclusion and any urgent action, even when the panel
+is collapsed; add no finding, number, caution or source absent from the panel. If the person says they cannot see or
+open it, give the latest passing checked_answer word for word in chat, with the fixed disclosures separately. If an
+urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
+check cannot pass. Required fixed disclosures are visible directly under the checked answer, not behind a fold.
+The run provenance line is also there, with protocol versions, server build and the accepted, missing or
+rejected model, runner and reasoning details; do not add it to chat or the draft, or recheck for it.
+Ask each returned findings save offer (including a combined map offer), correction-report question and
+share question as written at the end of chat, after the three sentences and outside their count (or after
+the word-for-word fallback). Show the proposed correction report from the checked draft and its preventing
+or missing rule in chat before its question, outside that count. If present, the share question comes last.
+Never put these consent lines in the disclosure or folded limits list; the existing consent procedures are unchanged.
+
+The formatted checked draft uses automatic direction on each outer block, including lists and table scroll boxes,
+with all their draft text participating in that direction. List items and table cells use plaintext bidi layout and
+start alignment for their own text, including link labels. Link labels elsewhere are visually isolated; the generated
+parsed host labels stay left to right without deciding the outer block's direction. Text wraps and tables scroll horizontally. The raw fold
+keeps the exact original checked text, including mixed-language text.
+
+The self-contained panel resource declares `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'`. Both host CSP metadata forms retain only the existing empty connection and resource domain lists; neither declares a frame domain key. The page itself explicitly denies nested frames. No image, frame or connection is loaded; raw HTML, Markdown images and unsupported URL schemes remain literal. Only user-initiated navigation to an HTTP(S) link is possible, with the parsed host shown and no opener or referrer. This is a resource policy, not proof of a host sandbox's behavior; the live trial is still held.
+
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner
 question 125). The last two are limits too, so the panel still lists them, but the reference line leaves them out

@@ -166,7 +166,7 @@ const words = (result: Result): string => result.content.map((block) => block.ty
 /** The tool's own text, before the copy of the structured content that apps reading only text get. */
 const said = (result: Result): string => (result.content[0] as { text: string }).text;
 
-async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string; gemini?: string; health?: string } = {},
+async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string; gemini?: string; health?: string; panel?: string } = {},
   windows: ResearchTrialWindows = createResearchTrialWindows()) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "research-trial-test-secret-0123456789abcdef");
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", modes.claims ?? "");
@@ -176,6 +176,7 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
   vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", modes.comparison ?? "");
   vi.stubEnv("ASKRIGOR_HEALTH_DECLARATION", modes.health ?? "");
   vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", modes.gemini ?? "off");
+  vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", modes.panel ?? "off");
   const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
     identitySecret: new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes") });
   for (const subject of ["auth0|dev", "auth0|dev2", "auth0|person"]) await service.acceptFreeContributor(subject, AGREEMENT);
@@ -333,6 +334,58 @@ describe("set_research_trial", () => {
     const dev = await tool({ comparison: "dev", claims: "trial" });
     expect((await dev.set({ ...ON, closingComparison: false })).structuredContent).toMatchObject({
       researchTrial: { closingComparison: true } });
+  });
+
+  it("reports the panel trial and all active switches only in the window result; omitted or false turns it off", async () => {
+    const { call, set, windows, service } = await tool({ panel: "trial", claims: "dev", gemini: "dev" },
+      createResearchTrialWindows(() => START));
+    const account = service.accountKeyForSubject("auth0|dev");
+    const before = await call({ action: "inspect" });
+    const on = await set({ ...ON, panelAnswer: true });
+    expect(on.structuredContent).toMatchObject({ ok: true, researchTrial: {
+      panelAnswer: true, claimAccounting: true, geminiFinalCheck: true, until: "2026-11-24T10:30:00.000Z",
+    } });
+    for (const part of ["giving the checked answer in the panel is on", "the menu's accounting of the quick answer's claims is on",
+      "Gemini's final check is on", "only in ChatGPT with AskRigor's ordinary connector, whatever app opened",
+      "Where no panel shows, ask for the full answer in chat", "panelAnswer false", "0 minutes ends it now",
+      "2026-11-24T10:30:00.000Z"]) expect(said(on)).toContain(part);
+    expect(windows.window(account)?.panelAnswer).toBe(true);
+    expect(windows.window(service.accountKeyForSubject("auth0|dev2"))).toBeUndefined();
+    const after = await call({ action: "inspect" });
+    expect(after.structuredContent).not.toHaveProperty("researchTrial");
+    expect(said(after)).toBe(said(before));
+    expect(said(after)).not.toContain("giving the checked answer in the panel");
+    expect((await set(ON)).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: false } });
+    expect(windows.window(account)?.panelAnswer).not.toBe(true);
+    expect((await set({ ...ON, panelAnswer: true })).structuredContent?.ok).toBe(true);
+    expect((await set({ ...ON, panelAnswer: false })).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: false } });
+    expect((await set({ ...ON, panelAnswer: true, minutes: 0 })).structuredContent).toMatchObject({
+      ok: true, researchTrial: { panelAnswer: false, until: null },
+    });
+    expect(windows.window(account)).toBeUndefined();
+    expect((await set({ ...ON, panelAnswer: true }, "auth0|person")).structuredContent).toMatchObject({
+      ok: false, error: { code: "dev_account_required" },
+    });
+    expect(windows.window(service.accountKeyForSubject("auth0|person"))).toBeUndefined();
+  });
+
+  it("refuses true with the panel switch off without changing an existing window; old requests still work", async () => {
+    const { set, windows, service } = await tool({ claims: "trial", panel: "off" });
+    const account = service.accountKeyForSubject("auth0|dev");
+    expect((await set(ON)).structuredContent?.ok).toBe(true);
+    const saved = windows.window(account);
+    for (const value of ["off", "dev", "on", "unknown"]) {
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", value);
+      const refused = await set({ ...ON, claimAccounting: false, panelAnswer: true, minutes: 0 });
+      expect(refused.structuredContent).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+      expect(windows.window(account)).toEqual(saved);
+    }
+    expect((await set({ ...ON, panelAnswer: false })).structuredContent?.ok).toBe(true);
+    expect((await set(ON)).structuredContent?.ok).toBe(true);
+    const noTrials = await tool();
+    const refused = await noTrials.set({ ...ON, panelAnswer: true });
+    expect(refused.structuredContent).toMatchObject({ ok: false, error: { code: "trial_off" } });
+    expect(noTrials.windows.window(noTrials.service.accountKeyForSubject("auth0|dev"))).toBeUndefined();
   });
 
   it("is a runtime action and result only: the published ones are as they were", () => {

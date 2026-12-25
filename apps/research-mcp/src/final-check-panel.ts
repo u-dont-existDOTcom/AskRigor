@@ -1,3 +1,5 @@
+import { CORRECTION_REPORT_OFFER } from "./research-finalization-gate.js";
+import { CHECKED_DRAFT_MARKDOWN_SOURCE } from "./checked-draft-markdown.js";
 import { HEALTH_SCOPE_PANEL } from "./health-declaration.js";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -88,10 +90,12 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 // check of 17 Nov 2026).
 // Owner answer 482c: research the AI declared outside health and safety says so above the fold, with its reason.
 export const FINAL_CHECK_PANEL_RENDER_SOURCE = String.raw`
+${CHECKED_DRAFT_MARKDOWN_SOURCE}
 const COMPLETE_CHECKS_TIP = ${JSON.stringify(COMPLETE_CHECKS_TIP)};
 const CHECK_SCOPE = ${JSON.stringify(FINAL_CHECK_PANEL_SCOPE)};
 const DIFFERENCE_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_DIFFERENCE_LEAD)};
 const SAFETY_LIMIT_PREFIXES = ${JSON.stringify(SAFETY_LIMIT_PREFIXES)};
+const CORRECTION_REPORT_OFFER = ${JSON.stringify(CORRECTION_REPORT_OFFER)};
 const NO_COMPARISON = ${JSON.stringify(FINAL_CHECK_PANEL_NO_COMPARISON)};
 const SOURCE_LINES_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_SOURCE_LINES_LEAD)};
 const ANSWER_READING_LABELS = ${JSON.stringify(PANEL_READING_WORDS)};
@@ -181,13 +185,27 @@ function renderFinalCheck(doc, structuredContent) {
   const root = doc.getElementById("final-check-panel");
   const result = structuredContent && typeof structuredContent === "object" ? structuredContent : {};
   root.replaceChildren();
-  const limits = Array.isArray(result.limits) ? result.limits.length : 0;
+  const directional = result.panel_answer?.state === "checked" || result.panel_answer?.state === "unchecked";
+  const create = (tag) => {
+    const node = doc.createElement(tag);
+    if (directional) node.setAttribute("dir", "auto");
+    return node;
+  };
   let line = "AskRigor's final check could not run here.";
   const hasCheckedDraft = typeof result.checked_answer === "string" && result.checked_answer.trim() !== "";
-  if (result.status === "ready" || result.status === "ready_with_limits") {
+  const panelAnswer = result.panel_answer;
+  const panelUnchecked = panelAnswer?.state === "unchecked";
+  const passing = !panelUnchecked && (result.status === "ready" || result.status === "ready_with_limits");
+  const panelTrial = hasCheckedDraft && passing &&
+    panelAnswer?.state === "checked" && typeof panelAnswer.fingerprint === "string" &&
+    /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint);
+  // The correction offer is also a gate limit. It belongs in chat, not in the panel's folded list.
+  const panelLimits = Array.isArray(result.limits) ? result.limits.filter(limit => !panelTrial || limit !== CORRECTION_REPORT_OFFER) : [];
+  const limits = panelLimits.length;
+  if (passing) {
     line = !hasCheckedDraft ? "AskRigor's final check result does not include a checked draft."
       : "\u2713 AskRigor checked a draft of this answer" +
-        (result.status === "ready" ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
+        (limits === 0 ? "." : ", with " + limits + (limits === 1 ? " limit below." : " limits below.")) +
         " The answer in the chat may be worded differently.";
   }
   if (result.status === "not_ready") line = "AskRigor's final check asked for more work on this draft.";
@@ -195,39 +213,70 @@ function renderFinalCheck(doc, structuredContent) {
     const reason = result.stopped && typeof result.stopped.short_reason === "string" ? result.stopped.short_reason : "";
     line = reason === "" ? "Not checked by AskRigor's final check." : "Not checked: " + reason + ".";
   }
-  const paragraph = doc.createElement("p");
+  const uncheckedLine = "This check did not pass or finish. No current checked answer is available.";
+  if (panelUnchecked && result.status !== "stopped") line = uncheckedLine;
+  const paragraph = create("p");
   paragraph.textContent = line;
   root.appendChild(paragraph);
   const appendText = (tag, text, parent = root) => {
-    const element = doc.createElement(tag);
+    const element = create(tag);
     element.textContent = text;
     parent.appendChild(element);
     return element;
   };
+  if (panelUnchecked && result.status === "stopped") appendText("p", uncheckedLine);
   const summary = result.reading_summary && typeof result.reading_summary === "object"
     ? result.reading_summary.sentence : undefined;
   if (typeof summary === "string" && summary.trim() !== "") appendText("p", summary);
   const fold = (summary) => {
-    const details = doc.createElement("details");
+    const details = create("details");
     appendText("summary", summary, details);
     root.appendChild(details);
     return details;
   };
+  // C uses one result field for both the visible answer and exact copy. Never a parallel text field.
+  if (panelTrial || panelAnswer?.state === "unchecked") {
+    const fingerprint = typeof panelAnswer.fingerprint === "string" && /^[0-9a-f]{64}$/.test(panelAnswer.fingerprint)
+      ? panelAnswer.fingerprint.slice(0, 12) : "not available";
+    if (typeof panelAnswer.checked_at === "string") appendText("p", "Check time: " + panelAnswer.checked_at);
+    appendText("p", (panelTrial ? "Checked draft fingerprint: " : "Submitted draft fingerprint (not passed): ") + fingerprint);
+    if (panelAnswer.state === "unchecked") appendText("p", panelAnswer.earlier_panel === true
+      ? "The earlier panel for this research no longer stands as the current checked answer."
+      : "If there is an earlier checked panel for this research, it no longer stands as the current checked answer.");
+  }
+  if (panelTrial) {
+    const checkedText = result.checked_answer;
+    const answer = fold("Full checked answer");
+    answer.setAttribute("open", "");
+    const formatted = create("article");
+    formatted.setAttribute("class", "checked-answer");
+    answer.appendChild(formatted);
+    renderCheckedDraftMarkdown(doc, formatted, checkedText);
+    if (Array.isArray(panelAnswer.disclosures) && panelAnswer.disclosures.length > 0) {
+      // Required lines are visible directly below the full answer, not behind another tap.
+      const disclosures = create("section");
+      appendText("h3", "Check disclosures (separate from the checked text)", disclosures);
+      for (const text of panelAnswer.disclosures) if (typeof text === "string") appendText("p", text, disclosures);
+      root.appendChild(disclosures);
+    }
+    const raw = fold("Copy exact checked draft");
+    appendText("pre", checkedText, raw);
+  }
   const strings = (list) => Array.isArray(list) ? list.filter((entry) => typeof entry === "string") : [];
-  const safety = strings(result.limits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;
+  const safety = strings(panelLimits).filter((limit) => SAFETY_LIMIT_PREFIXES.some((prefix) => limit.startsWith(prefix))).length;
   if (safety > 0) {
-    const listed = result.status === "ready" || result.status === "ready_with_limits";
+    const listed = passing;
     appendText("p", "As reported, a model's safety rules limited " + (safety === 1 ? "one research step" : safety + " research steps") +
       (listed ? "; the limits below say which, and who reports it." : "."));
   }
   const healthScope = result.health_scope && typeof result.health_scope === "object" ? result.health_scope : undefined;
   if (healthScope && healthScope.touches_health_or_safety === false &&
-      (result.status === "ready" || result.status === "ready_with_limits" || result.status === "not_ready")) {
+      (passing || result.status === "not_ready" || panelUnchecked)) {
     const reason = typeof healthScope.reason === "string" ? healthScope.reason.trim() : "";
     appendText("p", (healthScope.registered === true ? HEALTH_SCOPE.changedToOutside : HEALTH_SCOPE.outside) +
       (reason === "" ? "" : " " + HEALTH_SCOPE.reasonLead + reason + "."));
   }
-  if (result.status === "ready" || result.status === "ready_with_limits") {
+  if (passing) {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
       const difference = fold("How the checked draft differs from a quick answer");
@@ -240,7 +289,7 @@ function renderFinalCheck(doc, structuredContent) {
     const sources = result.sources && typeof result.sources === "object" ? result.sources : {};
     const community = result.community && typeof result.community === "object" ? result.community : {};
     /* Owner answer 525.6a. Keep the server's count and the checked figures above the remaining folded limits. */
-    const countLine = strings(result.limits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
+    const countLine = strings(panelLimits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
     const figuresText = () => {
       const figures = answerFigures(result.checked_answer);
       const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
@@ -311,7 +360,7 @@ function renderFinalCheck(doc, structuredContent) {
     const quoted = Array.isArray(result.source_lines) ? result.source_lines.filter((line) => line && typeof line.label === "string") : [];
     if (quoted.length > 0) {
       appendText("p", SOURCE_LINES_LEAD, checked);
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const [index, line] of quoted.entries()) {
         const number = hasExplorer ? "Source line " + (index + 1) + " · " : "";
         appendText("li", number + line.label + ": " + sourceLineOutcome(line), list);
@@ -319,8 +368,8 @@ function renderFinalCheck(doc, structuredContent) {
       checked.appendChild(list);
     }
     if (folded > 0) {
-      const list = doc.createElement("ul");
-      for (const limit of strings(result.limits)) if (limit !== countLine) appendText("li", limit, list);
+      const list = create("ul");
+      for (const limit of strings(panelLimits)) if (limit !== countLine) appendText("li", limit, list);
       checked.appendChild(list);
     }
     if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {
@@ -328,7 +377,7 @@ function renderFinalCheck(doc, structuredContent) {
       for (const study of result.audit_limit_reasons) {
         if (typeof study?.source !== "string" || !Array.isArray(study.areas)) continue;
         appendText("p", study.source, checked);
-        const list = doc.createElement("ul");
+        const list = create("ul");
         for (const entry of study.areas) {
           if (typeof entry?.area === "string" && typeof entry.reason === "string") {
             appendText("li", entry.area + " — " + entry.reason, list);
@@ -346,7 +395,7 @@ function renderFinalCheck(doc, structuredContent) {
     if (findings.length > 0) {
       const open = fold("Problems AskRigor's check found that the checked draft leaves open (" + findings.length + ")");
       appendText("p", FINDINGS_LEAD, open);
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const entry of findings.slice(0, 20)) {
         const how = entry.disposition !== "disputed" ? "Not fixed"
           : typeof entry.reason === "string" && entry.reason !== "" ? "Disputed by the AI: " + entry.reason
@@ -367,7 +416,7 @@ function renderFinalCheck(doc, structuredContent) {
       appendText("p", "Checks that did not run: " + (notRun.length === 1 ? notRun[0]
         : notRun.slice(0, -1).join(", ") + " and " + notRun[notRun.length - 1]) + ".");
     }
-    if (hasCheckedDraft) {
+    if (hasCheckedDraft && !panelTrial && panelAnswer?.state !== "unchecked") {
       const draft = fold("The draft AskRigor checked, word for word");
       appendText("p", "This is the exact draft AskRigor checked. The answer in the chat may differ.", draft);
       appendText("pre", result.checked_answer, draft);
@@ -378,7 +427,7 @@ function renderFinalCheck(doc, structuredContent) {
       const texts = Array.isArray(steps) ? steps.filter((entry) => entry && typeof entry.step === "string") : [];
       if (texts.length === 0) return;
       appendText("h2", heading);
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const entry of texts) appendText("li", entry.step, list);
       root.appendChild(list);
     };
@@ -388,9 +437,9 @@ function renderFinalCheck(doc, structuredContent) {
   }
   const notes = Array.isArray(result.notes) ? result.notes.filter((note) => typeof note === "string") : [];
   if (notes.length > 0) {
-    const details = doc.createElement("details");
+    const details = create("details");
     appendText("summary", "Notes for the AI (" + notes.length + ")", details);
-    const list = doc.createElement("ul");
+    const list = create("ul");
     for (const note of notes) appendText("li", note, list);
     details.appendChild(list);
     root.appendChild(details);
@@ -421,7 +470,7 @@ export function finalCheckPanelHtml(): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'">
 <title>AskRigor final check</title>
 <style>
 :root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; color: #20242a; background: #fff; }
@@ -430,8 +479,19 @@ main { max-width: 72ch; margin: auto; overflow-wrap: anywhere; }
 p { margin: 0; white-space: pre-wrap; }
 h2 { font-size: 1em; margin: 12px 0 4px; }
 summary { margin: 12px 0 4px; cursor: pointer; }
+.checked-answer { overflow-wrap: anywhere; }
+.checked-answer p { margin-block: 6px; }
+.checked-answer pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.checked-answer-table { max-width: 100%; overflow-x: auto; }
+.checked-answer table { border-collapse: collapse; min-width: max-content; }
+.checked-answer th, .checked-answer td { border: 1px solid GrayText; padding: 4px 8px; max-width: 32ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.checked-answer li, .checked-answer th, .checked-answer td { unicode-bidi: plaintext; text-align: start; }
+.checked-answer a { unicode-bidi: isolate; }
+/* Plaintext list items and cells must see letters in a link label too. */
+.checked-answer :is(li, th, td) a { unicode-bidi: normal; }
+.checked-answer-link-host { direction: ltr; unicode-bidi: isolate; font-size: 0.85em; color: GrayText; }
 details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; unicode-bidi: plaintext; }
-ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
+ul { margin: 0 0 12px; padding-inline-start: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }
 .evidence-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .evidence-filters button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor;
