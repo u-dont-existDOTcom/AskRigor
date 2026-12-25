@@ -282,7 +282,9 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       // K27: the user-visible disclosure must remain true, independent of the production constant.
       const disclosure = notesOf(dev).find((note) => note.startsWith("On this dev account the server's setting"))!;
       expect(disclosure).toContain("AskRigor's server made none of them, and its rule checks ran as always.");
-      expect(disclosure).toContain("If the readings change the checked claims or declarations, submit the revised draft");
+      expect(disclosure).toContain("If these readings change the draft, or change a declaration about its safety " +
+        "statements, harms or figures, send the changed draft and declarations for one more final check before giving " +
+        "the answer. A findings card, effect declaration or dossier alone needs no new check.");
       expect(disclosure).not.toContain("the app that ran the research made the AI readings");
       expect(disclosure).toContain("This call did not declare that the app made the AI readings.");
       expect(disclosure).toContain("For a light look-up, omit the draft review.");
