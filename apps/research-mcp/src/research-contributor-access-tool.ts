@@ -159,7 +159,7 @@ import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type Researc
   type ResearchPlannerCall } from "./research-planner.js";
 import {
   OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REGISTER_DEV, OWN_AI_REPAIR,
-  checkedOwnAiPlan, ownAiAdditionsGiven, sourceOwnAiRegister, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
+  checkedOwnAiPlan, ownAiAdditionsGiven, sourceOwnAiRegister, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, parseOwnAiShape, planWithAdditions,
 } from "./own-ai-planner.js";
 import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
@@ -2258,8 +2258,9 @@ async function registerPlainAnswer(
     return accessError("invalid_request", "source_first_receipt must be a current signed source-first registration of this account.");
   }
   const ownAi = trial?.arm === "own_ai";
-  const submission = ownAi && trial.submission !== undefined ? ownAiPlanSubmission.safeParse(trial.submission) : undefined;
-  if (submission?.success === false) return ownAiRepair(ownAiShapeProblems(submission.error.issues, "own_ai_plan"));
+  const submission = ownAi && trial.submission !== undefined
+    ? parseOwnAiShape(ownAiPlanSubmission, trial.submission, "own_ai_plan") : undefined;
+  if (submission?.success === false) return ownAiRepair(submission.problems);
   const prior = submission === undefined ? undefined : plain?.read?.(submission.data.receipt, account.accountKey);
   // The result has the same name as the declaration, so never infer a submission's rules from its arguments.
   const before = submission !== undefined ? prior?.before : previous?.before ??
