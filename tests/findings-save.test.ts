@@ -178,6 +178,32 @@ afterEach(() => {
 
 
 describe("findings library save", () => {
+  it.each([
+    ["receipt_invalid", "finalization_receipt", "finalize_research again"],
+    ["card_not_in_receipt", "findings_card", "finalize_research with findings_card"],
+    ["invalid_request", "findings_card", "finalize_research"],
+    ["receipts_unavailable", "field: none", "do not retry"],
+    ["research_account_required", "field: none", "manage_research_access"],
+    ["library_closed", "field: none", "do not retry"],
+    ["queue_not_configured", "field: none", "do not retry"],
+    ["queue_auth_unavailable", "field: none", "do not retry"],
+    ["queue_service_unavailable", "field: none", "do not retry"],
+  ] as const)("W74 %s names the field and truthful next step", (reason, field, next) => {
+    const status = ["receipt_invalid", "card_not_in_receipt", "invalid_request", "receipts_unavailable"].includes(reason)
+      ? "card_not_checked" : "queue_unavailable";
+    const result = findingsSaveToolResult({ status, reason_code: reason, retryable: false });
+    console.log("W74 saving refusal bytes", reason, Buffer.byteLength(JSON.stringify(result)));
+    expect(JSON.stringify(result)).toContain(field);
+    expect(JSON.stringify(result)).toContain(next);
+    expect(result.structuredContent).toMatchObject({ reason_code: reason, retryable: false });
+  });
+  it("W74 a retryable queue failure gives the permitted retry, not a fresh card", () => {
+    const result = findingsSaveToolResult({ status: "queue_unavailable", reason_code: "queue_service_unavailable", retryable: true });
+    console.log("W74 retryable queue bytes", Buffer.byteLength(JSON.stringify(result)));
+    expect(JSON.stringify(result)).toContain("same checked findings_card");
+    expect(JSON.stringify(result)).toContain("finalization_receipt");
+  });
+
   it("saves nothing without a valid, unexpired finalization receipt that signed this very card", async () => {
     const github = new FakeGitHub();
     const save = service(github);
@@ -2260,6 +2286,31 @@ describe("finalize_research, save_research_findings and the findings library", (
       expect(resultText(result)).toContain("\nFindings card: rejected: findings_card.public_value is missing: ");
       expect(resultText(result)).not.toContain("private upstream detail");
     }
+  });
+
+  it("W74 a wrong receipt points to a real final check, then the same caller saves the checked card", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const github = new FakeGitHub();
+    const library = service(github, { now: new Date() });
+    const options = {
+      researchContributorAccessService: await accessService(), findingsLibrary: true,
+      findingsSave: (raw: unknown, context: FindingsSaveContext) => library.save(raw, context),
+    };
+    const finalize = connectorTool("finalize_research", options);
+    const save = connectorTool("save_research_findings", options);
+    const wrong = await save({ findings_card: CHECKED_CARD, finalization_receipt: "not-a-receipt", user_consent: "yes_to_this_save" }, "auth0|paid");
+    console.log("W74 invalid receipt actual call bytes", Buffer.byteLength(JSON.stringify(wrong)));
+    expect(wrong.structuredContent).toMatchObject({ status: "card_not_checked", reason_code: "receipt_invalid" });
+    expect(JSON.stringify(wrong)).toContain("finalize_research again");
+    expect(github.issues).toHaveLength(0);
+    const offer = findingsAndMapSaveOffer({ studies: 1, videos: 0, absences: 0, corrections: 0 });
+    const checked = await finalize(request({ answer_draft: `${QUOTE} ${offer}` }), "auth0|paid");
+    expect(checked.structuredContent).toMatchObject({ findings_card: { status: "checked" } });
+    const next = await save({ findings_card: CHECKED_CARD,
+      finalization_receipt: (checked.structuredContent as { finalization_receipt: string }).finalization_receipt,
+      user_consent: "yes_to_this_save" }, "auth0|paid");
+    expect(next.structuredContent).toMatchObject({ status: "saved" });
+    expect(github.issues).toHaveLength(1);
   });
 
   it("offers a paid private save only for a public card, and save_research_findings refuses a personal-only one", async () => {

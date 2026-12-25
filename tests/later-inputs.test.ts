@@ -583,7 +583,7 @@ describe("later_inputs (owner answer 189a)", () => {
     for (const input of [{ ...base, findings_card: card }, { ...base, later_inputs: { findings_card: card } }]) {
       const result = await save.execute(input, {} as never);
       // The input is accepted; this test server has no findings library open.
-      expect(text(result)).toBe("Not saved: AskRigor's findings library is not open yet.");
+      expect(text(result)).toBe("Not saved: AskRigor's findings library is not open yet. field: none; keep the answer; do not retry until it opens.");
     }
     const twice = await save.execute({ ...base, findings_card: card, later_inputs: { findings_card: card } }, {} as never);
     expect(twice.isError).toBe(true);
