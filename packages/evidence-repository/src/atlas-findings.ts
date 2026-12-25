@@ -737,7 +737,7 @@ export function atlasPromotionFailureCode(error: unknown): AtlasFindingPromotion
   }
   if (sqlState === "23505") return "CANONICAL_UNIQUE_CONFLICT";
   if (sqlState === "23503") return "CANONICAL_REFERENCE_MISSING";
-  if (sqlState === "23502" || sqlState.startsWith("22")) return "CANONICAL_VALUE_INVALID";
+  if (sqlState.startsWith("22")) return "CANONICAL_VALUE_INVALID";
   return undefined;
 }
 

@@ -6384,9 +6384,16 @@ export async function verifyAtlasQueueFailures(context: { adminUrl: string; sche
         RETURN NEW; END; $$;
         CREATE TRIGGER w56_bad_value BEFORE INSERT ON ${schema}.atlas_findings
           FOR EACH ROW EXECUTE FUNCTION ${schema}.w56_bad_value()`);
-      try { await checkPermanent("not_null", broken, good); }
-      finally { await admin.query(`DROP TRIGGER w56_bad_value ON ${schema}.atlas_findings;
+      try {
+        await expectPgCode(() => runner.promoteNext(), "23502");
+        assert((await stateOf(broken.intentId)).status === "PENDING" &&
+          (await stateOf(good.intentId)).status === "PENDING" && !(await canonical(broken.intentId)),
+          "ATLAS_QUEUE_NOT_NULL_MUST_WAIT");
+      } finally { await admin.query(`DROP TRIGGER w56_bad_value ON ${schema}.atlas_findings;
         DROP FUNCTION ${schema}.w56_bad_value()`); }
+      await assertPromoted(broken.intentId);
+      await assertPromoted(good.intentId);
+      context.checks.push("atlas_queue_not_null_writer_fault_stays_pending_and_retries");
     },
   };
   try {
