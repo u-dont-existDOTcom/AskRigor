@@ -137,6 +137,11 @@ const BASIS_WORDS = {
   // Owner answer 254a: forum threads AskRigor's own reader read.
   forum_read: "forum threads read in full by AskRigor",
 } as const;
+const READER_BASIS_WORDS = {
+  ...BASIS_WORDS,
+  bounded_absence: "the searches shown found no records of what the finding says is missing",
+  forum_read: "forum threads read by AskRigor",
+} as const;
 const DATABASE_WORDS = { pubmed: "PubMed", europepmc: "Europe PMC", ctgov: "ClinicalTrials.gov" } as const;
 // Owner answer 252a: how AskRigor read a source, whether its printed figures match its own data, its retraction status,
 // where a quote was found, and how studies relate to what people report (HRP FormalAbsenceCannotEraseCommunitySignal's
@@ -1161,7 +1166,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
         detail = html`AskRigor’s owner reviewed it on ${day(status.checkedOn)} and kept it as a lead: no verified basis backs it yet.`;
       } else {
         const missing = finding.verifiedBases.length === 0;
-        label = missing ? "Lead: page reviewed, research not yet verified" : "Lead: page reviewed";
+        label = missing ? "Lead: page reviewed, no AskRigor research check on record" : "Lead: page reviewed";
         detail = html`AskRigor’s owner reviewed this page on ${day(status.checkedOn)}. ${missing
           ? "None of AskRigor’s own checks of the research behind it is on record yet."
           : "It was kept as a lead."}${finding.research.some(({ retraction }) => retraction === "corrected_or_updated")
@@ -2059,7 +2064,7 @@ function renderReaderFinding(model: AtlasFindingModel, participationView?: Atlas
   }
   if (finding.direction !== null) recorded.push(html`<dt>Direction</dt><dd>${DIRECTION_WORDS[finding.direction]}</dd>`);
   if (finding.verifiedBases.length > 0) {
-    recorded.push(html`<dt>What the research verified</dt><dd>${joined(finding.verifiedBases.map((basis) => html`${BASIS_WORDS[basis]}`), "; ")}</dd>`);
+    recorded.push(html`<dt>What the research verified</dt><dd>${joined(finding.verifiedBases.map((basis) => html`${READER_BASIS_WORDS[basis]}`), "; ")}</dd>`);
   }
   if (finding.aiReadings === "caller") recorded.push(html`<dt>Who checked it</dt><dd>${ATLAS_CALLER_READINGS_SENTENCE}</dd>`);
   const dates: SafeHtml[] = [html`${finding.publicationNumber}`];
@@ -2085,7 +2090,7 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
     ? html`An AI wrote this finding from the research below. ${quickAnswerWords(finding)}AskRigor’s owner has not reviewed it yet.${needsChecking(finding)
       ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
     : status.kind === "lead" && finding.verifiedBases.length === 0
-      ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, forum threads AskRigor itself read in full, or a recorded search that found no records.`
+      ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, ${READER_BASIS_WORDS.forum_read}, or a recorded search that found no records.`
       : html`${statusWords(status.kind, true)}.`;
   const changes = text !== undefined || finding.whatWouldChangeIt !== null;
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];

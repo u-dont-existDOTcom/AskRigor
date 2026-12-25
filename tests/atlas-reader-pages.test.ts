@@ -770,7 +770,8 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
   const missing = "None of AskRigor’s own checks of the research behind it is on record yet.";
   it("says what is missing from the record, not that evidence is missing", () => {
     const html = readerPage(finding({ status }));
-    expect(html).toContain("Lead: page reviewed, research not yet verified");
+    expect(html).toContain("Lead: page reviewed, no AskRigor research check on record");
+    expect(html).not.toContain("research not yet verified");
     expect(html).toContain("AskRigor’s owner reviewed this page on <time");
     expect(html).toContain(missing);
     expect(html).not.toContain("no verified basis backs it yet");
@@ -786,11 +787,26 @@ describe("W76 point 1: reader lead review and recorded verification are distinct
     expect(readerPage(finding({ status }))).not.toContain("A paper was corrected or updated.");
     const older = readerPage(finding({ status, verifiedBases: ["full_text_audit"] }));
     expect(older).not.toContain(missing);
-    expect(older).not.toContain("research not yet verified");
+    expect(older).not.toContain("no AskRigor research check on record");
     const off = renderAtlasFinding({ finding: finding({ status, research }), siblings: [], participation: null });
     expect(off).toContain("kept it as a lead: no verified basis backs it yet.");
     expect(off).not.toContain(missing);
+    expect(off).not.toContain("no AskRigor research check on record");
   });
+});
+
+it.each([
+  ["bounded_absence", "nothing supporting it was found in the searches shown",
+    "the searches shown found no records of what the finding says is missing"],
+  ["forum_read", "forum threads read in full by AskRigor", "forum threads read by AskRigor"],
+] as const)("W85: reader-only wording for %s", (basis, previous, current) => {
+  const shown = finding({ verifiedBases: [basis] });
+  const on = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const off = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+  expect(on).toContain(`<dt>What the research verified</dt><dd>${current}</dd>`);
+  expect(on).not.toContain(`<dt>What the research verified</dt><dd>${previous}</dd>`);
+  expect(off).toContain(`<dt>What the research verified</dt><dd>${previous}</dd>`);
+  expect(off).not.toContain(`<dt>What the research verified</dt><dd>${current}</dd>`);
 });
 
 it("W76 point 2: says whose rating it is without GRADE jargon in the reader glance", () => {
