@@ -1,5 +1,33 @@
 ## The Atlas and cards
 
+<a id="dossier-youtube-use"></a>
+
+**23 December 2026 · Check declared YouTube use before saving a dossier.**
+
+The owner chose to require this step before releasing the dossier changes.
+The AI declares what each conclusion used, however obtained. A signed result
+showing material makes a declaration due even when it led only to a paper.
+Using the independently read paper alone permits “none”. Any declared use
+refuses the dossier, including a conclusion about what remains unknown.
+The evidence rules still apply. Keep the spelling screen and signed comment
+holds alongside this check. No word list decides what a paraphrase means.
+
+<a id="owner-dossier-publication"></a>
+
+**20 December 2026 · When the owner asks to save research to the Atlas, publish the full deidentified dossier with the findings.**
+
+The owner clarified that “save it to the Atlas” includes the supporting
+research. This also applies to an explicit request after a private save. The
+owner has already reviewed the answer. Carry that decision through for the
+exact matching version and verify both the findings and the dossier on the
+public pages. Leave open leads as leads.
+
+The owner can publish only their own dossier through this path. Keep the
+general notice unchanged. A background save or a reviewer login on its own
+never authorizes publication. Retain the checks for personal details, claims
+about named living people, group sizes and conflicts. Report a hold and its
+reason. A private save receipt cannot confirm that a public page exists.
+
 <a id="dossier-privacy-recheck"></a>
 
 **20 December 2026 · A verified false privacy alarm can be checked again.**
