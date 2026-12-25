@@ -672,7 +672,7 @@ describe("AskRigor public site", () => {
     ]) expect(html).toContain(fragment);
   });
 
-  it("explains how to report bugs from each app and dates the public backlog count", async () => {
+  it("explains how to report bugs from each app and links to the live public backlog", async () => {
     const html = await pageHtml("site/support/index.html");
     const help = html.match(/<section aria-labelledby="help-improve">([\s\S]*?)<\/section>/u)?.[1];
     for (const app of ["chatgpt", "claude", "gemini"]) {
@@ -681,12 +681,15 @@ describe("AskRigor public site", () => {
     expect(help).toContain("Report this as a bug to AskRigor.");
     expect(help).toContain("Your AI shows you the report first and sends it only if you say yes. Reports go to AskRigor for private review.");
     expect(help).toContain('href="mailto:joel@askrigor.com?subject=AskRigor%20bug%20report"');
-    expect(help).toMatch(/<time datetime="2026-12-16">December 16, 2026<\/time>, we counted <strong>35 open bug reports<\/strong> among 68 open public issues/u);
-    expect(help).toContain("This counts public issues only. Reports sent from the apps are reviewed privately and are not counted here.");
-    expect(help).toContain("includes problems in research answers");
-    expect(help).toContain("still need a fix or a check that the fix worked");
-    expect(help).toContain("excludes feature requests, questions, duplicates, issues already classified as fixed and one report we could not reproduce");
-    expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
+    expect(help).toContain('<a href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen+label%3Abug">open bug reports</a>');
+    expect(help).toContain('<a href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen+label%3Apriority">what gets fixed first</a>');
+    expect(help).toContain('<a href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen+label%3Abug+sort%3Areactions-%2B1-desc">most-voted reports</a>');
+    expect(help).toContain('<a href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen">Browse the public issues on GitHub</a>');
+    const mostVotedLink = help?.match(/href="([^"]+)">most-voted reports<\/a>/u)?.[1];
+    expect(new URL(mostVotedLink!).searchParams.get("q")).toBe("is:issue is:open label:bug sort:reactions-+1-desc");
+    expect(help).toContain("A thumbs-up on a report is a vote.");
+    expect(help).toContain("Reports sent from the apps are reviewed privately and are not listed here.");
+    expect(help).not.toMatch(/\b\d+\s+open (?:bug reports|public issues)\b/u);
     expect(help).toContain('href="/atlas/share">share what you tried and what happened</a>');
     expect(help).toContain("What one person noticed can't tell a remedy from time, luck or hope, " +
       "but it can give others a lead to investigate.");

@@ -432,7 +432,8 @@ describe("the finding pages", () => {
     expect(body).not.toContain("Atlas number");
 
     const searched = await text(base, `/atlas/findings/${shown.nothingFound}`);
-    expect(searched.body).toContain("What was searched, and found nothing");
+    expect(searched.body).toContain('<h2 id="searches">What was searched</h2>');
+    expect(searched.body).not.toContain("What was searched, and found nothing");
     expect(searched.body).toContain("<strong>PubMed</strong>: <code>zentarine voice tremor</code>");
     expect(searched.body).toContain("<dt>Kind</dt><dd>Searched for, nothing found</dd>");
     expect(searched.body).not.toContain("The numbers");
@@ -1227,9 +1228,10 @@ describe("the pages' PostgreSQL reads", () => {
     what_would_change_it: "What.", verified_bases: [], saved_on: "2026-11-04", askrigor_version: "0.1.0",
   };
 
-  it("renders a source-free finding stored under the earlier search rule on the list and its own page", async () => {
+  it.each([false, true])("renders a source-free search on its own page and names a zero only when verified (%s)", async (zero) => {
     const earlier = { ...published, kind: "nothing_found", direction: "descriptive", sources: [],
-      searches: [{ database: "pubmed", query: "synthetic model" }], verified_bases: ["bounded_absence"],
+      searches: [{ database: "pubmed", query: "synthetic model" }],
+      verified_bases: zero ? ["bounded_absence", "zero_record_search"] : ["bounded_absence"],
       claim: "The exact PubMed model-name search returned zero records." };
     const { source } = recorded((sql) => sql.startsWith("SELECT listed.publication_number, listed.state,") ? [
       { publication_number: "P-1001", state: "unreviewed", atlas_number: null, published_json: earlier,
@@ -1244,7 +1246,10 @@ describe("the pages' PostgreSQL reads", () => {
     expect(detail.response.status).toBe(200);
     expect(detail.body).toContain(earlier.claim);
     expect(detail.body).toContain("<strong>PubMed</strong>: <code>synthetic model</code>");
-    expect(detail.body).toContain("<dt>What the research verified</dt><dd>nothing supporting it was found in the searches shown</dd>");
+    expect(detail.body).toContain(zero ? '<h2 id="searches">What was searched, and found nothing</h2>'
+      : '<h2 id="searches">What was searched</h2>');
+    if (!zero) expect(detail.body).not.toContain("What was searched, and found nothing");
+    expect(detail.body).toContain("<dt>What the research verified</dt><dd>nothing supporting it was found in the searches shown");
     expect(detail.body).toContain(NOT_CHECKED_LABEL);
     const [row] = await source.read((reads) => reads.listPublications({ limit: 1 }));
     expect(row?.published).toEqual(earlier);
