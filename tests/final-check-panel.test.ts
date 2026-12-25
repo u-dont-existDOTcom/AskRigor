@@ -2028,9 +2028,10 @@ describe("C's checked Markdown view", () => {
       "https://trusted.example@actual.example:8443/a(b)", "https://xn--bcher-kva.example/",
       "https://doi.org/10.1016/S0140-6736(20)30183-5", "https://doi.org/10.1016/S0140-6736(20)30183-5",
     ]);
-    expect(view.all("span").filter(x => x.getAttribute("class") === "checked-answer-link-host")
-      .map(x => [x.textContent, x.getAttribute("dir")])).toEqual([[" (actual.example:8443)", "ltr"], [" (xn--bcher-kva.example)", "ltr"],
-        [" (doi.org)", "ltr"], [" (doi.org)", "ltr"]]);
+    expect(view.all("bdi").filter(x => x.getAttribute("class") === "checked-answer-link-host")
+      .map(x => [x.textContent, x.getAttribute("dir")])).toEqual([[" (actual.example:8443)", undefined], [" (xn--bcher-kva.example)", undefined],
+        [" (doi.org)", undefined], [" (doi.org)", undefined]]);
+    expect(finalCheckPanelHtml().match(/\.checked-answer-link-host \{[^}]*\}/u)?.[0]).toContain("direction: ltr; unicode-bidi: isolate;");
     for (const link of links) {
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
       expect(link.getAttribute("target")).toBe("_blank");
@@ -2083,30 +2084,53 @@ describe("C's checked Markdown view", () => {
       "العربية مع Latin ثم `code`.\n\n# **עברית**\n\n- **العربية**\n\n" +
       "| العربية | English |\n| --- | --- |\n| **עברית** | Latin |\n\n" +
       "~~~\nالعربية\n~~~");
-    for (const tag of ["p", "h1", "li", "th", "td", "pre"]) {
+    for (const tag of ["p", "h1", "ul", "div", "pre"]) {
       expect(view.all(tag).length).toBeGreaterThan(0);
       for (const block of view.all(tag)) expect(block.getAttribute("dir")).toBe("auto");
     }
     expect(view.all("p").slice(0, 3).map(p => p.textContent)).toEqual([
       "العربية نص فيه Latin ثم العربية.", "עברית (example.org) ثم العربية.", "العربية مع Latin ثم code.",
     ]);
-    // The generated host label is not draft text; it intentionally stays LTR.
-    for (const tag of ["span", "strong", "code", "a"]) {
+    for (const tag of ["span", "strong", "code", "a", "li", "th", "td", "bdi"]) {
       for (const node of view.all(tag)) {
-        if (node.getAttribute("class") === "checked-answer-link-host") continue;
         expect(node.getAttribute("dir"), tag + ": " + node.textContent).toBeUndefined();
       }
     }
-    // bdi implicitly isolates its text even without a dir attribute, so it also
-    // prevents the surrounding block from finding its first strong letter.
-    expect(view.all("bdi")).toEqual([]);
+    // Only the generated host label (not draft text) is isolated from auto direction.
+    expect(view.all("bdi").map(node => node.getAttribute("class"))).toEqual(["checked-answer-link-host"]);
   });
-  it("uses auto direction for each block, including mixed-direction cells", () => {
+  it("gives only the list and table containers automatic direction, not their descendants", () => {
+    const view = formatted("- العربية أولاً\n- English second\n\n" +
+      "- **العربية** مع نص\n- [مصدر](https://example.org)\n\n" +
+      "9. تسعة\n10. عشرة\n11. أحد عشر\n\n" +
+      "| **العربية** | English |\n| --- | --- |\n| [مصدر](https://example.org) | Latin |");
+    const containers = [...view.all("ul"), ...view.all("ol"), ...view.all("div")];
+    expect(containers.map(node => node.tagName)).toEqual(["ul", "ul", "ol", "div"]);
+    const descendants = (node: Element): Element[] =>
+      node.children.flatMap(child => [child, ...descendants(child)]);
+    for (const container of containers) {
+      expect(container.getAttribute("dir")).toBe("auto");
+      for (const node of descendants(container)) {
+        expect(node.getAttribute("dir"), node.tagName + ": " + node.textContent).toBeUndefined();
+      }
+    }
+    const ordered = view.all("ol")[0]!;
+    expect(ordered.getAttribute("start")).toBe("9");
+    expect(ordered.all("li").map(node => node.textContent)).toEqual(["تسعة", "عشرة", "أحد عشر"]);
+    expect(view.all("th").map(node => node.textContent)).toEqual(["العربية", "English"]);
+    expect(view.all("td").map(node => node.textContent)).toEqual(["مصدر (example.org)", "Latin"]);
+    const style = finalCheckPanelHtml().match(/\.checked-answer li, \.checked-answer th, \.checked-answer td \{[^}]*\}/u)?.[0];
+    expect(style).toContain("unicode-bidi: plaintext;");
+    expect(style).toContain("text-align: start;");
+    expect(finalCheckPanelHtml().match(/\.checked-answer :is\(li, th, td\) a \{[^}]*\}/u)?.[0])
+      .toContain("unicode-bidi: normal;");
+  });
+  it("uses auto direction for each outer block with mixed-direction cells", () => {
     const arabic = "العنوان";
     const japanese = "日本語の長い文章に空白がありません";
     const view = formatted("# " + arabic + "\n\n" + japanese + "\n\n- עברית [مصدر](https://example.org)\n\n" +
       "| العربية | English |\n| --- | --- |\n| جرعة 12 mg | ABC אבג |");
-    for (const tag of ["h1", "p", "ul", "li", "div", "table", "thead", "tbody", "tr", "th", "td"]) {
+    for (const tag of ["h1", "p", "ul", "div"]) {
       expect(view.all(tag).length).toBeGreaterThan(0);
       for (const node of view.all(tag)) expect(node.getAttribute("dir")).toBe("auto");
     }
@@ -2114,11 +2138,11 @@ describe("C's checked Markdown view", () => {
     expect(view.all("p")[0]!.textContent).toBe(japanese);
     expect(view.all("a")[0]!.textContent).toBe("مصدر");
     for (const cell of [...view.all("th"), ...view.all("td")]) {
-      expect(cell.getAttribute("dir")).toBe("auto");
+      expect(cell.getAttribute("dir")).toBeUndefined();
       expect(cell.all("bdi")).toEqual([]);
     }
     expect(view.all("td").map(cell => cell.textContent)).toEqual(["جرعة 12 mg", "ABC אבג"]);
-    expect(view.all("span").find(node => node.getAttribute("class") === "checked-answer-link-host")!.getAttribute("dir")).toBe("ltr");
+    expect(view.all("bdi").find(node => node.getAttribute("class") === "checked-answer-link-host")!.getAttribute("dir")).toBeUndefined();
   });
   it("keeps unsafe and unsupported destinations literal and does not construct an image or HTML", () => {
     const literals = ["[JS](javascript:alert(1))", "[Mixed JS](JaVaScRiPt:alert(1))",

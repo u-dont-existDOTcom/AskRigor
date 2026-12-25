@@ -485,8 +485,11 @@ summary { margin: 12px 0 4px; cursor: pointer; }
 .checked-answer-table { max-width: 100%; overflow-x: auto; }
 .checked-answer table { border-collapse: collapse; min-width: max-content; }
 .checked-answer th, .checked-answer td { border: 1px solid GrayText; padding: 4px 8px; max-width: 32ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.checked-answer li, .checked-answer th, .checked-answer td { unicode-bidi: plaintext; text-align: start; }
 .checked-answer a { unicode-bidi: isolate; }
-.checked-answer-link-host { unicode-bidi: isolate; font-size: 0.85em; color: GrayText; }
+/* Plaintext list items and cells must see letters in a link label too. */
+.checked-answer :is(li, th, td) a { unicode-bidi: normal; }
+.checked-answer-link-host { direction: ltr; unicode-bidi: isolate; font-size: 0.85em; color: GrayText; }
 details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; unicode-bidi: plaintext; }
 ul { margin: 0 0 12px; padding-inline-start: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }

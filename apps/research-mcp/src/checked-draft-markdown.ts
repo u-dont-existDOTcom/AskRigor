@@ -5,9 +5,9 @@ export const CHECKED_DRAFT_MARKDOWN_SOURCE = String.raw`
 function renderCheckedDraftMarkdown(doc, parent, checkedText) {
   const add = (tag, container, text) => {
     const node = doc.createElement(tag);
-    // Inline draft text must participate in its block's first-strong-letter scan.
-    // In particular, even bdi without dir would hide that text from the scan.
-    if (/^(?:p|h[1-6]|pre|div|table|thead|tbody|tr|th|td|ol|ul|li)$/u.test(tag)) node.setAttribute("dir", "auto");
+    // Only the outer block chooses direction. Nested draft text (including
+    // list items and table cells) must count in its first-strong-letter scan.
+    if (container === parent) node.setAttribute("dir", "auto");
     if (text !== undefined) node.textContent = text;
     container.appendChild(node);
     return node;
@@ -76,8 +76,9 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
             anchor.setAttribute("href", url.href);
             anchor.setAttribute("target", "_blank");
             anchor.setAttribute("rel", "noopener noreferrer");
-            const host = add("span", container, " (" + url.host + ")");
-            host.setAttribute("dir", "ltr");
+            // The generated host is not draft text. Isolate it from the
+            // direction scan without assigning dir to a nested element.
+            const host = add("bdi", container, " (" + url.host + ")");
             host.setAttribute("class", "checked-answer-link-host");
           } else plain += text.slice(i, link.end);
           i = link.end; continue;
