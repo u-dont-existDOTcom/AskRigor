@@ -5,6 +5,7 @@ import { manageResearchAccessOutputSchema } from "../apps/research-mcp/src/resea
 import { researchContributionReviewOutputSchema } from "../apps/research-mcp/src/research-contribution-review-tool.js";
 import { finalizeResearchOutputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { findingsSaveResultSchema, type FindingsSaveResult } from "../apps/research-mcp/src/findings/contracts.js";
+import { atlasRetrySchema } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsSaveToolResult } from "../apps/research-mcp/src/findings/connector-tool.js";
 
 // The replay tests live with the actual service / connector fixtures, not with a fake success
@@ -57,7 +58,7 @@ const review: Record<string, Case> = {
   promotion_intent_missing: ["none", "inspect status, no blind promotion"],
   invalid_request: ["failed input", "correct named field or page marker"],
   card_not_found: ["none", "silent missing card boundary"],
-  card_changed: ["expectedPayloadSha256", "inspect card again"],
+  card_changed: ["cardSha256", "inspect card again"],
   item_not_found: ["none", "silent missing item boundary"],
   finding_not_found: ["none", "silent missing finding boundary"],
   decision_conflict: ["none", "read current decision"],
@@ -68,6 +69,11 @@ const review: Record<string, Case> = {
   comment_not_found: ["none", "silent missing comment boundary"],
   commenter_not_found: ["none", "silent missing commenter boundary"],
   pick_not_published: ["none", "publication boundary"],
+};
+const reviewRetry: Record<string, Case> = {
+  provider_unavailable: ["none", "provider unavailable; wait for the check"],
+  github_unavailable: ["none", "inspect status before any repeated write; retry a read only when available"],
+  writer_pending: ["none", "wait for the stored change to finish"],
 };
 const final: Record<string, Case> = {
   input_invalid: ["failed input fields", "correct only failed fields and finalize again"],
@@ -116,6 +122,7 @@ it("W74 refusal contract: every declared code has an explicit case; every save r
     [acquisitionStateSchema.options, acquisition],
     [manageResearchAccessOutputSchema.shape.error.unwrap().shape.code.options, access],
     [researchContributionReviewOutputSchema.shape.error.unwrap().shape.code.options, review],
+    [atlasRetrySchema.shape.reason.options, reviewRetry],
     [finalizeResearchOutputSchema.shape.next_step_kinds.element.options, final],
   ];
   for (const [codes, cases] of declarations) {
