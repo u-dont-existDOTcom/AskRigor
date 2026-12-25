@@ -670,7 +670,7 @@ describe("manage_research_access and finalize_research through the connector (ow
       "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
       'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
       'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
-      "Give later_inputs.asked with the person's actual words, including the supplied video link if named. For a framing reply repeat registration " +
+      "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
       "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
       "Before research elsewhere, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
