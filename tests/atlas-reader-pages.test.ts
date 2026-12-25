@@ -86,6 +86,15 @@ describe("reader texts", () => {
     }
   });
 
+  it("has a digest for every reviewed text except the 15 deliberately unbound entries", () => {
+    expect(Object.keys(ATLAS_READER_TEXTS)).toHaveLength(57);
+    expect(Object.entries(ATLAS_READER_TEXTS).filter(([, text]) => text.findingDigest === undefined)
+      .map(([number]) => number).sort()).toEqual([
+      "P-1014", "P-1031", "P-1032", "P-1093", "P-1153", "P-1169", "P-1185", "P-1218",
+      "P-1244", "P-1245", "P-1246", "P-1247", "P-1248", "P-1284", "P-1353",
+    ]);
+  });
+
   it.each([
     ["a title over the word limit", { title: "one two three four five six seven eight nine ten eleven twelve thirteen" }],
     ["a title over the character limit", { title: "x".repeat(ATLAS_READER_TEXT_LIMITS.title + 1) }],
@@ -117,9 +126,9 @@ describe("reader texts", () => {
   });
 });
 
-// Public finding projection read on 24 Dec, used only to exercise the actual binding.
-const BOUND_READER = finding({"publicationNumber":"P-1251","claim":"EAET reduced pain intensity more than pain-focused CBT in two randomized trials of older veterans; fibromyalgia superiority was less consistent.","certainty":"moderate","sources":[{"identifiers":[{"scheme":"doi","value":"10.1001/jamanetworkopen.2024.15842"}],"title":null,"year":null},{"identifiers":[{"scheme":"doi","value":"10.1093/pm/pnaa145"}],"title":null,"year":null},{"identifiers":[{"scheme":"doi","value":"10.1097/j.pain.0000000000001036"}],"title":null,"year":null}]});
-const UNBOUND_READER = finding({"publicationNumber":"P-1219","claim":"A 2024 narrative review of 42 human interventions reported reduced iron or zinc bioavailability in 13 of 17 phytate-rich food studies, but did not perform formal study-bias assessment or directly quantify long-term capsule-related deficiency.","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.3390/nu16234069"}],"title":null,"year":null}]});
+// Corrected public finding projection, checked against the 25 Dec digest; the held projection is from 24 Dec.
+const BOUND_READER = finding({"publicationNumber":"P-1251","claim":"In two small trials in older, mostly male veterans, emotional awareness and expression therapy (EAET) eased pain more than CBT talk therapy; in the larger by 1.59 points of 10 at the end (95% CI 0.83-2.35) and 1.01 at 6 months (0.24-1.78). In a third trial, in fibromyalgia, mostly women, average pain (main result) didn't clearly differ at 6 months, though 3 of many other measures favored EAET, including pain halved (22.5% vs 8.3%). An EAET developer worked on all three.","certainty":"moderate","sources":[{"identifiers":[{"scheme":"doi","value":"10.1001/jamanetworkopen.2024.15842"}],"title":null,"year":null},{"identifiers":[{"scheme":"doi","value":"10.1093/pm/pnaa145"}],"title":null,"year":null},{"identifiers":[{"scheme":"doi","value":"10.1097/j.pain.0000000000001036"}],"title":null,"year":null}]});
+const UNBOUND_READER = finding({"publicationNumber":"P-1284","claim":"In Daley's observational cohort, the aluminum–persistent asthma association attenuated but remained above one in fully vaccinated children without eczema; residual confounding prevents causal attribution.","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1016/j.acap.2022.08.006"}],"title":null,"year":null}]});
 const escaped = (text: string) => text.replaceAll("'", "&#39;");
 const readerPage = (shown: ShownFinding) => renderAtlasFinding(withReaderTexts({
   finding: shown, siblings: [], participation: null, readerLayout: true,
@@ -298,7 +307,7 @@ describe("withReaderTexts", () => {
   it("never displays an unbound entry and reports only its P number once", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      const text = ATLAS_READER_TEXTS["P-1219"]!;
+      const text = ATLAS_READER_TEXTS["P-1284"]!;
       expect(text.findingDigest).toBeUndefined();
       for (const html of [readerPage(UNBOUND_READER), readerList(UNBOUND_READER)]) {
         expect(html).toContain(escaped(UNBOUND_READER.claim));
@@ -306,11 +315,11 @@ describe("withReaderTexts", () => {
         expect(html).not.toContain(escaped(text.howMuchLine!));
         expect(html).not.toContain("Atlas reader text unbound or changed");
       }
-      expect(warn.mock.calls).toEqual([["Atlas reader text unbound or changed: P-1219"]]);
+      expect(warn.mock.calls).toEqual([["Atlas reader text unbound or changed: P-1284"]]);
     } finally { warn.mockRestore(); }
   });
 
-  it.each([{"publicationNumber":"P-1284","claim":"In Daley's observational cohort, the aluminum–persistent asthma association attenuated but remained above one in fully vaccinated children without eczema; residual confounding prevents causal attribution.","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1016/j.acap.2022.08.006"}],"title":null,"year":null}]},{"publicationNumber":"P-1224","claim":"In the same 30-patient stomach-cancer trial, compared with 208 earlier patients at the same hospital, severe diarrhoea (3 of 30 vs 37 of 208) and hand-foot syndrome (4 of 30 vs 47 of 208) were less common, but severe neutropenia (18 of 30 vs 40 of 208) and fever with neutropenia (9 of 30 vs 16 of 208) were more common; overall, 23 of 30 still had a severe side effect.","certainty":"very_low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1007/s12032-022-01862-1"}],"title":null,"year":null}]},{"publicationNumber":"P-1041","claim":"No Clinacanthus cream on sale has been confirmed to match the one tested for shingles in 1995; a '5%' label alone wouldn't prove it","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1111/j.1365-4362.1996.tb03699.x"}],"title":null,"year":null},{"identifiers":[{"scheme":"pmid","value":"8576675"}],"title":null,"year":null}]},{"publicationNumber":"P-1152","claim":"In a placebo-controlled mixed-IBS trial, the specific partially hydrolyzed guar-gum preparation Sunfiber modestly improved bloating and gas measures over 12 weeks, but did not significantly improve overall IBS severity, bowel-movement frequency, pain or quality of life; substantial differential attrition limits confidence.","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1186/s12986-016-0070-5"}],"title":null,"year":null}]}])("reattaches the reviewed entry $publicationNumber on page and list", (record) => {
+  it.each([{"publicationNumber":"P-1224","claim":"In a trial of 30 stomach-cancer patients, all on resveratrol-copper with chemotherapy, 77 in 100 had a severe side effect; the aim was to cut an expected 90 to 70. Per 100, against 208 earlier patients: severe diarrhoea 10 vs 18 and moderate or severe hand-foot soreness 13 vs 23, gaps that could be chance; severe low white cells 60 vs 19 and fever with it 30 vs 8, more than chance explains. Old records can't show resveratrol-copper caused any of this.","certainty":"very_low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1007/s12032-022-01862-1"}],"title":null,"year":null}]},{"publicationNumber":"P-1041","claim":"No Clinacanthus cream on sale has been confirmed to match the one tested for shingles in 1995; a '5%' label alone wouldn't prove it","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1111/j.1365-4362.1996.tb03699.x"}],"title":null,"year":null},{"identifiers":[{"scheme":"pmid","value":"8576675"}],"title":null,"year":null}]},{"publicationNumber":"P-1152","claim":"In one placebo-controlled trial in 108 adults with IBS of any type, the partially hydrolyzed guar gum Sunfiber (6 g a day) improved bloating, and a combined bloating-and-gas score, slightly more than a dummy powder over 12 weeks. Overall severity, the registered main outcome, did not improve significantly more, nor did pain, bowel-movement frequency or quality of life. Confidence is low: 29 of 59 on the dummy and 11 of 49 on the fiber dropped out, and one of the two funders sells guar fiber.","certainty":"low","sources":[{"identifiers":[{"scheme":"doi","value":"10.1186/s12986-016-0070-5"}],"title":null,"year":null}]}])("reattaches the reviewed entry $publicationNumber on page and list", (record) => {
     const shown = finding(record as Partial<ShownFinding>);
     const text = ATLAS_READER_TEXTS[record.publicationNumber]!;
     expect(text.findingDigest).toBe(readerFindingDigest(shown));
