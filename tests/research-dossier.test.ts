@@ -1180,6 +1180,47 @@ describe("finalize_research saves the dossier of a free contributor's research",
     return { primaryQuote, secondaryQuote, unreadVersion, answer, asReturned, dossier, github, store, service, source, finalize, initial };
   }
 
+  // W53: these two advisory mechanisms were built in separate drafts. Exercise both in the same passing call.
+  it.each(["off", "dev"])("keeps material-card coverage and magnitude declarations advisory together (%s)", async (mode) => {
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+    try {
+      const { primaryQuote, dossier, service, store, github, finalize, initial } = await materialFindingsCase();
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
+      const card = { ...initial.findings_card, findings: [initial.findings_card.findings[1]!] };
+      const omitted = { ...dossier, findings: [
+        { ...dossier.findings[0]!, card_finding: "none" },
+        { ...dossier.findings[1]!, card_finding: 1 },
+      ] };
+      const directionOnly = "The fictional working paper also reports shorter journeys.";
+      const answer = initial.answer_draft + "\n\n" + directionOnly;
+      const result = await finalize({ ...initial, answer_draft: answer, findings_card: card, later_inputs: {
+        research_dossier: omitted, effect_review: { claims: [{
+          source: initial.key_sources[1]!.id, claim: "shorter journeys", passage: directionOnly, state: "unresolved",
+        }] },
+      } });
+      const checked = result.structuredContent as Record<string, any>;
+      expect(checked.status).toBe("ready_with_limits");
+      expect(checked.checked_answer).toBe(answer + "\n\nHow each study was read: abstract only; full text read, methods audited by AskRigor.");
+      expect(checked.next_steps).toEqual([]);
+      expect(checked.round).toMatchObject({ number: 1 });
+      expect(checked.notes).toEqual(expect.arrayContaining([
+        expect.stringContaining("Card coverage not established:"),
+        expect.stringContaining("Effect magnitude review:"),
+      ]));
+      expect(checked.notes.find((n: string) => n.startsWith("Card coverage not established")))
+        .toContain("or authorize another check.");
+      expect(checked.notes.find((n: string) => n.startsWith("Effect magnitude review:")))
+        .toContain("no change to this checked draft or additional check");
+      expect(checked.findings_card).toMatchObject({ status: "checked", saved: { status: "saved" } });
+      expect(checked.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+      expect(github.issues[0]?.body).not.toContain(primaryQuote);
+      expect(store.snapshot()).toHaveLength(1);
+      if (process.env.ASKRIGOR_PRINT_W53_COMBINED === "1") console.log("W53-COMBINED " + JSON.stringify(result));
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("reports the omitted primary fertility finding after the #546 card passes; the dossier alone retains it", async () => {
     const { primaryQuote, secondaryQuote, dossier, github, store, service, source, finalize, initial } =
       await materialFindingsCase();
