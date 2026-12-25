@@ -1,4 +1,4 @@
-import { prerequisite, SOURCE_FIRST_START, type SourceFirst, type Prerequisite } from "./source-first.js";
+import { prerequisite, sourceReading, SOURCE_FIRST_START, type SourceFirst, type Prerequisite } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -117,7 +117,7 @@ import {
   ORDINARY_STEERING_WORDING,
   correctedMenu,
   correctedMenuSchema,
-  framingGuidance,
+  framingGuidance, screenFirst, URGENT_FIRST, URGENT_FIRST_PLAIN,
   framingNextStep,
   learnModeInspectSentence,
   cleanedReason,
@@ -1756,7 +1756,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount));
+          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2362,7 +2362,8 @@ async function registerPlainAnswer(
   // Owner answer 298b: AskRigor's own planning call, for a dev account, once the plain answer is signed. It never
   // stops the registration: without a plan, the result is the one every account gets, with one sentence on why.
   // What AskRigor already holds is read while the plan is made, so it adds no wait; it never fails a registration.
-  const holding = heldFor(holds, plainAnswer.researchTarget).catch(() => undefined);
+  const holding = before === undefined ? heldFor(holds, plainAnswer.researchTarget).catch(() => undefined)
+    : Promise.resolve(undefined);
   let controlMeasurement: ResearchPlannerCall | undefined;
   // The caller's own plan as a menu first: a plan that does not fit is sent back for repair before anything else is
   // done with it, so no paid addition call is spent on a plan that is not yet accepted (owner answer 497b).
@@ -2431,6 +2432,10 @@ async function registerPlainAnswer(
   const request = plannerTrial?.status === "pending" && !omitTrialRequest
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
+  const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
+    sourceReading(before) + screenFirst(accounting, plain, true);
+  const markedRegister = before === undefined ? ownAiRegister : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
+    sourceReading(before) + ownAiRegister;
   const isFallback = callerFallback || omitTrialRequest;
   const trialFields = plannerTrial === undefined ? {} : {
     planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : review === undefined
@@ -2442,8 +2447,8 @@ async function registerPlainAnswer(
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const firstStep = request !== undefined ? ownAiRegister : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
-    : framingGuidance(account.steering, framing, accounting, plain);
+  const firstStep = request !== undefined ? markedRegister : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
+    : markedScreen ?? framingGuidance(account.steering, framing, accounting, plain);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2508,8 +2513,8 @@ async function registerPlainAnswer(
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
-      next_step: `${(request !== undefined ? ownAiRegister : made !== undefined ? plannedNextStep(framing, made)
-        : `${framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+      next_step: `${(request !== undefined ? markedRegister : made !== undefined ? plannedNextStep(framing, made)
+        : `${markedScreen ?? framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
@@ -3059,6 +3064,7 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  holds?: AskRigorHoldsOptions,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3172,13 +3178,20 @@ async function planResearchAction(
     result.lane !== "light";
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
-  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+  const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  // The signed target remains the comparison target; use only the post-reading menu for this local lookup.
+  const held = read?.before !== undefined && firstMenu && read.target === researchTargetDigest(plan.research_target)
+    ? await heldFor(holds, [plan.provisional_answer, ...plan.tasks.map(task => task.task)].filter(Boolean).join(" ")).catch(() => undefined)
+    : undefined;
+  const resultWithHeld = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
+    held?: AskRigorHolds): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain, learningNow?.ownAi);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
+        ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
@@ -3197,7 +3210,9 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi)}${step === undefined ? "" : ` ${step}`}` +
+          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : ""),
+        ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
@@ -3213,7 +3228,13 @@ async function planResearchAction(
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
-  const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+    for (const candidate of heldVariants(held)) {
+      const response = resultWithHeld(status, core, slip, plain, candidate);
+      if (candidate === undefined || planningResultFits(hrp?.shown(response, plain) ?? response, chatGpt)) return response;
+    }
+    return resultWithHeld(status, core, slip, plain);
+  };
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
   if (read.hrpCore === undefined) return resultWith();

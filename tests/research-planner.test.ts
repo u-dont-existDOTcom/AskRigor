@@ -3067,6 +3067,25 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W62a step 2: reads first on both paths and moves the held material to planning", async () => {
+    for (const mode of ["off", "dev"]) {
+      const { call } = await fixture(mode);
+      const original = { ...lookupRegistration, later_inputs: { asked: ["Read https://example.org/video first"], source_first: "supplied" } };
+      const result = await call(original, mode === "off" ? "auth0|person" : "auth0|dev");
+      expect(result.isError, words(result)).not.toBe(true);
+      expect(result.structuredContent).not.toHaveProperty("askrigor_holds");
+      expect(result.content[0]).toMatchObject({ text: expect.stringContaining("inspect the supplied source") });
+      expect(result.structuredContent?.next_step).toContain("inspect the supplied source");
+      const token = from(result);
+      const menu = await call({ action: "plan_research", later_inputs: { researchMenu: {
+        research_target: original.plainAnswer.researchTarget, plain_answer_receipt: token,
+        provisional_answer: "The source defines XYZ as xylophone tuning.",
+        steering_choice: "none", tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+      } } }, mode === "off" ? "auth0|person" : "auth0|dev");
+      expect(menu.structuredContent).toHaveProperty("askrigor_holds");
+    }
+  });
+
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
   it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);

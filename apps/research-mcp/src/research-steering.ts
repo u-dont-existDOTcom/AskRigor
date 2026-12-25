@@ -1088,9 +1088,12 @@ export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
  * to 9 calls, and none of the 21 turns ended with the question AskRigor said to ask, so the screen says how short it is
  * and that an ask ends the turn, before the model starts it.
  */
-const screenFirst = (accounting: boolean, plain = false): string =>
-  "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
-  "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
+export const screenFirst = (accounting: boolean, plain = false, source = false): string =>
+  (source ? "After the source or term check, screen in a few calls (about eight) of searches, abstracts and thread titles. " +
+    "Leave further full-text reading, long threads and video audits for the plan; the Atlas material comes with plan_research. " +
+    "End with a provisional short answer naming the settled or conditional meaning. " :
+    "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
+    "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. ") + "For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
   (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
