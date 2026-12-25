@@ -15,3 +15,16 @@ it("each coloured step label is readable even against the dark theme", () => {
     expect((l[0]!+0.05)/(l[1]!+0.05),"step "+n).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { atStep, day } from "./fixtures/atlas-guideline.js";
+it("both the detail and list tables scroll locally without breaking words", () => {
+  const entry=atStep(2);
+  for(const markup of [renderGuideline(entry,day,false),renderGuidelineList([entry],new URLSearchParams(),day,new Set())]){
+    const tables=markup.match(/<table\b[^>]*>[\s\S]*?<\/table>/gu)??[];
+    expect(tables.length).toBeGreaterThan(0);
+    for(const table of tables) expect(markup).toContain('<div class="guideline-table-scroll">'+table+"</div>");
+  }
+  expect(GUIDELINE_CSS).toMatch(/\.guideline-table-scroll\s*\{[^}]*overflow-x:\s*auto/u);
+  expect(GUIDELINE_CSS).toMatch(/\.guideline-table-scroll table\s*\{[^}]*overflow-wrap:\s*normal;[^}]*word-break:\s*normal/u);
+});

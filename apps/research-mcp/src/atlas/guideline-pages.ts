@@ -173,7 +173,7 @@ const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousT
 function visibleFacts(e: GuidelineEntry, v: View, words:(text:string)=>string, copy: Copy = publicCopy) {
   const table=readerTable(e,v.step), tally=readerTally(e);
   return html`<ul>${tally.lines.map(l=>visibleItem(e,{...l,text:words(l.text)}))}</ul><p>${words(copy("period").replace("the guideline maker",e.issuer))}</p><p>${words(v.reportingPeriod.text)}${guidelineSources(e,v.reportingPeriod.refs)}</p>
-${table.length?html`${readerLinkDefinitions.map((t,i)=>html`<p>${copy("definition-" + i)}</p>`)}<p>${table.some(r=>r.source.includes("Individual interest form"))?"Form means individual interest form.":""} Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}<ul>${[...new Set(r.rows.map(({t})=>readerDateLabel(t)))].map(d=>html`<li>${datesInWords(d)}</li>`)}</ul></td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}${readerLinkNotes(e,v,r.rows).map(l=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`)}</td></tr>`)}</tbody></table><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
+${table.length?html`${readerLinkDefinitions.map((t,i)=>html`<p>${copy("definition-" + i)}</p>`)}<p>${table.some(r=>r.source.includes("Individual interest form"))?"Form means individual interest form.":""} Payment rows report personal payments.</p><div class="guideline-table-scroll"><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}<ul>${[...new Set(r.rows.map(({t})=>readerDateLabel(t)))].map(d=>html`<li>${datesInWords(d)}</li>`)}</ul></td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}${readerLinkNotes(e,v,r.rows).map(l=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`)}</td></tr>`)}</tbody></table></div><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
 `;
 }
 export function firstViewScale(v?:View, copy: Copy = publicCopy) {
@@ -236,8 +236,8 @@ export function readerListMethod(entries:readonly GuidelineEntry[],views:View[],
   const markNotice=markExplanation(views);
   return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${copy("period")} ${copy("timing")}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${copy("ownership")}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}${views.some(v=>v.mark||v.hold)?html`<ul>${entries.flatMap((e,i)=>views[i]!.mark||views[i]!.hold?[html`<li>${readerTitle(e)}: ${mark(views[i]!)}</li>`]:[])}</ul>`:""}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
-<table><thead><tr>${COMPARISON_COLUMNS.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
-${comparisons(entries).map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></details>`;
+<div class="guideline-table-scroll"><table><thead><tr>${COMPARISON_COLUMNS.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
+${comparisons(entries).map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></div></details>`;
 }
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
@@ -342,6 +342,8 @@ export function guidelineSharedReviewText() {
 export const GUIDELINE_CSS = `
 .guideline-preview select, .guideline-preview textarea, .guideline-preview input { box-sizing: border-box; max-width: 100%; }
 .guideline-preview { overflow-wrap: anywhere; }
+.guideline-table-scroll { max-width: 100%; overflow-x: auto; }
+.guideline-table-scroll table { overflow-wrap: normal; word-break: normal; }
 .guideline-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .guideline-results p { margin: .5rem 0; }
 @media (max-width: 36rem) { .guideline-results { grid-template-columns: 1fr; gap: 0; } }
