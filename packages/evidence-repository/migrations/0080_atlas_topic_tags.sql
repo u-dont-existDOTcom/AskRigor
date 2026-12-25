@@ -142,9 +142,10 @@ END
 $$;
 REVOKE ALL ON FUNCTION correct_atlas_topic_tags(text,jsonb,timestamptz) FROM PUBLIC;
 
--- A fresh projection: no raw declarations, private card ids, review reasons or person readings.
--- Conservative withholding of tags for a recorded person/uncertain reading or removal; the page layer
--- additionally applies the exact current Release B sentence view (including stale/unread and cross-card removals).
+-- The reader role's worker input includes the raw effective lists, including kept findings, but no private
+-- card ids, review reasons or person readings. The visible projection conservatively withholds tags for a
+-- recorded person/uncertain reading or current removal; the page layer additionally applies the exact
+-- current Release B sentence view (including stale/unread and cross-card removals).
 CREATE OR REPLACE VIEW atlas_topic_tags_for_reading AS
  SELECT p.publication_number AS item_number, coalesce(o.topic_tags,c.topic_tags) AS topic_tags,o.corrected_at
  FROM atlas_publications p
@@ -164,7 +165,8 @@ CREATE OR REPLACE VIEW atlas_topic_tags_visible AS
       WHERE r.subject_kind='publication' AND r.subject_id=p.publication_number
         AND s->>'label' IN ('person','unsure','organization'))
    AND NOT EXISTS (SELECT 1 FROM atlas_person_removals r
-      WHERE r.subject_kind='publication' AND r.subject_id=p.publication_number);
+      WHERE r.subject_kind='publication' AND r.subject_id=p.publication_number
+        AND r.state IN ('taken_off','disputed'));
 REVOKE ALL ON TABLE atlas_topic_tags_visible FROM PUBLIC;
 
 -- The owner's existing inspect action may read a held or unread list; no public action uses this function.

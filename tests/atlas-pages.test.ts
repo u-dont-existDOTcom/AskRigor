@@ -2012,6 +2012,14 @@ describe("full-text search", () => {
     expect(result.response.status).toBe(200);
     expect(ids(result.body)).toContain(effect);
     expect(counter.reads).toBe(6);
+    const failed=await text(base,path(effect,"Cachetag"));
+    expect(failed.response.status).toBe(503);
+    expect(failed.body).not.toContain("No other shown finding shares this tag.");
+    // No change signal: the failed result must not have been cached as an empty successful list.
+    tagsFail=false;
+    const recovered=await text(base,path(effect,"Cachetag"));
+    expect(recovered.response.status).toBe(200);
+    expect(ids(recovered.body)).toContain(hip);
   });
 
   it("measures search cost before and after the tag index on 2,050 invented findings", async () => {

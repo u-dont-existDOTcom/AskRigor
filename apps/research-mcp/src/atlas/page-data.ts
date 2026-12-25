@@ -1415,7 +1415,7 @@ export async function loadAtlasFindings(source: AtlasPageSource, options: {
   /** The research lookup reads the findings kept for research too (owner answers 229a and 231a); the pages never do. */
   includeKept?: boolean;
 } = {}): Promise<AtlasFindingsModel> {
-  try { return await source.read(async (reads) => {
+  return source.read(async (reads) => {
     if (options.tag !== undefined) {
       const {from,name} = options.tag, {tags,findings} = await taggedFindings(reads,{from,name});
       const origin = findings.find(f=>f.publicationNumber===from);
@@ -1441,10 +1441,7 @@ export async function loadAtlasFindings(source: AtlasPageSource, options: {
     const more = findings.length > ATLAS_FINDINGS_PER_PAGE;
     const visible = findings.slice(0, ATLAS_FINDINGS_PER_PAGE);
     return { findings: visible, filter, before: more ? visible.at(-1)!.publicationNumber : null };
-  }); } catch (error) {
-    if (options.tag === undefined) throw error;
-    return {findings:[],filter:"all",before:null,tag:{from:options.tag.from,name:""}};
-  }
+  });
 }
 
 /** The findings that challenge the usual view (the owner, 6 Nov 2026), newest first, a page at a time. */

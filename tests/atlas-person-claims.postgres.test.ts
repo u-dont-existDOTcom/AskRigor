@@ -192,6 +192,18 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
       expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();
       await client.query("SELECT save_atlas_person_reading_with_tags('publication',$1,$2,'[]','fixture',now(),$3)",
         [item,digest,JSON.stringify({tags,label:"none"})]);
+      // A restored removal is history, not a current restriction on the tag projection.
+      await client.query("INSERT INTO atlas_person_removals(subject_kind,subject_id,sentence_key,state,changed_at) VALUES('publication',$1,$2,'restored',now())",
+        [item,key("W58 removed then restored")]);
+      const visible=async()=>(await client.query("SELECT topic_tags FROM atlas_topic_tags_visible WHERE item_number=$1",[item])).rows;
+      expect(await visible()).toEqual([{topic_tags:tags}]);
+      const corrected=[{name:"Corrected topic",other_names:[]}];
+      expect((await client.query("SELECT correct_atlas_topic_tags($1,$2,now()) AS done",[item,JSON.stringify(corrected)])).rows[0]).toEqual({done:true});
+      expect(await visible()).toEqual([{topic_tags:corrected}]);
+      for (const state of ["taken_off","disputed","restored"]) {
+        await client.query("UPDATE atlas_person_removals SET state=$2 WHERE subject_id=$1",[item,state]);
+        expect(await visible()).toEqual(state==="restored"?[{topic_tags:corrected}]:[]);
+      }
       // Erasure removes both the list and any in-flight completion's ability to restore it.
       await client.query("UPDATE atlas_publications SET published_json=NULL,texts_erased_at=now() WHERE publication_number=$1",[item]);
       expect((await reads.readReadings([item]))[0]?.tagReading).toBeUndefined();

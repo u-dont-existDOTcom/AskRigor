@@ -183,12 +183,17 @@ These changes are built and tested in the stacked drafts, not a decision to publ
 **Topic tags are read too (W57, draft only).** An ordinary reading with reader pages on may send the exact
 list of topic names and grouped other names to the same reader; its separate whole-list verdict is saved with
 the sentence labels and body digest in the existing reading row. Any person, organization accusation or uncertain
-list stays out; a malformed list verdict does not invalidate good sentence labels. One combined attempt, then
-three ordinary attempts after a failure or crash, use the existing claim, cap and lease. A later nonempty AI
-declaration leaves the previously cleared list visible until the body digest changes, a taken-off name matches,
-the newest declaration is explicitly empty, or a reviewer overrides it. Tag changes alone never cause readings.
+list stays out; a malformed list verdict does not invalidate good sentence labels. A body-only save keeps the
+verdict at the same digest and drops it at another digest. A report at the same digest never sends a list again
+after clearance or if the declared list matches a held list; a different declaration after a held list may go along.
+One combined attempt, then three ordinary attempts after a failure or crash, use the existing claim, cap and lease.
+A finding read before reader pages are switched on shows no AI-declared tags until it is read again. A later nonempty
+AI declaration leaves the previously cleared list visible until the body digest changes, a taken-off name matches,
+the newest declaration is explicitly empty, or a reviewer overrides it. That cleared list may show again if the AI
+later declares a nonempty list. Tag changes alone never cause readings.
 An eligible reviewed list needs no further model reading; a matching taken-off name is allowed only when its
 correction is newer than the removal. Mark off or held body means no public tags. One gate governs every tag
-origin, partner, filter, alias, search and lookup. A tag-read failure leaves ordinary work and pages available
-without tags; the existing cache can hold a previous snapshot for 60 seconds. The owner can inspect the held
+origin, partner, filter, alias, search and lookup. A tag-read failure leaves ordinary work, finding pages and
+ordinary search available without tags; a failed tag-filtered list answers 503, not a cached empty list.
+The existing cache can hold a previous snapshot for 60 seconds. The owner can inspect the held
 list and verdict privately. No setting change or release is authorized by this draft.
