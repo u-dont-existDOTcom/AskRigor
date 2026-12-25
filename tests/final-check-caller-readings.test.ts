@@ -309,6 +309,22 @@ describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER de
       expect(calls).toEqual({ review: 0, second: 1 });
     });
 
+  it("does not ask for another check after a repeat pass", async () => {
+    const service = await accounts();
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+    const { researchReviewer, secondReader } = readers();
+    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+    const first = await finalize(request());
+    expect(first.structuredContent?.status).toBe("ready_with_limits");
+    expect(notesOf(first)).toContain(CALLER_READINGS_DEV_NOTE);
+    const again = await finalize({ ...request(), round_token: first.structuredContent!.round_token,
+      carried_state: first.structuredContent!.carry_forward });
+    expect(again.structuredContent).toMatchObject({ status: "ready_with_limits", turn_already_passed: true });
+    const note = notesOf(again).find(n => n.startsWith("On this dev account the server's setting"))!;
+    expect(note).toContain("fix the answer with no further check in this turn");
+    expect(note).not.toContain("one more final check");
+  });
+
   it("leaves the Gemini route as before, and so do modes off and trial", async () => {
     const service = await accounts();
     for (const [mode, surface] of [["dev", "/mcp/gemini"], ["off", "/mcp/claude"], ["trial", "/mcp/claude"],

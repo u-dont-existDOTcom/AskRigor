@@ -3260,6 +3260,8 @@ describe("learn mode's words and record (owner answer 303a)", () => {
         expect(shown).toContain("both start on for development accounts");
         expect(shown).toContain("Keep my full call log");
         expect(shown).toContain("Delete my entire research record");
+        expect(shown).toContain("set Keep my research record to Off so nothing new is saved");
+        expect(shown).not.toContain("turn recording off");
       }
       expect(learnModeInspectSentence(on, 1, true)).toContain("chat or provider");
     }

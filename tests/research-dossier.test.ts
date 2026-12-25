@@ -1052,7 +1052,9 @@ describe("finalize_research saves the dossier of a free contributor's research",
     ] });
     const explanation = (refused.structuredContent?.research_dossier as Record<string, any>)
       .explanations.community_thread_not_read;
-    expect(explanation).toContain("the calling AI declares the page as a discussion");
+    expect(explanation).toContain("community_searches[].threads_read[].url");
+    expect(explanation).toContain("community_leads[].from");
+    expect(explanation).toContain("later_inputs.findings_card.findings[].forum_signal.threads");
     expect(explanation).toContain("a verified reading receipt");
     expect(explanation).not.toContain("the final check declares");
     expect(store.snapshot()).toEqual([]);

@@ -2100,7 +2100,7 @@ export const STYLE_REPLY = "If the reply asks for another research style, set it
 const MENU_HISTORY_COPIES = "The full call log and your research record can also keep copies of your choices and " +
   "reasons in calls and results; both start on for development accounts. In your signed-in Atlas account, turn off " +
   'Keep my full call log to delete that log (it also expires after 30 days). Use Delete my entire research record ' +
-  "to delete the saved record, and turn recording off to stop new writes. Deleting server records does not delete " +
+  "to delete the saved record, and set Keep my research record to Off so nothing new is saved. Deleting server records does not delete " +
   "backups, downloads or other copies already made.";
 const CALLER_HISTORY_DISCLOSURE = "AskRigor sends your choices and reasons in the planning tool result to your app, " +
   "where your chat or provider may retain them. Turning learn mode off deletes only the saved learn-mode history. " +

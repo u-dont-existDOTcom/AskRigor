@@ -700,7 +700,7 @@ describe("the finding pages", () => {
       publications: store.publications, canonical: store.canonical, review: store.review,
     });
     const base = await serve(pages(source));
-    const sentence = "This finding is being updated. Please come back in a few minutes.";
+    const sentence = "This finding isn&#39;t up yet. Please check back in a few minutes.";
     for (const item of [pending, edited]) {
       const path = `/atlas/findings/${item.number}`;
       const { response, body } = await text(base, path);

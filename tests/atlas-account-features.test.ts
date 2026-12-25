@@ -293,7 +293,7 @@ describe("Your AskRigor features on the account page", () => {
       const readings = featureOf(page.body, "meaning-judge");
       const plan = featureOf(page.body, "research-planner");
       expect.soft(readings.limit).toContain("draft reviewer is off");
-      expect.soft(plan.limit).toContain("Enabled dossier checks use the planner's shared $1.50 daily budget.");
+      expect.soft(plan.limit).toContain("Checks of saved research summaries use a shared $1.50 daily budget.");
     } finally {
       vi.unstubAllEnvs();
       reviewerGetter.mockRestore();
@@ -562,25 +562,26 @@ describe("the features' words", () => {
       secondReader: { on: true, dailyCapUsd: 4 } };
     const dev = rows({ devAccount: true }, server);
     const readings = row(dev, "meaning-judge"), plan = row(dev, "research-planner");
-    expect(readings).toMatchObject({ on: true, name: "Caller-owned final AI readings" });
+    expect(readings).toMatchObject({ on: true, name: "Your own AI double-checks the answer" });
     expect(readings.forYou).toContain(CALLER_READINGS_IN_APPS);
-    expect(CALLER_READINGS_IN_APPS).toContain("In ChatGPT or Claude with the plugin, the server cannot reach a " +
-      "command-line AI on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also " +
-      "reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts.");
+    expect(CALLER_READINGS_IN_APPS).toContain("In ChatGPT or Claude with the plugin, the AI that wrote your draft is asked to " +
+      "review it. AskRigor does not run its own AI readings on your account there.");
     expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, the read-only check uses rules and receipts, not AI readings.");
     expect(readings.forYou).toContain("Gemini server readings");
     expect(readings.forYou).toContain("if the full check is available");
     expect(readings.forYou).not.toContain("published read-only check");
     for (const amount of ["$1.25", "$3", "$4"]) expect(readings.limit).toContain(amount);
-    expect(readings.whoPays).toContain("caller readings");
+    expect(readings.whoPays).toContain("your subscription");
     expect(readings.whoPays).toContain("AskRigor's owner");
     expect(readings.whoPays).toContain("Gemini’s read-only check, when available, has no model API cost");
     expect(readings.whoPays).toContain("If Gemini’s full check runs server readings");
-    expect(plan).toMatchObject({ on: true, name: "Caller-owned research plan" });
-    expect(plan.whoPays).toContain("your plan");
+    expect(plan).toMatchObject({ on: true, name: "Your own AI plans the research" });
+    expect(plan.whoPays).toContain("your subscription");
     expect(plan.whoPays).not.toContain("caller readings");
     expect(plan.limit).toContain("$1.75");
-    expect(plan.limit).toContain("dossier");
+    expect(plan.limit).toContain("saved research summaries");
+    expect(plan.limit).toContain("Your AI company's limits apply; AskRigor sets none for your account.");
+    expect(plan.forYou).toContain("An AI on your own computer if you have one signed in, otherwise your chat app");
     for (const id of ["meaning-judge", "research-planner"]) {
       expect(row(rows({ devAccount: false }, server), id))
         .toEqual(row(rows({ devAccount: false }, { ...server, callerOwnedAi: false }), id));

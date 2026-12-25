@@ -349,8 +349,9 @@ const DOSSIER_CHECK_PROBLEMS = {
   nnt_mismatch: "nnt is 1 divided by the difference in event rates, rounded up",
   nnh_mismatch: "nnh is 1 divided by the difference in event rates, rounded up",
   community_thread_not_read: "each thread is a discussion thread read with read_forum_thread in this research, by " +
-    "the link it was read at; a generic web page read counts only when the calling AI declares the page as a discussion, " +
-    "not an article, in its final-check inputs and a verified reading receipt supports the link",
+    "the link it was read at; a generic web page read counts only when you list its link as a discussion, not an " +
+    "article, in community_searches[].threads_read[].url, community_leads[].from or " +
+    "later_inputs.findings_card.findings[].forum_signal.threads, and a verified reading receipt supports the link",
   finding_rests_on_unread_study: "a finding rests only on studies read in this research (their abstract at least) " +
     "or held by a checked Atlas finding used here; use the exact version actually read, not an identifier for a " +
     "different version",

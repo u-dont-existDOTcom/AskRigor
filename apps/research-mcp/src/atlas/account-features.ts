@@ -199,12 +199,11 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const NEEDS_ACCESS = "It needs research access, above.";
 /**
  * What caller-owned readings (ASKRIGOR_OWN_AI_PLANNER dev) mean inside the apps, in plain words (draft #650's fix round,
- * point 5). The same sentences are in docs/privacy-data-map.md.
+ * point 5). The corresponding data-handling details are in docs/privacy-data-map.md.
  */
-export const CALLER_READINGS_IN_APPS = "In ChatGPT or Claude with the plugin, the server cannot reach a command-line AI " +
-  "on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also reviews it, and " +
-  "AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts. In Gemini, the read-only " +
-  "check uses rules and receipts, not AI readings.";
+export const CALLER_READINGS_IN_APPS = "In ChatGPT or Claude with the plugin, the AI that wrote your draft is asked to " +
+  "review it. AskRigor does not run its own AI readings on your account there. The plugin cannot reach an AI on your " +
+  "computer. In Gemini, the read-only check uses rules and receipts, not AI readings.";
 const NOT_SET_UP = "Not set up on this server.";
 const GEMINI_OFF = "Not set up on this server: AskRigor runs Gemini only on a key with no billing.";
 const GEMINI_PAYS = "No one: AskRigor runs Gemini only on a key with no billing.";
@@ -348,10 +347,10 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     remainingReadings.map(([name, value]) => name + (value?.on ? " on" : " off")).join(", ") + ".";
   const readingLimits = remainingReadings.map(([name, value]) => name + (value?.on && value.dailyCapUsd !== null
     ? ` has a shared ${dollars(value.dailyCapUsd)} daily budget` : " is off")).join("; ") + ".";
-  const callerLimits = "Provider-owned subscription and usage limits apply; no AskRigor per-account call cap.";
+  const callerLimits = "Your AI company's limits apply; AskRigor sets none for your account.";
   const dossierLimit = server.researchPlanner.dailyCapUsd !== null
-    ? `Enabled dossier checks use the planner's shared ${dollars(server.researchPlanner.dailyCapUsd)} daily budget.`
-    : "The planner's paid API path for dossier checks is off.";
+    ? `Checks of saved research summaries use a shared ${dollars(server.researchPlanner.dailyCapUsd)} daily budget.`
+    : "Paid checks of saved research summaries are off.";
   const perHourAndDay = (what: string) => `${HOURLY_ATTEMPT_LIMIT} ${what} an hour and ${DAILY_ATTEMPT_LIMIT} a day, ` +
     "from everyone together.";
   return [
@@ -464,7 +463,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     {
       id: "meaning-judge",
       // switch: own-ai-planner
-      name: callerOwned ? "Caller-owned final AI readings" : "The meaning judge",
+      name: callerOwned ? "Your own AI double-checks the answer" : "The meaning judge",
       // switch: meaning-judge, own-ai-planner
       on: account.devAccount && usable && (callerOwned || server.meaningJudge.on),
       forYou: callerOwned
@@ -481,7 +480,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
                 "applies to the answer.",
       whoPays: callerOwned
         // switch: own-ai-planner
-        ? "Your authenticated local CLI or app uses your subscription for caller readings. " +
+        ? "Your own AI uses your subscription for these readings. " +
           "Gemini’s read-only check, when available, has no model API cost. " +
           "If Gemini’s full check runs server readings, AskRigor's owner pays the API costs."
         : "AskRigor's owner, from their monthly Claude API credits.",
@@ -493,16 +492,15 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     {
       id: "research-planner",
       // switch: own-ai-planner
-      name: callerOwned ? "Caller-owned research plan" : "AskRigor's own research plan",
+      name: callerOwned ? "Your own AI plans the research" : "AskRigor's own research plan",
       // switch: research-planner, own-ai-planner, planner-pause
       on: account.devAccount && usable && (callerOwned ||
         (server.researchPlanner.on && account.plannerPausedUntil === undefined)),
       forYou: callerOwned
         // switch: own-ai-planner
         ? !usable ? NEEDS_ACCESS
-            : "Your authenticated local CLI makes the plan when available; otherwise the invoking app's own " +
-              "subscription-backed AI does. AskRigor checks the submitted plan and makes no paid model API call for " +
-              "it."
+            : "An AI on your own computer if you have one signed in, otherwise your chat app, makes the plan. " +
+              "AskRigor checks the submitted plan and makes no paid model API call for it."
         : !server.researchPlanner.on
           ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
           // switch: research-planner
@@ -519,8 +517,8 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
                 "none of them.",
       whoPays: callerOwned
         // switch: own-ai-planner
-        ? "Your authenticated local CLI or invoking app uses your subscription for your plan. " +
-          "AskRigor's owner pays the API costs for any enabled dossier checks."
+        ? "Your own AI uses your subscription for the plan. " +
+          "AskRigor's owner pays for any enabled checks of saved research summaries."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: callerOwned
         // switch: own-ai-planner

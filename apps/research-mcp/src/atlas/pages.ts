@@ -1595,11 +1595,11 @@ export function renderAtlasNotFound(reader?: AtlasPageReader): string {
 }
 
 export function renderAtlasFindingUpdating(): string {
-  const sentence = "This finding is being updated. Please come back in a few minutes.";
+  const sentence = "This finding isn't up yet. Please check back in a few minutes.";
   return page({
     path: null,
     noindex: true,
-    title: "Finding being updated | AskRigor Atlas",
+    title: "Finding not up yet | AskRigor Atlas",
     description: sentence,
     body: html`<h1>${sentence}</h1>`,
   });

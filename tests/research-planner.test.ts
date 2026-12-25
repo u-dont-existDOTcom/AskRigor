@@ -2032,9 +2032,9 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(row(true, { on: false, dailyCapUsd: null })).toMatchObject({ on: false,
       limit: "Nothing is spent while it is off." });
     // The switch dev: the account's own AI plans.
-    expect(row(true, on, true)).toMatchObject({ on: true, name: "Caller-owned research plan",
-      whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: expect.stringContaining("dossier checks use the planner's shared $3 daily budget.") });
+    expect(row(true, on, true)).toMatchObject({ on: true, name: "Your own AI plans the research",
+      whoPays: expect.stringContaining("your subscription"),
+      limit: expect.stringContaining("Checks of saved research summaries use a shared $3 daily budget.") });
     expect(row(true, on, true).forYou).toContain("makes no paid model API call for it");
     expect(row(false, on, true)).toEqual(row(false, on));
   });

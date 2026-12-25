@@ -7,7 +7,7 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  CALLER_READINGS_DEV_NOTE, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION,
+  callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION,
   FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
@@ -3788,7 +3788,7 @@ function defineResearchOperations(
       // value that was not read as that.
       // With ASKRIGOR_OWN_AI_PLANNER dev, an unmarked call on a dev account gets the dev note: no marker said "caller".
       if (callerReads) {
-        addLateNote(callerReadsByDefault ? CALLER_READINGS_DEV_NOTE : CALLER_READINGS_NOTE,
+        addLateNote(callerReadsByDefault ? callerReadingsDevNote(result.turn_already_passed === true) : CALLER_READINGS_NOTE,
           { checker: "call", call: true });
       }
       // A value other than "caller" says AskRigor makes its own readings; with the dev note it would not be true.
