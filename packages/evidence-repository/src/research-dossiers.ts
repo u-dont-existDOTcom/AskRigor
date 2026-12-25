@@ -67,6 +67,9 @@ interface PrivacyHistory {
 }
 
 export interface ResearchDossierStore {
+  /** Only server code selects an operation. No account argument is accepted on the helper routes. */
+  readerCommand?(op: "policy" | "queue" | "sweep" | "begin_pair" | "exchange" | "confirm" | "revoke" |
+    "page" | "peek" | "claim" | "prepare" | "settle", data: Record<string, unknown>): Promise<Record<string, unknown>>;
   /** Add only fixed diagnostics, or pass an empty list to read them for this run. */
   privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]>;
   latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null>;
@@ -117,6 +120,13 @@ function assertEraseInput(input: ResearchDossierEraseInput): void {
 export class PostgresResearchDossierStore implements ResearchDossierStore {
   constructor(private readonly pool: Pool, private readonly schema: string,
     private readonly reads: Pool = pool) {}
+
+  async readerCommand(op: Parameters<NonNullable<ResearchDossierStore["readerCommand"]>>[0],
+    data: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const { rows } = await this.pool.query<{ reply: Record<string, unknown> }>(
+      `SELECT ${this.schema}.dossier_reader($1,$2::jsonb) AS reply`, [op, JSON.stringify(data)]);
+    return rows[0]!.reply;
+  }
 
   async privacyHistory(input: PrivacyHistory): Promise<PrivacyMark[]> {
     const { rows } = await this.pool.query<PrivacyMark>(

@@ -1,5 +1,7 @@
+import { verifyResearchRecordSpeed } from "./research-record-speed-acceptance.mts";
 import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
+import { readMaintainerSnapshot } from "./read-research-error-log-maintainer.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
 import { rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -8,7 +10,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 import {
   ATLAS_PUBLICATION_SCHEMA,
@@ -86,6 +88,7 @@ import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.j
 import { NOT_CHECKED_LABEL, loadAtlasFinding, loadAtlasHome } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasPageProblems, escapeHtml, renderAtlasFinding, renderAtlasHome } from "../apps/research-mcp/src/atlas/pages.js";
 import { participantKeyFor } from "../apps/research-mcp/src/atlas/participation.js";
+import { AtlasPlacementReview } from "../apps/research-mcp/src/atlas/placement-review.js";
 import { validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
 import {
   livingEvidenceFixture,
@@ -852,6 +855,8 @@ async function verify(
     await verifyHeldYouTubeFindings({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPublications({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasPages({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasPlacementOverrideOrder({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
+    await verifyAtlasForgottenUnpublishedClassification({ adminUrl, reviewUrl, schema: SCHEMA, checks });
     await verifyAtlasParticipation({ adminUrl, accessUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
 
     const racePayload = researchFrontierFixture("research-review-withdraw-race");
@@ -878,6 +883,7 @@ async function verify(
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
     await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
+    await verifyResearchRecordSpeed(adminUrl, checks);
     await verifyLargeRecordDeletion(admin, accessUrl, SCHEMA, checks);
 
     process.stdout.write(`${JSON.stringify({
@@ -1137,6 +1143,15 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; main
       assert(hints.rowCount === 5, "MAINTAINER_RECORD_HINTS");
       const printed: string[] = [];
       const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
+      const coordinator = await readMaintainerSnapshot(reader, [window.from, window.to]);
+      const signInEntries = coordinator.entries!.filter(({ tool, kind }) => tool === "manage_research_access" && kind === "auth_refused");
+      assert(signInEntries.length === reasons.length &&
+        signInEntries.every((entry) => !Object.hasOwn(entry, "route") && !Object.hasOwn(entry, "sign_in")),
+        "COORDINATOR_WINDOW_RETURNS_LOG_ROWS_WITHOUT_SIGN_IN_DETAIL");
+      const weekly = await readMaintainerSnapshot(reader, []);
+      assert(weekly.entries === undefined && weekly.counts.length > 0 &&
+        weekly.counts.every((entry) => !Object.hasOwn(entry, "search_words") && !Object.hasOwn(entry, "shape") &&
+          !Object.hasOwn(entry, "paper_identifiers")), "COORDINATOR_WEEKLY_ONLY_COUNTS");
       await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
       const expiredGroups = JSON.parse(printed[0]!).counts.filter(({ reason }: { reason?: string }) => reason === "expired");
       assert(expiredGroups.length === 1 && expiredGroups[0].calls === "2" &&
@@ -1781,7 +1796,8 @@ async function verifyResearchDossiers(context: {
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
     WHERE migration_id = '0037_research_dossiers'`);
   assert(applied.rowCount === 1, "MIGRATION_0037_NOT_APPLIED");
-  const tables = ["dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
+  const tables = ["dossier_reader_account", "dossier_reader_pair", "dossier_reader_job",
+    "dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
   const snapshot = async () => JSON.stringify({
     tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
@@ -1819,6 +1835,8 @@ async function verifyResearchDossiers(context: {
     assert(sequence.rows[0]?.allowed === false, `DOSSIER_SEQUENCE_PRIVILEGE_${role}`);
   }
   const functions: Record<string, string> = {
+    [`${SCHEMA}.dossier_reader(text, jsonb)`]: "askrigor_research_access",
+    [`${SCHEMA}.reader_holds_copy(text)`]: "askrigor_research_review",
     [`${SCHEMA}.append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)`]:
       "askrigor_research_access",
     [`${SCHEMA}.latest_research_dossier_version(text, text)`]: "askrigor_research_access",
@@ -1871,6 +1889,163 @@ async function verifyResearchDossiers(context: {
       expectedPreviousVersionId: expected, versionId: deterministicUuid(`dossier-acceptance:version:${version++}`), at,
     };
   };
+  {
+    // 0078. Use a separate account so the dossier version/erasure counts below stay independent.
+    const who = "auth0|synthetic-own-reader";
+    await service.acceptFreeContributor(who, FREE_AGREEMENT);
+    const account = service.accountKeyForSubject(who);
+    const dev = [account.slice(0, 12)];
+    const cmd = store.readerCommand.bind(store);
+    const pair = { code: hex("short code"), proof: hex("pair proof") };
+    const reader = hex("reader");
+    const auth = { reader, dev };
+    assert((await cmd("begin_pair", pair)).status === "pairing", "PAIR_START");
+    assert((await cmd("confirm", { account, code: pair.code })).status === "confirmed", "PAIR_CONFIRM");
+    assert((await cmd("confirm", { account: accountKey, code: pair.code })).status === "unavailable", "PAIR_REUSE");
+    assert((await cmd("exchange", { proof: pair.proof, ...auth })).status === "paired", "PAIR_EXCHANGE");
+    assert((await cmd("exchange", { proof: pair.proof, ...auth })).status !== "paired", "PAIR_EXCHANGE_REUSE");
+    const make = (label: string, group = label) => {
+      const row = appendInput(label, hex(group), hex("thread" + group), null);
+      const candidate = { ...row, accountKey: account, runKey: hex("run:" + label),
+        fields: [{ path: "question", text: row.payload.question }],
+        payload: { ...row.payload, stamp: { privacy_reading: "pass", privacy_reader: "own_reader",
+          written_at: at.toISOString(), finalized_at: at.toISOString() } }, correctUntil: at.toISOString() };
+      return { account, candidate, digest: digest(candidate) };
+    };
+    // Replay an operation with one old behavior in a session-local function. The
+    // transaction always rolls back, so the real operation sees the same fixture.
+    const withoutFix = async (label: string, current: string, old: string, op: Parameters<typeof cmd>[0], q: Record<string, unknown>,
+      check: (answer: Record<string, unknown>) => boolean,
+      observe?: (connection: Pool | PoolClient) => Promise<Record<string, unknown>>) => {
+      const db = await admin.connect();
+      try {
+        await db.query("BEGIN");
+        const sql: string = (await db.query(`SELECT prosrc FROM pg_proc WHERE oid =
+          '${SCHEMA}.dossier_reader(text,jsonb)'::regprocedure`)).rows[0].prosrc;
+        assert(sql.includes(current), label + "_MISSING_MUTATION");
+        await db.query(`CREATE FUNCTION pg_temp.prior_reader(op text, q jsonb) RETURNS jsonb
+          LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$
+          ${sql.replace(current, old)} $probe$`);
+        const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, q])).rows[0].answer;
+        assert(!check(observe ? await observe(db) : prior), label + "_MISSED_BREAK");
+      } finally {
+        try { await db.query("ROLLBACK"); } finally { db.release(); }
+      }
+      const actual = await cmd(op, q);
+      assert(check(observe ? await observe(admin) : actual), label);
+      checks.push(label + "_failed_without_fix_and_passed_with_it");
+    };
+    const one = make("reader-v1");
+    // A job written by the prior release still contains its old rubric in the bound object.
+    Object.assign(one.candidate, { rubric: "old" });
+    one.digest = digest(one.candidate);
+    assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
+    assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
+    assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "not_paired", "WRONG_READER");
+    assert((await cmd("peek", { reader, dev: [] })).status === "unavailable", "WRONG_TRIAL");
+    await withoutFix("claim_ignores_queued_rubric", "'digest',j.digest);",
+      "'digest',j.digest,'rubric',j.candidate->'rubric');", "claim", { ...auth, ticket: hex("legacy") },
+      answer => answer.digest === one.digest && !("rubric" in answer));
+    await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET claimed_until = now() - interval '1 minute'
+      WHERE id = $1`, [one.candidate.versionId]);
+    const tickets = [hex("first"), hex("other")];
+    const claim = await Promise.all(tickets.map(ticket => cmd("claim", { ...auth, ticket })));
+    assert(claim.filter(r => r.status === "claimed").length === 1, "DOUBLE_CLAIM");
+    const oldTicket = tickets[claim.findIndex(r => r.status === "claimed")];
+    const attemptTime = async () => ((await cmd("page", { account })).jobs as { triedAt: string | null }[])[0]!.triedAt;
+    assert(!await attemptTime(), "CLAIM_STILL_LIVE");
+    await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET claimed_until = now() - interval '1 minute'
+      WHERE account_key=$1`, [account]);
+    const tried = await attemptTime();
+    assert(!!tried && Number.isFinite(Date.parse(tried)), "NO_ATTEMPT_TIME");
+    const later = make("reader-later");
+    await cmd("queue", later);
+    const laterTicket = hex("later");
+    await withoutFix("fair_claim", "ORDER BY claimed_until NULLS FIRST, created_at", "ORDER BY created_at",
+      "claim", { ...auth, ticket: laterTicket }, answer => answer.digest === later.digest);
+    assert((await cmd("settle", { ...auth, ticket: laterTicket, digest: later.digest,
+      decision: "refuse", reason: "contact_details", path: "question" })).status === "refused", "LATER_VERDICT");
+    const ticket = hex("fresh");
+    const fresh = await new PostgresResearchDossierStore(restricted, SCHEMA).readerCommand("claim", { ...auth, ticket });
+    assert(fresh.digest === one.digest && !("candidate" in fresh), "READER_RECLAIM");
+    const binding = { ...auth, digest: one.digest, ticket };
+    assert((await cmd("prepare", { ...binding, ticket: oldTicket })).status === "unavailable", "DEAD_TICKET");
+    assert((await cmd("prepare", { ...binding, digest: hex("changed") })).status === "unavailable", "WRONG_DIGEST");
+    const pass = { decision: "pass", reason: "none", path: "" };
+    const refusal = await cmd("settle", { ...binding, decision: "refuse", reason: "contact_details", path: "question" });
+    assert(refusal.status === "refused" && (await cmd("settle", { ...binding, ...pass })).status === "refused",
+      "REFUSAL_OVERWRITTEN");
+    assert((await store.readVersion(account, one.candidate.versionId)) === null, "REFUSED_READER_STORED");
+    const next = make("reader-v2");
+    await cmd("queue", next);
+    const second = { ...auth, ticket: hex("store"), digest: next.digest };
+    await cmd("claim", second);
+    const prepared = await cmd("prepare", second);
+    const savedAt = String(prepared.at);
+    const payload = { ...next.candidate.payload, stamp: { ...next.candidate.payload.stamp, saved_at: savedAt } };
+    const write = { ...pass, ...second, savedAt, payload, payloadSha256: digest(payload) };
+    assert((await cmd("settle", { ...write, payload: { ...payload, question: "Changed" } })).status === "unavailable",
+      "READER_MUTATION");
+    const stored = await cmd("settle", write);
+    assert(stored.status === "stored" && stableJson(await cmd("peek", second)) === stableJson(stored), "LOST_REPLY");
+    assert(stableJson((await store.readVersion(account,next.candidate.versionId))?.payload) === stableJson(payload),
+      "READER_STORED_EXACT_OBJECT");
+    const publicAttempt = await restricted.query(`SELECT outcome FROM ${SCHEMA}.publish_own_research_dossier(
+      $1,$2,'{}','{}','read','{}',now(),$3)`, [account, next.candidate.versionId,write.payloadSha256]);
+    assert(publicAttempt.rows[0].outcome === "account_refused", "READER_PRIVATE_ONLY");
+    await cmd("queue", make("former","same"));
+    await cmd("queue", make("latter","same"));
+    for (let i = 0; i < 9; i++) await cmd("queue", make("slot"+i));
+    assert((await cmd("queue", make("overflow"))).status === "full", "READER_LIMIT");
+    await admin.query(`UPDATE ${SCHEMA}.dossier_reader_job SET expires_at=now() WHERE account_key=$1 AND
+      thread_key=$2`,[account,hex("threadsame")]);
+    await cmd("sweep",{ enabled:false });
+    const states = (await admin.query(`SELECT result->>'status' AS state, candidate IS NULL AS cleared
+      FROM ${SCHEMA}.dossier_reader_job WHERE account_key=$1`,[account])).rows;
+    assert(states.every(r => r.cleared) && ["expired","switched_off","superseded","stored","refused"].every(
+      state => states.some(r => r.state === state)), "READER_RETENTION");
+    assert((await cmd("policy",{account})).status === "reader_enrolled", "SWITCH_OFF_PAID_FALLBACK");
+    await cmd("queue", make("paused"));
+    const saving = (on: boolean) => admin.query(
+      `UPDATE ${SCHEMA}.research_use_accounts SET findings_save=$2, updated_at=clock_timestamp() WHERE account_key=$1`,
+      [account, on]);
+    await saving(false);
+    await saving(true);
+    // Simulate losing the exchange reply. The page must still show the pairing and let its owner revoke it.
+    const another = { code: hex("other code"), proof: hex("other proof") };
+    await cmd("begin_pair", another);
+    assert((await cmd("page", { account })).paired === true &&
+      (await cmd("confirm", { account, code: another.code })).status === "unavailable", "LOST_PAIR_SHADOWED");
+    await cmd("queue", make("revoked"));
+    await cmd("revoke",{account});
+    await withoutFix("revoked_reader", `IF acct IS NULL THEN RETURN '{"status":"not_paired"}';`,
+      "IF acct IS NULL THEN RETURN denied;", "peek", auth, reply => reply.status === "not_paired");
+    assert((await cmd("policy",{account,version:next.candidate.versionId})).status === "own_reader",
+      "UNPAIR_LOST_PROVENANCE");
+    checks.push("own_reader_pairing_claim_expiry_single_verdict_private_save_and_erasure");
+    assert((await cmd("confirm", { account, code: another.code })).status === "confirmed" &&
+      (await cmd("exchange", { proof: another.proof, reader: hex("new reader"), dev })).status === "paired", "PAIR_AGAIN");
+    assert((await cmd("peek", auth)).status === "not_paired", "OLD_KEY_RESTORED");
+    for (const [label, status] of [["revoked", "revoked"], ["paused", "saving_off"],
+      ["latter", "expired"], ["slot0", "switched_off"]] as const) {
+      const again = make(label, label === "latter" ? "same" : label);
+      const previous = await admin.query(`SELECT result->>'status' AS status FROM ${SCHEMA}.dossier_reader_job
+        WHERE account_key=$1 AND request_key=$2`, [account, again.candidate.requestKey]);
+      assert(previous.rows[0]?.status === status, "MISSING_END_" + status);
+      await withoutFix("retry_" + status, "AND ended_at IS NOT NULL AND result->>'status' IN", "AND false AND result->>'status' IN",
+        "queue", again, answer => answer.status === "waiting");
+    }
+    assert((await cmd("queue", one)).status === "refused" && (await cmd("queue", next)).status === "stored" &&
+      (await cmd("queue", make("former", "same"))).status === "superseded", "FINAL_RESULTS_REOPENED");
+    const trialCopy = async (connection: Pool | PoolClient) => (await connection.query(
+      `SELECT candidate IS NULL AS cleared, result->>'status' AS status FROM ${SCHEMA}.dossier_reader_job
+       WHERE account_key=$1 AND request_key=$2`, [account, hex("request:slot0")])).rows[0];
+    await cmd("sweep", { enabled: true, dev });
+    assert(!(await trialCopy(admin)).cleared, "ENROLLED_WAIT_ERASED");
+    await withoutFix("left_trial", "OR NOT coalesce((q->'dev') ? left(account_key,12), false)", "",
+      "sweep", { enabled: true, dev: [] }, row => row.cleared === true && row.status === "switched_off", trialCopy);
+    assert((await cmd("policy", { account })).status === "reader_enrolled", "LEFT_TRIAL_PAID_FALLBACK");
+  }
   const history = { accountKey, threadKey: hex("refusal"), runKey: hex("run"), at, marks: [] };
   const mark = { rule: "personal_relation", path: "studies[0].design" };
   await store.privacyHistory({ ...history, marks: [mark, mark] });
@@ -3233,11 +3408,11 @@ const HELD_REVIEW_FUNCTIONS = [
 ] as const;
 const HELD_ACCESS_FUNCTIONS = ["hold_youtube_findings"] as const;
 // Migration 0037 (AskRigor#477 stage 1): the access role's three dossier functions and the review role's erasure.
-const DOSSIER_ACCESS_FUNCTIONS = [
+const DOSSIER_ACCESS_FUNCTIONS = ["dossier_reader",
   "dossier_privacy_history",
   "append_research_dossier_version", "latest_research_dossier_version", "read_research_dossier_version",
 ] as const;
-const DOSSIER_REVIEW_FUNCTIONS = ["erase_research_dossiers", "erase_dossier_privacy_history"] as const;
+const DOSSIER_REVIEW_FUNCTIONS = ["reader_holds_copy", "erase_research_dossiers", "erase_dossier_privacy_history"] as const;
 // Migration 0043 (Atlas news, stage 1): the access role stages; the review role commits, withdraws and reads.
 const ATLAS_NEWS_ACCESS_FUNCTIONS = ["stage_atlas_news_card"] as const;
 const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_news", "withdraw_atlas_news_items"] as const;
@@ -3694,6 +3869,56 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         "ATLAS_CARD_FIELDS_READ_BACK_MISMATCH",
       );
       checks.push("atlas_writer_stores_kind_subject_direction_and_searches_and_the_claim_type_from_the_kind");
+
+      // The new revision admission rule is enforced by the actual PostgreSQL promotion writer too.
+      const zero = await decide(9010, {
+        ...atlasAccept({ wording: "No record of the invented device was found.", bases: ["bounded_absence", "zero_record_search"], sources: [] }),
+        content: { ...atlasContent("No record of the invented device was found.", ["bounded_absence", "zero_record_search"]),
+          ...nothingFields, searchScope: [{ database: "pubmed", query: "invented device ordinal" }] },
+      });
+      for (const [index, target, fields, bases, sources] of [
+        [1, zero, effectFields, ["bounded_absence", "zero_record_search"], []],
+        [2, nothing, effectFields, ["bounded_absence"], [atlasSource("10.0000/synthetic-card-fields-b", tick())]],
+        [3, effect, nothingFields, ["full_text_audit"], [atlasSource("10.0000/synthetic-card-fields-a", tick())]],
+        [4, effect, effectFields, ["full_text_audit"], []],
+      ] as const) {
+        const before = await contentOf(target);
+        const prepared = prepareAtlasFindingIntent({
+          ...atlasRevise(target, 1, "edited", "An invented changed claim.", null, tick()),
+          content: { ...atlasContent("An invented changed claim.", [...bases]), ...fields }, sources,
+        });
+        const intentId = deterministicUuid(`card-fields-refused-revision:${schema}:${index}`);
+        await review.recordIntent({ intentId, intentKind: "revise", publicNumber: target,
+          payload: prepared.payload, payloadSha256: prepared.payloadSha256, ownerReason: null, createdAt: tick(), retryOfIntentId: null });
+        const result = await runner.promoteAccepted();
+        assert(result.failed.some(f => f.intentId === intentId && f.failureCode === "CANONICAL_CHECK_VIOLATION") &&
+          isDeepStrictEqual(await contentOf(target), before), `ATLAS_REVISION_BYPASS_${index} ${JSON.stringify(result)}`);
+      }
+      checks.push("atlas_postgres_writer_refuses_kind_transition_and_last_source_loss_without_writing_a_version");
+
+      // A queued re-check cannot drop the proof of an already accepted zero-record search.
+      const recheckZero = async (card: number, bases: string[]) => {
+        const prepared = prepareAtlasFindingIntent({
+          schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: zero,
+          cardWordingKey: atlasWordingKey(ATLAS_QUESTION, "No record of the invented device was found."),
+          verifiedBases: bases, sources: [], researchCheckedOn: "2026-11-05", madeWith: ATLAS_MADE_WITH,
+        });
+        const intentId = deterministicUuid(`card-fields-recheck-proof:${schema}:${card}`);
+        await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+          decision: "rechecked", cardSha256: atlasCardSha256(card), ownerReason: null, decidedAt: tick(),
+          intent: { intentId, ...prepared }, recheckedPublicNumber: zero });
+        return { intentId, result: await runner.promoteAccepted() };
+      };
+      const beforeZero = await reader.readAtlasState({ publicNumbers: [zero] });
+      const missingZero = await recheckZero(9011, ["bounded_absence"]);
+      assert(missingZero.result.failed.some(f => f.intentId === missingZero.intentId &&
+        f.failureCode === "CANONICAL_CHECK_VIOLATION") &&
+        isDeepStrictEqual(await reader.readAtlasState({ publicNumbers: [zero] }), beforeZero),
+        "ATLAS_POSTGRES_RECHECK_DROPPED_ZERO_PROOF");
+      const sameZero = await recheckZero(9012, ["bounded_absence", "zero_record_search"]);
+      assert(sameZero.result.failed.length === 0 && sameZero.result.result.status === "promoted",
+        "ATLAS_POSTGRES_RECHECK_SAME_ZERO_PROOF_REFUSED");
+      checks.push("atlas_postgres_recheck_requires_existing_zero_proof_and_accepts_the_same_proof");
 
       // The columns' check refuses what no intent may hold, and the append-only guard refuses any change.
       const nothingVersion = (await admin.query<{ claim_version_id: string; finding_id: string }>(
@@ -4906,6 +5131,102 @@ async function migrateAsTheImageBefore0041(adminUrl: string, schema: string): Pr
   } finally {
     client.release();
     await pool.end();
+  }
+}
+
+export async function verifyAtlasPlacementOverrideOrder(context: {
+  adminUrl: string; reviewUrl: string; readerUrl: string; schema: string; checks: string[];
+}): Promise<void> {
+  const { adminUrl, reviewUrl, readerUrl, schema, checks } = context;
+  const publications = new PostgresAtlasPublicationStore({ connectionString: reviewUrl, schema });
+  const placements = new PostgresAtlasPlacementStore({ connectionString: reviewUrl, schema });
+  const classifications = new PostgresAtlasClassificationStore({ connectionString: reviewUrl, schema });
+  const source = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+  const review = new PostgresAtlasReviewStore({ connectionString: reviewUrl, schema });
+  const runner = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore({ connectionString: adminUrl, schema }));
+  let instant = Date.parse("2026-12-25T01:00:00Z");
+  const tick = () => new Date(instant += 1_000).toISOString();
+  const card = 7887, digest = atlasCardSha256(card);
+  const placementReview = new AtlasPlacementReview({ placements, publications, classifications,
+    readerPages: true, now: () => new Date(tick()) });
+  try {
+    const wording = "An invented placement-order finding about zentarine.";
+    const [published] = await publications.publish({ cardNumber: card, cardSha256: digest,
+      findings: [{ findingNumber: 1, state: "unreviewed", atlasNumber: null, heldBecause: null, published: {
+        schema: ATLAS_PUBLICATION_SCHEMA, topic: ATLAS_TOPIC, claim: wording, certainty: "moderate",
+        applies_to: "Adults with an invented condition", kind: null, subject: null, subject_type: null,
+        direction: null, numbers: null, searches: null, sources: ["10.0000/synthetic-placement-order"],
+        why_not_usual: "An invented result.", what_would_change_it: "An invented trial.",
+        verified_bases: [], saved_on: "2026-12-25", askrigor_version: "0.1.0",
+      } }], publishedAt: tick(), revive: false });
+    assert(published !== undefined, "ATLAS_OVERRIDE_PUBLICATION_FIXTURE");
+    const p = published.publicationNumber;
+    await classifications.save({ cardNumber: card, cardSha256: digest, findingNumber: 1,
+      places: { problem: { type: "place", key: "gut-health", reason: "Invented outcome" },
+        kind: { type: "does_not_apply" } }, placeKeys: ["gut-health"], problems: [], declaredAt: tick() });
+    const clearP = () => placements.setPlacements([{ itemNumber: p, categoryKey: null, subcategoryKey: null }], tick());
+    await clearP();
+    const prepared = prepareAtlasFindingIntent(atlasAccept({ wording, bases: ["full_text_audit"],
+      sources: [atlasSource("10.0000/synthetic-placement-order", tick())] }));
+    const accepted = await review.decide({ reviewerRole: "primary", cardNumber: card, itemKind: "finding",
+      itemNumber: 1, decision: "accepted", cardSha256: digest,
+      publicationSha256: atlasHex("synthetic-placement-order-publication"),
+      ownerReason: null, decidedAt: tick(), intent: { intentId: deterministicUuid("synthetic-placement-order-intent"), ...prepared },
+      recheckedPublicNumber: null });
+    const f = accepted.publicNumber;
+    assert(f !== null && f !== undefined, "ATLAS_OVERRIDE_ACCEPTED_NUMBER_MISSING");
+    const promoted = await runner.promoteAccepted();
+    assert(promoted.failed.length === 0 && promoted.result.status === "promoted", "ATLAS_OVERRIDE_PROMOTION_FAILED");
+    await publications.decide({ cardNumber: card, findingNumber: 1, state: "accepted", atlasNumber: f, decidedAt: tick() });
+    const home = "sleep";
+    await placements.setPlacements([{ itemNumber: f, categoryKey: "health", subcategoryKey: home }], tick());
+    const page = () => loadAtlasFinding(source, p, { includePlacement: true });
+    const unplaced = async () => {
+      let cursor: string | undefined;
+      do {
+        const result = await placementReview.run({ action: "list_unplaced", cursor });
+        assert(result.ok && result.placements !== undefined, "ATLAS_OVERRIDE_UNPLACED_READ_FAILED");
+        if (result.placements.unplaced.some(row => row.publication === p)) return true;
+        cursor = result.placements.nextCursor ?? undefined;
+      } while (cursor !== undefined);
+      return false;
+    };
+    assert((await page())?.placement?.home.key === home && !(await unplaced()),
+      "ATLAS_OVERRIDE_F_HOME_MUST_SUPERSEDE_EARLIER_P_CLEAR");
+    await clearP();
+    const cleared = await page();
+    assert(cleared !== undefined && cleared.placement === undefined && await unplaced(),
+      "ATLAS_OVERRIDE_LATER_P_CLEAR_MUST_SUPERSEDE_F_HOME");
+    checks.push("atlas_placement_clear_then_accept_and_place_f_then_clear_p");
+  } finally {
+    await Promise.allSettled([publications.close(), placements.close(), classifications.close(), source.close(),
+      review.close(), runner.close()]);
+  }
+}
+
+export async function verifyAtlasForgottenUnpublishedClassification(context: {
+  adminUrl: string; reviewUrl: string; schema: string; checks: string[];
+}): Promise<void> {
+  const { adminUrl, reviewUrl, schema, checks } = context;
+  const admin = new Pool({ connectionString: adminUrl, max: 1 });
+  const declarations = new PostgresAtlasClassificationStore({ connectionString: reviewUrl, schema });
+  const review = new PostgresAtlasReviewStore({ connectionString: reviewUrl, schema });
+  const card = 7888, digest = atlasCardSha256(card);
+  const at = "2026-12-25T01:05:00Z";
+  const sidecarExists = async () => (await admin.query(
+    `SELECT 1 FROM ${schema}.atlas_classifications WHERE card_number=$1 AND card_sha256=$2`, [card, digest])).rowCount === 1;
+  try {
+    await declarations.save({ cardNumber: card, cardSha256: digest, findingNumber: 1,
+      places: { problem: { type: "place", key: "gut-health", reason: "Invented outcome" },
+        kind: { type: "does_not_apply" } }, placeKeys: ["gut-health"], problems: [], declaredAt: at });
+    assert(await sidecarExists() && (await admin.query(
+      `SELECT 1 FROM ${schema}.atlas_publications WHERE card_sha256=$1`, [digest])).rowCount === 0,
+      "ATLAS_FORGET_UNPUBLISHED_DECLARATION_FIXTURE");
+    await review.forgetCards([card], "2026-12-25T01:06:00Z");
+    assert(!(await sidecarExists()), "ATLAS_FORGET_UNPUBLISHED_DECLARATION_REMAINS");
+    checks.push("atlas_forget_card_without_publication_erases_classification");
+  } finally {
+    await Promise.allSettled([admin.end(), declarations.close(), review.close()]);
   }
 }
 

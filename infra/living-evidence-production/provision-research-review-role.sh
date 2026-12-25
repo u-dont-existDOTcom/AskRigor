@@ -168,6 +168,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.show_atlas_publications(text[], text[]
   TO askrigor_research_review;
 -- AskRigor#477 stage 1 (migration 0037): forget_card erases the dossiers of the research thread it forgets, by its
 -- thread key alone (never by a card number, which several people's saves share).
+GRANT EXECUTE ON FUNCTION living_evidence.reader_holds_copy(text) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.erase_dossier_privacy_history(text)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.erase_research_dossiers(text, timestamptz)

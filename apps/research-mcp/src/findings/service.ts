@@ -449,12 +449,15 @@ export class FindingsSaveService {
       });
       // Keep each declaration at its original finding's kept ordinal. The strict card/digest never changes.
       // Do this after the queue confirms the card, before asynchronous publishing. A failed sidecar is advisory.
-      if (context.classification?.length && queued.classificationIdentityMismatch) {
+      // A card-level misplaced declaration is a diagnostic, not a finding sidecar.
+      const classifiedFindings = context.classification?.filter(
+        (entry): entry is ClassificationEntry & { index: number } => entry.index !== null);
+      if (classifiedFindings?.length && queued.classificationIdentityMismatch) {
         try { context.onClassificationFailure?.("different_card"); } catch { /* advisory */ }
-      } else if (context.classification?.length) {
+      } else if (classifiedFindings?.length) {
         try {
           if (!this.options.classifications) throw new Error("classification_store_unavailable");
-          for (const entry of context.classification) {
+          for (const entry of classifiedFindings) {
             const ordinal = stored.kept.indexOf(entry.index);
             if (ordinal < 0) continue;
             const { places, topic_tags } = entry.declaration;
