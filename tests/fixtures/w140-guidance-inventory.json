@@ -1,6 +1,6 @@
 {
   "absence-searches.ts": "350298ce61d1f63a363c0e460ee5bbf7d1121d64ec956d3938ca690604896d4f",
-  "account-preferences.ts": "3837a30ad8d650052a0c353156d93165d530a5ca53bd1e300fcd31b260c02cc3",
+  "account-preferences.ts": "ea8945819f2fbcf46cdc3ef76c2a151a8085d52ff63534356ffdc2875994c840",
   "atlas/lookup-tool.ts": "85efcdd1bcd6ac70b7773e0bedcead1450816b7b261490f24018c32ad4d6b73e",
   "atlas/person-claims.ts": "eba7d6c336fa2e8fac7addba5cb60a07c752a9cf76eabb562fd6ba342801bda4",
   "atlas/person-reading.ts": "ddb73087a7f3fc7dbe90bb9f4a5f021f3fb3e6bcd0722adb41988e74d49b1b83",
@@ -23,7 +23,7 @@
   "owner-pointers.ts": "c6e4c0c8b81156161e489f5bd9f671ed3199f63b707f6d5d06237ba1dcecf6d2",
   "plain-guidance.ts": "43e667e643db82122c405658e9bf1e4cc3822170a85d67c7d4f543601695a7be",
   "reading-summary.ts": "2d2522b77d2f48b45c50ca0ad32301b00321177e6d1520b31e0099ce63be6d7f",
-  "register-tools.ts": "96fcc58c79fa208ba0beab61554c1a86e161a4620531ff9debd0fc117c2fec67",
+  "register-tools.ts": "39c79e5cade8f5f53b1bf50330388118496ffa59d7791738647324cd5f835497",
   "research-call-recording.ts": "b8cb4f43e5c46afd7f8442e39b87b00f5c3bc5fcade9bb23aff17ffc04726af9",
   "research-contribution-review-tool.ts": "93baa3c2c22344a93118b58856ac1673a3f7daeb265b5e3f35f36f064d40616e",
   "research-contributor-access-tool.ts": "8a06c1a5d180cb67797931ec9cd74e4feca2fc63bc251770ad6383b2a51523f5",
@@ -41,5 +41,5 @@
   "sense-check.ts": "92d4d1c235f7ba556700c0cec4d879b911dc27122d25083404707ad5d412c697",
   "source-reading.ts": "181e6e55bed1acaea12634696938f3c6f84555bced624776a4a9f2cc6a866cc8",
   "tool-list-currency.ts": "3132af22c4e8631fa182213c5fe5e731004ead3c2fde100f73b81e839f7d647b",
-  "tool-result.ts": "e9f46130bb985f6facb80deedc5b776ca30c5aec8a8c4df8f34205ef2c9d80d8"
+  "tool-result.ts": "016a546c39d56a3fdc0cd13e9677ade86d22970f3626508b6a01fa2bd239d42a"
 }

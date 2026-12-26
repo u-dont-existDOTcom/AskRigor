@@ -151,9 +151,9 @@ export function isChatGptCall(extra: unknown): boolean {
  * may cover a whole block or only the exact directions in a mixed summary. */
 const declaredGuidance = new WeakMap<object, readonly string[]>();
 // A request-local declaration for authored directions composed into mixed text.
-const guidanceScope = new AsyncLocalStorage<Set<string>>();
+const guidanceScope = new AsyncLocalStorage<{ parts: Set<string>; chatGpt: boolean }>();
 export function guidancePart<T extends string | undefined>(value: T): T {
-  if (value?.trim()) guidanceScope.getStore()?.add(value.trim());
+  if (value?.trim()) guidanceScope.getStore()?.parts.add(value.trim());
   return value;
 }
 export const DELIVERY_GUIDANCE_FIELD = "ai_guidance";
@@ -188,7 +188,7 @@ function missingGuidance(result: CallToolResult): string[] {
   const missing: string[] = [];
   for (const block of result.content) {
     if (block.type !== "text") continue;
-    for (const declared of new Set([...(declaredGuidance.get(block) ?? []), ...(guidanceScope.getStore() ?? [])])) {
+    for (const declared of new Set([...(declaredGuidance.get(block) ?? []), ...(guidanceScope.getStore()?.parts ?? [])])) {
       const text = declared.trim();
       // A decorator can remove or replace a block. Only deliver a direction that
       // actually stands in the text, not one from an earlier state of the result.
@@ -275,9 +275,12 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
  * its structured content that resultForClient adds for a client that reads only text. A client that reads the
  * structured content alone, as Claude Code does, reads less.
  */
-export function clientResultBytes(result: CallToolResult): number {
+export function clientResultBytes(result: CallToolResult, chatGpt = guidanceScope.getStore()?.chatGpt ?? true): number {
   const text = result.content.reduce((sum, block) => sum + (block.type === "text" ? Buffer.byteLength(block.text, "utf8") : 0), 0);
-  return text + (result.structuredContent === undefined ? 0 : Buffer.byteLength(JSON.stringify(result.structuredContent), "utf8"));
+  // The existing raw-result budgets must include the extra structured delivery
+  // before making optional additions. ChatGPT keeps its old budget exactly.
+  const structured = chatGpt ? result.structuredContent : guidanceStructuredContent(result);
+  return text + (structured === undefined ? 0 : Buffer.byteLength(JSON.stringify(structured), "utf8"));
 }
 
 /** The content with a sentence added to its first text block, the summary. */
@@ -316,7 +319,7 @@ export function forTextClients<Input, Extra>(
   acceptsGuidanceOnly = true,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
-  return async (input, extra) => guidanceScope.run(new Set(), async () =>
+  return async (input, extra) => guidanceScope.run({ parts: new Set(), chatGpt: isChatGptCall(extra) }, async () =>
     resultForClient(tool, await recorded(input, extra), isChatGptCall(extra), acceptsGuidanceOnly));
 }
 

@@ -5491,7 +5491,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ai_guidance: _deliveryGuidance, ...route } = value as typeof value & { gemini_receipt?: string; ai_guidance?: string[] };
   if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
   }
