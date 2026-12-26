@@ -1,4 +1,7 @@
 import { registryBylineGuidance } from "./reading-summary.js";
+import { splitAtlasClassificationCall, classificationProblems, type ClassificationEntry } from "./atlas/classification.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "./atlas/classification-guidance.js";
+import { atlasReaderPagesEnabledFromEnv } from "./config.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -20,7 +23,7 @@ import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
 import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
-import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
+import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupRuntimeOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
 import { atlasNearFinder, type AskRigorHoldsOptions } from "./askrigor-holds.js";
 import { OWNER_POINTERS } from "./owner-pointers.js";
@@ -2632,6 +2635,7 @@ function defineResearchOperations(
     },
     async (input) => atlasLookupToolResult(input, {
       source: options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+      readerPages: atlasReaderPagesEnabledFromEnv(),
       reader: options.atlasLookupReader ?? RESEARCH_FRONTIER_READER,
       ...(researchReceiptSecretFromEnv() === undefined ? {} : { receipt: { secret: researchReceiptSecretFromEnv()! } }),
     }),
@@ -2684,6 +2688,7 @@ function defineResearchOperations(
       researchReviewer: () => configuredReviewer(options),
       // The owner, 14 Nov 2026: what AskRigor already holds for a registered question, for every account.
       askrigorHolds: ASKRIGOR_HOLDS,
+      atlasClassification: atlasReaderPagesEnabledFromEnv() && (options.findingsLibrary ?? findingsLibraryEnabledFromEnv()),
       // AskRigor#477 stage 1: plan_research asks for the research dossier where one can be saved.
       ...(options.researchDossiers === undefined ? {} : { researchDossiers: true }),
       // AskRigor#477 stage 2: stage 2's declarations in the shape only while public dossiers are on.
@@ -3277,8 +3282,9 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
-        : { ordinary: rawInput, envelope: undefined };
+      const classification = splitAtlasClassificationCall(rawInput as Record<string, unknown>);
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(classification.input)
+        : { ordinary: classification.input, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3610,6 +3616,7 @@ function defineResearchOperations(
       // the receipt signs who made the readings, and the saved card's stamp and its findings' pages say so.
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
+      const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !cardDossierSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
@@ -3643,6 +3650,8 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
+          ...(classification.entries.length ? {classification: classification.entries,
+            onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
@@ -3687,8 +3696,12 @@ function defineResearchOperations(
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
-        result.findings_card.problems = [...result.findings_card.problems, cardReminder];
+        result.findings_card.problems = [...result.findings_card.problems, cardReminder,
+          ...(atlasReaderPagesEnabledFromEnv() ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])];
       }
+      const atlasDeclarationNotes = [...classificationProblems(classification.entries),
+        ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+      if (atlasDeclarationNotes.length) result.notes = [...(result.notes ?? []), ...atlasDeclarationNotes];
       // The privacy notice says a card's id lets its deletion be requested, and a kept copy's does too.
       if (keptCardId !== undefined && result.finalization_receipt !== undefined) {
         const line = findingsKeptLine(keptCardId);
@@ -4197,7 +4210,9 @@ function registerFindingsSave(
       if (checked?.ok === true && checked.kind === "finalization" && checked.claims.fs === "off") {
         return reply({ status: "call_saving_off", retryable: false });
       }
-      return reply(await (options.findingsSave ?? saveResearchFindings)({
+      const entries = (input as typeof input & { atlasClassificationEntries?: ClassificationEntry[] }).atlasClassificationEntries ?? [];
+      const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
+      const saved = await (options.findingsSave ?? saveResearchFindings)({
         findings_card: input.findings_card,
         finalization_receipt: input.finalization_receipt,
         contributor: account.accountKey,
@@ -4207,7 +4222,14 @@ function registerFindingsSave(
         toolCatalogSha256: toolCatalogSha256(),
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
-      }));
+        ...(entries.length ? {classification: entries,
+          onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
+      });
+      const response = reply(saved);
+      const problems = [...classificationProblems(entries),
+        ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
+      if (problems.length) response.content.push({ type: "text", text: problems.join(" ") });
+      return response;
     },
   );
 }
@@ -6241,6 +6263,7 @@ function collectResearchOperations(
           selection_guide: z.string().optional(),
         })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
+        : name === "search_research_frontiers" ? atlasLookupRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
         : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"

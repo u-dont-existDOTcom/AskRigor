@@ -1,3 +1,4 @@
+import { splitAtlasClassificationCall } from "./atlas/classification.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -503,6 +504,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    tagCorrection: z.object({item:z.string().trim().toUpperCase().regex(/^[PF]-[1-9][0-9]{3,}$/u),
+      topic_tags:z.unknown()}).strict().optional()
+      .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
+    classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
+      .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
     reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
@@ -516,7 +522,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "clear_challenge: P numbers, up to 100."),
     // Owner answer 229a: where items sit under Health.
     placements: placementsInputSchema.optional()
-      .describe("With place_items: [{item, subcategory}], 1 to 200 entries; subcategory a key list_unplaced lists, or null."),
+      .describe("With place_items: [{item, subcategory, also_in?}], 1 to 200 entries. Use a home key or null, and up to two extra keys from list_unplaced."),
     // Owner answer 229a: people's reports.
     reportState: z.enum(["received", "published", "held", "refused"]).optional()
       .describe("With list_reports: the state to list; received (the check's queue) by default."),
@@ -575,7 +581,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // Atlas Release B (Fable's recheck): the owner's notice to acknowledge.
     claimSource: claimSourceInputSchema.optional().describe("record_claim_source: P-number, exact sentence and 1–4 sources " +
       "with fixed name, HTTPS link, place, confirming words and exact part; remove_claim_source: P-number and sentenceKey. " +
-      CLAIM_SOURCE_GUIDANCE + " list_claim_sources takes no claimSource."),
+      CLAIM_SOURCE_GUIDANCE + " list_claim_sources: omit claimSource for short rows; give publicationNumber for private detail, or copy the returned claimSourcePage.nextCall."),
     personNotice: personNoticeNumberSchema.optional()
       .describe("With ack_person_notice, which needs it: the notice's number, as list_person_notices gives it."),
   },
@@ -850,7 +856,9 @@ export function withLaterInputs(
     publishedInputSchema: publication,
     runtimeSchema,
     execute: async (supplied, extra) => {
-      const raw = withoutResearchRecordInputs(supplied);
+      const ordinary = withoutResearchRecordInputs(supplied);
+      const classification = tool === "save_research_findings" ? splitAtlasClassificationCall(ordinary) : undefined;
+      const raw = classification?.input ?? ordinary;
       if (runtime.handler === "merges") return execute(raw, extra);
       if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
         return inputError(["Give study_checks only in later_inputs."]);
@@ -905,7 +913,7 @@ export function withLaterInputs(
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(parsed.data, extra);
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
     },
   };
 }

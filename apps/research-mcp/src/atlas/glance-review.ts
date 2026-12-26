@@ -9,7 +9,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
-import { HEALTH } from "./health-tree.js";
+import { HEALTH, READER_HEALTH } from "./health-tree.js";
 import { sourceIdentifierOf } from "./page-data.js";
 import { opensYouTube } from "./page-guard.js";
 import { reportTextProblem } from "./report-pages.js";
@@ -31,11 +31,14 @@ export const ATLAS_GLANCE_OUTCOMES = ["glance_row_proposed", "glance_rows_listed
 export type AtlasGlanceOutcome = typeof ATLAS_GLANCE_OUTCOMES[number];
 
 const SUBCATEGORY_KEYS = HEALTH.subcategories.map(({ key }) => key) as [string, ...string[]];
+const PROBLEM_KEYS = READER_HEALTH.subcategories.filter(p=>p.group==="problem").map(p=>p.key) as [string,...string[]];
+const readerPlaceInstruction = "For a reader page, also give readerProblem, the problem's exact key. Keep subcategory as the best old-reader place. Problem keys: " + PROBLEM_KEYS.join(", ") + ".";
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 /** later_inputs.glanceRow on propose_glance_row. */
 export const glanceRowInputSchema = z.object({
   subcategory: z.enum(SUBCATEGORY_KEYS).describe("The problem's subcategory under Health, by key."),
+  readerProblem: z.enum(PROBLEM_KEYS).optional(),
   rowClass: z.enum(ATLAS_GLANCE_CLASSES).describe("controlled, practitioner (a named person's published outcome " +
     "series), programme, lead (a historical lead worth chasing) or failed (what failed or harmed)."),
   what: text(ATLAS_GLANCE_LIMITS.what).describe("What it is: the treatment, practitioner or programme, and the problem."),
@@ -108,16 +111,16 @@ const viewOf = (row: AtlasGlanceRow): AtlasGlance["rows"][number] => ({ row: row
   limits: row.limits, sources: [...row.sources], namesAPerson: row.namesAPerson, state: row.state });
 
 export class AtlasGlanceReview {
-  constructor(private readonly deps: { glance: AtlasGlanceStore; now: () => Date }) {}
+  constructor(private readonly deps: { glance: AtlasGlanceStore; now: () => Date; readerPages?: boolean }) {}
 
   async run(request: AtlasGlanceRequest): Promise<AtlasGlanceResult> {
     switch (request.action) {
       case "propose_glance_row": return await this.propose(request.glanceRow);
       case "list_glance_rows": {
-        const rows = await this.deps.glance.inspect(request.glanceState ?? "proposed", undefined, 50);
-        return { ok: true, outcome: "glance_rows_listed", text: rows.length === 0 ? `No ${request.glanceState ?? "proposed"} rows.`
+        const rows = await this.deps.glance.inspect(request.glanceState ?? "proposed", undefined, 50,this.deps.readerPages === true);
+        return { ok: true, outcome: "glance_rows_listed", text: (rows.length === 0 ? `No ${request.glanceState ?? "proposed"} rows.`
           : rows.map((row) => `${row.publicId} (${row.rowClass}, ${row.subcategoryKey}${row.namesAPerson ? ", names a person" : ""}): ` +
-            `${row.what}`).join("\n"), glance: { rows: rows.map(viewOf), changed: null } };
+            `${row.what}`).join("\n")) + (this.deps.readerPages ? "\n"+readerPlaceInstruction : ""), glance: { rows: rows.map(viewOf), changed: null } };
       }
       case "show_glance_row":
       case "withdraw_glance_row": return await this.change(request);
@@ -130,9 +133,11 @@ export class AtlasGlanceReview {
     const problems = glanceRowProblems(parsed.data);
     if (problems.length > 0) return failure("invalid_request", `Nothing was stored. ${problems.join("; ")}.`);
     const row = parsed.data;
+    if (row.readerProblem !== undefined && !this.deps.readerPages) return failure("invalid_request","readerProblem is not enabled.");
     const id = await this.deps.glance.propose({ categoryKey: HEALTH.key, subcategoryKey: row.subcategory,
       rowClass: row.rowClass, what: row.what, result: row.result, comparison: row.comparison, followUp: row.followUp,
-      limits: row.limits, sources: row.sources, namesAPerson: row.namesAPerson }, this.deps.now().toISOString());
+      limits: row.limits, sources: row.sources, namesAPerson: row.namesAPerson,
+      ...(row.readerProblem === undefined ? {} : {readerProblem:row.readerProblem}) }, this.deps.now().toISOString());
     return { ok: true, outcome: "glance_row_proposed", text: `${id} is stored privately. It shows only after the ` +
       `owner's yes for it (show_glance_row with confirm: true)${row.namesAPerson ? "; it names a person, so it must " +
         "hold published outcomes only, never an allegation about anyone" : ""}.`,

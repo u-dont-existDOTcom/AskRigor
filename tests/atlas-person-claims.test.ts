@@ -407,3 +407,19 @@ describe("disputes (design 4.6; Fable's changes 3 and 7, and its point 2.3)", ()
       sentence: "Sentence 27." });
   });
 });
+
+describe("W57 list verdict is separate from sentence labels", () => {
+  it("binds the verdict to exactly the grouped list and keeps valid sentences when verdict is absent or malformed", () => {
+    const finding=personFinding({claim:Array.from({length:137},(_,i)=>`Invented test claim ${i+1}.`).join(" ")});
+    const tags=Array.from({length:5},(_,i)=>({name:`Fixture tag ${i}`,other_names:Array.from({length:10},(_,j)=>`Alias ${i} ${j}`)}));
+    const bundle=personBundleOf(finding,[],null,tags);
+    expect(bundle.topic_tags).toEqual(tags);
+    expect(bundle.sentences.length).toBeLessThanOrEqual(150);
+    const r=bundle.sentences.map(({n})=>`${n}|none`);
+    expect(parsePersonReply({r,tag_verdict:"person"},finding,bundle)).toMatchObject({ok:true,tagReading:{tags,label:"person"}});
+    for(const tag_verdict of [undefined,"not a label",{}]) {
+      expect(parsePersonReply({r,tag_verdict},finding,bundle)).toMatchObject({ok:true,tagReading:null});
+    }
+    expect(personBundleOf(finding,[])).not.toHaveProperty("topic_tags");
+  });
+});
