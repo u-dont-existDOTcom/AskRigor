@@ -80,6 +80,65 @@ export async function readTraditionCatalog(reads: AtlasPageReads): Promise<Tradi
 }
 export const loadTraditionCatalog = (source: AtlasPageSource) => source.read(readTraditionCatalog);
 
+
+// A cached catalogue is only the already gated public projection. A direct finding still checks its
+// own binding in the same database snapshot as the finding, even while the other sections are cached.
+export async function catalogForFinding(reads: AtlasPageReads, catalog: TraditionCatalog, item: string): Promise<TraditionCatalog> {
+  if (!catalog.sections.some(section => section.entries.some(entry => entry.finding.publicationNumber === item))) return catalog;
+  const candidate = (await readTraditionCandidates(reads, [item])).get(item);
+  const stillCurrent = (entry: TraditionEntry) => entry.finding.publicationNumber !== item ||
+    candidate?.identity.binding === entry.binding;
+  const sections = catalog.sections.flatMap(section => {
+    const entries = section.entries.filter(stillCurrent);
+    return entries.length >= TRADITION_MIN_FINDINGS ? [{ ...section, entries }] : [];
+  });
+  const shown = (entry: TraditionEntry) => sections.some(section => section.entries.includes(entry));
+  return { sections, comparisons: catalog.comparisons.filter(comparison => shown(comparison.tcm) && shown(comparison.ccm)) };
+}
+
+export const TRADITION_CATALOG_TTL_MS = 10_000;
+/** Process-local, one load at a time. Age is measured from the start of the database read, not its reply.
+ * A change or expiry drops the kept result; a read begun before a change cannot refill the cache. */
+export class AtlasTraditionCatalogCache {
+  private kept: { catalog: TraditionCatalog; expiresAt: number; timer: ReturnType<typeof setTimeout> } | undefined;
+  private pending: { promise: Promise<TraditionCatalog>; expiresAt: number } | undefined;
+
+  constructor(private readonly now: () => number = () => performance.now()) {}
+
+  private dropKept(): void {
+    if (this.kept !== undefined) clearTimeout(this.kept.timer);
+    this.kept = undefined;
+  }
+
+  clear(): void {
+    this.dropKept();
+    this.pending = undefined;
+  }
+
+  async get(load: () => Promise<TraditionCatalog>): Promise<TraditionCatalog> {
+    const now = this.now();
+    if (this.kept !== undefined && now < this.kept.expiresAt) return this.kept.catalog;
+    this.dropKept();
+    if (this.pending !== undefined && now < this.pending.expiresAt) return await this.pending.promise;
+    const expiresAt = now + TRADITION_CATALOG_TTL_MS;
+    const promise = Promise.resolve().then(load).then(catalog => {
+      const remaining = expiresAt - this.now();
+      if (this.pending?.promise === promise && remaining > 0) {
+        const timer = setTimeout(() => {
+          if (this.kept?.timer === timer) this.kept = undefined;
+        }, Math.min(remaining, TRADITION_CATALOG_TTL_MS));
+        timer.unref();
+        this.kept = { catalog, expiresAt, timer };
+      }
+      return catalog;
+    }).finally(() => {
+      if (this.pending?.promise === promise) this.pending = undefined;
+    });
+    this.pending = { promise, expiresAt };
+    return await promise;
+  }
+}
+
 /** Per HTTP request, after rate limiting. Never used when the switch is off. */
 export const atlasTraditionsContext = new AsyncLocalStorage<{ catalog?: TraditionCatalog }>();
 export function traditionCatalogKey(catalog: TraditionCatalog | undefined): string {

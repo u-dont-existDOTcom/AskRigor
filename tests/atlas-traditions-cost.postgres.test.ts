@@ -148,6 +148,9 @@ describe.skipIf(URL === undefined)("W121 real PostgreSQL Traditions request cost
           const before = off.reads();
           expect((await off.get(cached)).body).not.toContain('href="/atlas/traditions"');
           expect(off.reads()).toBe(before);
+          const warmOn = on.reads();
+          expect((await on.get(cached)).status).toBe(200);
+          expect(on.reads()).toBe(warmOn); // the warm catalogue plus HTML cache need no database read
           for (const route of [
             { name: "cached topics", path: cached, cold: false, offStatus: 200 },
             { name: "first-load section", path: section, cold: true, offStatus: 404 },

@@ -13,7 +13,7 @@ import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, InMemoryAtlasTr
 import { shownFindings } from "../apps/research-mcp/src/atlas/page-data.js";
 import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { AtlasTraditionReview, traditionEditSchema } from "../apps/research-mcp/src/atlas/traditions-review.js";
-import { loadTraditionCatalog, readTraditionCandidates } from "../apps/research-mcp/src/atlas/traditions-data.js";
+import { AtlasTraditionCatalogCache, loadTraditionCatalog, readTraditionCandidates, type TraditionCatalog } from "../apps/research-mcp/src/atlas/traditions-data.js";
 import { ATLAS_TRADITIONS, traditionsPath } from "../apps/research-mcp/src/atlas/traditions-tree.js";
 import { ATLAS_READER_CSS, findingPath } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -94,8 +94,9 @@ async function fixture(counts=[4,4,4,4]) {
     readsOfLabels:()=>readsOfLabels};
 }
 async function withServer<T>(source:AtlasPageSource,readerPages:boolean,traditions:boolean,
-  work:(get:(path:string)=>Promise<{status:number;body:string}>)=>Promise<T>):Promise<T>{
-  const handler=createAtlasPagesHandler({enabled:true,source,readerPages,traditions,signal:new AtlasChangeSignal()});
+  work:(get:(path:string)=>Promise<{status:number;body:string}>)=>Promise<T>,
+  options:{signal?:AtlasChangeSignal;now?:()=>number}={}):Promise<T>{
+  const handler=createAtlasPagesHandler({enabled:true,source,readerPages,traditions,signal:new AtlasChangeSignal(),...options});
   const server=createAskRigorHttpServer({publicServerEnabled:false,atlasPagesHandler:handler});
   await new Promise<void>(resolve=>server.listen(0,"127.0.0.1",resolve));
   try {
@@ -114,9 +115,13 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
   const catalog=await loadTraditionCatalog(f.source);
   expect(catalog.sections.map(s=>s.entries.length)).toEqual([4,4,4,5]);
   expect(catalog.comparisons).toHaveLength(1);
+  const signal=new AtlasChangeSignal();
   await withServer(f.source,true,true,async get=>{
     const index=await get(traditionsPath());
     expect(index.status).toBe(200);
+    expect(index.body).toContain("What traditional medicine got right, what modern research corrects, and what nobody has tested the way the tradition uses it.");
+    expect(index.body).toContain("The medical tradition of Tibet and the Himalayas, called Sowa Rigpa. Each finding names the practice or preparation that was tested.");
+    expect(index.body.replace(/&#39;|&#x27;|&apos;/g,"'")).toContain("Ayurveda is the main traditional medicine of India: its old texts, home use and today's products. Siddha is a separate Tamil system from southern India.");
     for(const section of W121_SECTIONS){
       expect(index.body).toContain(traditionsPath(section.key));
       const page=await get(traditionsPath(section.key));
@@ -134,10 +139,11 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
     expect(detail.body).toContain(traditionsPath("tcm"));
     expect(detail.body).toContain(traditionsPath("ccm"));
     f.pubs[0]!.kept=true; f.canonical[1]!.label="withdrawn";
+    signal.announce();
     expect((await get(traditionsPath(W121_SECTIONS[0]!.key))).status).toBe(404);
     expect((await get(traditionsPath())).body).not.toContain(traditionsPath(W121_SECTIONS[0]!.key));
     expect((await get(findingPath(number(2)))).body).not.toContain(line(2));
-  });
+  },{signal});
   for(const [reader,on] of [[true,false],[false,true],[false,false]] as const){
     const before=f.readsOfLabels();
     await withServer(f.source,reader,on,async get=>{
@@ -149,6 +155,70 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
     expect(f.readsOfLabels()).toBe(before);
   }
 });
+it("W121: the shared catalogue expires at ten seconds, drops on the own signal, and never relabels a changed detail",async()=>{
+  const f=await fixture();
+  const signal=new AtlasChangeSignal();
+  let clock=Date.parse(time);
+  const here=traditionsPath(W121_SECTIONS[0]!.key);
+  await withServer(f.source,true,true,async get=>{
+    const before=f.readsOfLabels();
+    expect((await get("/atlas/topics")).status).toBe(200);
+    expect((await get(here)).body).toContain(line(0));
+    expect(f.readsOfLabels()).toBe(before+1);
+    // A write by another process: the shared section may retain the old public label until expiry,
+    // but a direct detail still checks its current binding and never shows the old label.
+    f.canonical[0]!.versionNumber++;
+    f.canonical[1]!.label="withdrawn";
+    clock+=9_999;
+    expect((await get(here)).body).toContain(line(0));
+    const detail=await get(findingPath(number(0)));
+    expect(detail.status).toBe(200);
+    expect(detail.body).not.toContain(line(0));
+    expect(f.readsOfLabels()).toBe(before+1);
+    clock+=1;
+    expect((await get(here)).status).toBe(404);
+    expect(f.readsOfLabels()).toBe(before+2);
+    f.canonical[0]!.versionNumber--;
+    f.canonical[1]!.label="checked";
+    signal.announce();
+    expect((await get(here)).status).toBe(200);
+    expect(f.readsOfLabels()).toBe(before+3);
+  },{signal,now:()=>clock});
+});
+
+it("W121: in-flight catalogue sharing, expiry from read start, invalidation and failure",async()=>{
+  let clock=0;
+  const cache=new AtlasTraditionCatalogCache(()=>clock);
+  const old:TraditionCatalog={sections:[],comparisons:[]};
+  const fresh:TraditionCatalog={sections:[],comparisons:[]};
+  let finish!:(value:TraditionCatalog)=>void;
+  let calls=0;
+  const slow=()=>{calls++;return new Promise<TraditionCatalog>(resolve=>{finish=resolve;});};
+  const first=cache.get(slow),second=cache.get(slow);
+  await Promise.resolve();
+  expect(calls).toBe(1);
+  cache.clear();
+  expect(await cache.get(async()=>fresh)).toBe(fresh);
+  finish(old);
+  expect(await first).toBe(old);
+  expect(await second).toBe(old);
+  expect(await cache.get(async()=>old)).toBe(fresh); // a pre-signal reply did not refill
+  clock=10_000;
+  await expect(cache.get(async()=>{throw new Error("unavailable");})).rejects.toThrow("unavailable");
+  expect(await cache.get(async()=>old)).toBe(old);
+  cache.clear();
+
+  clock=20_000;
+  const expired=cache.get(slow);
+  await Promise.resolve();
+  clock=30_000;
+  expect(await cache.get(async()=>fresh)).toBe(fresh);
+  finish(old);
+  expect(await expired).toBe(old);
+  expect(await cache.get(async()=>old)).toBe(fresh); // a pre-expiry reply did not refill
+  cache.clear();
+});
+
 it("W121: when every section is thin the index and every section answer not found, without a tab",async()=>{
   const f=await fixture([2,2,2,2]);
   await withServer(f.source,true,true,async get=>{

@@ -1,4 +1,4 @@
-import { atlasTraditionsContext, loadTraditionCatalog, readTraditionCatalog, traditionCatalogKey } from "./traditions-data.js";
+import { AtlasTraditionCatalogCache, atlasTraditionsContext, catalogForFinding, loadTraditionCatalog, traditionCatalogKey } from "./traditions-data.js";
 import { renderAtlasTraditions, renderAtlasTradition } from "./traditions-pages.js";
 import { traditionsPath, traditionSectionOf } from "./traditions-tree.js";
 import { readerTrial } from "../findings/dossier.js";
@@ -21,6 +21,7 @@ import {
   researchAccountKeyForSubject,
   PostgresPublicDossierPageSource,
   PUBLIC_DOSSIER_TOPIC_LABEL_LIMIT,
+  type AtlasPageReads,
   type AtlasPageSource,
   type AtlasParticipationStore,
   type AtlasReportStore,
@@ -834,11 +835,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
   const cache = new AtlasPageCache({ ...ATLAS_PAGE_CACHE_LIMITS, ...options.cache, now: options.now });
+  const traditionCache = new AtlasTraditionCatalogCache(options.now);
+  const getTraditionCatalog = (source: AtlasPageSource) => traditionCache.get(() => loadTraditionCatalog(source)).catch(() => undefined);
   const searchIndex = new AtlasSearchIndexCache({ ...ATLAS_SEARCH_INDEX_LIMITS, ...options.searchIndex, now: options.now });
   if (options.enabled) {
     (options.signal ?? atlasChanges).subscribe(() => {
       cache.clear();
       searchIndex.clear();
+      traditionCache.clear();
     });
   }
   const participation = options.participation;
@@ -960,8 +964,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const findingPage = async (source: AtlasPageSource, publicationNumber: string, session: AtlasSession | undefined,
     now: Date, extras: { status?: 200 | 403 | 422; notice?: string | null; signedOut?: boolean; error?: string | null;
       draft?: { body: string; displayName: string } | null; before?: number } = {}): Promise<RenderedAtlasPage> => {
+    // Load outside the detail's transaction (also safe with a one-connection pool). The target's
+    // current binding is then checked inside the detail read; old cached labels cannot relabel it.
+    const catalog = traditions ? await getTraditionCatalog(source) : undefined;
     const { model, pending, traditions: detailTraditions } = await loadAtlasFindingPage(source, publicationNumber, {
-      ...(traditions ? {readTraditions:readTraditionCatalog} : {}),
+      ...(catalog === undefined ? {} : { readTraditions: (reads: AtlasPageReads) => catalogForFinding(reads, catalog, publicationNumber) }),
       now, includePlacement: options.readerPages === true, includeTags: options.readerPages === true, checkPending: extras.status === undefined,
       ...(participation === undefined ? {} : { participation: { participantKey: session?.participantKey ?? null,
         ...(extras.before === undefined ? {} : { before: extras.before }) } }),
@@ -1923,7 +1930,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       // a failed optional catalogue never prevents an ordinary Atlas page from loading.
       const traditionContext = atlasTraditionsContext.getStore();
       if (traditionContext !== undefined && source !== undefined && method !== "POST" && route.kind!=="sitemap" && route.kind!=="finding") {
-        traditionContext.catalog = await loadTraditionCatalog(source).catch(()=>undefined);
+        traditionContext.catalog = await getTraditionCatalog(source);
       }
       if (route.kind === "search") {
         // Queries are transient: no cache key, cached HTML, session inspection, account data, query log or write. The
@@ -2076,9 +2083,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             dossierCache = false;
           }
         }
-        // A withdrawal, new hold, retraction, person mark or label edit changes the visible
-        // catalogue key immediately, even across processes. Detail reads are not cached in
-        // this mode: its labels and finding must share a snapshot.
+        // The catalogue key tracks the gated public projection after the next catalogue read
+        // (at most ten seconds between processes; immediate on our signal). Detail HTML still
+        // reads afresh: the target's label binding and finding must share a snapshot.
         const cachedPage = (key: string, make: () => Promise<RenderedAtlasPage>) =>
           dossierCache && !(traditions && pageRoute.kind==="finding") ? cache.get(
             traditions ? key+"#traditions="+traditionCatalogKey(traditionContext?.catalog) : key,make) : make();

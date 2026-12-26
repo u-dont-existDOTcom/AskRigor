@@ -1863,8 +1863,8 @@ export async function loadAtlasFindingPage(
           other.publicationNumber!==publicationNumber && sharesTag(tag,tags.get(other.publicationNumber) ?? []))).map(t=>t.name);
       }
     }
-    // The direct finding and labels share the exact same public read snapshot. A failure in
-    // the optional tradition projection must not make an ordinary finding unavailable.
+    // The target finding's label binding is checked in this exact public read snapshot.
+    // A failure in the optional tradition projection must not make an ordinary finding unavailable.
     const traditions = await options.readTraditions?.(reads).catch(()=>undefined);
     const traditionLabels = traditions?.sections.flatMap(({entries})=>entries.filter(entry=>
       entry.finding.publicationNumber===publicationNumber).map(entry=>({section:entry.label.section,tradition:entry.label.tradition})));
