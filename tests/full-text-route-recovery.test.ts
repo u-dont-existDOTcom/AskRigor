@@ -608,3 +608,103 @@ describe("dated SSRN working-paper identity", () => {
     expect(output).not.toHaveProperty("coverage_receipt");
   });
 });
+
+/** W144 diagnostic only: reproduce the baseline, without changing the admission gate.
+ * All titles, authors, numbers and text below are invented; all routes are mocked. */
+describe("W144 baseline: paper identity and structural refusals", () => {
+  const noEuropePmc: NonNullable<AcquireOpenFullTextRuntime["searchEuropePmc"]> = async () => okEnvelope({
+    provider: "europe_pmc", recordType: "europe_pmc_search_result", accessStatus: "complete",
+    pagination: { exhausted: true }, returned: 0, data: []
+  });
+  const suppliedText = (text: string) => ({ url: URL, text, retrieved_via: "client_search_index" as const });
+  const ssrn = { doi: "10.2139/ssrn.9417801", title: "Trial note fixture" };
+  const repositoryUrl = "https://ssrn.com/abstract=9417801";
+  const header = ssrn.title + "\nAvery Sample\nRobin Fixture\nJuly 31, 2020\nElectronic copy available at: " + repositoryUrl;
+  const work = { DOI: ssrn.doi, title: [ssrn.title], author: [{ family: "Sample" }, { family: "Fixture" }],
+    posted: { "date-parts": [[2020, 7, 31]] }, resource: { primary: { URL: repositoryUrl } } };
+
+  it("SSRN: PDF lookup works; supplied-text-only makes no lookup and cannot establish the short-title identity; ordinal date fails the PDF fallback", async () => {
+    const fetchRegistry = vi.fn(async (_request: URL) => Response.json({ status: "ok", "message-type": "work", message: work }));
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const text = syntheticArticleText(header);
+      const rt = runtime(syntheticPdf(text), { identity: ssrn, type: "application/pdf" });
+      rt.searchEuropePmc = noEuropePmc;
+      const direct = await acquireOpenFullText({ doi: ssrn.doi, candidate_urls: [{ url: URL }] }, CONFIG, rt);
+      expect(direct.data.document_index?.source).toMatchObject({ doi: ssrn.doi,
+        version: "SSRN working paper (2020-07-31)", identity_verification: "title_match", provider: "direct_candidate" });
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      expect(String(fetchRegistry.mock.calls[0]?.[0])).toBe("https://api.crossref.org/works/" + encodeURIComponent(ssrn.doi));
+      fetchRegistry.mockClear();
+      const supplied = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(text)] }, CONFIG, rt);
+      expect(supplied.data.candidates).toMatchObject([{ state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
+        retrieval_provider: "client_search_index", limitations: expect.arrayContaining([expect.stringContaining("not found: doi")]) }]);
+      expect(supplied.data.document_index).toBeUndefined();
+      expect(fetchRegistry).not.toHaveBeenCalled();
+      const ordinal = runtime(syntheticPdf(text.replace("July 31, 2020", "July 31st, 2020")), { identity: ssrn, type: "application/pdf" });
+      ordinal.searchEuropePmc = noEuropePmc;
+      const refused = await acquireOpenFullText({ doi: ssrn.doi, candidate_urls: [{ url: URL }] }, CONFIG, ordinal);
+      expect(refused.data.candidates).toMatchObject([{ state: "IDENTITY_MISMATCH",
+        limitations: expect.arrayContaining([expect.stringContaining("date on the PDF")]) }]);
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      console.log("W144_BASELINE SSRN: standard-date PDF=FULL_TEXT_READABLE, registry=1; text-only=IDENTITY_MISMATCH, registry=0; ordinal-date PDF=IDENTITY_MISMATCH (date), registry=1");
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("NBER: identity can pass on both routes while the exact section-label body gate refuses a long numbered paper", async () => {
+    const identity = { doi: "10.3386/w9417801", title: "An invented economics paper about public transport", first_author: "Sample", year: "2006" };
+    const front = identity.title + "\nAvery Sample\nRobin Fixture\nAugust 2006";
+    const article = front + "\nAbstract\nSynthetic summary.\n1. Introduction\n" + syntheticBody("intro") +
+      "\n2. Observations\n" + syntheticBody("observations") +
+      "\n3. Estimates and comparisons\n" + syntheticBody("estimates") +
+      "\n4. Conclusion\n" + syntheticBody("conclusion") + "\nReferences\nSynthetic reference.";
+    const rt = runtime(syntheticPdf(article), { identity, type: "application/pdf" });
+    const fetchRegistry = vi.fn(async () => { throw new Error("unexpected registry request"); });
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const output = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+        candidate_texts: [suppliedText(article)] }, CONFIG, rt);
+      expect(output.data.candidates).toMatchObject([
+        { state: "PARTIAL_TEXT_READABLE", identity_verification: "title_match", sections_observed: ["discussion"], retrieval_provider: "direct" },
+        { state: "PARTIAL_TEXT_READABLE", identity_verification: "title_match", sections_observed: ["discussion"], retrieval_provider: "client_search_index" },
+      ]);
+      expect(output.data.document_index).toBeUndefined();
+      expect(fetchRegistry).not.toHaveBeenCalled();
+      console.log("W144_BASELINE NBER: direct + text=PARTIAL_TEXT_READABLE, title_match, sections=discussion, registry=0");
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it.each([["2004", "16", "56", "64"], ["2003", "15", "12", "22"]] as const)(
+    "old print %s: exact family evidence admits today; title plus mismatched online year without family does not", async (printYear, volume, first, last) => {
+      const identity = { doi: "10.1234/synthetic.print." + volume, title: "An invented article about orchard measurement", first_author: "Sample", year: "2010" };
+      const front = "Synthetic Journal (" + printYear + "), " + volume + ", " + first + " - " + last + "\n" +
+        identity.title + "\nA Sample and R Fixture";
+      const text = syntheticArticleText(front);
+      const fetchRegistry = vi.fn(async () => { throw new Error("unexpected registry request"); });
+      vi.stubGlobal("fetch", fetchRegistry);
+      try {
+        const known = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+        const accepted = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }] }, CONFIG, known);
+        expect(accepted.data.candidates).toMatchObject([{ state: "FULL_TEXT_READABLE", identity_verification: "title_match" }]);
+        const noFamily = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+        noFamily.searchEuropePmc = noEuropePmc;
+        noFamily.unpaywallRuntime = { resolve: async () => okEnvelope({
+          provider: "unpaywall", recordType: "open_access_location_resolution", accessStatus: "metadata_only",
+          pagination: { exhausted: true }, returned: 1,
+          data: { doi: identity.doi, title: identity.title, year: identity.year, is_oa: false, oa_status: "closed",
+            full_text_lead_status: "no_open_location_found", oa_locations: [] }
+        }) };
+        const refused = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+          candidate_texts: [suppliedText(text)] }, CONFIG, noFamily);
+        expect(refused.data.candidates).toMatchObject([
+          { state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
+            limitations: expect.arrayContaining([expect.stringContaining("matched: title"), expect.stringContaining("not found: doi, year")]) },
+          { state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
+            limitations: expect.arrayContaining([expect.stringContaining("matched: title"), expect.stringContaining("not found: doi, year")]) },
+        ]);
+        expect(refused.data.document_index).toBeUndefined();
+        expect(fetchRegistry).not.toHaveBeenCalled();
+        console.log("W144_BASELINE print " + printYear + ": known family=FULL_TEXT_READABLE, no family + online year=IDENTITY_MISMATCH (both routes), registry=0");
+      } finally { vi.unstubAllGlobals(); }
+    });
+});
