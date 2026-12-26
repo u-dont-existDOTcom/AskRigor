@@ -233,6 +233,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
+  withCallRecord, guidanceText, guidancePart, guidanceField, isChatGptCall, DELIVERY_GUIDANCE_FIELD,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -1376,16 +1377,16 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
   return (stopped === undefined ? "" :
     `\nThe final check stopped: ${stopped.reason === "limit"
       ? `this turn reached its limit of ${CHECK_ROUND_LIMIT} rounds`
-      : `the only steps left came back unchanged ${STUCK_AFTER_ROUNDS} rounds running`}. This is the turn's final ` +
-      "result: do not call finalize_research again in this turn, and give the answer now.") +
+      : `the only steps left came back unchanged ${STUCK_AFTER_ROUNDS} rounds running`}. ` +
+      guidancePart("This is the turn's final result: do not call finalize_research again in this turn, and give the answer now.")) +
     (result.check_report_token === undefined ? "" :
-      "\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
+      guidancePart("\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
-      "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM) +
-    "\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
+      "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM)) +
+    guidanceField("\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
     "that a step still open could change, " +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +
-    "and ends with this line, as written (in the answer's language when the answer is not in English): " +
+    "and ends with this line, as written (in the answer's language when the answer is not in English): ", "unchecked_line") +
     result.unchecked_line;
 }
 
@@ -1550,7 +1551,7 @@ function defineResearchOperations(
           });
           return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
             "Request applicable names separated by commas. An empty list means use the section itself if needed.",
-            { ok: true, protocol, manifest, index });
+            { ok: true, protocol, manifest, index }, "Request applicable names separated by commas. An empty list means use the section itself if needed.");
         }
         if (section === PROTOCOL_INDEX_SECTION) {
           if (page !== undefined && page !== 1) {
@@ -1566,11 +1567,11 @@ function defineResearchOperations(
           });
           return successfulToolResult(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
-              `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
-              "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material." +
+              guidancePart(`Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call.`) + " " +
+              guidancePart("Then load each runtime section your question needs before the step that uses it; names separated by " +
+              "commas load several in one call. Sections marked runtime: false are maintainer material.") +
               (relevantInstructions ? " " + selectionGuide(protocol) : "") +
-              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
+              (protocol === "hrp" ? "\n" + guidancePart(EFFECT_MAGNITUDE_GUIDANCE) : ""),
             {
               ok: true,
               protocol,
@@ -1615,11 +1616,11 @@ function defineResearchOperations(
           return withHrpCoreReceipt(successfulToolResult(
             (plainPage
               ? protocolPageSentence(manifest.name, manifest.version, labels, textPage.page, textPage.page_count, true) +
-                (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
-                (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
+                (protocol === "universal" ? ` ${guidancePart(UNIVERSAL_VOICE)}` : "") +
+                (textPage.complete ? "" : ` ${guidancePart(protocolNextPageSentence(textPage.page + 1, true))}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+                (textPage.complete ? "" : ` ${guidancePart(`Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)}`)) +
               (reminder ? " " + reminder : ""),
             {
               ok: true,
@@ -1696,10 +1697,10 @@ function defineResearchOperations(
         return successfulToolResult(
           (plainGuidanceForCall(options, extra)
             ? protocolPageSentence(manifest.name, manifest.version, plainLabel, textPage.page, textPage.page_count,
-              false) + (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
-              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
+              false) + (protocol === "universal" ? ` ${guidancePart(UNIVERSAL_VOICE)}` : "") +
+              (textPage.complete ? "" : ` ${guidancePart(protocolNextPageSentence(textPage.page + 1, span !== undefined))}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
-              (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+              (textPage.complete ? "" : ` ${guidancePart(`Call load_protocol again with page ${textPage.page + 1} to continue.`)}`)) +
             (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
@@ -2103,8 +2104,8 @@ function defineResearchOperations(
         // signed limit keeps discovery open until it is rerun.
         return withResearchReceipt(youtubeToolResult(
           `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
-            (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : "") +
-            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${geminiOwnYoutubeSearch}` : "") +
+            (discovery ? ` ${guidancePart(COMMUNITY_DISCOVERY_SEARCH_NOTE)}` : "") +
+            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${guidancePart(geminiOwnYoutubeSearch)}` : "") +
             (videos.length > 0 ? videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search") : ""),
           result
         ), researchReceipt("youtube_search", {
@@ -2393,7 +2394,7 @@ function defineResearchOperations(
         result = youtubeCommunityAuditFailure(input);
         failed = true;
       }
-      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${communityResearchReminder}`}`;
+      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${guidancePart(communityResearchReminder)}`}`;
       // The Custom GPT Action bounds the full audit itself.
       if (isActionCall(extra)) return youtubeToolResult(summary, result);
       // An incomplete audit still signs what it found and the searches a limit
@@ -2421,8 +2422,8 @@ function defineResearchOperations(
         const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
         // The receipt signs which videos had readable comments in this view, not whether their entire corpus was shown.
         const text = failed ? summary : read.length > 0
-          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments")}`
-          : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
+          ? `${summary} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments")}`
+          : unshown ? `${summary} ${guidancePart(MCP_COMMENTS_NOT_SHOWN)}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
       };
       const geminiBytes = (extra as ResearchOperationExtra | undefined)?.geminiResultBytes;
@@ -2432,7 +2433,7 @@ function defineResearchOperations(
           result,
           // Room for the longest text and receipt this result can carry.
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
-            `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}` +
+            `${summary} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)} ${guidancePart(MCP_COMMENTS_NOT_SHOWN)}` +
               videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments"),
             receiptFor(result.receipt.selected_video_ids)
           ),
@@ -2443,8 +2444,8 @@ function defineResearchOperations(
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
         // Never a truncated result: the client would cut it and lose the audit.
         return textOnlyToolFailure("youtube_community_audit_response_too_large",
-          "YouTube community audit could not complete: youtube_community_audit_response_too_large. Use " +
-          "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video.");
+          "YouTube community audit could not complete: youtube_community_audit_response_too_large. " + guidancePart("Use " +
+          "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video."));
       }
       return build(view, geminiBytes === undefined);
     }
@@ -2477,8 +2478,8 @@ function defineResearchOperations(
       // signed too: its limits keep discovery open. Only a failed call signs nothing.
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
-          (failed ? "" : ` ${communityResearchReminder}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`) +
-          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${geminiOwnYoutubeSearch}`) +
+          (failed ? "" : ` ${guidancePart(communityResearchReminder)}`) + (failed || !discovery ? "" : ` ${guidancePart(COMMUNITY_DISCOVERY_SEARCH_NOTE)}`) +
+          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${guidancePart(geminiOwnYoutubeSearch)}`) +
           (failed || result.candidates.length === 0 ? ""
             : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         result
@@ -2541,8 +2542,8 @@ function defineResearchOperations(
       }
       // The reminders come once the audit's comments can be used, not on its continuation pages or a failure.
       const usable = result.receipt.completion_state !== "incomplete" && result.receipt.synthesis_lock === "pass";
-      const reminders = !usable ? "" : ` ${communityResearchReminder}` +
-        (result.records_retrieved_cumulative > 0 ? ` ${VIDEO_COMMENT_MAP_REMINDER}` : "");
+      const reminders = !usable ? "" : ` ${guidancePart(communityResearchReminder)}` +
+        (result.records_retrieved_cumulative > 0 ? ` ${guidancePart(VIDEO_COMMENT_MAP_REMINDER)}` : "");
       const retrievedLine = `YouTube video audit retrieved ${result.records_retrieved_cumulative} record(s) cumulatively; this video's comments lock ${result.receipt.synthesis_lock} (this video only).`;
       const summary = `${retrievedLine}${reminders}`;
       // The Custom GPT Action bounds the full audit itself.
@@ -2591,9 +2592,9 @@ function defineResearchOperations(
         const all = shown >= result.records_retrieved_cumulative && result.receipt.synthesis_lock === "pass" &&
           result.receipt.chain_started_at_first_page && result.receipt.top_level_pagination_exhausted &&
           result.receipt.replies_reconciled && !result.continuation_recommended;
-        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
+        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)}` +
           videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
-          : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
+          : result.records_retrieved_cumulative > 0 ? `${summary} ${guidancePart(MCP_VIDEO_COMMENTS_NOT_SHOWN)}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
           shown,
           ret: view.records_returned_for_analysis,
@@ -2610,7 +2611,7 @@ function defineResearchOperations(
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
-              result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
+              result.records_retrieved_cumulative)} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)} ${guidancePart(MCP_VIDEO_COMMENTS_NOT_SHOWN)}` +
               videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : summary,
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
@@ -2629,8 +2630,8 @@ function defineResearchOperations(
         // continuation token or the receipt.
         return textOnlyToolFailure("youtube_video_community_audit_response_too_large",
           "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
-          `after ${result.records_retrieved_cumulative} record(s). This video's audit cannot continue; state it as ` +
-          "incomplete and continue with the other videos.");
+          `after ${result.records_retrieved_cumulative} record(s). ` + guidancePart("This video's audit cannot continue; state it as " +
+          "incomplete and continue with the other videos."));
       }
       return build(view, geminiBytes === undefined);
     }
@@ -2900,11 +2901,8 @@ function defineResearchOperations(
       const secret = researchReceiptSecretFromEnv();
       if (secret === undefined) {
         return {
-          content: [{
-            type: "text",
-            text: "This AskRigor server cannot verify research receipts, so it cannot check treatment coverage; " +
-              "say that the treatment comparison was not server-checked."
-          }],
+          content: [guidanceText("This AskRigor server cannot verify research receipts, so it cannot check treatment coverage; " +
+              "say that the treatment comparison was not server-checked.")],
           isError: true
         };
       }
@@ -2916,8 +2914,8 @@ function defineResearchOperations(
           `${result.materially_distinct_programs_fully_audited} distinct programs; answer boundary ${result.answer_boundary}.` +
           (result.synthesis_lock === "pass"
             ? ""
-            : " Fix the record problems first: selection_blockers not in breadth_gaps, and depth_blockers. " +
-              "In a first pass, breadth_gaps become the answer's open leads once first_pass_complete is true."),
+            : guidancePart(" Fix the record problems first: selection_blockers not in breadth_gaps, and depth_blockers. " +
+              "In a first pass, breadth_gaps become the answer's open leads once first_pass_complete is true.")),
         result as unknown as Record<string, unknown>
       ), researchReceipt("treatment_coverage", {
         boundary: result.answer_boundary,
@@ -3094,8 +3092,8 @@ function defineResearchOperations(
         const heldBy = execution.controller_progress.held_by;
         return successfulToolResult(
           heldBy === undefined
-            ? "Gemini scout is still searching. Call scout_gemini_youtube_candidates again with only this " +
-              `continuation_token in about ${MCP_SCOUT_RETRY_AFTER_SECONDS} seconds.`
+            ? guidancePart("Gemini scout is still searching. Call scout_gemini_youtube_candidates again with only this " +
+              `continuation_token in about ${MCP_SCOUT_RETRY_AFTER_SECONDS} seconds.`)
             : `Gemini scout is on hold (${heldBy}); its stored search is kept until a later call can ` +
               (heldBy === "research_target_not_population_level" ? "delete it" : "resume or delete it") +
               ". Continue discovery with survey_youtube_community, and call scout_gemini_youtube_candidates again " +
@@ -3187,7 +3185,7 @@ function defineResearchOperations(
             : ` ${unresolvedTitles.length} named video(s) could not be identified by exact title ` +
               "(title_lookup.unresolved, with YouTube's closest results): audit one of those if it is the video, or " +
               "search a promising title with search_youtube (100 quota units each).") +
-          ` ${COMMUNITY_RESEARCH_REMINDER}` +
+          ` ${guidancePart(COMMUNITY_RESEARCH_REMINDER)}` +
           (videos.length === 0 ? "" : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         output
       ), researchReceipt("youtube_scout", {
@@ -3997,37 +3995,37 @@ function defineResearchOperations(
           // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
-            ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
-          `\n${noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+            ? guidanceField("\nRequired next steps (fix these before checking again):\n", "next_steps") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
+          `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
-            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
+            `\n${guidancePart("Study funding limits for the panel. These need no further check:", "Study funding limits for the panel need no further check: the funding entries in `limits`.")} ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
-          "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
+          guidancePart("\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
           "numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or " +
-          "unverified for numerical_comparison." +
-          "\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries " +
+          "unverified for numerical_comparison.") +
+          guidancePart("\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries " +
           "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
-          "(edition when known), and its full-text receipt also goes in receipts." +
+          "(edition when known), and its full-text receipt also goes in receipts.") +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!passing ? "Notes about the call:" : result.turn_already_passed === true
-            ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
+          (result.notes === undefined ? "" : `\n${!passing ? guidanceField("Notes about the call:", "notes") : result.turn_already_passed === true
+            ? guidanceField(REPEAT_PASS_NOTES_HEADING, "notes") : guidanceField(PASSING_NOTES_HEADING, "notes")}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
           (passing
-            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
-              : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
+            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_LIMITS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE + " entries in `limits` other than `caveats` and study funding limits.")
+              : guidancePart(PASSING_LIMITS_GUIDANCE, PASSING_LIMITS_GUIDANCE + " entries in `limits` other than `caveats` and study funding limits.")}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\n${guidancePart("Limit to include in your own words:", "Limits to include in your own words: non-funding entries in `limits`.")} ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
-            .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
-          result.must_report.map((lane) => `\nThe answer must report: ${lane}`).join("") +
+            .map((caveat) => `\n${guidanceField("Include as written, translated when the answer is not in English:", "caveats")} ${caveat}`).join("") +
+          result.must_report.map((lane) => `\n${guidanceField("The answer must report:", "must_report")} ${lane}`).join("") +
           // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
           onceBracketForm(
             // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
@@ -4037,71 +4035,71 @@ function defineResearchOperations(
             (result.linked_reading === undefined ? "" :
               `\n${linkedReadingGuidance(result.linked_reading, result.source_reading !== undefined)}`) +
             (result.source_reading === undefined && result.linked_reading === undefined ? "" :
-              `\n${STUDY_READING_DISCLOSURE}`)) +
+              `\n${guidancePart(STUDY_READING_DISCLOSURE)}`)) +
           (result.source_reading === undefined && result.linked_reading === undefined &&
-            result.reading_summary === undefined ? "" : `\n${STUDY_LINK_GUIDANCE}`) +
-          (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
-            `the answer is not in English), so the reader sees how much AskRigor read: ${result.reading_summary.sentence}` +
-            "\nIts counts are of every research receipt passed to this check, earlier research in this chat included.") +
+            result.reading_summary === undefined ? "" : `\n${guidancePart(STUDY_LINK_GUIDANCE)}`) +
+          (result.reading_summary === undefined ? "" : guidanceField("\nGive this sentence in the answer, as written (translated when " +
+            "the answer is not in English), so the reader sees how much AskRigor read: ", "reading_summary.sentence") + result.reading_summary.sentence +
+            guidancePart("\nIts counts are of every research receipt passed to this check, earlier research in this chat included.", "The counts in `reading_summary.sentence` are of every research receipt passed to this check, earlier research in this chat included.")) +
           (result.reading_summary?.bylines === undefined ? "" : `\n${registryBylineGuidance(result.reading_summary.bylines)}`) +
           (result.source_lines?.some(sourceLineConfirmed) !== true ? "" :
             `\nBoth quotes were found for ${result.source_lines.filter(sourceLineConfirmed).map(({ label }) => label).join(", ")}: ` +
-              `beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
-              "when the answer is not in English.") +
+              guidancePart(`beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
+              "when the answer is not in English.", "Beside each line in `source_lines` for which both quotes were found, and no other, the answer may show \"" + SOURCE_LINE_CONFIRMED + "\", translated when the answer is not in English.")) +
           // Owner answer 249a: the study map's shape, only with a passing check of an answer combining studies.
           (!passing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
-            checkedInput.key_sources.length < 2 ? "" : `\n${STUDY_MAP_GUIDANCE}`) +
+            checkedInput.key_sources.length < 2 ? "" : `\n${guidancePart(STUDY_MAP_GUIDANCE)}`) +
           // The owner's comparison of 6 Nov 2026: the questions whose answers would most change the answer, under every
           // status. 13 Nov 2026 (Greptile's review of 12 Nov): but for a pass after a pass in the same turn, the turn's
           // last check, whose own sentence says to add no closing questions the checked draft doesn't have.
           // Owner answer 483a (9 Dec 2026): with it, the line for a step, note or rule that does not fit the question.
           (result.turn_already_passed === true || result.full_research_next !== undefined
-            ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}\n${CHECK_FIT_GUIDANCE}`) +
+            ? "" : `\n${guidancePart(CLOSING_QUESTIONS_GUIDANCE)}\n${guidancePart(CHECK_FIT_GUIDANCE)}`) +
           (result.plain_answer_note === undefined ? "" :
-            `\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
+            guidanceField(`\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
               "quotations exactly as they are and its other words in the answer's language when the answer is not in " +
-              `English: ${result.plain_answer_note}`) +
+              "English: ", "plain_answer_note") + result.plain_answer_note) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           "\nRun provenance. " +
-          (provenance === undefined ? "" : `${provenance} ` +
-            "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
-            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
-          "For a later answer, send the published reported_model at the top level and use " +
-          "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
+          (provenance === undefined ? "" : `${guidancePart(provenance)} ` +
+            guidancePart("Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
+            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ")) +
+          guidancePart("For a later answer, send the published reported_model at the top level and use " +
+          "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.") +
           (provenance === undefined || result.plain_answer_note === undefined
-            ? "" : " Keep these details with the saved comparison too.") +
+            ? "" : guidancePart(" Keep these details with the saved comparison too.")) +
           (savedCardId === undefined ? "" :
-            "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
+            guidancePart("\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
-            "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
+            "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.")) +
           (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
           (result.saved_line === undefined ? "" : saveGuidance !== undefined
-            ? `\nBefore the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead. ${result.saved_line}`
-            : `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
+            ? `\n${guidancePart("Before the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead.", "Before the check line, report the receipt in `saved_line`. If the review or visibility has since changed, use its verified current status instead.")} ${result.saved_line}`
+            : `\n${guidanceField("Just before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English):", "saved_line")} ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
             : result.check_line === undefined ? "" :
-            `\nEnd the answer with this line, as written (in the answer's language when the answer is not in English): ${result.check_line}` +
+            `\n${guidanceField("End the answer with this line, as written (in the answer's language when the answer is not in English):", "check_line")} ${result.check_line}` +
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
-            `\n${result.turn_already_passed === true ? REPEAT_PASS_GUIDANCE : FIRST_PASS_GUIDANCE}`) +
+            `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_GUIDANCE) : guidancePart(FIRST_PASS_GUIDANCE)}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.
           uncheckedAnswerInstructions(result) +
           (result.share_offer === undefined ? "" :
-            "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
-              "answer's language when the answer is not in English): " +
+            guidanceField("\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
+              "answer's language when the answer is not in English): ", "share_offer.line") +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
-              "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
+              guidancePart("so an answer given after it went out unchecked; if one did, this answer says what changed from it.", "The previous final check did not pass, so an answer given after it went out unchecked; if one did, this answer says what changed from it.")) +
           (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
             ? `\n${passing && !researchPending && cardReminder === undefined
-              ? "For a later answer, use these fields when preparing a findings card. " : ""}${RECORD_CITATION_GUIDANCE}` : "") +
+              ? guidancePart("For a later answer, use these fields when preparing a findings card. ") : ""}${guidancePart(RECORD_CITATION_GUIDANCE)}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -4153,7 +4151,7 @@ function defineResearchOperations(
           (result.carry_forward_note !== undefined
             ? `\n${result.carry_forward_note}`
             : result.carry_forward === undefined ? ""
-              : "\nThis call passed no carried_state. " + carryForwardGuidance("omitted")) +
+              : "\nThis call passed no carried_state. " + guidancePart(carryForwardGuidance("omitted"))) +
           (result.carry_forward === undefined ? "" : `\ncarry_forward: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
@@ -4161,12 +4159,12 @@ function defineResearchOperations(
           // 2026: after a pass that followed a pass in this turn no other call is due, so the token is given only for a
           // call made despite that; it is what tells such a call that the turn had already passed.
           (result.round_token === undefined ? "" : result.round === undefined
-            ? "\nOn a retry this turn, use this round_token to keep follow-up learning off: " + result.round_token :
+            ? guidanceField("\nOn a retry this turn, use this round_token to keep follow-up learning off: ", "round_token") + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
-                ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
-                  "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+                ? guidancePart(", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
+                  "pass this as round_token: ", "This was the turn's last check. Only if finalize_research is called again in this turn despite that, pass `round_token` as round_token.")
+                : guidancePart(". Pass this as round_token in this turn's next finalize_research call: ", "Pass `round_token` as round_token in this turn's next finalize_research call.")) + result.round_token);
       if (result.research_request_offer) {
         const auth = authorizedSubject(extra, undefined);
         await settleResearchRequestOffer(atlasResearchRequests, "error" in auth ? undefined : auth.subject, result);
@@ -4417,7 +4415,7 @@ function withHrpCoreReceipt(result: CallToolResult, sha256: string | undefined):
   if (sha256 === undefined) return result;
   const receipt = protocolCoreReceipt({ sha256 });
   return receipt === undefined ? result : { ...result, content: [...result.content,
-    { type: "text", text: `research_receipt: ${receipt} ${hrpCoreReceiptUse({ sha256 })}` }] };
+    guidanceText(guidancePart(`research_receipt: ${receipt} ${hrpCoreReceiptUse({ sha256 })}`, `Research receipt: ${receipt}. ${hrpCoreReceiptUse({ sha256 })}`))] };
 }
 
 /** The receipt that HRP's core was given, as load_protocol and a plan_research result that carries it give it. */
@@ -4577,7 +4575,10 @@ const MCP_YOUTUBE_AUDIT_MAX_BYTES = MCP_RESULT_MAX_BYTES;
 function reservedResultBytes(text: string, receipt: string | undefined): number {
   const receiptBytes = receipt === undefined ? 0 : Buffer.byteLength(receipt, "utf8");
   const reminderBytes = receipt === undefined ? 0 : Buffer.byteLength(FINALIZE_REMINDER, "utf8") + 32;
-  return Buffer.byteLength(text, "utf8") + 2 * receiptBytes + reminderBytes + 200;
+  const directions = { content: [{ type: "text" as const, text },
+    ...(receipt === undefined ? [] : [guidanceText(FINALIZE_REMINDER)])], structuredContent: {} };
+  const deliveryBytes = clientResultBytes(directions) - clientResultBytes(directions, true);
+  return Buffer.byteLength(text, "utf8") + 2 * receiptBytes + reminderBytes + 200 + deliveryBytes;
 }
 // A pass lock says the comments were retrieved, not that they reached the answer.
 // 5 Nov 2026: the loop from people's reports to studies is asked for where the comments are read (community-leads.ts).
@@ -4600,8 +4601,10 @@ const MCP_BOUNDED_SAMPLE_LIMITATION =
  */
 export function commentsShownSentence(shown: number, retrieved: number): string {
   return `This result shows ${shown} of the ${retrieved} comment records retrieved, picked by an order that ignores ` +
-    `what they say. get_youtube_comments returns all ${retrieved} at once, a large result that can be more than some ` +
-    "apps take in, so call it for this video only when the comments not shown could change the answer.";
+    "what they say. " + guidancePart(`get_youtube_comments returns all ${retrieved} at once, a large result that can be more than some ` +
+    "apps take in, so call it for this video only when the comments not shown could change the answer.",
+    `The get_youtube_comments tool returns all ${retrieved} at once, a large result that can be more than some ` +
+    "apps take in, so call it for this video only when the comments not shown could change the answer.");
 }
 // 11 Nov 2026: a ChatGPT run said it had read a video's transcript from get_youtube_video, then took it back. The
 // result holds YouTube's details of the video, not its words; extract_youtube_video_claims, which reads the video
@@ -4687,8 +4690,8 @@ function discoverySearchInputs(args: unknown): { discovery: boolean; sort: Searc
 /** What a search's text adds for its order and its discovery mark: an order the source can't give, then the mark. */
 function discoverySearchText(source: string, asked: SearchSort | undefined, applied: SearchSort | undefined,
   discovery: boolean): string {
-  return (asked !== undefined && applied === undefined ? sortNotAvailableNote(source, asked) : "") +
-    (discovery ? ` ${DISCOVERY_SEARCH_NOTE}` : "");
+  return (asked !== undefined && applied === undefined ? guidancePart(sortNotAvailableNote(source, asked)) : "") +
+    (discovery ? ` ${guidancePart(DISCOVERY_SEARCH_NOTE)}` : "");
 }
 
 // Owner rule (geosmin report, 2026-09-30): before anything is called not
@@ -4731,11 +4734,11 @@ async function readSmallSearchWhole<Page extends { error?: unknown; pagination: 
 // (absence-searches.ts).
 const SPARSE_SEARCH_RECORDS = 10;
 function sparseSearchNote(total: number | undefined): string {
-  return total === undefined || total > SPARSE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE;
+  return total === undefined || total > SPARSE_SEARCH_RECORDS ? "" : guidancePart(SPARSE_SEARCH_NOTE);
 }
 // The free Claude test of 5 Nov 2026: a small search is one read whole (WHOLE_SEARCH_RECORDS, 50 or fewer records).
 function smallLiteratureSearchNote(total: number | undefined): string {
-  return total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SMALL_LITERATURE_SEARCH_NOTE;
+  return total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : guidancePart(SMALL_LITERATURE_SEARCH_NOTE);
 }
 
 // The owner regression run of 5 Nov 2026: from 03:49 UTC NCBI's PubMed search failed for everyone (HTTP 500 at
@@ -4766,7 +4769,7 @@ export function literatureOutageNote(
   provider: "pubmed" | "europe_pmc",
   error: { code: string; http_status?: number } | undefined
 ): string {
-  return !literatureOutage(provider, error) ? "" : provider === "pubmed" ? PUBMED_OUTAGE_NOTE : EUROPE_PMC_OUTAGE_NOTE;
+  return !literatureOutage(provider, error) ? "" : provider === "pubmed" ? guidancePart(PUBMED_OUTAGE_NOTE) : guidancePart(EUROPE_PMC_OUTAGE_NOTE);
 }
 
 /*
@@ -4878,7 +4881,7 @@ function europePmcFromPubmed(
   finalCheck = true
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
-  const note = PUBMED_INSTEAD_NOTE + (result.pagination.next_cursor === undefined ? "" : PUBMED_INSTEAD_NEXT_PAGE);
+  const note = guidancePart(PUBMED_INSTEAD_NOTE) + (result.pagination.next_cursor === undefined ? "" : guidancePart(PUBMED_INSTEAD_NEXT_PAGE));
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
       `${note} ${pubmedSearchText(result, total, surface)}${searchReadingNote(result.pagination.returned, finalCheck)}`,
@@ -4948,8 +4951,8 @@ async function searchAllJournals(
       (start === 0 ? "" : `, from record ${start + 1} of the whole search on, as next_cursor asked`) +
       `; access status ${result.access_status}.` +
       (capped ? ` Its pages hold at most ${OPENALEX_MAX_PAGE_SIZE} records here.` : "") +
-      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) +
-      searchReadingNote(result.pagination.returned, finalCheck) + note +
+      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : guidancePart(SPARSE_SEARCH_NOTE)) +
+      searchReadingNote(result.pagination.returned, finalCheck) + guidancePart(note) +
       discoverySearchText("OpenAlex", sort, sort, discovery);
     // Greptile's review of 12 Nov 2026: a small search is read whole, so a smaller page_size read it whole again and was
     // cut to the same first records; its continuation now goes on from the first record not shown.
@@ -5004,7 +5007,7 @@ function fromRecord<Page extends { data: unknown[]; pagination: { returned: numb
 /** The line an all-journals result gives when it shows only some of the records OpenAlex returned. */
 export function allJournalsShownSentence(shown: number, returned: number, continued = false): string {
   return ` This result shows ${shown} of the ${returned} records OpenAlex returned, the first ${shown} in its order: ` +
-    "with their abstracts, more would not fit in one result. " + (continued
+    "with their abstracts, more would not fit in one result. " + guidancePart(continued
       ? "To read the others, search again with the same query, later_inputs.index all_journals and cursor set to this " +
         "result's next_cursor, page by page."
       : `To read the others, search again with page_size ${Math.max(1, shown)} and follow next_cursor page by page; ` +
@@ -5174,7 +5177,7 @@ const SCOUT_TARGET_GUIDANCE =
 function scoutError(code: string, retryable: boolean, guidance?: string): CallToolResult {
   return textOnlyToolFailure(code,
     `scout gemini youtube candidates could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-    (guidance === undefined ? "" : ` ${guidance}`));
+    (guidance === undefined ? "" : ` ${guidancePart(guidance)}`));
 }
 
 /** Searches whose results continue on a page nobody has read yet. */
@@ -5350,7 +5353,7 @@ function registryPaperReceipt(kind: "pubmed_record" | "doi_resolution", claims: 
 // 5 Nov 2026: comments returned outside an audit raise leads for studies too, so their result asks for the loop
 // (community-leads.ts) when comments came back, as their receipt is signed.
 function commentLeadsGuidance(result: { error?: unknown; pagination: { returned: number } }): string {
-  return result.error === undefined && result.pagination.returned > 0 ? ` ${COMMUNITY_LEADS_GUIDANCE}` : "";
+  return result.error === undefined && result.pagination.returned > 0 ? ` ${guidancePart(COMMUNITY_LEADS_GUIDANCE)}` : "";
 }
 
 // Owner answer 219b: comments returned outside an audit leave a receipt too, so a findings card that says nothing about
@@ -5392,7 +5395,7 @@ function withResearchReceipt(
     content: [
       ...result.content,
       { type: "text", text: `research_receipt: ${receipt}` },
-      { type: "text", text: FINALIZE_REMINDER }
+      guidanceText(FINALIZE_REMINDER)
     ],
     // An error result without structured content gets none: clients check any they receive against the tool's output
     // schema, which describes a result that completed, so its receipt goes in the text only.
@@ -5493,7 +5496,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ai_guidance: _deliveryGuidance, ...route } = value as typeof value & { gemini_receipt?: string; ai_guidance?: string[] };
   if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
   }
@@ -5640,7 +5643,7 @@ function registerOpenFullTextMcpTools(
       const enabled = requested && tableFactsModeFromEnv() === "dev" &&
         tableFactsFor(options, extra as ResearchOperationExtra | undefined);
       if (requested && !enabled) return { isError: true, content: [
-        { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
+        guidanceText("Study checks are unavailable for this account. Continue reading without study_checks.")
       ] };
       return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
         options.mcpSurface === "/mcp/gemini");
@@ -5849,17 +5852,16 @@ export async function invokeOpenFullTextMcp(
         const correction = acquire
           ? "Call acquire_open_full_text with a real doi, pmcid or pmid and only valid public candidate declarations."
           : "Call continue_open_full_text with the exact document_handle returned by a successful acquisition.";
-        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${correction}` }],
+        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${guidancePart(correction)}` }],
           _meta: { "askrigor/errorCode": code } };
       }
       if (code === "open_full_text_handle_invalid_or_expired") {
-        return { isError: true, content: [{ type: "text", text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle." }],
+        return { isError: true, content: [guidanceText("open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle.")],
           _meta: { "askrigor/errorCode": code } };
       }
     }
     if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
-      return { isError: true, content: [{ type: "text",
-        text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
+      return { isError: true, content: [guidanceText("Finish the remaining text pages without study_checks, then use the same handle to request the comparison.")],
         _meta: { "askrigor/errorCode": code } };
     }
     return {
@@ -6165,15 +6167,15 @@ export function registerTools(
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const opening = options.mcpSurface === "/mcp/gemini" && operation.name === "load_protocol"
       ? withGeminiOpeningPreferences(handler, options) : handler;
-    const execute = forTextClients(operation.name, opening, recording);
+    const execute = withCallRecord(operation.name, opening, recording);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
       const lean = leanPublication(operation, execute, options.plainReferenceCatalog === true);
-      register(operation.name, lean.config, withObservedToolResult(lean.withReference));
+      register(operation.name, lean.config, withObservedToolResult(forTextClients(operation.name, lean.withReference)));
       continue;
     }
-    register(operation.name, operation.mcpConfig, withObservedToolResult(options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
+    register(operation.name, operation.mcpConfig, withObservedToolResult(forTextClients(operation.name, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
-      : execute));
+      : execute)));
   }
 }
 
@@ -6191,7 +6193,7 @@ function withGeminiOpeningPreferences(execute: ResearchOperationHandler, options
     const active = await researchUseAccount(extra, service);
     if (active?.accountKey !== key) return result;
     const saved = await service.readAnswerPreferences(key).catch(() => null);
-    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null));
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null), isChatGptCall(extra));
   };
 }
 
@@ -6232,9 +6234,9 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
       : { ...extra, geminiResultBytes: (candidate) => {
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
-        const reminderBytes = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
-          ? Buffer.byteLength(FULL_PROTOCOL_GEMINI, "utf8") : 0;
-        return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
+        const counted = withGeminiReceipt(candidate, placeholder);
+        return clientResultBytes(candidate.isError !== true && geminiFullProtocolApplies(extra, options)
+          ? { ...counted, content: [...counted.content, guidanceText(FULL_PROTOCOL_GEMINI)] } : counted);
       } });
     const body = result.structuredContent;
     // An input correction names the query limits before any discovery route runs. It proves no search attempt.
@@ -6247,7 +6249,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
     if (activeRun === undefined) return result;
     const receipt = signGeminiResult(binding, activeRun, evidenceFor(result, issued, freshToken === undefined ? started : issued));
     if (receipt === undefined) return { ...result, content: [...result.content,
-      { type: "text", text: "AskRigor could not sign evidence for this result. Check the run expiry before relying on it." }] };
+      guidanceText("AskRigor could not sign evidence for this result. Check the run expiry before relying on it.")] };
     return withGeminiReceipt(result, receipt, freshToken);
   };
 }
@@ -6259,7 +6261,7 @@ function withGeminiReceipt(result: CallToolResult, receipt: string, freshToken?:
       block.text !== FINALIZE_REMINDER_PLAIN));
   return {
     ...result,
-    content: freshToken === undefined ? content : [...content, { type: "text", text: GEMINI_RUN_GUIDANCE }],
+    content: freshToken === undefined ? content : [...content, guidanceText(GEMINI_RUN_GUIDANCE)],
     structuredContent: { ...fields, gemini_receipt: receipt, ...(freshToken === undefined ? {} : { run: freshToken }) },
   };
 }
@@ -6272,12 +6274,12 @@ function geminiFullProtocolApplies(extra: ResearchOperationExtra | undefined, op
     switchHoldsFor(options, "fullProtocol", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
-/** Append after forTextClients, so any text copy of structured content stays where it was. */
+/** Append before the final packer so both model views receive the direction. */
 function withGeminiFullProtocol(execute: ResearchOperationHandler, options: RegisterToolsOptions): ResearchOperationHandler {
   return async (input, extra) => {
     const result = await execute(input, extra);
     if (result.isError === true || !geminiFullProtocolApplies(extra, options)) return result;
-    return { ...result, content: [...result.content, { type: "text", text: FULL_PROTOCOL_GEMINI }] };
+    return { ...result, content: [...result.content, guidanceText(FULL_PROTOCOL_GEMINI)] };
   };
 }
 
@@ -6396,7 +6398,11 @@ function collectResearchOperations(
         ? discoveryOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
           ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
         : discoveryOutputSchema;
-      const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema);
+      // The published schema is kept byte-for-byte; the SDK's separate server parser
+      // must explicitly accept the delivery-only field even on strict objects.
+      const outputSchema = openToolOutputSchema(runtimeOutputSchema.safeExtend({
+        [DELIVERY_GUIDANCE_FIELD]: z.array(z.string()).optional(),
+      }), publishedOutputSchema);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
       const evolvingExecute = name === "manage_research_access"

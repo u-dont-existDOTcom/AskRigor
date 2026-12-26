@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a (24 November 2026): registering the plain answer hands over HRP's core, the bytes load_protocol serves
 // for section "core", once, and names the further sections. Behind ASKRIGOR_HRP_CORE (off by default). Invented question
 // and answer; the protocol text is the repository's own.
@@ -393,7 +394,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     expect(blocks.at(-1)).toBe(core.text);
     expect(sha256(blocks.at(-1)!)).toBe(core.sha256);
     const { text: _text, ...fields } = data(result).hrp_core!;
-    expect(JSON.parse(blocks.at(-2)!)).toEqual({ ...result.structuredContent, hrp_core: fields });
+    expect(JSON.parse(blocks.at(-2)!)).toEqual({ ...withoutGuidanceField(result.structuredContent!), hrp_core: fields });
     expect(blocks.filter((text) => text === hrpCoreText(core, false))).toHaveLength(1);
     expect(hrpCoreText(core, false)).toContain("hrp_core.text in its structured content, and the last text block of this result");
     expect(data(result).hrp_core!.text).toBe(core.text);
@@ -530,7 +531,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
           hrpCoreFor: () => false }))(chatGpt)).structuredContent!.askrigor_holds);
 
       // A receipt's own length may differ by a character or two from one call to the next.
-      expect(limit - sizeOf(most, chatGpt)).toBeLessThan(8);
+      expect(limit - sizeOf(chatGpt ? most : resultForClient("manage_research_access", most, false) as Result, chatGpt)).toBeLessThan(8);
       const next = await at(over);
       expect([data(next).hrp_core_status, data(next).hrp_core, shown(next)]).toEqual(["load_it", undefined, 1]);
     }
@@ -687,8 +688,8 @@ describe("the core with plan_research, when the registration has no room for it"
       vi.stubEnv("ASKRIGOR_HRP_CORE", "off");
       const off = await planned(later, chatGpt);
       const { hrp_core: _core, hrp_core_status: _status, research_receipt: _slip, ...rest } = planData(result);
-      expect({ ...rest, next_step: next_step.slice(0, -guidance.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) })
-        .toEqual(planData(off));
+      expect(withoutGuidanceField({ ...rest, next_step: next_step.slice(0, -guidance.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) }))
+        .toEqual(withoutGuidanceField(planData(off) as unknown as Record<string, unknown>));
       expect(texts(off)[0]).toBe(texts(result)[0]);
     }
   });

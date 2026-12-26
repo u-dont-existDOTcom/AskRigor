@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -616,7 +617,7 @@ describe("AskRigor MCP tools", () => {
           sayBeside("If the answer cites one of the videos whose comments are shown here", "some of its comments read, not audited")
       });
       expectCommunityRemindersInTextOnly(result);
-      expect(result.structuredContent).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(result.structuredContent));
+      expect(withoutGuidanceField(result.structuredContent!)).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(withoutGuidanceField(result.structuredContent!)));
       // MCP gets compact records: a per-video pseudonymous author key, never
       // the commenter's display name or channel ID.
       const comments = (result.structuredContent as {
@@ -718,7 +719,7 @@ describe("AskRigor MCP tools", () => {
         receipt: { comment_retrieval_state: "api_visible_complete", video_comments_lock: "pass" }
       });
       expectCommunityRemindersInTextOnly(result, true);
-      expect(result.structuredContent).toStrictEqual(mcpYoutubeVideoCommunityAuditOutputSchema.parse(result.structuredContent));
+      expect(withoutGuidanceField(result.structuredContent!)).toStrictEqual(mcpYoutubeVideoCommunityAuditOutputSchema.parse(withoutGuidanceField(result.structuredContent!)));
       expect((result.structuredContent as { research_receipt?: string }).research_receipt).toEqual(expect.any(String));
       // Cut to fit, and filled close to the budget.
       const returned = (result.structuredContent as { records_returned_for_analysis: number }).records_returned_for_analysis;
@@ -741,8 +742,14 @@ describe("AskRigor MCP tools", () => {
       // reads only text, its text, which then carries the structured content's JSON.
       const bytes = clientViewBytes(result);
       expect(bytes.chatGpt).toBeLessThanOrEqual(40_000);
-      expect(bytes.chatGpt).toBeGreaterThan(38_000);
       expect(bytes.textOnly).toBeLessThanOrEqual(40_000);
+      // This call used the non-ChatGPT budget: original text plus the actual
+      // structured payload, including delivery-only guidance. Reconstruct that
+      // budget from the text-only view (which deliberately has no second copy).
+      const canonicalBytes = Buffer.byteLength(JSON.stringify(withoutGuidanceField(result.structuredContent!)), "utf8");
+      const filledBudget = bytes.textOnly + bytes.structured - canonicalBytes;
+      expect(filledBudget).toBeGreaterThan(38_000);
+      expect(filledBudget).toBeLessThanOrEqual(40_000);
       // Claude Code shows the structured content alone, inline up to its limit; claude.ai takes the whole (the review of
       // 7 Nov, measured 8 Nov: tests/helpers/text-payload.ts).
       expect(bytes.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
@@ -963,7 +970,7 @@ describe("AskRigor MCP tools", () => {
           sayBeside("If the answer cites a video from this search alone", "only a search result")
       }]);
       expectCommunityRemindersInTextOnly(result);
-      const { research_receipt: _receipt, ...surveyContent } = result.structuredContent!;
+      const { research_receipt: _receipt, ...surveyContent } = withoutGuidanceField(result.structuredContent!);
       expect(surveyContent).toStrictEqual(youtubeCommunitySurveyOutputSchema.parse(surveyContent));
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
@@ -2147,6 +2154,7 @@ describe("AskRigor MCP tools", () => {
         text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${COMMUNITY_LEADS_GUIDANCE}` +
           sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
+      expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
         record_type: "youtube_comments",
@@ -2248,6 +2256,7 @@ describe("AskRigor MCP tools", () => {
           // The review of W55's first build: a query-bounded search read only the comments it matched.
           `saying so. ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
+      expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       // No count from a query-bounded search, zero included, may be read as absence.
       expect(result.structuredContent).toMatchObject({
         absence_inference_permitted: false,

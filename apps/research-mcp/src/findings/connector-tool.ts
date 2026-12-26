@@ -1,3 +1,4 @@
+import { guidanceText } from "../tool-result.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 import {
@@ -119,7 +120,7 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
 
 function receipt(text: string, result: FindingsSaveResult, isError: boolean): CallToolResult {
   return {
-    content: [{ type: "text", text }],
+    content: [isError ? guidanceText(text) : { type: "text", text }],
     structuredContent: { ...result },
     ...(isError ? { isError: true } : {}),
   };

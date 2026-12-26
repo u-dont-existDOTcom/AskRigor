@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a, option c (24 November 2026): "Fetching HRP gives a signed slip, and the final check adds a note when
 // none is shown. It never blocks, so the six checks that can stop an answer stay six." The registration that hands HRP's
 // core over signs it into the plain answer's receipt; load_protocol gives a receipt of its own for it; and the final check,
@@ -318,14 +319,14 @@ describe("load_protocol's receipt for HRP's core", () => {
     const after = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: { researchTarget: TARGET,
       text: CLAIMS[0], claims: CLAIMS }, later_inputs: { hrpCoreHeld: hrpCoreDigest(core) } });
     expect(texts(after)).toContain(hrpCoreElsewhere("already_held", false, true));
-    expect(result.structuredContent).toEqual(plainResult.structuredContent);
+    expect(withoutGuidanceField(result.structuredContent!)).toEqual(withoutGuidanceField(plainResult.structuredContent!));
     // The exact bytes are the last text, as before, and everything else is as it was.
     expect(texts(result).at(-1)).toBe(core.text);
     expect(texts(result).filter((text) => !text.startsWith("research_receipt: "))).toEqual(texts(plainResult));
     const chatGpt = await call("load_protocol", { protocol: "hrp", section: "core" }, "auth0|person", true);
     expect(texts(chatGpt)).toHaveLength(2);
     expect(slipIn(chatGpt)).toBeDefined();
-    expect(chatGpt.structuredContent).toEqual(plainResult.structuredContent);
+    expect(chatGpt.structuredContent).toEqual(withoutGuidanceField(plainResult.structuredContent!));
     // A combined request signs the core's digest only on a page that contains the entire core.
     const section = `${core.furtherSections[0]}, core`;
     const { page_count: pages, scope_sha256 } = (await call("load_protocol", { protocol: "hrp", section }))

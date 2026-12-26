@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import { chmod, mkdtemp, rm } from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
@@ -543,7 +544,7 @@ describe("consequential lesson Action", () => {
       const saved = await client.callTool({ name: "submit_lesson_candidate", arguments: connectorCandidate });
       expect(saved.isError).not.toBe(true);
       expect(builtContent(saved)).toEqual([{ type: "text", text: `Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}` }]);
-      expect(saved.structuredContent).toEqual(submitted());
+      expect(withoutGuidanceField(saved.structuredContent as Record<string, unknown>)).toEqual(submitted());
       expect(received).toEqual([connectorCandidate]);
 
       const rejected = await client.callTool({ name: "submit_lesson_candidate", arguments: connectorCandidate });
@@ -604,7 +605,7 @@ describe("consequential lesson Action", () => {
       });
       expect(saved.isError).not.toBe(true);
       expect(builtContent(saved)).toEqual([{ type: "text", text: `Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}` }]);
-      expect(saved.structuredContent).toEqual(submitted());
+      expect(withoutGuidanceField(saved.structuredContent as Record<string, unknown>)).toEqual(submitted());
       expect(received).toEqual([{ ...connectorCandidate, related_issue: 357 }]);
 
       for (const related_issue of [0, -357, 357.5, "357", 1_000_001, "https://github.com/u-dont-existDOTcom/AskRigor/issues/357"]) {
@@ -738,7 +739,7 @@ describe("detailed lesson reports on the connector", () => {
 
     const on = await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: true }, "auth0|on");
     expect(on.isError).not.toBe(true);
-    expect(on.structuredContent).toEqual({ ok: true, detailedLessonReports: true });
+    expect(withoutGuidanceField(on.structuredContent!)).toEqual({ ok: true, detailedLessonReports: true });
     expect(text(on)).toBe("Detailed lesson reports are now on for this account: a lesson may carry a detailed report, " +
       "shown to the user with the lesson before asking and stored only in AskRigor's private lessons repository.");
     expect(row("auth0|on")).toMatchObject({ detailedLessonReports: true });
@@ -752,7 +753,7 @@ describe("detailed lesson reports on the connector", () => {
     expect((await manage({ action: "inspect" }, "auth0|off")).structuredContent).toMatchObject({ detailedLessonReports: false });
 
     const off = await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: false }, "auth0|on");
-    expect(off.structuredContent).toEqual({ ok: true, detailedLessonReports: false });
+    expect(withoutGuidanceField(off.structuredContent!)).toEqual({ ok: true, detailedLessonReports: false });
     expect(text(off)).toBe("Detailed lesson reports are now off for this account, so a lesson carries no detailed report.");
     expect(row("auth0|on")).toMatchObject({ detailedLessonReports: false });
     expect((await manage({ action: "inspect" }, "auth0|on")).structuredContent).toMatchObject({ detailedLessonReports: false });
@@ -833,7 +834,7 @@ describe("detailed lesson reports on the connector", () => {
     if (answer === "No") return;
 
     const receipt = await submit(shown, "auth0|on");
-    expect(receipt.structuredContent).toEqual(submitted());
+    expect(withoutGuidanceField(receipt.structuredContent as Record<string, unknown>)).toEqual(submitted());
     expect(textOnly(receipt)[0]).toBe(`Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}`);
     expect(queued).toEqual([expect.objectContaining({
       candidate: expect.objectContaining({ general_lesson: shown.general_lesson }),
@@ -858,18 +859,18 @@ describe("detailed lesson reports on the connector", () => {
     const saved = await submit({ ...connectorCandidate, detailed_report: report }, "auth0|on");
     expect(saved.isError).not.toBe(true);
     expect(builtContent(saved)).toEqual([{ type: "text", text: `Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}` }]);
-    expect(saved.structuredContent).toEqual(submitted());
+    expect(withoutGuidanceField(saved.structuredContent as Record<string, unknown>)).toEqual(submitted());
     expect(queued).toEqual([expect.objectContaining({ source: "connector", detailedReport: report })]);
     expect(queued[0]!.candidate).not.toHaveProperty("detailed_report");
 
     const notSaved = await submit({ ...connectorCandidate, detailed_report: report }, "auth0|off");
     expect(notSaved.isError).toBe(true);
-    expect(notSaved.structuredContent).toEqual(refused);
+    expect(withoutGuidanceField(notSaved.structuredContent as Record<string, unknown>)).toEqual(refused);
     expect(text(notSaved)).toBe(REFUSED_TEXT);
     expect(queued).toHaveLength(1);
     // The same lesson without its report is saved, from an account with the setting off as from one with it on.
     for (const subject of ["auth0|off", "auth0|on"]) {
-      expect((await submit(connectorCandidate, subject)).structuredContent).toEqual(submitted());
+      expect(withoutGuidanceField((await submit(connectorCandidate, subject)).structuredContent!)).toEqual(submitted());
     }
     expect(queued).toHaveLength(3);
     expect(queued.slice(1).every((input) => !("detailedReport" in input))).toBe(true);
@@ -880,7 +881,7 @@ describe("detailed lesson reports on the connector", () => {
 
     // Turned off again, the account's report is refused.
     await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: false }, "auth0|on");
-    expect((await submit({ ...connectorCandidate, detailed_report: report }, "auth0|on")).structuredContent).toEqual(refused);
+    expect(withoutGuidanceField((await submit({ ...connectorCandidate, detailed_report: report }, "auth0|on")).structuredContent!)).toEqual(refused);
     expect(queued).toHaveLength(3);
   });
 
@@ -915,7 +916,7 @@ describe("detailed lesson reports on the connector", () => {
         arguments: { ...connectorCandidate, detailed_report: report },
       });
       expect(notSaved.isError).toBe(true);
-      expect(notSaved.structuredContent).toEqual(refused);
+      expect(withoutGuidanceField(notSaved.structuredContent as Record<string, unknown>)).toEqual(refused);
       expect(builtContent(notSaved)).toEqual([{ type: "text", text: REFUSED_TEXT }]);
       expect(queued).toHaveLength(0);
 

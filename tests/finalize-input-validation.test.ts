@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { withoutLaterInputs } from "./helpers/tool-schema.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -212,7 +213,7 @@ describe("finalize_research published schemas and handler validation", () => {
     const expected = finalizeResearch(base, { secret: undefined, protocolNames: new Set(), findings: "closed" });
     await withClient("/mcp", async (client) => {
       const result = await client.callTool({ name: "finalize_research", arguments: base });
-      expect(result.isError).not.toBe(true); expect(result.structuredContent).toEqual(expected);
+      expect(result.isError).not.toBe(true); expect(withoutGuidanceField(result.structuredContent!)).toEqual(expected);
     });
   });
 });

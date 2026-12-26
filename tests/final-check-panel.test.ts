@@ -1,3 +1,5 @@
+import { checkDelivery } from "./helpers/w140-delivery.js";
+import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -350,7 +352,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const output = result.structuredContent as FinalizeResearchOutput;
       const direct = finalizeResearch(input, { secret: SECRET, findings: "closed" });
       // Separate calls start separate random turns; the signed state must still match the exact readable result.
-      expect(output).toEqual({
+      expect(withoutGuidanceField(output as unknown as Record<string, unknown>)).toEqual({
         ...direct, carry_forward: expect.any(String), round_token: expect.any(String),
         carried: { ...direct.carried, turn: expect.stringMatching(/^[0-9a-f]{16}$/u) }
       });
@@ -1013,9 +1015,9 @@ describe("evidence explorer switch and text fallback", () => {
 
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
-    const structuredText = JSON.stringify(result.structuredContent);
+    const structuredText = JSON.stringify(withoutGuidanceField(result.structuredContent ?? {}));
     return { ...result, structuredContent: check, content: result.content.map((block) =>
-      block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(check) } : block) };
+      block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(withoutGuidanceField(check)) } : block) };
   }
 
   // W55 (owner answer 493) changes the final check's result on purpose in four places that main's code doesn't have
@@ -1221,7 +1223,7 @@ describe("evidence explorer switch and text fallback", () => {
       expect(result.structuredContent?.evidence_explorer).toMatchObject({
         rows: [{ depth: "full_text" }], plain_text: expect.stringContaining("All (1) · Full text (1) · Abstract only (0) · Other (0)"),
       });
-      expect(result.content).toContainEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent!)) });
       expect(fold(render(result.structuredContent), "What AskRigor checked").all("button")).toHaveLength(4);
     }
   });
@@ -1272,7 +1274,7 @@ describe("evidence explorer switch and text fallback", () => {
         const summary = first?.type === "text" ? first.text.split("\n") : [];
         expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
           .toEqual(countLine === undefined ? [] : [countLine]);
-        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(off!.result.structuredContent) });
+        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(off!.result.structuredContent!)) });
       }
       const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
@@ -1286,7 +1288,11 @@ describe("evidence explorer switch and text fallback", () => {
           ? { ...block, text: block.text.split("\n")
             .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
-        let wire = JSON.stringify({ ...run, result: { ...result, content } });
+        // W140 permits only the delivery field to differ from the base.
+        // The delivered copy can name a field or complete a sentence; compare every original byte as before.
+        checkDelivery(result);
+        let wire = JSON.stringify({ ...run, result: { ...result,
+          structuredContent: withoutGuidanceField(result.structuredContent ?? {}), content } });
         if (run === off) wire = withBaseFundingWordings(wire);
         wire = withMainWordings(wire);
         const token = run.result.structuredContent?.round_token;
@@ -1327,7 +1333,7 @@ describe("evidence explorer switch and text fallback", () => {
       };
       expect(comparableWire(off!), baseNote).toEqual(comparableWire(base, true));
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
-      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
+      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(withoutDeliveryGuidance(run.result)));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
       for (const [draft, main] of W55_WORDINGS) {
         expect(occurrences(draftWire!, main), main).toBe(0);
@@ -1614,6 +1620,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(result.structuredContent?.status).toBe("ready_with_limits");
     expect(result.structuredContent).not.toHaveProperty("evidence_explorer");
     expect(size(result)).toBeLessThanOrEqual(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
+    expect(JSON.stringify(result.structuredContent).length).toBeLessThanOrEqual(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
     expect(size(result) + JSON.stringify(panel).length).toBeGreaterThan(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
   });
 
