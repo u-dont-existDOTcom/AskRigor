@@ -1,9 +1,11 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { ATLAS_READER_CSS, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { readerTextProblems, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { personFinding } from "./helpers/atlas-person-fixtures.js";
@@ -160,11 +162,25 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
     await open(files.fold);
     expect(await evaluate("!document.querySelector('details.reader-more').open")).toBe(true);
     const pdf = await call("Page.printToPDF", { printBackground: true });
-    const printed = spawnSync("pdftotext", ["-", "-"], { input: Buffer.from(pdf.data, "base64"), encoding: "utf8", timeout: 10_000 });
-    expect(printed.error).toBeUndefined();
-    expect(printed.status, printed.stderr).toBe(0);
-    expect(printed.stdout.replace(/\s+/gu, " ")).toContain(phrase);
-    expect(printed.stdout.replace(/\s+/gu, " ")).toContain("What would change this");
+    // Use the same locked PDF reader that AskRigor uses for full texts, not a new package
+    // or a runner-specific executable. Check the actual printed PDF, not just screen CSS.
+    const pdfjs = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
+    const loading = getDocument({ data: Uint8Array.from(Buffer.from(pdf.data, "base64")),
+      standardFontDataUrl: join(pdfjs, "standard_fonts") + "/", cMapUrl: join(pdfjs, "cmaps") + "/",
+      cMapPacked: true, verbosity: 0, stopAtErrors: true, useSystemFonts: false, useWasm: false });
+    const document = await loading.promise;
+    try {
+      const pages: string[] = [];
+      for (let number = 1; number <= document.numPages; number++) {
+        const content = await (await document.getPage(number)).getTextContent();
+        pages.push(content.items.map(item => "str" in item ? item.str : "").join(" "));
+      }
+      const printed = pages.join(" ").replace(/\s+/gu, " ");
+      expect(printed).toContain(phrase);
+      expect(printed).toContain("What would change this");
+    } finally {
+      await loading.destroy();
+    }
     console.log("W143 print: closed fold label, body and change text present in extracted PDF text");
   } finally {
     socket?.close();
