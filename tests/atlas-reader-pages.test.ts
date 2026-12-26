@@ -816,6 +816,10 @@ describe("pictures of people and the 1-in-N line", () => {
       expect(weak).not.toContain('class="nnt-kind');
       expect(weak).toContain("<strong>1 in 5</strong> more people had Velmor flare");
       expect(weak).not.toContain("<strong>Number needed to harm:");
+      expect(weak).toContain("only when that range leaves out no difference and the finding is rated moderate or high.");
+      const original = renderAtlasFinding({ finding: finding({ certainty, numbers: figureOf(60, 20) }), siblings: [], participation: null, readerLayout: false });
+      expect(original).toContain("only when that range leaves out no difference.");
+      expect(original).not.toContain("and the finding is rated moderate or high.");
     }
     expect(page(finding({ numbers: figureOf(6, 4) }))).not.toContain("nnt-line");
   });

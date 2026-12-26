@@ -2113,7 +2113,7 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
   if (changes) parts.push(["change", "What would change it"]);
   if (finding.numbers.length > 0) parts.push(["numbers", "The numbers"]);
   if (sources.length > 0) parts.push(["sources", "Sources"]);
-  const method = html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
+  const method = html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference and the finding is rated moderate or high. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(entry => figure(entry, firmGrade(finding.certainty)))}`;
   const numbersPart = finding.numbers.length === 0 ? ""
     : text === undefined || countsAgreeWithText(finding.numbers, text) ? html`<section aria-labelledby="numbers">
