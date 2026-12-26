@@ -1,3 +1,4 @@
+import { withoutFollowUpNotesForLogs } from "./conversation-learning.js";
 import { randomUUID } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { researchRecordMessage, researchRecordReplyText, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
@@ -278,7 +279,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       const facts = signInFacts(this.identity, signInRefused, challenge, toolRefusal);
       const durationMs = performance.now() - started;
       if (fullAccountKey !== undefined && (this.researchRecord !== undefined || (fullLog !== undefined && service !== undefined))) {
-        const savedResult = projection.replyForLog(result);
+        const savedResult = projection.replyForLog(withoutFollowUpNotesForLogs(result));
         const savedRpcError = projection.replyForLog(rpcError);
         let err = challenge ?? resultCode ?? recordObject(rpcError).code;
         if (err === undefined && isYoutubeResearchTool(tool)) {
@@ -304,7 +305,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         });
         if (write.replyState === undefined && fullLog !== undefined && service !== undefined) {
           const args = withoutResearchRecordInputs(projection.args);
-          void recordFullResearchCall(service, fullLog, fullEntry, args, projection.replyForLog(payloadResult), this.identity.scrub ?? [],
+          void recordFullResearchCall(service, fullLog, fullEntry, args, projection.replyForLog(withoutFollowUpNotesForLogs(payloadResult)), this.identity.scrub ?? [],
             () => researchRecordGrouping({ tool, accountKey: fullAccountKey, app, receivedAt: fullEntry.received_at,
               arguments: projection.args, result: savedResult }, params._meta)).catch(() => undefined);
         }

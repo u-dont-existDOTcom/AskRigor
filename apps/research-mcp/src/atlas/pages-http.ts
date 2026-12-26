@@ -337,7 +337,7 @@ export type AtlasRoute =
   | { kind: "keep-full-call-log" }
   | { kind: "preferences-save" | "preferences-clear" | "preferences-time" }
   | { kind: "reader-pair" | "reader-revoke" }
-  | { kind: "research-privacy" | "research-preview" | "research-select" }
+  | { kind: "research-privacy" | "research-preview" | "research-select" | "conversation-learning" }
   | { kind: "record-preference" | "record-delete-all" }
   | { kind: "record-steps" | "record-download"; groupId: string }
   | { kind: "record-delete"; groupId: string }
@@ -357,10 +357,10 @@ export type AtlasRoute =
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
   "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "preferences-save" | "preferences-clear" | "preferences-time" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
-  "research-privacy" | "research-preview" | "research-select" | "record-delete" | "report-answer" | "take-down-report" }>;
+  "research-privacy" | "research-preview" | "research-select" | "conversation-learning" | "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
   "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "preferences-save", "preferences-clear", "preferences-time", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
-  "research-privacy", "research-preview", "research-select", "record-delete", "report-answer", "take-down-report"]);
+  "research-privacy", "research-preview", "research-select", "conversation-learning", "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
 /** Whether a path is the Atlas's: /atlas or below it. */
@@ -422,6 +422,7 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === PREFERENCES_PATH) return { kind: "preferences-save" };
   if (pathname === PREFERENCES_PATH+"/clear") return { kind: "preferences-clear" };
   if (pathname === PREFERENCES_PATH+"/time") return { kind: "preferences-time" };
+  if (pathname === "/atlas/account/conversation-learning") return { kind: "conversation-learning" };
   if (pathname === PRIVACY_PATH) return { kind: "research-privacy" };
   if (pathname === PREVIEW_PATH) return { kind: "research-preview" };
   if (pathname === SELECTION_PATH) return { kind: "research-select" };
@@ -591,6 +592,7 @@ export interface AtlasPagesDispatchOptions {
 }
 
 export interface AtlasPagesHandler {
+  learningControlsConfigured?: boolean;
   /** Answers an /atlas path, and returns whether it did. */
   dispatch(request: IncomingMessage, response: ServerResponse, options: AtlasPagesDispatchOptions): Promise<boolean>;
   /** Answers 404, with the pages' headers, a raw /atlas target the server refuses before routing. */
@@ -621,6 +623,7 @@ export interface AtlasParticipationRuntime {
       "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "activeAccountByKey">;
     enabled(accountKey:string):boolean;
   };
+  conversationLearning?: { available?(key: string): boolean; read(key: string): Promise<boolean | undefined>; write(key: string, enabled: boolean, expected?: boolean): Promise<boolean> };
   researchPrivacy?: {
     read: ResearchContributorAccessService["storedResearchPrivacy"];
     write: ResearchContributorAccessService["setResearchPrivacy"];
@@ -754,6 +757,7 @@ const NOTICES: Readonly<Record<string, string>> = {
   "preferences-saved": "Your answer preferences are saved.",
   "preferences-cleared": "Cleared. AskRigor will use the defaults.",
   "preferences-time-saved": "Your check-back time is saved.",
+  "conversation-learning-saved": "Your conversation learning choice is saved.",
   "research-privacy-saved": "Your research privacy level is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
   "forgotten-record-kept": "Your votes, comments and reports have been deleted. Your saved research record stays in your account.",
@@ -1314,10 +1318,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, privacy, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
+    const [preference, fullLog, privacy, learning, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchPrivacy?.read(key).catch(() => null),
+      runtime.conversationLearning?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
       ]).then(async ([enabled, { groups, notices }]) => {
@@ -1330,7 +1335,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           (await record.ungroupedTimelineIds(key, { limit: 1 })).length > 0;
         return {
           hasSavedRecords: groups.length > 0,
-          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes }, token, deletion, contextOnly),
+          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes, learningNotice: runtime.conversationLearning?.available?.(key) === true }, token, deletion, contextOnly),
           forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
@@ -1372,6 +1377,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
+      learningNotice: typeof key === "string" && runtime.conversationLearning?.available?.(key) === true,
+      conversationLearning: typeof learning === "boolean" ? { enabled: learning, csrf: token("conversation-learning") } : undefined,
       researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(privacy, token,
         features?.state === "shown" ? features.rows.find(row => row.id === "research-planner")?.on ?? undefined : undefined,
         !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty"),
@@ -1626,7 +1633,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return;
     }
     const { session, clear } = await currentSession(request, runtime, now);
-    const privacyForm = route.kind === "research-privacy" || route.kind === "research-preview" || route.kind === "research-select";
+    const privacyForm = route.kind === "conversation-learning" || route.kind === "research-privacy" || route.kind === "research-preview" || route.kind === "research-select";
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
     const back = route.kind === "reader-pair" || route.kind === "reader-revoke" ||
       route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" || privacyForm ||
@@ -1851,6 +1858,17 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
                 "Your preferences were not saved. Check your choices and try again.",back);
           }
         }
+        case "conversation-learning": {
+          const keep = form.get("keep"), previous = form.get("previous");
+          if (form.getAll("keep").length !== 1 || form.getAll("previous").length !== 1 ||
+              (keep !== "on" && keep !== "off") || (previous !== "on" && previous !== "off")) {
+            return message(response, 400, "Preference not saved", "Choose on or off.", back);
+          }
+          if (!session.accountKey || !await runtime.conversationLearning?.write(session.accountKey, keep === "on", previous === "on")) {
+            return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          }
+          return done("conversation-learning-saved", route.kind);
+        }
         case "research-privacy": {
           const levels = form.getAll("level");
           const expected = RESEARCH_PRIVACY_LEVELS.find(level => level === form.get("previous"));
@@ -1979,6 +1997,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   };
 
   const handler: AtlasPagesHandler = {
+    learningControlsConfigured: participation?.conversationLearning !== undefined && participation.researchPrivacy !== undefined,
     refuseTarget(request: IncomingMessage, response: ServerResponse): boolean {
       if (!isAtlasTarget(request.url)) return false;
       write(response, 404, TEXT, "Not found\n");
@@ -2332,6 +2351,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     },
   };
   return Object.freeze({
+    learningControlsConfigured: handler.learningControlsConfigured,
     refuseTarget: handler.refuseTarget,
     dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
       atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),
@@ -2348,7 +2368,7 @@ export interface AtlasPagesSharedParts {
   researchAccess?: AtlasFeaturesRuntime["research"] &
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches" |
       "fullCallLogPreference" | "setKeepFullCallLog" | "readAnswerPreferences" | "saveAnswerPreferences" |
-      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "storedResearchPrivacy" | "setResearchPrivacy">>;
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "storedResearchPrivacy" | "setResearchPrivacy" | "conversationLearningPreference" | "setConversationLearning">>;
   /** The research-access database's two aggregates for the public user count, on the connector's pool. */
   userCounts?: ResearchUserCountsSource;
   /** The subjects the connector's owner review admits (ASKRIGOR_OAUTH_ALLOWED_SUBJECT). */
@@ -2436,10 +2456,22 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           deleteConfirmed: shared.researchRecord.deleteConfirmed.bind(shared.researchRecord),
         },
       }),
+      // switch: research-privacy
       ...(env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" || research.storedResearchPrivacy === undefined || research.setResearchPrivacy === undefined ? {} : {
         researchPrivacy: {
-          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key) ? research.storedResearchPrivacy!(key) : Promise.resolve(undefined),
-          write: (key: string, level, expected) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key) ? research.setResearchPrivacy!(key, level, expected) : Promise.resolve(false),
+          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.storedResearchPrivacy!(key) : Promise.resolve(undefined),
+          write: (key: string, level, expected) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.setResearchPrivacy!(key, level, expected) : Promise.resolve(false),
+        },
+      }),
+      // switch: conversation-learning, research-privacy
+      ...(env.ASKRIGOR_CONVERSATION_LEARNING !== "dev" || env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" ||
+          research.conversationLearningPreference === undefined || research.setConversationLearning === undefined ? {} : {
+        conversationLearning: {
+          available: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)),
+          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.conversationLearningPreference!(key) : Promise.resolve(undefined),
+          write: (key: string, enabled: boolean, expected?: boolean) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.setConversationLearning!(key, enabled, expected) : Promise.resolve(false),
         },
       }),
       ...(research.fullCallLogPreference === undefined || research.setKeepFullCallLog === undefined ? {} : {

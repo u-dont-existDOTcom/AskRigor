@@ -4,7 +4,10 @@ import { RESEARCH_USE_NOTICE_VERSION, type TermsPageAnswerStore } from "@askrigo
 
 import { readForm } from "../atlas/participation.js";
 import type { TokenBucketLimiter } from "../rate-limit.js";
-import { decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer, type AccountTermsAccess } from "./decision.js";
+import {
+  conversationLearningFromNoticeForm, decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer,
+  type AccountTermsAccess,
+} from "./decision.js";
 import {
   ANSWER_POLICY,
   PAGE_POLICY,
@@ -65,6 +68,7 @@ export interface AccountTermsOptions {
   answers: TermsPageAnswerStore | undefined;
   rateLimiter: TokenBucketLimiter;
   now?: () => Date;
+  learningAvailable?: (subject: string) => boolean;
 }
 
 /** A field's one value; undefined when it is missing or given more than once. */
@@ -106,8 +110,9 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     if (check.kind === "malformed") return write(response, 400, expiredPage());
     if (check.kind === "unverified") return await goBack(response, check.back, { notRecorded: "link_not_verified" }, secret);
     const answer = await recordedNoticeAnswer(access, check.visit.subject);
-    if (answer !== "ask") return await goBack(response, check.visit, answer, secret);
-    write(response, 200, noticePage({ token: token!, state: check.visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION }));
+    if (typeof answer !== "string") return await goBack(response, check.visit, answer, secret);
+    write(response, 200, noticePage({ token: token!, state: check.visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      learningAvailable: options.learningAvailable?.(check.visit.subject) === true, learningOff: answer === "ask_learning_off" }));
   };
 
   const decide = async (form: URLSearchParams, response: ServerResponse, settings: AccountTermsSettings,
@@ -131,6 +136,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
       decision,
       noticeVersionShown: single(form, "notice_version"),
       keepFailedSearches: keepFailedSearchesFromNoticeForm(form),
+      conversationLearning: options.learningAvailable?.(visit.subject) === true ? conversationLearningFromNoticeForm(form) : undefined,
       tokenSha256: visit.tokenSha256,
       usableUntil: visit.usableUntil,
       access,
@@ -140,7 +146,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     // Accept for an earlier notice: shown again with the current one, the token still unused.
     if (result.kind === "show_again") {
       return write(response, 200, noticePage({ token: token!, state: visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
-        changed: true }));
+        changed: true, learningAvailable: options.learningAvailable?.(visit.subject) === true, learningOff: result.learningOff }));
     }
     if (result.kind === "answered_otherwise") return write(response, 409, answeredPage());
     await goBack(response, visit, result.answer, secret, result.checkboxChoiceNotSaved);

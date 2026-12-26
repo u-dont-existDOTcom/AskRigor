@@ -460,6 +460,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
+    // Request instructions only. The caller works in the original chat.
+    learn_from_conversation: z.literal(true).optional(),
     // The one-use code offered only when revoking access would delete this person's research record.
     confirmRecordDeletion: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
@@ -890,7 +892,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
+        for (const field of ["keepFailedSearches", "learn_from_conversation", "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

@@ -26,7 +26,7 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       // not a database pretending to be old by deleting just a ledger row.
       // No historical backfill data in this synthetic empty-of-user-data schema.
       const liveIds = complete.map(r=>r.migration_id as string).filter(id=>![
-        "0083_atlas_claim_sources","0087_account_preferences","0088_atlas_research_requests"
+        "0063_research_privacy","0069_conversation_learning","0083_atlas_claim_sources","0087_account_preferences","0088_atlas_research_requests"
       ].includes(id));
       expect(liveIds).toHaveLength(63);
       expect(liveIds.at(-1)).toBe("0086_atlas_queue_dependencies");

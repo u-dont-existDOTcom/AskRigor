@@ -2,6 +2,7 @@ import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settle
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
+import { noteFollowUp, splitFollowUp } from "./conversation-learning.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
@@ -1196,6 +1197,7 @@ export interface RegisterToolsOptions {
   allowedReviewerSubjects?: ReadonlySet<string>;
   additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   researchContributionReviewService?: ResearchContributionReviewService;
   /** The owner's findings actions for the Atlas: their stores, canonical reader and GitHub inbox. */
@@ -2676,6 +2678,7 @@ function defineResearchOperations(
       } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
+      followUpSignals: options.followUpSignals !== undefined,
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
       ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
@@ -3280,12 +3283,17 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (rawInput, extra) => {
+    async (supplied, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
       // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, evidence-match, same-depth, health-declaration
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // switch: evidence-match
       const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
+      // switch: conversation-learning
+      const connectorCall = options.followUpSignals !== undefined && devResearcher && options.mcpSurface !== "/mcp/gemini" &&
+        (extra as ResearchOperationExtra | undefined)?.surface !== "action";
+      const { ordinary: rawInput, declaration: followUp } = connectorCall
+        ? splitFollowUp(supplied) : { ordinary: supplied, declaration: undefined };
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
@@ -3461,7 +3469,7 @@ function defineResearchOperations(
       const newsMode = options.atlasNews?.mode ?? "off";
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
-      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
         onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
         onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
@@ -3909,6 +3917,18 @@ function defineResearchOperations(
         }
         senseText = "\n" + senseCheckText(result.sense_check);
       }
+      const signedRound = connectorCall && passing && checkedInput && !researchPending && !result.turn_already_passed &&
+        followUp !== undefined && secret && result.round_token ? readCheckRound(result.round_token, {
+          secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+        }).previous : undefined;
+      if (signedRound && !signedRound.skipFollowUp && checkedInput) {
+        const followUpNote = await noteFollowUp({
+          store: options.followUpSignals, access: options.researchContributorAccessService,
+          account: researcher, declaration: followUp,
+          reportOffered: checkedInput.corrections?.some(c => c.report !== undefined) === true,
+        });
+        if (followUpNote) result.notes = [...(result.notes ?? []), followUpNote];
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const reportedModel = checkedInput?.reported_model;
@@ -4123,7 +4143,8 @@ function defineResearchOperations(
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov
           // 2026: after a pass that followed a pass in this turn no other call is due, so the token is given only for a
           // call made despite that; it is what tells such a call that the turn had already passed.
-          (result.round_token === undefined || result.round === undefined ? "" :
+          (result.round_token === undefined ? "" : result.round === undefined
+            ? "\nOn a retry this turn, use this round_token to keep follow-up learning off: " + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +

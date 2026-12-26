@@ -1675,6 +1675,8 @@ export interface AtlasAccountView {
   preferences?: SafeHtml;
   readings?: SafeHtml;
   researchPrivacy?: SafeHtml;
+  conversationLearning?: { enabled: boolean; csrf: string };
+  learningNotice?: boolean;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1744,6 +1746,14 @@ of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy p
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>${view.researchRequests?html`<p>The same form deletes your research proposals and their discussions, your priority votes, comments and research updates. Your private research record is a separate choice.</p>`:""}
 ${view.researchPrivacy}
+${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
+<h2 id="conversation-learning">Learning from conversations</h2>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send a short general check, a fictional example and when to skip it. AskRigor screens these sentences using a limited English word list and a private-text check; a private detail can still get through. The totals and lessons have no account link and cannot be removed later by account. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
+<input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
+<p>Saved choice: <strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong></p>
+<button type="submit" name="keep" value="${view.conversationLearning.enabled ? "off" : "on"}">${view.conversationLearning.enabled ? "Turn off conversation learning" : "Turn on conversation learning"}</button>
+</form></section>`}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
 <h2 id="keep-failed-searches">Failed searches</h2>
@@ -1759,6 +1769,7 @@ ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
 <p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
+${view.learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this log.</p>` : ""}
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
 ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
