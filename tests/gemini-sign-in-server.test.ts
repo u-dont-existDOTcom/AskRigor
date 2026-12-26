@@ -733,7 +733,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(result.isError, text(result)).not.toBe(true);
       const bytes = clientViewBytes(result);
       expect(bytes.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-      expect(bytes.textOnly).toBeGreaterThan(37_000);
+      expect(bytes.structured).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      const canonicalBytes = Buffer.byteLength(JSON.stringify(withoutGuidanceField(result.structuredContent!)), "utf8");
+      const budgetedBytes = bytes.textOnly + bytes.structured - canonicalBytes;
+      expect(budgetedBytes).toBeGreaterThan(37_000);
+      expect(budgetedBytes).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
       const token = (result.structuredContent as Record<string, string>).gemini_receipt!;
       expect(token).toMatch(/^ar-ge1\./u);
       return verifyGeminiResult(binding, scope, token, Date.now())!;

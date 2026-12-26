@@ -437,7 +437,7 @@ describe("MCP Gemini scout continuation", () => {
     });
     const text = (second.content as Array<{ text: string }>)[0]!.text;
     expectCommunityRemindersInTextOnly(second);
-    expect(Object.keys(done).sort()).toEqual([
+    expect(Object.keys(withoutGuidanceField(done as unknown as Record<string, unknown>)).sort()).toEqual([
       "diagnosis_status", "discovery_queries", "provider_storage_mode", "research_receipt", "research_target",
       "scout_status", "search_gaps", "title_lookup", "validation"
     ]);

@@ -205,7 +205,7 @@ describe("free contributor notice v6 on both connector surfaces", () => {
       expect(accepted.isError).not.toBe(true);
       // Accepting the notice leaves the setting as it was, so nothing is saved, or published, until it is switched on.
       expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V6, findingsSave: false })]);
-      expect((await setSaving(true)).structuredContent).toEqual({ ok: true, findingsSave: true });
+      expect(withoutGuidanceField((await setSaving(true)).structuredContent!)).toEqual({ ok: true, findingsSave: true });
     },
   );
 });

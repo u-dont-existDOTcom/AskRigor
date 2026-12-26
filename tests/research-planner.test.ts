@@ -2235,7 +2235,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
     // Its style alone is changed as before, and its result names no learn mode.
     const style = await call({ action: "set_research_steering", later_inputs: { researchSteering: { style: "guided" } } },
       "auth0|person");
-    expect(style.structuredContent).toEqual({ ok: true, steering: { style: "guided", checkBackMinutes: 10,
+    expect(withoutGuidanceField(style.structuredContent!)).toEqual({ ok: true, steering: { style: "guided", checkBackMinutes: 10,
       adjustmentDetail: "flagged" } });
     expect(words(style)).not.toMatch(/learn/iu);
     // A dev account while the planning call is off or absent is refused the same way when it turns learn mode on, and
