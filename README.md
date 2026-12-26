@@ -54,8 +54,8 @@ AskRigor uses this order when sources disagree:
    `apps/research-mcp/`;
 6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
-The current canonical files identify HRP `20.6.57` (2026-12-17), SHA-256
-`55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46`,
+The current canonical files identify HRP `20.6.59` (2026-12-25), SHA-256
+`3398cba39ef7b7e13766bbc195a8e1337a3d0e16f6d77bf41a9f6a0118cd53a5`,
 and Universal Instructions `20.5.51` (2026-12-20), SHA-256
 `2ef40776d291c51599e8301ad94a0256aa6a96661db15e6105278d6227a14dd0`.
 Those values are descriptive receipts derived from the exact XML bytes, not
@@ -160,19 +160,26 @@ route is fail-closed: unless `ASKRIGOR_PUBLIC_SERVER_ENABLED` is exactly
 `true`, it returns `503 public_server_disabled` before reading a request body,
 running the limiter, or creating an MCP tool server.
 
-The MCP route has an in-memory token bucket allowing a burst of 60 HTTP
-requests per client IP and refilling at 60 requests per minute. It stores at
-most 10,000 client keys, lazily evicts keys idle for five minutes, and creates
-no cleanup timer. This is per-process abuse protection, not authentication or a
-distributed quota. `/healthz` is not throttled.
+The MCP route counts the requests of a signed-in account by account, in an
+in-memory token bucket with a burst of 600 HTTP requests that refills at 600 a
+minute, whichever app or address they come from. Every other request, one with
+no token or with a token that isn't accepted, counts against its client IP: a
+burst of 60, refilling at 60 a minute. An app such as ChatGPT sends many
+people's requests from its own addresses, so counting signed-in requests by
+address stopped one person's research when several chats ran at once. Each
+bucket stores at most 10,000 keys, lazily evicts keys idle for five minutes, and
+creates no cleanup timer. This is per-process abuse protection, not
+authentication or a distributed quota. `/healthz` is not throttled.
 
-At most 16 MCP HTTP requests run concurrently in one server process. Additional
-MCP requests receive `503 concurrency_limit_exceeded` before body parsing or
-tool creation, and the permit is released after completion, error, or abort.
+At most 32 MCP HTTP requests that carry an `Authorization` header and 16 that
+don't run concurrently in one server process. A request that carries one takes
+its slot before its token is checked. Additional MCP requests receive
+`503 concurrency_limit_exceeded` before body parsing or tool creation, and the
+permit is released after completion, error, or abort.
 `/healthz` remains outside this concurrency cap.
 
 Forwarding headers are ignored by default; the normalized socket peer address
-is the rate-limit key. Set
+is the key of the per-IP limit. Set
 `ASKRIGOR_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip` only when a trusted
 Cloudflare proxy overwrites that header before traffic reaches this process.
 The server accepts exactly one syntactically valid IPv4 or IPv6 value. Blank,

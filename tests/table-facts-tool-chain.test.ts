@@ -110,6 +110,14 @@ function serve(xml: string, failing = false) {
 const HTML_URL = "https://journal.example.org/articles/synthetic-table-facts";
 /** An admitted HTML copy (or supplied text) instead of Europe PMC's JATS: no PMCID, so the candidate route reads it. */
 function serveCandidate(html: string) {
+  const unexpectedFetch = vi.fn(async () => { throw new Error("No real fetch is allowed in this fixture"); });
+  vi.stubGlobal("fetch", unexpectedFetch);
+  const resolveUnpaywall = vi.fn(async (doi: string) => okEnvelope({
+    provider: "unpaywall", recordType: "unpaywall_open_access", primaryIdentifier: doi,
+    pagination: { exhausted: true }, returned: 1, accessStatus: "metadata_only",
+    data: { doi, is_oa: false, oa_status: "closed",
+      full_text_lead_status: "no_open_location_found" as const, oa_locations: [] }
+  }));
   acquire.mockImplementation((input, config, runtime) => actualAcquire(input, config, {
     searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
       pagination: { exhausted: true }, returned: 1, accessStatus: "complete", data: [{ source: "MED", id: "9990003",
@@ -117,8 +125,10 @@ function serveCandidate(html: string) {
         year: "2026" }] }),
     candidateRuntime: { fetchDocument: async (url: string) => ({ finalUrl: url, contentType: "text/html",
       bytes: new TextEncoder().encode(html) }) },
-    ...runtime
+    ...runtime,
+    unpaywallRuntime: { ...runtime?.unpaywallRuntime, resolve: resolveUnpaywall }
   }));
+  return { unexpectedFetch, resolveUnpaywall };
 }
 
 async function readAll(client: Client, chatgpt = true): Promise<{ pages: Page[]; results: CallToolResult[] }> {
@@ -368,7 +378,7 @@ describe("fixture I, the real tool chain", () => {
 
   it("gives an admitted HTML copy's facts through the tools, and supplied text markup_unavailable", async () => {
     const tables = [htmlFromTableWrap(twoGroups("Table 1")), htmlFromTableWrap(trendTable)];
-    serveCandidate(htmlPage({ tables }));
+    const { unexpectedFetch, resolveUnpaywall } = serveCandidate(htmlPage({ tables }));
     const client = await connect(DEV);
     const html = await client.callTool({ name: "acquire_open_full_text",
       arguments: { doi: "10.1234/table.facts", candidate_urls: [{ url: HTML_URL }] } }) as CallToolResult;
@@ -383,14 +393,19 @@ describe("fixture I, the real tool chain", () => {
         text: syntheticArticleText("Synthetic table facts study\nDOI 10.1234/table.facts") }] } }) as CallToolResult;
     expect(supplied.isError).not.toBe(true);
     expect(supplied.structuredContent).not.toHaveProperty("table_facts");
+    expect(resolveUnpaywall).toHaveBeenCalledTimes(2);
+    expect(unexpectedFetch).not.toHaveBeenCalled();
   });
 
   it("with the switch off, never calls the HTML parser and gives an HTML copy today's result", async () => {
     const page = htmlPage({ tables: [htmlFromTableWrap(twoGroups("Table 1")), htmlFromTableWrap(trendTable)] });
     const read = async (subject: string | undefined) => {
-      serveCandidate(page);
-      return await (await connect(subject)).callTool({ name: "acquire_open_full_text",
+      const { unexpectedFetch, resolveUnpaywall } = serveCandidate(page);
+      const result = await (await connect(subject)).callTool({ name: "acquire_open_full_text",
         arguments: { doi: "10.1234/table.facts", candidate_urls: [{ url: HTML_URL }] } }) as CallToolResult;
+      expect(resolveUnpaywall).toHaveBeenCalledTimes(1);
+      expect(unexpectedFetch).not.toHaveBeenCalled();
+      return result;
     };
     vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
     const off = await read(DEV);
@@ -583,12 +598,50 @@ describe("reviewed numbers on the full-text continuation", () => {
     expect((await call(client, page, [empty])).isError).toBe(true);
   });
 
+  it("names a valid handle acquired before dev and allows ordinary continuation without advancing it", async () => {
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    serve(jatsArticle({ tables: [], bodyRepeat: 16 }));
+    const client = await connect(DEV);
+    const first = (await client.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } }))
+      .structuredContent as unknown as Page;
+    expect(first.coverage_receipt.exhausted).toBe(false);
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "dev");
+    const refused = await call(client, first, [empty]);
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]).toMatchObject({
+      type: "text", text: expect.stringContaining("This handle was acquired without study checks")
+    });
+    expect(refused.content[0]).toMatchObject({
+      text: expect.stringContaining("without study_checks")
+    });
+    const next = (await client.callTool({ name: "continue_open_full_text",
+      arguments: { document_handle: first.coverage_receipt.document_handle }
+    })).structuredContent as unknown as Page;
+    const count = (p: Page) =>
+      (p.coverage_receipt as { source_segments_retrieved_cumulative?: number }).source_segments_retrieved_cumulative!;
+    expect(count(next)).toBe(count(first) + next.blocks.length);
+    expect(acquire).toHaveBeenCalledTimes(1);
+
+    const missing = await call(client, { ...first, coverage_receipt: {
+      ...first.coverage_receipt, document_handle: "aft1_" + "A".repeat(32)
+    } }, [empty]);
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]).toMatchObject({ text: "continue open full text could not complete." });
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    const disabled = await call(client, first, [empty]);
+    expect(disabled.content[0]).toMatchObject({
+      text: "Study checks are unavailable for this account. Continue reading without study_checks."
+    });
+  });
+
   it("requires a dev acquisition and keeps a premature request from consuming a page", async () => {
     serve(article);
     const other = await readAll(await connect(OTHER));
     expect(JSON.stringify(other.results)).not.toContain("later_inputs.study_checks");
     const dev = await connect(DEV);
-    expect((await call(dev, other.pages.at(-1)!, [empty])).isError).toBe(true);
+    const old = await call(dev, other.pages.at(-1)!, [empty]);
+    expect(old.isError).toBe(true);
+    expect(old.content[0]).toMatchObject({ text: expect.stringContaining("This handle was acquired without study checks") });
     serve(jatsArticle({ tables: [], bodyRepeat: 16 }));
     const first = (await dev.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } }))
       .structuredContent as unknown as Page;

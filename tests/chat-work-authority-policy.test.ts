@@ -74,6 +74,27 @@ describe("AskRigor Chat/Work authority policy", () => {
     expect(policy.ownerAuthority).toMatchObject({ paidModelInferenceAllowed: false, maximumModelApiSpendUsd: 0 });
   });
 
+  it("retains the earlier spending decisions but dates the retirement for dev accounts and describes the current files", () => {
+    for (const id of ["OWNER_ANSWER_298B", "OWNER_ANSWER_301A", "OWNER_ANSWER_497B"]) {
+      const decision = policy.paidModelInferenceDecisions?.find(({ decisionId }) => decisionId === id);
+      expect(decision?.ceiling.note).toContain("2026-12-23");
+      expect(decision?.ceiling.note).toContain("retired");
+    }
+    const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+    const map = read("docs/privacy-data-map.md").split("\n");
+    for (const prefix of ["| AskRigor's own planning call on", "| AskRigor's own review of a draft answer on"]) {
+      const row = map.find((line) => line.startsWith(prefix))!;
+      expect(row).not.toContain("_ACCOUNT_DAILY_CALLS");
+      expect(row).toContain("account_calls");
+      expect(row).toContain("shared");
+    }
+    const spending = read("docs/design-decisions/spending.md");
+    expect(spending).toContain("8 December 2026, 19:46 UTC");
+    expect(spending).toContain("before either serves any other account");
+    const switches = JSON.parse(read("docs/switches.json"));
+    expect(switches.switches.find(({id}: {id: string}) => id === "research-planner").paid).toContain("USD 1.5 a day");
+  });
+
   it("refuses a nonzero ceiling without a decision that names its date, scope, funding and ceiling", () => {
     const opened: ChatWorkPolicy = {
       ...policy,
@@ -160,6 +181,35 @@ describe("AskRigor Chat/Work authority policy", () => {
       modelApiSpendScope: "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
     }))).toEqual([`model API spend ${additions.ceiling.maximumModelApiSpendUsdPerMonth + 1} exceeds the ceiling ` +
       `${additions.ceiling.maximumModelApiSpendUsdPerMonth} of owner decision OWNER_ANSWER_497B`]);
+  });
+
+  it("records owner answer 563a for the dossier's two readings under the planning call's ceiling, raising none", () => {
+    const decisions = policy.paidModelInferenceDecisions ?? [];
+    const planning = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_298B")!;
+    const readings = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_563A")!;
+    expect(readings.date).toBe("2026-12-24");
+    expect(readings.scopes).toEqual(["RESEARCH_DOSSIER_PRIVACY_READING", "PUBLIC_DOSSIER_CONFLICT_READING"]);
+    expect(readings.ownerWords).toEqual(["563 563a 564 564b"]);
+    expect(readings.funding).toBe(planning.funding);
+    // Both readings are counted against the planning call's own daily cap: the same basis and monthly maximum.
+    expect(readings.ceiling.basis).toBe(planning.ceiling.basis);
+    expect(readings.ceiling.maximumModelApiSpendUsdPerMonth).toBe(planning.ceiling.maximumModelApiSpendUsdPerMonth);
+    expect(readings.ceiling.spendBeyondCreditsPermitted).toBe(false);
+    expect(readings.codexOrWorkMayAuthorPaidProposal).toBe(false);
+    for (const scope of readings.scopes) {
+      expect(evaluateGateRequest(policy, request({
+        actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: 1,
+        modelApiSpendScope: scope,
+      }))).toEqual([]);
+      const over = readings.ceiling.maximumModelApiSpendUsdPerMonth + 1;
+      expect(evaluateGateRequest(policy, request({
+        actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: over,
+        modelApiSpendScope: scope,
+      }))).toEqual([`model API spend ${over} exceeds the ceiling ${over - 1} of owner decision OWNER_ANSWER_563A`]);
+      expect(evaluateGateRequest(policy, request({
+        actor: "CODEX", action: "DESIGN_SPEND", sourceReceipt: null, modelApiSpendUsd: 1, modelApiSpendScope: scope,
+      }))).toContain("CODEX cannot author reasoning-reserved action DESIGN_SPEND");
+    }
   });
 
   it("still refuses a Codex- or Work-authored paid proposal inside owner answer 221's scope", () => {

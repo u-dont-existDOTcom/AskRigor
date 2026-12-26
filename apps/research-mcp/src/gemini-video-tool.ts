@@ -499,15 +499,15 @@ function completedResult(
     result: successfulToolResult(
       report.mode === "moment"
         ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
-          `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.`
+          `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.` +
+          ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_moment"))}`
         : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + VIDEO_OTHER_DOMAIN_GUIDANCE : "")
         : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
           "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE) +
-          // W55 point 3 (owner answer 493): a whole-video reading's one sentence, its bracket's words; a moment's
-          // reading is part of the video only, so it gives none.
+          // W55 point 3 (owner answer 493): the whole-video reading's own bracket words, distinct from a moment.
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output
     ),

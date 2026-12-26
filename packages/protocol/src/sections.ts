@@ -26,9 +26,9 @@ const NON_RUNTIME_SECTIONS: Record<ProtocolName, ReadonlySet<string>> = {
 };
 
 /**
- * Sections every research run loads first. The section index maps the
- * remaining modules; HRP's Architecture section says to load and apply only
- * the ones the question needs.
+ * Live core groups served by section "core" unless ASKRIGOR_RELEVANT_INSTRUCTIONS
+ * holds for the account. Only then does protocol-delivery.ts select a smaller
+ * initial set and let the client choose remaining rules for the question.
  */
 const CORE_SECTIONS: Record<ProtocolName, readonly string[]> = {
   hrp: [
@@ -127,6 +127,29 @@ export function protocolSections(
  * are named this way, so one can be loaded without its whole section.
  */
 export function protocolNamedElements(text: string, name: string): ProtocolElement[] {
+  return scanElements(text, (tag, names, depth) => names.includes(name) || (depth >= 2 && tag === name));
+}
+
+/** Names that can be requested individually, including nested steps. No rule text. */
+export function protocolRuleMenu(text: string): Map<string, string[]> {
+  const candidates = new Map<string, string[]>();
+  const counts = new Map<string, number>();
+  scanElements(text, (tag, names, depth, section) => {
+    if (depth >= 2 && ["Rule", "rule", "Step", "step"].includes(tag) && names.length) {
+      const name = names.at(-1)!;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+      const group = candidates.get(section) ?? [];
+      group.push(name);
+      candidates.set(section, group);
+    }
+    return false;
+  });
+  for (const [section, names] of candidates) candidates.set(section, names.filter((name) => counts.get(name) === 1));
+  return candidates;
+}
+
+function scanElements(text: string,
+  select: (tag: string, names: string[], depth: number, section: string) => boolean): ProtocolElement[] {
   const found: Array<{ tag: string; section: string; start: number; end: number }> = [];
   const open: Array<{ tag: string; start: number; match: boolean }> = [];
   let section = "";
@@ -169,8 +192,7 @@ export function protocolNamedElements(text: string, name: string): ProtocolEleme
       if (depth === 1) {
         section = tagName;
       }
-      const match = depth >= 1 &&
-        (namingAttributeValues(tag).includes(name) || (depth >= 2 && tagName === name));
+      const match = depth >= 1 && select(tagName, namingAttributeValues(tag), depth, section);
       if (tag.endsWith("/>")) {
         if (match) {
           found.push({ tag: tagName, section, start: lessThan, end: close });
@@ -198,7 +220,7 @@ export function protocolNamedElements(text: string, name: string): ProtocolEleme
     });
 }
 
-/** Names of the sections every research run loads first. */
+/** Names in the live core group served unless ASKRIGOR_RELEVANT_INSTRUCTIONS holds for the account. */
 export function coreSectionNames(protocolName: ProtocolName): readonly string[] {
   return CORE_SECTIONS[protocolName];
 }

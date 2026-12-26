@@ -5,6 +5,7 @@ import {
   atlasRecordEvidenceLabel,
   atlasRecordLocatorLabel,
   type CheckedAtlasRecordCitation,
+  type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
   type AtlasPublishedRetraction,
@@ -51,7 +52,7 @@ import {
   type ShownSearch,
   type ShownSource,
 } from "./page-data.js";
-import { PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
+import { checkedSourceEnding, checkedSourceGroups, checkedSourceSeparator, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
@@ -118,7 +119,8 @@ const DIRECTION_WORDS = {
 } as const;
 const BASIS_WORDS = {
   full_text_audit: "a full-text audit of a study",
-  bounded_absence: "a documented search that found nothing",
+  bounded_absence: "nothing supporting it was found in the searches shown",
+  zero_record_search: "all declared searches returned zero records",
   research_correction: "research correcting a common claim",
   // Owner answer 254a: forum threads AskRigor's own reader read.
   forum_read: "forum threads read in full by AskRigor",
@@ -254,6 +256,7 @@ export const SHOWN_AS_A_CHALLENGE = "A quick AI answer may already give it; it�
 /** How AskRigor's comment maps work (comment-maps-page.ts); the maps themselves are not shown (owner answer 208b). */
 export const COMMENT_MAPS_PATH = "/atlas/comment-maps";
 const CANONICAL_ORIGIN = "https://askrigor.com";
+const CRISIS_HELPLINE_URL = "https://www.iasp.info/crisis-centres-helplines/";
 
 /** The label on every finding no person has reviewed yet (owner answer 224a, 2 Nov 2026). */
 export const AI_LABEL = "Written by an AI, not yet reviewed by a person";
@@ -346,6 +349,7 @@ ${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}
       ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
 ${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
 ` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
+<li><a href="#help">Crisis help</a></li>
 </ul></nav>
 ${searchForm("atlas-header-query")}
 </div></header>
@@ -354,6 +358,7 @@ ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
 </main>
+<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">look for a helpline in your country</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
 <footer class="site-footer"><div class="shell footer-row">
 <p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>
 <nav aria-label="Footer navigation"><ul class="nav-list">
@@ -1194,13 +1199,14 @@ ${anchors.map((anchor, index) => html`<li>${one ? "" : `Video ${index + 1}: `}${
  * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
  * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
  */
-function recordCitationsSection(records: readonly CheckedAtlasRecordCitation[] | undefined): SafeHtml | "" {
+function recordCitationsSection(records: readonly CheckedAtlasRecordCitation[] | undefined, marked: readonly number[] = []): SafeHtml | "" {
   if (!records?.length) return "";
   return html`<section aria-labelledby="record-citations">
 <h2 id="record-citations">Reports, books and archival records</h2>
-${records.map((record) => html`<article><h3>${record.identifier}</h3>
+${records.map((record, index) => html`<article><h3>${record.identifier}</h3>
 <p>${record.edition_or_version} · ${record.locator}</p>
-<blockquote>${record.passage}</blockquote>
+${marked.includes(index) ? html`<p>Some text in this citation has been marked or left out by the person-claim check. The match refers to the original passage.</p>
+<p>${record.passage}</p>` : html`<blockquote>${record.passage}</blockquote>`}
 <p>Cited for: ${record.claim}</p>
 <p>${atlasRecordEvidenceLabel(record)} ${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.</p>
 ${record.issuer === undefined ? "" : html`<p>Issuer supplied by the researcher: ${record.issuer}</p>`}
@@ -1405,6 +1411,15 @@ ${view.notice === null ? "" : html`<p class="notice-line" role="status">${view.n
 `;
 }
 
+function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml {
+  const groups = checkedSourceGroups(sources);
+  const link = (href: string, label: string | number) =>
+    html`<a href="${href}" rel="nofollow noopener noreferrer">${label}</a>`;
+  return joined(groups.map(({ name, links }, index) =>
+    html`${checkedSourceSeparator(index, groups.length)}${links.length === 1 ? link(links[0]!, name)
+      : html`${name} (${joined(links.map((href, i) => link(href, i + 1)), ", ")})`}`), "");
+}
+
 /**
  * Atlas Release B: a finding's own text with each mark styled apart, before its sentence (design 4.4; the owner's
  * wording): "Unverified claim of [kind]" in bold, then where it came from and "It might be false.", then the claim.
@@ -1416,6 +1431,7 @@ function personText(finding: ShownFinding, path: "claim" | "question" | "usualAn
   if (segments === undefined) return finding[path] ?? "";
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
+      : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
       : html`<span class="person-mark"><strong>${segment.head}</strong> · ${segment.line}${segment.href === null ? ""
         : html` <a href="${segment.href}" rel="nofollow ugc">(${segment.hrefText ?? "the thread"})</a>`}</span> ${segment.text}`),
   " ");
@@ -1495,8 +1511,8 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>
-`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
-<h2 id="searches">What was searched, and found nothing</h2>
+`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+<h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
 </section>
@@ -1517,8 +1533,8 @@ ${sources}</ul>
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
     // Atlas Release B: an unverified claim about a person is never a title or a description (design 4.4).
-    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70)} | AskRigor Atlas`,
-    description: finding.personClaims?.neutralDescription ?? shortened(finding.claim, 160),
+    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 70)} | AskRigor Atlas`,
+    description: finding.personClaims?.neutralDescription ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 160),
     body,
   });
 }
@@ -1610,6 +1626,17 @@ export function renderAtlasNotFound(reader?: AtlasPageReader): string {
   });
 }
 
+export function renderAtlasFindingUpdating(): string {
+  const sentence = "This finding isn't up yet. Please check back in a few minutes.";
+  return page({
+    path: null,
+    noindex: true,
+    title: "Finding not up yet | AskRigor Atlas",
+    description: sentence,
+    body: html`<h1>${sentence}</h1>`,
+  });
+}
+
 export function renderAtlasUnavailable(reader?: AtlasPageReader): string {
   return page({
     reader,
@@ -1633,6 +1660,7 @@ export interface AtlasAccountView {
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
+  readings?: SafeHtml;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1649,6 +1677,7 @@ ${features.state === "sign-in-again" ? html`<p>To see your AskRigor features her
     : html`<p>How AskRigor stands for the account you signed in with: whether each feature is on for you, who pays
 for it and its limit. Your AI app uses this same account when you connect it to AskRigor with the same sign-in.
 AskRigor reads these each time you open this page and keeps no copy.</p>
+${features.rows.some(row => row.id.startsWith("credit-")) ? html`<p><strong>Provider balances are not visible here.</strong> The numbers below show AskRigor’s own limits, not whether you need to buy more credit from a provider. Low means at least 80% of an AskRigor limit is used.</p>` : ""}
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>
@@ -1720,6 +1749,7 @@ ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option
 </select>
 <button type="submit" class="quiet">Save preference</button>
 </form>`}
+${view.readings}
 ${view.researchRecord}
 <div class="account">
 <form method="post" action="/atlas/auth/logout">
@@ -2188,3 +2218,69 @@ button:hover, button:focus-visible { background: var(--accent-hover); border-col
 .person-banner { border-left: 3px solid #b45309; padding-left: 0.5em; }
 .person-dispute { margin-top: 1.5em; font-size: 0.95em; }
 `;
+
+// Private account page only. No credential, candidate, raw verdict or excerpt in this view.
+export function readerSection(data: Record<string, unknown>, enabled: boolean, csrf: (purpose: string) => string,
+  now: Date): SafeHtml | undefined {
+  const jobs = Array.isArray(data.jobs) ? data.jobs as Record<string, unknown>[] : [];
+  const pending = Array.isArray(data.pendingComparisons) ? data.pendingComparisons as Record<string, unknown>[] : [];
+  if (!enabled && !data.paired && !data.confirming && !jobs.length && !pending.length) return;
+  const time = (value: unknown) => new Date(String(value)).toUTCString();
+  const dayAgo = now.getTime() - 86_400_000;
+  const asleep = enabled && jobs.some(j => j.status === "waiting" && Date.parse(String(j.written)) <= dayAgo) &&
+    (!data.lastSeen || Date.parse(String(data.lastSeen)) <= dayAgo);
+  const outcome = (job: Record<string, unknown>) => {
+    switch (job.status) {
+      case "waiting": return !enabled ? "Reader service switched off. This waiting copy is due for deletion."
+        : (job.triedAt ? `Your reader tried this on ${time(job.triedAt)} and gave no answer. ` : "") +
+        `Waiting for your reader until ${time(job.expires)}.`;
+      case "stored": return `Your reader reported a pass. Stored privately as ${job.number}, version ${job.version}.`;
+      case "duplicate": return `Already stored as ${job.number}, version ${job.version}.`;
+      case "refused": {
+        const why = `${String(job.reason).replaceAll("_", " ")} in ${job.path}`;
+        return Date.parse(String(job.correctUntil)) > now.getTime()
+          ? `Not stored as a dossier. Until ${time(job.correctUntil)}, tell the chat that wrote it: the dossier was refused for ${why}. Correct it and send it again. Never disguise personal details.`
+          : `Not stored as a dossier. Refused for ${why}. The receipts expired on ${time(job.correctUntil)}. That research can no longer be resubmitted.`;
+      }
+      case "expired": return "Expired before your reader finished. Not stored as a dossier.";
+      case "superseded": return "Replaced by a newer dossier from the same research.";
+      case "revoked": return "Access revoked. Not stored as a dossier.";
+      case "saving_off": return "Saving stopped or your agreement changed. Not stored as a dossier.";
+      case "switched_off": return "Reader service switched off. Not stored as a dossier.";
+      default: return "Reader unavailable.";
+    }
+  };
+  return html`<h2 id="readings">Readings</h2>
+<p>Your reader checks dossiers for personal details. AskRigor can verify the connection you paired.
+It cannot verify which AI read a dossier or whether the reading happened. Dossiers stay private unless the designated owner
+explicitly approves a public copy of that exact version of their own dossier.</p>
+${pending.map(copy => html`<p>${String(copy.number)}, version ${String(copy.version)} is not public. It is waiting for comparison with published dossiers.</p>`)}
+${!enabled ? html`<p>Reader service switched off. No paid reading will replace your reader while paired.</p>` : ""}
+${enabled ? html`<p>With saving on, run this command in a built AskRigor checkout on your laptop with Claude signed in.</p>
+<pre>node --import tsx scripts/own-dossier-reader.mts check once</pre>
+<p>After pairing, run the command whenever you want a check. To check every 15 minutes, adapt
+this cron line to your checkout and Node path.</p>
+<pre>*/15 * * * * cd /path/to/AskRigor &amp;&amp; /path/to/node --import tsx scripts/own-dossier-reader.mts check once</pre>
+` : ""}
+${data.paired || data.confirming ? html`<p>${data.paired
+    ? `Your reader key was issued on ${time(data.pairedAt)}. Last used ${data.lastSeen ? time(data.lastSeen) : "never"}.`
+    : "Code confirmed. Leave the helper running to finish pairing."}</p>
+${asleep ? html`<p>Your reader has not checked for a day while a dossier waits. Run the helper on your laptop.</p>` : ""}
+<p>If your laptop says it isn't paired, revoke access here and pair again.</p>
+<p>Revoking access erases waiting copies and restores AskRigor’s usual reading service for future dossiers.</p>
+<form method="post" action="/atlas/account/reader-revoke">${hiddenFields(csrf("reader-revoke"), ACCOUNT_PATH)}
+<button type="submit" class="quiet">Revoke reader access</button></form>` : enabled ? html`
+<p>Enter only a code you just requested on your own laptop. It works once for ten minutes. The helper receives a key
+that can fetch waiting dossier text for this account and return verdicts. It sends the text to Claude, whose retention
+rules apply. We cannot tell whether your plan bills extra use. Check before pairing.</p>
+<p>AskRigor will hold each complete dossier for up to seven days, up to ten at once. No paid API reading replaces
+your reader while paired.</p>
+<form method="post" action="/atlas/account/reader-pair">${hiddenFields(csrf("reader-pair"), ACCOUNT_PATH)}
+<label for="reader-code">Pairing code</label>
+<input id="reader-code" name="code" autocomplete="off" required maxlength="10">
+<label><input type="checkbox" name="confirm" value="yes" required> Allow this reader to fetch my dossier text and return verdicts</label>
+<button type="submit" class="quiet">Pair my reader</button></form>` : ""}
+${jobs.length ? html`<p>Your full call log or research record still holds what was sent if you keep it, including
+when a dossier was refused or expired. Results stay here for seven days.</p>
+<ul>${jobs.map(job => html`<li>${time(job.written)} — ${outcome(job)}</li>`)}</ul>` : ""}`;
+}

@@ -4,7 +4,10 @@ import { z } from "zod";
 import {
   assertSafeAtlasSchema,
   ATLAS_ERASED_TEXT,
+  ATLAS_ERASED_UNREADABLE_INTENT,
   AtlasWriteConflict,
+  invalidStoredIntent,
+  isAtlasErasedUnreadableIntent,
   atlasErasedIntentPayload,
   hasAtlasBasis,
   atlasPool,
@@ -651,6 +654,7 @@ export async function applyAtlasIntentWith(
   client: PoolClient,
   intent: PreparedAtlasStoredIntent,
   appliedAt: string,
+  dependencyFailed = false,
 ): Promise<AtlasWriterReceipt> {
   const applied = await client.query<{ intent_kind: string; public_number: string; payload_sha256: string }>(
     "SELECT intent_kind, public_number, payload_sha256::text FROM atlas_intent_applications WHERE intent_id = $1",
@@ -664,6 +668,7 @@ export async function applyAtlasIntentWith(
     }
     return replayReceipt(client, intent);
   }
+  if (dependencyFailed) throw new AtlasWriteConflict("ATLAS_VERSION_STALE");
   const state = await readAtlasStateWith(client, atlasStateRequest(intent));
   const plan = planAtlasWrite(intent, state);
   await executeAtlasPlan(client, plan, appliedAt);
@@ -696,9 +701,14 @@ async function eraseIntentTextsWith(client: PoolClient, erasure: AtlasIntentEras
     intent_id: string;
     public_number: string;
     status: "COMPLETED" | "FAILED";
-    payload_json: AtlasFindingIntent;
+    payload_json: unknown;
+    intent_kind: AtlasStoredIntent["intentKind"];
+    payload_sha256: string;
+    created_at: Date | string;
+    texts_erased_at: Date | null;
   }>(
-    `SELECT intent_id, public_number, status, payload_json FROM atlas_finding_intents
+    `SELECT intent_id, public_number, status, payload_json, intent_kind, payload_sha256::text,
+            created_at, texts_erased_at FROM atlas_finding_intents
       WHERE status <> 'PENDING'
         AND (public_number = $1
              OR (intent_kind IN ('link', 'unlink') AND payload_json ->> 'toPublicNumber' = $1))
@@ -706,8 +716,26 @@ async function eraseIntentTextsWith(client: PoolClient, erasure: AtlasIntentEras
     [erasure.publicNumber],
   );
   for (const row of intents.rows) {
-    const payload = atlasErasedIntentPayload(
-      { publicNumber: row.public_number, status: row.status, payload: row.payload_json },
+    let payload: AtlasFindingIntent | typeof ATLAS_ERASED_UNREADABLE_INTENT | undefined;
+    if (row.status === "FAILED") {
+      // A later valid erasure must not be held up by the same unreadable finished item.
+      // Keep its row metadata and original digest, but erase the untrusted payload rather than trying to
+      // interpret its fields. A readable failed intent still uses the usual field-level erasure.
+      if (row.texts_erased_at !== null && isAtlasErasedUnreadableIntent(row.payload_json)) continue;
+      if (row.texts_erased_at === null) {
+        try {
+          prepareStoredAtlasIntent({
+            intentId: row.intent_id, intentKind: row.intent_kind, publicNumber: row.public_number,
+            payload: row.payload_json, payloadSha256: row.payload_sha256, createdAt: new Date(row.created_at).toISOString(),
+          });
+        } catch (error) {
+          if (!invalidStoredIntent(error)) throw error;
+          payload = ATLAS_ERASED_UNREADABLE_INTENT;
+        }
+      }
+    }
+    payload ??= atlasErasedIntentPayload(
+      { publicNumber: row.public_number, status: row.status, payload: row.payload_json as AtlasFindingIntent },
       applied,
     );
     if (payload === undefined) continue;
@@ -832,6 +860,7 @@ export class PostgresAtlasReader implements AtlasStateReader {
 }
 
 interface PendingIntentRow {
+  dependency_failed: boolean;
   intent_id: string;
   intent_kind: AtlasStoredIntent["intentKind"];
   public_number: string;
@@ -873,7 +902,7 @@ export class PostgresAtlasPromotionStore implements AtlasPromotionStore {
       begun = true;
       try {
         const selected = await client.query<PendingIntentRow>(
-          `SELECT intent_id, intent_kind, public_number, payload_json, payload_sha256::text, created_at
+          `SELECT intent_id, intent_kind, public_number, payload_json, payload_sha256::text, created_at, dependency_failed
              FROM atlas_finding_intents
             WHERE status = 'PENDING'
             ORDER BY queue_position
@@ -901,7 +930,17 @@ export class PostgresAtlasPromotionStore implements AtlasPromotionStore {
       payload: row.payload_json,
       payloadSha256: row.payload_sha256,
       createdAt: new Date(row.created_at).toISOString(),
-    });
+    }, row.dependency_failed);
+  }
+
+  /** A count at the end of the activation, including any intents queued during it. */
+  async countPending(): Promise<number> {
+    const result = await this.pool.query<{ pending: string }>(
+      `SELECT count(*)::text AS pending FROM ${this.schema}.atlas_finding_intents WHERE status = 'PENDING'`,
+    );
+    const pending = Number(result.rows[0]?.pending);
+    if (!Number.isSafeInteger(pending) || pending < 0) throw new Error("ATLAS_PROMOTION_PENDING_COUNT_INVALID");
+    return pending;
   }
 
   async close(): Promise<void> {
@@ -912,12 +951,13 @@ export class PostgresAtlasPromotionStore implements AtlasPromotionStore {
 class PostgresAtlasPromotionUnit implements AtlasPromotionUnit {
   private finished = false;
 
-  constructor(private readonly client: PoolClient, readonly intent: AtlasStoredIntent) {}
+  constructor(private readonly client: PoolClient, readonly intent: AtlasStoredIntent,
+    private readonly dependencyFailed: boolean) {}
 
   async apply(intent: PreparedAtlasStoredIntent, appliedAt: string): Promise<AtlasWriterReceipt> {
     await this.client.query("SAVEPOINT atlas_write");
     try {
-      const receipt = await applyAtlasIntentWith(this.client, intent, appliedAt);
+      const receipt = await applyAtlasIntentWith(this.client, intent, appliedAt, this.dependencyFailed);
       await this.client.query("RELEASE SAVEPOINT atlas_write");
       return receipt;
     } catch (error) {
@@ -948,6 +988,38 @@ class PostgresAtlasPromotionUnit implements AtlasPromotionUnit {
       [this.intent.intentId, failureCode, failedAt, this.intent.payloadSha256],
     );
     if (updated.rowCount !== 1) throw new Error("ATLAS_PROMOTION_FAILURE_CONFLICT");
+    // In this serializable pass, mark exactly the later pending decisions visible when the refusal is written.
+    // A refusal caused by the mark must not propagate to decisions recorded after the original refusal.
+    if (["accept", "revise", "withdraw"].includes(this.intent.intentKind)) {
+      await this.client.query(
+        `UPDATE atlas_finding_intents later
+            SET dependency_failed = true
+           FROM atlas_finding_intents failed
+          WHERE failed.intent_id = $1::uuid AND later.queue_position > failed.queue_position
+            AND later.status = 'PENDING' AND NOT later.dependency_failed
+            AND (
+              (NOT $2::boolean AND later.intent_kind NOT IN ('withdraw', 'erase') AND
+                (later.public_number = failed.public_number OR
+                 (later.intent_kind IN ('link', 'unlink') AND later.payload_json->>'toPublicNumber' = failed.public_number)))
+              OR
+              -- The paired erasure refers to the new version its immediately preceding edit/withdrawal would make.
+              -- A corrupt version cannot be trusted; the same decision time also identifies the owner's batch.
+              (later.intent_kind = 'erase' AND later.public_number = failed.public_number
+               AND ((failed.intent_kind = 'revise' AND later.payload_json->>'scope' = 'earlier_versions') OR
+                    (failed.intent_kind = 'withdraw' AND later.payload_json->>'scope' = 'all_versions'))
+               AND (later.created_at = failed.created_at OR
+                    (CASE WHEN jsonb_typeof(later.payload_json->'version') = 'number'
+                          THEN (later.payload_json->>'version')::numeric END) =
+                    (CASE WHEN jsonb_typeof(failed.payload_json->'version') = 'number'
+                          THEN (failed.payload_json->>'version')::numeric END) + 1)
+               AND NOT EXISTS (SELECT 1 FROM atlas_finding_intents intervening
+                  WHERE intervening.public_number = failed.public_number
+                    AND intervening.queue_position > failed.queue_position AND intervening.queue_position < later.queue_position
+                    AND intervening.intent_kind IN ('revise', 'withdraw')))
+            )`,
+        [this.intent.intentId, this.dependencyFailed],
+      );
+    }
     await this.end("COMMIT");
   }
 

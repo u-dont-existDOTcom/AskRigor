@@ -19,7 +19,8 @@ import {
   personSentenceKey,
   personSentencesOf,
 } from "../apps/research-mcp/src/atlas/person-claims.js";
-import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { disputableSentences, personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import {
   forumSignal,
@@ -86,6 +87,39 @@ describe("the sentences a reading labels, and the digest it is bound to", () => 
     expect(personDigestOf({ ...finding, research: [{ ...finding.research[0]!, retraction: "retracted" }] })).not.toBe(digest);
     expect(personDigestOf({ ...finding, research: [researchSource("The Velmor trial", [quoteLine("Funded by Zentara Ltd.")])] }))
       .not.toBe(digest);
+  });
+});
+
+describe("record citations do not bypass the person-claim reading", () => {
+  it("reads all record fields and never treats a textual match as support for a named-person claim", () => {
+    const record = {
+      kind: "official_report" as const, identifier: "Invented report", edition_or_version: "First edition",
+      issuer: "Imaginary registry", locator: "Appendix Cedar", passage: COI, claim: "An invented conflict is claimed.",
+      evidence: { passage: "found" as const, edition_as_stated_on_page: true, locator_matches_section: false,
+        receipt: { receipt_sha256: "a".repeat(64), page_digest: "b".repeat(16), text_digest: "c".repeat(32) } },
+    };
+    const raw = personFinding({ recordCitations: [record] });
+    const sentences = personSentencesOf(raw);
+    for (const field of ["identifier", "edition_or_version", "issuer", "locator", "passage", "claim"]) {
+      expect(sentences.some(s => s.paths.includes(`recordCitations.0.${field}`)), field).toBe(true);
+    }
+    expect(personDigestOf(raw)).not.toBe(personDigestOf(personFinding()));
+    expect(personDigestOf({ ...raw, recordCitations: [{ ...record, evidence: { passage: "unread" } }] }))
+      .not.toBe(personDigestOf(raw));
+    const shown = view(raw, readingFor(raw, zentaro))!;
+    expect(shown.recordCitationsMarked).toEqual([0]);
+    expect(shown.recordCitations![0]!.passage).toContain("Unverified claim of a conflict of interest");
+    expect(machineFinding(shown).recordCitations![0]!.passage).not.toContain(COI);
+    expect(raw.recordCitations![0]!.passage).toBe(COI);
+    const rendered = renderAtlasFinding({ finding: shown, siblings: [], participation: null });
+    expect(rendered).toContain("The match refers to the original passage.");
+    expect(rendered).not.toContain(`<blockquote>${COI}</blockquote>`);
+    const removed = view(raw, readingFor(raw, zentaro), { removals: [{
+      removalNumber: 1, publicationNumber: raw.publicationNumber, sentenceKey: personSentenceKey(COI),
+      state: "taken_off", foldedNames: ["dr invented zentaro"], changedAt: NOW.toISOString(),
+    }] })!;
+    expect(renderAtlasFinding({ finding: removed, siblings: [], participation: null })).not.toContain(COI);
+    expect(disputableSentences(removed).some(s => s.text === COI)).toBe(false);
   });
 });
 

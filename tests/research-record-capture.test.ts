@@ -8,11 +8,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry,
   type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
 import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGrouping } from
   "../apps/research-mcp/src/research-record-capture.js";
 import { RESEARCH_NOTE_GUIDANCE, researchRecordNote, withoutResearchRecordInputs } from
   "../apps/research-mcp/src/research-record-note.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { CASE_REVIEW_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { researchRecordAttachment } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import { reconstructResearchStep, renderResearchRecordStep } from
@@ -37,6 +40,36 @@ const registration = (question: string) => ({ ...base, tool: "manage_research_ac
   result: { structuredContent: { ok: true, research_receipt: receipt("plain_answer", question) } } });
 
 describe("durable research record capture", () => {
+  it("excludes every tool requiring review sign-in on every route, even failed and disconnected", async () => {
+    // Derive the required list from the advertised security schemes, not from the recording code's list.
+    const tools = RESEARCH_OPERATIONS.filter(op => ((op.mcpConfig as { _meta?: { securitySchemes?: {scopes?: string[]}[] } })
+      ._meta?.securitySchemes ?? []).some(scheme => scheme.scopes?.includes(CASE_REVIEW_SCOPE))).map(op => op.name);
+    expect(tools).toContain("review_research_contribution");
+    expect(tools).toContain("review_evidence_gap_submissions");
+    const preference = vi.fn(async () => { throw new Error("Preference unavailable"); });
+    const append = vi.fn();
+    const noteFailure = vi.fn();
+    const record = new ResearchRecordCapture({ preference, append, noteFailure });
+    const args = { action: "unknown-private-action", gap_slug: "invented-private-gap", later_inputs: { research_note: "invented-private-note" } };
+    const result = { content: [{type:"text",text:"invented-private-error"}], structuredContent: {secret:"invented-private-result"} };
+    for (const tool of tools) {
+      expect(JSON.parse(fullCallLogPayload(args, result, [], { tool }))).toEqual({arguments:{},result:null});
+      for (const route of ["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"]) {
+        for (const outcome of ["answered", "refused", "failed"]) {
+          const call = {...base, tool, route, outcome, arguments:args, result };
+          for (const replyState of [undefined, "disconnected", "completed_after_disconnect"] as const) {
+            expect(await record.finished(call, {}, [], { callId: "71a85853-8fed-4882-97d2-94502a2a43cf", replyState })).toBeUndefined();
+          }
+        }
+      }
+    }
+    expect(JSON.parse(fullCallLogPayload({action:"list_comments"}, result, [], { tool: "review_evidence_gap_submissions" })))
+      .toEqual({arguments:{},result:null});
+    expect(preference).not.toHaveBeenCalled();
+    expect(append).not.toHaveBeenCalled();
+    expect(noteFailure).not.toHaveBeenCalled();
+  });
+
   it("keeps every result field and scrubs credentials and the raw conversation hint from all columns", async () => {
     const entries: ResearchRecordEntry[] = [];
     const store = { preference: async () => true, append: async (row: ResearchRecordEntry) => { entries.push(row); return true; },
@@ -576,4 +609,26 @@ it.each(["/mcp", "/mcp/gemini"])("keeps the YouTube step and its research link b
   expect(row.result).toEqual({ omitted: "youtube_result", error_code: "synthetic_error" });
   expect(notice).toContain("YouTube");
   expect(notice).not.toContain("what it said");
+});
+
+it("omits both dossier declaration locations from the full call log and the research record", async () => {
+  const entries: ResearchRecordEntry[] = [];
+  const capture = new ResearchRecordCapture({ preference: async () => true,
+    append: async entry => { entries.push(entry); return true; }, noteFailure: vi.fn() }, { env: environment });
+  const research_dossier = { findings: [
+    { id: "first", youtube_use: ["details", "claim"] },
+    { id: "second", youtube_use: "none" },
+    { id: "third", youtube_use: { malformed: "fixture-private" } },
+  ] };
+  const args = { research_dossier, later_inputs: { research_dossier }, answer_draft: "An ordinary answer" };
+  const clean = { findings: [{ id: "first" }, { id: "second" }, { id: "third" }] };
+  const expected = { ...args, research_dossier: clean, later_inputs: { research_dossier: clean } };
+  const call = { ...base, tool: "finalize_research", arguments: args };
+  const log = fullCallLogPayload(args, call.result, [], call);
+  expect(JSON.parse(log).arguments).toEqual(expected);
+  await capture.finished(call, {}, []);
+  expect(entries).toHaveLength(1);
+  expect(entries[0]!.arguments).toEqual(expected);
+  expect(JSON.stringify(entries)).not.toContain("fixture-private");
+  expect(args.research_dossier.findings[0]!.youtube_use).toEqual(["details", "claim"]);
 });

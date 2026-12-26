@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 import { applyAtlasIntentWith } from "../packages/evidence-repository/src/atlas-postgres.js";
+import { promoteAtlasFindings } from "../apps/research-mcp/src/living-evidence-admin.js";
 
 import {
   ATLAS_FINDING_PROMOTION_FAILURE_CODES,
@@ -473,7 +474,8 @@ describe("the Atlas promotion runner", () => {
       disagreement: null });                                                         // a lead as the newer side
     await record({ ...EVERY_KIND.revise, version: 2 });                              // F-1001 has one version
     await record({ ...EVERY_KIND.link, publicNumber: "F-1003", relation: "same_as", toPublicNumber: "F-1001",
-      disagreement: null });                                                         // promoted
+      disagreement: null });                                                         // depends on failed edit
+    await decide(6, accept({}, "An unrelated invented finding."));                    // F-1006 promotes
     const run = await runner.promoteAccepted();
     expect(run.failed.map(({ publicNumber, failureCode }) => [publicNumber, failureCode])).toEqual([
       ["F-1004", "SOURCE_IDENTIFIER_CONFLICT"],
@@ -482,11 +484,99 @@ describe("the Atlas promotion runner", () => {
       ["F-1001", "ATLAS_LINK_LEAD"],
       ["F-1002", "ATLAS_LINK_LEAD"],
       ["F-1001", "ATLAS_VERSION_STALE"],
+      ["F-1003", "ATLAS_VERSION_STALE"],
     ]);
-    expect(run.result).toMatchObject({ status: "promoted", receipt: { intentKind: "link", publicNumber: "F-1003" } });
+    expect(run.result).toMatchObject({ status: "promoted", receipt: { intentKind: "accept", publicNumber: "F-1006" } });
     const rows = canonical.snapshot();
-    expect(rows.findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001", "F-1002", "F-1003"]);
+    expect(rows.findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001", "F-1002", "F-1003", "F-1006"]);
     expect(rows.applications).toHaveLength(4);
+  });
+
+  it("admin drains three waiting intents FIFO, continuing after a deterministic conflict", async () => {
+    const { decide, review, canonical } = atlas();
+    canonical.seedSourceFamily({
+      familyId: deterministicUuid("admin-conflict"), sourceKind: "review", identityHash: sha256("admin-conflict"),
+      displayTitle: "Invented review", identifiers: [{ scheme: "doi", value: "10.0000/admin-conflict" }],
+    });
+    await decide(1, accept({}, "First invented finding."));
+    await decide(2, accept({ sources: [source("10.0000/admin-conflict")] }, "Conflicting finding."));
+    await decide(3, accept({}, "Third invented finding."));
+    const store = new InMemoryAtlasPromotionStore(review, canonical);
+    const receipts: Record<string, unknown>[] = [];
+    await promoteAtlasFindings({
+      connectionString: "postgres://unused.invalid/test", schema: "living_evidence", ssl: false,
+      connectionTimeoutMillis: 5_000, queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000,
+    }, {
+      queue: {
+        runner: new AtlasFindingPromotionRunner(store),
+        countPending: async () => (await review.inspectIntents(null)).filter(({ status }) => status === "PENDING").length,
+      },
+      now: () => 0, receipt: (line) => receipts.push(line),
+    });
+    expect(canonical.snapshot().findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001", "F-1003"]);
+    expect((await review.inspectIntents(null)).map(({ status, publicNumber }) => [publicNumber, status]))
+      .toEqual([["F-1002", "FAILED"]]);
+    expect(receipts.filter(({ status }) => status === "intent_failed")).toEqual([
+      expect.objectContaining({ public_number: "F-1002", failure_code: "SOURCE_IDENTIFIER_CONFLICT" }),
+    ]);
+    expect(receipts.at(-1)).toMatchObject({ result: { status: "no_pending_promotion" }, promoted: 2, pending: 0 });
+  });
+
+  it("admin stops at a transient error without skipping or failing the waiting intents", async () => {
+    const { decide, review, canonical } = atlas();
+    for (const card of [1, 2, 3]) await decide(card, accept({}, `Invented finding ${card}.`));
+    const store = new InMemoryAtlasPromotionStore(review, canonical);
+    const receipts: Record<string, unknown>[] = [];
+    const began: string[] = [];
+    await expect(promoteAtlasFindings({
+      connectionString: "postgres://unused.invalid/test", schema: "living_evidence", ssl: false,
+      connectionTimeoutMillis: 5_000, queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000,
+    }, {
+      queue: {
+        runner: new AtlasFindingPromotionRunner({
+          begin: async () => {
+            const unit = await store.begin();
+            if (typeof unit === "string") return unit;
+            began.push(unit.intent.publicNumber);
+            return unit.intent.publicNumber === "F-1002"
+              ? { ...unit, apply: async () => { throw new Error("invented connection interruption"); } } : unit;
+          },
+          close: () => store.close(),
+        }),
+        countPending: async () => (await review.inspectIntents(null)).filter(({ status }) => status === "PENDING").length,
+      },
+      now: () => 0, receipt: (line) => receipts.push(line),
+    })).rejects.toThrow("invented connection interruption");
+    expect(began).toEqual(["F-1001", "F-1002"]);
+    expect(canonical.snapshot().findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001"]);
+    expect((await review.inspectIntents(null)).map(({ status }) => status)).toEqual(["PENDING", "PENDING"]);
+    expect(receipts.at(-1)).toMatchObject({ result: { status: "error" }, promoted: 1, pending: 2 });
+  });
+
+  it("admin stops before starting another item when the service time budget is spent", async () => {
+    const { decide, review, canonical } = atlas();
+    for (const card of [1, 2, 3]) await decide(card, accept({}, `Invented finding ${card}.`));
+    const store = new InMemoryAtlasPromotionStore(review, canonical);
+    const receipts: Record<string, unknown>[] = [];
+    let time = 0;
+    await promoteAtlasFindings({
+      connectionString: "postgres://unused.invalid/test", schema: "living_evidence", ssl: false,
+      connectionTimeoutMillis: 5_000, queryTimeoutMillis: 30_000, statementTimeoutMillis: 30_000,
+    }, {
+      queue: {
+        runner: new AtlasFindingPromotionRunner({
+          begin: async () => {
+            time = 180_000;
+            return await store.begin();
+          },
+          close: () => store.close(),
+        }),
+        countPending: async () => (await review.inspectIntents(null)).filter(({ status }) => status === "PENDING").length,
+      },
+      now: () => time, receipt: (line) => receipts.push(line),
+    });
+    expect(canonical.snapshot().findings.map(({ publicNumber }) => publicNumber)).toEqual(["F-1001"]);
+    expect(receipts.at(-1)).toMatchObject({ result: { status: "time_budget_reached" }, promoted: 1, pending: 2 });
   });
 
   it("refuses a link the stored links rule out: taken pair, recorded link, cycle, withdrawn side, missing link", async () => {

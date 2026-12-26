@@ -13,10 +13,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { carriedStateSchema, issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
+import { sentenceMissingNote } from "../apps/research-mcp/src/closing-comparison.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE,
+  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING,
+  REPEAT_PASS_NOTES_HEADING, repeatPassNote,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -520,6 +522,14 @@ const COUNTS = (audited: number, leads: number, communities: number) => `Key stu
 
 const OWN_SEARCH_RESULT = ownBracketWords("own_search_result");
 describe("evidence explorer replay", () => {
+  it("keeps the reported depth for another-tool readings and distinguishes receipts", () => {
+    const panel = evidenceExplorerPanel([{ id: "10.1000/synthetic", name: "Synthetic study",
+      reading: "found_in_search", ambiguous: false, declarations: ["other_tool"], unseenReadings: ["other_tool"],
+      otherToolReadings: ["partial_text"], matches: [] }]);
+    expect(panel.rows).toEqual([{ name: "Synthetic study", depth: "other", recorded: "only a search result",
+      reported: ["part of the text read through another tool, not audited, unseen by AskRigor"], quotes: [] }]);
+  });
+
   const REPORT = "I saw the summary of the trial.";
   const SENTENCE = "The cohort was followed for six months.";
   const CONCLUSION = "The finding needs replication in another cohort.";
@@ -562,7 +572,7 @@ describe("evidence explorer replay", () => {
     const { evidence_explorer, ...rest } = replayExplorer(call, SAVED_OPTIONS);
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer?.rows).toEqual([
-      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read", reported: ["full text read"], quotes: [] },
+      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read, not audited", reported: ["full text read, not audited"], quotes: [] },
       { name: `"Linked trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor", reported: [], quotes: [] },
       { name: `"Atlas-only cohort" (${atlasOnly})`, depth: "other", recorded: "from a checked Atlas finding", reported: [], quotes: [] },
     ]);
@@ -595,8 +605,8 @@ describe("evidence explorer replay", () => {
     });
     expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
     expect(result.evidence_explorer?.rows).toEqual([
-      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "only its title and record read"], quotes: [
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only, not audited",
+        reported: ["abstract only, not audited", "only its title and record read, not audited"], quotes: [
           "Source line 1: Sentence found in the source’s abstract (Results).",
           "Source line 2: Conclusion found in the source’s abstract (Conclusion).",
         ] },
@@ -638,7 +648,7 @@ describe("evidence explorer replay", () => {
         recorded: "full text read, methods audited by AskRigor", reported: ["full text read, methods audited by AskRigor"],
         quotes: ["Source line 1: Sentence found in the source’s full text (Results)."] },
       { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", ambiguous: true,
-        recorded: "abstract only", reported: ["abstract only"],
+        recorded: "abstract only, not audited", reported: ["abstract only, not audited"],
         quotes: ["Source line 2: Sentence found in the source’s abstract (Methods)."] },
     ]);
     const explorer = fold(render(result), "What AskRigor checked").all("section")[0]!;
@@ -675,8 +685,8 @@ describe("evidence explorer replay", () => {
     const grouped = replayExplorer(call, options);
     expect(grouped.status, grouped.next_steps.join("\n")).toBe("ready_with_limits");
     expect(grouped.evidence_explorer?.rows).toEqual([
-      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "only a search result"], quotes: [] },
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only, not audited",
+        reported: ["abstract only, not audited", "only a search result"], quotes: [] },
     ]);
     const linkedSeed = comparisonCall([], undefined);
     const linked = replayExplorer({ ...linkedSeed,
@@ -693,7 +703,7 @@ describe("evidence explorer replay", () => {
     expect(linked.status, linked.next_steps.join("\n")).toBe("ready_with_limits");
     expect(linked.plain_answer_note).toContain(ABSTRACT_SENTENCE);
     expect(linked.evidence_explorer?.rows).toEqual([
-      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only", reported: [],
+      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only, not audited", reported: [],
         quotes: ["Claim 0 · Closing comparison sentence found in the source’s abstract (Results)."] },
     ]);
   });
@@ -804,8 +814,8 @@ describe("evidence explorer replay", () => {
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer?.rows).toEqual([
       { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
-        reported: ["abstract only"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
-      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only", reported: ["abstract only"], quotes: [] },
+        reported: ["abstract only, not audited"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
+      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only, not audited", reported: ["abstract only, not audited"], quotes: [] },
       { name: '"Linked only" (10.1000/linked-only)', depth: "other", recorded: "not looked up by AskRigor", reported: [], quotes: [] },
     ]);
 
@@ -828,7 +838,7 @@ describe("evidence explorer replay", () => {
     buttons[0]!.click();
     const detail = fold(explorer, '"Audited trial"');
     expect(detail.all("p").map(({ textContent }) => textContent)).toEqual([
-      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only",
+      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only, not audited",
       "Source line 1: Sentence found in the source’s full text (Results <b>table</b>).",
     ]);
     expect(root.all("b")).toEqual([]);
@@ -1014,6 +1024,65 @@ describe("evidence explorer switch and text fallback", () => {
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
 
+  // W53 changes only the singular and plural missing source_sentence notes on a first passing check.
+  // Keep the exact old endings from the producer, and derive their replacement from the first-pass renderer.
+  const MISSING_SENTENCE_WORDINGS = [
+    sentenceMissingNote([0]).slice("plain_answer_comparison[0] ".length),
+    sentenceMissingNote([0, 1]).slice("plain_answer_comparison[0] and plain_answer_comparison[1] ".length),
+  ].map((old) => [repeatPassNote(old, "input", "first"), old] as const);
+
+  const passingResult = (result: CallToolResult) =>
+    result.structuredContent?.status === "ready" || result.structuredContent?.status === "ready_with_limits";
+
+  function withDeferredMissingSentenceNotes(result: CallToolResult): CallToolResult {
+    const check = result.structuredContent;
+    if (!passingResult(result) || !check || !Array.isArray(check.notes)) return result;
+    const changes = new Map<string, string>();
+    for (const note of check.notes) {
+      if (typeof note !== "string" || !note.startsWith("plain_answer_comparison[")) continue;
+      if (MISSING_SENTENCE_WORDINGS.some(([, old]) => note.endsWith(old))) {
+        changes.set(note, repeatPassNote(note, "input", "first"));
+      }
+    }
+    // A base that already has the new wording is left as it is.
+    if (!changes.size) return result;
+    const revised = { ...check, notes: check.notes.map((note) => changes.get(note) ?? note) };
+    const heading = check.turn_already_passed === true ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING;
+    const noteBlock = (notes: unknown[]) => [heading, ...notes.map((note) => `- ${note}`)].join("\n");
+    // Only the three copies of these exact notes change: the note list, its JSON text mirror, and the
+    // notes section in the summary. Never replace an occurrence in a draft, another field, or provider input.
+    return { ...result, structuredContent: revised, content: result.content.map((block, index) =>
+      block.type !== "text" ? block
+        : block.text === JSON.stringify(check) ? { ...block, text: JSON.stringify(revised) }
+        : index === 0 ? { ...block, text: block.text.replace(noteBlock(check.notes as unknown[]), () => noteBlock(revised.notes)) }
+        : block) };
+  }
+
+  it("only adjusts the older passing base's missing comparison sentence notes", () => {
+    const oldNotes = [sentenceMissingNote([2]), sentenceMissingNote([0, 2, 3])];
+    const unrelated = "Correct the count in the answer, and check the answer again.";
+    const saved = (status: string, notes: string[]): CallToolResult => {
+      const structuredContent = { status, notes: [...notes, unrelated], checked_answer: oldNotes[0],
+        carried: { turn_notes: ["unchanged"] } };
+      return { structuredContent, content: [
+        { type: "text", text: [`- ${oldNotes[0]}`, PASSING_NOTES_HEADING,
+          ...structuredContent.notes.map((note) => `- ${note}`), `- ${oldNotes[1]}`].join("\n") },
+        { type: "text", text: JSON.stringify(structuredContent) },
+        { type: "text", text: oldNotes[1]! },
+      ] };
+    };
+    const newNotes = oldNotes.map((note) => repeatPassNote(note, "input", "first"));
+    for (const status of ["ready", "ready_with_limits"]) {
+      expect(withDeferredMissingSentenceNotes(saved(status, oldNotes))).toEqual(saved(status, newNotes));
+      const later = saved(status, newNotes);
+      expect(withDeferredMissingSentenceNotes(later)).toBe(later);
+    }
+    for (const status of ["not_ready", "stopped"]) {
+      const notPassing = saved(status, oldNotes);
+      expect(withDeferredMissingSentenceNotes(notPassing)).toBe(notPassing);
+    }
+  });
+
   async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -1112,7 +1181,7 @@ describe("evidence explorer switch and text fallback", () => {
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(run.result, "own_reading");
+        const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
@@ -1161,6 +1230,13 @@ describe("evidence explorer switch and text fallback", () => {
         expect(occurrences(draftWire!, main), main).toBe(0);
         expect(occurrences(draftWire!, draft), draft)
           .toBe(occurrences(mainWire!, main) + occurrences(mainWire!, draft));
+      }
+      if (passingResult(base.result)) {
+        for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
+          expect(occurrences(draftWire!, old), old).toBe(0);
+          expect(occurrences(draftWire!, deferred), deferred)
+            .toBe(occurrences(mainWire!, old) + occurrences(mainWire!, deferred));
+        }
       }
       // A draft with a Markdown link to a web address links a source, so its result counts it in own_reading.
       if (/\]\(https?:\/\//u.test(String(call.answer_draft ?? ""))) {
@@ -1375,7 +1451,7 @@ describe("evidence explorer switch and text fallback", () => {
     const run = await compareSwitch(call, runtime, baseline);
     expect(run.abstract).toEqual([[ABSTRACT_PMID]]);
     expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [
-      { depth: "abstract_only", recorded: "abstract only",
+      { depth: "abstract_only", recorded: "abstract only, not audited",
         quotes: matches ? ["Source line 1: Sentence found in the source’s abstract (Results)."] : [] },
     ], plain_text: expect.stringContaining("Abstract only (1) · Other (0)") });
   });

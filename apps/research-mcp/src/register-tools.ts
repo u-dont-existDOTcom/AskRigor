@@ -1,3 +1,4 @@
+import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -6,8 +7,8 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
-  PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
+  callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION,
+  FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
@@ -36,6 +37,7 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
+import { apifySourceFitEnabledFor, sourceFitAdvisorySchema, withApifySourceFitShadow, withoutOversizeApifySourceFitShadow } from "./apify-source-fit-shadow.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
   senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -64,6 +66,7 @@ import {
 import { textualAbsenceNotes } from "./textual-absence.js";
 import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
+import { EFFECT_MAGNITUDE_GUIDANCE, effectMagnitudeNotes } from "./effect-magnitude-review.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -88,13 +91,14 @@ import {
   type ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
 } from "@askrigor/evidence-repository";
 import {
   getProtocolManifest,
   loadProtocol,
-  loadProtocolSectionSnapshot,
   protocolNamedElements,
+  protocolRuleMenu,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -307,6 +311,8 @@ import {
   manageResearchAccessRuntimeOutputSchema,
   optionalSignInSecurityMetadata,
   isDevAccount,
+  findingsReviewAccess,
+  ownerAtlasSaveGuidance,
   plainAnswerRequested,
   researchConnection,
   researchConnectionSchema,
@@ -359,6 +365,7 @@ import {
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
   StudyCheckSizeError,
+  StudyChecksUnavailableForHandleError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -424,6 +431,7 @@ import {
   saveResearchDossier,
   type ResearchDossierSaveOutcome,
 } from "./findings/dossier.js";
+import type { YouTubeSource } from "./findings/dossier-youtube.js";
 import {
   assessTreatmentCoverageFromReceipts,
   treatmentCoverageFromReceiptsInputSchema,
@@ -434,7 +442,7 @@ import {
   issueResearchReceipt,
   pageKey,
   plainAnswerAccountBinding,
-  receiptText,
+  receiptText, receiptIssueOrder,
   researchMapAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -536,8 +544,7 @@ function protocolParts(
       continue;
     }
     const named = protocolNamedElements(text, name);
-    const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-    const element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+    const element = chooseElement(named);
     if (element !== undefined) {
       parts.push({ label: `${element.tag} ${name}`, byte_start: element.byte_start, byte_end_exclusive: element.byte_end_exclusive });
     } else if (named.length === 0) {
@@ -596,7 +603,7 @@ function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivere
 }
 
 /** A protocol's core, the bytes load_protocol serves for section "core", with their SHA-256 and the core's section names. */
-function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof loadProtocolSectionSnapshot>>):
+function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof deliverySnapshot>>):
   { bytes: Buffer; sha256: string; names: string[] } | undefined {
   const core = protocolParts(manifest.name, text, sections, PROTOCOL_CORE_SECTION);
   if (core === undefined || !("parts" in core)) return undefined;
@@ -608,9 +615,9 @@ function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof lo
  * HRP's core for the registration of the plain answer (owner answer 412a, hrp-core.ts). Undefined when the protocol cannot
  * be read, which load_protocol then says.
  */
-export async function currentHrpCore(): Promise<HrpCore | undefined> {
+export async function currentHrpCore(relevantInstructions = false): Promise<HrpCore | undefined> {
   try {
-    const snapshot = await loadProtocolSectionSnapshot("hrp");
+    const snapshot = await deliverySnapshot("hrp", relevantInstructions);
     const core = protocolCore(snapshot);
     return core === undefined ? undefined : {
       version: snapshot.manifest.version,
@@ -618,6 +625,7 @@ export async function currentHrpCore(): Promise<HrpCore | undefined> {
       sections: core.names,
       furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core).map(({ name }) => name),
       text: core.bytes.toString("utf8"),
+      ...(relevantInstructions ? { relevantInstructions } : {}),
     };
   } catch {
     return undefined;
@@ -1149,6 +1157,8 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
+  relevantInstructions?: boolean;
   leanCatalog?: boolean;
   geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
@@ -1212,12 +1222,13 @@ export interface RegisterToolsOptions {
    * the server only when ASKRIGOR_PUBLIC_DOSSIERS=enabled; without it nothing is published.
    */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   /** For tests: the notices that cover public dossiers, in place of PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v7). */
   publicDossierNotices?: readonly string[];
   /**
    * AskRigor#477 stage 1, off by default: every dossier read for personal details before it is stored, on the research
-   * planner's Claude API path; defaults to ASKRIGOR_DOSSIER_PRIVACY_READING=on. With it on and the planner off, no
-   * dossier is saved.
+   * planner's Claude API path, also while the planning call is off; defaults to ASKRIGOR_DOSSIER_PRIVACY_READING=on.
+   * With it on and that path unavailable, no dossier is saved.
    */
   dossierPrivacyReading?: boolean;
   /** Promise P69: finalize_research reads later_inputs.safety_limits (ASKRIGOR_SAFETY_LIMITS=on when not given). */
@@ -1368,6 +1379,8 @@ function defineResearchOperations(
   options: RegisterToolsOptions,
 ): void {
   const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
+  const atlasReviewEnabled = options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv();
+  const atlasReviewAvailable = atlasReviewEnabled && options.atlasReview !== undefined && options.mcpSurface !== "/mcp/gemini";
   const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
     ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
   const geminiOwnYoutubeSearch = geminiPublishes("search_youtube", "candidate_list", options.geminiFinalCheckEnabled === true)
@@ -1466,10 +1479,47 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
-        const snapshot = await loadProtocolSectionSnapshot(protocol);
+        const relevantInstructions = options.relevantInstructions === true;
+        const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
+        }
+        if (relevantInstructions && (section === "select" || section?.startsWith("select,"))) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
+          if (section === "select") return successfulToolResult(selectionGuide(protocol),
+            { ok: true, protocol, manifest, selection_guide: selectionGuide(protocol) });
+          const result = selectionPlan({
+            hrp: protocol === "hrp" ? snapshot : await deliverySnapshot("hrp"),
+            universal: protocol === "universal" ? snapshot : await deliverySnapshot("universal"),
+          }, section.slice("select,".length));
+          if (result.error !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", result.error);
+          const guide = "Plan only. Keep the core. Call load_protocol for every entry and page. " +
+            "For coverage checks split each comma-separated list into individual names.";
+          return successfulToolResult(guide + " " + JSON.stringify(result.loads),
+            { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
+        }
+        const reminder = relevantInstructions && section === "core" ? selectionStartupGuide()
+          : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
+          ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
+        if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
+        if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
+          const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
+          const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
+          if (selected.size && selected.size !== groups.length) {
+            return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
+          }
+          const menu = protocolRuleMenu(snapshot.text);
+          const index = groups.map(({ name, bytes, pages, core, runtime, sha256 }) => ({
+            name, bytes, pages, core, runtime, sha256, summary: menu.get(name)?.join(", ") || "",
+          })).filter(({ summary }) => summary.length || selected.size);
+          (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+            protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
+          });
+          return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
+            "Request applicable names separated by commas. An empty list means use the section itself if needed.",
+            { ok: true, protocol, manifest, index });
         }
         if (section === PROTOCOL_INDEX_SECTION) {
           if (page !== undefined && page !== 1) {
@@ -1487,7 +1537,9 @@ function defineResearchOperations(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material.",
+              "commas load several in one call. Sections marked runtime: false are maintainer material." +
+              (relevantInstructions ? " " + selectionGuide(protocol) : "") +
+              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
             {
               ok: true,
               protocol,
@@ -1501,6 +1553,7 @@ function defineResearchOperations(
                 sha256,
                 summary
               })),
+              ...(relevantInstructions ? { selection_guide: selectionGuide(protocol) } : {}),
               core_sections: core
             }
           );
@@ -1508,7 +1561,8 @@ function defineResearchOperations(
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
         if (several !== undefined) {
-          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message);
+          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message +
+            (relevantInstructions ? ' For names across protocols, prefix the list with "select,".' : ""));
           const joined = joinedProtocolParts(snapshot.text, several.parts);
           const pageCount = protocolTextPage(joined, 1).page_count;
           if ((page ?? 1) > pageCount) {
@@ -1534,11 +1588,13 @@ function defineResearchOperations(
                 (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+              (reminder ? " " + reminder : ""),
             {
               ok: true,
               protocol,
               manifest,
+              ...(reminder ? { selection_guide: reminder } : {}),
               scope: "section",
               section,
               page: textPage.page,
@@ -1560,15 +1616,15 @@ function defineResearchOperations(
         let alsoNamed: ProtocolElement[] = [];
         if (section !== undefined && target === undefined) {
           const named = protocolNamedElements(snapshot.text, section);
-          const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-          element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+          element = chooseElement(named);
           if (element === undefined) {
             return named.length === 0
               ? protocolRequestError(
                 protocol,
                 "protocol_section_not_found",
                 `${manifest.name} has no section, and no rule, case or other element, named ${section}. ` +
-                  'Call load_protocol with section "index" for section names.'
+                  (relevantInstructions ? 'Use "select," before the name to locate its protocol, or "index" for section names.'
+                    : 'Call load_protocol with section "index" for section names.')
               )
               : protocolRequestError(
                 protocol,
@@ -1613,11 +1669,13 @@ function defineResearchOperations(
               (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+            (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
             ok: true,
             protocol,
             manifest,
+            ...(reminder ? { selection_guide: reminder } : {}),
             scope: span === undefined ? "full" : "section",
             ...(span === undefined ? {} : { section: target?.name ?? section }),
             page: textPage.page,
@@ -1865,10 +1923,15 @@ function defineResearchOperations(
         // Owner answer 249a, runtime only (owner answer 189a): what the record registered, beside the published data.
         const { registration, ...trial } = result.data;
         const content = { ...result, data: trial, ...(registration === undefined ? {} : { registration }) };
-        return clinicalTrialsToolResult(
-          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.`,
+        // A returned registration is a record read here, not a paper or an audited trial.
+        const receipt = result.access_status === "api_visible_complete" && result.error === undefined &&
+          result.pagination.returned === 1 && result.primary_identifier === nct_id
+          ? researchReceipt("clinical_trial_record", { nct: nct_id }) : undefined;
+        return withResearchReceipt(clinicalTrialsToolResult(
+          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
+            (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "part of the trial record read, not its posted results, not audited")}`),
           content
-        );
+        ), receipt);
       } catch (error) {
         return clinicalTrialsToolResult(
           `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.`,
@@ -2591,6 +2654,11 @@ function defineResearchOperations(
       annotations: MUTATING_ANNOTATIONS,
     },
     createManageResearchAccessHandler({
+      atlasReviewAvailable,
+      ...(atlasReviewAvailable && options.ownerDossiers !== undefined ? {
+        ownerDossiers: options.ownerDossiers,
+        ownerConflictReader: () => dossierConflictReaderOf(options),
+      } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
@@ -2620,7 +2688,8 @@ function defineResearchOperations(
       // switch: claim-accounting
       claimAccounting: (accountKey, devAccount) => switchHoldsFor(options, "claimAccounting", accountKey, devAccount),
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
-      hrpCore: currentHrpCore,
+      hrpCore: () => currentHrpCore(options.relevantInstructions === true),
+      relevantInstructions: options.relevantInstructions,
       // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol
@@ -2671,18 +2740,25 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
-              ? { target, issuedAt: verified.issued_at,
+              ? { target, issuedAt: verified.issued_at, issueOrder: receiptIssueOrder(verified),
+                ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
+                  { originalOrder: Number(verified.claims.original_order) } : {}),
+                ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
-                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
-                  : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
+                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }
+                  : core === HRP_CORE_HELD_ALREADY ? { hrpCore: core, hrpCoreHash: typeof held_hrp === "string" ? held_hrp : "" }
+                  : core === HRP_CORE_COMES_WITH_PLAN ? { hrpCore: core } : {}) }
               : undefined;
           },
         },
@@ -2726,7 +2802,7 @@ function defineResearchOperations(
       additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       canonical: RESEARCH_FRONTIER_READER,
       atlas: {
-        enabled: options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv(),
+        enabled: atlasReviewEnabled,
         review: options.atlasReview,
         // The source checks use the provider settings the connector's own provider tools use.
         providers: () => ({ crossref: crossrefConfig(), pubmed: ncbiConfig() }),
@@ -3233,13 +3309,25 @@ function defineResearchOperations(
       // account: the server makes none for the call, and the rule checks run as always. Read from the raw call on its
       // own, as findings_save is.
       const aiReadings = aiReadingsMarker(input);
-      const callerReads = aiReadings.caller;
+      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
+      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      // W13, ASKRIGOR_OWN_AI_PLANNER dev only: a dev account's final check leaves the three AI readings to the app that
+      // sends the call, so AskRigor's own review, second reading and meaning judge do not run for
+      // it. Not on the Gemini route, which has no later inputs to declare readings with: there the check is as before.
+      // Modes off and trial leave the readings as the server is set, so the comparison's two arms differ only in who
+      // plans.
+      // switch: own-ai-planner
+      const callerReadsByDefault = !aiReadings.caller && devResearcher && options.mcpSurface !== "/mcp/gemini" &&
+        ownAiPlannerModeFromEnv() === "dev";
+      const callerReads = aiReadings.caller || callerReadsByDefault;
+      // W55: the server skipped its readings but the app made no declaration. Do not invent caller or persist a new
+      // provenance value. Refuse only card/dossier saving (including private review copies and deferred saves).
+      const callSavingOff = findingsSaveOff(input);
+      const cardDossierSavingOff = callSavingOff || callerReadsByDefault;
       const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
         // switch: research-reviewer
-        draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
+        draft.trim() !== "" && devResearcher
         ? configuredReviewer(options) : undefined;
-      // switch: evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
       // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
       const plainGuidance = plainGuidanceForCall(options, extra);
@@ -3278,6 +3366,8 @@ function defineResearchOperations(
           }).previous?.fullResearch !== undefined));
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const checkCurrentCore = coreChecked && await lightLookUp !== true;
+      const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
@@ -3288,7 +3378,8 @@ function defineResearchOperations(
         findings: !library
           ? "closed" as const
           : account === undefined ? "private" as const : account.mode === "FREE_CONTRIBUTOR" ? "save" as const : "offer" as const,
-        ...(callerReads ? { aiReadings: "caller" as const } : {}),
+        ...(aiReadings.caller ? { aiReadings: "caller" as const } : {}),
+        ...(callerReadsByDefault ? { undeclaredDevReadings: true as const } : {}),
         ...(readsOnMobile(extra._meta) ? { mobileClient: true } : {}),
         ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
@@ -3313,8 +3404,9 @@ function defineResearchOperations(
         // switch: health-declaration
         ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
           ? { healthDeclaration: true } : {}),
-        ...(coreChecked && await lightLookUp !== true
-          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey) } }
+        ...(checkCurrentCore
+          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey),
+            digest: expectedCore === undefined ? "" : hrpCoreDigest(expectedCore) } }
           : {}),
         // Owner answer 143a: this research's map, on the MCP connector. A paid private answer's save offer also asks,
         // in the same sentence, to file it; a free contributor's final check reminds the model to file it.
@@ -3328,9 +3420,11 @@ function defineResearchOperations(
           : {})
       };
       let commentsRead = false;
+      let discussionThreadsRead: ReadonlySet<string> = new Set();
+      let youtubeSources: ReadonlySet<YouTubeSource> = new Set();
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
-      const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
+      const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, cardDossierSavingOff) &&
         checkedInput !== undefined && !shortLookupDeclared(checkedInput);
       // Atlas news, stage 1: the news card, read from the raw call on its own while news isn't off. Its backing lines are
       // looked up with the findings card's, and its own claims signed into the receipt; it never changes the check.
@@ -3338,6 +3432,8 @@ function defineResearchOperations(
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+        onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
+        onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
@@ -3504,8 +3600,12 @@ function defineResearchOperations(
       // the receipt signs who made the readings, and the saved card's stamp and its findings' pages say so.
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
-      const callSavingOff = findingsSaveOff(input);
-      if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
+      // switch: developer-findings-review
+      const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
+        researcher.findingsSave && !cardDossierSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
+      if (callerReadsByDefault && result.findings_card.status === "checked") {
+        result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
+      } else if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
       } else if (
         account?.mode === "FREE_CONTRIBUTOR" && !account.findingsSave && result.findings_card.status === "checked"
@@ -3544,7 +3644,7 @@ function defineResearchOperations(
       }
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
-      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !callSavingOff &&
+      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
         checkedInput !== undefined && !needsSafeRecordExcerpt(checkedInput.findings_card ?? parsed.droppedCard)
           ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
@@ -3563,7 +3663,7 @@ function defineResearchOperations(
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
           result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
-          addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
+          addLateNote(unsavedCardNote(kept.card_id, unsaved, result.status === "ready" || result.status === "ready_with_limits"), { checker: "call", call: true });
         }
       }
       // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
@@ -3574,7 +3674,7 @@ function defineResearchOperations(
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
       const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
-        savingOn: account?.findingsSave === true && !callSavingOff, status: result.status,
+        savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
@@ -3637,8 +3737,9 @@ function defineResearchOperations(
         const saveStopsAt = Date.now() + saveDeadline;
         const outcome = await withinDeadline(saveResearchDossier(dossierStore, {
           dossier: researchDossierFromCall(input),
+          prepareOwnerCopy: ownerSave && options.ownerDossiers !== undefined,
           account: researcher,
-          callSavingOff,
+          callSavingOff: cardDossierSavingOff,
           finalizationReceipt: result.finalization_receipt,
           shortLookup: shortLookupDeclared(checkedInput),
           validatedSources: result.sources.validated.length,
@@ -3647,7 +3748,7 @@ function defineResearchOperations(
           cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
-          commentsRead,
+          commentsRead, youtubeSources, discussionThreadsRead,
           ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.
@@ -3656,7 +3757,7 @@ function defineResearchOperations(
             publisher: options.researchDossierPublisher,
             ...(options.publicDossierNotices === undefined ? {} : { noticeCovering: options.publicDossierNotices }),
             // Codex's review of stage 2, finding 3: the meaning-based conflict check on the planner's own paid path,
-            // made only here, while public dossiers are on; with the planner off a copy with candidates is held.
+            // made only here, while public dossiers are on; without that path a copy with candidates is held.
             conflictReader: async (conflictRequest) =>
               await deadlineConflictReader(configuredPlanner(options).readDossierConflicts, saveStopsAt)(conflictRequest),
           } }),
@@ -3674,7 +3775,8 @@ function defineResearchOperations(
         if (outcome !== undefined) {
           if (outcome.disposition !== undefined) result.research_dossier = outcome.disposition;
           if (outcome.note !== undefined) addLateNote(outcome.note, { checker: "call", call: true });
-          const line = outcome.disposition === undefined ? undefined : researchDossierLine(outcome.disposition);
+          const line = outcome.disposition === undefined || callerReadsByDefault ? undefined :
+            researchDossierLine(outcome.disposition, ownerSave ? "reviewer" : "contributor");
           if (line !== undefined && result.finalization_receipt !== undefined) {
             result.saved_line = result.saved_line === undefined ? line : `${result.saved_line} ${line}`;
           }
@@ -3698,8 +3800,15 @@ function defineResearchOperations(
       }
       // Owner answer 310a: what a call that leaves the AI readings to its caller did not get from the server, and a
       // value that was not read as that.
-      if (callerReads) addLateNote(CALLER_READINGS_NOTE, { checker: "call", call: true });
-      if (aiReadings.note !== undefined) addLateNote(aiReadings.note, { checker: "call", call: true });
+      // With ASKRIGOR_OWN_AI_PLANNER dev, an unmarked call on a dev account gets the dev note: no marker said "caller".
+      if (callerReads) {
+        addLateNote(callerReadsByDefault ? callerReadingsDevNote(result.turn_already_passed === true) : CALLER_READINGS_NOTE,
+          { checker: "call", call: true });
+      }
+      // A value other than "caller" says AskRigor makes its own readings; with the dev note it would not be true.
+      if (aiReadings.note !== undefined && !callerReadsByDefault) {
+        addLateNote(aiReadings.note, { checker: "call", call: true });
+      }
       // These notes describe what the declarations in this call establish.
       if (checkedInput?.material_identity !== undefined) {
         const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
@@ -3775,11 +3884,26 @@ function defineResearchOperations(
       // Snapshot publication as late as possible. A map may be filed without a card (143a). A kept copy or
       // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
       const cardId = savedCardId;
+      // Only confirmed new and idempotent saves supply an ID, never a retained draft.
+      const saveGuidance = passing && ownerSave && card.status === "checked" && cardId !== undefined
+        ? ownerAtlasSaveGuidance(cardId, options.ownerDossiers !== undefined) : undefined;
       const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
       const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
         ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);
       if (savedLine !== undefined) {
         result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
+      }
+      // #472: report the caller's optional declaration only after settling the ordinary result.
+      // Nothing from it enters a stopping check, round, receipt, saved finding or findings ledger.
+      if (checkedInput?.answer_draft !== undefined) {
+        const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources,
+          result.source_reading ?? []);
+        const advisory = effectNotes.map((note, index) => index === effectNotes.length - 1
+          ? note + (passing
+            ? " Declaration feedback only, for later answers; no change to this checked draft or additional check."
+            : " Declaration feedback only; this note itself asks for nothing.")
+          : note);
+        if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
@@ -3858,8 +3982,10 @@ function defineResearchOperations(
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
-          (result.saved_line === undefined ? "" :
-            `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
+          (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
+          (result.saved_line === undefined ? "" : saveGuidance !== undefined
+            ? `\nBefore the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead. ${result.saved_line}`
+            : `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
             : result.check_line === undefined ? "" :
@@ -3894,11 +4020,12 @@ function defineResearchOperations(
                         ? `not saved, and a private copy is kept for review${card.problems.length === 0 ? ""
                           : `: ${card.problems.join(" ")}`}`
                       : card.saved.reason === "dev_account_saving_off" ? "not saved: this dev account's card saving is off"
-                      : card.saved.reason === "call_saving_off" ? "not saved: this call turned card saving off"
+                      : card.saved.reason === "call_saving_off" ? callerReadsByDefault ? "not saved"
+                        : "not saved: this call turned card saving off"
                       : card.saved.reason === "youtube_findings_only" ? YOUTUBE_FINDINGS_NOT_SAVED : "not saved"
                     : card.saved.status === "unconfirmed"
                       ? "the save had not finished; it may still complete"
-                      : `saved for review as ${card.saved.card_id}`
+                      : saveGuidance !== undefined ? `saved as ${card.saved.card_id}` : `saved for review as ${card.saved.card_id}`
                 }.`
                 : card.problems.length > 0
                   ? `: ${card.problems.join(" ")}`
@@ -3957,8 +4084,35 @@ function defineResearchOperations(
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
       // W45: the same rule in the structured content, for an app that hands its model only that.
-      const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
-        : result as unknown as Record<string, unknown>;
+      const structured = plainGuidance || saveGuidance !== undefined ? {
+        ...result as unknown as Record<string, unknown>,
+        ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
+        ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
+      } : result as unknown as Record<string, unknown>;
+      // The trial is retrospective: only a completed, passing ordinary check on the intended owner's Claude route.
+      // No new planning/read call, receipt, or change to the checked answer. In particular, a passing check with
+      // full research outstanding is not the end of the research. This gate uses the handler's
+      // own pending-work state before any optional lane lookup; the advisory helper independently
+      // checks the shaped result so a future caller cannot attach it to an unfinished check.
+      let sourceFit = false;
+      try {
+        // switch: apify-source-fit-shadow
+        if (devResearcher && options.mcpSurface === "/mcp/claude" &&
+            (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            (result.status === "ready" || result.status === "ready_with_limits") &&
+            !researchPending && !fullResearchPendingOf(result) && result.full_research_next === undefined &&
+            checkedInput !== undefined && !shortLookupDeclared(checkedInput)) {
+          const auth = authorizedSubject(extra, undefined);
+          if (!("error" in auth) && apifySourceFitEnabledFor(auth.subject)) {
+            const found = await lane?.catch(() => undefined);
+            sourceFit = found !== "light" && found !== "aside";
+          }
+        }
+      } catch { /* The optional trial cannot fail an ordinary check. */ }
+      // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
+      // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
+      const withSourceFit = (ordinary: CallToolResult) => withApifySourceFitShadow(ordinary, sourceFit,
+        (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -3966,11 +4120,11 @@ function defineResearchOperations(
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
               summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return successfulToolResult(summary, withPanel);
+            return withSourceFit(successfulToolResult(summary, withPanel));
           }
         }
       }
-      return successfulToolResult(summary, structured);
+      return withSourceFit(successfulToolResult(summary, structured));
     }
   );
 
@@ -4026,8 +4180,8 @@ function registerFindingsSave(
       if (account === undefined) {
         return reply({ status: "queue_unavailable", retryable: false, reason_code: "research_account_required" });
       }
-      // A test run's check, marked findings_save "off", signs that in its receipt: its card is refused here, for every
-      // account, before any save is tried (the review of 5 Nov 2026). The save itself refuses it too.
+      // A receipt signing fs off (an explicit saving-off call, or W55's unmarked dev readings) cannot save a card.
+      // Refuse before any save for every account. The save itself and the previous build refuse it too.
       const secret = researchReceiptSecretFromEnv();
       const checked = secret === undefined ? undefined : verifyResearchReceipt(input.finalization_receipt, { secret });
       if (checked?.ok === true && checked.kind === "finalization" && checked.claims.fs === "off") {
@@ -4065,7 +4219,7 @@ function findingsSaveAccount(account: {
 /**
  * AskRigor's privacy reading of a research dossier (findings/dossier-privacy-reading.ts), on the research planner's own
  * Claude API path, while ASKRIGOR_DOSSIER_PRIVACY_READING is on (or the tests' own setting); undefined while it is off.
- * A planner that is off answers that the reading is off.
+ * The planning call itself may be off; a path that is off answers that the reading is off.
  */
 export function dossierPrivacyReaderOf(options: Pick<RegisterToolsOptions, "dossierPrivacyReading" |
   "researchPlanner" | "meaningJudge"> = {}): DossierPrivacyReader | undefined {
@@ -4188,7 +4342,8 @@ function callAccountKey(extra: ResearchOperationExtra | undefined, service: Rese
 }
 
 /**
- * The planning call (owner answer 298b): the tests' own, or the process's, whose daily cap and the meaning judge's (when
+ * The planning call (owner answer 298b), or the dossier's readings alone while it is off: the tests' own, or the
+ * process's, whose daily cap and the meaning judge's (when
  * it is on) together stay within the owner's daily ceiling.
  */
 function configuredPlanner(options: RegisterToolsOptions): ResearchPlanner {
@@ -4199,14 +4354,20 @@ function configuredPlanner(options: RegisterToolsOptions): ResearchPlanner {
 
 /**
  * The review of a draft at the final check (owner answer 301a): the tests' own, or the process's, whose daily cap with
- * the meaning judge's and the planner's (each while it is on) stays within the owner's daily ceiling, or it stays off.
+ * the meaning judge's and the planner's (each while it is on; the planner's also while only the dossier's readings run)
+ * stays within the owner's daily ceiling, or it stays off.
  */
 function configuredReviewer(options: RegisterToolsOptions): ResearchReviewer {
   if (options.researchReviewer !== undefined) return options.researchReviewer;
   const judge = options.meaningJudge ?? meaningJudgeFromEnv();
   const planner = configuredPlanner(options);
-  return researchReviewerFromEnv((judge.enabled ? judge.dailyCapUsd ?? 0 : 0) +
-    (planner.enabled ? planner.dailyCapUsd ?? 0 : 0));
+  return researchReviewerFromEnv(capsBesideTheReviewUsd(judge, planner));
+}
+
+/** The daily caps a review's own must fit beside: a planner that can spend names its cap, also for the readings alone. */
+export function capsBesideTheReviewUsd(judge: Pick<MeaningJudge, "enabled" | "dailyCapUsd">,
+  planner: Pick<ResearchPlanner, "dailyCapUsd">): number {
+  return (judge.enabled ? judge.dailyCapUsd ?? 0 : 0) + (planner.dailyCapUsd ?? 0);
 }
 
 /** A review that could not be asked for at all (it threw): counted as a failed call, so the check says it did not run. */
@@ -5534,7 +5695,7 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
-    if (error instanceof StudyCheckSizeError) {
+    if (error instanceof StudyCheckSizeError || error instanceof StudyChecksUnavailableForHandleError) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
@@ -5877,7 +6038,7 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding);
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true);
       })));
       continue;
     }
@@ -6024,7 +6185,7 @@ function collectResearchOperations(
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
       // Keep the caller plan out of both the published list and ordinary later-input error messages.
-      const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() === "trial"
+      const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() !== "off"
         ? withLaterInputs(name, config.inputSchema, execute, {
           ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
         })
@@ -6040,7 +6201,12 @@ function collectResearchOperations(
       const sharedRuntimeOutputSchema = name === "finalize_research"
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
-          other_providers: z.string().optional() })
+          other_providers: z.string().optional(),
+          owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional() })
+        : name === "load_protocol" ? publishedOutputSchema.extend({
+          loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
+          selection_guide: z.string().optional(),
+        })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
@@ -6051,7 +6217,8 @@ function collectResearchOperations(
           candidate_list: callerListOutputSchema.optional(),
           candidate_list_issues: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional()
         })
-        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend(CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE)
+        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend({
+            ...CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE, ...RESEARCH_RECEIPT_OUTPUT_SHAPE })
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
@@ -6121,6 +6288,13 @@ function collectResearchOperations(
             INSPECT_REMINDER_WAIT_MS, undefined);
           return account === undefined ? result : remind(result, account.accountKey);
         };
+      const ordinaryExecute = withPlainFinalizeReminder(guardedExecute, options);
+      // Second size guard, intentionally redundant if no wrapper expands the result: the inner
+      // finalizer cannot see the later additions. Drop only the optional advisory, not ordinary output.
+      const finalExecute: ResearchOperationHandler = name === "finalize_research"
+        ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
+          (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
+        : ordinaryExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
@@ -6146,7 +6320,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: withPlainFinalizeReminder(guardedExecute, options),
+        execute: finalExecute,
         mcpConfig
       }));
       return undefined;

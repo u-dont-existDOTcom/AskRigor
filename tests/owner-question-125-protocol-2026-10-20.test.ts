@@ -383,7 +383,7 @@ describe('owner-approved question 125: "125a" (2026-10-20), with 126, 128, 130 a
     expect(core(now) - core(before)).toBe(delta("EpistemicSafetyRules") + delta("EvidenceLayers"));
   });
 
-  it("load_protocol serves each changed rule and each case by name as exact canonical bytes, and the core as one page", async () => {
+  it("load_protocol serves each changed rule and each case by name as exact canonical bytes, and the historical core by name as one page", async () => {
     const server = createAskRigorServer();
     const client = new Client({ name: "owner-question-125-test", version: "0.1.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -403,7 +403,9 @@ describe('owner-approved question 125: "125a" (2026-10-20), with 126, 128, 130 a
       }
       const rule = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: RULE } });
       expect(plain((rule.structuredContent as { text: string }).text.replace(/^<Rule[^>]*>|<\/Rule>$/gu, ""))).toContain(APPROVED);
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "core" } });
+      // Read the live legacy core group explicitly.
+      const replay = protocolSections("hrp", text).filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1 });
       const core = (response.structuredContent as { text: string }).text;

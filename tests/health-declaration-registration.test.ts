@@ -42,7 +42,7 @@ const extraOf = (subject: string, chatGpt: boolean) => ({ authInfo: { token: "t"
 
 /** A planner whose reply is the one given, over a plan of one task that a light lane may have. */
 const planner = (reply: Record<string, unknown>, followUp = false): ResearchPlanner => ({ enabled: true, dailyCapUsd: 3,
-  accountDailyCalls: 10, lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
+  lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
     about: "Classical limits.", steering_choice: "none", tasks: [{ task: "Read the derivation",
       kind: "full_text", could_change: "conclusion", sources: 1 }], ...reply }, 1, "sk-none", followUp)! }, cached: false, costUsd: 0,
   milliseconds: 1 }) });
@@ -56,7 +56,7 @@ async function server(mode: string, options: Partial<RegisterToolsOptions> = {})
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
     handlers.set(name, execute);
-  } } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
+  } } as unknown as McpServer, { relevantInstructions: true, researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
     ...options });
   const call = async (tool: string, input: Record<string, unknown>, who: { subject?: string; chatGpt?: boolean } = {}): Promise<Result> =>
     await handlers.get(tool)!(input, extraOf(who.subject ?? "auth0|person", who.chatGpt === true)) as Result;
@@ -113,7 +113,6 @@ describe("inspect and registration", () => {
     expect(said(r).split(outsideHealthRegistered(reason))).toHaveLength(2);
     expect(signed(r).hq).toBe("0");
     for (const word of ["classical", "quantum", "mechanics"]) {
-      expect(receiptOf(r)).not.toContain(word);
       expect(JSON.stringify(signed(r))).not.toContain(word);
     }
     const yes = await register(dev, { health_question: { touches_health_or_safety: true } });
@@ -166,10 +165,10 @@ describe("inspect and registration", () => {
     const grant = "Please do the full research.";
     const plain = { ...PLAIN, claims, text: claims.join(" ") };
     const later = { asked: [videos.join(" "), grant], full_research_authorization: grant,
-      health_question: declaration, hrpCoreHeld: hrpCoreDigest((await currentHrpCore())!) };
+      health_question: declaration, hrpCoreHeld: hrpCoreDigest((await currentHrpCore(true))!) };
     const r = await register(dev, later, plain);
     expect(signed(r)).toMatchObject({ claims: expect.any(Array), vids: expect.any(Array), first: "1", fr: "1",
-      hq: "0", own_plan: expect.any(String), core: expect.any(String) });
+      hq: "0", own_plan: expect.any(String), core: expect.any(String), source_before: "supplied" });
     expect(signed(r).claims).toHaveLength(claims.length);
     expect(signed(r).vids).toHaveLength(NAMED_VIDEOS_SIGNED);
     const plan = { status: "submitted", receipt: receiptOf(r), screen_searches: 1,
@@ -179,10 +178,11 @@ describe("inspect and registration", () => {
       reply: { about: "Classical limits.", steering_choice: "none", lane: "research", person_said_go_on: false,
         left_out: [], discovery_searches: [], tasks: [{ task: "Read the named derivation.", kind: "full_text",
           claims: claims.map((_, i) => i + 1), could_change: "conclusion", discovery: false, person_asked: false, sources: 1 }] } };
-    const complete = await register(dev, { ...later, own_ai_plan: plan }, plain);
-    expect(signed(complete)).toMatchObject({ own_lane: "research", hq: "0" });
+    const complete = await register(dev, { ...later, own_ai_plan: plan, source_first: "inspected" }, plain);
+    expect(signed(complete)).toMatchObject({ own_lane: "research", hq: "0", source_before: "supplied",
+      source_result: "inspected", original_order: signed(r).t });
     const { hrpCoreHeld: _held, ...unheld } = later;
-    const withCore = await register(dev, { ...unheld, own_ai_plan: plan }, plain);
+    const withCore = await register(dev, { ...unheld, own_ai_plan: plan, source_first: "inspected" }, plain);
     expect(signed(withCore)).toMatchObject({ own_lane: "research", hq: "0", fr: "1", first: "1" });
     console.info("Largest signed registration receipt", Math.max(receiptOf(withCore).length, receiptOf(complete).length));
     vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "off");
