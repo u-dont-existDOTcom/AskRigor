@@ -156,6 +156,15 @@ GRANT UPDATE (status, mode, notice_version, agreement_json, activated_at, revoke
   research_style, check_back_minutes, adjustment_detail, learn_menu_choices)
   ON TABLE living_evidence.research_use_accounts
   TO askrigor_research_access;
+-- Also works if the role is provisioned before migration 0063, which grants this on existing roles.
+DO \$research_privacy_grants\$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'living_evidence'
+    AND table_name = 'research_use_accounts' AND column_name = 'research_privacy') THEN
+    GRANT UPDATE (research_privacy) ON TABLE living_evidence.research_use_accounts TO askrigor_research_access;
+  END IF;
+END
+\$research_privacy_grants\$;
 GRANT SELECT ON TABLE living_evidence.research_private_entitlements
   TO askrigor_research_access;
 GRANT SELECT, INSERT ON TABLE living_evidence.research_contribution_proposals

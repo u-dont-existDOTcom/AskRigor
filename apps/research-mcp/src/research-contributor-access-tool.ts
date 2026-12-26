@@ -1789,7 +1789,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id },
+          devAccount && process.env.ASKRIGOR_RESEARCH_PRIVACY === "dev");
       }
       if (parsed.action === "prepare_answer_preferences" || parsed.action === "confirm_answer_preferences") {
         const key = options.service.accountKeyForSubject(auth.subject);
@@ -2348,6 +2349,7 @@ async function registerPlainAnswer(
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
   source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined; id?: string | undefined },
+  privacyEnabled = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2386,7 +2388,9 @@ async function registerPlainAnswer(
   // history that cannot be read is none. With ASKRIGOR_OWN_AI_PLANNER dev, the account's own AI's planning request
   // carries them instead, and the registration's digest binds them, so a changed history needs a new registration.
   // With learn mode off, no history is read or sent.
-  const choices = (ownAiAlways || planning !== undefined) && account.steering.learnMenuChoices
+  const privacy = privacyEnabled ? await service.storedResearchPrivacy(account.accountKey).catch(() => undefined) : undefined;
+  const choices = (!privacyEnabled || privacy === "balanced" || privacy === "personalized") &&
+    (ownAiAlways || planning !== undefined) && account.steering.learnMenuChoices
     ? await service.menuChoices(account.accountKey).catch(() => []) : [];
   const menuHistory = menuHistoryOf(choices, Date.now());
   // Display elapsed days, but sign stable choice times. A day boundary does not change the person's preferences.
