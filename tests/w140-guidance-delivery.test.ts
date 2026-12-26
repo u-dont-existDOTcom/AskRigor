@@ -1,0 +1,197 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  InMemoryResearchCallRecordStore, InMemoryResearchContributorAccessStore,
+  ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION, DEFAULT_ANSWER_PREFERENCES
+} from "@askrigor/evidence-repository";
+import {
+  guidancePart, guidanceText, forTextClients, withoutGuidanceField, withoutDeliveryGuidance,
+  resultForClient, PROTOCOL_PAGE_IN_TEXT, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT
+} from "../apps/research-mcp/src/tool-result.js";
+import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-limits.js";
+import { CALL_RECORD_SENTENCE } from "../apps/research-mcp/src/research-contributor-access-tool.js";
+import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
+import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
+
+const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value ?? null));
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+const text = (result: CallToolResult) => result.content.flatMap(block => block.type === "text" ? [block.text] : []);
+const added = (result: CallToolResult) => result.structuredContent?.ai_guidance as string[] | undefined;
+const size = (result: CallToolResult) => bytes(result) - bytes(withoutDeliveryGuidance(result));
+const chatGpt = { _meta: { "openai/locale": "en-US" } };
+
+function checkDelivery(result: CallToolResult) {
+  const directions = added(result) ?? [];
+  const visible = text(result).join("\n");
+  const old = withoutGuidanceField(result.structuredContent ?? {});
+  for (const direction of directions) {
+    expect(visible).toContain(direction);
+    expect(JSON.stringify(old)).not.toContain(JSON.stringify(direction));
+  }
+  expect(new Set(directions).size).toBe(directions.length);
+}
+
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+describe("W140 delivery invariants", () => {
+  it("only copies explicitly authored missing directions, not summaries or private source text", async () => {
+    const quote = "Synthetic person's words: never do anything again.";
+    const first = "Follow the exact receipt.";
+    const second = "Use the supplied fields.";
+    const third = "Do not send private text.";
+    const raw: CallToolResult = {
+      content: [guidanceText("Found 10 records. " + first + " " + second, first, second),
+        { type: "text", text: quote }],
+      structuredContent: { count: 10, guide: first, signed: "synthetic-signed-bytes" }
+    };
+    const old = JSON.stringify(raw);
+    expect(JSON.stringify(resultForClient("example", raw, true))).toBe(old);
+    const run = forTextClients("example", async () => {
+      guidancePart(third);
+      return { ...raw, content: [...raw.content, { type: "text", text: third }] };
+    });
+    const result = await run({}, {});
+    expect(added(result)).toEqual([second, third]);
+    expect(text(result).at(-1)).toBe(JSON.stringify(raw.structuredContent));
+    expect(JSON.stringify(withoutGuidanceField(result.structuredContent!))).toBe(JSON.stringify(raw.structuredContent));
+    expect(JSON.stringify(added(result))).not.toContain(quote);
+    const saved = fullCallLogPayload({}, withoutDeliveryGuidance(result), [], { tool: "get_protocol_manifest" });
+    expect(saved).not.toContain("ai_guidance");
+    expect(saved.split(quote)).toHaveLength(2);
+    checkDelivery(result);
+  });
+
+  it("keeps canonical raw bytes last and the receipt fields unchanged; covers text-only errors", () => {
+    const canonical = "<rule>canonical bytes</rule>\n";
+    const direction = "Load the next page.";
+    const raw: CallToolResult = {
+      content: [guidanceText("Loaded page 1. " + direction, direction)],
+      structuredContent: { ok: true, text: canonical, scope_sha256: sha256(canonical), research_receipt: "signed" }
+    };
+    const result = resultForClient("load_protocol", raw, false);
+    expect(text(result).at(-1)).toBe(canonical);
+    expect(text(result)[0]).toBe(text(raw)[0] + PROTOCOL_PAGE_IN_TEXT);
+    expect(sha256(text(result).at(-1)!)).toBe(result.structuredContent?.scope_sha256);
+    expect(JSON.parse(text(result).at(-2)!)).toEqual({ ok: true, scope_sha256: sha256(canonical), research_receipt: "signed" });
+    expect(added(result)).toEqual([direction]);
+    expect(resultForClient("load_protocol", raw, true)).toEqual({
+      ...raw, content: [{ type: "text", text: text(raw)[0] + PROTOCOL_PAGE_IN_STRUCTURED_CONTENT }]
+    });
+    const error: CallToolResult = { isError: true, content: [guidanceText("Retry with the exact handle.")] };
+    expect(resultForClient("example", error, true)).toBe(error);
+    const refusal = resultForClient("example", error, false);
+    expect(added(refusal)).toEqual(["Retry with the exact handle."]);
+    expect(refusal.content).toEqual(error.content);
+    expect(refusal.isError).toBe(true);
+  });
+
+  it("keeps request-local declarations apart across asynchronous calls", async () => {
+    const p1 = Promise.withResolvers<void>();
+    const p2 = Promise.withResolvers<void>();
+    const handler = forTextClients("example", async (input: { value: string; wait: Promise<void> }) => {
+      guidancePart(input.value);
+      await input.wait;
+      // Both strings are present, but only the one declared for this call is guidance.
+      return { content: [{ type: "text", text: "One instruction. Another instruction." }], structuredContent: {} };
+    });
+    const a = handler({ value: "One instruction.", wait: p1.promise });
+    const b = handler({ value: "Another instruction.", wait: p2.promise });
+    p2.resolve(); p1.resolve();
+    expect(added(await a)).toEqual(["One instruction."]);
+    expect(added(await b)).toEqual(["Another instruction."]);
+  });
+
+  it("measures every published tool on all four lists, with no outbound provider calls", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline fixture"); }));
+    const report: Record<string, Record<string, number>> = {};
+    for (const surface of FROZEN_FIXTURE_SURFACES) {
+      const server = frozenSurfaceServer(surface);
+      const client = new Client({ name: "w140-offline", version: "1" });
+      const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+      try {
+        const { tools } = await client.listTools();
+        report[surface] = {};
+        for (const tool of tools) {
+          const args = tool.name === "load_protocol" ? { protocol: "hrp", section: "index" }
+            : tool.name === "get_protocol_manifest" || tool.name === "verify_protocol_integrity" ? { protocol: "hrp" }
+            : tool.name === "manage_research_access" ? { action: "inspect" } : {};
+          // Empty requests are deliberate error-boundary probes, never paid or provider requests.
+          const result = await client.callTool({ name: tool.name, arguments: args }) as CallToolResult;
+          checkDelivery(result);
+          report[surface]![tool.name] = size(result);
+        }
+        expect(Object.keys(report[surface]!)).toHaveLength(tools.length);
+      } finally {
+        await client.close();
+        await server.close();
+      }
+    }
+    console.log("W140_TOOL_BYTES " + JSON.stringify(report));
+  }, 60_000);
+
+  it("measures a fixture research sequence with settings on and tests the actual inspect directions", async () => {
+    const subject = "synthetic-w140-subject";
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 36)
+    });
+    await service.acceptFreeContributor(subject, {
+      noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
+      prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true,
+      paidPrivateAlternativeAcknowledged: true
+    });
+    const key = service.accountKeyForSubject(subject);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES", "dev");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-w140-receipt-secret-with-more-than-thirty-two-bytes");
+    vi.stubEnv("NCBI_TOOL", "askrigor-w140-fixture");
+    vi.stubEnv("NCBI_EMAIL", "test@example.test");
+    await service.saveAnswerPreferences(key, null, { ...DEFAULT_ANSWER_PREFERENCES, length: "concise" });
+    const body = await readFile(new URL("fixtures/pubmed/efetch-record.xml", import.meta.url), "utf8");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 200 })));
+    const extra = { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1000) + 600, extra: { subject } } };
+    const handlers = new Map<string, (input: Record<string, unknown>, extra?: unknown) => Promise<CallToolResult>>();
+    const options: RegisterToolsOptions = {
+      mcpSurface: "/mcp/claude", researchAccessRequired: true, researchContributorAccessService: service,
+      researchCallRecord: new InMemoryResearchCallRecordStore(), safetyLimits: true,
+      relevantInstructions: true, toolListVersion: "0123456789abcdef",
+      findingsLibrary: false
+    };
+    registerTools({ registerTool: (name: string, _config: unknown, execute: (input: Record<string, unknown>, extra?: unknown) => Promise<CallToolResult>) => {
+      handlers.set(name, execute);
+    } } as unknown as McpServer, options);
+    const calls: [string, Record<string, unknown>][] = [
+      ["manage_research_access", { action: "inspect" }],
+      ["get_protocol_manifest", { protocol: "hrp" }],
+      ["load_protocol", { protocol: "hrp", section: "index" }],
+      ["load_protocol", { protocol: "universal", section: "core" }],
+      ["fetch_pubmed_record", { pmid: "40123456" }],
+      ["finalize_research", {}],
+    ];
+    const report: Array<{ tool: string; bytes: number; guidance: string[] }> = [];
+    for (const [tool, args] of calls) {
+      const result = await handlers.get(tool)!(args, extra);
+      checkDelivery(result);
+      report.push({ tool, bytes: size(result), guidance: added(result) ?? [] });
+      if (tool === "manage_research_access") {
+        expect(result.isError).not.toBe(true);
+        expect(JSON.stringify(added(result))).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
+        expect(JSON.stringify(added(result))).toContain(CALL_RECORD_SENTENCE);
+        expect(added(result)?.some(line => line.includes("AskRigor answer preferences."))).toBe(true);
+        const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });
+        expect(added(ordinary)).toBeUndefined();
+        expect(text(ordinary).filter(line => line.startsWith("AskRigor answer preferences."))).toHaveLength(1);
+      }
+    }
+    console.log("W140_FIXTURE_SEQUENCE " + JSON.stringify({ total: report.reduce((sum, row) => sum + row.bytes, 0),
+      calls: report.map(({ tool, bytes: growth }) => ({ tool, bytes: growth })) }));
+  }, 60_000);
+});
