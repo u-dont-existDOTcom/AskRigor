@@ -388,6 +388,17 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
       await client.query("COMMIT");
       assert(isDeepStrictEqual(await snapshot(populated),populatedRows) && isDeepStrictEqual(await ledger(),upgraded),
         "W142_ROLLBACK_813_CHANGED_POPULATED_ROWS");
+      // W147: exercise the earlier image's account-forget operation against populated new stores.
+      // Roll the synthetic deletion back so the forward-replay preservation control stays intact.
+      await client.query("BEGIN");
+      try {
+        await client.query(`SELECT * FROM ${schema}.forget_atlas_participant($1,$2::timestamptz)`, [actor,at]);
+        const left = await client.query<{remaining: string}>(
+          `SELECT count(*) AS remaining FROM ${schema}.atlas_research_requests WHERE author_key=$1`, [actor]);
+        assert(Number(left.rows[0]!.remaining) === 0, "W147_ROLLBACK_FORGET_LEFT_NEW_REQUEST");
+      } finally {
+        await client.query("ROLLBACK");
+      }
       await repository.migrate();
       assert(isDeepStrictEqual(await snapshot(populated),populatedRows) && isDeepStrictEqual(await ledger(),upgraded) &&
         isDeepStrictEqual(await definitions(),layout), "W142_RETURN_FROM_813_CHANGED_POPULATED_ROWS");
