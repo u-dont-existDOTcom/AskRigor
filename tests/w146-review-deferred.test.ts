@@ -3,7 +3,7 @@ import { auditYoutubeVideoCommunity } from "../apps/research-mcp/src/youtube-vid
 import { decodeYoutubeAuditContinuation, encodeYoutubeAuditContinuation, rankYoutubeCommentIdentifier } from "../apps/research-mcp/src/youtube-audit-continuation.js";
 import { compactYoutubeAuditForMcp } from "../apps/research-mcp/src/youtube-mcp-sample.js";
 import { boundYoutubeAuditForAction } from "../apps/research-mcp/src/actions/research-output.js";
-import { carryTargetedComments, finishTargetedComments } from "../apps/research-mcp/src/youtube-targeted-comments.js";
+import { carryTargetedComments, finishTargetedComments, boundTargetedComments } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import { config, video, words, row, deps, now } from "./helpers/w146-review-audit.js";
 
 it("defers the sought texts, counts words so far, and refetches the earlier IDs with the last blind selection", async () => {
@@ -98,4 +98,30 @@ it("keeps the blind sample and coverage unchanged when only an extra targeted ID
   expect(sought.sample).toEqual(baseline.sample);
   expect(sought.receipt).toEqual(baseline.receipt);
   expect(sought.targeted_comments).toMatchObject({ no_longer_there: 1, refetch_unresolved: 0, shown: 0 });
+});
+
+it("the last note covers no hits and all gone, and stays inside the targeted byte limit", () => {
+  const limitation = "Words are matched as written: someone who used another word or wrote in another language can be missing from this list.";
+  const words = ["lantern"];
+  const empty = carryTargetedComments([row("other-language", "lámpara")], words, []);
+  const noHits = finishTargetedComments(empty.result, empty.ids, [], []);
+  expect(noHits).toMatchObject({ matched: 0, shown: 0, matches: [] });
+  expect(noHits.note.endsWith(limitation)).toBe(true);
+  const comments = Array.from({ length: 12 }, (_, i) => row("hit-" + i, "lantern " + "x".repeat(40)));
+  const carried = carryTargetedComments(comments, words, []);
+  const gone = finishTargetedComments(carried.result, carried.ids, [], carried.ids);
+  expect(gone).toMatchObject({ matched: 12, shown: 0, no_longer_there: 12, matches: [] });
+  expect(gone.note.endsWith(limitation)).toBe(true);
+  const full = finishTargetedComments(carried.result, carried.ids, comments, []);
+  expect(full).toMatchObject({ shown: 12, not_shown: 0 });
+  expect(full.note.endsWith(limitation)).toBe(true);
+  expect(full.note).not.toContain("search_youtube_comments"); // Raw/Action path has no such named tool.
+  const previous = { ...full, note: full.note.slice(0, -(limitation.length + 1)) };
+  const cap = Buffer.byteLength(JSON.stringify(previous), "utf8");
+  expect(boundTargetedComments(previous, cap).shown).toBe(12);
+  const tight = boundTargetedComments(full, cap);
+  expect(Buffer.byteLength(JSON.stringify(tight), "utf8")).toBeLessThanOrEqual(cap);
+  expect(tight.shown).toBeLessThan(12); // Do not conceal the cost of the extra note at an exact byte boundary.
+  expect(tight.not_shown).toBe(12 - tight.shown);
+  expect(tight.note.endsWith(limitation)).toBe(true);
 });

@@ -1,4 +1,4 @@
-import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE } from "./youtube-targeted-comments.js";
+import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE, TARGETED_LITERAL_LIMITATION, TARGETED_OTHER_WORDS_DIRECTION } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
@@ -2570,6 +2570,12 @@ function defineResearchOperations(
         result = youtubeVideoCommunityAuditFailure(input, error);
       } finally {
         releaseLongSlot?.();
+      }
+      // All four connector catalogs expose the named search tool. The Action
+      // does not; its final note keeps only the literal-match limitation.
+      const target = result.targeted_comments;
+      if (!actionCall && target?.status === "searched_this_step" && target.note.endsWith(TARGETED_LITERAL_LIMITATION)) {
+        result = { ...result, targeted_comments: { ...target, note: target.note + " " + TARGETED_OTHER_WORDS_DIRECTION } };
       }
       if (result.next_call !== undefined) {
         const next = result.next_call;
