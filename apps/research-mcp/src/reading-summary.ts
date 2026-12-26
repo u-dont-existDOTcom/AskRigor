@@ -72,7 +72,8 @@ export function registryBylineCue(source: string, name: string, receipts: readon
 /** This is advice for writing a citation, not a sentence the person must be shown word for word. */
 export function registryBylineGuidance(cues: readonly RegistryBylineCue[]): string {
   return "Registry byline cues for sources in your answer (the label is your own, not checked by the registry). " +
-    "Use only the recorded values; do not guess missing ones. " + cues.map((cue) =>
+    "Use only the recorded values; do not guess missing ones. If a recorded value contradicts the draft, correct the citation " +
+    "under the existing answer-error rule; recheck only as that rule permits. This is not a new stopping check. " + cues.map((cue) =>
       `${cue.name}: ${[cue.group_author ? "group author" : cue.family === undefined ? undefined : `first author family: ${cue.family}`,
         cue.more_authors === undefined ? undefined : cue.more_authors ? "more authors listed" : "no more authors listed",
         cue.year === undefined ? undefined : `year: ${cue.year}`].filter(Boolean).join("; ")}.`).join(" ");

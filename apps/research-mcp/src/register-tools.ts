@@ -3842,7 +3842,8 @@ function defineResearchOperations(
       if (checkedInput?.community_searches?.some(({ access_boundary }) =>
         access_boundary === "blocked" || access_boundary === "login_required" || access_boundary === "retrieval_failed")) {
         result.notes = [...(result.notes ?? []),
-          "If you tried a place through your own search or reader, report what happened as your own report."];
+          "If you tried a place through your own search or reader, report what happened as your own report.",
+          "If the draft gives an unsupported access reason, fix that claim under the existing answer-error rule; recheck only as that rule permits."];
       }
       // This is reporting guidance, not a finding or a check of any third-party retrieval.
       const reviewRetrievalLimited = checkedInput?.community_searches?.some(({ platform, access_boundary, review_corpora }) =>
@@ -3922,6 +3923,10 @@ function defineResearchOperations(
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
+          (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
+            result.status === "not_ready" && result.next_steps.length > 0
+            ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +

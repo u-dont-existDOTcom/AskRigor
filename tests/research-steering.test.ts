@@ -649,7 +649,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       const question = lines.findIndex((line) => line.startsWith("How should I spend the time?"));
       expect(question).toBeGreaterThanOrEqual(0);
       expect(lines[question + 1]).toBe("To change how often I ask you, say \"guided\" (I ask at the start and before " +
-        "every long task), \"balanced\" (I ask when your answer could change the research, when the plan changes on " +
+        "every long task), \"balanced\" (I ask when I need your answer before research, when the plan changes on " +
         "the way, or when a later step could take more than about 10 minutes; otherwise I go on, saying how I read " +
         "your question and how long it may take) or \"autonomous\" (I go on and report as I go). Yours is " +
         `${style} now.`);
@@ -690,7 +690,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "How should I spend the time? Reply with task numbers and minutes, such as \"1. 5 min, 2. 4 min\", in your own " +
         "words, or \"you decide\".",
       "To change how often I ask you, say \"guided\" (I ask at the start and before every long task), \"balanced\" " +
-        "(I ask when your answer could change the research, when the plan changes on the way, or when a later step " +
+        "(I ask when I need your answer before research, when the plan changes on the way, or when a later step " +
         "could take more than about 10 minutes; otherwise I go on, saying how I read your question and how long it " +
         "may take) or \"autonomous\" (I go on and report as I go). Yours is balanced now.",
       "When the person replies: call manage_research_access action plan_research again with the same " +
@@ -1006,7 +1006,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       expect(RESEARCH_MENU_SHAPE, name).toMatch(new RegExp(`\\b${name}\\b`, "u"));
     }
     expect(RESEARCH_MENU_SHAPE).not.toContain("person_answered");
-    expect(RESEARCH_MENU_SHAPE).not.toContain("steering_choice");
+    expect(RESEARCH_MENU_SHAPE).toContain("; steering_choice, that exact question when true, or none instead of the boolean");
     expect(RESEARCH_MENU_SHAPE).toContain("allocation and done come only after the person answers or stops you");
     for (const style of ["guided", "balanced", "autonomous"] as const) {
       expect(framingGuidance({ ...DEFAULT_RESEARCH_STEERING, style }, undefined)).toContain(RESEARCH_MENU_SHAPE);
@@ -1180,7 +1180,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "reply asks for another research style, set it first with action set_research_steering " +
       "(later_inputs.researchSteering with style guided, balanced or autonomous), then call plan_research again."))
       .toBe(true);
-    expect(foreignLines.at(-1)).toBe(`Only once the person has replied "you decide", in a later message, never in this turn: call ` +
+    expect(foreignLines.at(-1)).toBe(`Only once the person has replied and left the allocation to you, in a later message, never in this turn: call ` +
       `manage_research_access with action plan_research and ` +
       "these later_inputs, after replacing <true|false> in person_answered with whether the person has answered this " +
       "menu in a message of their own since it was shown (true once they have, false before); an allocation sent " +
@@ -1349,7 +1349,7 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
       expect(lines.at(-2)).toMatch(/^When the person replies: /u);
       expect(lines.at(-2)).toContain("for \"you decide\", or a reply that leaves the choice to you such as " +
         "\"continue\", the call on the next line.");
-      expect(lines.at(-1)).toBe("Only once the person has replied \"you decide\", in a later message, never in this " +
+      expect(lines.at(-1)).toBe("Only once the person has replied and left the allocation to you, in a later message, never in this " +
         "turn: call manage_research_access with action plan_research and these later_inputs, after replacing " +
         "<true|false> in person_answered with whether the person has answered this menu in a message of their own " +
         "since it was shown (true once they have, false before); an allocation sent with false, or without " +
@@ -1647,7 +1647,7 @@ describe("a short menu on a dev account names the question it would ask, or none
       .toEqual(open.filter((line) => line !== reply(open)));
     expect(named).toHaveLength(open.length);
     // The reason given is the AI's own judgment, as with true.
-    expect(named.join("\n")).toContain("their choices could steer the research, as they could here. Ask now, " +
+    expect(named.join("\n")).toContain("their answer is needed before research, as it is here. Ask now, " +
       "before any of these tasks");
     // Guided research asks for its own reason and puts a named question all the same; with the word none it puts none,
     // and no general sentence either. Tasks past the 10 minutes no longer ask on a balanced first menu (owner answer
@@ -1790,7 +1790,7 @@ describe("a short menu on a dev account names the question it would ask, or none
       const asked = open.structuredContent as Planned;
       expect(asked).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_could_help: true,
         steering_choice: QUESTION, recommended: OWN } });
-      expect(text(open)).toContain("their choices could steer the research, as they could here. Ask now, before any " +
+      expect(text(open)).toContain("their answer is needed before research, as it is here. Ask now, before any " +
         "of these tasks");
       expect(text(open)).toContain("saying it is not yet checked; then the question you named for them, in their " +
         `language: ${JSON.stringify(QUESTION)}; then this menu, numbered as here`);
@@ -1998,7 +1998,7 @@ describe("an allocation needs the person's answer declared, on every account (ro
     "(later_inputs.researchSteering with style guided, balanced or autonomous), then call plan_research again.";
   const DECLARED = ", with person_answered true in researchMenu too (send it only once they have answered this " +
     "menu in a message of their own; an allocation without it is not used)";
-  const ONLY_ONCE = "Only once the person has replied \"you decide\", in a later message, never in this turn: call " +
+  const ONLY_ONCE = "Only once the person has replied and left the allocation to you, in a later message, never in this turn: call " +
     "manage_research_access with action plan_research and ";
   const REPLACING = "these later_inputs, after replacing <true|false> in person_answered with whether the person " +
     "has answered this menu in a message of their own since it was shown (true once they have, false before); an " +

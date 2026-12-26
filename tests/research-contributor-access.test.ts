@@ -759,7 +759,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
         "one answer cannot serve them. Else false; say your reading in the answer; give each serious-risk " +
         "reading or situation a task of its own that could change the conclusion");
       expect(Buffer.byteLength(wording)).toBeLessThanOrEqual(505);
-      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${ORDINARY_STEERING_WORDING}; and tasks,`);
+      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${ORDINARY_STEERING_WORDING}; steering_choice, that exact question when true, or none instead of the boolean; and tasks,`);
       expect(outline.researchMenu).not.toHaveProperty("steering_choice");
     } else {
       expect(outline.researchMenu).not.toHaveProperty("steering_choice");

@@ -1069,7 +1069,8 @@ export const researchMenuShape = (accounting: boolean): string =>
   "later_inputs.researchMenu in exactly this shape: research_target, the research target " +
   "word for word as register_plain_answer's result quoted it; plain_answer_receipt, that call's research_receipt; " +
   "provisional_answer, what the screen suggests, in a few sentences; steering_could_help, " +
-  ORDINARY_STEERING_WORDING + "; and tasks, the next tasks the screen found, in " +
+  ORDINARY_STEERING_WORDING + "; steering_choice, that exact question when true, or none instead of the boolean; " +
+  "and tasks, the next tasks the screen found, in " +
   "order, each {task, what it does in the person's language; kind, one of study_search, abstract_screen, full_text, " +
   "method_audit, forum_thread, video_comments, video_claims, trial_registry or other; could_change, one of conclusion, " +
   "confidence or detail; sources, how many searches, abstracts, papers, threads, videos or records it covers; loop, " +
@@ -1981,7 +1982,8 @@ function askReasons(result: ResearchPlanResult, done: ReadonlySet<number>): stri
   const reasons = [
     ...(!firstMenu && result.recommended_minutes[1] > ASK_ABOVE_MINUTES
       ? [`the recommended tasks could take more than about ${ASK_ABOVE_MINUTES} minutes, as these could`] : []),
-    ...(result.steering_could_help === true ? ["their choices could steer the research, as they could here"] : []),
+    ...(result.steering_could_help === true ? [result.steering_choice === undefined
+      ? "their choices could steer the research, as they could here" : "their answer is needed before research, as it is here"] : []),
     ...(result.tasks.some(({ n }) => done.has(n)) ? ["the plan changes once the research has begun, as it has here"] : []),
     ...(result.menu_changed === true ? ["the menu changes after they saw it, as it has here"] : []),
   ];
@@ -2098,7 +2100,7 @@ const HOW_TO_SPEND = "How should I spend the time? Reply with task numbers and m
  */
 export function menuPreferenceLine(style: ResearchStyle): string {
   return "To change how often I ask you, say \"guided\" (I ask at the start and before every long task), " +
-    "\"balanced\" (I ask when your answer could change the research, when the plan changes on the way, or when a " +
+    "\"balanced\" (I ask when I need your answer before research, when the plan changes on the way, or when a " +
     "later step could take more than about 10 minutes; otherwise I go on, saying how I read your question and how " +
     `long it may take) or "autonomous" (I go on and report as I go). Yours is ${style} now.`;
 }
@@ -2326,7 +2328,7 @@ export function youDecideLaterInputs(plan: ResearchMenuInput, result: ResearchPl
  * person_answered's placeholder, and that an allocation sent without true is not used.
  */
 export function youDecideLine(youDecide: YouDecideLaterInputs): string {
-  return "Only once the person has replied \"you decide\", in a later message, never in this turn: call " +
+  return "Only once the person has replied and left the allocation to you, in a later message, never in this turn: call " +
     "manage_research_access with action plan_research and these later_inputs, after replacing " +
     `${MENU_PLACEHOLDERS.person_answered} in person_answered with whether the person has answered this menu in a ` +
     "message of their own since it was shown (true once they have, false before); an allocation sent with false, " +
