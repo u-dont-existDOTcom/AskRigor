@@ -952,6 +952,46 @@ describe("search engines and the AI label (owner answer 224a)", () => {
     }
   });
 
+  it("drops a cached reader title when a canonical source is recorded as retracted", async () => {
+    const fixtureData = await fixture();
+    const publicationNumber = fixtureData.shown.edited;
+    const finding = (await loadAtlasFinding(fixtureData.source, publicationNumber))!.finding;
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const previous = catalog[publicationNumber];
+    const title = "An invented cached summary";
+    catalog[publicationNumber] = { findingDigest: readerFindingDigest(finding), evidenceDigest: readerEvidenceDigest(finding),
+      title, question: "What happened?", howMuch: "It was uncertain.", howSureWhy: "A small trial.",
+      who: "Adults.", studied: "An invented study.", means: "A tentative result.", wouldChange: "A bigger trial.",
+      numbersFrom: ["doi:10.5555/invented"], written: "2026-12-25", checkedBy: "Fixture." };
+    let retracted = false;
+    let now = Date.parse("2026-12-26T10:00:00.000Z");
+    const signal = new AtlasChangeSignal();
+    const source: AtlasPageSource = { read: work => fixtureData.source.read(reads => work({ ...reads,
+      readFindings: async numbers => (await reads.readFindings(numbers)).map(row => retracted && finding.status.kind !== "unreviewed" && row.atlasNumber === finding.status.atlasNumber
+        ? { ...row, sources: row.sources.map(src => ({ ...src, retraction: "retracted" as const, retractionRecordedOn: "2026-12-26" })) }
+        : row)
+    })) };
+    try {
+      const base = await serve(pages(source, { readerPages: true, signal, now: () => now }));
+      const path = "/atlas/findings/" + publicationNumber;
+      expect((await text(base, path)).body).toContain(title);
+      retracted = true;
+      signal.announce();
+      expect((await text(base, path)).body).not.toContain(title);
+      expect((await text(base, path)).body).toContain(finding.claim);
+      // A change made outside this process arrives on expiry, not an imaginary cross-process signal.
+      retracted = false;
+      signal.announce();
+      expect((await text(base, path)).body).toContain(title);
+      retracted = true;
+      now += 59_000;
+      // This is the known existing cross-process cache window; no local signal was sent.
+      expect((await text(base, path)).body).toContain(title);
+      now += 2_000;
+      expect((await text(base, path)).body).not.toContain(title);
+    } finally { if (previous === undefined) delete catalog[publicationNumber]; else catalog[publicationNumber] = previous; }
+  });
+
   it("includes the written date only for a visible evidence-bound reader summary", async () => {
     const { source, shown } = await fixture();
     const finding = (await loadAtlasFinding(source, shown.edited))!.finding;

@@ -865,8 +865,47 @@ describe("W113 summary report", () => {
       await person.decide({ publicationNumber, sentenceKey: key, action: "restore", sentence: null, foldedNames: [],
         contextKeys: [], disputeNumber: null, resolution: "reviewed", at: now().toISOString() });
       expect(withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding.reader?.title).toBe(summary.title);
+      // Reverse order: a summary hold does not remove the identical sentence from the record form.
+      const second = personDisputeOf(report("summary-dispute-0002", option.key),
+        withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding, "addr2", now());
+      if (!second.ok) throw new Error("second summary form");
+      expect((await person.submitDispute(second.input)).outcome).toBe("taken_off");
+      await reconcileAtlasPersonRemovals(person, source, now);
+      const fallback = withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding;
+      expect(fallback.reader).toBeUndefined();
+      const later = personDisputeOf(report("record-dispute-00002", personSentenceKey(shared)), fallback, "addr3", now());
+      if (!later.ok) throw new Error("record form after summary hold");
+      expect((await person.submitDispute(later.input)).outcome).toBe("queued");
+      // A newly published version has its own digest even when the evidence is unchanged.
+      texts[publicationNumber] = { ...summary, title: "A newly written summary" };
+      expect(withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding.reader?.title)
+        .toBe("A newly written summary");
+
     } finally {
       if (original === undefined) delete texts[publicationNumber]; else texts[publicationNumber] = original;
     }
   });
+  it("shares the twenty automatic removals in a day with original reports", async () => {
+    const store = new InMemoryAtlasPersonClaims();
+    const at = "2026-12-26T10:00:00.000Z";
+    const digest = "a".repeat(64);
+    const summary: AtlasReaderText = { title: "A synthetic summary", question: "What happened?", howMuch: "It was uncertain.",
+      howSureWhy: "A small study.", who: "Adults.", studied: "A study.", means: "Uncertain.", wouldChange: "A bigger study.",
+      numbersFrom: ["doi:10.5555/invented"], written: "2026-12-01", checkedBy: "Fixture." };
+    for (let i = 0; i < 21; i++) {
+      const publicationNumber = `P-${2000+i}`;
+      const isSummary = i >= 10;
+      const sentenceKey = isSummary ? readerSummaryKey(publicationNumber, summary) : personSentenceKey("An original disputed sentence.");
+      await store.saveReading({ publicationNumber, digest, sentences: [], model: "fixture", at });
+      const result = await store.submitDispute({ idempotencyKey: `W113-ceiling-report-${i}`, publicationNumber, sentenceKey,
+        kind: "wrong", wanted: "taken_off", legal: false, addressKey: i.toString(16).padStart(64, "0"), foldedNames: [],
+        contextKeys: [], sentence: isSummary ? summary.howMuch : "An original disputed sentence.", whatIsWrong: "Fixture.",
+        sourceLink: null, email: null, at, readingDigest: digest, contentDigest: isSummary ? sentenceKey : digest });
+      expect(result.outcome).toBe(i < 20 ? "taken_off" : "over_ceiling");
+    }
+    const queue = await store.listQueue(30);
+    expect(queue.filter(row => row.outcome === "taken_off")).toHaveLength(20);
+    expect(queue[20]!.outcome).toBe("over_ceiling");
+  });
+
 });
