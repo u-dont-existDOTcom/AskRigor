@@ -57,4 +57,17 @@ if ! restore_sql | "${database[@]}" sh -eu -c '
   echo "Restore failed. Check the archive and the separate, empty, migrated recovery database." >&2
   exit 1
 fi
-printf 'Research record restored into %s. All restored account parents have revoked access.\n' "$destination"
+# Keep the restored parents revoked. Run the reviewed image's identical cleanup with the existing
+# account secret, inherited by name (not placed in arguments or printed). Do not expose an unclean restore.
+ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=$(sed -n 's/^ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=//p' /opt/askrigor/runtime.env)
+export ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL
+if [[ ! $ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL =~ ^[A-Za-z0-9_-]{43,}$ ]] ||
+  ! docker compose --project-name "${COMPOSE_PROJECT_NAME:-askrigor}" --file /opt/askrigor/compose.yaml \
+    --file /opt/askrigor/compose.living-evidence.yaml run --rm --no-deps \
+    -e ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL --entrypoint node living-evidence-admin \
+    apps/research-mcp/dist/research-input-cleanup-cli.js "$destination"; then
+  echo "Restore cleanup failed. Restored accounts remain revoked; do not make this database accessible." >&2
+  exit 1
+fi
+unset ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL
+printf 'Research record restored and cleaned in %s. All restored account parents have revoked access.\n' "$destination"

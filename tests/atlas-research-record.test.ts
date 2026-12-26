@@ -128,8 +128,9 @@ describe("the signed-in Atlas research record", () => {
     const { body } = await f.get("/atlas/account", f.cookie);
     expect(body.replace(/\s+/gu, " ")).toContain(
       "Save what your app sends to each AskRigor tool and what the tool returns, including private details. " +
-      "Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, " +
-      "what your AI asked and the time. AskRigor keeps your record until you delete it" +
+      "Results of YouTube tools are never kept, here or in the call log. When a step names a YouTube video, a channel or a page of results in a tool's fields, " +
+      "AskRigor keeps a code in its place that can't be turned back into the original. It does the same with tool receipts that can identify a video. " +
+      "Your AI’s search words and notes stay, even if they contain a video address or ID. You cannot pick up such a step again from the saved record. AskRigor keeps your record until you delete it" +
       (dev ? ". Revoking research access stops recording and keeps your saved steps."
         : " or revoke research access. Revoking research access deletes your saved steps."));
   });
@@ -218,7 +219,7 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("content-type")).toMatch(/^text\/plain; charset=utf-8$/u);
     const data = decodeResearchRecordAttachment(download.body);
     verifyResearchRecordDownload(data);
-    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped) });
+    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped)! });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 151");
   });
 
@@ -394,7 +395,7 @@ describe("the signed-in Atlas research record", () => {
     expect(readable.slice(positions[0], positions[1])).toContain(note);
     expect(readable.slice(positions[1], positions[2])).toContain("Private words 2");
     expect(readable.slice(positions[1], positions[2])).toContain("2 returned · 54 found");
-    expect(readable.slice(positions[2], positions[3])).toContain("Only a fragment of this call was kept.");
+    expect(readable.slice(positions[2], positions[3])).toContain("Only part of this call was saved.");
     const sourceSummary = readable.slice(positions[3], positions[4]);
     expect(sourceSummary).toContain("PMC1234");
     expect(sourceSummary).toContain("Lectures 北海 🌱");

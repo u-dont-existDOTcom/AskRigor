@@ -1919,3 +1919,28 @@ sizes or declarations, prepare a new checked revision before publication.
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
 points. Leave saved research intact. Remove a designation if consent ends.
+
+### Stored YouTube input fingerprints (W137, draft)
+Deploy the reviewed writer before cleaning any historical rows. Do not run this
+command as a schema migration. With the reviewed image and existing root-only
+environment files, inherit only the existing identity secret into the one-shot
+migrator container (do not pass the value as an argument):
+```sh
+export ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL="$(sed -n 's/^ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=//p' /opt/askrigor/runtime.env)"
+docker compose --project-name askrigor --file /opt/askrigor/compose.yaml \
+  --file /opt/askrigor/compose.living-evidence.yaml run --rm --no-deps \
+  -e ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL --entrypoint node living-evidence-admin \
+  apps/research-mcp/dist/research-input-cleanup-cli.js
+unset ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL
+```
+The command prints counts only. If interrupted, run it again; a second complete
+run must report zero changed steps/logs and zero removed results. Never enable
+a restored account until the same command has successfully cleaned its recovery
+database and current ownership, preferences and erasures have been reconciled.
+The restore script invokes that command with the separate database name. The
+existing daily export rotation is unchanged (14 UTC backup days while daily
+exports succeed; failure can extend that time). Do not delete older archives
+early. Rollback dumps, database WAL/snapshots and already downloaded files are
+not erased by rewriting these rows. Changing the identity secret also changes
+account derivation and new input fingerprints; existing fingerprints cannot be
+re-keyed.

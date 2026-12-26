@@ -17,9 +17,11 @@ describe("W33 research record backfill", () => {
     }, cut: false });
   });
 
-  it("preserves the exact available fragment when the old log cut within an argument", () => {
+  it("preserves an ordinary old fragment but omits an incomplete protected member", () => {
     const fragment = '{"arguments":{"title":"synthetic' + FULL_CALL_LOG_TRUNCATED;
     expect(recoverFullCallPayload(fragment)).toEqual({ arguments: null, result: fragment, cut: true });
+    const protectedCut = '{"arguments":{"query":"words","video_id":"part' + FULL_CALL_LOG_TRUNCATED;
+    expect(recoverFullCallPayload(protectedCut, "get_youtube_video")).toEqual({ arguments: { query: "words" }, result: { omitted: "incomplete_full_call_payload" }, cut: true });
   });
 
   it("rejects unexpected incomplete records without echoing any private content in an error", () => {
@@ -147,7 +149,7 @@ it("keeps the receipt fingerprints of a newly omitted result through a full-log 
   expect(writes).toHaveLength(3);
   expect(JSON.stringify(writes)).not.toContain("synthetic-private-plum");
   for (const write of writes) expect(JSON.parse(write[9] as string)).toEqual({ omitted: "youtube_result", error_code: "synthetic_error" });
-  expect(writes.map(write => JSON.parse(write[8] as string))).toEqual([args, null, legacyArgs]);
+  expect(writes.map(write => JSON.parse(write[8] as string))).toEqual([args, {}, legacyArgs]);
   expect(writes.map(write => write[10])).toEqual([{ receipts }, { receipts }, {}]);
 });
 
