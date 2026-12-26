@@ -49,13 +49,18 @@ export function toolListVersionOrUndefined(value: string | undefined): string | 
  * it: a release that changes no tool keeps the version, and an app's copy from before it stays current.
  */
 export async function toolListVersionOf(server: McpServer): Promise<string> {
+  return digestCanonicalJson(await toolListFromServer(server)).slice(0, 16);
+}
+
+/** The actual SDK publication, with no tool calls; owns and closes its isolated server. */
+export async function toolListFromServer(server: McpServer) {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "askrigor-tool-list-version", version: "1.0.0" });
   try {
     await server.connect(serverTransport);
     await client.connect(clientTransport);
     const { tools } = await client.listTools();
-    return digestCanonicalJson(tools).slice(0, 16);
+    return tools;
   } finally {
     await client.close();
     await server.close();

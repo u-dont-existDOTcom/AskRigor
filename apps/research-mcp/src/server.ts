@@ -11,6 +11,8 @@ import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-erro
 import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { candidateReferenceCatalog } from "./tool-reference-catalog.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { FINAL_CHECK_PANEL_URI, finalCheckPanelHtml, finalCheckPanelWidgetDomain } from "./final-check-panel.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -150,7 +152,7 @@ import type { LessonSubmissionResult } from "./lessons/contracts.js";
 import type { FindingsSaveResult } from "./findings/contracts.js";
 import type { FindingsSaveContext } from "./findings/service.js";
 import type { McpSurface } from "./register-tools.js";
-import { toolListVersionOf } from "./tool-list-currency.js";
+import { toolListFromServer, toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
@@ -174,6 +176,8 @@ export interface AskRigorMcpServerOptions {
   relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */
   leanCatalog?: boolean;
+  /** W116: selected only after verified account admission; false/absent preserves the actual old catalog. */
+  plainReferenceCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
   researchCallRecord?: ResearchCallRecordStore;
@@ -257,6 +261,16 @@ export function createAskRigorServer(
   if (profile === "gemini") {
     installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
   }
+  if (options.plainReferenceCatalog === true) {
+    const surface = profile === "gemini" ? "gemini" : options.leanCatalog ? "lean"
+      : options.mcpSurface === CLAUDE_MCP_PATH ? "claude" : "mcp";
+    // List only: obtain the exact old SDK publication from a separate, in-memory server.
+    // No tool is invoked and this request's original handlers and validators stay registered.
+    server.server.setRequestHandler(ListToolsRequestSchema, async () => {
+      const current = await toolListFromServer(createAskRigorServer(profile, { ...options, plainReferenceCatalog: false }));
+      return { tools: candidateReferenceCatalog(current, surface, geminiFinalCheckEnabled, options.toolListVersion) };
+    });
+  }
   return server;
 }
 
@@ -270,6 +284,51 @@ function leanAccount(request: IncomingMessage, service: ResearchContributorAcces
   const accountKey = service.accountKeyForSubject(auth.subject);
   // switch: lean-chatgpt
   return isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
+/** The SDK's SSE response can replace an earlier Cache-Control header at writeHead.
+ * Keep its no-cache/no-transform behavior and forbid storage of the account-specific response.
+ * Only a selected candidate request installs this response-local wrapper.
+ */
+function protectReferenceCache(response: ServerResponse): void {
+  const value = "private, no-store, no-cache, no-transform";
+  const writeHead = response.writeHead;
+  response.setHeader("Cache-Control", value);
+  response.writeHead = function (this: ServerResponse, statusCode: number, ...args: unknown[]): ServerResponse {
+    // Node's two writeHead overloads accept a header object or a flat raw header array.
+    const position = typeof args[0] === "string" ? 1 : 0;
+    const headers = args[position];
+    if (Array.isArray(headers)) {
+      const filtered: unknown[] = [];
+      for (let i = 0; i < headers.length; i += 2) {
+        if (String(headers[i]).toLowerCase() !== "cache-control") filtered.push(headers[i], headers[i + 1]);
+      }
+      args[position] = [...filtered, "Cache-Control", value];
+    } else if (headers !== null && typeof headers === "object") {
+      args[position] = { ...Object.fromEntries(Object.entries(headers).filter(([key]) => key.toLowerCase() !== "cache-control")),
+        "Cache-Control": value };
+    }
+    this.setHeader("Cache-Control", value);
+    return Reflect.apply(writeHead, this, [statusCode, ...args]);
+  } as typeof response.writeHead;
+}
+
+/** W116: one exact full pseudonymous account key, never a reference prefix or caller header. */
+export function referenceCatalogForRequest(request: IncomingMessage, signIn: SignInState | undefined,
+  service: ResearchContributorAccessService | undefined): boolean {
+  if (process.env.ASKRIGOR_TOOL_REFERENCE_CATALOG !== "account" || signIn?.state !== "accepted" || service === undefined) return false;
+  const selected = process.env.ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY?.trim().toLowerCase();
+  if (selected === undefined || !/^[a-f0-9]{64}$/u.test(selected)) return false;
+  const authInfo = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+  const auth = authorizedSubject({ authInfo }, undefined, signIn);
+  if ("error" in auth) return false;
+  try {
+    const accountKey = service.accountKeyForSubject(auth.subject);
+    // switch: tool-reference-catalog
+    return accountKey === selected && isDevAccount(accountKey, devAccountKeysFromEnv());
+  } catch {
+    return false;
+  }
 }
 
 function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchContributorAccessService | undefined): boolean {
@@ -712,16 +771,18 @@ export function createAskRigorHttpServer(
   });
   // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
   // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
-  const toolListVersions = new Map<McpSurface | "lean" | "gemini-final-check" | undefined, Promise<string | undefined>>();
+  // The candidate and current versions are cached separately, including both Gemini modes.
+  const toolListVersions = new Map<string, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
     const catalog = serverOptions.leanCatalog ? "lean" : profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
       ? "gemini-final-check" : serverOptions.mcpSurface;
-    let version = toolListVersions.get(catalog);
+    const cacheKey = `${catalog ?? "default"}:${serverOptions.plainReferenceCatalog === true ? "reference" : "current"}`;
+    let version = toolListVersions.get(cacheKey);
     if (version === undefined) {
       version = Promise.resolve()
         .then(() => toolListVersionOf(createAskRigorServer(profile, { ...serverOptions, signIn: undefined })))
         .catch(() => undefined);
-      toolListVersions.set(catalog, version);
+      toolListVersions.set(cacheKey, version);
     }
     return version;
   };
@@ -1062,6 +1123,8 @@ export function createAskRigorHttpServer(
         } else {
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
           if (leanSurface) serverOptions.leanCatalog = true;
+          serverOptions.plainReferenceCatalog = referenceCatalogForRequest(request, signIn, researchContributorAccessService);
+          if (serverOptions.plainReferenceCatalog) protectReferenceCache(response);
           // switch: relevant-instructions
           // Request-local: never infer the account from an unverified client header or cached catalog.
           serverOptions.relevantInstructions = process.env.ASKRIGOR_RELEVANT_INSTRUCTIONS === "dev" &&
