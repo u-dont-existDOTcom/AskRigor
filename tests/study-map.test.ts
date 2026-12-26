@@ -7,7 +7,7 @@ import {
   communitySkipCaveat, finalizeResearch, finalizeResearchOutputSchema, parseFinalizeResearchInput, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
 import { lookUpQuotes, quoteCache, type SourceLineTexts } from "../apps/research-mcp/src/source-lines.js";
@@ -189,9 +189,9 @@ describe("the study map's shape", () => {
     expect(again).toMatchObject({ status: result.status, turn_already_passed: true });
     expect(again.notes).toEqual(expect.arrayContaining([
       "The passage given in study_map.links[1] isn't in the text of either study AskRigor looked in. Copy each whole and " +
-        "exactly, with no ellipsis, in the paper's language, or take it out of the map, with no further check in this turn.",
+        "exactly, with no ellipsis, in the paper's language, or take it out of the map, for a later answer, with no further check in this turn.",
       "The passage given in study_map.claims[1].passages[1] (from A, in the full text) isn't in the text AskRigor looked " +
-        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map, with no " +
+        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map, for a later answer, with no " +
         "further check in this turn.",
       "study_map.claims[1] counts 3 independent groups of people, but the map links B to C (study_map.links[1], " +
         "same_cohort), so AskRigor counts 2: count them once, or, if they are different people, give each its own " +
@@ -206,14 +206,13 @@ describe("the study map's shape", () => {
       "study_map.links[0]: dropped as a whole, since its required kind could not be used: send it again with that field " +
         "usable, or leave it out.",
       "The passage given in study_map.links[1] isn't in the text of either study AskRigor looked in. Copy each whole and " +
-        "exactly, with no ellipsis, in the paper's language, or take it out of the map, and check the answer again.",
+        "exactly, with no ellipsis, in the paper's language, or take it out of the map. That is for a later answer.",
       "study_map.claims[0]: dropped as a whole, since its required studies and groups could not be used: send it again " +
         "with those fields usable, or leave it out.",
       "study_map.claims[1].passages[0]: dropped as a whole, since its required passage could not be used: send it again " +
         "with that field usable, or leave it out.",
       "The passage given in study_map.claims[1].passages[1] (from A, in the full text) isn't in the text AskRigor looked " +
-        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map, and check " +
-        "the answer again.",
+        "in. Copy each whole and exactly, with no ellipsis, in the paper's language, or take it out of the map. That is for a later answer.",
       `study_map.claims[1] counts 3 independent groups of people, but the map links B to C (study_map.links[1], ` +
         `same_cohort), so AskRigor counts 2: ${TAIL}`,
     ]));
@@ -526,7 +525,7 @@ describe("passages looked up in their own study's text", () => {
     const { result, notes } = await check(fixture({ study_map: map }));
     expect(notes).toEqual(["The passages given in study_map.claims[0].passages[0] (from A, in the full text) and " +
       "study_map.claims[0].passages[1] (from B, in the full text) aren't in the text AskRigor looked in. Copy each whole " +
-      "and exactly, with no ellipsis, in the paper's language, or take it out of the map, and check the answer again."]);
+      "and exactly, with no ellipsis, in the paper's language, or take it out of the map. That is for a later answer."]);
     expect(result.study_map?.claims[0]?.passages.map(({ outcome }) => outcome)).toEqual(["not_found", "not_found", "found"]);
   });
 
@@ -948,11 +947,26 @@ describe("the finalize_research tool", () => {
   it("gives what a fetched record registered beside its published data (fetch_clinical_trial)", async () => {
     const [studyBody, versionBody] = await Promise.all(["study-NCT01234567.json", "version.json"].map((name) =>
       readFile(new URL(`fixtures/clinical-trials/${name}`, import.meta.url), "utf8")));
+    const completed = JSON.parse(studyBody);
+    completed.protocolSection.statusModule.overallStatus = "COMPLETED";
+    completed.hasResults = true;
     vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) =>
-      new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody : studyBody, { status: 200 })));
-    const { result, body } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
+      new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody :
+        JSON.stringify(completed), { status: 200 })));
+    const { result, body, text } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
     expect(result.isError).not.toBe(true);
     expect(body.data).not.toHaveProperty("registration");
+    expect(text).toContain("part of the trial record read, not its posted results, not audited");
+    expect(body.data).toHaveProperty("has_results", true);
+    expect(body.data).toHaveProperty("status", "COMPLETED");
+    expect(body.data).not.toHaveProperty("results");
+    expect(body.data).not.toHaveProperty("description");
+    expect(body.data).not.toHaveProperty("eligibility");
+    expect(verifyResearchReceipt(String(body.research_receipt), { secret: SECRET })).toMatchObject({
+      ok: true, kind: "clinical_trial_record", claims: { nct: "NCT01234567" } });
+    const failure = await call("fetch_clinical_trial", { nct_id: "NCT01234568" });
+    expect(failure.result.isError).toBe(true);
+    expect(failure.body).not.toHaveProperty("research_receipt");
     expect(body.registration).toMatchObject({ first_submitted: "2024-12-02",
       primary_outcomes: [{ measure: "Change in the example score", time_frame: "12 weeks" }],
       sites: { count: 2, countries: ["Exampleland", "Sampleland"] } });

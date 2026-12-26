@@ -21,6 +21,7 @@ import type {
   AtlasPageSourceScheme,
   AtlasGlanceRow,
   AtlasPersonReading,
+  AtlasClaimSourceRecord,
   AtlasPersonRemoval,
   AtlasPublicationRoute,
   AtlasPublishedFinding,
@@ -45,7 +46,7 @@ import {
 } from "./search.js";
 
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
-import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSentencesOf, personTopicSentences, relevantRemovalNumbers,
+import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personDigestOf, personSentencesOf, personTopicSentences, relevantRemovalNumbers,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
 
 /**
@@ -61,7 +62,7 @@ import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSen
  */
 
 export type AtlasCertainty = "high" | "moderate" | "low" | "very_low";
-export type AtlasVerifiedBasis = "full_text_audit" | "bounded_absence" | "research_correction" | "forum_read";
+export type AtlasVerifiedBasis = "full_text_audit" | "bounded_absence" | "research_correction" | "forum_read" | "zero_record_search";
 export type AtlasSearchDatabase = "pubmed" | "europepmc" | "ctgov";
 
 /** The exact label an unreviewed finding carries, the approved notice's words. */
@@ -795,7 +796,8 @@ ShownFinding["topic"] {
   return publication.atlasNumber === null ? null : findings.get(publication.atlasNumber)?.topic ?? null;
 }
 
-async function shownFindings(reads: AtlasPageReads, publications: readonly AtlasPagePublication[], raw = false):
+async function shownFindings(reads: AtlasPageReads, publications: readonly AtlasPagePublication[], raw = false,
+  onWaitingForReading?: (publicationNumber: string) => void):
   Promise<ShownFinding[]> {
   const findings = await readFindings(reads, publications.flatMap(({ atlasNumber }) => atlasNumber === null ? [] : [atlasNumber]));
   const shown = publications.flatMap((publication) => {
@@ -805,7 +807,8 @@ async function shownFindings(reads: AtlasPageReads, publications: readonly Atlas
   // Atlas Release B, while the mark is on: a finding's public change notes are read with it, on every path alike.
   if (reads.personClaims !== undefined) await withChangeNotes(reads, shown);
   if (raw) return shown;
-  return await markedFindings(reads, shown, displayTopicsOf(publications, findings));
+  return await markedFindings(reads, shown, { ...displayTopicsOf(publications, findings),
+    ...(onWaitingForReading === undefined ? {} : { onWaitingForReading }) });
 }
 
 function displayTopicsOf(publications: readonly AtlasPagePublication[], findings: ReadonlyMap<string, AtlasPageFinding>) {
@@ -888,11 +891,13 @@ export async function markedGlanceRows(reads: AtlasPageReads, rows: readonly Atl
 export async function markedFindings(reads: AtlasPageReads, shown: readonly ShownFinding[],
   options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & {
     now?: Date;
+    inspectClaimSources?: boolean;
+    onWaitingForReading?: (publicationNumber: string) => void;
     originalTopics?: ReadonlyMap<string, ShownFinding["topic"]>;
     callerTopics?: ReadonlyMap<string, NonNullable<ShownFinding["topic"]>>;
   } = {}): Promise<ShownFinding[]> {
   const person = reads.personClaims;
-  const { now = new Date(), originalTopics, callerTopics, ...rest } = options;
+  const { now = new Date(), originalTopics, callerTopics, onWaitingForReading, ...rest } = options;
   if (person === undefined) return shown.map((finding) => {
     const topic = callerTopics?.get(finding.publicationNumber);
     return topic === undefined ? finding : { ...finding, topic };
@@ -904,10 +909,12 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
   const numbers = unique(shown.map(({ publicationNumber }) => publicationNumber));
   const readings = new Map<string, AtlasPersonReading>();
   const removals: AtlasPersonRemoval[] = [];
+  const claimSources: AtlasClaimSourceRecord[] = [];
   for (let start = 0; start < numbers.length; start += READ_CHUNK) {
     const chunk = numbers.slice(start, start + READ_CHUNK);
     for (const reading of await person.readReadings(chunk)) readings.set(reading.publicationNumber, reading);
     removals.push(...await person.readRemovals(chunk));
+    claimSources.push(...await person.readClaimSources?.(chunk) ?? []);
   }
   // A sentence that repeats one taken off elsewhere stays off while that one is off.
   const repeats = [...readings.values()].flatMap(({ sentences }) => sentences.flatMap(({ repeats: removal }) =>
@@ -935,7 +942,7 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
     ? await person.listRemovedNames() : [];
   return topics.flatMap(({ finding, original, callerTopic, callerSentences }) => {
     const reading = readings.get(finding.publicationNumber);
-    const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, ...rest };
+    const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, claimSources, ...rest };
     const marked = applyPersonClaims(finding, context);
     // A display-topic change stays behind the privacy reading. Until that reading arrives, retain the
     // original view only if the stored reading still attests to that exact view and its removal context.
@@ -943,7 +950,12 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
       personReadingState(original, reading, relevantRemovalNumbers(original, memory)) === "read"
       ? applyPersonClaims(original, context) : undefined;
     const displayed = previous ?? marked;
-    if (displayed === undefined) return [];
+    if (displayed === undefined) {
+      const relevant = relevantRemovalNumbers(finding, memory);
+      const parked = reading?.parked === true && reading.attemptDigest === personDigestOf(finding, relevant);
+      if (!parked && personReadingState(finding, reading, relevant) === "unread") onWaitingForReading?.(finding.publicationNumber);
+      return [];
+    }
     // An editorial topic has its own reading. Keep the original finding and its privacy verdicts intact.
     const privacy = displayed.personClaims;
     if (callerTopic !== undefined && privacy?.state === "read" &&
@@ -954,6 +966,23 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
       return [{ ...displayed, topic: callerTopic, personClaims: { ...privacy, callerTopicSentences: callerSentences } }];
     }
     return [displayed];
+  });
+}
+
+/**
+ * Only the pages a reader can actually see for these exact publications, in a single snapshot.
+ * Kept findings still have direct pages. The ordinary page checks and person readings still apply.
+ */
+export async function savedFindingPages(source: AtlasPageSource, publicationNumbers: readonly string[]) {
+  return await source.read(async (reads) => {
+    const publications = await reads.listPublications({ publicationNumbers, includeKept: true, limit: publicationNumbers.length });
+    const waiting = new Set<string>();
+    const shown = await shownFindings(reads, publications, false, (number) => waiting.add(number));
+    const pages = new Map<string, { kept: boolean; checked: boolean } | "waiting_for_reading">(
+      shown.map(({ publicationNumber, kept, status }) =>
+        [publicationNumber, { kept, checked: status.kind !== "unreviewed" }]));
+    for (const number of waiting) if (!pages.has(number)) pages.set(number, "waiting_for_reading");
+    return pages;
   });
 }
 
@@ -1563,15 +1592,26 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
  * A finding page; undefined when the publication does not show. With participation, its votes and comments are read in
  * the same snapshot, with the signed-in viewer's own when a participant key is given.
  */
+type AtlasFindingLoadOptions = { inspectClaimSources?: boolean; participation?: { participantKey: string | null; before?: number }; now?: Date };
+
 export async function loadAtlasFinding(
   source: AtlasPageSource,
   publicationNumber: string,
-  options: { participation?: { participantKey: string | null; before?: number }; now?: Date } = {},
+  options: AtlasFindingLoadOptions = {},
 ): Promise<AtlasFindingModel | undefined> {
+  return (await loadAtlasFindingPage(source, publicationNumber, options)).model;
+}
+
+/** Direct page reads may ask whether the missing first canonical version is actually waiting, in the same snapshot. */
+export async function loadAtlasFindingPage(
+  source: AtlasPageSource,
+  publicationNumber: string,
+  options: AtlasFindingLoadOptions & { checkPending?: boolean } = {},
+): Promise<{ model?: AtlasFindingModel; pending?: true }> {
   return await source.read(async (reads) => {
     // A finding kept for research keeps its own page (owner answers 229a and 231a).
     const [publication] = await reads.listPublications({ publicationNumbers: [publicationNumber], limit: 1, includeKept: true });
-    if (publication === undefined) return undefined;
+    if (publication === undefined) return {};
     const findings = publication.atlasNumber === null ? new Map<string, AtlasPageFinding>()
       : await readFindings(reads, [publication.atlasNumber]);
     const finding = publication.atlasNumber === null ? undefined : findings.get(publication.atlasNumber);
@@ -1579,12 +1619,16 @@ export async function loadAtlasFinding(
       : [...finding.contradicts.map(({ atlasNumber }) => atlasNumber), ...finding.replacedBy];
     const related = await relatedFindings(reads, partners);
     const unmarked = shownFindingOf(publication, findings, related);
-    if (unmarked === undefined) return undefined;
+    if (unmarked === undefined) {
+      return options.checkPending === true && finding === undefined && publication.state !== "unreviewed" &&
+        await reads.awaitingFirstAcceptance?.(publicationNumber) === true ? { pending: true } : {};
+    }
     const [shown] = await markedFindings(reads, [unmarked], {
+      ...(options.inspectClaimSources === true ? { inspectClaimSources:true } : {}),
       ...(options.now === undefined ? {} : { now: options.now }),
       ...displayTopicsOf([publication], findings),
     });
-    if (shown === undefined) return undefined;
+    if (shown === undefined) return {};
     const siblingNumbers = (await reads.listCardSiblings([publicationNumber])).map(({ siblingNumber }) => siblingNumber);
     const siblings = siblingNumbers.length === 0 ? []
       : (await shownFindings(reads, await reads.listPublications({ publicationNumbers: siblingNumbers,
@@ -1592,7 +1636,7 @@ export async function loadAtlasFinding(
         .sort((left, right) => numberOf(left.publicationNumber) - numberOf(right.publicationNumber));
     const participation = options.participation === undefined ? null
       : await reads.readParticipation(publicationNumber, options.participation.participantKey, options.participation.before);
-    return { finding: shown, siblings, participation };
+    return { model: { finding: shown, siblings, participation } };
   });
 }
 

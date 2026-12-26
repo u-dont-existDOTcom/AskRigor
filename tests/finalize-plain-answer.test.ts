@@ -31,6 +31,7 @@ import {
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
+import { ownBracketWords } from "../apps/research-mcp/src/source-reading.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { CARD } from "./helpers/findings-fixtures.js";
@@ -101,6 +102,30 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
+  it("W62a named video: only the four signed reading kinds for a named video may precede registration", () => {
+    const named = "fixture-vid";
+    const registered = (vids?: string[]) => issueResearchReceipt("plain_answer", {
+      claims: CLAIMS.map(plainAnswerClaimDigest), text: sha256(PLAIN_TEXT), target: researchTargetDigest(TARGET),
+      acct: ACCOUNT, t: 1000, ...(vids === undefined ? {} : { vids }), fr: "1",
+    }, { secret: SECRET });
+    for (const kind of ["youtube_video_metadata", "youtube_video_claims", "youtube_video_pending", "youtube_video_unread"] as const) {
+      const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
+      const result = check({ receipts: [reading(named), registered([named]), audit()] });
+      expect(result.plain_answer).toMatchObject({ status: "registered" });
+      expect(result.plain_answer_note).toContain("After looking up the video you named, before the rest of the research, the quick answer said:");
+      expect(result.plain_answer_note).not.toContain("Without AskRigor");
+      expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named), registered(), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named, 1500), registered([named]), audit()] }).plain_answer_note).toBe(NOTE);
+      expect(check({ receipts: [reading(named), audit(700), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+    }
+    const comments = issueResearchReceipt("youtube_comments_read", { video: named, t: 500 }, { secret: SECRET });
+    expect(check({ receipts: [comments, registered([named]), audit()] }).plain_answer).toMatchObject({ status: "after_research" });
+  });
+
   it("writes the note from the comparison, quoting the registered claims exactly and naming what backs a change", () => {
     const result = check();
     expect(result).toMatchObject({
@@ -171,12 +196,12 @@ describe("finalize_research compares the answer with the plain answer registered
       meaning_judge: { status: "ran", held: 0, notes: 1 } });
     expect((judged.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
-        "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked, and check the answer again."
+        "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
+        "give the sentence that states what the research found, and check the answer again."
     ]);
     // 13 Nov 2026 (Greptile's review of 12 Nov): a pass after a pass in the same turn is the turn's last check, and the
-    // judge can raise this doubt there for the first time. It asks for the comparison's declarations, an input, so it
-    // is for a later answer; it never asks for the check again.
+    // judge can raise this doubt there for the first time. It is about the answer's credit, so fix the answer
+    // in this turn without another check.
     const again = assertNextStepsContract(finalizeResearch({ ...base(), round_token: judged.round_token }, {
       secret: SECRET, plainAnswer: { note: true, account: ACCOUNT },
       meaningJudgment: { status: "ran", youtube: [], limits: [], standalone: [], sourceLines: [],
@@ -185,8 +210,8 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(again).toMatchObject({ status: result.status, turn_already_passed: true, plain_answer_note: NOTE });
     expect((again.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
-        "with low levels only). Name in its sources what shows this change, give the sentence that states what the " +
-        "research found, or give it as not_checked, for a later answer, with no further check in this turn."
+        "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
+        "give the sentence that states what the research found, with no further check in this turn."
     ]);
   });
 
@@ -240,9 +265,9 @@ describe("finalize_research compares the answer with the plain answer registered
 
   it("q136-symptom-scale: preserves the registered claim's notation regardless of the draft's figures", () => {
     const claim = "The measured result was １２,５%.";
-    const noteFor = (answer: string) => check({
+    const noteFor = (answer: string, extra: Record<string, unknown> = {}) => check({
       receipts: [plainReceipt(1_000, [claim]), audit()], answer_draft: `${LINK}\n\n${answer}`,
-      plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: answer, sources: [DOI] }]
+      plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: answer, sources: [DOI] }], ...extra
     });
     const matching = noteFor("The measured result was 12.5%, with uncertainty.");
     expect(matching.status).toBe("ready_with_limits");
@@ -251,7 +276,11 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(different.status).toBe("ready_with_limits");
     expect(different.plain_answer_note).toContain(claim);
     // A number hidden in a link destination is not a figure the checked answer gives its reader.
-    expect(noteFor("The [result](https://example.com/12.5) has uncertainty.").plain_answer_note).toContain(claim);
+    // W55 point 5 (owner answer 493 1c): the link, which AskRigor has no record of, has the AI's own account of it.
+    const own = ownBracketWords("own_search_result");
+    expect(noteFor(`The [result](https://example.com/12.5) (${own}) has uncertainty.`, { later_inputs: { source_reading:
+      [{ source: "https://example.com/12.5", reading: "own_search_result", quote: own }] } }).plain_answer_note)
+      .toContain(claim);
     const codeClaim = "The measured result was `90.3%`.";
     const codeResult = check({
       receipts: [plainReceipt(1_000, [codeClaim]), audit()],
@@ -578,9 +607,9 @@ describe("manage_research_access and finalize_research through the connector (ow
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     // The published finalize_research input, later_inputs included (owner answer 189a), as a strict client checks it.
     return async (input: Record<string, unknown>, subject: string) => handler!(
-      (name === "finalize_research" ? finalizeResearchInputSchema.extend({
+      (name === "finalize_research" ? finalizeResearchInputSchema : manageResearchAccessInputSchema).extend({
         later_inputs: z.record(z.string(), z.unknown()).optional()
-      }) : manageResearchAccessInputSchema).parse(input), {
+      }).parse(input), {
         authInfo: {
           token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
           expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject }
@@ -613,6 +642,16 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(reference).toMatch(/^[a-f0-9]{12}$/u);
       expect(inspected.structuredContent).toMatchObject({ ok: true, accountReference: reference });
       expect(text(inspected)).toContain(`This account's reference, to give the user only when they ask for it: ${reference}.`);
+      if (subject === "auth0|paid") {
+        // Owner correction to Q11 (2026-09-30): paid users' findings and lessons "are saved when saving is
+        // accepted per turn", not never saved.
+        expect(text(inspected)).not.toContain("saves nothing");
+        expect(inspected.structuredContent?.settings_guidance).not.toEqual(expect.stringContaining("saves nothing"));
+        const guidance = "Paid private mode saves an answer's findings card, files its research map or saves lesson " +
+          "feedback only when the user accepts that for that answer.";
+        expect(text(inspected)).toContain(guidance);
+        expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(guidance));
+      }
     }
   });
 
@@ -623,14 +662,21 @@ describe("manage_research_access and finalize_research through the connector (ow
       const inspected = await manage({ action: "inspect" }, subject);
       expect(inspected.structuredContent).toMatchObject({ ok: true, plainAnswer: { requested: true, note: true } });
       expect(text(inspected)).toContain(plainAnswerRequest(true));
+      expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
-      "later_inputs.framing, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
+      "later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
-      "Before any research call, write the short answer you would give without " +
+      "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
+      'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
+      'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
+      "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
+      "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
+      "Before research elsewhere, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +
-      "most 250 characters each); and plainAnswer.researchTarget, the research target you will give finalize_research. " +
+      "most 250 characters each); and plainAnswer.researchTarget, the research target you will give the discovery " +
+      "tools and finalize_research. " +
       "When the question asserts or assumes something checkable (a fact, a cause, a comparison, or that something " +
       "can't be or hasn't been done), give your quick verdict on each such premise in a sentence of its own, and put " +
       "those sentences first among the claims (Universal premise_integrity_and_truth_priority_gate, rule 2). " +
@@ -641,6 +687,7 @@ describe("manage_research_access and finalize_research through the connector (ow
       "redirecting_questions, up to three questions whose answers could change what to research (none when it is " +
       "clear). The result says whether to ask the person before researching. " + FORM_PEOPLE_USE);
     const inactive = await manage({ action: "inspect" }, "auth0|new");
+    expect(inactive.structuredContent).not.toHaveProperty("plain_answer_request");
     expect(inactive.structuredContent).not.toHaveProperty("plainAnswer");
     expect(text(inactive)).not.toContain("register_plain_answer");
     // Gemini's catalog does not list the tool, and its surface asks for no plain answer.
@@ -649,6 +696,28 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect((await gemini(register(), "auth0|paid")).structuredContent).toMatchObject({
       ok: false, error: { code: "plain_answer_not_requested" }
     });
+  });
+
+  it("delivers full-research authorization through the connector and signs only the current exact grant", async () => {
+    const { store, service } = await accounts();
+    const manage = tool("manage_research_access", { researchContributorAccessService: service });
+    const subject = "auth0|paid";
+    const grant = "Menez l’enquête complète.";
+    const granted = await manage({
+      ...register(), later_inputs: { asked: ["Question précédente", grant], full_research_authorization: grant }
+    }, subject);
+    expect(granted.structuredContent?.next_step).toContain("later_inputs.full_research_pending");
+    const signed = granted.structuredContent?.research_receipt as string;
+    expect(verifyResearchReceipt(signed, { secret: SECRET })).toMatchObject({ ok: true, kind: "plain_answer",
+      claims: { fr: "1", target: researchTargetDigest(TARGET) } });
+    expect(JSON.stringify(store.allAccounts())).not.toContain(grant);
+
+    const stale = await manage({
+      ...register(), later_inputs: { asked: [grant, "Donnez un aperçu."], full_research_authorization: grant }
+    }, subject);
+    const staleReceipt = verifyResearchReceipt(stale.structuredContent?.research_receipt as string, { secret: SECRET });
+    expect(staleReceipt).toMatchObject({ ok: true, kind: "plain_answer" });
+    expect(staleReceipt.ok && staleReceipt.claims.fr).toBeUndefined();
   });
 
   it("signs digests of the plain answer's whole-sentence claims with the time, and keeps none of its text", async () => {
@@ -686,7 +755,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect(CLAIMS.map(plainAnswerClaimDigest).every((digest) => /^[a-f0-9]{16}$/u.test(digest))).toBe(true);
     // Neither the receipt nor the account row holds the plain answer, or the account key.
     for (const word of ["Vitamin", "colds", "1,000", service.accountKeyForSubject("auth0|paid")]) {
-      expect(decodeURIComponent(receipt)).not.toContain(word);
+      expect(JSON.stringify(verified)).not.toContain(word);
     }
     expect(JSON.stringify(store.allAccounts())).not.toContain("Vitamin");
     expect(text(registered)).toContain(`research_receipt: ${receipt}`);
@@ -823,7 +892,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     const result = await finalize(request([receipt.research_receipt, laterAudit()], { findings_card: card }), subject);
     expect(result.structuredContent).toMatchObject({
       status: "ready_with_limits", plain_answer_note: NOTE,
-      saved_line: "Saved to AskRigor's findings library for review as ARF-0042."
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed."
     });
     const output = text(result);
     const note = output.indexOf("\nNear the end of the answer, before the saved line and the check line, give this " +
@@ -1028,7 +1097,7 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
   const saidChecked = `Without AskRigor, a quick answer would have said: “${claim}” This research says it checked that, ` +
     "but did not show what backs it.";
   const threadNote = `Without AskRigor, a quick answer would have said: “${claim}” This research qualified that, ` +
-    `from my own reading of 1 forum thread ([Vitamin D experiences](${thread.url})): “${finding}”`;
+    `from 1 forum thread ([Vitamin D experiences](${thread.url}) (unseen by AskRigor)): “${finding}”`;
   const unbackedAdvisory = (index: number, outcome: "confirmed" | "qualified") =>
     `plain_answer_comparison[${index}] is ${outcome} with nothing behind it that a quick answer could not have: ` +
     "give in sources a study audited in full text here, a video whose comments were read here or, for a claim " +
@@ -1101,11 +1170,11 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
   it("calls threads read here only when every thread behind the claim has a verified read receipt", () => {
     const receipt = issueResearchReceipt("forum_thread_read", { u: forumThreadDigest(thread.url), n: 20, v: "reddit", t: 2_500 }, { secret: SECRET });
     const result = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), receipt] });
-    expect(result.plain_answer_note).toBe(threadNote.replace("my own reading of 1 forum thread", "1 forum thread read here"));
+    expect(result.plain_answer_note).toBe(threadNote.replace("1 forum thread", "1 forum thread read here").replace(" (unseen by AskRigor)", ""));
     const other = { url: "https://forum.example/threads/2", title: "Other experiences" };
     const mixed = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), receipt], community_searches: [search([thread, other])],
       plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: [thread.url, other.url] }] });
-    expect(mixed.plain_answer_note).toContain("my own reading of 2 forum threads");
+    expect(mixed.plain_answer_note).toContain(`2 forum threads ([Vitamin D experiences](${thread.url}), [Other experiences](${other.url}) (unseen by AskRigor))`);
     const both = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), receipt,
       issueResearchReceipt("forum_thread_read", { u: forumThreadDigest(other.url), n: 1_500, v: "page", t: 3_000 }, { secret: SECRET })],
       community_searches: [search([thread, other])],
@@ -1128,8 +1197,8 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
       sources: [DOI, thread.url] }] });
     expect(result.status).toBe("ready_with_limits");
     expect(result.plain_answer_note).toBe(`Without AskRigor, a quick answer would have said: “${claim}” ` +
-      "This research qualified that, from a full-text audit of 1 study and my own reading of 1 forum thread " +
-      `([Vitamin D experiences](${thread.url})): “${finding}”`);
+      "This research qualified that, from a full-text audit of 1 study and 1 forum thread " +
+      `([Vitamin D experiences](${thread.url}) (unseen by AskRigor)): “${finding}”`);
     expect(comparisonNotes(result)).toEqual([]);
   });
 
@@ -1144,10 +1213,15 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
       plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: threads.map(({ url }) => url) }] });
     expect(result.status).toBe("ready_with_limits");
     expect(result.plain_answer_note).toBe(`Without AskRigor, a quick answer would have said: “${claim}” ` +
-      "This research qualified that, from my own reading of 4 forum threads " +
-      `([Vitamin D experiences](${thread.url}), [this thread](https://forum.example/vitamin-d/no-change), ` +
-      `[Fewer colds](https://forum.example/vitamin-d/fewer-colds) and 1 more): “${finding}”`);
+      "This research qualified that, from 4 forum threads " +
+      `([Vitamin D experiences](${thread.url}) (unseen by AskRigor), [this thread](https://forum.example/vitamin-d/no-change) (unseen by AskRigor), ` +
+      `[Fewer colds](https://forum.example/vitamin-d/fewer-colds) (unseen by AskRigor) and 1 more, 1 unseen by AskRigor): “${finding}”`);
     expect(comparisonNotes(result)).toEqual([]);
+    const mixed = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), ...threads.slice(0, 3).map(({ url }) =>
+      issueResearchReceipt("forum_thread_read", { u: forumThreadDigest(url), n: 20, v: "page", t: 3_000 }, { secret: SECRET }))],
+      community_searches: [search(threads)],
+      plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: threads.map(({ url }) => url) }] });
+    expect(mixed.plain_answer_note).toContain("and 1 more, 1 unseen by AskRigor");
   });
 
   it("does not back a claim with a review_site page declared read", () => {

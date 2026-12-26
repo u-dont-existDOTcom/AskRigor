@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.51" revisionDate="2026-12-02" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.59" revisionDate="2026-12-25" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -48,9 +48,52 @@
  Apply each triggered protocol obligation at its required boundary, using the existing applicability and execution ledger. Record the responsible actor, due phase, destination, acceptance evidence, non-satisfying substitutes, and repair only to the extent needed for the task.
  Protocol loading is not research execution; planned searches are not completed searches; a receipt for retrieval is not a scientific verdict. Evidence limitations, patient-specific qualifications, and decision-important citations required in the answer must survive into the final delivered answer, not only reasoning, notes, or commentary. Carry unresolved obligations across handoffs and recheck affected obligations after a final rewrite.
  At the last controllable boundary, inspect the actual request, evidence record, answer, or artifact. Do not invent compliance or independent verification. Authorization and safety conditions due before an action remain pre-action conditions. Preserve useful bounded evidence without claiming completeness or representativeness. Existing mandatory modules, safety/triage exceptions, source requirements, and completion labels remain controlling. This portable rule requires no private development repository or internal supervisor and grants no new permission.
+ On a connector run for which the person explicitly grants full research before searching, give their latest words in
+ later_inputs.asked when registering the quick answer, and their exact authorization in later_inputs.full_research_authorization.
+ Scope the work to that question. On the final check, declare still-available, decision-important studies or discussion
+ pages in later_inputs.full_research_pending. Follow work that the check can confirm is still available before finishing.
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.59" priority="Critical">
+   Owner answer 577 (3a, 25 Dec 2026): FindingsCardForAPerson makes clear that excluding comparisons of those who took part with other people from the claim applies to such a trial.
+  </Revision>
+  <Revision version="20.6.58" priority="Critical">
+   Owner answer 573a (24 Dec 2026): FindingsCardForAPerson adds the approved wording on what figures count, participation after chance assignment, and the range and margin for claims of no or little difference.
+  </Revision>
+  <Revision version="20.6.57" priority="Critical">
+   Owner answers 493 2b and 519a (12 Dec 2026): StudyReadDepthDisclosure names the reading at the first use of each source as evidence. CompletionDisclosure, LimitsNote, FS190 and OutputFormatting keep other research-process limits near the end.
+  </Revision>
+  <Revision version="20.6.56" priority="High">
+   Owner answer 525.7a of 15 December 2026, in the words of the K6 verdict.
+   StatisticalAndClinicalInterpretation adds MinimalImportantDifferenceAndCoreOutcomes, AIPerformanceClaims,
+   ResultsThatDependOnAnalysisChoices, MissingStudiesAndPredictionIntervals and LowPowerOverstatesSignificantEffects.
+   RiskAdjectiveRequiresReferenceClass adds guidance on estimating a probability from comparable cases.
+   All changes are outside the core, which is unchanged.
+  </Revision>
+  <Revision version="20.6.55" priority="High">
+   Owner answers 491a and 496a of 10 December 2026, with 525.5a of 15 December and the corrected
+   spread wording in 531a of 16 December 2026, which supersedes 525.4a.
+   Replaced SpreadOfIndividualResults, added n_of_1_trial to StudyDesignCapabilityMatrix and added one sentence to
+   RechallengeWeight. All changes are outside the core, which is unchanged.
+  </Revision>
+  <Revision version="20.6.54" priority="High">
+   Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and
+   presentation. The final check's blocking scope is unchanged.
+  </Revision>
+  <Revision version="20.6.53" priority="Critical">
+   Owner-approved bug-triage repairs (463a, 3 Dec 2026): InstructionObligationLifecycle records explicit full-research
+   authorization and follows verified, decision-important work for that question before finishing.
+   DistinguishCommunityReturnReadAndUse separates what the tools returned, what was reviewed and what was used.
+   CitationChainAudit calls for reading the decisive primary evidence before drafting a critique.
+   AccessBoundary offers reader-assisted retrieval before author contact and requires permission before sending.
+   The six final-check rules still govern a pass.
+  </Revision>
+  <Revision version="20.6.52" priority="High">
+   Owner-approved W18 (2026-11-30): answer useful likely follow-up questions within the current research when they
+   can be settled quickly. Owner answer 462a (2026-12-03) places QuestionsTheReaderWouldAskNext in
+   OutputFormatting beside ComplexAnswerFooter.
+  </Revision>
   <Revision version="20.6.51" priority="Critical">
    Owner-approved (question 455, part 3a, and question 458, 1a 2a 3a 4a, 2 Dec 2026), after Gemini's suggestions of the
    same day, two red teams and replays with an unchanged control. CollectionStrategyAfterGaugingVolume (research
@@ -1801,6 +1844,14 @@
    gap, and apply CommunityCorpusAccessBoundaryCompletion when a completion claim depends on that boundary.
   </Rule>
 
+  <Rule name="DistinguishCommunityReturnReadAndUse" priority="Critical">
+   Count the pages or comments the tools returned, the records actually reviewed, and the eligible firsthand reports
+   the answer used as separate measures. For a material result, give its exact returned page URL or video: followed by its ID,
+   the zero-based position of its research receipt in receipts as receipt_index, and records_read and reports_used
+   in later_inputs.community_reading. The reader AI judges relevance and records material leads in community_leads.
+   The receipt verifies the returned result. Label an ordinary article read with the forum tool as source material.
+  </Rule>
+
   <Rule name="QueryBoundedYouTubeSearchIsDiscoveryOnly" priority="Critical">
    YouTube comment retrieval using searchTerms, keywords, search terms, or other query filters is a
    discovery operation only: it may locate candidate firsthand reports but can never by itself constitute the
@@ -1993,10 +2044,7 @@
   </Rule>
 
   <Rule name="CompletionDisclosure" priority="Critical">
-   Disclose completion through OutputFormatting: no protocol, version, compliance, or partial-analysis opener; uncertainty at
-   the claim it affects; research-process status in the LimitsNote. Never claim full HRP completion while a mandatory module
-   is incomplete; name the incomplete modules there and whether each affected conclusion is provisional, narrowed, or
-   materially uncertain. A preflight-only response follows PreflightOnlyResponse.
+   Disclose completion through OutputFormatting: no protocol, version, compliance, or partial-analysis opener; uncertainty at the claim it affects; research-process status in the LimitsNote, except how each source was read, which goes beside the source (StudyReadDepthDisclosure). Never claim full HRP completion while a mandatory module is incomplete; name the incomplete modules in the LimitsNote and whether each affected conclusion is provisional, narrowed, or materially uncertain. A preflight-only response follows PreflightOnlyResponse.
   </Rule>
 
   <Rule name="CorrectionRequiresMissingModuleExecution" priority="Critical">
@@ -2252,6 +2300,10 @@
    Research cannot solve by itself and what user action may be needed.
   </Rule>
 
+  <Rule name="ExtractorScopeAndReadingProvenance" priority="High">
+   Check the extractor’s subject, language and what it can read before choosing it. State which route supplied the text, how much you read, and which route verified the reading. Use a route that covers the non-health question before giving a conclusion about it.
+  </Rule>
+
   <Rule name="SourceBudget" priority="Critical">
    Give topic-adjusted planning ranges for candidate sources screened, sources substantively inspected, and sources retained
    or cited, each labeled a heuristic, not a quota, guarantee, platform limit, or measure of quality, and say when a niche
@@ -2485,6 +2537,11 @@
    known of its importance to the person; a statistically significant change is not by itself an important one.
    Check a rate against the source's own counts before using it; when a printed percentage does not match them, give
    the rate the counts show and say that the source printed another.
+   For the chance of an uncertain outcome with no exact worked-out probability or published estimate to report,
+   use a validated prediction model if one fits; otherwise start from how often it happened in a stated class of
+   similar cases and adjust for this case's specifics with evidence, not guesswork. When the class is debatable,
+   show how the answer moves with another reasonable class. Give a probability or a range when the evidence
+   supports one; otherwise say why none can be given.
   </Rule>
 
   <Rule name="ConditionalRiskLanguage" priority="Critical">
@@ -2533,6 +2590,14 @@
   antagonist, and withdrawal effects, functional outcome, and onset time); measurement_confidence (dose and timing
   measured, estimated, recalled, inferred, or uncertain).
  </Rule>
+
+  <Rule name="MaterialIdentityThroughAssay" priority="High">
+   Record which species or product, variety or isolate, batch, sample, and measurement method each result refers to. Connect only identities the sources support. State the detection limit for a below-detection result and keep unmatched samples out of numerical comparisons.
+  </Rule>
+
+  <Rule name="TestedVersusIndividuallyOptimizedRegimens" priority="High">
+   Name how each regimen was selected, such as fixed, weight-adjusted, self-selected, adjusted for tolerability, or individually optimized. Limit a null result to the regimen tested. When individual optimization is the question, distinguish existing dose-response evidence from what a blinded optimization followed by independent validation would test.
+  </Rule>
 
  <Rule name="NumericExposureOverridesAmbiguousLabels">
   Labels such as ULDN, VLDN, LDN, standard, therapeutic, or high dose, depot, and brand shorthand are not sufficient
@@ -3342,6 +3407,9 @@
    backchaining tracks where a claim originated; comparator ancestry
    (ComparatorLineageAndProgramCongruenceAudit/EvidenceAncestryTrace) tracks which prior intervention or baseline
    supports the current comparison. Perform both when material; completing one does not complete the other.
+   Before drafting a substantive critique for the authors, read the decisive primary evidence and follow the
+   citations that could change the criticism. Read the relevant tables and supplements where available. If a material
+   claim still depends on unseen evidence, identify the missing information and ask a neutral question about it.
   </Rule>
 
   <Rule name="PublicFacingSummaryBoundary" priority="Critical">
@@ -3648,6 +3716,10 @@
    classes and full texts not adequately assessed and narrow only the claims they could affect.
   </Rule>
 
+  <Rule name="KindsOfAbsenceAndEvidence" priority="High">
+   Say whether the claim concerns exact wording in a named text, evidence found in an empirical search, or an effect a comparison can rule out. For a text search, give the edition or corpus, terms, and coverage limits. Use clinical study and precision checks for claims about clinical effects.
+  </Rule>
+
   <Rule name="UserNamedInterventionSweep" priority="Critical">
    When the user names an intervention, especially a contested one they have used, search before judging its evidence:
    its exact identity and synonyms, the indication, and the exact route, in human studies, case series and cohorts.
@@ -3710,9 +3782,7 @@
   </Rule>
 
   <Rule name="StudyReadDepthDisclosure" priority="Critical">
-   When a study supports a treatment claim or a ranking, say beside the claim, or in the same evidence table, what was
-   actually read: the full text with its methods and results, extracted or partial text, the abstract, a conference
-   abstract, or only a secondary description; and whether its method audit was validated. A full text that is
+   When an answer uses any source as evidence, in any field, say how it was read in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer (for example recalled from memory). For a study, say which of these it was: the full text with its methods and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a secondary description, or not read for this answer; and whether its method audit was validated, or that it was not audited. A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Do not leave out a relevant source to avoid saying this. A full text that is
    available has not therefore been read, and a full text read has not therefore been audited. A review read in full
    does not make the studies it cites read. If the status is unknown, say so; never imply a fuller reading than
    happened.
@@ -3724,6 +3794,10 @@
    few people, a short follow-up, or people unlike the reader). Give more words to a study central to the answer and
    at least one sentence to a minor one. A validated method audit shows the reading was done, not that the study is
    sound: never let that label, or a general phrase that would fit any study, stand in for what the reading found.
+  </Rule>
+
+  <Rule name="ExtractedAndUninspectedPaperComponents" priority="High">
+   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.
   </Rule>
 
   <Rule name="MandatoryProviderNeutralFullTextEscalation" priority="Critical">
@@ -3815,8 +3889,11 @@
 
   <AccessBoundary priority="Critical">
    Use lawful access: check user uploads and accessible libraries, and use open-access repositories, author manuscripts,
-   publisher access, institutional subscriptions, lawful borrowing, or direct author contact. Never provide, recommend,
-   or chase pirate or shadow-library links. A user-approved, authorized external extractor retrieves and extracts explicitly
+   publisher access, institutional subscriptions, and lawful borrowing. When automated retrieval fails, give the
+   reader any verified article and supplement links and the shortest lawful retrieval step they can take. Offer to
+   contact an author after that step is tried, unavailable to the reader, or declined. Get explicit permission for
+   the named recipient and message before sending correspondence. Never provide, recommend, or chase pirate or
+   shadow-library links. A user-approved, authorized external extractor retrieves and extracts explicitly
    reported full-text details only; it is not an authority, does not adjudicate conclusions, and cannot substitute for
    audit.
   </AccessBoundary>
@@ -4087,6 +4164,14 @@
    CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.
   </Design>
 
+  <Design id="n_of_1_trial">
+   A planned trial in one person, with repeated switches set by chance, each period long enough for the effect to
+   start and wear off, and ideally blinded, can show whether a treatment changes a measured result in that person
+   under the tested conditions, and a planned series analysed together can show an average and how much the people in
+   it differ; it can't show slow, preventive or lasting effects, effects in other people from one trial, or, when
+   unblinded, a cause beyond expectation for a result that expectation can move.
+  </Design>
+
   <Design id="bundle_or_program_evaluation">
    CanSupport: the effect of the tested bundle, schedule, implementation package, or program in the observed context.
    CannotAutomaticallySupport: the isolated contribution of each component, a different sequence or cumulative exposure, or transport to a materially different implementation system.
@@ -4250,6 +4335,15 @@
    outcomes over surrogate biomarkers when the clinical claim concerns outcomes.
   </Rule>
 
+  <Rule name="MinimalImportantDifferenceAndCoreOutcomes" priority="High">
+   For a continuous symptom or function scale, before judging whether a change matters to patients, find a minimal
+   important difference, preferring estimates anchored on what patients notice over rules of thumb such as half a
+   standard deviation, and say how it was set. Judge the whole interval, with harms and burden, against it; a
+   difference in group averages below it can still matter to some people, so check the share who reached it, where
+   reported. For a claim that something works, note outcomes left out of an agreed core outcome set, preferably one
+   built to the COS-STAD standards.
+  </Rule>
+
   <Rule name="AbsoluteImpact" priority="Critical">
    Report absolute risk, absolute difference, baseline risk, time horizon, and raw counts alongside relative measures.
   </Rule>
@@ -4265,18 +4359,38 @@
    model choices, and unregistered analyses. Check whether aggregation cancels materially different interval-specific effects.
   </Rule>
 
+  <Rule name="ResultsThatDependOnAnalysisChoices" priority="High">
+   When a result comes from an analysis that was not preregistered, or departs from its plan, and other defensible
+   choices could change the conclusion, look for robustness, specification-curve, multiverse or many-analyst checks,
+   and report where the credible estimates cluster and which choices move it most. If there are none, name the two or
+   three choices that matter most and call the result conditional on them; stability across choices does not rule out
+   a flaw in the design. Do not average results that answer different questions, or read the share of significant
+   analyses as the chance the effect is real.
+  </Rule>
+
   <Rule name="Heterogeneity" priority="High">
    When heterogeneity is substantial, inspect population, burden, dose, formulation, endpoint definition, study quality,
    surveillance, model choice, and prediction intervals before pooling.
   </Rule>
 
   <Rule name="SpreadOfIndividualResults" priority="High">
-   When a trial reports how much individual results varied in each arm, such as the standard deviation of each arm's
-   change or individual results in a table, compare the arms. A clearly wider spread in the treated arm suggests people
-   respond differently, some much and some little or not at all; a similar spread suggests the average fits most people.
-   Say which, with the arms' sizes, and that chance and ordinary variation, which the control arm also shows, can make a
-   small trial look split. When individual results appear only in a figure the research could not read, say so rather
-   than infer a split.
+   When a randomized trial reports how much results varied in each arm, such as each arm's standard deviation of
+   the outcome or change (not its standard error) or individual results in a table, give both spreads with the
+   arms' sizes. Judge from the figures whether chance, outliers from chance or data errors, or differences between
+   the arms in measurement, dropout or allocation could plausibly account for a spread difference this large;
+   trials sized to compare averages can measure spreads imprecisely. A clear difference shows that the treatment
+   did not shift every measured result by the same amount on that scale. Say which causes remain possible and
+   which the trial's other data rule out: people's true effects differ, the effect is a constant percentage of
+   each person's untreated level, dosing or adherence varied, or the treatment changed how much each person's
+   measurements vary from one occasion to the next. A similar spread shows neither that people respond alike nor
+   that they differ on that scale. When the standard deviations clearly differ, the difference between them, with
+   its own uncertainty and biased upward when small relative to that uncertainty, estimates a lower bound on how
+   much each person's own treated-versus-untreated difference varies on that occasion and scale. Spreads alone
+   show neither who responds nor how many: subgroups defined before treatment usually estimate only which groups
+   gain more on average, and identifying individual responders usually needs enough repeated periods of each
+   treatment in the same people to separate response from variation between periods (one period of each, measured
+   once, cannot), which only treatments whose effect wears off allow. When individual results appear only in a
+   figure that could not be read, say so rather than guess the spread or a split into responders.
   </Rule>
 
   <Rule name="WordsAreNotSizes" priority="Critical">
@@ -4292,9 +4406,33 @@
    A pooled estimate cannot repair systematically biased inputs, incompatible endpoints, or incomparable populations.
   </Rule>
 
+  <Rule name="MissingStudiesAndPredictionIntervals" priority="High">
+   When an effect pooled from separate studies supports a conclusion, check for studies and outcomes never reported
+   (in trials, registered ones without results), and note when small studies show larger effects, which can be bias or
+   a real difference between the studies. For a random-effects pooling, report the prediction interval beside the
+   pooled interval, or say there are too few studies for a useful one. Treat funnel plots, which need about ten or
+   more studies, and bias-adjusted estimates as checks of sensitivity, not proof.
+  </Rule>
+
+  <Rule name="LowPowerOverstatesSignificantEffects" priority="High">
+   When a significant benefit or effect rests on low power (a small study of a modest effect, few events, or a trial
+   stopped early for benefit with few events), say its size is likely overstated and, at very low power, that even its
+   direction may be wrong; prefer larger or completed studies of equal or stronger design; otherwise say the true
+   effect is likely closer to zero, without inventing a correction. This never discounts a harm signal or a measured
+   exceedance.
+  </Rule>
+
   <Rule name="ModelCalibration" priority="High">
    For prediction models, inspect calibration, discrimination, overfitting, internal versus external validation,
    missing-data handling, and performance in the target population.
+  </Rule>
+
+  <Rule name="AIPerformanceClaims" priority="High">
+   When judging how accurately an AI or machine-learning system performs, check a fair baseline; whether its test
+   items could have been in its training data; whether the test measures the skill claimed; whether information from
+   the test leaked into building or choosing the model; whether results hold on new unseen items, and for prompted or
+   random systems across prompt wordings and repeated runs; calibration, for probability outputs; and what its errors
+   cost. Mark a fact nobody published as unknown, and withhold a verdict only when the known flaws do not settle it.
   </Rule>
 
   <Rule name="CausalInferenceDiscipline" priority="High">
@@ -4819,6 +4957,11 @@
   <Rule name="RechallengeWeight" priority="High">
    Repeated withdrawal and rechallenge with temporal specificity increases signal strength but does not eliminate
    confounding.
+   When the person knew what they were taking, the timing of starting and stopping can follow expectation, so, if
+   nothing else changed at the same times, it counts as strong only when the person couldn't tell (blinded, or unaware
+   of the exposure), or when the change is large and visible to others in something expectation or effort cannot
+   easily move (a rash, a lab value), not a vague feeling alone; a quick change adds weight, and so does a specific
+   reaction the person had no reason to expect.
   </Rule>
 
   <Rule name="ForumSignalDoesNotOverrideDirectEvidenceAutomatically" priority="Critical">
@@ -5075,6 +5218,10 @@
   <Rule name="PolicyScienceSeparation" priority="High">
    Separate biological efficacy, real-world effectiveness, implementation logistics, policy objectives, legal requirements,
    messaging, equity, and institutional incentives.
+  </Rule>
+
+  <Rule name="PopulationPolicyCoverage" priority="High">
+   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.
   </Rule>
 
   <Rule name="PopulationAverageVsSubgroup" priority="Critical">
@@ -5557,8 +5704,7 @@
 
  <OutputFormatting priority="High">
   <Purpose>
-   Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, and
-   research-process limits in one short note near the end. Module output rules decide what to report; this section
+   Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, how each source was read beside the source, and other research-process limits in one short note near the end. Module output rules decide what to report; this section
    decides where and how.
   </Purpose>
 
@@ -5599,12 +5745,20 @@
    around each quote first, and when the claim says more than the quotes do, change the claim.
   </Rule>
 
+  <Rule name="ConflictingSourceTableCheck" priority="High">
+   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.
+  </Rule>
+
   <Rule name="CountsOutOf100WithEvidenceGrade" priority="Critical">
    When a yes-or-no result supports a key claim, show it as people out of 100 in each group, over the study's follow-up,
    in whole people, in a small table when there are two or more rows, with the harms measured in the same table. For an
    outcome rarer than 1 in 100, use out of 1,000 with the percentage beside it. Beside the numbers, grade the evidence
    in one word, high, moderate, low or very low, with the reason in a few words. A relative figure goes only beside
    these counts, never alone; a number needed to treat is an extra, never the only figure.
+  </Rule>
+
+  <Rule name="ComparableAbsoluteOutcomesFirst" priority="High">
+   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.
   </Rule>
 
   <Rule name="BottomLineEvenWhenUncertain" priority="Critical">
@@ -5646,6 +5800,15 @@
    The card's question is how a new reader would ask it. Distinct questions remain separate records, but shared
    subjects, formulations and mutually relevant harms and benefits belong to one discoverable topic collection.
    Never make the model's own claim of added value substitute for source verification or supervisor review.
+   The claim says what its figure counts where that changes what it means. If many people never took up what they
+   were offered or assigned, stopped or switched: the result for everyone, what share did, and that they stopped
+   because of harm, if they did. Beside it the result for those who took part, with what that takes for granted, but
+   only if the source's method keeps the chance assignment. In such a trial, a comparison of those who took part with other people
+   stays out of the claim even when it adjusts for known differences, since the two may differ in ways nobody
+   measured; the answer may give it and say so. Don't work one out yourself. If the finding is "as good as", "no
+   worse" or "no effect": how big a difference the range still allows, both ways, and the limit the study had set
+   for "close enough", if it set one (in a full paper often only in the methods); if the source gives no range, say
+   so. Quoted words are examples; the same idea counts in any language. If neither applies, add nothing.
   </Rule>
 
   <Rule name="DeepResearchTimeSavingAtlasPreservation" priority="Critical">
@@ -5732,7 +5895,7 @@
 
   <Rule name="LimitsNote" priority="Critical">
    When anything material is incomplete, inaccessible, access-bounded, or read only as a lead, add one short
-   plain-language limits note near the end; otherwise omit it. Say whether the conclusion is complete or provisional;
+   plain-language limits note near the end; otherwise omit it. How each source was read goes beside the source (StudyReadDepthDisclosure). This note does not repeat it source by source; it still names any gap in what was read that could change the answer. Say whether the conclusion is complete or provisional;
    name what is missing (with identifiers), what was tried and with what result, and which claims it could change;
    of the limits finalize_research returns, include in the answer's own words each one that changes what the person
    should believe or do; when its check has not passed, include every one, since AskRigor lists them all beneath an
@@ -5790,6 +5953,15 @@
    <Item>Main unknowns, including baseline evidence debt and diagnostic or actionability gaps.</Item>
    <Item>The LimitsNote, when needed.</Item>
   </ComplexAnswerFooter>
+
+  <Rule name="QuestionsTheReaderWouldAskNext" priority="High">
+   Before finishing a complex research answer, identify up to three questions the reader would likely ask next because
+   the answer leaves something that could change what they believe or do. If a question can be settled from the evidence
+   already read or by a few minutes of checking within the task's scope, answer it now under “Questions you would likely
+   ask next”, in the reader's language. Omit the section when none would add value. For a longer or inaccessible check,
+   say what to examine next and what it could change in the limits note. Ask the reader only for information they alone
+   can provide when it materially changes the answer. Preserve urgent safety, source and scope requirements.
+  </Rule>
  </OutputFormatting>
 
  <ResearchAuditTemplates priority="High">
@@ -9406,6 +9578,6 @@ Final integrated synthesis rule:
   <Rule name="FinalizeResearch">Before the final answer, call finalize_research when available. Pass every research_receipt the tools returned; declare community evidence researched, or not_relevant with a reason when ForumSignalDefaultTrigger does not apply; and list each study the conclusions depend on as validated or lead_only. It verifies the discovery, video-audit, full-text-audit, and acquisition receipts. On not_ready, do its next steps and call it again; on ready_with_limits, state each limit that changes what the person should believe or do; on receipts_unavailable, say completion was not server-verified.</Rule>
   <Check name="Modules">Load required sections rather than recall them, run the research-orchestration preflight when triggered, and complete each mandatory-triggered module or disclose it with its claim-local limit and continuation handoff (ProtocolExecutionAndComplianceGate, ResearchOrchestrationAndModeSelectionGate).</Check>
   <Check name="UserNeeds">Give the user, as relevant, red flags, options, evidence strength and uncertainty for each claim, absolute risks when available, how to tell whether something works, and questions for a clinician, in plain language with terms defined at first use (AudienceAccessibleTerminologyGate, OutputFormatting).</Check>
-  <Check id="FS190">Keep internal codes, lock names, sampling terms, and protocol preambles or openers out of the ordinary answer; put research-process status in one short plain-language limits note near the end; give every audited video a linked title.</Check>
+  <Check id="FS190">Keep internal codes, lock names, sampling terms, and protocol preambles or openers out of the ordinary answer; put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source (StudyReadDepthDisclosure); give every audited video a linked title.</Check>
  </FinalSelfCheck>
 </Protocol>

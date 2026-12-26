@@ -215,6 +215,36 @@ describe("a note that asked for the check again, as a repeat pass gives it", () 
       .toBe(`Send the whole card in later_inputs.findings_card, ${LATER}.`);
   });
 
+  it("defers the whole class of input-only recheck requests on a first pass, not on a failing check", () => {
+    // The gate marks these inputs at the producer. Include every request ending, including a transient lookup retry.
+    // The content before each ending is arbitrary: it is the gate's input classification, not the note's wording,
+    // that decides whether a first pass defers it.
+    const inputNotes = [
+      SOURCE_LINE_SHAPE_NOTE, RESEARCH_BEHIND_NOTE,
+      "Give the missing YouTube declaration, and check the answer again.",
+      "Give the missing sentence in the comparison, and check the answer again.",
+      "The comparison source sentence was not found: give the original, and check the answer again.",
+      "The study map passage was not found: correct it or take it out of the map, and check the answer again.",
+      "Rewrite its claim, then send the card and check the answer again.",
+      "The comparison sentence was not looked up in time. Checking the answer again looks it up again.",
+    ];
+    for (const note of inputNotes) {
+      expect(repeatPassNote(note, "input", "not_passed")).toBe(note);
+      expect(note).toMatch(/check(?:ing)? the answer again/iu);
+      const first = repeatPassNote(note, "input", "first");
+      expect(first).toMatch(/ That is for a later answer\.$/u);
+      expect(first).not.toMatch(/check(?:ing)? the answer again/iu);
+      expect(repeatPassNote(note, "input", "repeat")).not.toMatch(/check(?:ing)? the answer again/iu);
+    }
+    const wrong = "Correct the count in the answer, and check the answer again.";
+    expect(repeatPassNote(wrong, "answer", "first")).toBe(wrong);
+    expect(repeatPassNote(wrong, "answer", "not_passed")).toBe(wrong);
+    expect(repeatPassNote(wrong, "answer", "repeat")).not.toContain("check the answer again");
+    // A note that already requests no recheck keeps its words.
+    const noRetry = "Give the person's own link with the card.";
+    expect(repeatPassNote(noRetry, "input", "first")).toBe(noRetry);
+  });
+
   it("is fixed in the answer with no further check when it says the answer is wrong, and is otherwise as it was", () => {
     // A quote the paper doesn't have, as source-lines.ts words it.
     const [unfound] = sourceLineNotes({ source: "10.1000/unchecked", label: "Study", sentence: "not_found",
@@ -323,8 +353,9 @@ describe("the unchecked line and the previous check in finalize_research's resul
       "source_lines or community_leads) is for a later answer");
     expect(FIRST_PASS_GUIDANCE).toContain("Change the draft only to fix the answer itself (something a note here says " +
       "is wrong in it,");
-    expect(FIRST_PASS_GUIDANCE).toContain("or an error you found in it) or to add the closing questions this result " +
-      "asks for; then call finalize_research once more with the changed draft, the turn's last check.");
+    expect(FIRST_PASS_GUIDANCE).toContain("or an error you found in it), to add the closing questions this result " +
+      "asks for, or to add the sentence and report offer on a step or rule that did not fit the question; then call " +
+      "finalize_research once more with the changed draft, the turn's last check.");
     expect(REPEAT_PASS_GUIDANCE).toContain("don't call finalize_research again in this turn; make in the answer, with " +
       "no further check, any fix its notes and limits call for, and add no closing questions the checked draft " +
       "doesn't have. Adding the sentences this result gives word for word is not a change to the draft.");
@@ -417,9 +448,11 @@ describe("the unchecked line and the previous check in finalize_research's resul
     const lines = { later_inputs: { source_lines: [{ study_id: STUDY, evidence_quote: "A sentence." }] } };
     const first = await call({ ...base({}), ...lines } as FinalizeResearchInput);
     expect(first.output.status).toMatch(/^ready/u);
-    expect(first.output.notes).toContain(SOURCE_LINE_SHAPE_NOTE);
+    const firstNote = SOURCE_LINE_SHAPE_NOTE.replace(" Then check the answer again, and AskRigor looks the lines up.",
+      " AskRigor looks the lines up when you give them. That is for a later answer.");
+    expect(first.output.notes).toContain(firstNote);
     expect(first.text).toContain(`\n${PASSING_NOTES_HEADING}\n`);
-    expect(first.text).toContain(`- ${SOURCE_LINE_SHAPE_NOTE}`);
+    expect(first.text).toContain(`- ${firstNote}`);
     const again = await call({ ...base({ carried_state: first.output.carry_forward, round_token: first.output.round_token }),
       ...lines } as FinalizeResearchInput);
     expect(again.output.turn_already_passed).toBe(true);

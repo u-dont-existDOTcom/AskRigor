@@ -157,6 +157,7 @@ function atlas() {
     itemKind: "finding" | "open_lead" = "finding") => {
     const prepared = prepareAtlasFindingIntent(payload);
     const decided = await review.decide({
+      reviewerRole: "primary",
       cardNumber: ++card, itemKind, itemNumber: 1, decision, cardSha256: sha256(`card:${card}`), ownerReason: null,
       decidedAt: tick(), intent: { intentId: intentId(), ...prepared }, recheckedPublicNumber: null,
     });
@@ -279,6 +280,7 @@ describe("Atlas labels through the planner and the in-memory writer", () => {
         verifiedBases, sources, researchCheckedOn, madeWith: MADE_WITH,
       });
       await store.review.decide({
+        reviewerRole: "primary",
         cardNumber: researchCheckedOn === "2026-10-22" ? 8001 : 8002, itemKind: "open_lead", itemNumber: 1,
         decision: "rechecked", cardSha256: sha256(researchCheckedOn), ownerReason: null, decidedAt: store.tick(),
         intent: { intentId: deterministicUuid(`recheck:${researchCheckedOn}`), ...prepared },

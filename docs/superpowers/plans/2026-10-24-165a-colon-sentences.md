@@ -297,11 +297,11 @@ would also start the sentence in lowercase.
   - The singular and plural forms need two templates.
 
 **C11. Reddit confirmed the threads.** `gate:5159–5160` (5156)
-- Current: `Reddit confirms that the {names} threads linked here exist, but what they report is my own reading, which AskRigor could not verify.`
+- The October limit distinguished confirmation that a thread exists from verification of its content.
 - Inserted: AI: subreddit names. Their format is checked as `r/<name>` (`SUBREDDIT_NAME`, gate:4454), so they cannot
   hold spaces, capitals as prose or "and".
 - 23 Oct: seen 46 times, all reading correctly.
-- Proposed, for one: `Reddit confirms that the threads linked here from this subreddit exist, but what they report is my own reading, which AskRigor could not verify. Subreddit: {r/name}.`
+- Current wording (12 Dec), for one: `Reddit confirms that the threads linked here from this subreddit exist, but AskRigor could not verify what they report. Subreddit: {r/name}.` The note beside each source whose reading has no record adds “unseen by AskRigor” in the answer’s language.
   For several: the same with "from these subreddits" and "Subreddits:", the names joined with "; " as in every other
   list.
 - Delicate: `tests/research-finalization-gate.test.ts:1075` and `:1127`.

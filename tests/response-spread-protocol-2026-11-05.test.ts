@@ -10,7 +10,7 @@ const hash = (text: string) => createHash("sha256").update(text, "utf8").digest(
 
 describe("owner answer 244a: HRP 20.6.39", () => {
   it("compares how much individual results varied in each arm of a trial", async () => {
-    const text = await loadProtocol("hrp");
+    const text = await undoStudyMapSingleLeadsHrp(await loadProtocol("hrp"));
     const elements = protocolNamedElements(text, "SpreadOfIndividualResults");
     expect(elements).toHaveLength(1);
     expect(elements[0]!.section).toBe("StatisticalAndClinicalInterpretation");

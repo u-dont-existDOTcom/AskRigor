@@ -3,10 +3,14 @@ import type { ProtocolName } from "@askrigor/protocol";
 import type {
   ResearchCallRecordEntry, ResearchCallRecordStore, ResearchPlanDecision, ResearchPlanLane,
 } from "@askrigor/evidence-repository";
+import { withinDeadline } from "./deadline.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
+
+export const INSPECT_REMINDER_WAIT_MS = 300;
 
 export interface CallRecordingOptions {
   store: ResearchCallRecordStore;
+  awaitInspectWrite?: boolean;
   accountKeyForCall: (extra: unknown) => string | undefined;
   actionForCall: (tool: string, input: unknown) => string | null;
   route: ResearchCallRecordEntry["route"];
@@ -20,7 +24,7 @@ export async function waitForPendingCallRecords(store: ResearchCallRecordStore):
   while (pending !== undefined && pending.size > 0) await Promise.all([...pending]);
 }
 
-function enqueueCallRecord(store: ResearchCallRecordStore, entry: ResearchCallRecordEntry): void {
+function enqueueCallRecord(store: ResearchCallRecordStore, entry: ResearchCallRecordEntry): Promise<void> {
   let pending = pendingCallWrites.get(store);
   if (pending === undefined) {
     pending = new Set();
@@ -30,6 +34,7 @@ function enqueueCallRecord(store: ResearchCallRecordStore, entry: ResearchCallRe
   const write = Promise.resolve().then(() => store.record(entry)).catch(() => undefined);
   pending.add(write);
   void write.then(() => pending.delete(write));
+  return write;
 }
 
 /** plan_research's decision in its own result (researchMenu.next), when it is one of the two fixed values. */
@@ -86,9 +91,11 @@ function startCallRecord(tool: string, input: unknown, extra: unknown, recording
         // And its twin: an answered register_plain_answer call keeps the lane AskRigor's own plan gave it, when it made one.
         const planLane = outcome === "answered" && tool === "manage_research_access" &&
           action === "register_plain_answer" ? planLaneOf(result!.structuredContent) : undefined;
-        enqueueCallRecord(recording.store, { ...base, outcome, code,
+        const write = enqueueCallRecord(recording.store, { ...base, outcome, code,
           durationMs: Math.min(86_400_000, Math.max(0, Math.round(performance.now() - started))),
           ...(planNext === undefined ? {} : { planNext }), ...(planLane === undefined ? {} : { planLane }) });
+        // Give the pending inspect record a head start before the next call looks for it.
+        if (recording.awaitInspectWrite && tool === "manage_research_access" && action === "inspect") return write;
       } catch { /* A call record must never affect a tool result or emit a log. */ }
     };
   } catch { return undefined; }
@@ -209,7 +216,8 @@ export function forTextClients<Input, Extra>(
       finish?.(undefined);
       throw error;
     }
-    finish?.(result);
+    const inspectWrite = finish?.(result);
+    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, INSPECT_REMINDER_WAIT_MS, undefined);
     return resultForClient(tool, result, isChatGptCall(extra));
   };
 }

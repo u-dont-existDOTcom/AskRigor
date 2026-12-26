@@ -11,11 +11,14 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
-import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { carriedStateSchema, issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
+import { sentenceMissingNote } from "../apps/research-mcp/src/closing-comparison.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
-  COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  PASSING_LIMITS_GUIDANCE,
+  CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
+  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING,
+  REPEAT_PASS_NOTES_HEADING, repeatPassNote,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -33,9 +36,13 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
+  expectedLeadSearchWording, leadSearchWordingChanges,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
+import {
+  ANSWER_READING_LABELS, ANSWER_READINGS, bracketWords, ownBracketWords, STUDY_READING_DISCLOSURE,
+} from "../apps/research-mcp/src/source-reading.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "../apps/research-mcp/src/result-size-limits.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -211,6 +218,38 @@ describe("verbatim panel limits in the checked draft", () => {
 });
 
 describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpSurface) => {
+  it("shows each study's marks and labels the AI's own reasons in the checked panel", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const server = createAskRigorServer("standard", { mcpSurface, researchAccessRequired: false, findingsLibrary: false });
+    const client = new Client({ name: "audit-reason-test", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const studies = [
+      { doi: "10.5555/invented.panel-a", marker: "Étude A", reason: "Ce résultat porte sur le groupe témoin." },
+      { doi: "10.5555/invented.panel-b", marker: "Étude B", reason: "Seul le nombre initial est décrit." },
+    ];
+    try {
+      await server.connect(b); await client.connect(a);
+      const input = fixture({
+        receipts: studies.map(({ doi }) => issueResearchReceipt("study_audit", { doi, lim: ["cmp"], unc: ["den"] },
+          { secret: SECRET })),
+        key_sources: studies.map(({ doi, marker }) => ({ id: doi, status: "validated", read_depth: "full_text_audited",
+          answer_marker: marker })),
+        answer_draft: studies.map(({ doi, marker }) => `[${marker}](https://doi.org/${doi}) décrit les groupes.`).join(" "),
+      });
+      const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...input,
+        later_inputs: { audit_limits: studies.map(({ doi, reason }) => (
+          { source: doi, area: "comparator_program_and_competence", reason })) } }) });
+      expect(result.isError).not.toBe(true);
+      const checked = fold(render(result.structuredContent!), "What AskRigor checked");
+      expect(checked.textContent).toContain("Areas the AI set aside. These are the AI's own reasons. AskRigor did not check them.");
+      for (const { marker, doi, reason } of studies) {
+        expect(checked.textContent).toContain(`"${marker}" (${doi})`);
+        expect(checked.textContent).toContain("who was counted, crossover, dropouts and missing data");
+        expect(checked.textContent).toContain(`"${marker}" (${doi})what the comparison group got — ${reason}`);
+      }
+    } finally { await client.close(); await server.close(); }
+  });
+
   it("gives passing limits on one numbered reference line and the paste note as advisory text", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
     const server = createAskRigorServer("standard", { mcpSurface, researchAccessRequired: false, findingsLibrary: false });
@@ -249,10 +288,11 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(result.isError).not.toBe(true);
       const output = result.structuredContent as FinalizeResearchOutput;
       const instruction = other_route === "read"
-        ? "Cite 10.1000/depth as read through another tool, not audited by AskRigor."
-        : 'Cite "Study" (10.1000/depth) as a lead: only its abstract was readable, so its methods were not audited.';
+        ? "When citing 10.1000/depth, say how much the other tool read and that it was not audited. Add \"unseen by AskRigor\" in the answer's language."
+        : 'Cite "Study" (10.1000/depth) as a lead: only its abstract was readable, so its methods were not audited. ' +
+          "If the exact-title and DOI web search you listed did not actually run, run it now and pass any copy found as candidate_urls.";
       const limit = other_route === "read"
-        ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool, not audited by AskRigor."
+        ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool (not audited, unseen by AskRigor)."
         : "Only the abstract of [this study](https://doi.org/10.1000/depth) was readable, so its methods were not checked.";
       expect(output.status).toBe("ready_with_limits");
       expect(output.next_steps).toEqual([]);
@@ -480,7 +520,16 @@ function fold(root: Element, opening: string): Element {
 const COUNTS = (audited: number, leads: number, communities: number) => `Key studies whose methods were audited: ` +
   `${audited}. Used only as leads: ${leads}. Communities searched: ${communities}.`;
 
+const OWN_SEARCH_RESULT = ownBracketWords("own_search_result");
 describe("evidence explorer replay", () => {
+  it("keeps the reported depth for another-tool readings and distinguishes receipts", () => {
+    const panel = evidenceExplorerPanel([{ id: "10.1000/synthetic", name: "Synthetic study",
+      reading: "found_in_search", ambiguous: false, declarations: ["other_tool"], unseenReadings: ["other_tool"],
+      otherToolReadings: ["partial_text"], matches: [] }]);
+    expect(panel.rows).toEqual([{ name: "Synthetic study", depth: "other", recorded: "only a search result",
+      reported: ["part of the text read through another tool, not audited, unseen by AskRigor"], quotes: [] }]);
+  });
+
   const REPORT = "I saw the summary of the trial.";
   const SENTENCE = "The cohort was followed for six months.";
   const CONCLUSION = "The finding needs replication in another cohort.";
@@ -492,7 +541,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(saved[name]);
+      .toEqual(expectedLeadSearchWording(saved[name]));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -523,7 +572,7 @@ describe("evidence explorer replay", () => {
     const { evidence_explorer, ...rest } = replayExplorer(call, SAVED_OPTIONS);
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer?.rows).toEqual([
-      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read", reported: ["full text read"], quotes: [] },
+      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read, not audited", reported: ["full text read, not audited"], quotes: [] },
       { name: `"Linked trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor", reported: [], quotes: [] },
       { name: `"Atlas-only cohort" (${atlasOnly})`, depth: "other", recorded: "from a checked Atlas finding", reported: [], quotes: [] },
     ]);
@@ -556,8 +605,8 @@ describe("evidence explorer replay", () => {
     });
     expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
     expect(result.evidence_explorer?.rows).toEqual([
-      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "only its title and record read"], quotes: [
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only, not audited",
+        reported: ["abstract only, not audited", "only its title and record read, not audited"], quotes: [
           "Source line 1: Sentence found in the source’s abstract (Results).",
           "Source line 2: Conclusion found in the source’s abstract (Conclusion).",
         ] },
@@ -599,7 +648,7 @@ describe("evidence explorer replay", () => {
         recorded: "full text read, methods audited by AskRigor", reported: ["full text read, methods audited by AskRigor"],
         quotes: ["Source line 1: Sentence found in the source’s full text (Results)."] },
       { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", ambiguous: true,
-        recorded: "abstract only", reported: ["abstract only"],
+        recorded: "abstract only, not audited", reported: ["abstract only, not audited"],
         quotes: ["Source line 2: Sentence found in the source’s abstract (Methods)."] },
     ]);
     const explorer = fold(render(result), "What AskRigor checked").all("section")[0]!;
@@ -636,8 +685,8 @@ describe("evidence explorer replay", () => {
     const grouped = replayExplorer(call, options);
     expect(grouped.status, grouped.next_steps.join("\n")).toBe("ready_with_limits");
     expect(grouped.evidence_explorer?.rows).toEqual([
-      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "found in a search, not read"], quotes: [] },
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only, not audited",
+        reported: ["abstract only, not audited", "only a search result"], quotes: [] },
     ]);
     const linkedSeed = comparisonCall([], undefined);
     const linked = replayExplorer({ ...linkedSeed,
@@ -654,7 +703,7 @@ describe("evidence explorer replay", () => {
     expect(linked.status, linked.next_steps.join("\n")).toBe("ready_with_limits");
     expect(linked.plain_answer_note).toContain(ABSTRACT_SENTENCE);
     expect(linked.evidence_explorer?.rows).toEqual([
-      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only", reported: [],
+      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only, not audited", reported: [],
         quotes: ["Claim 0 · Closing comparison sentence found in the source’s abstract (Results)."] },
     ]);
   });
@@ -749,10 +798,12 @@ describe("evidence explorer replay", () => {
     const seed = comparisonCall(["audited", "abstract"], undefined);
     const call = { ...seed,
       answer_draft: `${seed.answer_draft}\n\n${REPORT}\n\n${SENTENCE} ${CONCLUSION}\n\n` +
-        "[Linked only](https://doi.org/10.1000/linked-only)",
+        `[Linked only](https://doi.org/10.1000/linked-only) (${OWN_SEARCH_RESULT})`,
+      // W55 point 5 (owner answer 493 1c): the study no receipt ties has unseen by AskRigor of it.
       later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE, unrelated], source_reading: [
         { source: AUDITED, reading: "abstract_only", quote: REPORT },
         { source: "39000001", reading: "abstract_only", quote: "was read as an abstract" },
+        { source: "https://doi.org/10.1000/linked-only", reading: "own_search_result", quote: OWN_SEARCH_RESULT },
       ] },
     };
     const options = { secret: SAVED_OPTIONS.secret, now: SAVED_OPTIONS.now, sourceLineLookups: [
@@ -763,8 +814,8 @@ describe("evidence explorer replay", () => {
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer?.rows).toEqual([
       { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
-        reported: ["abstract only"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
-      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only", reported: ["abstract only"], quotes: [] },
+        reported: ["abstract only, not audited"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
+      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only, not audited", reported: ["abstract only, not audited"], quotes: [] },
       { name: '"Linked only" (10.1000/linked-only)', depth: "other", recorded: "not looked up by AskRigor", reported: [], quotes: [] },
     ]);
 
@@ -787,7 +838,7 @@ describe("evidence explorer replay", () => {
     buttons[0]!.click();
     const detail = fold(explorer, '"Audited trial"');
     expect(detail.all("p").map(({ textContent }) => textContent)).toEqual([
-      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only",
+      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only, not audited",
       "Source line 1: Sentence found in the source’s full text (Results <b>table</b>).",
     ]);
     expect(root.all("b")).toEqual([]);
@@ -884,12 +935,140 @@ describe("evidence explorer replay", () => {
 });
 
 describe("evidence explorer switch and text fallback", () => {
-  function withoutPanel(result: CallToolResult): CallToolResult {
-    const { evidence_explorer: _panel, ...check } = result.structuredContent ?? {};
+  const replayVersions = { hrp: "20.0.1", universal: "20.0.2", build: "unknown" };
+  const materialIdentityGuidance = "For a later answer, use later_inputs.material_identity for relevant results, with entries " +
+    "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
+    "numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or " +
+    "unverified for numerical_comparison.";
+  const textualAbsencesGuidance = "For a later answer, use later_inputs.textual_absences for exact wording, with entries " +
+    "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
+    "(edition when known), and its full-text receipt also goes in receipts.";
+
+  function decemberLessonGuidance(result: CallToolResult): string[] {
+    const check = result.structuredContent;
+    const passing = check?.status === "ready" || check?.status === "ready_with_limits";
+    const provenance = "Run provenance. " + (passing
+      ? `HRP ${replayVersions.hrp}, Universal ${replayVersions.universal}, server build unavailable. ` +
+        "The surface did not provide a model or a reasoning setting. " +
+        "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
+        "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. "
+      : "") + "For a later answer, send the published reported_model at the top level and use " +
+      "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
+      (passing && check?.plain_answer_note !== undefined ? " Keep these details with the saved comparison too." : "");
+    return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
+  }
+
+  // Apply only W36's two approved summary edits to the expected base result. Preserve every other byte and call.
+  function withCheckFitGuidance(result: CallToolResult): CallToolResult {
+    const first = result.content[0];
+    if (first?.type !== "text") return result;
+    const lines = first.text.split("\n");
+    const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
+    if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
+    const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
+      "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
+      ") or to add the closing questions this result asks for;",
+    );
+    const pass = lines.indexOf(previousFirstPass);
+    if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
+    return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
+  }
+
+  function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
+    const { [field]: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
     return { ...result, structuredContent: check, content: result.content.map((block) =>
       block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(check) } : block) };
   }
+
+  // W55 (owner answer 493) changes the final check's result on purpose in four places that main's code doesn't have
+  // yet: the check's description gains a clause on links and source markers AskRigor has no record of; the sentence on
+  // HRP StudyReadDepthDisclosure is reworded and ends with the bracket's form; the result gains own_reading; and the
+  // reading words named up front gain ", not audited" where AskRigor read some of a source and audited none of it.
+  // compareSwitch puts the four aside in main's result and in this run's alike, so any other difference still fails,
+  // and requires this run to hold each one: each new wording wherever main's result has the wording it replaces, and
+  // own_reading whenever the draft links a source.
+  const W55_OWN_RECORD_CLAUSE = ", and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has " +
+    "no record of";
+  const MAIN_STUDY_READING_DISCLOSURE = "HRP StudyReadDepthDisclosure requires, beside each claim a study supports, " +
+    "what was read of that study, and, for each key study, who paid for it (or that the paper doesn't say), so these " +
+    "are not among the limits the answer may choose to leave out.";
+  /** Each wording W55 changed, as [this run's, main's]. */
+  const W55_WORDINGS: readonly (readonly [string, string])[] = [
+    [FINAL_CHECK_RUNTIME_DESCRIPTION, FINAL_CHECK_RUNTIME_DESCRIPTION.replace(W55_OWN_RECORD_CLAUSE, "")],
+    [STUDY_READING_DISCLOSURE, MAIN_STUDY_READING_DISCLOSURE],
+    ...ANSWER_READINGS
+      .filter((reading) => reading !== "other_tool" && bracketWords(reading) !== ANSWER_READING_LABELS[reading])
+      .map((reading) =>
+        [`"${bracketWords(reading)}" (${reading})`, `"${ANSWER_READING_LABELS[reading]}" (${reading})`] as const),
+  ];
+  /** A text as the wire result holds it: escaped once in a text block or structuredContent, twice in the text block
+   * that holds structuredContent as JSON. */
+  const escaped = (text: string, times: number): string => times === 0 ? text
+    : escaped(JSON.stringify(text).slice(1, -1), times - 1);
+  const occurrences = (wire: string, text: string) => [...new Set([escaped(text, 2), escaped(text, 1)])]
+    .reduce((count, form) => count + wire.split(form).length - 1, 0);
+  const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
+    [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
+
+  // W53 changes only the singular and plural missing source_sentence notes on a first passing check.
+  // Keep the exact old endings from the producer, and derive their replacement from the first-pass renderer.
+  const MISSING_SENTENCE_WORDINGS = [
+    sentenceMissingNote([0]).slice("plain_answer_comparison[0] ".length),
+    sentenceMissingNote([0, 1]).slice("plain_answer_comparison[0] and plain_answer_comparison[1] ".length),
+  ].map((old) => [repeatPassNote(old, "input", "first"), old] as const);
+
+  const passingResult = (result: CallToolResult) =>
+    result.structuredContent?.status === "ready" || result.structuredContent?.status === "ready_with_limits";
+
+  function withDeferredMissingSentenceNotes(result: CallToolResult): CallToolResult {
+    const check = result.structuredContent;
+    if (!passingResult(result) || !check || !Array.isArray(check.notes)) return result;
+    const changes = new Map<string, string>();
+    for (const note of check.notes) {
+      if (typeof note !== "string" || !note.startsWith("plain_answer_comparison[")) continue;
+      if (MISSING_SENTENCE_WORDINGS.some(([, old]) => note.endsWith(old))) {
+        changes.set(note, repeatPassNote(note, "input", "first"));
+      }
+    }
+    // A base that already has the new wording is left as it is.
+    if (!changes.size) return result;
+    const revised = { ...check, notes: check.notes.map((note) => changes.get(note) ?? note) };
+    const heading = check.turn_already_passed === true ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING;
+    const noteBlock = (notes: unknown[]) => [heading, ...notes.map((note) => `- ${note}`)].join("\n");
+    // Only the three copies of these exact notes change: the note list, its JSON text mirror, and the
+    // notes section in the summary. Never replace an occurrence in a draft, another field, or provider input.
+    return { ...result, structuredContent: revised, content: result.content.map((block, index) =>
+      block.type !== "text" ? block
+        : block.text === JSON.stringify(check) ? { ...block, text: JSON.stringify(revised) }
+        : index === 0 ? { ...block, text: block.text.replace(noteBlock(check.notes as unknown[]), () => noteBlock(revised.notes)) }
+        : block) };
+  }
+
+  it("only adjusts the older passing base's missing comparison sentence notes", () => {
+    const oldNotes = [sentenceMissingNote([2]), sentenceMissingNote([0, 2, 3])];
+    const unrelated = "Correct the count in the answer, and check the answer again.";
+    const saved = (status: string, notes: string[]): CallToolResult => {
+      const structuredContent = { status, notes: [...notes, unrelated], checked_answer: oldNotes[0],
+        carried: { turn_notes: ["unchanged"] } };
+      return { structuredContent, content: [
+        { type: "text", text: [`- ${oldNotes[0]}`, PASSING_NOTES_HEADING,
+          ...structuredContent.notes.map((note) => `- ${note}`), `- ${oldNotes[1]}`].join("\n") },
+        { type: "text", text: JSON.stringify(structuredContent) },
+        { type: "text", text: oldNotes[1]! },
+      ] };
+    };
+    const newNotes = oldNotes.map((note) => repeatPassNote(note, "input", "first"));
+    for (const status of ["ready", "ready_with_limits"]) {
+      expect(withDeferredMissingSentenceNotes(saved(status, oldNotes))).toEqual(saved(status, newNotes));
+      const later = saved(status, newNotes);
+      expect(withDeferredMissingSentenceNotes(later)).toBe(later);
+    }
+    for (const status of ["not_ready", "stopped"]) {
+      const notPassing = saved(status, oldNotes);
+      expect(withDeferredMissingSentenceNotes(notPassing)).toBe(notPassing);
+    }
+  });
 
   async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -918,7 +1097,7 @@ describe("evidence explorer switch and text fallback", () => {
       mcpSurface: surface, researchAccessRequired: false, researchContributorAccessService: service, findingsLibrary: false,
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
-      meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract },
+      meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
     });
     const finish = (input: unknown, subject?: string) => handlers.get("finalize_research")!(input, {
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
@@ -978,10 +1157,78 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
-      if (sinceBase === undefined) expect(off).toEqual(base);
-      else expect(JSON.parse(sinceBase(JSON.stringify(off)))).toEqual(JSON.parse(sinceBase(JSON.stringify(base))));
+      const first = off!.result.content[0];
+      expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
+        expect.arrayContaining(decemberLessonGuidance(off!.result)),
+      );
+      const comparableWire = (run: typeof base, fromBase = false) => {
+        // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
+        // for everything else, including every other text block and every provider call.
+        const guidance = decemberLessonGuidance(run.result);
+        // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
+        const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
+        const content = result.content.map((block, index) => index === 0 && block.type === "text"
+          ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          : block);
+        let wire = withMainWordings(JSON.stringify({ ...run, result: { ...result, content } }));
+        const token = run.result.structuredContent?.round_token;
+        if (typeof token === "string") {
+          const round = readCheckRound(token, { secret: SAVED_SECRET, bind: roundBinding(String(call.research_target)),
+            now: NOW }).previous;
+          expect(round, "The replay must return a valid signed round token").toBeDefined();
+          // This draft adds repeat-check diagnostics to the signed round token. Compare the rest of the
+          // verified state, including pending research, wherever the token appears in the result.
+          const { comparison: _comparison, ...sharedRound } = round!;
+          wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
+        }
+        if (fromBase) {
+          // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
+          // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
+          // signature-derived state and every other byte, rather than discarding the carry token or the notes.
+          const structured = run.result.structuredContent ?? {};
+          const changes = Array.isArray(structured.notes) ? leadSearchWordingChanges(structured.notes as string[]) : [];
+          if (changes.length !== 0) {
+            const expected = expectedLeadSearchWording(structured);
+            if (typeof structured.carry_forward === "string") {
+              expect(verifyCarriedState(structured.carry_forward, { secret: SAVED_SECRET }))
+                .toEqual({ ok: true, state: structured.carried });
+              const newToken = issueCarriedState(carriedStateSchema.parse(expected.carried), { secret: SAVED_SECRET });
+              expect(newToken).toBeDefined();
+              wire = wire.replaceAll(structured.carry_forward, newToken!);
+            }
+            for (const change of changes) {
+              // These literal suffixes contain no quotes or backslashes, so the replacement also reaches the JSON
+              // text block while retaining its exact serialization.
+              wire = wire.replaceAll("then pass those searches as public_copy_search and any public copy found as candidate_urls.",
+                "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.")
+                .replaceAll(change.beforeDigest, change.afterDigest);
+            }
+          }
+        }
+        return JSON.parse(sinceBase?.(wire) ?? wire);
+      };
+      expect(comparableWire(off!), baseNote).toEqual(comparableWire(base, true));
+      // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
+      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
+      expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
+      for (const [draft, main] of W55_WORDINGS) {
+        expect(occurrences(draftWire!, main), main).toBe(0);
+        expect(occurrences(draftWire!, draft), draft)
+          .toBe(occurrences(mainWire!, main) + occurrences(mainWire!, draft));
+      }
+      if (passingResult(base.result)) {
+        for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
+          expect(occurrences(draftWire!, old), old).toBe(0);
+          expect(occurrences(draftWire!, deferred), deferred)
+            .toBe(occurrences(mainWire!, old) + occurrences(mainWire!, deferred));
+        }
+      }
+      // A draft with a Markdown link to a web address links a source, so its result counts it in own_reading.
+      if (/\]\(https?:\/\//u.test(String(call.answer_draft ?? ""))) {
+        expect(off!.result.structuredContent?.own_reading, "own_reading").toMatchObject({ linked: expect.any(Number) });
+      }
     }
     return on!;
   }
@@ -994,11 +1241,44 @@ describe("evidence explorer switch and text fallback", () => {
         SAVED_OPTIONS) : value) };
   }
 
-  const baseRef = process.env.ASKRIGOR_EXPLORER_BASE || undefined;
+  // On a pull request GitHub sets ASKRIGOR_EXPLORER_BASE to main's commit (.github/workflows/ci.yml), and the tests above
+  // then require main's result. Local runs left it unset, so the comparison never ran there and draft #680's 14
+  // differences showed first on GitHub. So with the variable unset, outside GitHub Actions, the base is the main this
+  // checkout starts from, `git merge-base HEAD origin/main`. With no origin/main or a shallow history that doesn't
+  // resolve, and the comparison is left out as before. It is left out too when this branch merged a commit origin/main
+  // doesn't hold (most often a newer main, fetched only with the branch), since main's own changes would then count as
+  // this branch's. GitHub's runs are unchanged: there the variable alone decides (empty on a push to main, which leaves
+  // the comparison out), and a variable set here, even empty, decides the same way.
+  const configuredBase = process.env.ASKRIGOR_EXPLORER_BASE;
+  const git = async (...args: string[]) => (await promisify(execFile)("git", args)).stdout.trim();
+  async function localMainBase(): Promise<string | undefined> {
+    try {
+      const base = await git("merge-base", "HEAD", "origin/main");
+      const merged = (await git("rev-list", "--merges", "--parents", `${base}..HEAD`)).split("\n")
+        .flatMap((line) => line.split(" ").slice(2));
+      for (const commit of merged) {
+        if (await git("merge-base", "--is-ancestor", commit, "origin/main").then(() => false, () => true)) {
+          console.warn(`The evidence replay is not compared with main: this branch merged ${commit.slice(0, 12)}, ` +
+            "which origin/main doesn't hold. Fetch main to compare.");
+          return undefined;
+        }
+      }
+      return base;
+    } catch {
+      return undefined;
+    }
+  }
+  let baseNote: string | undefined;
   let baseDirectory: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
+    const baseRef = configuredBase !== undefined ? configuredBase || undefined
+      : process.env.GITHUB_ACTIONS === "true" ? undefined : await localMainBase();
     if (baseRef === undefined) return;
+    if (configuredBase === undefined) {
+      baseNote = `Compared with main at ${baseRef.slice(0, 12)}, git merge-base HEAD origin/main. If this branch holds ` +
+        "main commits that origin/main lacks, fetch main and run again.";
+    }
     const run = promisify(execFile);
     const { stdout } = await run("git", ["rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`]);
     baseDirectory = mkdtempSync(resolve(".explorer-replay-"));
@@ -1158,7 +1438,7 @@ describe("evidence explorer switch and text fallback", () => {
     const run = await compareSwitch(call, runtime, baseline);
     expect(run.abstract).toEqual([[ABSTRACT_PMID]]);
     expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [
-      { depth: "abstract_only", recorded: "abstract only",
+      { depth: "abstract_only", recorded: "abstract only, not audited",
         quotes: matches ? ["Source line 1: Sentence found in the source’s abstract (Results)."] : [] },
     ], plain_text: expect.stringContaining("Abstract only (1) · Other (0)") });
   });
@@ -1210,6 +1490,19 @@ describe("evidence explorer switch and text fallback", () => {
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
 describe("rendered final check result", () => {
+  it("shows the reading comparison once under the figures and above the folded limits", () => {
+    const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
+    const rest = "Not searched: <b>années perdues</b>.";
+    const root = render({ status: "ready_with_limits", checked_answer: "A change of 12%.", limits: [count, rest] });
+    const checked = fold(root, "What AskRigor checked");
+    const at = root.children.indexOf(checked);
+    expect(root.children[at - 2]!.textContent).toContain("Figures in the answer AskRigor checked: 12%");
+    expect(root.children[at - 1]!.textContent).toBe(count);
+    expect(checked.all("li").map(({ textContent }) => textContent)).toEqual([rest]);
+    expect(root.all("b")).toEqual([]);
+    expect(render({ status: "not_ready", limits: [count] }).textContent).not.toContain(count);
+  });
+
   it("lists every limit under a passing check, folded, even when the draft omitted them (owner 195, 217b)", () => {
     const input = fixture({ answer_draft: "[Study](https://doi.org/10.1000/depth) gives a provisional result." });
     const result = finalizeResearch(input, { secret: SECRET });

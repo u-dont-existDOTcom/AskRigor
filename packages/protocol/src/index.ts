@@ -9,6 +9,7 @@ export {
   coreSectionNames,
   PROTOCOL_PAGE_MAX_BYTES,
   protocolNamedElements,
+  protocolRuleMenu,
   protocolSections,
   protocolTextPage,
   type ProtocolElement,

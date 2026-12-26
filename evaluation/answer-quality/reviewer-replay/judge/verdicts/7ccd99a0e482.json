@@ -1,0 +1,27 @@
+{
+  "blind_id": "7ccd99a0e482",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 6371,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold opening says some symptoms are more common with a bleed on average but overlap too much to tell the types apart in an individual, and that only a brain scan can."
+    },
+    "structure": {
+      "pass": true,
+      "why": "Shared signs and hemorrhage-associated features (reduced consciousness/coma, neck stiffness, seizures, vomiting, headache) are set out in separate sections before the per-type descriptions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only CT or MRI can tell the types apart, that no finding or combination is diagnostic, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

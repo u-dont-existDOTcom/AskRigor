@@ -1,3 +1,4 @@
+import { getProtocolManifest } from "@askrigor/protocol";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -424,20 +425,10 @@ describe("research-frontier persistence contracts", () => {
 
   it("prepares a writer-only frontier import against the exact current protocols", async () => {
     const contribution = completeFrontier();
-    contribution.run.protocolManifests = [
-      {
-        name: "AskRigor.com universal saved instructions",
-        version: "20.5.48",
-        revisionDate: "2026-12-02",
-        sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654",
-      },
-      {
-        name: "HRP",
-        version: "20.6.51",
-        revisionDate: "2026-12-02",
-        sha256: "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463",
-      },
-    ];
+    contribution.run.protocolManifests = await Promise.all([
+      getProtocolManifest("universal"),
+      getProtocolManifest("hrp"),
+    ]);
     const prepared = await prepareResearchFrontierImport(contribution);
     expect(prepared).toEqual(contribution);
     expect(() => assertNoProhibitedPersistentKeys(prepared)).not.toThrow();

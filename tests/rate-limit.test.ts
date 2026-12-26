@@ -13,6 +13,7 @@ import {
 } from "../apps/research-mcp/src/config.js";
 import {
   createConcurrencyLimiter,
+  createKeyedConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp
 } from "../apps/research-mcp/src/rate-limit.js";
@@ -20,6 +21,27 @@ import {
   createAskRigorHttpServer,
   createAskRigorServer
 } from "../apps/research-mcp/src/server.js";
+
+describe("keyed concurrency limiter", () => {
+  it("drops idle keys and ignores duplicate releases even after a key returns", () => {
+    const limiter = createKeyedConcurrencyLimiter(2);
+    const a1 = limiter.tryAcquire("a")!;
+    const a2 = limiter.tryAcquire("a")!;
+    const b = limiter.tryAcquire("b")!;
+    expect(limiter.tryAcquire("a")).toBeUndefined();
+    expect(limiter.size).toBe(2);
+    a1();
+    a1();
+    a2();
+    expect(limiter.size).toBe(1);
+    const next = limiter.tryAcquire("a")!;
+    a2();
+    expect(limiter.size).toBe(2);
+    next();
+    b();
+    expect(limiter.size).toBe(0);
+  });
+});
 
 describe("bounded token-bucket limiter", () => {
   it("exhausts at the configured burst and refills deterministically", () => {

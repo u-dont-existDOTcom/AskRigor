@@ -1,3 +1,4 @@
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { expectPassingLimits, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { withoutLaterInputs } from "./helpers/tool-schema.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -607,11 +608,11 @@ describe("finalize_research harm_screen is request-local (privacy data map)", ()
     for (const declared of ["allergic", "anaphylaxis", "somatropin", "rechallenge", QUERY]) {
       expect(JSON.stringify(receipt.claims)).not.toContain(declared);
       expect(JSON.stringify(result.carried ?? {})).not.toContain(declared);
-      expect(result.carry_forward ?? "").not.toContain(declared);
+      expect(JSON.stringify(decodedFinalization(result, SECRET).carried)).not.toContain(declared);
     }
     // Outside the caller's checked answer, only a harm not checked comes back, in its caveat and limit for this
     // call. The query and declarations still stay out of the receipt and carried state.
-    const output = JSON.stringify({ ...result, checked_answer: undefined, caveats: [], limits: [] });
+    const output = JSON.stringify(decodedFinalization({ ...result, checked_answer: undefined, caveats: [], limits: [] }, SECRET));
     for (const declared of ["allergic", "anaphylaxis", "rechallenge", "somatropin"]) expect(output).not.toContain(declared);
     expect(result.limits).toContain(harmNotCheckedCaveat("stroke after rechallenge"));
   });

@@ -142,6 +142,15 @@ describe("public plugin with OAuth-scoped evidence-gap review", () => {
     const configured = oauthResourceServerFromEnv(baseEnv);
     expect(configured).toBeDefined();
     expect(configured!.reviewerSubjects).toEqual(new Set(["owner"]));
+    expect(configured!.additionalFindingsReviewerSubjects).toBeUndefined();
+    const additional = oauthResourceServerFromEnv({
+      ...baseEnv, ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT: "synthetic-second-reviewer",
+    });
+    expect(additional!.reviewerSubjects).toEqual(new Set(["owner"]));
+    expect(additional!.additionalFindingsReviewerSubjects).toEqual(new Set(["synthetic-second-reviewer"]));
+    expect(() => oauthResourceServerFromEnv({
+      ...baseEnv, ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT: " ",
+    })).toThrow("ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT_INVALID");
     for (const missing of [
       "ASKRIGOR_OAUTH_ALLOWED_CLIENT_ID",
       "ASKRIGOR_OAUTH_ALLOWED_SUBJECT",

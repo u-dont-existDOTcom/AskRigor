@@ -212,6 +212,7 @@
 #why summary:focus-visible, #whats-new summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 0.25rem; }
 #why details .roadmap, #whats-new details .roadmap { margin: 0.4rem 0 0.2rem; }
 .steps li { margin: 0.45rem 0; }
+.add-page code { overflow-wrap: anywhere; }
 .try { margin-top: 2.5rem; padding: 1.5rem; border: 1px solid var(--gain); border-radius: 0.85rem; background: linear-gradient(var(--gain-soft), var(--gain-soft)), var(--surface); }
 .try h2 { margin-top: 0; }
 .try ol { padding-left: 1.3rem; }

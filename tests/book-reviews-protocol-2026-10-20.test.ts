@@ -4,11 +4,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, protocolNamedElements, protocolSections } from "@askrigor/protocol";
+import { coreSectionNames, loadProtocolSectionSnapshot, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
   undoBookReviewsUniversal, undoOwnerQuestion109Universal, undoOwnerQuestion153Universal, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Independent of the recorded fixture: the owner's new Universal item of 2026-10-20, its two sentences word for word
 // and in this order, the existing reviews-and-forums line they follow in the core section sources, and the revision.
@@ -84,7 +85,6 @@ const loadCurrent = () => readFile(new URL("protocols/Universal_Instructions.xml
 const load = async () => undoOwnerQuestion153Universal(await loadCurrent());
 // The state before this layer, from the current file.
 const undoBookReviews = async () => undoBookReviewsUniversal(await loadCurrent());
-const CURRENT = { version: "20.5.48", revisionDate: "2026-12-02", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" } as const;
 interface Edits {
   from: { version: string; sha256: string }; to: { version: string; sha256: string };
   edits: Array<[string, string]>;
@@ -174,10 +174,7 @@ describe('owner request: book research with reader reviews (2026-10-20), with qu
     await expect(undoOwnerQuestion109Universal(await loadCurrent())).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8")).universal as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(), "universal"))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT.version, revisionDate: CURRENT.revisionDate, sha256: CURRENT.sha256,
-    });
-    expect(hash(await loadCurrent())).toBe(CURRENT.sha256);
+    await expectCurrentProtocol("universal", await loadCurrent());
   });
 
   it("puts the owner's two sentences, then question 129's two, word for word and in order, on one line of sources", async () => {
@@ -314,7 +311,7 @@ describe('owner request: book research with reader reviews (2026-10-20), with qu
     }
   });
 
-  it("serves the changed core sections and the core with the new text, as exact canonical bytes on one page", async () => {
+  it("serves the changed core sections and the historical core by name with the new text, as exact canonical bytes on one page", async () => {
     const bytes = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT));
     const { sections, text } = await loadProtocolSectionSnapshot("universal");
     expect(text).toBe(bytes.toString("utf8"));
@@ -338,7 +335,9 @@ describe('owner request: book research with reader reviews (2026-10-20), with qu
         text: bytes.subarray(estimand[0]!.byte_start, estimand[0]!.byte_end_exclusive).toString("utf8") });
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "universal", section: "core" } });
+      // Read the live legacy core group explicitly.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "universal", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       for (const line of [LINE, ruleLine(text, Q126.move[0]), Q135.paragraph]) expect(core).toContain(`\n${line}\n`);

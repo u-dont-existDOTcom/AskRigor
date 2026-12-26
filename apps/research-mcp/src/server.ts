@@ -1,3 +1,4 @@
+import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
   type IncomingMessage,
@@ -5,7 +6,8 @@ import {
   type ServerResponse
 } from "node:http";
 import type { SharedAnswers } from "./shared-answers.js";
-import { ResearchErrorLogTransport } from "./research-error-log-transport.js";
+import { ResearchRecordCapture } from "./research-record-capture.js";
+import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-error-log-transport.js";
 import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -23,7 +25,10 @@ import {
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
+  type ResearchFullCallLogStore,
+  type ResearchRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
 } from "@askrigor/evidence-repository";
@@ -43,6 +48,9 @@ import {
   mcpHandshakeDiagnosticsAreEnabled,
   parseTrustedClientIpHeader,
   PRIVATE_ORCHESTRATION_CONCURRENCY_LIMIT,
+  ACCOUNT_MCP_CONCURRENCY_LIMIT,
+  ACCOUNT_RATE_LIMIT,
+  BEARER_MCP_CONCURRENCY_LIMIT,
   PRIVATE_ORCHESTRATION_RATE_LIMIT,
   privateResearchOrchestrationApiKeyFromEnv,
   privateResearchOrchestrationIsEnabled,
@@ -52,9 +60,11 @@ import {
   publicServerIsEnabled,
   researchFinalizationSigningConfigFromEnv,
   researchContributorAccessConfigFromEnv,
+  researchAccessPoolOptions,
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
+  ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
   SERVER_INSTRUCTIONS,
@@ -82,7 +92,9 @@ import {
 } from "./lessons/action-route.js";
 import { createDefaultActionRoutes } from "./lessons/runtime.js";
 import {
+  addressLimitKey,
   createConcurrencyLimiter,
+  createKeyedConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp,
   type ConcurrencyLimiter,
@@ -116,6 +128,7 @@ import {
 } from "./public-evidence-gap-http.js";
 import {
   attachOptionalOAuthIdentity,
+  verifiedSignInFor,
   attachRequiredOAuthIdentity,
   claudeOAuthResourceServerFromEnv,
   oauthResourceServerFromEnv,
@@ -141,17 +154,26 @@ import { toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
+import { READER_ACTION, READER_RUBRIC, readerEnabled } from "./findings/dossier.js";
+import { dossierPrivacyReadingOf, type DossierText } from "./findings/dossier-privacy-reading.js";
+import { sha256, stableJson } from "@askrigor/evidence-repository";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
-import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
+import { atlasReaderAddressFromEnv, createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
 import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
 import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
 import { authorizedSubject, isDevAccount } from "./research-contributor-access-tool.js";
-import { researchTrialWindows, switchHolds } from "./research-trial.js";
+import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
+  relevantInstructions?: boolean;
+  /** Standard registration with the trial publication, after the HTTP dev check. */
+  leanCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
   researchCallRecord?: ResearchCallRecordStore;
@@ -161,10 +183,12 @@ export interface AskRigorMcpServerOptions {
   atlasNews?: AtlasNewsOptions;
   /** AskRigor#477 stage 2: where a saved dossier's public copy is published; none without it. */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   infoAccess?: InfoAccessClient;
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
   researchContributionReviewService?: ResearchContributionReviewService;
   /** The owner's findings actions for the Atlas; made once per process, from the environment by default. */
@@ -236,6 +260,18 @@ export function createAskRigorServer(
   return server;
 }
 
+const LEAN_PATH = "/mcp/lean";
+
+function leanAccount(request: IncomingMessage, service: ResearchContributorAccessService): boolean {
+  const authInfo = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+  if (!authInfo) return false;
+  const auth = authorizedSubject({ authInfo }, undefined);
+  if ("error" in auth) return false;
+  const accountKey = service.accountKeyForSubject(auth.subject);
+  // switch: lean-chatgpt
+  return isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
 function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchContributorAccessService | undefined): boolean {
   const mode = geminiFinalCheckModeFromEnv();
   if (mode === "on" || mode === "off") return mode === "on";
@@ -244,8 +280,8 @@ function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchC
   const auth = authorizedSubject({ authInfo }, undefined);
   if ("error" in auth) return false;
   const accountKey = service.accountKeyForSubject(auth.subject);
-  return switchHolds(mode, isDevAccount(accountKey, devAccountKeysFromEnv()),
-    mode === "trial" && researchTrialWindows.window(accountKey)?.geminiFinalCheck === true);
+  // switch: gemini-final-check
+  return geminiFinalCheckForAccount(mode, accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /** "hrp.20.6.10.universal.20.5.34.build.5640e6d": semver build identifiers only. */
@@ -257,6 +293,10 @@ function semverBuildMetadata(running: RunningVersions): string {
 
 export interface AskRigorHttpServerOptions {
   researchErrorLog?: ResearchErrorLogStore;
+  researchFullCallLog?: ResearchFullCallLogStore;
+  researchRecord?: ResearchRecordStore;
+  /** Isolate failed-save notices when running a listener against a test database. */
+  researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
   researchCallRecord?: ResearchCallRecordStore;
@@ -272,6 +312,10 @@ export interface AskRigorHttpServerOptions {
   actionRoutes?: readonly ActionRoute[];
   trustedClientIpHeader?: TrustedClientIpHeader;
   rateLimiter?: TokenBucketLimiter;
+  /** Counts the MCP requests of a signed-in account; `rateLimiter` counts the others by address. */
+  accountRateLimiter?: TokenBucketLimiter;
+  /** Slots for requests that carry a bearer token; `concurrencyLimiter` holds the others. */
+  bearerConcurrencyLimiter?: ConcurrencyLimiter;
   concurrencyLimiter?: ConcurrencyLimiter;
   createMcpServer?: (profile?: McpToolCatalogProfile, signIn?: SignInState) => McpServer;
   mcpHandshakeDiagnosticsEnabled?: boolean;
@@ -426,8 +470,12 @@ export function createAskRigorHttpServer(
   const trustedClientIpHeader = options.trustedClientIpHeader ??
     parseTrustedClientIpHeader();
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  const accountRateLimiter = options.accountRateLimiter ?? createTokenBucketLimiter(ACCOUNT_RATE_LIMIT);
   const concurrencyLimiter = options.concurrencyLimiter ??
     createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
+  const bearerConcurrencyLimiter = options.bearerConcurrencyLimiter ??
+    createConcurrencyLimiter(BEARER_MCP_CONCURRENCY_LIMIT);
+  const accountConcurrencyLimiter = createKeyedConcurrencyLimiter(ACCOUNT_MCP_CONCURRENCY_LIMIT);
   const mcpHandshakeDiagnosticsEnabled =
     options.mcpHandshakeDiagnosticsEnabled ??
     mcpHandshakeDiagnosticsAreEnabled();
@@ -505,14 +553,15 @@ export function createAskRigorHttpServer(
       : undefined;
   const researchAccessStore = researchContributorAccessConfig === undefined
     ? undefined
-    : new PostgresResearchContributorAccessStore({
-        connectionString: researchContributorAccessConfig.connectionString,
-        schema: researchContributorAccessConfig.schema,
-        ssl: researchContributorAccessConfig.ssl,
-      });
+    : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
+  const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
+  const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
+  const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
+    failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
+  });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??
     (researchDossiersEnabledFromEnv() ? researchAccessStore?.dossierStore() : undefined);
@@ -522,6 +571,8 @@ export function createAskRigorHttpServer(
   // Each publication drops the pages' cache, so a shown dossier shows at once.
   const researchDossierPublisher = configuredPublisher === undefined ? undefined
     : announcingDossierPublisher(configuredPublisher);
+  const ownerDossiers = researchDossiers !== undefined && ownerDossiersEnabledFromEnv()
+    ? researchAccessStore?.dossierPublisher() : undefined;
   const researchContributorAccessService =
     options.researchContributorAccessService ??
     (researchContributorAccessConfig === undefined || researchAccessStore === undefined
@@ -571,8 +622,13 @@ export function createAskRigorHttpServer(
   const atlasReview = options.atlasReview ?? (atlasReviewEnabled ? createAtlasReviewFromEnv() : undefined);
   // The public Atlas pages: every /atlas path answers 404 unless ASKRIGOR_ATLAS_PAGES=enabled. The account page reads the
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
+  const readerStore = researchDossiers ?? researchAccessStore?.dossierStore();
+  const readerCommand = readerStore?.readerCommand?.bind(readerStore);
   const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
+    ...(readerCommand ? { readerCommand, readerAvailable: !!researchDossiers } : {}),
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
+    ...(researchRecord === undefined ? {} : { researchRecord }),
+    ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
@@ -613,9 +669,12 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl,
     allowedReviewerSubjects: oauthResourceServer?.reviewerSubjects,
+    // This delegated review grant is for the primary connector only, not other owner features or Gemini.
+    additionalFindingsReviewerSubjects: profile === "gemini" ? undefined : oauthResourceServer?.additionalFindingsReviewerSubjects,
     researchContributorAccessService,
     researchContributionReviewService,
     atlasReview,
@@ -635,6 +694,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl: claudeOAuthResourceServer === undefined
       ? undefined
@@ -652,9 +712,9 @@ export function createAskRigorHttpServer(
   });
   // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
   // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
-  const toolListVersions = new Map<McpSurface | "gemini-final-check" | undefined, Promise<string | undefined>>();
+  const toolListVersions = new Map<McpSurface | "lean" | "gemini-final-check" | undefined, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
-    const catalog = profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
+    const catalog = serverOptions.leanCatalog ? "lean" : profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
       ? "gemini-final-check" : serverOptions.mcpSurface;
     let version = toolListVersions.get(catalog);
     if (version === undefined) {
@@ -665,12 +725,16 @@ export function createAskRigorHttpServer(
     }
     return version;
   };
+  const readerLimits = createReaderLimits();
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
       if (!atlasPagesHandler.refuseTarget(request, response)) response.writeHead(404).end();
       return;
     }
+
+    if (await dispatchReader(request, response, pathname, researchDossiers ? readerCommand : undefined,
+      readerLimits, trustedClientIpHeader)) return;
 
     const updateMcpHandshakeDiagnostic = mcpHandshakeDiagnosticsEnabled
       ? attachMcpHandshakeDiagnostic(
@@ -820,12 +884,14 @@ export function createAskRigorHttpServer(
       return;
     }
 
+    const leanSurface = pathname === LEAN_PATH && process.env.ASKRIGOR_LEAN_CHATGPT === "dev" &&
+      oauthResourceServer !== undefined && researchContributorAccessService !== undefined;
     const claudeSurface = pathname === CLAUDE_MCP_PATH &&
       claudeOAuthResourceServer !== undefined;
     if (
       pathname !== "/mcp" &&
       pathname !== GEMINI_COMPATIBLE_MCP_PATH &&
-      !claudeSurface
+      !leanSurface && !claudeSurface
     ) {
       response.writeHead(404).end();
       return;
@@ -853,19 +919,63 @@ export function createAskRigorHttpServer(
       }
     }
 
-    if (!rateLimiter.consume(resolveClientIp(request, trustedClientIpHeader))) {
+    // A request with a bearer token is counted after its sign-in is checked: by account when the sign-in is accepted,
+    // by address when it isn't. Its slot is taken first, so checking tokens stays bounded too.
+    const carriesBearer = request.headers.authorization !== undefined;
+    const withinAddressLimit = () => rateLimiter.consume(resolveClientIp(request, trustedClientIpHeader));
+    if (!carriesBearer && !withinAddressLimit()) {
       writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
       return;
     }
 
-    const releasePermit = concurrencyLimiter.tryAcquire();
+    let releasePermit = (carriesBearer ? bearerConcurrencyLimiter : concurrencyLimiter).tryAcquire();
     if (releasePermit === undefined) {
       writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
       return;
     }
 
+    let releaseAccountPermit: (() => void) | undefined;
     try {
-      const httpTiming = researchErrorLog === undefined ? undefined : { receivedAt: new Date(), started: performance.now() };
+      const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined || recordCapture !== undefined;
+      const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
+      const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
+      const checkSignIn = (): Promise<SignInState | undefined> => claudeSurface
+        ? attachOptionalOAuthIdentity(request, claudeOAuthResourceServer)
+        : geminiSurface && geminiSignIn !== undefined
+          ? attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
+          : attachOptionalOAuthIdentity(request, oauthResourceServer);
+      let signIn: SignInState | undefined;
+      if (carriesBearer) {
+        signIn = await checkSignIn();
+        const account = signIn?.state === "accepted"
+          ? (request as IncomingMessage & { auth?: AuthInfo }).auth?.extra?.subject
+          : undefined;
+        const allowed = typeof account === "string" && account.length > 0
+          ? accountRateLimiter.consume(account)
+          : withinAddressLimit();
+        if (!allowed) {
+          writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
+          return;
+        }
+        if (typeof account !== "string" || account.length === 0) {
+          // The bearer pool bounds authentication itself, not the anonymous work after a refusal.
+          const publicPermit = concurrencyLimiter.tryAcquire();
+          if (publicPermit === undefined) {
+            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            return;
+          }
+          const releaseBearer = releasePermit;
+          releasePermit = publicPermit;
+          releaseBearer();
+        } else {
+          releaseAccountPermit = accountConcurrencyLimiter.tryAcquire(account);
+          if (releaseAccountPermit === undefined) {
+            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            return;
+          }
+        }
+      }
+
       let parsedBody: unknown;
       if (request.method === "POST" && sdkAcceptsPostBody(request)) {
         try {
@@ -888,43 +998,75 @@ export function createAskRigorHttpServer(
         }
       }
 
-      const logTransport = researchErrorLog === undefined ? undefined : new ResearchErrorLogTransport(
-        researchErrorLog, pathname, researchContributorAccessService, httpTiming,
-      );
-      if (
-        claudeSurface &&
-        !(await attachRequiredOAuthIdentity(request, claudeOAuthResourceServer!))
-      ) {
-        logTransport?.refuse(parsedBody);
-        writeOAuthChallenge(response, claudeOAuthResourceServer!);
-        return;
-      }
-
       let server: McpServer | undefined;
+      let logTransport: ResearchErrorLogTransport | undefined;
       let dispatchStarted = false;
+      const recordRefusal = async (kind?: "internal_error") => {
+        const warning = await logTransport?.refuse(parsedBody, kind);
+        if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning.replaceAll("\n", " "));
+      };
       try {
-        // /mcp/claude refused the request above unless its sign-in was valid.
-        const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
-        const signIn: SignInState | undefined = claudeSurface
-          ? { state: "accepted" }
-          : geminiSurface && geminiSignIn !== undefined
-            ? await attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
-            : await attachOptionalOAuthIdentity(request, oauthResourceServer);
+        if (!carriesBearer) signIn = await checkSignIn();
+        if (logCalls) {
+          const identity: CallLogIdentity = { signIn, chatgpt: isChatGptCall({ requestInfo: { headers: request.headers } }) };
+          const proof = verifiedSignInFor(request);
+          identity.verified = proof?.facts;
+          const auth = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+          const claim = auth?.extra?.subject ?? proof?.trustedSubject;
+          if (typeof claim === "string" && (researchFullCallLog !== undefined || recordCapture !== undefined)) {
+            try {
+              identity.accountKey = researchContributorAccessService?.accountKeyForSubject(claim);
+            } catch { /* Keep the anonymous diagnostic for a subject that cannot identify an account. */ }
+          }
+          if (identity.accountKey !== undefined) {
+            identity.scrub = [claim, auth?.clientId ?? proof?.clientId, auth?.token, request.headers.authorization,
+              request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : undefined]
+              .filter((value): value is string => typeof value === "string");
+          }
+          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
+            httpTiming, researchFullCallLog, identity, recordCapture);
+          logTransport.watchResponse(parsedBody, response);
+        }
+        if (response.destroyed) return;
+        // Stateless, including discovery and direct calls with a previously cached list.
+        // Use the main OAuth resource, then leave all tool-specific checks in place.
+        if (leanSurface) {
+          response.setHeader("Cache-Control", "private, no-store");
+          if (signIn?.state !== "accepted") {
+            await recordRefusal();
+            writeOAuthChallenge(response, oauthResourceServer);
+            return;
+          }
+          if (!leanAccount(request, researchContributorAccessService)) {
+            await recordRefusal();
+            response.writeHead(403).end();
+            return;
+          }
+        }
+        if (claudeSurface && signIn?.state !== "accepted") {
+          await recordRefusal();
+          writeOAuthChallenge(response, claudeOAuthResourceServer!);
+          return;
+        }
         if (geminiSurface && geminiSignIn !== undefined) geminiSignIn.noteResourceCheck(signIn, parsedBody);
-        // A token that was sent and refused gets the transport challenge on /mcp/gemini, so Gemini refreshes it or signs
-        // in again; a request without a token stays open, as before.
         if (geminiSurface && geminiSignIn !== undefined && signIn?.state === "refused") {
-          logTransport?.refuse(parsedBody);
+          await recordRefusal();
           writeGeminiChallenge(response, geminiSignIn.routes.resourceMetadataUrl);
           return;
         }
         const profile = geminiSurface ? "gemini" : "standard";
         await runningVersionsRead;
         const createMcpServer = options.createMcpServer;
-        if (createMcpServer !== undefined) {
+        if (createMcpServer !== undefined && !leanSurface) {
           server = createMcpServer(profile, signIn);
         } else {
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
+          if (leanSurface) serverOptions.leanCatalog = true;
+          // switch: relevant-instructions
+          // Request-local: never infer the account from an unverified client header or cached catalog.
+          serverOptions.relevantInstructions = process.env.ASKRIGOR_RELEVANT_INSTRUCTIONS === "dev" &&
+            signIn?.state === "accepted" && researchContributorAccessService !== undefined &&
+            leanAccount(request, researchContributorAccessService);
           // Each stateless Gemini request selects its catalog after bearer verification, including tools/list.
           if (geminiSurface) {
             serverOptions.geminiFinalCheckMode = geminiFinalCheckForRequest(request, researchContributorAccessService)
@@ -937,10 +1079,11 @@ export function createAskRigorHttpServer(
           sessionIdGenerator: undefined
         });
         await server.connect(transport);
+        if (response.destroyed) return;
         dispatchStarted = true;
         await transport.handleRequest(request, response, parsedBody);
       } catch {
-        if (!dispatchStarted) logTransport?.refuse(parsedBody, "internal_error");
+        if (!dispatchStarted) await recordRefusal("internal_error");
         if (!response.headersSent) {
           writeJsonRpcError(response, 500, -32603, "Internal server error");
         }
@@ -948,6 +1091,7 @@ export function createAskRigorHttpServer(
         await server?.close();
       }
     } finally {
+      releaseAccountPermit?.();
       releasePermit();
     }
   });
@@ -960,9 +1104,17 @@ export function createAskRigorHttpServer(
     const expiry = {
       sweep: (now: Date) => researchErrorLog.sweep(new Date(now.getTime() + RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS)),
     };
-    void Promise.resolve().then(() => expiry.sweep(new Date())).catch(() => undefined);
-    const sweepTimer = startResearchCallRecordSweep(expiry);
+    const sweepTimer = startResearchCallRecordSweep(expiry, { runOnStart: true, name: "error_log" });
     httpServer.once("close", () => clearInterval(sweepTimer));
+  }
+  if (researchFullCallLog !== undefined) {
+    const timer = startResearchCallRecordSweep(researchFullCallLog, { runOnStart: true, name: "full_call_log" });
+    httpServer.once("close", () => clearInterval(timer));
+  }
+  if (recordCapture !== undefined) {
+    const replay = async () => { await recordCapture.flushFailures(); return 0; };
+    const timer = startResearchCallRecordSweep({ sweep: replay }, { runOnStart: true, name: "research_record_notices" });
+    httpServer.once("close", () => clearInterval(timer));
   }
   if (geminiSignIn !== undefined && options.geminiSignIn === undefined) {
     httpServer.once("close", () => geminiSignIn.stop());
@@ -971,6 +1123,10 @@ export function createAskRigorHttpServer(
   // server once the reader is available again, while public dossiers, the owner's review and the reading are all on.
   // One held for the reading alone that it passes shows by itself if it otherwise qualifies, after a fresh conflict
   // check on the planner's path (Codex's third review).
+  if (readerCommand) {
+    const sweep = startReaderSweep(readerCommand, !!researchDossiers);
+    httpServer.once("close", () => clearInterval(sweep));
+  }
   const dossierPrivacyReader = atlasReview === undefined || !publicDossiersEnabledFromEnv() ? undefined
     : dossierPrivacyReaderOf();
   if (atlasReview !== undefined && dossierPrivacyReader !== undefined) {
@@ -1384,4 +1540,127 @@ function writeJsonRpcError(
     error: { code, message },
     id: null
   }));
+}
+
+export type ReaderCommand = NonNullable<ResearchDossierStore["readerCommand"]>;
+const pair = "/atlas/reader/pair";
+const check = "/atlas/reader/check";
+const secret = z.string().regex(/^[0-9a-f]{64}$/u);
+const ticket = z.object({ ticket: secret }).strict();
+const pairInput = z.union([z.object({ action: z.literal(READER_ACTION.start) }).strict(),
+  z.object({ action: z.literal(READER_ACTION.exchange), proof: secret }).strict()]);
+const jobInput = z.discriminatedUnion("action", [
+  z.object({ action: z.literal(READER_ACTION.peek), ticket: secret.optional() }).strict(),
+  z.object({ action: z.literal(READER_ACTION.claim), rubric: secret }).strict(),
+  ticket.extend({ action: z.literal(READER_ACTION.verdict), rubric: secret.optional(), digest: secret, verdict: z.object({
+    decision: z.enum(["pass", "refuse"]), reason: z.string().max(40), path: z.string().max(200),
+  }).strict() }),
+]);
+const unavailable = { status: "unavailable" } as const;
+const token = () => randomBytes(32).toString("hex");
+
+// The laptop never specifies a user, an internal operation, a storage payload or a time.
+export async function readerRequest(command: ReaderCommand, path: string, authorization: string | undefined,
+  input: unknown): Promise<Record<string, unknown>> {
+  if (!readerEnabled()) return unavailable;
+  const dev = [...devAccountKeysFromEnv()];
+  if (path === pair) {
+    const data = pairInput.parse(input);
+    if (data.action === READER_ACTION.start) {
+      const code = randomBytes(5).toString("hex").toUpperCase();
+      const proof = token();
+      const result = await command("begin_pair", { code: sha256(code), proof: sha256(proof) });
+      return result.status === "pairing" ? { status: "pairing", code, proof } : unavailable;
+    }
+    const key = token();
+    const result = await command("exchange", { proof: sha256(data.proof), reader: sha256(key), dev });
+    return result.status === "paired" ? { status: "paired", key } : result;
+  }
+  const key = /^Bearer ([0-9a-f]{64})$/u.exec(authorization ?? "")?.[1];
+  if (!key || path !== check) return unavailable;
+  const data = jobInput.parse(input);
+  const reader = sha256(key);
+  if (data.action === READER_ACTION.peek) return command("peek", { reader, dev, ticket: data.ticket && sha256(data.ticket) });
+  // Do not take a claim or even prepare the saved candidate for an out-of-date helper.
+  if (data.rubric !== READER_RUBRIC) return { status: "rubric_mismatch" };
+  if (data.action === READER_ACTION.claim) {
+    const claim = token();
+    const result = await command("claim", { reader, dev, ticket: sha256(claim) });
+    if (result.status !== "claimed") return result;
+    return { status: "claimed", fields: result.fields, digest: result.digest, ticket: claim };
+  }
+
+  const binding = { reader, dev, ticket: sha256(data.ticket), digest: data.digest };
+  const prepared = await command("prepare", binding);
+  if (prepared.status !== "prepared") return prepared; // terminal receipt, including a response lost in transit
+  const candidate = prepared.candidate as { fields: DossierText[];
+    payload: { stamp: Record<string, unknown> } };
+  if (sha256(stableJson(candidate)) !== data.digest) return unavailable;
+  const verdict = dossierPrivacyReadingOf(data.verdict, new Set(candidate.fields.map(field => field.path)));
+  if (!verdict || (verdict.status === "pass" ? data.verdict.path !== "" :
+    verdict.status !== "refuse" || !verdict.path)) return unavailable;
+  // The only addition to the frozen candidate is the database's save time. SQL checks
+  // the locked ticket, account, version and full payload again in the append transaction.
+  const savedAt = new Date(String(prepared.at)).toISOString();
+  const payload = { ...candidate.payload, stamp: { ...candidate.payload.stamp, saved_at: savedAt } };
+  return command("settle", { ...binding, ...data.verdict, ...(verdict.status === "pass"
+    ? { payload, savedAt, payloadSha256: sha256(stableJson(payload)) } : {}) });
+}
+
+export function startReaderSweep(command: ReaderCommand, available: boolean) {
+  let running = false;
+  const expire = async () => {
+    if (running) return;
+    running = true;
+    try { await command("sweep", { enabled: readerEnabled() && available, dev: [...devAccountKeysFromEnv()] }); }
+    catch { console.warn("askrigor_reader_expiry_failed"); }
+    finally { running = false; }
+  };
+  void expire();
+  return setInterval(expire, 60_000).unref();
+}
+
+// A single address cannot occupy all 100 pairing slots during their ten-minute lifetime.
+// Leave room for polling an issued code. Paired helpers have a separate budget.
+export function createReaderLimits() {
+  const bounded = { maxKeys: 10_000, idleTtlMs: 15 * 60_000 };
+  return {
+    pair: createTokenBucketLimiter({ ...bounded, capacity: 8, refillTokensPerMinute: 5 }),
+    check: createTokenBucketLimiter({ ...bounded, capacity: 12, refillTokensPerMinute: 12 }),
+  };
+}
+
+// These two routes bypass MCP and its optional call records. Never echo or log a body or exception.
+export async function dispatchReader(request: IncomingMessage, response: ServerResponse, path: string,
+  command: ReaderCommand | undefined, limits: ReturnType<typeof createReaderLimits>,
+  trustedHeader?: TrustedClientIpHeader): Promise<boolean> {
+  if (path !== pair && path !== check) return false;
+  response.setHeader("cache-control", "no-store");
+  if (!command || !readerEnabled()) { response.writeHead(404).end(); return true; }
+  const limit = path === pair ? limits.pair : limits.check;
+  // Through askrigor.com the caller's address is the one its proxy sends with its secret, as for the pages beside these
+  // routes; a header the caller writes is never the address there.
+  if (!limit.consume(addressLimitKey(atlasReaderAddressFromEnv(request, resolveClientIp(request, trustedHeader))))) {
+    response.writeHead(429, { "retry-after": "60", connection: "close" }).end();
+    return true;
+  }
+  if (request.method !== "POST" || request.url !== path || request.headers.origin !== undefined ||
+      request.headers["content-type"] !== "application/json") {
+    response.writeHead(400).end();
+    return true;
+  }
+  try {
+    const parts: Buffer[] = [];
+    let size = 0;
+    for await (const part of request) {
+      size += part.length;
+      if (size > 4096) { response.writeHead(413).end(); return true; }
+      parts.push(part);
+    }
+    const reply = await readerRequest(command, path, request.headers.authorization, JSON.parse(Buffer.concat(parts).toString()));
+    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(reply));
+  } catch {
+    response.writeHead(400).end();
+  }
+  return true;
 }

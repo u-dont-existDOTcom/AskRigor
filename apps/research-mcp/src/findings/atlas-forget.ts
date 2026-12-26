@@ -179,7 +179,10 @@ export async function forgetCard(
       const save = entry.save;
       if (save === undefined || own(save.metadata) || filed.has(save.metadata.receipt_sha256)) continue;
       if (save.record === undefined) return { kind: "unreadable_save", card: issue.number, commentId: entry.id };
-      toRefile.push({ from: issue.number, record: save.record, metadata: save.metadata });
+      // Older occurrence markers omitted paid_private. Forgetting the original must not lift its
+      // restriction, and a later paid-private save can also sit on an ordinary card.
+      const metadata = issue.card?.paid_private === true ? { ...save.metadata, paid_private: true as const } : save.metadata;
+      toRefile.push({ from: issue.number, record: save.record, metadata });
     }
     commentsOf.set(issue.number, entries.map(({ id }) => id));
   }

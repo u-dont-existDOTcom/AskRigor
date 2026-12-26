@@ -731,7 +731,9 @@ describe("detailed lesson reports on the connector", () => {
     expect(inspected.structuredContent).toMatchObject({
       ok: true, access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR" }, detailedLessonReports: false,
     });
-    expect(text(inspected)).toContain(DETAILED_REPORTS_OFF);
+    const settingGuidance = "The person can ask to have them turned on or off (action set_detailed_lesson_reports).";
+    expect(text(inspected)).toContain(`${DETAILED_REPORTS_OFF} ${settingGuidance}`);
+    expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(settingGuidance));
     expect(DETAILED_REPORTS_OFF).toBe("Detailed lesson reports are off for this account, so a lesson carries no detailed report.");
 
     const on = await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: true }, "auth0|on");
@@ -742,7 +744,8 @@ describe("detailed lesson reports on the connector", () => {
     expect(row("auth0|on")).toMatchObject({ detailedLessonReports: true });
     const shown = await manage({ action: "inspect" }, "auth0|on");
     expect(shown.structuredContent).toMatchObject({ ok: true, detailedLessonReports: true });
-    expect(text(shown)).toContain(DETAILED_REPORTS_ON);
+    expect(text(shown)).toContain(`${DETAILED_REPORTS_ON} ${settingGuidance}`);
+    expect(shown.structuredContent?.settings_guidance).toEqual(expect.stringContaining(settingGuidance));
     expect(DETAILED_REPORTS_ON).toBe("Detailed lesson reports are on for this account: a lesson may carry a detailed " +
       "report, shown to the user with the lesson before asking.");
     // Another account keeps its own setting.
@@ -782,12 +785,18 @@ describe("detailed lesson reports on the connector", () => {
     await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: true }, "auth0|on");
     const inspected = await manage({ action: "inspect" }, "auth0|on");
     const question = "May AskRigor send a bug report about this correction, or would you like to clarify something first?";
+    const mechanism = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers.";
     for (const instructions of [inspected.structuredContent?.next_step, textOnly(inspected)[0]]) {
+      expect(instructions).toContain(mechanism);
+      expect(instructions).toContain("general_lesson (up to 600 characters)");
+      expect(instructions).toContain("synthetic_regression_example (up to 1,200 characters)");
       expect(instructions).toContain(`show the deidentified report and its details in your reply and ask them directly: "${question}"`);
       expect(instructions).toContain("Wait for their yes to that report before calling submit_lesson_candidate with it.");
       expect(instructions).toContain("Tell the person what the submission returned");
     }
-    expect(textOnly(await manage({ action: "inspect" }, "auth0|off")).join("\n")).not.toContain(question);
+    const off = textOnly(await manage({ action: "inspect" }, "auth0|off")).join("\n");
+    expect(off).not.toContain(question);
+    expect(off).not.toContain(mechanism);
 
     const correction = {
       retracted: "Every trial found a benefit.",
@@ -809,7 +818,10 @@ describe("detailed lesson reports on the connector", () => {
     expect(textOnly(finalized)[0]).toContain(question);
     const notes = (finalized.structuredContent?.notes as string[] | undefined) ?? [];
     const followUp = notes.find((note) => note.startsWith("When the user agrees to send the correction report"));
-    expect(followUp).toBeDefined();
+    expect(followUp).toContain(mechanism);
+    expect(followUp).toContain("general_lesson (up to 600 characters)");
+    expect(followUp).toContain("synthetic_regression_example (up to 1,200 characters)");
+    expect(JSON.stringify(finalized.structuredContent?.caveats)).not.toContain(mechanism);
     expect(followUp).toContain("pass its preventing_rule and any missing_rule exactly as shown to submit_lesson_candidate");
     expect(followUp).toContain("Include the candidate ID when the receipt gives one.");
     expect(textOnly(finalized)[0]).toContain(followUp);

@@ -91,11 +91,18 @@ const pageRequirements = [
     fragments: [
       // Claude's connector signs in through its own route; ChatGPT's is /mcp (the review of 12 Nov 2026).
       "paste this address: <code>https://mcp.askrigor.com/mcp/claude</code>",
-      "use ChatGPT's address, <code>https://mcp.askrigor.com/mcp</code>",
+      "paste <code>https://mcp.askrigor.com/mcp</code>",
+      '<a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>',
+      "<b>Add custom MCP server</b>",
+      "<b>I understand and want to continue</b>",
+      '<h3 id="chatgpt-risk">',
+      "<b>OAuth</b>",
+      "Start a new chat.",
       "<code>https://mcp.askrigor.com/mcp/gemini</code>",
       '<a href="/sign-in-help">If Gemini shows a sign-in error</a>',
       "Add custom connector",
-      "coming to ChatGPT's app directory",
+      "We've added AskRigor on free ChatGPT",
+      "The directory listing will make adding it easier.",
       "doesn't diagnose, treat or prescribe"
     ]
   },
@@ -152,6 +159,12 @@ const pageRequirements = [
       "Neither answer is medical advice",
       '<link rel="stylesheet" href="/assets/compare.css">'
     ]
+  },
+  {
+    path: "how-well-it-works/index.html",
+    title: "How well AskRigor catches errors | AskRigor",
+    canonical: "https://askrigor.com/how-well-it-works",
+    fragments: ["<h1>How well AskRigor catches errors</h1>", "<h2>What this means for you</h2>"]
   },
   {
     // The cautions the owner approved for the "How to research" page (owner answer 365 1a, Inbox 19 Nov 2026): the
@@ -223,7 +236,8 @@ const commonFragments = [
   '<li><a href="/add">Add AskRigor</a></li>',
   '<li><a href="/roadmap">Roadmap</a></li>',
   // The menu item for the cautions page (owner answer 365 1a, 19 Nov 2026).
-  '<li><a href="/how-to-research">How to research</a></li>',
+  '<li><a href="/how-to-research">How to research</a></li>' +
+    '<li><a href="/how-well-it-works">How well it works</a></li>',
   'aria-label="Footer navigation"'
 ] as const;
 
@@ -289,6 +303,10 @@ function validateHtml(path: string, html: string, requirement: (typeof pageRequi
   const errors: string[] = [];
   const add = (message: string) => errors.push(pathError(path, message));
 
+  const closingHtml = /<\/html>/iu.exec(html);
+  if (closingHtml === null || html.slice(closingHtml.index + closingHtml[0].length).trim() !== "") {
+    add("must end with </html> followed only by whitespace");
+  }
   if (!/<html\s+lang="en">/i.test(html)) add('must set lang="en"');
   if (!html.includes('<meta name="viewport" content="width=device-width, initial-scale=1">')) add("must include viewport metadata");
   if (!/<meta name="description" content="[^"\n]+">/i.test(html)) add("must include a nonempty description");

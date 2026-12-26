@@ -6,11 +6,12 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import {
-  coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
+  coreSectionNames, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
   protocolSections,
 } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { undoOwnerAnswer193Hrp, undoOwnerQuestion149Hrp, undoOwnerQuestion161Hrp, undoReadDepth } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Independent of the recorded edit fixture: the owner's two approved sentences of 2026-10-22, word for word (answer
 // "161a", from lesson #49), where they go, the lesson's three invented cases as stress cases, and the revision note.
@@ -171,10 +172,7 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
     await expect(undoOwnerQuestion149Hrp(current)).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(current, "hrp"))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.51", revisionDate: "2026-12-02",
-      sha256: "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463",
-    });
+    await expectCurrentProtocol("hrp", await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8"));
   });
 
   it("adds SocialMediaWholeThreadAudit as a Critical rule holding the two approved sentences word for word and nothing else", async () => {
@@ -222,7 +220,7 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
     }
   });
 
-  it("is outside the core, in a runtime section of one page that load_protocol serves with the rule, and the core is unchanged", async () => {
+  it("is outside the core, in a runtime section of one page that load_protocol serves with the rule, and the historical group is unchanged", async () => {
     expect(coreSectionNames("hrp")).not.toContain(RULE.section);
     const bytes = await readFile(new URL("protocols/HRP_Full.xml", ROOT));
     const { sections, text } = await loadProtocolSectionSnapshot("hrp");
@@ -253,7 +251,9 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
       // The core still loads as one page, without the rule.
       const core = sections.filter(({ core: isCore }) => isCore)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "core" } });
+      // Read the live legacy core group explicitly.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       for (const sentence of RULE.sentences) expect(normalize(core)).not.toContain(sentence);

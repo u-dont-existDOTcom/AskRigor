@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { communityReadingNotes } from "../apps/research-mcp/src/community-reading.js";
 
 import {
   communitySkipCaveat, finalizeResearch, forumThreadDigest, type FinalizeResearchOutput
@@ -93,6 +94,23 @@ describe("a community declared searched or read needs this call's receipt for it
     expect(receiptNotes(check([forum], [read(FORUM_THREAD)]))).toEqual([]);
   });
 
+  it("counts a signed general web page only when the reader declares a community discussion", () => {
+    const article = "https://journal.example.net/briefs/transport-policy";
+    const articleRead = sign("forum_thread_read", { u: forumThreadDigest(article), w: forumPageDigest(article),
+      v: "page", n: 1731, pv: "0", pa: "0", e: "1" });
+    const search = entry("Shrub Forum", "forum", { access_boundary: "no_relevant_results", url: "https://forum.example.org/" });
+    const notes = advisoryNotes(check([search], [articleRead])).join("\n");
+    expect(notes).toContain("No forum thread was read.");
+    expect(notes).not.toContain("community_leads is missing: this research read");
+
+    const threadRead = sign("forum_thread_read", { u: forumThreadDigest(FORUM_THREAD), w: forumPageDigest(FORUM_THREAD),
+      v: "page", n: 1623, pv: "0", pa: "0", e: "1" });
+    const declared = entry("Shrub Forum", "forum", { threads_read: [{ url: FORUM_THREAD }] });
+    const discussion = advisoryNotes(check([declared], [articleRead, threadRead])).join("\n");
+    expect(discussion).toContain("Forum evidence rests on 1 thread read in 1 community.");
+    expect(discussion).not.toContain("Forum evidence rests on 2 threads");
+  });
+
   // The review of 5 Nov 2026: a subreddit is read from its name exactly, in any case, with its address or a slash before
   // it, and a search the host answered WEBSITE_FORMAT_CHANGED is a search of its subreddit.
   it("reads a subreddit's name in any case, with its reddit.com address or a slash before it", () => {
@@ -158,14 +176,14 @@ describe("a community declared searched or read needs this call's receipt for it
     const toEnd = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 12, v: "reddit", e: "1" });
     const partWay = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 12, v: "reddit", e: "0" });
     const step = (given: string, verified: string, label: string) => `source_reading gives ${THREAD} the reading ` +
-      `${given} (${given === "full_text_audited" ? AUDITED : given === "full_text_read" ? "full text read" : "part of the text read"}), ` +
+      `${given} (${given === "full_text_audited" ? AUDITED : given === "full_text_read" ? "full text read, not audited" : "part of the text read, not audited"}), ` +
       `more than this call's receipts show: this check verifies ${verified} (${label}). Remove the source_reading entry ` +
       `claiming ${given} for ${THREAD}, or change its reading to ${verified}, with the answer's words saying so, in its ` +
       "language, copied into its quote.";
     // An audit claimed of a thread, read_depth left out: it claims more than the thread's read, under read_depth.
     const audited = thread("full_text_audited", toEnd);
     expect(audited.status).toBe("not_ready");
-    expect(audited.next_steps).toEqual([step("full_text_audited", "full_text_read", "full text read")]);
+    expect(audited.next_steps).toEqual([step("full_text_audited", "full_text_read", "full text read, not audited")]);
     // Read to its end, it is fully read, and shown.
     const plain = thread("full_text_read", toEnd);
     expect(plain.next_steps).toEqual([]);
@@ -173,11 +191,11 @@ describe("a community declared searched or read needs this call's receipt for it
       shown: true });
     // A receipt from before the reader said counts as part-way, the under-claim (the fourth check of 5 Nov 2026).
     expect(thread("full_text_read", read(THREAD)).next_steps)
-      .toEqual([step("full_text_read", "partial_text", "part of the text read")]);
+      .toEqual([step("full_text_read", "partial_text", "part of the text read, not audited")]);
     expect(thread("partial_text", read(THREAD)).next_steps).toEqual([]);
     expect(thread("full_text_read", toEnd, "full_text_read").next_steps).toEqual([]);
     // Read part-way, it is part read: a full reading claims more, and read_depth full_text_read is refused.
-    expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read")]);
+    expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read, not audited")]);
     expect(thread("partial_text", partWay).next_steps).toEqual([]);
     const redditPart = (claims: Record<string, string>) =>
       sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 4, v: "reddit", ...claims });
@@ -189,7 +207,7 @@ describe("a community declared searched or read needs this call's receipt for it
     // A last page establishes an endpoint, but cannot vouch for preceding pages supplied to this check.
     for (const incomplete of [[last], [start, last], [middle, last]]) {
       expect(thread("full_text_read", incomplete).next_steps).toEqual([
-        step("full_text_read", "partial_text", "part of the text read")
+        step("full_text_read", "partial_text", "part of the text read, not audited")
       ]);
       expect(thread("partial_text", incomplete).next_steps).toEqual([]);
     }
@@ -285,4 +303,22 @@ describe("a community declared searched or read needs this call's receipt for it
     expect(asSource.next_steps).toHaveLength(1);
     expect(asSource.next_steps[0]?.slice(0, unreceipted.length)).toBe(unreceipted);
   });
+});
+
+it("binds reviewed and used counts to the exact returned result", () => {
+  const video = "localVideoX";
+  const page = FORUM_THREAD;
+  const receipts = [
+    { index: 0, kind: "youtube_video_audit" as const, claims: { video, records: "400", ret: "5" } },
+    { index: 1, kind: "forum_thread_read" as const, claims: { v: "page", w: forumPageDigest(page) } },
+  ];
+  const watched = { source: `video:${video}`, receipt_index: 0, records_read: 3, reports_used: 1 };
+  const read = { source: page, receipt_index: 1, records_read: 2, reports_used: 1 };
+  expect(communityReadingNotes([watched, read], receipts)).toEqual([
+    "community_reading[0] verifies 5 returned records. The reading AI reports reviewing 3 records and using 1 eligible firsthand reports.",
+    "community_reading[1] verifies one web page with no verified record count. The reading AI reports reviewing 2 records and using 1 eligible firsthand reports.",
+  ]);
+  expect(communityReadingNotes([{ ...watched, records_read: 400 }, { ...read, source: `${page}?page=2` }], receipts))
+    .toEqual(["community_reading[0] counts more reports than records reviewed, or more records reviewed than this result returned.",
+      "community_reading[1] does not match the source covered by its receipt."]);
 });

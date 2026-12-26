@@ -1,4 +1,8 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -10,11 +14,16 @@ import {
   prepareResearchContributionProposal,
   promotionFailureCode,
   sha256,
+  type CanonicalIdentityReader,
   type ContributionPrivacyBoundary,
   type LivingEvidenceContribution,
   type ResearchContributionProposalRecord,
 } from "../packages/evidence-repository/src/index.js";
-import { createResearchContributionReviewHandler } from
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
+import { createResearchContributionReviewHandler, researchContributionReviewRuntimeOutputSchema } from
   "../apps/research-mcp/src/research-contribution-review-tool.js";
 
 const NOW = "2026-09-01T03:00:00.000Z";
@@ -30,10 +39,10 @@ const PRIVACY_BOUNDARY: ContributionPrivacyBoundary = {
   communityDataPersisted: false,
 };
 
-function fixture() {
+function fixture(payload = sourceAnalysis()) {
   const prepared = prepareResearchContributionProposal(
     "SOURCE_ANALYSIS",
-    sourceAnalysis(),
+    payload,
   );
   const proposal: ResearchContributionProposalRecord = {
     proposalId: "77777777-7777-4777-a777-777777777777",
@@ -140,8 +149,23 @@ describe("research contribution owner review", () => {
 
     const forbidden = await handler({ action: "inspect" }, auth("auth0|other"));
     expect(forbidden.structuredContent).toMatchObject({
-      error: { code: "insufficient_scope" },
+      error: { code: "owner_reviewer_required" },
     });
+    expect(forbidden._meta?.["mcp/www_authenticate"]).toBeUndefined();
+    const wrongBoth = auth("auth0|other");
+    wrongBoth.authInfo.scopes = ["research:use"];
+    const both = await handler({ action: "inspect" }, wrongBoth);
+    expect(both.structuredContent).toMatchObject({
+      error: { code: "owner_reviewer_required", message: expect.stringContaining("cases:review") },
+    });
+    expect(both._meta?.["mcp/www_authenticate"]).toBeUndefined();
+    const missingScope = auth(OWNER);
+    missingScope.authInfo.scopes = ["research:use"];
+    const scope = await handler({ action: "inspect" }, missingScope);
+    expect(scope.structuredContent).toMatchObject({
+      error: { code: "insufficient_scope", message: expect.stringContaining("Do not reconnect or retry authorization") },
+    });
+    expect(scope._meta?.["mcp/www_authenticate"]).toBeUndefined();
 
     const accepted = await handler({
       action: "accept",
@@ -160,6 +184,228 @@ describe("research contribution owner review", () => {
       },
     });
     expect(JSON.stringify(accepted)).not.toContain("accountKey");
+  });
+});
+
+describe("exact owner review proposal paging through the registered tool", () => {
+  type Page = NonNullable<z.infer<typeof researchContributionReviewRuntimeOutputSchema>["proposalPage"]>;
+  function largeFixture() {
+    const payload = sourceAnalysis();
+    // Valid submitted content with escaped characters and multi-byte Unicode, no private data.
+    const content = 'Synthetic evidence: "café" — 日本語 🌍\\n'.repeat(2_200);
+    payload.analysis.sections[0]!.content = content;
+    payload.analysis.declaredWholeTextSha256 = sha256(content);
+    return fixture(payload);
+  }
+
+  function registered(service: ResearchContributionReviewService) {
+    let review!: (input: Record<string, unknown>, extra?: unknown) => Promise<CallToolResult>;
+    let output!: z.ZodType;
+    registerTools({
+      registerTool(name: string, config: { outputSchema: z.ZodType }, execute: typeof review) {
+        if (name === "review_research_contribution") { review = execute; output = config.outputSchema; }
+      },
+    } as unknown as McpServer, { researchContributionReviewService: service, allowedReviewerSubjects: new Set([OWNER]),
+      additionalFindingsReviewerSubjects: new Set(["auth0|delegated"]), findingsLibrary: false, mcpSurface: "/mcp/claude" });
+    return { review, output };
+  }
+
+  it.each([false, true])("reassembles every exact byte within the actual client limit (ChatGPT=%s)", async (chatGpt) => {
+    const { proposal, service } = largeFixture();
+    const { review, output } = registered(service);
+    const extra = { ...auth(OWNER), ...(chatGpt ? { _meta: { "openai/locale": "en" } } : {}) };
+    const expected = await service.inspect(proposal.proposalId);
+    let response = await review({ action: "inspect" }, extra);
+    let bytes = 0;
+    let joined = "";
+    let hash = "";
+    let count = 0;
+    while (true) {
+      expect(response.isError).not.toBe(true);
+      expect(output.safeParse(response.structuredContent).success).toBe(true);
+      if (chatGpt) {
+        expect(Buffer.byteLength(JSON.stringify(response))).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      } else {
+        const views = clientViewBytes(response, "review_research_contribution");
+        expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+        expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+      }
+      expect(response.structuredContent).not.toHaveProperty("proposal");
+      const page = response.structuredContent!.proposalPage as Page;
+      expect(page.proposalId).toBe(proposal.proposalId);
+      expect(page.payloadSha256).toBe(proposal.payloadSha256);
+      expect(page.byteStart).toBe(bytes);
+      if (hash) expect(page.viewSha256).toBe(hash);
+      hash = page.viewSha256;
+      expect(page.json).not.toContain("\ufffd");
+      if (!chatGpt) {
+        const copy = response.content.at(-1);
+        expect(copy?.type).toBe("text");
+        if (copy?.type === "text") expect(JSON.parse(copy.text).proposalPage).toEqual(page);
+      }
+      joined += page.json;
+      bytes += Buffer.byteLength(page.json);
+      expect(page.byteEndExclusive).toBe(bytes);
+      expect(++count).toBeLessThan(150);
+      expect(page.guidance).toContain("First byteStart must be 0");
+      expect(page.guidance).toContain("each next byteStart must equal the previous byteEndExclusive");
+      expect(page.guidance).toContain("the last byteEndExclusive must equal totalBytes");
+      if (!page.next) {
+        expect(page.nextCall).toBeUndefined();
+        expect(bytes).toBe(page.totalBytes);
+        break;
+      }
+      // A structured-only client has no summary text. Use exactly the call the data part returned.
+      expect(page.guidance).toContain("Call review_research_contribution with proposalPage.nextCall exactly as given");
+      expect(page.nextCall).toEqual({ action: "status", proposalId: page.proposalId, later_inputs: { reviewPage: page.next } });
+      response = await review(page.nextCall!, extra);
+    }
+    expect(count).toBeGreaterThan(1);
+    expect(createHash("sha256").update(joined, "utf8").digest("hex")).toBe(hash);
+    expect(JSON.parse(joined)).toEqual(expected);
+    expect(JSON.parse(joined).payload).toEqual(proposal.payload);
+    expect((await service.inspect(proposal.proposalId))?.status).toBe("PENDING_REVIEW");
+  });
+
+  it("keeps small results unchanged; rejects unauthorized, stale or decision-bearing continuations without mutation", async () => {
+    const small = fixture();
+    const expected = {
+      content: [{ type: "text" as const, text: "Loaded the proposal for owner review; it remains non-authoritative and pending." }],
+      structuredContent: { ok: true, outcome: "pending_review",
+        proposal: await small.service.inspect(small.proposal.proposalId), canonicalEvidenceChangedByThisCall: false },
+    };
+    for (const chatGpt of [false, true]) {
+      const extra = { ...auth(OWNER), ...(chatGpt ? { _meta: { "openai/locale": "en" } } : {}) };
+      const smallResult = await registered(small.service).review({ action: "inspect" }, extra);
+      expect(smallResult).toEqual(resultForClient("review_research_contribution", expected, chatGpt));
+    }
+    const { proposal, service, store } = largeFixture();
+    const { review } = registered(service);
+    const first = await review({ action: "inspect" }, auth(OWNER));
+    const page = first.structuredContent!.proposalPage as Page;
+    expect(page.next).toBeDefined();
+    const continuation = { action: "status", proposalId: proposal.proposalId, later_inputs: { reviewPage: page.next } };
+    for (const owner of ["auth0|other", "auth0|delegated"]) {
+      expect((await review(continuation, auth(owner))).isError).toBe(true);
+    }
+    expect((await review({ ...continuation, action: "accept", expectedPayloadSha256: proposal.payloadSha256,
+      reason: "Must not record a decision from a page request." }, auth(OWNER))).isError).toBe(true);
+    expect((await service.inspect(proposal.proposalId))?.status).toBe("PENDING_REVIEW");
+    const wrongOffset = { ...continuation, later_inputs: { reviewPage: { ...page.next!, byteStart: page.totalBytes } } };
+    expect((await review(wrongOffset, auth(OWNER))).structuredContent).toMatchObject({
+      error: { code: "invalid_request", message: expect.stringContaining("marker check does not match") },
+    });
+    const exact = Buffer.from(JSON.stringify(await service.inspect(proposal.proposalId)), "utf8");
+    // A wrong but valid scalar boundary must still be refused by the transcription check.
+    let changedOffset = page.next!.byteStart + 1;
+    while ((exact[changedOffset]! & 0xc0) === 0x80) changedOffset++;
+    expect(changedOffset).toBeLessThan(exact.length);
+    for (const marker of [
+      { ...page.next!, byteStart: changedOffset },
+      { ...page.next!, mode: "decision" },
+      { ...page.next!, check: (page.next!.check[0] === "0" ? "1" : "0") + page.next!.check.slice(1) },
+      { ...page.next!, viewSha256: (page.viewSha256[0] === "0" ? "1" : "0") + page.viewSha256.slice(1) },
+    ]) {
+      expect((await review({ ...continuation, later_inputs: { reviewPage: marker } }, auth(OWNER))).structuredContent)
+        .toMatchObject({ error: { code: "invalid_request", message: expect.stringContaining("marker check does not match") } });
+    }
+    // Recompute a valid check for a deliberately invalid offset: this exercises the independent UTF-8 guard.
+    const middle = exact.findIndex((byte) => (byte & 0xc0) === 0x80);
+    expect(middle).toBeGreaterThan(0);
+    const middleMarker = { ...page.next!, byteStart: middle,
+      check: crc32(Buffer.from(JSON.stringify([page.viewSha256, middle, page.next!.mode]), "utf8")).toString(16).padStart(8, "0") };
+    expect((await review({ ...continuation, later_inputs: { reviewPage: middleMarker } }, auth(OWNER))).structuredContent)
+      .toMatchObject({ error: { code: "invalid_request", message: expect.stringContaining("page offset is invalid") } });
+    store.seed({ ...proposal, createdAt: "2026-09-01T02:58:00.000Z" });
+    const stale = await review(continuation, auth(OWNER));
+    expect(stale.structuredContent).toMatchObject({ error: { code: "payload_mismatch" } });
+    const restarted = await review({ action: "status", proposalId: proposal.proposalId }, auth(OWNER));
+    expect((restarted.structuredContent!.proposalPage as Page).byteStart).toBe(0);
+    expect((restarted.structuredContent!.proposalPage as Page).viewSha256).not.toBe(page.viewSha256);
+  });
+
+  it("rereads canonical preflight for every pending page but continues the accepted store view without it", async () => {
+    const { proposal, service } = largeFixture();
+    const payload = proposal.payload as LivingEvidenceContribution;
+    const state: Awaited<ReturnType<CanonicalIdentityReader["readCanonicalIdentity"]>> = {
+      idempotency: null, manifests: [], run: null, topics: [], questions: [], frontiers: [], lanes: [],
+      contributionIds: [], passIds: [], candidates: [], candidateVersions: [], trails: [], trailVersions: [],
+      identifierCandidates: [], sourceVersions: [], freshnessPolicies: [], analysisVersionIds: [], claims: [],
+      topicLink: null, receiptVersions: [],
+      sourceFamilies: [{
+        familyId: "33333333-3333-4333-a333-333333333333", sourceKind: "study", identityHash: "2".repeat(64),
+        displayTitle: "A canonical title the payload does not repeat", identifiers: [{ scheme: "doi", value: "10.0000/owner-review" }],
+      }],
+      analyses: [{
+        analysisId: payload.analysis.analysisId, analysisKind: "study_method_audit", topicId: null,
+        sourceFamilyId: "33333333-3333-4333-a333-333333333333",
+      }],
+    };
+    let reads = 0;
+    const canonical: CanonicalIdentityReader = { readCanonicalIdentity: async () => { reads++; return state; } };
+    const review = createResearchContributionReviewHandler({ service, canonical, allowedReviewerSubjects: new Set([OWNER]) });
+    const expected = await service.inspect(proposal.proposalId, { canonical });
+    expect(expected?.preflight).not.toBeNull();
+    expect(expected?.related.canonical).not.toBeNull();
+    reads = 0;
+    async function collect(first: CallToolResult, mode: "inspect" | "decision") {
+      let response = first;
+      let json = "";
+      let count = 0;
+      for (;;) {
+        expect(response.isError).not.toBe(true);
+        const page = response.structuredContent!.proposalPage as Page;
+        expect(page.byteStart).toBe(Buffer.byteLength(json, "utf8"));
+        json += page.json;
+        expect(++count).toBeLessThan(150);
+        if (!page.next) {
+          expect(page.byteEndExclusive).toBe(page.totalBytes);
+          break;
+        }
+        expect(page.next.mode).toBe(mode);
+        const nextCall = page.nextCall!;
+        // This is the handler below the registered later_inputs adapter, so flatten that same one field.
+        response = await review({ action: nextCall.action, proposalId: nextCall.proposalId,
+          reviewPage: nextCall.later_inputs.reviewPage }, auth(OWNER));
+      }
+      expect(count).toBeGreaterThan(1);
+      return { view: JSON.parse(json), count };
+    }
+    const pending = await collect(await review({ action: "inspect", proposalId: proposal.proposalId }, auth(OWNER)), "inspect");
+    expect(pending.view).toEqual(expected);
+    expect(reads).toBe(pending.count);
+    reads = 0;
+    const accepted = await collect(await review({ action: "accept", proposalId: proposal.proposalId,
+      expectedPayloadSha256: proposal.payloadSha256, reason: "Reviewed every byte." }, auth(OWNER)), "decision");
+    expect(accepted.view).toEqual(await service.inspect(proposal.proposalId));
+    expect(accepted.view).toMatchObject({ status: "ACCEPTED", preflight: null, related: { canonical: null },
+      promotion: { status: "PENDING" } });
+    expect(reads).toBe(0);
+    expect((await service.inspect(proposal.proposalId, { canonical }))?.preflight).not.toBeNull();
+    expect(reads).toBe(1);
+  });
+
+  it("pages a large decision acknowledgement with read-only status, preserving the promotion intent", async () => {
+    const { proposal, service } = largeFixture();
+    const { review } = registered(service);
+    let response = await review({ action: "accept", proposalId: proposal.proposalId,
+      expectedPayloadSha256: proposal.payloadSha256, reason: "Reviewed every byte." }, auth(OWNER));
+    expect(response.structuredContent?.outcome).toBe("accepted_pending_promotion");
+    let joined = "";
+    for (let i = 0; i < 150; i++) {
+      expect(response.isError).not.toBe(true);
+      const page = response.structuredContent!.proposalPage as Page;
+      expect(page.byteStart).toBe(Buffer.byteLength(joined));
+      joined += page.json;
+      if (!page.next) break;
+      expect(page.next.mode).toBe("decision");
+      response = await review({ action: "status", proposalId: page.proposalId, later_inputs: { reviewPage: page.next } }, auth(OWNER));
+    }
+    const accepted = JSON.parse(joined);
+    expect(accepted).toMatchObject({ status: "ACCEPTED", promotion: { status: "PENDING" } });
+    expect(accepted).toEqual(await service.inspect(proposal.proposalId));
+    expect(accepted.payload).toEqual(proposal.payload);
   });
 });
 

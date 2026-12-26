@@ -38,6 +38,7 @@ import {
   FORM_PEOPLE_USE,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
+  LEARN_MODE_ON_OWN_AI,
   LEARN_MODE_REPLY,
   LEARN_MODE_UNAVAILABLE,
   LIGHT_LANE_PLANNED,
@@ -1025,6 +1026,52 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const spent = await plan({ allocation: [{ task: 1, minutes: 5 }], done: [1] });
     expect(spent.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
     expect(text(spent)).toContain("1. Read the 2018 cohort's full text: could change the conclusion; about 1 to 3 min (done).");
+  });
+
+  it.each(["/mcp", "/mcp/claude"] as const)("teaches the outside-health video input before the first planned reading on %s", async (surface) => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect(surface, "auth0|person");
+    const physics = "What claims does a video make about falling objects?";
+    const video = { task: "Extract claims from the specified video, with time links", kind: "video_claims",
+      could_change: "conclusion" } as const;
+    const guidance = 'For each recommended video-claims task, if you use extract_youtube_video_claims, for a question outside health set later_inputs.claim_domain: "other" before its first reading; the default looks for health claims only, and each reading counts the whole video against the shared daily limit.';
+    const plan = async (overrides: Partial<ResearchMenuInput> = {}) => {
+      const result = await manage({ action: "plan_research", later_inputs: { researchMenu: menu({
+        research_target: physics, tasks: [video], steering_could_help: false, ...overrides,
+      }) } });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toMatchObject({ ok: true });
+      return result;
+    };
+    const note = (result: Awaited<ReturnType<typeof plan>>, expected: boolean) => {
+      const step = (result.structuredContent as { next_step: string }).next_step;
+      if (expected) {
+        expect(text(result).split(guidance)).toHaveLength(2);
+        expect(step.split(guidance)).toHaveLength(2);
+      } else {
+        expect(text(result)).not.toContain(guidance);
+        expect(step).not.toContain(guidance);
+      }
+    };
+    const first = await plan();
+    expect(first.structuredContent).toMatchObject({ researchMenu: { next: "go_on",
+      tasks: [expect.objectContaining({ kind: "video_claims" })], recommended: [{ task: 1, minutes: expect.any(Number) }] } });
+    note(first, true);
+    // The server does not guess the domain from words. On a health question the instruction is conditional.
+    note(await plan({ research_target: "What health claims about exercise does the video make?" }), true);
+    note(await plan({ lane: "light" }), true);
+    note(await plan({ tasks: [video, { ...video, task: "Extract claims in the other specified video" }] }), true);
+    note(await plan({ tasks: [{ ...video, kind: "video_comments" }] }), false);
+    note(await plan({ tasks: [video, TASKS[0]!], done: [1] }), false);
+    const ask = await plan({ steering_could_help: true, steering_choice: "Which video do you mean?" });
+    expect(ask.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
+    note(ask, false);
+    const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN });
+    const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
+    const held = await plan({ plain_answer_receipt: receipt });
+    expect(held.structuredContent).toMatchObject({ researchMenu: { target_matches_plain_answer: false } });
+    note(held, false);
   });
 
   it("checks the research target against the plain answer's through the connector (AskRigor#434)", async () => {
@@ -3190,12 +3237,34 @@ describe("learn mode's words and record (owner answer 303a)", () => {
     expect(LEARN_MODE_ON).toBe("Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how " +
       "many minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to " +
       "its own planning call. Say \"learn mode off\" to stop and delete them.");
-    expect(LEARN_MODE_OFF).toBe("Learn mode is off, and what was kept of this account's menu choices is deleted.");
+    expect(LEARN_MODE_OFF).toContain("Learn mode is off, and the saved learn-mode history is deleted.");
+    expect(LEARN_MODE_OFF).toContain("chat or provider");
+    expect(LEARN_MODE_OFF).toContain("Delete my entire research record");
     expect(LEARN_MODE_UNAVAILABLE).toBe("Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
       "kept or changed.");
+    // ASKRIGOR_OWN_AI_PLANNER dev: the same, with the account's own AI's planning request in place of AskRigor's call.
+    expect(LEARN_MODE_ON_OWN_AI).toContain("the planning request it gives your own AI. AskRigor sends your choices " +
+      "and reasons in the planning tool result to your app");
+    expect(learnModeInspectSentence(true, 3, true)).toContain("your existing history is included automatically");
+    expect(learnModeInspectSentence(true, 3)).toContain("for its own planning call, and turning it off");
     expect(learnModeInspectSentence(true, 3)).toContain("AskRigor keeps 3 of its menu choices (the newest 20 at most");
     expect(learnModeInspectSentence(true, undefined)).toContain("AskRigor keeps its menu choices");
     expect(learnModeInspectSentence(false, 0)).toContain("Learn mode is off for this account");
+  });
+
+  it("discloses the caller's copy in the dev menu and inspect before or after consent", () => {
+    for (const on of [false, true]) {
+      expect(learnModeLine(on, true)).toContain("tool result to your app");
+      expect(learnModeLine(on, true)).toContain("only the saved learn-mode history");
+      for (const shown of [learnModeLine(on, true), learnModeInspectSentence(on, 1, true)]) {
+        expect(shown).toContain("both start on for development accounts");
+        expect(shown).toContain("Keep my full call log");
+        expect(shown).toContain("Delete my entire research record");
+        expect(shown).toContain("set Keep my research record to Off so nothing new is saved");
+        expect(shown).not.toContain("turn recording off");
+      }
+      expect(learnModeInspectSentence(on, 1, true)).toContain("chat or provider");
+    }
   });
 
   it("adds the line after the styles' line and the rule beside STYLE_REPLY only when asked to, and nothing else", () => {

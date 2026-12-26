@@ -10,6 +10,7 @@ import {
   researchFrontierContributionSchema,
   stableJson,
   type AtlasFindingPromotionFailure,
+  type AtlasFindingPromotionResult,
   type ResearchContributionPromotionFailure,
 } from "@askrigor/evidence-repository";
 import { getProtocolManifest } from "@askrigor/protocol";
@@ -18,6 +19,8 @@ import { z } from "zod";
 
 import { createValidatedStudyAuditContribution } from "./actions/study-audit-reuse.js";
 import { studyMethodAuditReceiptSchema } from "./actions/study-method-audit.js";
+import { devAccountKeysFromEnv } from "./config.js";
+import { researchRecordGrouping } from "./research-record-capture.js";
 
 const MAX_IMPORT_BYTES = 64 * 1_024 * 1_024;
 
@@ -97,7 +100,11 @@ async function main(): Promise<void> {
     );
   }
   const config = adminConfig(process.env);
-  const repository = new PostgresEvidenceRepository(config);
+  const repository = new PostgresEvidenceRepository({
+    ...config,
+    ...(command === "migrate" && process.env.ASKRIGOR_DEV_ACCOUNT_KEYS !== undefined
+      ? { devAccountReferences: devAccountKeysFromEnv(), groupHistoricalResearchCall: researchRecordGrouping } : {}),
+  });
   try {
     if (command === "migrate") {
       await repository.migrate();
@@ -183,38 +190,79 @@ async function main(): Promise<void> {
 }
 
 /**
- * Atlas phase 2: promotes the owner's oldest pending Atlas intent, strictly first in, first out, with at most one
- * promotion per activation (choice 7). An intent whose canonical write conflicts ends FAILED with its fixed code, named
- * as it happens, and the next one is tried; receipts hold only ids and hashes.
+ * Leave two minutes of the five-minute service activation for the current transaction, count and cleanup.
+ * The monotonic process clock includes the contribution queue, not just the Atlas part of the activation.
  */
-async function promoteAtlasFindings(config: ReturnType<typeof adminConfig>): Promise<void> {
-  const runner = new AtlasFindingPromotionRunner(new PostgresAtlasPromotionStore(config));
+const ATLAS_PROMOTION_START_LIMIT_MS = 180_000;
+
+/** Drain the owner's Atlas queue, oldest first, using one existing atomic runner pass per intent. */
+export async function promoteAtlasFindings(config: ReturnType<typeof adminConfig>, runtime: {
+  queue?: { runner: Pick<AtlasFindingPromotionRunner, "promoteNext" | "close">; countPending(): Promise<number> };
+  now?: () => number;
+  receipt?: typeof writeReceipt;
+} = {}): Promise<void> {
+  let queue = runtime.queue;
+  if (queue === undefined) {
+    const store = new PostgresAtlasPromotionStore(config);
+    queue = { runner: new AtlasFindingPromotionRunner(store), countPending: () => store.countPending() };
+  }
+  const { runner } = queue;
+  const now = runtime.now ?? (() => performance.now());
+  const receipt = runtime.receipt ?? writeReceipt;
+  const base = {
+    receipt_schema: "askrigor.living-evidence.admin-receipt.v1",
+    operation: "promote-accepted",
+    queue: "atlas_findings",
+    schema: config.schema,
+  };
+  const failureLine = ({ intentId, intentKind, publicNumber, failureCode }: AtlasFindingPromotionFailure) => ({
+    intent_id: intentId,
+    intent_kind: intentKind,
+    public_number: publicNumber,
+    failure_code: failureCode,
+  });
+  const seen = new Set<string>();
+  let promoted = 0;
+  let failed = 0;
+  let result: Exclude<AtlasFindingPromotionResult, { status: "failed" | "promoted" }> |
+    { status: "time_budget_reached" | "no_progress" | "error" } = { status: "time_budget_reached" };
+  let failure: { error: unknown } | undefined;
   try {
-    const failureLine = ({ intentId, intentKind, publicNumber, failureCode }: AtlasFindingPromotionFailure) => ({
-      intent_id: intentId,
-      intent_kind: intentKind,
-      public_number: publicNumber,
-      failure_code: failureCode,
-    });
-    const run = await runner.promoteAccepted({
-      onFailed: (failure) => writeReceipt({
-        receipt_schema: "askrigor.living-evidence.admin-receipt.v1",
-        operation: "promote-accepted",
-        queue: "atlas_findings",
-        status: "intent_failed",
-        schema: config.schema,
-        ...failureLine(failure),
-      }),
-    });
-    writeReceipt({
-      receipt_schema: "askrigor.living-evidence.admin-receipt.v1",
-      operation: "promote-accepted",
-      queue: "atlas_findings",
-      status: "complete",
-      schema: config.schema,
-      result: run.result,
-      failed: run.failed.map(failureLine),
-    });
+    try {
+      while (now() < ATLAS_PROMOTION_START_LIMIT_MS) {
+        const pass = await runner.promoteNext();
+        if (pass.status !== "promoted" && pass.status !== "failed") {
+          result = pass;
+          break;
+        }
+        const intentId = pass.status === "promoted" ? pass.receipt.intentId : pass.intentId;
+        if (seen.has(intentId)) {
+          result = { status: "no_progress" };
+          break;
+        }
+        seen.add(intentId);
+        if (pass.status === "failed") {
+          failed += 1;
+          receipt({ ...base, status: "intent_failed", ...failureLine(pass) });
+        } else {
+          promoted += 1;
+          receipt({ ...base, status: "intent_promoted", result: pass });
+        }
+      }
+    } catch (error) {
+      // The runner has abandoned the interrupted pass, leaving the head pending; never skip it.
+      failure = { error };
+      result = { status: "error" };
+    }
+    let pending: number | null = null;
+    try {
+      pending = await queue.countPending();
+    } catch (error) {
+      // If the database is unavailable, do not manufacture a remaining count or hide the original error.
+      failure ??= { error };
+    }
+    receipt({ ...base, status: failure === undefined ? "complete" : "failed", result, promoted, failed, pending });
+    if (failure !== undefined) throw failure.error;
   } finally {
     await runner.close();
   }

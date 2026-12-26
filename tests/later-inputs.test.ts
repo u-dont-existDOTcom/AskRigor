@@ -34,6 +34,34 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
+it("requires the correct later decision-map path even on direct execution", async () => {
+  for (const [tool, key] of [
+    ["validate_study_method_audit", "analysis_decision_map"],
+    ["validate_review_method_audit", "review_decision_map"],
+  ] as const) {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const wrapped = withLaterInputs(tool, z.object({ audit: z.unknown() }), execute);
+    const result = await wrapped.execute({ audit: { [key]: {} } });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain(key === "analysis_decision_map" ? "later_inputs.audit" : "later_inputs.review_decision_map");
+    expect(JSON.stringify(result.content)).toContain("results_matrix");
+    expect(execute).not.toHaveBeenCalled();
+  }
+});
+
+it("keeps record-only notes and research IDs out of the tool, its provider and the final check on all three handler paths", async () => {
+  for (const handler of [undefined, "validates", "merges"] as const) {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const wrapped = withLaterInputs("synthetic", z.object({ query: z.string() }), execute, {}, { handler });
+    for (const later_inputs of [{ research_note: "A conclusion from my prior call" }, { research_note: "x".repeat(8001) },
+      { research_note: { malformed: true } }, { research_id: "synthetic-id" }, { research_id: { malformed: true } },
+      { research_note: "My next step", research_id: "synthetic-id" }]) {
+      await wrapped.execute({ query: "test", later_inputs });
+      expect(execute.mock.lastCall).toEqual([{ query: "test" }, undefined]);
+    }
+  }
+});
+
 // The review of 5 Nov 2026: one bad key in later_inputs (a misspelt name, or a published input placed there) dropped
 // every later input of a final check, so an honest answer's source_reading went and the answer was held back, and a test
 // run's marker went and its card was saved. finalize_research now keeps the usable keys and drops only the bad ones.
@@ -58,6 +86,54 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   });
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
+
+  it("describes how to account for every marked area inside the later input only", () => {
+    const description = laterInputs.laterInputShape("finalize_research").audit_limits.description;
+    // It starts with what a marked area is and ends by saying nothing is held back.
+    expect(description?.startsWith("For each area a key source's method audit in this research marked (a limit, " +
+      "something it could not establish from the paper, or a program the paper does not describe): Beside the result")).toBe(true);
+    expect(description?.endsWith(" None of it holds the answer back.")).toBe(true);
+    for (const words of ["Beside the result", "most affect it", "every other marked area", "a few words",
+      "{source, area, quote}", "{source, area, reason}", "60"]) expect(description).toContain(words);
+    expect(finalizeResearchPublishedInputSchema({ relaxed: false }).properties).not.toHaveProperty("audit_limits");
+  });
+
+  it("names the later inputs and their exact fields in the finalization result text", async () => {
+    const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+      client.callTool({ name: "finalize_research", arguments: call({
+        source_reading: [READING], ai_readings: "caller", findings_save: "off",
+      }, { key_sources: [], receipts: [], answer_draft: "A synthetic observation." }) }));
+    const lines = text(result).split("\n");
+
+    for (const [input, fields] of [
+      ["material_identity", ["quote", "species_or_product", "variety_or_isolate", "batch", "sample", "assay",
+        "below_detection", "detection_limit", "numerical_comparison"]],
+      ["textual_absences", ["quote", "corpus", "terms", "coverage_limits", "documents", "identifier", "edition", "receipt"]],
+      ["reported_execution", ["reported_model", "runner_used", "runner_version", "reasoning"]],
+    ] as const) {
+      const line = lines.find((entry) => entry.includes(`later_inputs.${input}`));
+      expect(line, input).toBeDefined();
+      for (const field of fields) expect(line, input).toMatch(new RegExp(`\\b${field}\\b`, "u"));
+      if (input === "reported_execution") expect(line).toMatch(/^Run provenance\./u);
+    }
+  });
+
+  it("distinguishes supplied but rejected provenance from missing values in a passing MCP result", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    try {
+      const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+        client.callTool({ name: "finalize_research", arguments: call({
+          source_reading: [READING], ai_readings: "caller", findings_save: "off",
+          reported_execution: { runner_used: true, runner_version: "1.2/invalid", reasoning: "high" },
+        }, { reported_model: "invalid@model" }) }));
+      expect(result.structuredContent?.status).toMatch(/^ready/u);
+      const provenance = text(result).split("\n").find((line) => line.startsWith("Run provenance."));
+      expect(provenance).toContain("The surface reported reasoning high.");
+      expect(provenance).toContain("The surface provided a model and a runner version, which AskRigor did not accept.");
+      expect(provenance).not.toContain("The surface did not provide");
+      expect(provenance).not.toContain("invalid");
+    } finally { vi.unstubAllEnvs(); }
+  });
 
   it("drops only a misspelt key, naming it, and uses the rest", () => {
     const result = check({ source_reading: [READING], name_form: [{ form: "Samplia", query: "Samplia toxicity" }] });
@@ -197,19 +273,25 @@ describe("later_inputs (owner answer 189a)", () => {
         "candidate_list"]
         // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the discovery search.
         : operation.name === "survey_youtube_community" || operation.name === "search_reddit_threads" ? ["discovery"]
+        : operation.name === "extract_youtube_video_claims" ? ["claim_domain"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
         : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
         // AskRigor#527 (owner answer 424a): the open discovery search's mark, and its order.
         : operation.name === "search_pubmed" || operation.name === "search_clinical_trials" ? ["discovery", "sort"]
         // The owner regressions on #412's build: doi's newer form, with the "<" and ">" of older SICI-form DOIs.
-        : operation.name === "acquire_open_full_text" ? ["doi"]
+        : operation.name === "acquire_open_full_text" ? ["doi", "table_figures"]
+        : operation.name === "continue_open_full_text" ? ["table_figures", "study_checks"]
         // Owner answer 219b: the findings card's newer form, with each finding's YouTube-comments declaration.
         // Owner answer 237a: the source lines. Owner answer 249a: the study map. 5 Nov 2026: user_observations' newer form,
         // the leads people's reports raised, with the study search that followed each, and how each key source was read;
         // from the free Claude test of 5 Nov 2026, the name forms searched before a not-found claim, search_coverage's
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
-        : operation.name === "finalize_research" ? ["community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name", "search_coverage",
+        : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
+        : operation.name === "finalize_research" ? ["effect_review", "balance", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+          "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
+          // W49: the answer's words on each area a key study's method audit marked, notes only.
+          "audit_limits", "name_forms", "key_name", "search_coverage",
           // AskRigor#431: each listed video claim's status, a note only.
           "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
@@ -223,20 +305,24 @@ describe("later_inputs (owner answer 189a)", () => {
           // Atlas news, stage 1: the owner's news check's card, staged privately for the day's call.
           "news_card",
           // AskRigor#527 (owner answer 424a): whether the question was open, and what its discovery search turned up.
-          "open_discovery"]
+          "open_discovery",
+          // Owner answer 482c: the health-and-safety declaration.
+          "health_question"]
           : operation.name === "save_research_findings" ? ["findings_card"]
           // The recheck of 5 Nov 2026: a test run's audits are marked, so nothing of them is held for the review inbox.
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
-          : operation.name === "validate_review_method_audit" ? ["findings_save"]
+          : operation.name === "validate_review_method_audit" ? ["audit", "review_decision_map", "findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
-            : operation.name === "manage_research_access" ? ["keepFailedSearches", "sharedAnswer", "shareCode",
+            : operation.name === "manage_research_access" ? ["source_first", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
               "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",
               // Owner answers 413a and 412a: a dev account's test window for the two switches, and the AI's word that it
               // holds HRP's core.
-              "researchTrial", "hrpCoreHeld"]
-              : operation.name === "review_research_contribution" ? ["topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
+              "researchTrial", "hrpCoreHeld",
+              // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
+              "health_question"]
+              : operation.name === "review_research_contribution" ? ["reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
                 // Atlas news, stage 1: the day's payload, an item (or all) and a day, for the owner's news actions.
@@ -249,8 +335,8 @@ describe("later_inputs (owner answer 189a)", () => {
                 "dossierOverrideConflicts",
                 // Codex's fourth review of 17 Nov 2026: who shows a finding, which show_on_pages needs.
                 "shown_by",
-                // Atlas Release B: the owner's notice to acknowledge.
-                "personNotice"] : [];
+                // W60: reviewer records for a checked source, then Atlas Release B's notice to acknowledge.
+                "claimSource", "personNotice"] : [];
       expect(laterInputNames(operation.name)).toEqual(expected);
       // An MCP call always carries its request context; an empty one stands in for it here.
       const result = await operation.execute({ later_inputs: { synthetic_future_input: 1 } }, {} as never);
@@ -345,6 +431,34 @@ describe("later_inputs (owner answer 189a)", () => {
       expect.stringContaining("later_inputs.label:"), expect.stringContaining("count:"),
     ] });
     expect(execute).toHaveBeenCalledTimes(2);
+  });
+
+  it("says a missing required field is required and keeps the wrong-type correction for supplied values", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const tool = withLaterInputs("synthetic_tool", { label: z.string() }, execute, {
+      record: z.object({ name: z.string() }),
+    });
+    expect(body(await tool.execute({ label: "fixture", later_inputs: { record: {} } })).problems)
+      .toEqual(["later_inputs.record.name: This field is required. Supply a string."]);
+    expect(body(await tool.execute({ label: "fixture", later_inputs: { record: { name: 42 } } })).problems)
+      .toEqual(["later_inputs.record.name: Expected type string. Supply a value of the expected type."]);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("gives safe runtime bounds and a correction without replaying the submitted value", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const tool = withLaterInputs("synthetic_tool", { label: z.string().max(2) }, execute, {
+      label: z.string().max(8, { error: (issue) => `The rejected label was ${String(issue.input)}.` }),
+    });
+    const secret = "invented-sensitive-label";
+    const response = await tool.execute({ later_inputs: { label: secret } });
+
+    expect(body(response)).toMatchObject({ problems: [
+      "later_inputs.label: Expected at most 8 characters. Shorten this text.",
+    ] });
+    expect(text(response)).not.toContain(secret);
+    expect(execute).not.toHaveBeenCalled();
+    expect(z.toJSONSchema(tool.inputSchema).properties?.label).toMatchObject({ maxLength: 2 });
   });
 
   it.each(["mcp", "claude"] as const)("refuses unknown open actions and categories on %s with every valid value", async (surface) => {
@@ -477,5 +591,31 @@ describe("later_inputs (owner answer 189a)", () => {
     const wrong = { ...card, findings: [{ ...CARD.findings[0], draws_on_youtube_comments: "yes" }] };
     expect(text(await save.execute({ ...base, later_inputs: { findings_card: wrong } }, {} as never)))
       .toContain("later_inputs.findings_card.findings[0].draws_on_youtube_comments");
+  });
+});
+
+describe("the call-local balance declaration", () => {
+  const outcome = { outcome: "Inférence", kind: "wanted", state: "none_found" };
+  const data = { applies: true, outcomes: [outcome], sources: [{ id: "work", side: "both" }],
+    nonaction: "not_searched", same_group: "given" };
+  it("accepts the two alternatives and enforces the bounds", () => {
+    const valid = (value: unknown) => laterInputs.balanceSchema.safeParse(value).success;
+    expect(valid(data)).toBe(true);
+    expect(valid({ ...data, outcomes: Array(20).fill({ ...outcome, outcome: "x".repeat(120) }) })).toBe(true);
+    expect(valid({ applies: false, reason: "x".repeat(200) })).toBe(true);
+    for (const bad of [{ applies: false }, { applies: false, reason: "x".repeat(201) },
+      { applies: false, reason: "a\nb" }, { ...data, outcomes: [] }, { ...data, outcomes: Array(21).fill(outcome) },
+      { ...data, outcomes: [{ ...outcome, outcome: "x".repeat(121) }] }, { ...data, sources: [{ id: "q", side: "none" }] },
+      { ...data, nonaction: "yes" }, { ...data, same_group: false }]) expect(valid(bad)).toBe(false);
+  });
+
+  it("keeps the raw declaration out of every ordinary input, good or bad", () => {
+    for (const balance of [data, null, false, "x"]) {
+      const raw = { balance, later_inputs: { balance, findings_save: "off" }, answer_draft: "D", research_target: "Q" };
+      expect(laterInputs.splitBalance(raw)).toEqual({ declaration: balance, ordinary: {
+        later_inputs: { findings_save: "off" }, answer_draft: "D", research_target: "Q",
+      } });
+      expect(parseFinalizeResearchInput(raw)).toEqual(parseFinalizeResearchInput(laterInputs.splitBalance(raw).ordinary));
+    }
   });
 });

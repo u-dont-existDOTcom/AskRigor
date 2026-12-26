@@ -20,7 +20,8 @@ import type {
 } from "@askrigor/sources";
 import {
   adaptEpistemonikosAuthorizedRecord,
-  adaptPubpeerAuthorizedRecord
+  adaptPubpeerAuthorizedRecord,
+  searchPubmed
 } from "@askrigor/sources";
 import { describe, expect, it, vi } from "vitest";
 
@@ -85,6 +86,7 @@ import {
   researchReceipt
 } from "./helpers/research-session-fixtures.js";
 import { screeningSubmissionFor } from "./helpers/research-video-depth-fixtures.js";
+import { syntheticPdf } from "./helpers/synthetic-full-text.js";
 
 const SESSION_ID = `ars1_${"A".repeat(32)}`;
 const SECRET = "external-evidence-receipt-secret-32-bytes";
@@ -630,6 +632,94 @@ describe("controller-owned formal evidence frontier", () => {
     }
   });
 
+  it("stops a failed final PubMed page without losing records or restarting the query", async () => {
+    let formal = initializeResearchFormalEvidence(
+      screenedCandidates(),
+      "adults comparing de-identified treatment programs"
+    );
+    const hypothesis = formal.hypotheses[0]!;
+    const executors = formalExecutors();
+    const ids = Array.from({ length: 101 }, (_, index) => String(8000001 + index));
+    const upstream = vi.fn(async (input: URL | RequestInfo) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/esearch.fcgi")) {
+        const offset = Number(url.searchParams.get("retstart"));
+        const page = ids.slice(offset, offset + 100);
+        return Response.json({
+          esearchresult: {
+            count: String(ids.length),
+            retstart: String(offset),
+            retmax: String(page.length),
+            idlist: page,
+            ERROR: "Invented unrecognized search field"
+          }
+        });
+      }
+      if (url.pathname.endsWith("/esummary.fcgi")) {
+        const uids = url.searchParams.get("id")!.split(",");
+        return Response.json({
+          result: {
+            uids,
+            ...Object.fromEntries(uids.map((uid) => [uid, { uid, title: `Study ${uid}` }]))
+          }
+        });
+      }
+      throw new Error("Unexpected request in the invented PubMed fixture");
+    });
+    executors.searchPubmed = vi.fn(searchPubmed) as never;
+    executors.searchEuropePmc = vi.fn(async (input: { query: string }) => okEnvelope({
+      provider: "europe_pmc",
+      recordType: "europe_pmc_search_result",
+      query: { query: input.query },
+      accessStatus: "complete",
+      pagination: { page_size: 100, returned: 0, exhausted: true },
+      data: []
+    })) as never;
+
+    vi.stubGlobal("fetch", upstream);
+    try {
+      formal = await executeResearchFormalSearch(formal, hypothesis.hypothesis_id, executors);
+      const partial = providerState(formal, hypothesis.hypothesis_id, "pubmed");
+      expect(partial).toMatchObject({
+        status: "IN_PROGRESS",
+        pages_retrieved: 1,
+        records_returned_cumulative: 100,
+        access_statuses: ["partial"],
+        next_cursor: expect.any(String)
+      });
+      expect(formal.sources).toHaveLength(100);
+
+      formal = await executeResearchFormalSearch(formal, hypothesis.hypothesis_id, executors);
+      expect(executors.searchPubmed).toHaveBeenLastCalledWith(
+        expect.objectContaining({ cursor: partial.next_cursor }),
+        executors.pubmedConfig
+      );
+      const terminal = providerState(formal, hypothesis.hypothesis_id, "pubmed");
+      expect.soft(terminal).toMatchObject({
+        status: "BLOCKED_TERMINAL",
+        pages_retrieved: 2,
+        records_returned_cumulative: 101,
+        access_statuses: ["partial", "partial"],
+        boundary: { classification: "TERMINAL_NONRETRYABLE" }
+      });
+      expect(terminal.next_cursor).toBeUndefined();
+      expect(terminal.page_receipt_hashes).toHaveLength(2);
+      expect(terminal.page_receipt_hashes[0]).toBe(partial.page_receipt_hashes[0]);
+      expect(terminal.limitations).toContain("PubMed ERROR: Invented unrecognized search field");
+      expect(formal.sources.map(({ identity }) => identity.pmid).sort()).toEqual(ids);
+
+      const requests = upstream.mock.calls.length;
+      const stopped = await executeResearchFormalSearch(formal, hypothesis.hypothesis_id, executors);
+      expect.soft(upstream).toHaveBeenCalledTimes(requests);
+      expect.soft(executors.searchPubmed).toHaveBeenCalledTimes(2);
+      expect.soft(executors.fetchPubmedRecord).toHaveBeenCalledTimes(101);
+      expect.soft(executors.searchEuropePmc).toHaveBeenCalledTimes(1);
+      expect.soft(stopped).toEqual(formal);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("allows exhausted provider results to contain no decision-important source", async () => {
     const formal = await searchedFormal();
     const work = createFormalEvidenceScreeningWorkPackage(formal);
@@ -738,6 +828,52 @@ describe("controller-owned formal evidence frontier", () => {
         access_boundary: "Synthetic exact search found no copy." } }), unpaywallConfig: { email: "research@example.test" } });
     const next = await executeResearchSourceFullTextChain(formal, sourceId, executor);
     expect(next.sources.find(({ source_id }) => source_id === sourceId)!.full_text).toMatchObject({ status, public_copy_search });
+  });
+
+  it("stores the partial-primary diagnostic with long title variants and a PMC failure within the existing boundary cap", async () => {
+    const { acquireOpenFullText } = await import("@askrigor/sources");
+    const formal = selectAllStudies(await searchedFormal());
+    const source = formal.sources[0]!;
+    const doi = source.identity.doi!;
+    const pmcid = source.identity.pmcid!;
+    const epmcTitle = "Synthetic Europe PMC title variant: " + "generated long title words ".repeat(12);
+    const unpaywallTitle = "Synthetic Unpaywall title variant: " + "different long title words ".repeat(12);
+    const title = epmcTitle.slice(0, 300);
+    const secondTitle = unpaywallTitle.slice(0, 300);
+    const bytes = syntheticPdf(`DOI ${doi}\nMethods\nSynthetic partial methods.`);
+    const location = { pdf_url: "https://repository.example.test/partial.pdf", transport: "https" as const, host_type: "repository", version: "publishedVersion" };
+    const executor = createOpenFullTextExecutor({
+      acquire: (input) => acquireOpenFullText(input, { email: "research@example.test" }, {
+        searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+          accessStatus: "complete", returned: 1, pagination: { exhausted: true },
+          data: [{ source: "MED", id: "99901", doi, pmcid, title }] }),
+        fetchEuropePmcFullText: async () => errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text",
+          accessStatus: "error", code: "synthetic_failure", message: "Synthetic service failure", retryable: true,
+          httpStatus: 503, data: {} }),
+        unpaywallRuntime: {
+          resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution",
+            accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true },
+            data: { doi, title: secondTitle, is_oa: true, oa_status: "green", full_text_lead_status: "open_location_available",
+              best_location: location, oa_locations: [location] } }),
+          fetchDocument: async (url) => ({ finalUrl: url, contentType: "application/pdf", bytes, contentLength: bytes.byteLength, redirects: [] })
+        }
+      }),
+      unpaywallConfig: { email: "research@example.test" }
+    });
+    const next = researchFormalEvidenceStateSchema.parse(await executeResearchSourceFullTextChain(formal, source.source_id, executor));
+    const stored = next.sources.find(({ source_id }) => source_id === source.source_id)!.full_text;
+    expect(stored).toMatchObject({ status: "BLOCKED_RETRYABLE", acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED",
+      unseen_content_used_as_evidence: false, synthesis_lock: "fail" });
+    const boundary = stored.access_boundary!;
+    expect(title).toHaveLength(300);
+    expect(secondTitle).toHaveLength(300);
+    expect(boundary).toContain(title);
+    expect(boundary).toContain(secondTitle);
+    expect(boundary).toContain("At least one route returned partial text");
+    expect(boundary).toContain(`Europe PMC's full-text service failed for ${pmcid} (HTTP 503)`);
+    expect(boundary.indexOf("At least one route returned partial text")).toBeLessThan(boundary.indexOf("Europe PMC's full-text service failed"));
+    expect(boundary).not.toContain("A different public copy can be passed");
+    expect(boundary.length).toBeLessThanOrEqual(2_000);
   });
 
   it("checkpoints only the public-copy search summary after checking queries in memory", async () => {

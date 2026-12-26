@@ -13,7 +13,7 @@
     "state": "SOURCE_MISSING_FOR_INDEPENDENT_RECEIPT",
     "availableDerivedContract": "docs/superpowers/plans/2026-08-31-research-frontier-readonly-tool.md",
     "derivedContractSha256": "6cf0e8322c1510437d85a9fd97c8dde90e214aa563abcfb00cb6227695d9eae0",
-    "ownerCorrectionsRecordedIn": "tasks/ACTIVE-TASK.json"
+    "ownerCorrectionsRecordedIn": "docs/archive/ACTIVE-TASK.json"
   },
   "supervisionBootstrap": {
     "status": "adopted",

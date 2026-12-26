@@ -1,3 +1,4 @@
+import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -28,11 +29,15 @@ import { CLAIMS_RUBRIC, CLAIM_ACCOUNTING_LIMITS, claimNumbers, claimReading, one
 import { keyFromSecretFile } from "./meaning-judge.js";
 import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
+import { dossierPrivacyReadingFromEnv } from "./config.js";
 import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES,
   RESEARCH_LANES, isLightLane, steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason,
   type ResearchLane } from "./research-steering.js";
 import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPERTY, FIRST_LOOK_RUBRIC_CHANGES,
   FIRST_LOOK_RUBRIC_VERSION, type FirstLookDraft } from "./first-look.js";
+import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_ADDITIONS_OUTPUT_SCHEMA,
+  PLAN_ADDITIONS_VERSION, ownPlanForAdditions, planAdditionsOf, skippedAdditions, type PlanAdditionsCall,
+  type PlanAdditionsSkipReason } from "./plan-additions.js";
 
 /**
  * AskRigor's own planning call (owner answer 298b, 13 November 2026): one Claude API call made when a dev account
@@ -157,20 +162,25 @@ import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPE
  * ran no search, sends the same request once more with one system message after the bundle
  * (RESEARCH_PLANNER_SEARCH_RETRY), while the call's time and the day's cap have room for it. The plan that searched is
  * the one used; when the second reply searched nothing either, or failed, the first plan stands, as it did before: the
- * second call can only add a search, never take a plan away. Both calls count toward the day's spend; the account's
- * calls for the day count the registration once.
+ * second call can only add a search, never take a plan away. Both calls count toward the shared day's USD spend.
  *
- * It never blocks: off, over its budget, over the account's calls for the day, timed out, refused, failed or unreadable,
- * register_plain_answer gives the words it gives every account and the AI screens and plans as before, with one
- * sentence saying the call was not used.
+ * It never blocks: off, over the shared USD budget, timed out, refused, failed or unreadable, register_plain_answer
+ * gives the words it gives every account and the AI screens and plans as before, with one sentence saying the call was
+ * not used. Per-account daily call counters and ceilings have been retired.
  *
- * It is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
+ * With ASKRIGOR_RESEARCH_PLANNER off and ASKRIGOR_DOSSIER_PRIVACY_READING=on, only a research dossier's two small
+ * readings run, on the same key, day's cap and spending record: no plan, no additions and no lane. Until 23 December
+ * 2026 they needed the planning call too, so switching it off stopped every dossier from being saved.
+ *
+ * The planning call is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
  * names (a read-only mounted secret, never the runtime environment). Paid from the owner's monthly Claude API credit
- * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: a plan lives for an hour in process
- * memory, for the same account's same words, and the day's spend and counts are numbers in process memory. With learn
- * mode (owner answer 303a) the call also reads the account's own earlier menu choices; the hour's plan stays the plan
- * for the same words whatever is chosen meanwhile, so a research under way keeps its menu.
+ * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD shared by every
+ * account; the per-account calls a day are retired (draft #650). ASKRIGOR_OWN_AI_PLANNER (config.ts) decides whether a
+ * dev account's own AI plans instead: in the trial's own_ai arm, or always with dev. AskRigor stores nothing it sends or
+ * receives here: a plan lives for an hour in process memory, for the same account's same words, and the day's spend is a
+ * number in process memory. With learn mode (owner answer 303a) the call also reads the account's own earlier menu
+ * choices; the hour's plan stays the plan for the same words whatever is chosen meanwhile, so a research under way keeps
+ * its menu.
  *
  * The first look (owner answer 457, 2 December 2026; first-look.ts). On an account ASKRIGOR_FIRST_LOOK holds for, the
  * rubric's step 4 gains a fourth lane, first_look, for a person who must be asked before research can help, and the reply
@@ -184,13 +194,10 @@ import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPE
  * answers is planned anew), and the reply's schema with it is the schema with first_look added; without it every text and
  * schema is as before.
  *
- * Those numbers survive a restart when ASKRIGOR_RESEARCH_PLANNER_STATE_FILE names a file. Without it every release or
- * restart set them back to zero, so the cap could be passed on such a day (the known limit in the release record of
- * 13 November 2026, 15:30 UTC: two releases that day each started them again). The file holds the UTC day, the day's
- * spend with what is held for running calls, and each account's count under the first 16 hex characters of the
- * SHA-256 of its account key: never the key itself, and nothing of a question, an answer or a plan. It is read once,
- * when the planner is made, and replaced whole after every change. A write that fails never reaches a registration:
- * the counts go on in memory. Without the setting nothing is read or written.
+ * ASKRIGOR_RESEARCH_PLANNER_STATE_FILE lets the planner keep the shared spend across restarts. The file contains
+ * the UTC day and the amount spent or reserved for calls in flight. A restart reads it once and ignores any account
+ * counters from older releases. Each change replaces the file. If a write fails, spending controls continue in
+ * memory. Without the setting the budget starts over on restart.
  */
 
 export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
@@ -450,15 +457,23 @@ the person's words confine the research.
  * combine; a plan of one combination is never a plan of another, so each has a version of its own.
  */
 export interface PlannerRules {
+  sameDepth?: boolean;
+  /** W62a: own-AI planner only, after reading or term clarification. */
+  sourceFirst?: boolean;
   accounting: boolean;
   indirect: boolean;
   /** Owner answer 457 (first-look.ts): lane first_look in step 4. Left out, it is off. */
   firstLook?: boolean;
+  /** Owner answer 482c (health-declaration.ts): the rubric's opening for questions in any field. Left out, it is off. */
+  anyField?: boolean;
 }
+export const SAME_DEPTH_RUBRIC = "When the person is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it: name the outcomes that matter to them, wanted and unwanted, from any cause, not only the studies' main endpoint. Give the unwanted outcomes a task of their own with the same budget and reading depth as the wanted ones: where harms are recorded, how they were measured, and what the evidence could not have detected. Give the main other options, doing nothing or waiting included, a task. Leave this out for lookups and mechanism questions and when the person limits the answer, though a serious known harm is still named in one line.";
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
-  [false, true].flatMap((indirect) => [false, true].map((firstLook) => ({ accounting, indirect, firstLook }))));
+  [false, true].flatMap((indirect) => [false, true].flatMap((firstLook) =>
+    [false, true].flatMap((sameDepth) => [false, true].map((anyField) =>
+      ({ accounting, indirect, firstLook, sameDepth, anyField }))))));
 
-function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook, sameDepth, anyField }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
@@ -466,17 +481,38 @@ function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: 
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
   // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
   if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
+  if (sameDepth) text = text.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${SAME_DEPTH_RUBRIC}`);
+  // Owner answer 482c (9 December 2026): the rubric's opening sentence, for questions in any field.
+  if (anyField === true) for (const { from, to } of ANY_FIELD_RUBRIC_CHANGES) text = text.replace(from, () => to);
   return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
-    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") };
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") + (sameDepth ? "+same-depth.1" : "") +
+    (anyField === true ? ANY_FIELD_RUBRIC_VERSION : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect, firstLook }: PlannerRules): string {
-  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}`;
+function rulesName({ accounting, indirect, firstLook, sameDepth, anyField }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}${sameDepth ? ":same_depth" : ""}` +
+    `${anyField === true ? ":any_field" : ""}`;
 }
 
 /** The rubric a plan with these rules is made with, and its version; with none, the rubric and version as they are. */
 export function researchPlannerRubric(rules: PlannerRules): { text: string; version: string } {
-  return RUBRICS.get(rulesName(rules))!;
+  const ordinary = RUBRICS.get(rulesName(rules))!;
+  if (!rules.sourceFirst) return ordinary;
+  const text = ordinary.text
+    .replace("Whatever it says, step 1 stays as it is: you\n  search the web first.",
+      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+    .replace("Whatever it says, step 1 stays as it is: you search the web first.",
+      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+    .replace(/1\. What the question is about\.[\s\S]*?(?=\n2\. The one question)/u,
+      "1. What the question is about. First inspect the supplied source or settle the ambiguous term with the person's answer. " +
+      "If access is unavailable or partial, disclose the gap; if still ambiguous, ask once and register anew after their answer, " +
+      "or keep meanings apart conditionally. Never choose the meaning by search when the source or the person's answer settles it. " +
+      "Then use up to two web searches only for what remains open; zero when nothing remains for the initial screen. " +
+      "If a claim, figure or comparison remains unclear, use the search to find who makes it and what exactly it compares. " +
+      "In about, state the meaning the research takes and the nearest one it leaves out (or conditional meanings), two sentences " +
+      "at most, under 60 words. If the registered target or quick answer rests on another reading, say so; keep the signed target.\n\n")
+    .replace("never replaces your own search in step 1", "never replaces your source or term check or any needed search in step 1");
+  return { text, version: ordinary.version + "+source-first.1" };
 }
 /** The rubric with the claims' accounting alone (owner answer 413a). Any account without it plans with the rubric itself. */
 export const { text: RESEARCH_PLANNER_CLAIMS_RUBRIC, version: RESEARCH_PLANNER_CLAIMS_RUBRIC_VERSION } =
@@ -525,14 +561,18 @@ export interface ResearchPlannerSource {
   /** Owner answer 413a: each claim gets a task or is left out (RESEARCH_PLANNER_CLAIMS_RUBRIC). */
   accounting?: boolean | undefined;
   /** Evidence one step away: INDIRECT_RUBRIC_CHANGES, where its switch holds for the account. */
+  sameDepth?: boolean | undefined;
   indirect?: boolean | undefined;
   /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
   firstLook?: boolean | undefined;
+  /** Owner answer 482c: the rubric's opening for questions in any field, where ASKRIGOR_HEALTH_DECLARATION holds. */
+  anyField?: boolean | undefined;
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect, firstLook }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true });
+const rulesOf = ({ accounting, indirect, firstLook, sameDepth, anyField }: ResearchPlannerSource): PlannerRules =>
+  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true, sameDepth: sameDepth === true,
+    anyField: anyField === true });
 
 /** The JSON the planner reads. */
 export interface ResearchPlannerBundle {
@@ -741,10 +781,11 @@ export interface ResearchPlannerCall {
 
 export interface ResearchPlanner {
   readonly enabled: boolean;
-  /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD). */
+  /** The day's cap in USD while it, or only the dossier's readings, are on (ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
-  /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS). */
-  readonly accountDailyCalls?: number;
+  /** Current UTC day's in-memory spending and reservations; null if the initial count was unreadable.
+   * Read-only: no call, state-file read/write, or day rollover. Present only while running. */
+  spentTodayUsd?(): number | null;
   plan(source: ResearchPlannerSource, accountKey: string): Promise<ResearchPlannerCall>;
   /**
    * The lane of the plan the hour's cache holds for this account's same words (owner answer 302); or, when the words
@@ -758,7 +799,7 @@ export interface ResearchPlanner {
   /**
    * AskRigor#477 stage 1 (ASKRIGOR_DOSSIER_PRIVACY_READING=on): the meaning-based privacy reading of a research
    * dossier's text fields (findings/dossier-privacy-reading.ts), on this planner's key, client, day's cap and spending
-   * record, with the smallest model it prices. Present only while the planner is on; it never throws.
+   * record, with the smallest model it prices. Present while the planner or the privacy reading is on; it never throws.
    */
   readDossierPrivacy?(texts: readonly DossierText[]): Promise<DossierPrivacyReading>;
   /**
@@ -778,9 +819,18 @@ export interface ResearchPlanner {
   /**
    * AskRigor#477 stage 2 (ASKRIGOR_PUBLIC_DOSSIERS=enabled): one call of the meaning-based comparison of a new public
    * dossier's findings with shown dossiers' (findings/dossier-conflict-reading.ts), on this planner's key, client, day's
-   * cap and spending record, with the smallest model it prices. Present only while the planner is on; it never throws.
+   * cap and spending record, with the smallest model it prices. Present while the planner or the privacy reading is on;
+   * it never throws.
    */
   readDossierConflicts?: DossierConflictCall;
+  /**
+   * Owner answer 497b (10 December 2026; plan-additions.ts): one request that reads the person's own AI's accepted plan
+   * with the same rubric and inputs the AI planned from (the bundle with the AI's plan added, and AskRigor's fixed
+   * instruction after it) and names only what the plan is missing or gets wrong. On this planner's key, model, effort,
+   * and shared daily budget. A paused account gets no call. The same account's same inputs and plan within the
+   * hour get the additions they had, with no new call. Present only while the planner is on; it never throws.
+   */
+  addToPlan?(source: ResearchPlannerSource, plan: ResearchPlan, accountKey: string): Promise<PlanAdditionsCall>;
 }
 
 /** The part of the official SDK's client the planner uses, so tests can pass a fake one; no network in tests. */
@@ -903,7 +953,6 @@ type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" |
 export const HOUR = 60 * 60 * 1_000;
 const DEFAULT_TIMEOUT_SECONDS = 45;
 const DEFAULT_DAILY_CAP_USD = 3;
-const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // Eight times the longest reply measured (1,006 output tokens, thinking included): room to think, and a bound on
 // what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
@@ -1175,20 +1224,28 @@ function plannedLeftOut(value: unknown, tasks: readonly PlanTask[], count: numbe
 }
 
 /**
- * The day's counts as the state file holds them: the UTC day, the day's spend in USD with what is held for running
- * calls, and each account's new calls that day. An account is named by the first 16 hex characters of the SHA-256 of
- * its account key, never by the key.
+ * The shared day's spend as the state file holds it: the UTC day and the USD held for or charged to running calls.
+ * Legacy account_calls are discarded before validation, so old counters can neither refuse calls nor invalidate spend.
  */
-export const stateSchema = z.strictObject({
+export const stateSchema = z.preprocess((value) => {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+  const { account_calls: _retired, ...current } = value as Record<string, unknown>;
+  return current;
+}, z.strictObject({
   schema_version: z.literal(1),
   utc_day: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u),
   // A number is finite here: a figure too large to hold (1e999) parses to infinity, and is not one.
   spent_usd: z.number().nonnegative(),
-  account_calls: z.record(z.string().regex(/^[0-9a-f]{16}$/u), z.number().int().nonnegative()),
-});
+}));
 export type ResearchPlannerState = z.output<typeof stateSchema>;
+/** Keep the previous release's strict state shape readable on rollback for one
+ * release. The compatibility field is always empty; no per-account data is kept. */
+export function spendStateText(state: ResearchPlannerState): string {
+  return `${JSON.stringify({ ...state, account_calls: {} })}\n`;
+}
 
-/** The counts a state file's text holds, or undefined when it is not a file as the planner writes it. */
+
+/** The UTC day and shared spend read from a valid current or legacy state file. */
 export function plannerStateOf(text: string): ResearchPlannerState | undefined {
   let value: unknown;
   try { value = JSON.parse(text); } catch { return undefined; }
@@ -1196,7 +1253,7 @@ export function plannerStateOf(text: string): ResearchPlannerState | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
-/** An account as the day's counts name it, in memory and in the state file. */
+/** A digest used only for process-local account caches and pause records; never written to the spend state file. */
 export const accountDigest = (accountKey: string): string =>
   createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
 
@@ -1256,7 +1313,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const skipped = (reason: ResearchPlannerSkipReason): ResearchPlannerCall =>
     ({ planning: { status: "skipped", reason }, cached: false, costUsd: 0, milliseconds: 0 });
   const off: ResearchPlanner = { enabled: false, plan: async () => skipped("off"), lane: async () => undefined };
-  if (env.ASKRIGOR_RESEARCH_PLANNER !== "on") return off;
+  const planning = env.ASKRIGOR_RESEARCH_PLANNER === "on";
+  if (!planning && !dossierPrivacyReadingFromEnv(env.ASKRIGOR_DOSSIER_PRIVACY_READING ?? "")) return off;
   const keyFile = env.ASKRIGOR_RESEARCH_PLANNER_KEY_FILE?.trim();
   if (keyFile === undefined || keyFile === "") { log("key_file_not_set"); return off; }
   let key: string | undefined;
@@ -1268,11 +1326,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const model = env.ASKRIGOR_RESEARCH_PLANNER_MODEL?.trim() || "claude-opus-5-5";
   const workspace = env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
-  const accountCalls = Number(env.ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   const effort = env.ASKRIGOR_RESEARCH_PLANNER_EFFORT?.trim() || "low";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
   if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
-    !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
     log("settings_invalid");
@@ -1351,42 +1407,49 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       .digest("hex");
   let day = "";
   let spent = 0;
-  // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
-  let calls = new Map<string, number>();
+  // Per-account call counts were retired; only the shared daily spend is persisted.
+  // An unreadable initial count cannot establish a total for this UTC day. This only affects the monitor.
+  let unknownSpendDay: string | undefined;
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE?.trim() || undefined;
   const writeFile = dependencies.writeFile ?? replaceFile;
-  // The state file is read once, here. Today's counts are taken up. Another day's, and no file that can be read, leave
+  // The state file is read once, here. Today's shared spend is taken up. Another day's, and no file that can be read, leave
   // the day to start at zero. So does a file that is not as save() writes it or that names a day still to come, with
   // a line in the log, since the next change replaces it.
   if (stateFile !== undefined) {
     let text: string | undefined;
-    try { text = readFile(stateFile); } catch { text = undefined; }
+    try { text = readFile(stateFile); } catch (error) {
+      if (!(error !== null && typeof error === "object" && "code" in error && error.code === "ENOENT")) {
+        unknownSpendDay = today();
+      }
+    }
     if (text !== undefined) {
       const kept = plannerStateOf(text);
-      if (kept === undefined || kept.utc_day > today()) log("state_file_malformed");
-      else if (kept.utc_day === today()) {
+      if (kept !== undefined && (!Number.isFinite(Date.parse(kept.utc_day)) ||
+        new Date(kept.utc_day).toISOString().slice(0, 10) !== kept.utc_day)) unknownSpendDay = today();
+      if (kept === undefined || kept.utc_day > today()) {
+        unknownSpendDay = today();
+        log("state_file_malformed");
+      } else if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
-        calls = new Map(Object.entries(kept.account_calls));
       }
     }
   }
-  // After every change to the day's counts. A write that fails is logged once for the process, as a class and never
-  // with the path or the error's words, and never reaches a registration: the counts are right in memory, and the
+  // After every change to the shared daily spend. A write that fails is logged once for the process, as a class and never
+  // with the path or the error's words, and never reaches a registration: the spend is right in memory, and the
   // next change tries the file again.
   let writeFailed = false;
   const save = () => {
     if (stateFile === undefined) return;
-    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent,
-      account_calls: Object.fromEntries(calls) };
+    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent };
     try {
-      writeFile(stateFile, `${JSON.stringify(state)}\n`);
+      writeFile(stateFile, spendStateText(state));
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; save(); } };
 
   /**
    * One request for a plan, answered by the deadline (milliseconds since the epoch, the call's own): the rubric and the
@@ -1628,11 +1691,133 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     }
   }
 
+  // Owner answer 497b (plan-additions.ts): the additions to the person's own AI's plan, kept for the hour under a digest of
+  // what they were made from, as a plan is, and forgotten by a pause as plans are.
+  const additionsCache = new Map<string, { until: number; call: Promise<PlanAdditionsCall>; account: string;
+    seq: number; timer: ReturnType<typeof setTimeout> }>();
+  function forgetAdditions(hash: string) {
+    clearTimeout(additionsCache.get(hash)?.timer);
+    additionsCache.delete(hash);
+  }
+  function expireAdditions(hash: string, seq: number) {
+    const timer = setTimeout(() => { if (additionsCache.get(hash)?.seq === seq) forgetAdditions(hash); }, HOUR);
+    timer.unref?.();
+    return timer;
+  }
+
+  /**
+   * One request for additions to the AI's plan: the rubric the AI planned from first, as for a plan, then the bundle with
+   * the AI's plan in it (own_ai_plan), then AskRigor's fixed instruction (PLAN_ADDITIONS_INSTRUCTION), with the same web
+   * search, model, effort and wait as a plan. What is held against the day's cap is held and settled as for a plan. Never
+   * a second request: a reply that is no addition is none, and the research runs on the AI's plan alone. With the claims'
+   * accounting, each addition names the claims it covers, as the AI's plan's tasks do.
+   */
+  async function requestAdditions(source: ResearchPlannerSource, plan: ResearchPlan): Promise<PlanAdditionsCall> {
+    const started = now();
+    const claimCount = source.accounting === true && plan.claims !== undefined ? plan.claims.of.length : undefined;
+    const schema = claimCount === undefined ? PLAN_ADDITIONS_OUTPUT_SCHEMA : PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA;
+    const skippedWith = (reason: PlanAdditionsSkipReason, costUsd: number,
+      measured: Pick<PlanAdditionsCall, "model" | "usage"> = {}): PlanAdditionsCall => {
+      log(`additions_${reason}`);
+      return { adding: { status: "skipped", reason }, cached: false, costUsd, milliseconds: now() - started, ...measured };
+    };
+    turnDay();
+    const reservedOn = day;
+    spent += RESERVED_USD;
+    save();
+    const settle = (costUsd: number) => {
+      turnDay();
+      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
+    };
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timedOut = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
+      });
+      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+        model,
+        max_tokens: MAX_OUTPUT_TOKENS,
+        betas: [FALLBACK_BETA],
+        fallbacks: "default",
+        output_config: {
+          effort: effort as "low" | "medium" | "high",
+          format: { type: "json_schema", schema: schema as unknown as Record<string, unknown> },
+        },
+        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_PLANNER_LIMITS.searches }],
+        system: [{ type: "text", text: researchPlannerRubric(rulesOf(source)).text, cache_control: { type: "ephemeral" } }],
+        messages: [
+          { role: "user", content: JSON.stringify({ ...researchPlannerBundle(source, today()),
+            own_ai_plan: ownPlanForAdditions(plan, source.accounting) }) },
+          { role: "system" as const, content: PLAN_ADDITIONS_INSTRUCTION },
+        ],
+      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
+      const { costUsd, tokens, searches } = replyCost(message);
+      settle(costUsd);
+      const fallbackModel = fallbackModelOf(message);
+      if (fallbackModel !== undefined) {
+        log(message.stop_reason === "refusal" ? "additions_fallback_refused" : "additions_fallback_answered");
+      }
+      const measured = { model: message.model, usage: { ...tokens, searches } };
+      if (message.stop_reason === "refusal") return skippedWith("refusal", costUsd, measured);
+      const text = replyTextOf(message);
+      if (message.stop_reason !== "end_turn" || text === undefined) return skippedWith("unreadable", costUsd, measured);
+      let reply: unknown;
+      try { reply = JSON.parse(text); } catch { return skippedWith("unreadable", costUsd, measured); }
+      const additions = planAdditionsOf(reply, plan, (value, limit) => plainLine(value, apiKey, limit),
+        source.asked !== undefined, claimCount);
+      if (additions === undefined) return skippedWith("unreadable", costUsd, measured);
+      return { adding: { status: "added", additions }, cached: false, costUsd, milliseconds: now() - started, ...measured };
+    } catch (error) {
+      // As for a plan: a request that timed out, or got no answer, may have run and keeps what was held for it.
+      if (controller.signal.aborted) { settle(RESERVED_USD); return skippedWith("timeout", RESERVED_USD); }
+      const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
+      settle(answered ? 0 : RESERVED_USD);
+      return skippedWith("error", answered ? 0 : RESERVED_USD);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function addToPlan(source: ResearchPlannerSource, plan: ResearchPlan, accountKey: string): Promise<PlanAdditionsCall> {
+    try {
+      // A paused account gets no paid call, as for a plan (owner answer 395b).
+      if (pausedUntil(accountKey) !== undefined) return skippedAdditions("off");
+      const seq = ++sequence;
+      const current = now();
+      turnDay();
+      const account = accountDigest(accountKey);
+      const hash = createHash("sha256").update(JSON.stringify(["additions", PLAN_ADDITIONS_VERSION, model, effort,
+        researchPlannerRubric(rulesOf(source)).version, accountKey, researchPlannerBundle(source, today()),
+        ownPlanForAdditions(plan, source.accounting)])).digest("hex");
+      for (const [entry, kept] of additionsCache) if (kept.until <= current) forgetAdditions(entry);
+      const kept = additionsCache.get(hash);
+      if (kept !== undefined && afterLatestPause(kept.account, kept.seq)) {
+        return { ...(await kept.call), cached: true, costUsd: 0, milliseconds: 0 };
+      }
+      if (spent + RESERVED_USD > cap) return skippedAdditions("daily_budget");
+      if (additionsCache.size >= 200) forgetAdditions(additionsCache.keys().next().value!);
+      const call = requestAdditions(source, plan);
+      additionsCache.set(hash, { until: current + HOUR, call, account, seq, timer: expireAdditions(hash, seq) });
+      const result = await call;
+      if (result.adding.status !== "added" && additionsCache.get(hash)?.seq === seq) forgetAdditions(hash);
+      return result;
+    } catch {
+      return skippedAdditions("error");
+    }
+  }
+
+  function spentTodayUsd(): number | null {
+    const current = today();
+    return unknownSpendDay === current || day > current ? null : day === current ? spent : 0;
+  }
+  if (!planning) return { ...off, dailyCapUsd: cap, spentTodayUsd, readDossierPrivacy, readDossierConflicts };
   return {
     enabled: true,
     dailyCapUsd: cap,
-    accountDailyCalls: accountCalls,
+    spentTodayUsd,
     readDossierPrivacy,
+    addToPlan,
     pausedUntil,
     pause(accountKey, minutes) {
       if (!Number.isInteger(minutes) || minutes < 0 || minutes > PLANNER_PAUSE_MAX_MINUTES) {
@@ -1651,6 +1836,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // and ends at most two hours after it, however often it is set again.
       for (const [entry, cached] of cache) if (cached.account === account) cache.delete(entry);
       for (const [entry, kept] of lanes) if (kept.account === account) lanes.delete(entry);
+      for (const [entry, kept] of additionsCache) if (kept.account === account) forgetAdditions(entry);
       const started = runs ? running.started : at;
       const until = Math.min(at + minutes * 60_000, started + PLANNER_PAUSE_MAX_MINUTES * 60_000);
       keepPause(account, { seq: ++sequence, started, until });
@@ -1690,10 +1876,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // costs more than that.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
-      save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);
       cache.set(hash, { until: current + HOUR, call, account, seq });

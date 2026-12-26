@@ -10,7 +10,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { devAccountKeysFromEnv } from "../apps/research-mcp/src/config.js";
-import { FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
+import { FIRST_LOOK_INSPECT } from "../apps/research-mcp/src/first-look.js";
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
   from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { createManageResearchAccessHandler, manageResearchAccessOutputSchema }
@@ -37,14 +38,19 @@ const AGREEMENT = {
 const TRIAL = { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: true, minutes: 10 };
 const PLAN_TARGET = "Whether a synthetic example has enough supporting evidence to verify its conclusion";
 const accessSentence = "AskRigor research access is active in free contributor mode.";
-const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. " +
-  "Before you answer, do your best to fix everything AskRigor's checks ask you to fix. " +
-  "Until the check passes or stops, run it again after each correction, or after new evidence that could settle an open problem. " +
-  "When it stops, or no useful repair or evidence step remains, give only the part the research supports, " +
-  "as the check's result says to present it, and say what you could not verify. " +
-  "When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to " +
-  "direct the search of the other, and say what each added. This is the default for every question; only if the person " +
-  "asks for a fast answer, shorten the research and say what you skipped.";
+// W55 point 4 (owner answer 493): the first results also give the bracket's form, after what each source added.
+const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, do your best to fix everything AskRigor's checks ask you to fix. Until the check passes or stops, run it again after each correction, or after new evidence that could settle an open problem. When it stops, or no useful repair or evidence step remains, give only the part the research supports, as the check's result says to present it, and say what you could not verify. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+  "In the answer's language, say how each source was read in parentheses right after its name or citation, at " +
+  "its first use as evidence (in its row in a table, in a short phrase when speaking): all of it; part of it, " +
+  "saying which part; only a summary of it or a search result, saying which; or not read for this answer. Name " +
+  "transcripts, captions, text missing figures or tables, cut-off pages and dataset queries as such. Sources " +
+  "named together and read the same way can share one note. Repeat it if a later claim relies on a different " +
+  "part or reading. A closing list cannot replace it. For a study, say which: the full text with its methods " +
+  "and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a " +
+  "secondary description, or not read for this answer. Say whether its method audit was validated, or that it " +
+  "was not audited. When AskRigor has no record of the stated reading, add \"unseen by AskRigor\" to the note in " +
+  "the answer's language. " +
+  "This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
 
 beforeEach(() => {
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "off");
@@ -190,8 +196,46 @@ describe("the full-protocol inspect line", () => {
 
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
     const withCore = await call(INSPECT, FREE, true);
-    expect(firstText(withCore).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} ${accessSentence}`)).toBe(true);
-    expect(withCore.structuredContent).toMatchObject({ full_protocol_line: true, next_step: FULL_PROTOCOL_INSPECT_WITH_CORE });
+    expect(firstText(withCore).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} `)).toBe(true);
+    expect(withCore.structuredContent).toMatchObject({
+      full_protocol_line: true,
+      next_step: expect.stringContaining(`${FULL_PROTOCOL_INSPECT_WITH_CORE} `),
+    });
+  });
+
+  it.each([
+    { core: "off", protocol: FULL_PROTOCOL_INSPECT },
+    { core: "on", protocol: FULL_PROTOCOL_INSPECT_WITH_CORE },
+  ])("puts the ChatGPT reminder after the full-protocol line with core $core", async ({ core, protocol }) => {
+    const { call, baseline, key } = await accountTool();
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [key(FREE), key(WAITING)].join(","));
+    vi.stubEnv("ASKRIGOR_HRP_CORE", core);
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "off");
+    const result = await call(INSPECT, FREE, true);
+    const guidance = `${protocol} ${FULL_PROTOCOL_CHATGPT}`;
+    expect(firstText(result).startsWith(`${guidance} ${accessSentence}`)).toBe(true);
+    expect(result.structuredContent).toMatchObject({ full_protocol_line: true, next_step: guidance });
+    expect(FULL_PROTOCOL_CHATGPT).toContain(
+      'For better adherence to AskRigor protocol, next time, say, "follow every step of AskRigor protocol exactly and fix all problems it indicates".',
+    );
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Write the reminder in the person's language, keeping the quoted instruction exactly as written.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Leave it out if they already asked.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Count a direction with the same meaning, even if they put it in quotes.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("beginning of the visible research answer");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("before the final check, after any urgent action or required opening disclosure");
+    expect(await call(INSPECT, PAID, true)).toEqual(await baseline(INSPECT, auth(PAID, true)));
+    expect(await call(INSPECT, WAITING, true)).toEqual(await baseline(INSPECT, auth(WAITING, true)));
+    const otherClient = await call(INSPECT);
+    expect(firstText(otherClient).startsWith(`${protocol} ${accessSentence}`)).toBe(true);
+    expect(String(otherClient.structuredContent?.next_step).startsWith(`${protocol} `)).toBe(true);
+    expect(firstText(otherClient)).not.toContain("For better adherence to AskRigor protocol");
+
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
+    const firstLook = await call(INSPECT, FREE, true);
+    const firstLookGuidance = `${FIRST_LOOK_INSPECT} ${guidance}`;
+    expect(firstText(firstLook).startsWith(`${firstLookGuidance} ${accessSentence}`)).toBe(true);
+    expect(firstLook.structuredContent).toMatchObject({ full_protocol_line: true, next_step: firstLookGuidance });
   });
 
   it("appears only on inspect, never on registration, planning or the call record", async () => {
@@ -207,6 +251,16 @@ describe("the full-protocol inspect line", () => {
       research_target: PLAN_TARGET, plain_answer_receipt: registered.structuredContent?.research_receipt,
       steering_could_help: false, tasks: [{ task: "Check the origin of the example", kind: "study_search", could_change: "conclusion" }],
     } } });
+    const resumed = await call({ ...INSPECT, action: "plan_research", later_inputs: { researchMenu: {
+      research_target: PLAN_TARGET, plain_answer_receipt: registered.structuredContent?.research_receipt, done: [1],
+      steering_could_help: false, tasks: [{ task: "Check the origin of the example", kind: "study_search", could_change: "conclusion" }],
+    } } });
+    for (const plan of [planned, resumed]) {
+      expect(plan.isError, firstText(plan)).not.toBe(true);
+      const text = plan.content.filter((part) => part.type === "text").map((part) => part.text).join(" ");
+      expect(text).toContain('When AskRigor has no record of the stated reading, add "unseen by AskRigor"');
+      expect(text).toContain("to the note in the answer's language");
+    }
     for (const result of [registered, planned, await call({ ...INSPECT, action: "list_calls" })]) {
       expect(result.isError, firstText(result)).not.toBe(true);
       expect(result.structuredContent).not.toHaveProperty("full_protocol_line");

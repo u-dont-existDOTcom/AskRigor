@@ -18,6 +18,7 @@ import { researchUseAccount } from "./research-contributor-access-tool.js";
 import { discoveryQueryDigest, type ResearchReceiptClaims, type ResearchReceiptKind } from "./research-receipts.js";
 import type { RegisterToolsOptions } from "./register-tools.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
+import { bracketWords, SOURCE_RESULT_WHEN, sourceResultNote, WHOLE_THREAD_WORDS } from "./source-reading.js";
 import { successfulToolResult } from "./tool-result.js";
 
 const SEARCH_GUIDANCE = "Each search returns the threads Reddit's search page shows first, often about seven, and an " +
@@ -168,7 +169,7 @@ export function registerForumTools(
   const reader = options.redditReader ?? redditReaderFromEnv();
   // unfinished: a read its receipt signs as reaching no end of the thread (e 0), whatever the result has to go on with.
   const result = (kind: "forum_thread" | "forum_search", data: z.output<typeof readDataRuntime> | z.output<typeof searchData>,
-    guidance: string, note = "", signed?: string, unfinished = false): CallToolResult => {
+    guidance: string, note = "", signed?: string, unfinished = false, reading = ""): CallToolResult => {
     const readable = data.access_state === "read" || data.access_state === "searched";
     const url = "url" in data ? data.url : undefined;
     const more = "more" in data ? data.more : "after" in data ? data.after : undefined;
@@ -188,7 +189,7 @@ export function registerForumTools(
         ("returned" in data && data.access_state === "searched" ? `, ${searchPage(data.after)}` : "")
       : "page_text" in data ? `Forum page reading returned ${data.page_text?.length ?? 0} character(s)`
         : threadSummary(data as z.output<typeof readDataRuntime>);
-    return successfulToolResult(`${summary}; access status ${data.access_state}.` +
+    return successfulToolResult(`${summary}; access status ${data.access_state}.${reading}` +
       (note ? ` ${note}` : "") + (signed === undefined ? "" : `\nresearch_receipt: ${signed}`) + `\n${guidance}`, content);
   };
   registrar.registerTool("read_forum_thread", {
@@ -285,6 +286,7 @@ export function registerForumTools(
         // it, by any rel="next" tag, followable or not, is part-way too (the review of #421), and so is one whose links
         // to later pages the reader couldn't all list, none of them this thread's (Greptile's review of 12 Nov 2026).
         e: unfinished ? "0" : "1",
+        ...(!reddit && wayOn && data.next_page !== undefined ? { nx: forumPageDigest(data.next_page) } : {}),
         // Whether a forum page has a page before it (pv), by any rel="prev" tag, followable or not, or the page its link
         // picks (start=30, page=2, /page-2): the final check reads a forum thread in full only from one read of a page
         // with nothing before it and nothing after it, a whole thread on one page; a thread of several pages is part
@@ -300,13 +302,18 @@ export function registerForumTools(
       const site = reddit ? undefined : forumSiteDigest(url);
       const stoppedAs = login ? "login_required" : data.access_state;
       const unread = data.access_state !== "read" && site !== undefined && UNREAD_PAGE_STATES.has(stoppedAs)
-        ? receipt("forum_page_unread", { u: requestedThread, s: stoppedAs, sd: site }) : undefined;
+        ? receipt("forum_page_unread", { u: requestedThread, w: forumPageDigest(url), s: stoppedAs, sd: site }) : undefined;
       // 5 Nov 2026: the loop from people's reports to studies is asked for where reports were read (community-leads.ts),
       // and only there: a page the reader couldn't read raised no lead.
       return result("forum_thread", data, READ_GUIDANCE + (data.access_state === "read" ? ` ${COMMUNITY_LEADS_GUIDANCE}` : "") +
         (data.more || data.next_page ? UNFINISHED_GUIDANCE : "") + (login ? LOGIN_REQUIRED_GUIDANCE : "") +
         (unread === undefined ? "" : UNREAD_PAGE_GUIDANCE),
-        [read.note, unlinked].filter((part) => part !== "").join(" "), signed ?? unread, unfinished);
+        [read.note, unlinked].filter((part) => part !== "").join(" "), signed ?? unread, unfinished,
+        // W55 point 3 (owner answer 493): a thread read here names its bracket's words, as the final check reads its
+        // receipt: read to its end with nothing before or after it, or part read (source-reading.ts, sourceBracket).
+        signed === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.thread,
+          !unfinished && (reddit ? more === undefined : pageBefore !== true && !pagePickedAfterFirst(data.url))
+            ? WHOLE_THREAD_WORDS : bracketWords("partial_text"))}`);
     } catch {
       return result("forum_thread", { ...base, access_state: "unavailable" }, READ_GUIDANCE);
     }
@@ -355,7 +362,10 @@ export function registerForumTools(
         q: discoveryQueryDigest([input.query]), u: [],
         ...(input.subreddit === undefined ? {} : { sr: input.subreddit.toLowerCase() }),
         h: "format_changed"
-      }) : undefined);
+      }) : undefined, false,
+      // W55 point 3 (owner answer 493): a search that listed any thread says, once, how a thread it alone found was read.
+      (data.access_state === "read" || data.access_state === "searched") && data.threads.length > 0
+        ? ` ${sourceResultNote(SOURCE_RESULT_WHEN.threadSearch, bracketWords("found_in_search"))}` : "");
     } catch {
       return result("forum_search", { ...empty, access_state: "unavailable" }, SEARCH_GUIDANCE);
     }

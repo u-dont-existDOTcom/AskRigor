@@ -14,7 +14,7 @@
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header"><div class="shell masthead">
     <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
-    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
+    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
   </div></header>
   <main id="content" class="shell">
     <section class="hero">
@@ -39,7 +39,7 @@
         <li><b>The most promising tests first.</b> Each health category puts first the tests the community could run: well reported, plausible, safe and cheap.</li>
         <li><b>"Did it last?"</b> If you agree, reminders at 3, 6 and 12 months turn single reports into something closer to a study.</li>
         <li><b>Good forums, by topic.</b> AskRigor searches a list of trusted forums whenever the topic fits, such as LongeCity for supplements or Phoenix Rising for ME/CFS, and you'll be able to suggest the ones you trust. Each is checked before it's searched.</li>
-        <li><b>AskRigor in ChatGPT's app directory,</b> so anyone, free plan included, can add it in a click.</li>
+        <li><b>AskRigor in ChatGPT's app directory,</b> to make adding easier. Free ChatGPT can add it now.</li>
         <li><b>Science news, checked.</b> Daily headlines from ScienceAlert, EurekAlert! and other public feeds, each with what the study behind it shows: in people or animals, how many, compared with what, and who paid. Pick your categories, and read it on the site or by email.</li>
       </ul>
     </section>
@@ -98,7 +98,7 @@
         <summary>The Atlas and its cards</summary>
         <ul class="roadmap">
           <li><b>Two layers.</b> Research AskRigor keeps and reuses, so nothing is done twice, and public pages that show only what's valuable and hard to find.</li>
-          <li><b>Tested against a quick AI answer.</b> A finding from AI research is shown only after a separate AI checks that a quick answer would miss it, and that it could change someone's mind about something important. An AI can't fairly judge its own work.</li>
+          <li><b>Safety claims tested against a quick AI answer.</b> A finding from AI research that says something is safe or unsafe is shown only after a separate AI checks that a quick answer would miss it, and that it could change someone's mind about something important. An AI can't fairly judge its own work. Other findings show once they pass AskRigor's checks, so no one has to review everything first.</li>
           <li><b>The whole picture.</b> A shown card must carry everything needed to decide, with the new parts highlighted, so nothing is shown on that test alone until cards can hold it.</li>
           <li><b>Labelled.</b> A finding no person has reviewed says so.</li>
           <li><b>Findings stay while they're valid.</b> They're corrected with a dated note, or taken down when someone shows they're wrong. You can remove everything that ties you to a card, any time, with no reason needed.</li>
@@ -173,6 +173,94 @@
       <p class="meta">Changes you'd notice, newest first. Small fixes are left out.</p>
 
       <details open>
+        <summary>26 December 2026</summary>
+        <ul class="roadmap">
+          <li>Every Atlas page now has a "Crisis help" link in its menu. It leads to a short note on the same page: where to look for a helpline if you are thinking about suicide or hurting yourself, and what to do in immediate danger.</li>
+          <li>New findings and corrections now reach the Atlas sooner. Those that are waiting are stored together, instead of one every five minutes, and one that can't be stored no longer holds up the rest. A new finding that isn't ready yet now says so, instead of "not found".</li>
+          <li>AskRigor now asks your AI, before it writes, to say how big each effect is and compared with what, or to say that the size isn't known.</li>
+          <li>When your AI saves a finding from a study in which many people never started the treatment, stopped it or switched, it's now asked to give the result for everyone and to say how many that was. For "as good as" or "no effect", it's asked to say how big a difference the study can't rule out.</li>
+          <li>After an answer passes its final check, notes that only ask for something extra now say they can wait for a later answer, so your AI has less reason to check the same answer again.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>25 December 2026</summary>
+        <ul class="roadmap">
+          <li>A PubMed search that came back with an error, or used a search field PubMed doesn't know, no longer counts as a search that found nothing. Neither does an empty search when the same research shows that search returning results. An Atlas finding's page now says its searches found nothing only when that has been checked.</li>
+          <li>When your AI has AskRigor fetch a trial's registration from ClinicalTrials.gov, the final check now counts it as read. Your AI is asked to say that only part of the record was read, not its posted results, and that it wasn't audited.</li>
+          <li>A reading of one moment in a YouTube video is now described as part of the video, and more of the notes on how a source was read now say "not audited".</li>
+          <li>Deleting a very large private research record is now much faster. Before, it could run out of time and fail.</li>
+          <li>The Support page now links to the live lists of open bug reports, what gets fixed first and the most-voted reports, instead of a count from 16 December.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>24 December 2026</summary>
+        <ul class="roadmap">
+          <li>"Nothing found" now needs proof. When a finding saved to the Atlas says that no study was found, every search it names must have a receipt that shows zero results.</li>
+          <li>AskRigor no longer saves a research dossier when one of its conclusions used YouTube. Your AI now has to say, for each conclusion, whether it did.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>20 December 2026</summary>
+        <ul class="roadmap">
+          <li>AskRigor used to mistake some paper numbers in Europe PMC searches for phone numbers. It could also mistake a family relationship in a film shown to study participants for a detail about someone’s own family. AskRigor now checks those numbers against the papers it found and sends ambiguous study descriptions to its privacy reader. If a privacy check gets something wrong, your AI can verify the source and try saving the dossier again once the error is fixed. The new submission goes through all the checks again.</li>
+          <li>AskRigor can save a search that found nothing as an Atlas finding of its own: it says what was searched and where. It no longer says that a finding was saved when it wasn't.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>18 December 2026</summary>
+        <ul class="roadmap">
+          <li>AskRigor now asks your AI to say, beside the first mention of each source it uses as evidence, how much of it was read (all of it, part of it, only a summary or a search result, or none of it) and, for a study, whether AskRigor audited its methods. Your AI is also asked to mark a reading AskRigor has no record of, such as a page it read with another tool, "unseen by AskRigor".</li>
+          <li>AskRigor's research rules now give new or fuller guidance on nine methods: how much results vary between people in a trial, trials in a single person, what stopping and restarting a treatment shows, whether a change is big enough to matter to patients, claims about how accurate an AI is, results that depend on how the data were analysed, studies never published and the range a new study could find, small studies that overstate effects, and estimating a risk from comparable cases.</li>
+          <li>When AskRigor can't read a paper in full, its limits now say what its own attempts found, rather than that no copy exists, and it tells your AI what to try next. A paper that was later read in full is now reported as read in full.</li>
+          <li>When a research plan includes reading a YouTube video, AskRigor now tells your AI, for a question outside health, to ask for claims of any kind from the first reading, since the default looks only for health claims.</li>
+          <li>The privacy page now says that AskRigor's owner uses Claude, an AI from Anthropic, to find and fix faults. Those sessions can read the error log, which can include people's search words, and other data on AskRigor's server when a fault needs it. Error-log entries are deleted from the server within 30 days, but what a session read can stay in its transcripts, which stay on the owner's computer and aren't deleted automatically. Anthropic is now in the page's list of outside providers.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>17 December 2026</summary>
+        <ul class="roadmap">
+          <li>The home page now explains how to weigh any answer, from an AI or from a person, and a new page, How well it works, publishes every test of AskRigor with its settings, results and limits.</li>
+          <li>When one of AskRigor's checks doesn't fit your question, your AI now says so in one sentence and offers to report it to us. It sends the report only if you say yes.</li>
+          <li>Your AI can now have AskRigor collect the claims made in a public YouTube video on any subject, not only health.</li>
+          <li>After you save findings to the Atlas, your AI can now tell you which are public, which wait for their privacy reading, and whether reviewers have checked them.</li>
+          <li>The Support page now shows what a pledge pays for and how to report a bug from ChatGPT, Claude or Gemini. The Add page says Grok's website can't use AskRigor yet.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>15 December 2026</summary>
+        <ul class="roadmap">
+          <li>Findings from free research now appear on the Atlas the day they're saved, once they pass AskRigor's checks, marked "Not checked by supervisors yet". A finding the answer gives as a safety claim, and every finding of an answer that leaves out its list of safety claims, still waits for the daily test against a quick AI answer.</li>
+          <li>In ChatGPT and Claude, AskRigor's search results now remind the AI to check your account's research status first, when that hasn't been done in the last hour.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>13 December 2026</summary>
+        <ul class="roadmap">
+          <li>On your Atlas account page you can now turn on a private research record. While it is on, AskRigor keeps what your AI app sent to each research tool and what came back, until you delete it. You can read, download or delete it there, and it is shown to no other account. It starts off.</li>
+          <li>AskRigor now tells your AI to follow every step of its research protocol precisely, for every account and in every app. Until now, only AskRigor's own test accounts had it.</li>
+          <li>The limits AskRigor's study audit finds in a paper now reach the final check, so the answer carries them.</li>
+          <li>The privacy and terms pages are updated, effective 13 December 2026. The privacy page now describes the research record and an optional 30-day log of your calls, kept to find faults.</li>
+          <li>To get this release's tools, refresh AskRigor once. In ChatGPT, open Settings, then Plugins, then AskRigor, and press Refresh tools. In Claude, start a new chat. In Gemini, remove AskRigor in its settings and add it again.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>3 December 2026</summary>
+        <ul class="roadmap">
+          <li>The Atlas Research requests page no longer gives an email address. New proposals are closed for now.</li>
+          <li>The ChatGPT guides now give you this sentence to type with each research message: “follow every step of AskRigor protocol exactly and fix all problems it indicates”.</li>
+          <li>Complex research answers now take up the questions you're likely to ask next when the evidence already read or a short check can answer them.</li>
+        </ul>
+      </details>
+
+      <details>
         <summary>2 December 2026</summary>
         <ul class="roadmap">
           <li>When an answer advises a precaution (calling for help, seeing a doctor, getting a test or stopping an exposure), AskRigor's research protocol now asks the AI to compare acting with waiting: how many of 100 people who act turn out not to have the condition, what happens to them afterwards, and what a delay costs the people who do have it. Urgent instructions still come first, and where the evidence is missing the answer says so.</li>
@@ -192,6 +280,7 @@
         <summary>1 December 2026</summary>
         <ul class="roadmap">
           <li>AskRigor's instructions now explicitly cover expiry and downstream commitments, preserving corrections and deletions, and keeping agreed success criteria intact. They also tell the AI to check comparisons against their figures and keep factual judgments stable when only a question's wording changes.</li>
+          <li>In Gemini, a study audit that passes AskRigor's checks now goes through at the final step. If a research request fails, the error message now tells you what kind of problem occurred.</li>
         </ul>
       </details>
 
@@ -597,7 +686,7 @@
         </ul>
       </details>
 
-      <!-- Releases people wouldn't notice: 2026-10-11, 2026-11-14, 2026-11-15, 2026-11-21, 2026-11-23 -->
+      <!-- Releases people wouldn't notice: 2026-10-11, 2026-11-14, 2026-11-15, 2026-11-21, 2026-11-23, 2026-12-21 -->
     </section>
 
     <section aria-labelledby="tell">

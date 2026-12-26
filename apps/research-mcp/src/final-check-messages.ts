@@ -43,7 +43,8 @@ export const SOURCE_LINE_SHAPE_NOTE = `source_lines: a line was left out because
 export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer before it is given. " +
   "Only six checks can return not_ready: source receipts and links match the named sources; declared read depth " +
   "matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words " +
-  "given in later_inputs.source_reading; binary arithmetic and shown figures match their declared counts; safety " +
+  "given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker " +
+  "AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety " +
   "statements have a " +
   "named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered " +
   "before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the " +
@@ -79,13 +80,15 @@ const WORD_FOR_WORD_IS_NOT_A_CHANGE = "adding the sentences this result gives wo
   "draft";
 // A note that asks for an input waits for a later answer; a note that says the answer itself is wrong (a quote not in the
 // paper, two studies that may be one dataset) is fixed now, which changes the draft (11 Nov 2026, the review).
+// Owner answer 483a (9 Dec 2026): so is adding the sentence and report offer on a step or rule that did not fit.
 export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the user the checked answer_draft now, ` +
   `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
   "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
   "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
   "note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it " +
-  "repeats word for word, or an error you found in it) or to add the closing questions this result asks for; then " +
-  "call finalize_research once more with the changed draft, the turn's last check.";
+  "repeats word for word, or an error you found in it), to add the closing questions this result asks for, or to " +
+  "add the sentence and report offer on a step or rule that did not fit the question; then call finalize_research " +
+  "once more with the changed draft, the turn's last check.";
 // A pass after a pass in the same turn (finalize_research's turn_already_passed), known from the carried state and the
 // round token without stored state.
 export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +
@@ -108,7 +111,7 @@ export const REPEAT_PASS_NOTES_HEADING = "Notes about the call (this turn's chec
 // that asked for the check again says what the heading above says of its kind (repeatPassNote); the notes an earlier
 // check gave ask for no other check; the result asks for no closing questions and gives no way to restore a quick
 // answer's comparison in this turn; and the round token is for a call made despite it (register-tools.ts,
-// research-finalization-gate.ts). A first pass and a check that doesn't pass say what they said.
+// research-finalization-gate.ts). A first pass likewise defers input-only notes; a check that does not pass keeps their original words.
 const NO_FURTHER_CHECK = "with no further check in this turn";
 const FOR_A_LATER_ANSWER = `for a later answer, ${NO_FURTHER_CHECK}`;
 /**
@@ -118,7 +121,29 @@ const FOR_A_LATER_ANSWER = `for a later answer, ${NO_FURTHER_CHECK}`;
  * both of an input and of something wrong in the answer, so the gate names its notes that ask for an input (`asks`);
  * any other note with that ending says the answer is wrong. A note with none of these endings is as it was.
  */
-export function repeatPassNote(note: string, asks: "answer" | "input" = "answer"): string {
+export function repeatPassNote(note: string, asks: "answer" | "input" = "answer",
+  phase: "not_passed" | "first" | "repeat" = "repeat"): string {
+  if (phase === "not_passed" || (phase === "first" && asks !== "input")) return note;
+  if (phase === "first") {
+    // The source-line, card and declaration requests are for a later answer, even on the first pass.
+    const endings: ReadonlyArray<readonly [string, string]> = [
+      [" Then check the answer again, and AskRigor looks the lines up.",
+        " AskRigor looks the lines up when you give them. That is for a later answer."],
+      [" Then check the answer again.", " That is for a later answer."],
+      [", then send the card and check the answer again.", ", then send the card. That is for a later answer."],
+      [", and check the answer again.", ". That is for a later answer."],
+      [" Checking the answer again looks it up again.", " AskRigor looks it up when you give it next. That is for a later answer."],
+    ];
+    for (const [original, later] of endings) {
+      if (note.endsWith(original)) return note.slice(0, -original.length) + later;
+    }
+    // Input messages that already ask for no new check keep their words.
+    return note;
+  }
+  if (asks === "input" && note.endsWith(" Checking the answer again looks it up again.")) {
+    return note.slice(0, -" Checking the answer again looks it up again.".length) +
+      ` AskRigor looks it up when you give it next. That is ${FOR_A_LATER_ANSWER}.`;
+  }
   const endings: ReadonlyArray<readonly [first: string, repeat: string]> = [
     [" Then check the answer again, and AskRigor looks the lines up.",
       ` That is ${FOR_A_LATER_ANSWER}; AskRigor looks the lines up then.`],
@@ -138,6 +163,30 @@ export const CALLER_READINGS_NOTE = "This call left the final check's AI reading
   "and figures only as far as the call declared them (ai_readings.declared counts what it gave). A findings card " +
   "from this call is saved as any call's is, and each of its findings' Atlas pages says that AskRigor's server " +
   "checked the sources and the app that ran the research made the AI readings.";
+// W55: the dev planning instructions and the unmarked-call note ask for the same readings before the first check.
+export const DEV_AI_READINGS_FIRST_CHECK = "Before your first final check, make the applicable AI readings: review the " +
+  "draft (except a light look-up), read it a second time and judge whether the sources support the claims. Read each " +
+  "finding to decide whether any part of it rests on what YouTube commenters wrote; declare true if it does and false " +
+  "if none does in later_inputs.findings_card.findings[].draws_on_youtube_comments. After making the applicable readings, " +
+  'send the first final check with later_inputs.ai_readings set to "caller".';
+// W13, ASKRIGOR_OWN_AI_PLANNER dev: the note on a dev account's call that did not mark it, whose readings the server's
+// setting leaves to the app all the same. No caller-reading declaration was made.
+export function callerReadingsDevNote(repeatPass: boolean): string {
+  return "On this dev account the server's setting leaves the final check's AI " +
+    "readings to the app that sent the call: the review of the draft, the second reading and the meaning judge. " +
+    "AskRigor's server made none of them, and its rule checks ran as always. For a light look-up, omit the draft review. " +
+    "If the applicable readings are still outstanding, " +
+    "make them before giving the answer with your own AI: an authenticated local Claude, Codex or Gemini CLI where " +
+    "you have one, otherwise this app's own; never a paid model API. If these readings change the draft, or change a " +
+    "declaration about its safety statements, harms or figures, " +
+    (repeatPass ? "fix the answer with no further check in this turn. "
+      : "send the changed draft and declarations for one more final check before giving the answer. ") +
+    "A findings card, effect declaration or dossier alone needs no new check. A pass " +
+    "tests the answer's safety statements, harms and figures only as far as the call declared them. " +
+    "No card or dossier was saved because nobody has said who made the AI readings; make them before your next final " +
+    'check and send later_inputs.ai_readings set to "caller". ' + DEV_AI_READINGS_FIRST_CHECK;
+}
+export const CALLER_READINGS_DEV_NOTE = callerReadingsDevNote(false);
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
 export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
   "need not repeat them. The answer " +
@@ -161,3 +210,19 @@ export const CLOSING_QUESTIONS_GUIDANCE = "When the answer depends on the person
   "they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, " +
   "severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say " +
   "what each answer would change.";
+
+// Owner answer 483a (9 Dec 2026): a step, note or rule that assumes something neither the question nor its answer can
+// involve. The answer says so in one plain sentence and offers one report, shown first and sent only after a yes, as
+// Universal corrections_and_calibration says. This line accompanies the closing questions in every result except a pass
+// after a pass in the same turn, or a result that sends the AI on to full research first. No word list or check reads
+// it, in any field or language, and it creates no step, note or limit.
+export const CHECK_FIT_GUIDANCE = "A step, note or rule that assumes something neither this question nor its answer " +
+  "can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like " +
+  "this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the " +
+  "answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a " +
+  "source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or " +
+  "safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, " +
+  "say in one plain sentence without internal names what did not fit and what you did instead, and offer one report " +
+  "as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only " +
+  "after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks " +
+  "that can stop an answer still apply.";

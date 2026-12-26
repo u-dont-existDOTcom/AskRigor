@@ -57,12 +57,16 @@ export interface GitHubFindingsSubmission {
   atlasPublish?: boolean;
   /** Whether the save was made in paid private mode; a new card's marker records it, as atlasPublish is. */
   paidPrivate?: boolean;
+  /** Private publication-policy marker; never identifies the contributor or attests review. */
+  supervisorReviewRequired?: true;
 }
 
 export interface GitHubFindingsQueueResult {
   kind: "created" | "existing";
   issueNumber: number;
   occurrenceCount: number;
+  /** A repeated save on the original card’s own research thread, not a later occurrence’s thread. */
+  ownExistingCard?: true;
   /** How many of the thread's earlier open cards this save replaced. */
   replaced: number;
   /** The issue numbers of the cards this save replaced, ascending. */
@@ -91,6 +95,8 @@ export interface CardMetadata {
   atlas_publish?: true;
   /** Decision 171: saved in paid private mode, so its findings are published only after the owner accepts them. */
   paid_private?: true;
+  /** Developer findings wait for an actual review decision. */
+  supervisor_review_required?: true;
 }
 
 /** Another person's later save of a card being forgotten, to file as a card of its own (decision 7). */
@@ -279,6 +285,8 @@ export class GitHubFindingsQueue {
       ...(metadata.thread === undefined ? {} : { thread: metadata.thread }),
       ...(metadata.question === undefined ? {} : { question: metadata.question }),
       refiled_from: input.refiledFrom,
+      ...(metadata.supervisor_review_required === true ? { supervisor_review_required: true as const } : {}),
+      ...(metadata.paid_private === true ? { paid_private: true as const } : {}),
     };
     const response = await this.request(this.issuesPath, {
       method: "POST",
@@ -304,8 +312,11 @@ export class GitHubFindingsQueue {
       throw new GitHubApiError("github_service_unavailable", false);
     }
     const open = await this.openCards();
-    // The oldest open card with this fingerprint collects its occurrences.
-    const same = open.filter(({ metadata }) => metadata.fingerprint === input.fingerprint)
+    // Do not coalesce different developer publication policies, including after a role change or a restart.
+    // An ordinary occurrence must never publish a developer's card, or vice versa.
+    const same = open.filter(({ metadata }) => metadata.fingerprint === input.fingerprint &&
+      (metadata.supervisor_review_required === true) === (input.supervisorReviewRequired === true) &&
+      (input.supervisorReviewRequired !== true || (metadata.paid_private === true) === (input.paidPrivate === true)))
       .sort((left, right) => left.number - right.number)[0];
     const saved = same === undefined
       ? await this.createCard(input)
@@ -324,6 +335,7 @@ export class GitHubFindingsQueue {
     replacedCards.sort((left, right) => left - right);
     return {
       ...saved,
+      ...(saved.kind === "existing" && same?.metadata.thread === input.thread ? { ownExistingCard: true as const } : {}),
       replaced: replacedCards.length,
       replacedCards,
       setAside: same?.setAside === true && same.number === saved.issueNumber,
@@ -423,6 +435,8 @@ export class GitHubFindingsQueue {
       saved_at: input.record.stamp.saved_at,
       thread: input.thread,
       occurrence_count: highestCount + 1,
+      ...(input.supervisorReviewRequired === true ? { supervisor_review_required: true as const } : {}),
+      ...(input.paidPrivate === true ? { paid_private: true as const } : {}),
     };
     const created = await this.request(`${this.issuesPath}/${issueNumber}/comments`, {
       method: "POST",
@@ -454,6 +468,7 @@ export class GitHubFindingsQueue {
       question: input.question,
       ...(input.atlasPublish === true ? { atlas_publish: true as const } : {}),
       ...(input.paidPrivate === true ? { paid_private: true as const } : {}),
+      ...(input.supervisorReviewRequired === true ? { supervisor_review_required: true as const } : {}),
     };
     const response = await this.request(this.issuesPath, {
       method: "POST",
@@ -757,6 +772,7 @@ export function parseCardMetadata(value: Record<string, unknown>): CardMetadata 
         ...(isPositiveInteger(value.refiled_from) ? { refiled_from: value.refiled_from } : {}),
         ...(value.atlas_publish === true ? { atlas_publish: true as const } : {}),
         ...(value.paid_private === true ? { paid_private: true as const } : {}),
+        ...(value.supervisor_review_required === true ? { supervisor_review_required: true as const } : {}),
       }
     : undefined;
 }

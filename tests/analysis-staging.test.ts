@@ -1,3 +1,9 @@
+import { DECISION_MAP_MAX_BYTES } from "@askrigor/contracts";
+import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
+import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import type { z } from "zod";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -9,6 +15,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // The same package specifier as the code under test, so its error class matches.
 import {
   InMemoryResearchContributorAccessStore,
+  InMemoryResearchContributionReviewStore,
+  ResearchContributionReviewService,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchAccessError,
   ResearchContributorAccessService,
@@ -48,11 +56,13 @@ const {
   validateReviewMethodAudit,
   validateStudyMethodAudit,
 } = await import("../apps/research-mcp/src/index.js");
+const { createResearchContributionReviewHandler } = await import("../apps/research-mcp/src/research-contribution-review-tool.js");
 const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
 const { communitySkipCaveat, finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
 const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
 const { withSourceReading } = await import("./helpers/source-reading.js");
 const { STUDY_MAP_AT_AUDIT, STUDY_MAP_AT_AUDIT_GEMINI } = await import("../apps/research-mcp/src/study-map.js");
+const { BRACKET_FORM } = await import("../apps/research-mcp/src/source-reading.js");
 
 const DOI = "10.1002/art.41142";
 const NOW = new Date("2026-10-03T12:00:00.000Z");
@@ -79,6 +89,7 @@ const CONTRIBUTION_PRIVACY_BOUNDARY = {
 const IDENTITY_SECRET = new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes");
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   acquire.mockReset();
   integrity.mockReset();
   delete process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET;
@@ -215,7 +226,7 @@ async function reviewIndexAndAudit() {
       },
     ],
   };
-  return { index, receipt: validateReviewMethodAudit(index, audit) };
+  return { index, audit, receipt: validateReviewMethodAudit(index, audit) };
 }
 
 describe("held analyses", () => {
@@ -497,9 +508,11 @@ describe("the server sends a free contributor's validated analyses when the fina
 
   function tools(service: ResearchContributorAccessService, mcpSurface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude") {
     const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
+    const outputs = new Map<string, z.ZodType>();
     registerTools({
-      registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
+      registerTool: (name: string, config: { outputSchema: z.ZodType }, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
         handlers.set(name, execute);
+        outputs.set(name, config.outputSchema);
       },
     } as unknown as McpServer, {
       researchAccessRequired: true,
@@ -507,7 +520,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       findingsLibrary: false,
       mcpSurface,
     });
-    return (name: string, input: Record<string, unknown>, subject: string) => handlers.get(name)!(input, {
+    const call = (name: string, input: Record<string, unknown>, subject: string) => handlers.get(name)!(input, {
       authInfo: {
         token: "synthetic-token",
         clientId: "synthetic-client",
@@ -516,7 +529,45 @@ describe("the server sends a free contributor's validated analyses when the fina
         extra: { subject },
       },
     });
+    return Object.assign(call, { outputs });
   }
+
+  it.each(["study", "review"] as const)("invites a %s map on the dev switch, but not when one was provided", async (kind) => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_DECISION_MAP", "dev");
+    const { service, store } = await accessService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
+    const review = kind === "review" ? await reviewIndexAndAudit() : undefined;
+    const index = review?.index ?? studyIndex();
+    const audit = review?.audit ?? studyAudit(index);
+    const doi = index.source.doi!;
+    acquire.mockResolvedValue({ access_status: "complete",
+      data: { requested_doi: doi, discovery_attempts: [], document_index: index } });
+    integrity.mockResolvedValue({ ...NO_RECORD, data: { ...NO_RECORD.data, doi } });
+    const call = tools(service);
+    const block = index.blocks[0]!.block_id;
+    const map = review ? reviewDecisionMap(block, index.blocks[1]!.block_id) : analysisDecisionMap(block, block);
+    for (const supplied of [false, true]) {
+      const acquired = await call("acquire_open_full_text", { doi }, "auth0|free");
+      const handle = (acquired.structuredContent as { coverage_receipt: { document_handle: string } }).coverage_receipt.document_handle;
+      const result = await call(`validate_${kind}_method_audit`, {
+        document_handle: handle,
+        ...(supplied && !review
+          ? { later_inputs: { audit: { ...audit, analysis_decision_map: map }, findings_save: "off" } }
+          : { audit, later_inputs: { findings_save: "off", ...(supplied ? { review_decision_map: map } : {}) } }),
+      }, "auth0|free");
+      expect(result.isError).not.toBe(true);
+      const invitation = kind === "review" ? "later_inputs.review_decision_map" : "later_inputs.audit:";
+      expect(JSON.stringify(result.content).includes(invitation)).toBe(!supplied);
+      if (supplied) {
+        expect(result.structuredContent).not.toHaveProperty("decision_map_hint");
+        expect(result.structuredContent).toHaveProperty("decision_map_summary");
+      } else {
+        expect(result.structuredContent?.decision_map_hint).toContain(invitation);
+      }
+    }
+    expect(store.inserted).toHaveLength(0);
+  });
 
   it.each(["unusable", "unresolved"] as const)("returns a %s audit through the registered tool's later_inputs path", async (claim_use) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
@@ -566,10 +617,11 @@ describe("the server sends a free contributor's validated analyses when the fina
       findings_save: "off" }, "auth0|free");
     expect(validated.isError).not.toBe(true);
     const named = (result: CallToolResult) => (result.content as Array<{ text?: string }>).map(({ text }) => text).join("\n");
-    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read\" beside it " +
-      "in the answer, in the answer's language.");
+    // W55 point 4 (owner answer 493): the bracket's words, and the bracket's form.
+    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read, not audited\" " +
+      `beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
     expect(named(validated)).toContain("With this study's methods audited, say \"full text read, methods audited by " +
-      `AskRigor" beside it in the answer, in the answer's language. ${STUDY_MAP_AT_AUDIT_GEMINI}`);
+      `AskRigor" beside it in the answer, in the answer's language. ${BRACKET_FORM} ${STUDY_MAP_AT_AUDIT_GEMINI}`);
     for (const result of [acquired, validated]) {
       expect(named(result)).not.toContain("later_inputs.source_reading");
       expect(named(result)).not.toContain("later_inputs.study_map");
@@ -577,40 +629,94 @@ describe("the server sends a free contributor's validated analyses when the fina
     }
   });
 
-  it("holds the analysis at the method check and files it, once, at a passing final check", async () => {
+  it.each(["ordinary study", "study map", "review map", "large no-map review"] as const)("holds the %s at the method check and files it once at a passing final check", async (scenario) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
-    const index = studyIndex("A full text read to the end for this test.");
+    const largeReview = scenario === "large no-map review";
+    const review = scenario === "review map" || largeReview ? await reviewIndexAndAudit() : undefined;
+    if (largeReview && review) {
+      // A valid no-map review with many program entries, the failure class that motivated paging.
+      const ordinary = review.audit.program_fingerprints[0]!;
+      review.audit.program_fingerprints = Array.from({ length: 8 }, (_, i) => ({
+        ...ordinary, label: "Synthetic program " + i,
+        components: Array.from({ length: 30 }, (_, j) => ("Synthetic component " + i + "." + j + " " + "details ".repeat(14)).trimEnd()),
+        co_interventions: Array.from({ length: 30 }, (_, j) => ("Synthetic co-intervention " + i + "." + j + " " + "details ".repeat(14)).trimEnd()),
+      }));
+    }
+    const index = review?.index ?? studyIndex("A full text read to the end for this test.");
+    const doi = index.source.doi!;
+    const tool = review ? "validate_review_method_audit" : "validate_study_method_audit";
+    const map = scenario === "ordinary study" || largeReview ? undefined : review
+      ? reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id)
+      : analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[0]!.block_id);
+    if (map) mapAtByteLimit(map);
     acquire.mockResolvedValue({
       access_status: "complete",
-      data: { requested_doi: DOI, discovery_attempts: [], document_index: index },
+      data: { requested_doi: doi, discovery_attempts: [], document_index: index },
     });
-    integrity.mockResolvedValue(NO_RECORD);
+    integrity.mockResolvedValue({ ...NO_RECORD, data: { ...NO_RECORD.data, doi } });
     const { store, service } = await accessService();
     const call = tools(service);
 
-    const acquired = await call("acquire_open_full_text", { doi: DOI }, "auth0|free");
+    const acquired = await call("acquire_open_full_text", { doi }, "auth0|free");
     const handle = (acquired.structuredContent as { coverage_receipt: { document_handle: string } })
       .coverage_receipt.document_handle;
-    const validated = await call("validate_study_method_audit", { document_handle: handle, audit: studyAudit(index) }, "auth0|free");
+    const submit = (submitted = map) => call(tool, {
+      document_handle: handle,
+      ...(review ? { audit: review.audit, ...(submitted ? { later_inputs: { review_decision_map: submitted } } : {}) }
+        : submitted ? { later_inputs: { audit: { ...studyAudit(index), analysis_decision_map: submitted } } }
+        : { audit: studyAudit(index) }),
+    }, "auth0|free");
+    if (map) {
+      expect(Buffer.byteLength(JSON.stringify(map), "utf8")).toBe(DECISION_MAP_MAX_BYTES);
+      const over = structuredClone(map);
+      over.universe_coverage.omitted_or_unresolved_alternatives[99] += "x";
+      expect(Buffer.byteLength(JSON.stringify(over), "utf8")).toBe(DECISION_MAP_MAX_BYTES + 1);
+      const refused = await submit(over);
+      expect(refused.isError).toBe(true);
+      expect(JSON.stringify(refused.content)).toContain(`Keep the decision map within ${DECISION_MAP_MAX_BYTES} UTF-8 JSON bytes.`);
+      expect(store.inserted).toHaveLength(0);
+    }
+    const validated = await submit();
     expect(validated.isError).not.toBe(true);
     // The check's own result is unchanged, and nothing is filed before the final check.
-    expect(validated.structuredContent).toMatchObject({ status: "source_linked_study_audit_validated" });
+    expect(validated.structuredContent).toMatchObject({ status: review ? "source_linked_review_audit_validated" : "source_linked_study_audit_validated" });
+    expect(call.outputs.get(tool)!.safeParse(validated.structuredContent).success).toBe(true);
+    if (map) {
+      expect(validated.structuredContent?.decision_map_summary).toMatchObject({
+        scope: map.scope, sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+        targets: map.targets.length, decision_nodes: map.decision_nodes.length, constraints: map.constraints.length,
+        pipelines: map.pipelines.length, results_matrix: map.results_matrix.length,
+      });
+      expect(validated.structuredContent?.audit_receipt).not.toHaveProperty("analysis_decision_map");
+      expect(validated.structuredContent?.audit_receipt).not.toHaveProperty("review_decision_map");
+      expect(JSON.stringify(validated.content)).not.toContain("analysis_decision_map");
+      expect(JSON.stringify(validated.content)).not.toContain("review_decision_map");
+      const signed = verifyResearchReceipt(validated.structuredContent!.research_receipt as string, { secret: SECRET });
+      expect(signed.ok).toBe(true);
+      for (const marker of ["omit 99", "diag 29"]) {
+        expect(JSON.stringify(validated)).not.toContain(marker);
+        expect(JSON.stringify(signed)).not.toContain(marker);
+      }
+      expect(Buffer.byteLength(JSON.stringify(validated), "utf8")).toBeLessThan(MCP_RESULT_MAX_BYTES);
+    }
     expect(store.inserted).toHaveLength(0);
     // 5 Nov 2026: each result names how the study is now read, for the answer and source_reading, before the final check.
     const named = (result: CallToolResult) => (result.content as Array<{ text?: string }>).map(({ text }) => text).join("\n");
-    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read\" beside it " +
-      "in the answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
-      "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
-      "reading full_text_read, and quote those words as answer_draft has them.");
-    expect(named(validated)).toContain("With this study's methods audited, say \"full text read, methods audited by " +
-      "AskRigor\" beside it in the answer, in the answer's language, and give finalize_research, from its first call, " +
-      "an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives " +
-      "it, reading full_text_audited, and quote those words as answer_draft has them. The final check holds back an " +
-      "answer that cites this study as a key source without saying how it was read.");
-    // 11 Nov 2026: the audit's result gives the study map's exact shape before the first final check; the reading
-    // tool's does not.
-    expect(named(validated)).toContain(STUDY_MAP_AT_AUDIT);
-    expect(named(acquired)).not.toContain("later_inputs.study_map");
+    if (!review) {
+      expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read, not " +
+        "audited\" beside it in the answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
+        "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
+        "reading full_text_read, and quote those words as answer_draft has them.");
+      expect(named(validated)).toContain("With this study's methods audited, say \"full text read, methods audited by " +
+        "AskRigor\" beside it in the answer, in the answer's language, and give finalize_research, from its first call, " +
+        "an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives " +
+        "it, reading full_text_audited, and quote those words as answer_draft has them. The final check holds back an " +
+        "answer that cites this study as a key source without saying how it was read.");
+      // 11 Nov 2026: the audit's result gives the study map's exact shape before the first final check; the reading
+      // tool's does not.
+      expect(named(validated)).toContain(STUDY_MAP_AT_AUDIT);
+      expect(named(acquired)).not.toContain("later_inputs.study_map");
+    }
 
     // The checked answer says how its study was read (the owner, 5 Nov 2026), in the shared helper's words.
     const finalize = (receipts: string[]) => call("finalize_research", withSourceReading(finalizeResearchInputSchema.parse({
@@ -625,15 +731,15 @@ describe("the server sends a free contributor's validated analyses when the fina
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: doi, status: "validated" }],
       // With the sentence its no_real_world_outcome declaration requires (owner question 125).
-      answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
+      answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${doi})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     })), "auth0|free");
     const receipt = (validated.structuredContent as { research_receipt: string }).research_receipt;
     // The audit's figures check rides in its receipt (owner questions 87 and 89).
-    expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({
+    if (!review) expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({
       ok: true, kind: "study_audit", claims: { fig: "none_reported" }
     });
     const done = await finalize([receipt]);
@@ -649,6 +755,77 @@ describe("the server sends a free contributor's validated analyses when the fina
       status: "PENDING_REVIEW",
     });
     expect(JSON.stringify(store.inserted[0]!.payload)).not.toContain("A full text read to the end for this test.");
+
+    if (map) {
+      const payload = store.inserted[0]!.payload as { analysis: { sections: { content: string }[] } };
+      const envelope = JSON.parse(payload.analysis.sections[0]!.content) as { audit_receipt: Record<string, unknown> };
+      const persisted = envelope.audit_receipt[review ? "review_decision_map" : "analysis_decision_map"];
+      expect(persisted).toEqual(map);
+      expect(validated.structuredContent?.decision_map_summary).toMatchObject({
+        sha256: createHash("sha256").update(JSON.stringify(persisted), "utf8").digest("hex"),
+      });
+
+    }
+    if (map || largeReview) {
+      // The owner gets the actual filed proposal, including every unabridged field, through ordinary owner review.
+      const ownerStore = new InMemoryResearchContributionReviewStore([store.inserted[0]!]);
+      const ownerService = new ResearchContributionReviewService(ownerStore);
+      const ownerReview = createResearchContributionReviewHandler({
+        service: ownerService, allowedReviewerSubjects: new Set(["auth0|owner"]),
+      });
+      const ownerAuth = {
+        authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["cases:review"],
+          expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|owner" } },
+      };
+      const proposalId = store.inserted[0]!.proposalId;
+      let inspected = await ownerReview({ action: "inspect", proposalId }, ownerAuth);
+      if (map) {
+        // #651's actual staged at-cap fixtures must retain each unchanged view, including text.
+        const expected = {
+          content: [{ type: "text" as const, text: "Loaded the proposal for owner review; it remains non-authoritative and pending." }],
+          structuredContent: { ok: true, outcome: "pending_review", proposal: await ownerService.inspect(proposalId),
+            canonicalEvidenceChangedByThisCall: false },
+        };
+        expect(inspected).toEqual(expected);
+        const shaped = resultForClient("review_research_contribution", inspected, false);
+        expect(shaped).toEqual(resultForClient("review_research_contribution", expected, false));
+        const views = clientViewBytes(shaped, "review_research_contribution");
+        expect(views.chatGpt).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+        expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+        expect(await ownerReview({ action: "inspect", proposalId }, { ...ownerAuth, _meta: { "openai/locale": "en" } }))
+          .toEqual(expected);
+      } else {
+        let json = "";
+        let viewSha256: string | undefined;
+        for (let i = 0; i < 32; i++) {
+          expect(inspected.isError).not.toBe(true);
+          const shaped = resultForClient("review_research_contribution", inspected, false);
+          const views = clientViewBytes(shaped, "review_research_contribution");
+          expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+          expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+          expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+          const page = inspected.structuredContent?.proposalPage as { json: string; byteStart: number;
+            totalBytes: number; viewSha256: string; next?: unknown } | undefined;
+          expect(page).toBeDefined(); // The large no-map review genuinely exceeds the per-view limit.
+          expect(page!.byteStart).toBe(Buffer.byteLength(json));
+          if (viewSha256 !== undefined) expect(page!.viewSha256).toBe(viewSha256);
+          viewSha256 = page!.viewSha256;
+          json += page!.json;
+          if (page!.next === undefined) { expect(Buffer.byteLength(json)).toBe(page!.totalBytes); break; }
+          inspected = await ownerReview({ action: "status", proposalId, reviewPage: page!.next }, ownerAuth);
+        }
+        expect(createHash("sha256").update(json, "utf8").digest("hex")).toBe(viewSha256);
+        expect(JSON.parse(json)).toMatchObject({ payload: store.inserted[0]!.payload });
+        if (largeReview) {
+          const payload = store.inserted[0]!.payload as { analysis: { sections: { content: string }[] } };
+          const envelope = JSON.parse(payload.analysis.sections[0]!.content);
+          expect(envelope.audit_receipt.program_fingerprints).toEqual(review!.audit.program_fingerprints);
+          expect(envelope.audit_receipt).not.toHaveProperty("review_decision_map");
+        }
+      }
+    }
 
     // Sent analyses are no longer held: a second final check files nothing.
     const again = await finalize([receipt]);
