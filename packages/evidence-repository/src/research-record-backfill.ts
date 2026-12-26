@@ -112,7 +112,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
         [row.account_key, row.dev_default, row.call_id ?? "log:" + row.id, row.received_at, row.route, row.app, row.tool,
           row.outcome, JSON.stringify(storedResearchArguments(row.tool, payload.arguments, undefined, fingerprint)),
           JSON.stringify(storedResearchResult(row.tool, payload.result, row.error_code ?? undefined, fingerprint, payload.arguments)),
-          storedResearchRecordGrouping({ ...grouping, ...omitted?.grouping }), payload.cut]);
+          storedResearchRecordGrouping({ ...grouping, ...omitted?.grouping }, fingerprint, payload.arguments), payload.cut]);
       if (!appended[0]?.saved) {
         // The append locked this account. A pause, erasure or revocation since the page read can disqualify the row.
         const { rows: [check] } = await client.query<{ eligible: boolean }>(

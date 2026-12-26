@@ -1,6 +1,7 @@
 import { continuationMarker, isOmittedYoutubeResult, isYoutubeResearchTool, storedArgumentFragment, storedResearchArguments,
   storedResearchResult, protectedStorageKeys, protectedReceiptPrefixes } from "./research-stored-result.js";
 import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
+import { protectedYoutubeHostInFragment } from "./research-storage-whole-value.js";
 import type { ResearchRecordGrouping } from "./research-record.js";
 import type { Pool } from "pg";
 import type { ResearchErrorLogApp, ResearchLogRoute, SignInLogFacts } from "./research-error-log.js";
@@ -28,7 +29,7 @@ export function capProjectedFullCallPayload(text: string): string {
 export function safeOrdinaryFullCallFragment(tool: string, text: string): boolean {
   if (isYoutubeResearchTool(tool) || !text.endsWith(FULL_CALL_LOG_TRUNCATED)) return false;
   if (text.endsWith(PROJECTED_FULL_CALL_LOG_TRUNCATED)) return true;
-  if (protectedReceiptPrefixes.some(prefix => text.includes(prefix)) || /youtube\.com|youtu\.be/iu.test(text)) return false;
+  if (protectedReceiptPrefixes.some(prefix => text.includes(prefix)) || protectedYoutubeHostInFragment.test(text)) return false;
   for (const key of protectedStorageKeys) {
     // JSON.stringify writes these ASCII keys literally; nested JSON mirrors escape quotes.
     if (new RegExp('(?:\\\\)?"' + key.replace(/[.*+?^$(){}|[\]\\]/gu, "\\$&") + '(?:\\\\)?"\\s*:', "u").test(text)) return false;

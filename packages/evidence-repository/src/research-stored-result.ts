@@ -1,5 +1,6 @@
 import type { ResearchInputFingerprint } from "./research-input-fingerprint.js";
-import { researchStorageInventory, receiptStorageDecisions, geminiReceiptStorageDecisions, type StorageDecision } from "./research-storage-inventory.js";
+import { researchStorageInventory, receiptStorageDecisions, storageDecisionEntries, recordingAuthoredFields, candidateRowAuthoredPositions, type StorageDecision } from "./research-storage-inventory.js";
+import { isYoutubeAddress, wholeReceipt, protectedReceiptKind, wholeProtectedKind } from "./research-storage-whole-value.js";
 import { isYouTubeVideoId } from "./research-source-identifier.js";
 
 // These schemas declare a top-level continuation_token string. The transport matrix checks the published fields.
@@ -60,18 +61,17 @@ type Direction = "input" | "output";
 const fieldDecisions = new Map<string, Map<string, StorageDecision>>();
 for (const [tool, directions] of Object.entries(researchStorageInventory)) {
   for (const direction of ["input", "output"] as const) {
-    fieldDecisions.set(tool + ":" + direction, new Map(
-      Object.entries(directions[direction]).flatMap(([decision, paths]) =>
-        paths.map(path => [path, decision as StorageDecision] as const))));
+    fieldDecisions.set(tool + ":" + direction, new Map(storageDecisionEntries(directions[direction])));
   }
 }
 for (const [tool, decisions] of Object.entries(actionInputDecisions)) fieldDecisions.set(tool + ":input", new Map(Object.entries(decisions)));
+const fieldIndexes = new Map([...fieldDecisions].map(([key, paths]) => [key, pathIndex(paths)]));
 
-const isProtected = (decision: StorageDecision) => decision !== "keep" && decision !== "omit_result" && decision !== "structured_json" && decision !== "server_text";
-const protectedContainers = new Map([...fieldDecisions].map(([tool, paths]) => [tool, new Set(
+const isProtected = (decision: StorageDecision) => decision !== "keep" && decision !== "authored" && decision !== "omit_result" && decision !== "structured_json" && decision !== "server_text";
+const protectedContainers = new Map([...fieldDecisions].map(([tool, paths]) => [tool, pathIndex(
   [...paths].filter(([, decision]) => isProtected(decision)).flatMap(([path]) => {
     const parts = path.split(".");
-    return parts.slice(1).map((_, index) => parts.slice(0, index + 1).join("."));
+    return parts.slice(1).map((_, index) => [parts.slice(0, index + 1).join("."), true] as const);
   }),
 )]));
 
@@ -109,14 +109,6 @@ function inputMarker(value: unknown): value is InputMarker {
       typeof item.kind === "string" && /^[a-z_]+$/u.test(item.kind) && ["incomplete_or_invalid", "fingerprint_key_unavailable"].includes(String(item.reason)));
 }
 
-function isYoutubeAddress(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return (url.protocol === "https:" || url.protocol === "http:") &&
-      (url.hostname === "youtu.be" || url.hostname === "youtube.com" || url.hostname.endsWith(".youtube.com"));
-  } catch { return false; }
-}
 
 function mark(kind: string, value: unknown, fingerprint?: ResearchInputFingerprint): unknown {
   if (inputMarker(value)) return value;
@@ -180,43 +172,40 @@ function receiptMembers(kind: string, payload: string, fingerprint: ResearchInpu
   }
 }
 
-/** The token's envelope classifies its kind for storage only; it does not authenticate a receipt. */
+/** The token's envelope classifies its kind for storage only; it does not authenticate a receipt.
+ * Historical typed slots also omit malformed protected prefixes. The whole-value net
+ * calls this only for complete protected envelopes, including in authored fields. */
 function receipt(value: unknown, fingerprint?: ResearchInputFingerprint, note?: ProtectedValue): unknown {
-  if (inputMarker(value)) return value;
-  if (Array.isArray(value)) {
-    const mapped = value.map(item => receipt(item, fingerprint, note));
-    return mapped.some((item, i) => item !== value[i]) ? mapped : value;
+  if (inputMarker(value) || typeof value !== "string") return value;
+  const parsed = wholeReceipt(value);
+  if (!parsed) {
+    if (value.startsWith("rr1~") && receiptStorageDecisions[value.split("~")[1] ?? ""] !== "keep" ||
+        value.startsWith("ar-ge1.")) {
+      const omitted = mark("youtube_receipt", null, fingerprint);
+      note?.(value, omitted, "youtube_receipt");
+      return omitted;
+    }
+    return value;
   }
-  if (typeof value !== "string") return value;
-  if (value.startsWith("rr1~")) {
-    const kind = value.split("~")[1] ?? "";
-    if (receiptStorageDecisions[kind] === "keep") return value;
-    const parsed = /^rr1~([a-z_]+)~([^~\s]*)~[0-9]{1,12}~[A-Za-z0-9_-]{22}$/u.exec(value);
-    if (!parsed) { const omitted = mark("youtube_receipt", null, fingerprint); note?.(value, omitted, "youtube_receipt"); return omitted; }
-    receiptMembers(kind, parsed[2]!, fingerprint, note);
-    return noteMark("youtube_receipt", value, fingerprint, note);
-  }
-  if (value.startsWith("ar-ge1.")) {
-    const parts = value.split(".");
-    try {
-      if (parts.length !== 3 || parts[1]!.length > 40000 || !/^[A-Za-z0-9_-]+$/u.test(parts[1]!)) throw new Error();
-      const body = Buffer.from(parts[1]!, "base64url");
-      const payload = fields(JSON.parse(body.toString("utf8")));
-      if (typeof payload.tool !== "string" || body.toString("base64url") !== parts[1] || !/^[A-Za-z0-9_-]{43}$/u.test(parts.at(-1)!)) throw new Error();
-      if (geminiReceiptStorageDecisions[payload.tool] === "keep") return value;
-      if (Array.isArray(payload.sources)) for (const source of payload.sources) {
-        const ids = fields(source).ids;
-        if (Array.isArray(ids)) for (const id of ids) {
-          if (typeof id === "string" && id.startsWith("youtube:") && /^[A-Za-z0-9_-]{11}$/u.test(id.slice(8))) {
-            const safe = noteMark("video_id", id.slice(8), fingerprint, note);
-            note?.(id, safe, "video_id");
-          }
-        }
+  if (!protectedReceiptKind(parsed)) return value;
+  if (parsed.format === "rr1") receiptMembers(parsed.kind, parsed.claims, fingerprint, note);
+  else if (Array.isArray(parsed.payload.sources)) for (const source of parsed.payload.sources) {
+    const ids = fields(source).ids;
+    if (Array.isArray(ids)) for (const id of ids) {
+      if (typeof id === "string" && id.startsWith("youtube:") && /^[A-Za-z0-9_-]{11}$/u.test(id.slice(8))) {
+        const safe = noteMark("video_id", id.slice(8), fingerprint, note);
+        note?.(id, safe, "video_id");
       }
-      return noteMark("youtube_receipt", value, fingerprint, note);
-    } catch { const omitted = mark("youtube_receipt", null, fingerprint); note?.(value, omitted, "youtube_receipt"); return omitted; }
+    }
   }
-  return value;
+  return noteMark("youtube_receipt", value, fingerprint, note);
+}
+
+function projectWhole(value: unknown, decision: StorageDecision | undefined, fingerprint?: ResearchInputFingerprint,
+  note?: ProtectedValue): unknown {
+  const kind = wholeProtectedKind(value, decision === "authored");
+  return kind === "receipt" ? receipt(value, fingerprint, note) :
+    kind === "video_address" ? noteMark(kind, value, fingerprint, note) : value;
 }
 
 function changedObject(value: unknown, map: (key: string, child: unknown) => unknown): unknown {
@@ -234,40 +223,90 @@ function changedObject(value: unknown, map: (key: string, child: unknown) => unk
   return changed ? Object.fromEntries(next) : value;
 }
 
+// Use actual array indexes for tuple positions and wildcard paths for ordinary arrays;
+// map keys cannot impersonate a dotted schema path by including punctuation.
+type StoragePath = (string | number)[];
+type PathIndex<T> = { children: Map<string, PathIndex<T>>; value?: T };
+function pathIndex<T>(entries: Iterable<readonly [string, T]>): PathIndex<T> {
+  const root: PathIndex<T> = { children: new Map() };
+  for (const [path, value] of entries) {
+    let node = root;
+    for (const part of path ? path.split(".") : []) {
+      let child = node.children.get(part);
+      if (!child) { child = { children: new Map() }; node.children.set(part, child); }
+      node = child;
+    }
+    node.value = value;
+  }
+  return root;
+}
+function pathLookup<T>(index: PathIndex<T> | undefined, path: StoragePath, i = 0): T | undefined {
+  if (!index) return;
+  if (i === path.length) return index.value;
+  const part = path[i]!;
+  const options = typeof part === "number" ? [String(part), "*"] :
+    /[.{}*]/u.test(part) ? ["{key}"] : [part, "{key}"];
+  for (const option of options) {
+    const match = pathLookup(index.children.get(option), path, i + 1);
+    if (match !== undefined) return match;
+  }
+}
+
+function inputDecision(tool: string, path: StoragePath): StorageDecision | undefined {
+  const slot = path.join(".");
+  // The metadata note has an explicit reason outside the tool schemas, only at
+  // the two accepted top-level/envelope paths, not at arbitrary nested names.
+  if (path.every(part => typeof part === "string" && !part.includes(".")) && recordingAuthoredFields[slot]?.trim()) {
+    return "authored";
+  }
+  const declared = pathLookup(fieldIndexes.get(tool + ":input"), path);
+  if (declared === "candidate_row" && typeof path.at(-1) === "number" &&
+      candidateRowAuthoredPositions[path.at(-1) as number]?.trim()) return "authored";
+  return declared;
+}
+function childPath(value: unknown, path: StoragePath, key: string): StoragePath {
+  return [...path, Array.isArray(value) ? Number(key) : key];
+}
 function applyDecision(decision: StorageDecision, value: unknown, fingerprint?: ResearchInputFingerprint,
   note?: ProtectedValue, index?: number): unknown {
   if (decision === "receipt") return receipt(value, fingerprint, note);
-  if (decision === "mixed_source") return Array.isArray(value)
-    ? changedObject(value, (_key, item) => mixedSource(item, fingerprint, note)) : mixedSource(value, fingerprint, note);
+  if (decision === "mixed_source") return mixedSource(value, fingerprint, note);
   if (decision === "maybe_address") return isYoutubeAddress(value) ? noteMark("video_address", value, fingerprint, note) : value;
   if (decision === "candidate_row") return index === 0 ? noteMark("video_id", value, fingerprint, note)
     : index === 1 ? noteMark("video_address", value, fingerprint, note) : value;
   if (!isProtected(decision)) return value;
   return noteMark(decision, value, fingerprint, note);
 }
-function projectArguments(tool: string, args: unknown, fingerprint?: ResearchInputFingerprint, note?: ProtectedValue): unknown {
-  const paths = fieldDecisions.get(tool + ":input") ?? new Map<string, StorageDecision>();
-  function visit(value: unknown, path: string[], index?: number): unknown {
-    const name = path.at(-1), slot = path.join(".");
-    const decision = paths.get(slot);
-    if (decision && isProtected(decision)) return applyDecision(decision, value, fingerprint, note, index);
-    // Older input envelopes and invalid claims still need their receipt projection.
-    if (name && receiptFields.has(name)) {
-      const projected = receipt(value, fingerprint, note);
-      if (projected !== value || typeof value !== "object") return projected;
+function projectArguments(tool: string, args: unknown, fingerprint?: ResearchInputFingerprint, note?: ProtectedValue,
+  authored?: Set<string>): unknown {
+  function visit(value: unknown, path: StoragePath, inherited?: StorageDecision): unknown {
+    const name = path.at(-1);
+    const decision = inputDecision(tool, path) ?? inherited ??
+      (typeof name === "string" && receiptFields.has(name) ? "receipt" : undefined);
+    const whole = projectWhole(value, decision, fingerprint, note);
+    if (whole !== value) return whole;
+    if (inputMarker(value)) return value;
+    if (decision === "authored" && typeof value === "string") {
+      authored?.add(value);
+      return value;
     }
     if ((name === "later_inputs" || decision === "structured_json") && typeof value === "string") {
       try { const parsed = JSON.parse(value); const safe = visit(parsed, path); return safe === parsed ? value : JSON.stringify(safe); }
-      catch { return mark(name ?? "structured_input", null, fingerprint); }
+      catch { return mark(typeof name === "string" ? name : "structured_input", null, fingerprint); }
     }
-    if (inputMarker(value)) return value;
-    if (path.length && typeof value === "string" && protectedContainers.get(tool + ":input")?.has(slot)) {
+    // Actual leaves still use their typed decisions for bare IDs, page markers,
+    // incomplete tokens, etc. Visit array members even when a legacy parent was
+    // classified as a receipt or mixed source, so the whole-value net cannot be bypassed.
+    const container = value !== null && typeof value === "object";
+    if (decision && isProtected(decision) && (!container ||
+        !["receipt", "mixed_source", "maybe_address"].includes(decision) &&
+        !(decision === "candidate_row" && typeof name === "number" && name > 1))) return applyDecision(decision, value, fingerprint, note,
+      typeof name === "number" ? name : undefined);
+    if (path.length && typeof value === "string" && pathLookup(protectedContainers.get(tool + ":input"), path)) {
       return mark("structured_input", null, fingerprint);
     }
-    return changedObject(value, (key, child) => {
-      const array = Array.isArray(value);
-      return visit(child, [...path, array ? "*" : key], array ? Number(key) : undefined);
-    });
+    const inheritedChild = Array.isArray(value) && decision && isProtected(decision) ? decision : undefined;
+    return changedObject(value, (key, child) => visit(child, childPath(value, path, key), inheritedChild));
   }
   return visit(args, []);
 }
@@ -355,18 +394,7 @@ function replaceServerText(text: string, replacements: ReadonlyMap<string, strin
   }
   return result;
 }
-function authoredStrings(raw: unknown, safe: unknown, words: Set<string>, name?: string): void {
-  if (typeof raw === "string") {
-    if (["later_inputs", "candidate_list", "packet"].includes(name ?? "") && typeof safe === "string") {
-      try { authoredStrings(JSON.parse(raw), JSON.parse(safe), words); return; } catch { /* Not a complete envelope. */ }
-    }
-    if (raw === safe && raw.length) words.add(raw);
-    return;
-  }
-  if (raw && typeof raw === "object" && safe && typeof safe === "object" && !inputMarker(safe)) {
-    for (const [key, value] of Object.entries(raw)) authoredStrings(value, (safe as Record<string, unknown>)[key], words, key);
-  }
-}
+
 const serverTextTools = new Set(["finalize_research", "assess_treatment_landscape_coverage", "manage_research_access", "save_research_findings"]);
 const serverTextFields = new Set(["next_steps", "notes", "limits", "caveats", "must_report", "problems", "blockers",
   "selection_blockers", "depth_blockers", "boundary_blockers", "breadth_gaps", "input_problems", "planning_warnings",
@@ -379,39 +407,51 @@ export function storedResearchResult(tool: string, result: unknown, errorCode?: 
   const note: ProtectedValue = (raw, safe) => {
     if (raw.length && inputMarker(safe)) replacements.set(raw, "fingerprint" in safe ? safe.fingerprint : "[YouTube input omitted]");
   };
-  const safeArgs = projectArguments(tool, rawArguments, fingerprint, note);
-  authoredStrings(rawArguments, safeArgs, authored);
-  const paths = fieldDecisions.get(tool + ":output");
-  function visit(value: unknown, path: string[] = []): unknown {
-    const slot = path.join(".");
-    const declared = paths?.get(slot);
-    if (declared && isProtected(declared)) return applyDecision(declared, value, fingerprint, note);
+  projectArguments(tool, rawArguments, fingerprint, note, authored);
+  const paths = fieldIndexes.get(tool + ":output");
+  function visit(value: unknown, path: StoragePath = [], inherited?: StorageDecision): unknown {
+    const name = path.at(-1);
+    // The envelope can echo an authored input word for word; this is not a
+    // blanket exemption for arbitrary result text, and receipts still never stay.
+    const exactEcho = path.length === 3 && path[0] === "content" && typeof path[1] === "number" &&
+      name === "text" && typeof value === "string" && authored.has(value);
+    const declared = pathLookup(paths, path);
+    const legacy = typeof name === "string" ? (receiptFields.has(name) ? "receipt" : legacyResultFields[name] ??
+      (name === "claim_id" && tool === "finalize_research" ? "video_claim_id" : undefined)) : undefined;
+    const decision = declared ?? (exactEcho ? "authored" : inherited ?? legacy);
+    const whole = projectWhole(value, decision, fingerprint, note);
+    if (whole !== value || inputMarker(value)) return whole;
+    const container = value !== null && typeof value === "object";
+    if (decision === "authored" && typeof value === "string") {
+      authored.add(value);
+      return value;
+    }
+    if (decision && isProtected(decision) && (!container ||
+        declared !== undefined && !["receipt", "mixed_source", "maybe_address"].includes(decision))) {
+      return applyDecision(decision, value, fingerprint, note, typeof name === "number" ? name : undefined);
+    }
+    const inheritedChild = Array.isArray(value) && decision && isProtected(decision) ? decision : undefined;
     return changedObject(value, (key, child) => {
-      if (receiptFields.has(key)) { const projected = receipt(child, fingerprint, note); return projected === child && typeof child === "object" ? visit(child, [...path, key]) : projected; }
-      if (["arguments", "input", "request"].includes(key)) return projectArguments(tool, child, fingerprint, note);
-      const childPath = [...path, Array.isArray(value) ? "*" : key];
-      const decision = paths?.get(childPath.join("."));
-      if (decision !== undefined) return visit(child, childPath);
-      const legacy = legacyResultFields[key] ?? (key === "claim_id" && tool === "finalize_research" ? "video_claim_id" : undefined);
-      if (legacy !== undefined) {
-        if (Array.isArray(child)) return changedObject(child, (_key, id) => typeof id === "object" ? visit(id, [...childPath, "*"]) : applyDecision(legacy, id, fingerprint, note));
-        if (typeof child === "string" || child === null || inputMarker(child)) return applyDecision(legacy, child, fingerprint, note);
+      const next = childPath(value, path, key);
+      if (["arguments", "input", "request"].includes(key) && pathLookup(paths, next) === undefined) {
+        return projectArguments(tool, child, fingerprint, note, authored);
       }
-      return visit(child, childPath);
+      return visit(child, next, inheritedChild);
     });
   }
   const original = fields(result);
   // MCP wraps the tool's declared output in structuredContent; direct/backfill payloads
   // can also carry that same schema at the root.
+  const projectedBody = original.structuredContent === undefined ? undefined : visit(original.structuredContent);
   let projected = original.structuredContent === undefined ? visit(result) :
-    changedObject(result, (key, child) => key === "structuredContent" ? visit(child) : visit(child, [key]));
+    changedObject(result, (key, child) => key === "structuredContent" ? projectedBody : visit(child, [key]));
   let safe = fields(projected);
-  function rewriteText(value: unknown, path: string[] = []): unknown {
-    const decision = paths?.get(path.join("."));
-    const field = path.filter(part => part !== "*").at(-1);
+  function rewriteText(value: unknown, path: StoragePath = []): unknown {
+    const decision = pathLookup(paths, path);
+    const field = path.filter(part => typeof part === "string").at(-1);
     if (typeof value === "string") return decision === "server_text" ||
-      (decision === undefined && field && serverTextFields.has(field)) ? replaceServerText(value, replacements, authored) : value;
-    return changedObject(value, (key, child) => rewriteText(child, [...path, Array.isArray(value) ? "*" : key]));
+      (decision === undefined && typeof field === "string" && serverTextFields.has(field)) ? replaceServerText(value, replacements, authored) : value;
+    return changedObject(value, (key, child) => rewriteText(child, childPath(value, path, key)));
   }
   if (serverTextTools.has(tool) && replacements.size) {
     projected = original.structuredContent === undefined ? rewriteText(projected) :

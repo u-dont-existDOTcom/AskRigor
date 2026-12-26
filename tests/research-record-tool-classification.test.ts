@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseAst } from "rolldown/parseAst";
 import type { Node } from "@oxc-project/types";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { z } from "zod";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { laterInputShape, finalizeResearchLaterShape } from "../apps/research-mcp/src/later-inputs.js";
@@ -9,8 +9,10 @@ import { carriedStateSchema } from "../apps/research-mcp/src/carried-state.js";
 import { finalizeResearchRuntimeInputSchema, CLOSING_COMPARISON_LATER_INPUTS } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { RESEARCH_RECEIPT_KINDS, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { GEMINI_RUN_TOOLS } from "../apps/research-mcp/src/gemini-run-receipts.js";
-import { researchStorageInventory, receiptStorageDecisions, geminiReceiptStorageDecisions } from "../packages/evidence-repository/src/research-storage-inventory.js";
+import { researchStorageInventory, receiptStorageDecisions, geminiReceiptStorageDecisions, storageDecisionEntries, candidateRowAuthoredPositions, recordingAuthoredFields, type StorageFields, type StorageDecision } from "../packages/evidence-repository/src/research-storage-inventory.js";
 import { callerCandidateListSchema } from "../apps/research-mcp/src/caller-candidate-list.js";
+import * as wholeValueNet from "../packages/evidence-repository/src/research-storage-whole-value.js";
+import { storedResearchQuestion } from "../packages/evidence-repository/src/research-record.js";
 import { researchInputFingerprint } from "../packages/evidence-repository/src/research-input-fingerprint.js";
 import { EXTRACT_YOUTUBE_VIDEO_CLAIMS } from "../apps/research-mcp/src/gemini-video-tool.js";
 import { createResearchActionRoutes } from "../apps/research-mcp/src/actions/research-routes.js";
@@ -172,18 +174,22 @@ it("requires one storage decision for every declared input/output leaf in all fo
   later("finalize_research", json(z.object(finalizeResearchLaterShape(true, true))));
   add("$carried_state", "input", json(carriedStateSchema));
   // Inventory covers the strict decoded carried_state itself; it has no receipt or protected typed field.
-  expect(Object.keys(researchStorageInventory.$carried_state!.input)).toEqual(["keep"]);
+  expect(storageDecisionEntries(researchStorageInventory.$carried_state!.input).every(([, decision]) =>
+    decision === "keep" || decision === "authored")).toBe(true);
   const errors: string[] = [];
   for (const [key, leaves] of actual) {
     const [tool, direction] = key.split(":") as [string, "input" | "output"];
     const declared = researchStorageInventory[tool]?.[direction] ?? {};
-    const paths = Object.values(declared).flat();
+    const paths = storageDecisionEntries(declared).map(([path]) => path);
+    errors.push(...authoredReasonErrors(declared.authored, key));
     if (new Set(paths).size !== paths.length) errors.push(key + ": duplicated decisions");
     for (const path of leaves) if (!paths.includes(path)) errors.push(key + ": no decision for " + path);
     for (const path of paths) if (!leaves.has(path)) errors.push(key + ": stale decision for " + path);
     if (direction === "output" && isYoutubeResearchTool(tool)) expect(Object.keys(declared)).toEqual(["omit_result"]);
   }
   for (const tool of Object.keys(researchStorageInventory)) expect(actual.has(tool + ":input"), tool).toBe(true);
+  errors.push(...authoredReasonErrors(recordingAuthoredFields, "recording metadata"),
+    ...authoredReasonErrors(candidateRowAuthoredPositions, "candidate row"));
   expect(errors).toEqual([]);
   expect(Object.keys(receiptStorageDecisions).sort()).toEqual([...RESEARCH_RECEIPT_KINDS].sort());
   expect(Object.keys(geminiReceiptStorageDecisions).sort()).toEqual([...GEMINI_RUN_TOOLS].sort());
@@ -266,4 +272,169 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
   expect(projected.content[1].text).toBe(JSON.stringify(projected.structuredContent));
   expect(storedResearchResult("finalize_research", projected, undefined, fp, args)).toEqual(projected);
   expect(result.structuredContent.community.audited_videos).toEqual([id]);
+});
+
+// Authored is a reasoned exception, not a catch-all for strings. This check also
+// fails on an empty reason if a field is transferred out of keep.
+function authoredReasonErrors(authored: Readonly<Record<string | number, string>> | undefined, where: string): string[] {
+  return Object.entries(authored ?? {}).flatMap(([path, reason]) =>
+    typeof reason === "string" && reason.trim().length > 0 ? [] : [where + "." + path + ": authored exception has no reason"]);
+}
+
+const probeId = "F18TestVid1";
+const probeUrl = "https://www.youtube.com/watch?v=" + probeId;
+const probeFingerprint = researchInputFingerprint(Buffer.alloc(32, 61), "d".repeat(64));
+const protectedProbeReceipt = issueResearchReceipt("finalization", { nv: ["1." + probeId] },
+  { secret: "invented inventory mutation test key", now: () => new Date(123000) });
+const protectedGeminiReceipt = "ar-ge1." + Buffer.from(JSON.stringify({ tool: "get_youtube_video",
+  sources: [{ ids: ["youtube:" + probeId] }] })).toString("base64url") + "." + "a".repeat(43);
+
+type WholeProbe = { tool: string; direction: "input" | "output"; path: string; decision: StorageDecision; position?: number };
+function probeFields(): WholeProbe[] {
+  const probes: WholeProbe[] = [];
+  for (const [tool, directions] of Object.entries(researchStorageInventory)) {
+    for (const direction of ["input", "output"] as const) {
+      for (const [path, decision] of storageDecisionEntries(directions[direction])) {
+        if (decision === "candidate_row") {
+          for (let pos = 0; pos < 12; pos++) probes.push({ tool, direction, path, position: pos,
+            decision: candidateRowAuthoredPositions[pos]?.trim() ? "authored" : decision });
+        } else probes.push({ tool, direction, path, decision });
+      }
+    }
+    if (tool !== "$carried_state") for (const path of Object.keys(recordingAuthoredFields)) {
+      if (!probes.some(probe => probe.tool === tool && probe.direction === "input" && probe.path === path)) {
+        probes.push({ tool, direction: "input", path, decision: "authored" });
+      }
+    }
+  }
+  // The review's camelCase later alias is admitted through an open later_inputs map;
+  // explicitly exercise it rather than only an invented dynamic key.
+  probes.push({ tool: "submit_research_contribution", direction: "input", path: "later_inputs.finalizationReceipt", decision: "keep" });
+  return probes;
+}
+function fixtureAt(path: string, value: string, position?: number): unknown {
+  const parts = path ? path.split(".") : [];
+  let result: unknown = value;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i]!;
+    if (part === "*" || /^\d+$/u.test(part)) {
+      const index = part === "*" ? i === parts.length - 1 ? position ?? 0 : 0 : Number(part);
+      const arr: unknown[] = Array(index + 1).fill(null);
+      arr[index] = result;
+      result = arr;
+    } else result = { [part === "{key}" ? "invented_map_key" : part]: result };
+  }
+  return result;
+}
+function projectedProbe(probe: WholeProbe, value: string): string {
+  const raw = fixtureAt(probe.path, value, probe.position);
+  const result = probe.direction === "input"
+    ? storedResearchArguments(probe.tool, raw, undefined, probeFingerprint)
+    // Include the real MCP JSON mirror as well as the structured output.
+    : storedResearchResult(probe.tool, { structuredContent: raw,
+        content: [{ type: "text", text: JSON.stringify(raw) }] }, undefined, probeFingerprint);
+  return JSON.stringify(result);
+}
+function wholeProbeFailures(probes: WholeProbe[]): { errors: string[]; authored: number; input: number; output: number } {
+  const errors: string[] = [];
+  let authored = 0, input = 0, output = 0;
+  for (const probe of probes) {
+    const where = probe.tool + ":" + probe.direction + "." + probe.path +
+      (probe.position === undefined ? "" : "[" + probe.position + "]");
+    if (probe.direction === "input") input++; else output++;
+    if (probe.decision === "authored") authored++;
+    for (const receipt of [protectedProbeReceipt, protectedGeminiReceipt]) {
+      const saved = projectedProbe(probe, receipt);
+      if (saved.includes(receipt)) errors.push(where + ": retained protected receipt");
+      else if (probe.decision !== "omit_result" && !saved.includes(probeFingerprint("youtube_receipt", receipt))) {
+        errors.push(where + ": protected receipt was not fingerprinted as a receipt");
+      }
+    }
+    const saved = projectedProbe(probe, probeUrl);
+    if (probe.decision === "authored") {
+      if (!saved.includes(probeUrl)) errors.push(where + ": lost authored address");
+    } else if (saved.includes(probeUrl)) errors.push(where + ": retained address outside authored text");
+    else if (probe.decision !== "omit_result" && !saved.includes(probeFingerprint("video_address", probeUrl))) {
+      errors.push(where + ": whole address was not fingerprinted as an address");
+    }
+  }
+  return { errors, authored, input, output };
+}
+function requireNoFailures(errors: string[]): void {
+  if (errors.length) throw new Error(errors.join("\n"));
+}
+
+it("probes every declared leaf in both directions, including all string leaves, with whole receipts and a watch URL", () => {
+  // A superset of string leaves intentionally exercises invalid calls too: those
+  // arrive at storage even when the runtime schema refuses them. No valid string
+  // leaf is exempt by type, and opaque frozen-list leaves are tested as well.
+  const probes = probeFields();
+  const { errors, authored, input, output } = wholeProbeFailures(probes);
+  console.log("W137 whole-value net: " + input + " input, " + output + " output leaf probes; " +
+    authored + " reasoned authored exceptions kept the address; no receipt exception.");
+  requireNoFailures(errors);
+});
+
+it("rejects both requested mutations: removing the net and a keep-to-authored move without a reason", () => {
+  // Disable the real shared classifier (no test-only branch in the projector),
+  // then apply the same independent oracle to the three actual review escapes.
+  const examples = probeFields().filter(probe => probe.direction === "input" && (
+    probe.tool === "submit_research_contribution" && /(?:^|\.)finalizationReceipt$/u.test(probe.path) ||
+    probe.tool === "finalize_research" && /(?:study_map\.studies\.\*\.source|textual_absences\.\*\.documents\.\*\.identifier)$/u.test(probe.path)));
+  expect(examples.length).toBe(6);
+  const spy = vi.spyOn(wholeValueNet, "wholeProtectedKind").mockReturnValue(undefined);
+  try {
+    const failures = wholeProbeFailures(examples).errors;
+    expect(() => requireNoFailures(failures)).toThrow(/finalizationReceipt[^\n]*retained protected receipt/u);
+    expect(failures.some(item => item.includes("study_map.studies.*.source: retained address"))).toBe(true);
+    expect(failures.some(item => item.includes("textual_absences.*.documents.*.identifier: retained address"))).toBe(true);
+    console.log("W137 mutation, net removed: " + failures.length + " detected violations across the six review paths.");
+  } finally { spy.mockRestore(); }
+
+  const original = researchStorageInventory.submit_research_contribution!.input;
+  expect(original.keep).toContain("finalizationReceipt");
+  const changed: StorageFields = { ...original, keep: original.keep!.filter(path => path !== "finalizationReceipt"),
+    authored: { ...original.authored, finalizationReceipt: "" } };
+  const missing = authoredReasonErrors(changed.authored, "submit_research_contribution:input");
+  expect(() => requireNoFailures(missing)).toThrow("finalizationReceipt: authored exception has no reason");
+  expect(storageDecisionEntries(changed)).toContainEqual(["finalizationReceipt", "keep"]);
+  console.log("W137 mutation, unexplained authored field: " + missing[0]);
+});
+
+it("protects only whole values, preserves authored echoes and bare IDs, and covers record display titles", () => {
+  const fp = probeFingerprint, url = probeUrl, receipt = protectedProbeReceipt;
+  const words = "Search " + url + " and mention " + receipt + " in these words.";
+  const args = { query: url, later_inputs: { research_note: url, unknown: receipt }, unknown: probeId };
+  expect(storedResearchArguments("search_pubmed", args, undefined, fp)).toEqual({
+    ...args, later_inputs: { research_note: url, unknown: { fingerprint: fp("youtube_receipt", receipt) } },
+  });
+  expect(storedResearchArguments("search_pubmed", { query: receipt, other: words, id: probeId }, undefined, fp)).toEqual({
+    query: { fingerprint: fp("youtube_receipt", receipt) }, other: words, id: probeId,
+  });
+  const embedded = { structuredContent: { query: { query: url }, arbitrary: url }, content: [
+    { type: "text", text: url }, { type: "text", text: receipt }, { type: "text", text: JSON.stringify({ query: { query: url }, arbitrary: url }) },
+  ] };
+  const safeBody = { query: { query: url }, arbitrary: { fingerprint: fp("video_address", url) } };
+  expect(storedResearchResult("search_pubmed", embedded, undefined, fp, args)).toEqual({
+    structuredContent: safeBody, content: [{ type: "text", text: url }, { type: "text", text: { fingerprint: fp("youtube_receipt", receipt) } },
+      { type: "text", text: JSON.stringify(safeBody) }],
+  });
+  const normalReceipt = issueResearchReceipt("literature_search", { q: "invented" },
+    { secret: "invented inventory mutation test key", now: () => new Date(123000) });
+  const outside = "https://youtube.com.example.invalid/watch?v=" + probeId;
+  const embeddedAddress = url + " in words";
+  expect(storedResearchArguments("search_pubmed", { other: [outside, normalReceipt, embeddedAddress] }, undefined, fp))
+    .toEqual({ other: [outside, normalReceipt, embeddedAddress] });
+  for (const address of ["https://youtu.be/" + probeId, "https://www.youtube-nocookie.com/embed/" + probeId, " " + url + " "]) {
+    expect(storedResearchArguments("search_pubmed", { outside: address }, undefined, fp))
+      .toEqual({ outside: { fingerprint: fp("video_address", address) } });
+  }
+  expect(storedResearchArguments("search_pubmed", { query: " " + receipt + " " }, undefined, fp))
+    .toEqual({ query: { fingerprint: fp("youtube_receipt", " " + receipt + " ") } });
+  expect(storedResearchQuestion(receipt, fp)).toBe(fp("youtube_receipt", receipt));
+  const longReceipt = issueResearchReceipt("finalization", { nv: ["1." + probeId], q: "x".repeat(220) },
+    { secret: "invented inventory mutation test key", now: () => new Date(123000) });
+  expect(longReceipt.length).toBeGreaterThan(160);
+  expect(storedResearchQuestion(longReceipt.slice(0, 160), fp, { research_target: longReceipt })).toBe(fp("youtube_receipt", longReceipt));
+  expect(storedResearchQuestion(url, fp)).toBe(url);
 });

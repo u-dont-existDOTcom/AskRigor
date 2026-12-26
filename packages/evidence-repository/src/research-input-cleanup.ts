@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { researchInputFingerprint } from "./research-input-fingerprint.js";
 import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
+import { storedResearchQuestion } from "./research-record.js";
 import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment, storedFullCallPayload } from "./research-full-call-log.js";
 
 export type CleanupCounts = { examined: number; steps_changed: number; logs_changed: number; results_removed: number; cut: number; disappeared: number };
@@ -27,8 +28,8 @@ export async function cleanStoredResearchInputs(pool: Pool, schema: string, secr
           if (!locked.rowCount) { counts.disappeared++; await client.query("COMMIT"); continue; }
           const fingerprint = researchInputFingerprint(secret, target.account_key);
           if (table === "research_record_steps") {
-            const { rows: [row] } = await client.query<{ tool: string; arguments_text: string; result_text: string; result_hash: Buffer; cut: boolean }>(
-              `SELECT s.tool,s.arguments_text,s.result_hash,s.cut,r.result_text FROM ${schema}.research_record_steps s
+            const { rows: [row] } = await client.query<{ tool: string; arguments_text: string; result_text: string; result_hash: Buffer; cut: boolean; question: string | null }>(
+              `SELECT s.tool,s.arguments_text,s.result_hash,s.cut,s.question,r.result_text FROM ${schema}.research_record_steps s
                  JOIN ${schema}.research_record_results r USING (account_key,result_hash)
                  WHERE s.id=$1 AND s.account_key=$2 FOR UPDATE OF s`, [target.id, target.account_key]);
             if (!row) { counts.disappeared++; await client.query("COMMIT"); continue; }
@@ -41,13 +42,14 @@ export async function cleanStoredResearchInputs(pool: Pool, schema: string, secr
                 result = recovered.result ?? { omitted: "incomplete_full_call_payload" };
               }
             }
+            const question = row.question === null ? null : storedResearchQuestion(row.question, fingerprint, args);
             const argsText = JSON.stringify(storedResearchArguments(row.tool, args, undefined, fingerprint));
             const resultText = JSON.stringify(storedResearchResult(row.tool, result, undefined, fingerprint, args));
-            if (argsText !== row.arguments_text || resultText !== row.result_text) {
+            if (argsText !== row.arguments_text || resultText !== row.result_text || question !== row.question) {
               await client.query(`INSERT INTO ${schema}.research_record_results(account_key,result_hash,result_text)
                 VALUES($1,sha256(convert_to($2,'UTF8')),$2) ON CONFLICT DO NOTHING`, [target.account_key, resultText]);
-              await client.query(`UPDATE ${schema}.research_record_steps SET arguments_text=$3,result_hash=sha256(convert_to($4,'UTF8'))
-                WHERE id=$1 AND account_key=$2`, [target.id, target.account_key, argsText, resultText]);
+              await client.query(`UPDATE ${schema}.research_record_steps SET arguments_text=$3,result_hash=sha256(convert_to($4,'UTF8')),question=$5
+                WHERE id=$1 AND account_key=$2`, [target.id, target.account_key, argsText, resultText, question]);
               const removed = await client.query(`DELETE FROM ${schema}.research_record_results r WHERE r.account_key=$1 AND r.result_hash=$2
                 AND NOT EXISTS (SELECT FROM ${schema}.research_record_steps s WHERE s.account_key=r.account_key AND s.result_hash=r.result_hash)`,
                 [target.account_key, row.result_hash]);
