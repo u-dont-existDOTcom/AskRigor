@@ -1098,6 +1098,7 @@ it("submits and withdraws a checked research request through the real account op
   const finalizationReceipt = issueResearchReceipt("finalization",
     {status:"ready",rqa:plainAnswerAccountBinding(secret,account),rqd:researchRequestDigest(proposal)},{secret});
   const store:AtlasResearchRequestStore={
+    hasStored:vi.fn(async()=>false),
     read:vi.fn(async()=>[]),
     write:vi.fn(async(_actor,operation)=>operation==="submit"?{ok:true,id:"RR-1001"}:{ok:true}),
   };

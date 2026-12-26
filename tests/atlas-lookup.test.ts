@@ -1,3 +1,5 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import { forTextClients } from "../apps/research-mcp/src/tool-result.js";
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -377,7 +379,12 @@ it("W72 identifies the returned read-label page, not its warning text or non-rea
   const drafts = templates.map((row,index)=>({ findingNumber:index+1, state:"unreviewed" as const, heldBecause:null, atlasNumber:null,
     published:{...row.published!, official_warnings:{entries:index===0?[read]:[{status:"not_looked_for" as const}]}} }));
   await store.publish({cardNumber:7777, cardSha256:"a".repeat(64), findings:drafts, publishedAt:"2026-11-04T09:00:00Z", revive:false});
-  const result=await lookupAtlas({topic_key:"velmor-syndrome"}, {source:new InMemoryAtlasPageSource({publications:store}), reader, now});
+  const warningDirection = "P-1001: This page also lists official warnings; open it before you use this finding for a decision about the medicine.";
+  const call = forTextClients("search_research_frontiers", async () => atlasLookupToolResult(
+    {topic_key:"velmor-syndrome"}, {source:new InMemoryAtlasPageSource({publications:store}), reader, now}));
+  const toolResult = await joinedInventory("W150 B1 Atlas warning-bearing lookup", () => call({}), () => [warningDirection]);
+  expect(toolResult.content.filter(block=>block.type==="text").map(block=>block.text).join(" ")).toContain(warningDirection);
+  const result = toolResult.structuredContent as unknown as Awaited<ReturnType<typeof lookupAtlas>>;
   expect(result.findings.length).toBeGreaterThan(1);
   expect(result.limitations.join(" ")).toContain("P-1001: This page also lists official warnings; open it before you use this finding for a decision about the medicine.");
   expect(result.limitations.join(" ")).not.toContain("P-1002:");

@@ -1,3 +1,8 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { FIRST_PASS_OPEN_CHECKS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -77,6 +82,25 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
     expect(result.next_steps.join(" ")).toContain(`Key source ${DOI} cannot support read_depth full_text_audited`);
     expect(result.next_steps.join(" ")).toContain("give read_depth full_text_read");
   });
+  it.each(["no_stake_found","paper_doesnt_say"] as const)("repairs linked depth and %s together in one correction", async funding => {
+    const source={...base().key_sources[0]!,status:"lead_only" as const,read_depth:"full_text_read" as const,funding};
+    const receipts=[sign("pubmed_record")];
+    const first=await call({receipts,key_sources:[source]});
+    expect(first.status).toBe("not_ready");
+    const step=first.next_steps.find(value=>value.includes(`Key source ${DOI} cannot support read_depth`));
+    expect(step).toContain("set its funding to not_checked; keep both only by supplying the matching receipt.");
+    const corrected=await call({receipts,key_sources:[{...source,read_depth:"metadata_only",funding:"not_checked"}],
+      round_token:first.round_token});
+    expect(corrected.status).toBe("ready_with_limits");
+    expect(corrected.next_steps).toEqual([]);
+    const withReceipt=await call({receipts:[sign("full_text_read")],key_sources:[source]});
+    expect(withReceipt.next_steps.join(" ")).not.toContain("set its funding to not_checked");
+    expect(withReceipt.status).toBe("ready_with_limits");
+    const stillFull=await call({receipts:[sign("full_text_read")],
+      key_sources:[{...source,read_depth:"full_text_audited"}]});
+    expect(stillFull.next_steps.join(" ")).toContain("give read_depth full_text_read");
+    expect(stillFull.next_steps.join(" ")).not.toContain("set its funding to not_checked");
+  });
   it.each(["study_audit", "review_audit", "full_text_read"] as const)("rejects a %s receipt for another source", async (kind) => {
     const result = await call({ receipts: [sign(kind, OTHER)],
       key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: kind === "full_text_read" ? "full_text_read" : "full_text_audited", answer_marker: MARKER }] });
@@ -137,4 +161,55 @@ it("bounds the published marker to 3–80 characters and rejects undeclared dept
     expect(finalizeResearchRuntimeInputSchema().safeParse(base({ key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, answer_marker }] })).success).toBe(false);
   }
   expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: "invented" }] }).success).toBe(false);
+});
+
+// The two accepted rules meet in one first-pass sequence: advice is forbidden
+// while the combined correction blocks, then due on the first passing retry.
+it.each([true,false])("W150 B1 depth/funding correction then first-pass advice, ChatGPT=%s", async chatGpt => {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+  const fetch = vi.fn(async () => { throw new Error("No provider request in the W150 join fixture"); });
+  vi.stubGlobal("fetch", fetch);
+  try {
+    type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
+    const handlers = new Map<string, Handler>();
+    registerTools({registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler)} as unknown as McpServer,
+      {mcpSurface:"/mcp", researchAccessRequired:false, findingsLibrary:false,
+        runningVersions:{hrp:"20.0.0",universal:"20.0.0",build:"unknown"}});
+    const source = {...base().key_sources[0]!, status:"lead_only" as const, read_depth:"full_text_read" as const, funding:"no_stake_found" as const};
+    const input = base({receipts:[sign("pubmed_record")], research_depth:"first_pass", key_sources:[source],
+      open_leads:[{direction:"studies",topic:"An earlier study not yet read",why:"Could change the interpretation."}],
+      another_pass_estimate:"About fifteen minutes if accessible."});
+    const extra = chatGpt ? {_meta:{"openai/locale":"en-US"}} : {};
+    const correct = "set its funding to not_checked; keep both only by supplying the matching receipt.";
+    const call = (value: FinalizeResearchInput) => handlers.get("finalize_research")!(
+      withSourceReading(withCommunitySkip(value), {check:{secret:SECRET}}),extra);
+    const first = await joinedInventory("W150 B1 blocked depth/funding", () => call(input),
+      raw => [(raw.structuredContent?.next_steps as string[]).find(step => step.includes(correct))!]);
+    const blocked = first.structuredContent as FinalizeResearchOutput;
+    const summary = (result: CallToolResult) => result.content.flatMap(block=>block.type==="text" ? [block.text] : [])[0]!;
+    const times = (value: string, part: string) => value.split(part).length-1;
+    expect(blocked.status).toBe("not_ready");
+    expect(blocked.next_steps.filter(step=>step.includes(correct))).toHaveLength(1);
+    expect(blocked.next_steps.filter(step=>step.includes("cannot support read_depth"))).toHaveLength(1);
+    expect(times(summary(first),correct)).toBe(1);
+    expect(times(JSON.stringify(blocked),correct)).toBe(1);
+    expect(JSON.stringify(blocked)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    expect(summary(first)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    const repaired = await joinedInventory("W150 B1 passing retry with open check", () => call({...input,
+      key_sources:[{...source, read_depth:"metadata_only", funding:"not_checked"}],
+      round_token:blocked.round_token}), raw => [(raw.structuredContent?.notes as string[]).find(note=>note===FIRST_PASS_OPEN_CHECKS_GUIDANCE)!]);
+    const passing = repaired.structuredContent as FinalizeResearchOutput;
+    expect(passing.status).toBe("ready_with_limits");
+    expect(passing.next_steps).toEqual([]);
+    expect(passing.notes?.filter(note=>note===FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toHaveLength(1);
+    expect(times(summary(repaired),FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toBe(1);
+    expect(times(JSON.stringify(passing),FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toBe(1);
+    expect(JSON.stringify(passing)).not.toContain(correct);
+    expect(summary(repaired)).not.toContain(correct);
+    expect(fetch).not.toHaveBeenCalled();
+    console.log("W150_B1_COMBINED "+JSON.stringify({chatGpt,blocked:blocked.status,correction:1,adviceWhileBlocked:0,passed:passing.status,advice:1}));
+  } finally {
+    vi.unstubAllGlobals(); vi.unstubAllEnvs();
+  }
 });

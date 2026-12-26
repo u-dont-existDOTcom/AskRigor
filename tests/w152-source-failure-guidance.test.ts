@@ -5,7 +5,7 @@ import { errorEnvelope } from "@askrigor/contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { checkDelivery } from "./helpers/w140-delivery.js";
 import { SWEEP_ARGUMENTS } from "./helpers/w140-sweep.js";
-import { forTextClients, guidancePart, errorGuidancePart, withGuidanceInventory } from "../apps/research-mcp/src/tool-result.js";
+import { SOURCE_FAILURE_GUIDANCE_FIELD, serverDirectionPaths, serverDirectionValues, withGuidanceInventory } from "../apps/research-mcp/src/tool-result.js";
 
 const adapters = vi.hoisted(() => ({
   searchPubmed: vi.fn(), fetchPubmedRecord: vi.fn(), searchEuropePmc: vi.fn(), searchOpenAlex: vi.fn(),
@@ -68,7 +68,12 @@ it("says what is unknown and what to do after each of the twelve internal source
       for (const extra of [{}, chatGpt]) {
         adapters[adapter].mockRejectedValueOnce(new Error(message));
         let declared: readonly string[] = [];
-        const result = await withGuidanceInventory((_tool, _raw, directions) => { declared = directions; },
+        let closedDirections: string[] = [];
+        const result = await withGuidanceInventory((tool, raw, directions) => {
+          declared = directions;
+          expect(serverDirectionPaths(tool)).toContain(SOURCE_FAILURE_GUIDANCE_FIELD);
+          closedDirections = serverDirectionValues(raw.structuredContent, tool);
+        },
           async () => await client.callTool({ name, arguments: args, ...extra }) as CallToolResult);
         expect(result.isError, adapter).toBe(true);
         expect(result.structuredContent, adapter).toMatchObject({ access_status: "error", error: { code } });
@@ -78,12 +83,13 @@ it("says what is unknown and what to do after each of the twelve internal source
         expect(direction, adapter).toContain("AskRigor's own " + source + " call broke, so this shows nothing about " + unknown + ".");
         expect(direction, adapter).toContain("Try once more; if it fails again, " + other);
         expect(direction, adapter).toContain("say in the answer that " + report + ".");
-        expect(text(result).join("\n").split(direction!).length, adapter).toBe(2);
-        // The existing delivery channel avoids a duplicate for ChatGPT, which sees both halves.
-        if (extra === chatGpt) expect(result.structuredContent?.ai_guidance, adapter).toBeUndefined();
-        else expect(result.structuredContent?.ai_guidance, adapter).toEqual([direction]);
+        expect(text(result)[0]?.split(direction!).length, adapter).toBe(2);
+        expect(closedDirections, adapter).toContain(direction);
+        expect(result.structuredContent?.[SOURCE_FAILURE_GUIDANCE_FIELD], adapter).toBe(direction);
+        expect(result.structuredContent?.ai_guidance, adapter).toBeUndefined();
+        if (extra !== chatGpt) expect(JSON.parse(text(result).at(-1)!)[SOURCE_FAILURE_GUIDANCE_FIELD], adapter).toBe(direction);
         expect(JSON.stringify(result), adapter).not.toContain(message);
-        checkDelivery(result);
+        checkDelivery(result, name);
       }
     }
   });
@@ -98,7 +104,7 @@ it("keeps provider outages, invalid inputs and missing identifiers out of the in
     expect(outage.structuredContent).toMatchObject({ error: { code: "pubmed_upstream_unavailable" } });
     expect(text(outage).join("\n")).toContain("PubMed's search did not work (NCBI's side, not this query)");
     expect(JSON.stringify(outage)).not.toContain("AskRigor's own PubMed call broke");
-    expect(outage.structuredContent?.ai_guidance).toBeUndefined();
+    expect(outage.structuredContent?.[SOURCE_FAILURE_GUIDANCE_FIELD]).toBeUndefined();
 
     for (const [name, adapter, message] of [
       ["search_pubmed", "searchPubmed", "Invalid PubMed cursor"],
@@ -113,29 +119,20 @@ it("keeps provider outages, invalid inputs and missing identifiers out of the in
         ...(adapter === "searchOpenAlex" ? { later_inputs: { index: "all_journals" } } : {}) } }) as CallToolResult;
       expect(result.isError, adapter).toBe(true);
       expect(JSON.stringify(result), adapter).not.toContain("call broke");
-      expect(result.structuredContent?.ai_guidance, adapter).toBeUndefined();
+      expect(result.structuredContent?.[SOURCE_FAILURE_GUIDANCE_FIELD], adapter).toBeUndefined();
     }
 
     const missing = await client.callTool({ name: "check_retraction_status", arguments: {} }) as CallToolResult;
     expect(missing.structuredContent).toMatchObject({ error: { code: "crossref_identifier_missing" } });
     expect(text(missing)[0]).toBe("Give the DOI to inspect as identifier.");
-    expect(missing.structuredContent?.ai_guidance).toBeUndefined();
+    expect(missing.structuredContent?.[SOURCE_FAILURE_GUIDANCE_FIELD]).toBeUndefined();
     expect(adapters.checkRetractionStatus).not.toHaveBeenCalled();
   });
 });
 
-it("delivers only explicitly declared error recovery, not unrelated guidance or a text-only refusal", async () => {
-  const recovery = "Try once more.";
-  const other = "Read everything else.";
-  const handler = forTextClients("fixture", async () => {
-    guidancePart(other);
-    errorGuidancePart(recovery);
-    return { isError: true, content: [{ type: "text" as const, text: other + " " + recovery }], structuredContent: { error: "synthetic" } };
-  });
-  expect((await handler({})).structuredContent?.ai_guidance).toEqual([recovery]);
-  const textOnly = forTextClients("fixture", async () => {
-    errorGuidancePart(recovery);
-    return { isError: true, content: [{ type: "text" as const, text: recovery }] };
-  });
-  expect((await textOnly({})).structuredContent).toBeUndefined();
+it("does not admit source-failure guidance on survey, audit or unrelated paths", () => {
+  for (const tool of ["audit_youtube_community", "survey_youtube_community", "audit_youtube_video_community", "finalize_research"]) {
+    expect(serverDirectionPaths(tool)).not.toContain(SOURCE_FAILURE_GUIDANCE_FIELD);
+    expect(serverDirectionValues({ [SOURCE_FAILURE_GUIDANCE_FIELD]: "Synthetic recovery direction." }, tool)).toEqual([]);
+  }
 });

@@ -240,7 +240,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
-  withCallRecord, guidanceText, guidancePart, guidanceField, errorGuidancePart, isChatGptCall, DELIVERY_GUIDANCE_FIELD,
+  withCallRecord, guidanceText, guidancePart, guidanceField, isChatGptCall, DELIVERY_GUIDANCE_FIELD, SOURCE_FAILURE_GUIDANCE_FIELD, serverDirectionPaths,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -1793,10 +1793,10 @@ function defineResearchOperations(
           literatureSearchReceipt("pubmed", query, result, total, date_range,
             { discovery, sort: applied, later: cursor !== undefined }));
       } catch (error) {
-        return pubmedToolResult(
-          "PubMed search retrieval failed; access status error." + sourceCallFailureGuidance("pubmed_search", error),
+        return sourceCallFailureGuidance(pubmedToolResult(
+          "PubMed search retrieval failed; access status error.",
           pubmedSearchFailure(query, date_range, page_size, cursor, error)
-        );
+        ), "pubmed_search", error);
       }
     }
   );
@@ -1836,10 +1836,10 @@ function defineResearchOperations(
           result
         ), receipt);
       } catch (error) {
-        return pubmedToolResult(
-          `PubMed record ${pmid} retrieval failed; access status error.` + sourceCallFailureGuidance("pubmed_record", error),
+        return sourceCallFailureGuidance(pubmedToolResult(
+          `PubMed record ${pmid} retrieval failed; access status error.`,
           pubmedRecordFailure(pmid, error)
-        );
+        ), "pubmed_record", error);
       }
     }
   );
@@ -1895,10 +1895,10 @@ function defineResearchOperations(
         ), literatureSearchReceipt("europepmc", query, result, total, date_range,
           { discovery, sort, later: cursor !== undefined }));
       } catch (error) {
-        return europePmcToolResult(
-          "Europe PMC search retrieval failed; access status error." + sourceCallFailureGuidance("europe_pmc_search", error),
+        return sourceCallFailureGuidance(europePmcToolResult(
+          "Europe PMC search retrieval failed; access status error.",
           { ...europePmcSearchFailure(query, date_range, page_size, cursor, error), ...scope }
-        );
+        ), "europe_pmc_search", error);
       }
     }
   );
@@ -1939,10 +1939,10 @@ function defineResearchOperations(
         ), literatureSearchReceipt("ctgov", query, result, total, undefined,
           { discovery, sort: applied, later: page_token !== undefined }));
       } catch (error) {
-        return clinicalTrialsToolResult(
-          "ClinicalTrials.gov search retrieval failed; access status error." + sourceCallFailureGuidance("clinical_trials_search", error),
+        return sourceCallFailureGuidance(clinicalTrialsToolResult(
+          "ClinicalTrials.gov search retrieval failed; access status error.",
           clinicalTrialsSearchFailure(query, page_size, page_token, error)
-        );
+        ), "clinical_trials_search", error);
       }
     }
   );
@@ -1974,10 +1974,10 @@ function defineResearchOperations(
           content
         ), receipt);
       } catch (error) {
-        return clinicalTrialsToolResult(
-          `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.` + sourceCallFailureGuidance("clinical_trial_record", error),
+        return sourceCallFailureGuidance(clinicalTrialsToolResult(
+          `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.`,
           clinicalTrialFailure(nct_id, error)
-        );
+        ), "clinical_trial_record", error);
       }
     }
   );
@@ -2023,10 +2023,10 @@ function defineResearchOperations(
           result
         ), receipt);
       } catch (_error) {
-        return crossrefToolResult(
-          "Crossref DOI resolution failed; access status error." + sourceCallFailureGuidance("crossref_doi", _error),
+        return sourceCallFailureGuidance(crossrefToolResult(
+          "Crossref DOI resolution failed; access status error.",
           crossrefResolveFailure()
-        );
+        ), "crossref_doi", _error);
       }
     }
   );
@@ -2061,10 +2061,10 @@ function defineResearchOperations(
           result
         );
       } catch (_error) {
-        return crossrefToolResult(
-          "Crossref retraction-status lookup finished with status unknown; access status error." + sourceCallFailureGuidance("crossref_retraction", _error),
+        return sourceCallFailureGuidance(crossrefToolResult(
+          "Crossref retraction-status lookup finished with status unknown; access status error.",
           crossrefRetractionFailure()
-        );
+        ), "crossref_retraction", _error);
       }
     }
   );
@@ -2130,10 +2130,10 @@ function defineResearchOperations(
           nx: result.pagination.next_cursor === undefined ? undefined : pageKey(query, result.pagination.next_cursor)
         }), true);
       } catch (_error) {
-        return youtubeToolResult(
-          "YouTube search returned 0 video record(s); access status error." + sourceCallFailureGuidance("youtube_search", _error),
+        return sourceCallFailureGuidance(youtubeToolResult(
+          "YouTube search returned 0 video record(s); access status error.",
           youtubeSearchFailure(query, page_size, cursor)
-        );
+        ), "youtube_search", _error);
       }
     }
   );
@@ -2303,10 +2303,10 @@ function defineResearchOperations(
           ? researchReceipt("youtube_video_metadata", { video: result.data.video_id, access: result.access_status })
           : undefined);
       } catch (_error) {
-        return youtubeToolResult(
-          "YouTube video retrieval finished with access status error." + sourceCallFailureGuidance("youtube_video", _error),
+        return sourceCallFailureGuidance(youtubeToolResult(
+          "YouTube video retrieval finished with access status error.",
           youtubeVideoFailure()
-        );
+        ), "youtube_video", _error);
       }
     }
   );
@@ -2336,10 +2336,10 @@ function defineResearchOperations(
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
         const result = youtubeCommentsFailure();
-        return youtubeToolResult(
-          "YouTube comment retrieval returned 0 comment/reply record(s); access status error." + sourceCallFailureGuidance("youtube_comments", _error),
+        return sourceCallFailureGuidance(youtubeToolResult(
+          "YouTube comment retrieval returned 0 comment/reply record(s); access status error.",
           result
-        );
+        ), "youtube_comments", _error);
       }
     }
   );
@@ -2370,11 +2370,10 @@ function defineResearchOperations(
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
         const result = youtubeCommentsFailure(query);
-        return youtubeToolResult(
-          `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}` +
-            sourceCallFailureGuidance("youtube_targeted_comments", _error),
+        return sourceCallFailureGuidance(youtubeToolResult(
+          `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}`,
           commentSearchOutput(result)
-        );
+        ), "youtube_targeted_comments", _error);
       }
     }
   );
@@ -5008,8 +5007,8 @@ async function searchAllJournals(
         { discovery, sort, later: cursor !== undefined }) : undefined,
       whole ? (shown) => wholeSearchCursor(start + shown) : undefined, geminiBytes);
   } catch (error) {
-    return europePmcToolResult(
-      "OpenAlex (all journals) search retrieval failed; access status error." + sourceCallFailureGuidance("openalex_search", error),
+    return sourceCallFailureGuidance(europePmcToolResult(
+      "OpenAlex (all journals) search retrieval failed; access status error.",
       errorEnvelope({
         provider: "openalex",
         recordType: "openalex_search_result",
@@ -5027,7 +5026,7 @@ async function searchAllJournals(
         retryable: false,
         data: []
       })
-    );
+    ), "openalex_search", error);
   }
 }
 
@@ -6502,6 +6501,8 @@ function collectResearchOperations(
       // must explicitly accept the delivery-only field even on strict objects.
       const outputSchema = openToolOutputSchema(runtimeOutputSchema.safeExtend({
         [DELIVERY_GUIDANCE_FIELD]: z.array(z.string()).optional(),
+        ...(serverDirectionPaths(name).includes(SOURCE_FAILURE_GUIDANCE_FIELD)
+          ? { [SOURCE_FAILURE_GUIDANCE_FIELD]: z.string().optional() } : {}),
       }), publishedOutputSchema);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
@@ -6725,11 +6726,16 @@ const SOURCE_INPUT_REFUSALS = new Set([
   "Invalid ClinicalTrials.gov NCT ID", "Invalid OpenAlex search input"
 ]);
 
-function sourceCallFailureGuidance(path: keyof typeof INTERNAL_SOURCE_FAILURE_PATHS, error: unknown): string {
-  if (error instanceof Error && SOURCE_INPUT_REFUSALS.has(error.message)) return "";
-  const [source, unknown, other, report] = INTERNAL_SOURCE_FAILURE_PATHS[path];
-  return " " + errorGuidancePart(`AskRigor's own ${source} call broke, so this shows nothing about ${unknown}. ` +
-    `Try once more; if it fails again, ${other} and say in the answer that ${report}.`);
+function sourceCallFailureGuidance(result: CallToolResult, path: keyof typeof INTERNAL_SOURCE_FAILURE_PATHS, error: unknown): CallToolResult {
+  if (error instanceof Error && SOURCE_INPUT_REFUSALS.has(error.message)) return result;
+  const [source, uncertainty, other, report] = INTERNAL_SOURCE_FAILURE_PATHS[path];
+  const direction = guidancePart("AskRigor's own " + source + " call broke, so this shows nothing about " + uncertainty + ". " +
+    "Try once more; if it fails again, " + other + " and say in the answer that " + report + ".");
+  return {
+    ...result,
+    content: result.content.map((block, i) => i === 0 && block.type === "text" ? { ...block, text: block.text + " " + direction } : block),
+    structuredContent: { ...result.structuredContent, [SOURCE_FAILURE_GUIDANCE_FIELD]: direction }
+  };
 }
 
 function pubmedSearchFailure(

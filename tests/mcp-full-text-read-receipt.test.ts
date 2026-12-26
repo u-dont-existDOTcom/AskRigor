@@ -1,3 +1,5 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService } from "@askrigor/evidence-repository";
 import { VISUAL_INPUT } from "../apps/research-mcp/src/actions/visual-audit.js";
@@ -392,7 +394,10 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
     return {bytes,finalUrl,contentLength:bytes.length,redirects:[]};
   }));
   acquire.mockResolvedValueOnce(acquisition(index));
-  const acquired = await call("acquire_open_full_text",{doi:DOI});
+  const acquiredResult = await joinedInventory("W150 B1 picture inventory", () =>
+    client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}}) as Promise<CallToolResult>,
+    raw => [raw.structuredContent?.full_text_guidance as string]);
+  const acquired = acquiredResult.structuredContent as {coverage_receipt:{document_handle:string},full_text_guidance:string};
   expect(acquired).toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
   const {coverage_receipt:{document_handle}} = acquired;
   const audit = studyAudit(index);
@@ -405,7 +410,7 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
   const figure = {id:"1",extracted_numbers:false,panels:[panel]};
   const submit = (f:unknown)=>client.callTool({name:"validate_study_method_audit",
     arguments:{document_handle,audit,later_inputs:{visual_audit:{figures:[f]}}}});
-  const first = await submit(figure);
+  const first = await joinedInventory("W150 B1 picture handoff", () => submit(figure) as Promise<CallToolResult>);
   expect(first.isError).not.toBe(true);
   expect(first.structuredContent).toMatchObject({status:"visual_inspection_required",coverage_receipt:{audit_validated:false,synthesis_use:"visual_inspection_required"}});
   expect(first.structuredContent?.audit_receipt).toBeUndefined();
@@ -429,7 +434,9 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
     denominator:"Group sizes missing",uncertainty:"No intervals",missing:"Missingness unknown",
     display:{kind:"aggregate_only"},finding:"Left bar taller than right",comparison:"discrepant",
     synthesis:"Do not claim equality."};
-  const done = await submit({...figure,receipt,panels:[{...panel,observation}]});
+  const done = await joinedInventory("W150 B1 completed picture directions", () =>
+    submit({...figure,receipt,panels:[{...panel,observation}]}) as Promise<CallToolResult>,
+    raw => [raw.structuredContent?.full_text_guidance as string]);
   expect(done.isError).not.toBe(true);
   console.log("W92 ON complete",JSON.stringify(done.content.filter(b=>b.type==="text")));
   expect(verifyResearchReceipt(String(done.structuredContent?.research_receipt),{secret:SECRET}))
