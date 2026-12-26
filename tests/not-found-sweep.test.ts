@@ -172,7 +172,7 @@ describe("covering the source plan in the final check", () => {
         const content = returned.content.map((block) => block.type === "text" ? block.text : "").join("\n");
         for (const name of names) {
           const absent = `No completed search of ${name} was reported.`;
-          const unmatched = `A search of ${name} was reported, but AskRigor could not match the required search declaration and answer quote.`;
+          const unmatched = `A search of ${name} was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.`;
           const reported = state === "searched" || state === "invalid";
           const expected = reported ? unmatched : absent + (state === "limited" ? ` Reported reason: ${reason}` : "");
           expect(output.limits).toContain(expected);
@@ -201,7 +201,7 @@ describe("covering the source plan in the final check", () => {
     } });
     expect(result.limits.join(" ")).not.toContain("older names and terms");
     expect(result.limits).toContain("No completed search of primary books for 薬の近接投与 was reported. Reported reason: The archive copy was unavailable.");
-    expect(result.limits).toContain("A search of trial registrations for 青鈴錠 was reported, but AskRigor could not match the required search declaration and answer quote.");
+    expect(result.limits).toContain("A search of trial registrations for 青鈴錠 was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.");
     expect(result.limits).toContain("No completed search of official records for 青鈴錠 was reported.");
     expect(result.next_steps).toEqual([]);
   });
@@ -215,7 +215,7 @@ describe("covering the source plan in the final check", () => {
       answer_draft: `${input().answer_draft}\n\n${answer_quote}`, receipts: [...input().receipts, ...receipts],
     }, { research_coverage: { plan, results: [{ task: 1, source: "trial_registrations", state: "searched",
       query, answer_quote, ...(link === undefined ? {} : { link }) }] } });
-    const limit = "A search of trial registrations for Synthetic product was reported, but AskRigor could not match the required search declaration and answer quote.";
+    const limit = "A search of trial registrations for Synthetic product was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.";
     expect(report([], "https://example.org/trials").limits).toContain(limit);
     expect(report([searched(query)], "https://example.org/trials").limits).toContain(limit);
     expect(report([searched("different query", "ctgov")]).limits).toContain(limit);
@@ -234,7 +234,7 @@ describe("covering the source plan in the final check", () => {
       { research_coverage: { plan, results } });
     const duplicate = "Give one search entry for older names and terms in task 1.";
     const mismatch = "For older names and terms in task 1, give the matching search and the answer's own words on what it found.";
-    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.";
+    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.";
     for (const results of [[...complete, complete[0]], [missing, ...complete]]) {
       const result = report(results);
       expect(advisoryNotes(result)).toContain(duplicate);
@@ -263,7 +263,7 @@ describe("covering the source plan in the final check", () => {
     const answer_quote = "The archive describes the older route.";
     const results = [{ task: 1, source: "historical_terms", state: "searched", query, answer_quote }];
     const base = { receipts: [...input().receipts, searched(query)] };
-    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.";
+    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.";
     expect(check(base, { research_coverage: { plan, results } }).limits).toContain(limit);
     expect(check({ ...base, answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
       { research_coverage: { plan, results } }).limits).not.toContain(limit);
@@ -296,7 +296,7 @@ describe("covering the source plan in the final check", () => {
     const entry = { task: 1, source: "historical_terms", state: "searched", query, answer_quote };
     const report = (results: unknown[]) => check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
       { research_coverage: { plan, results } });
-    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.";
+    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.";
     expect(report([entry]).limits).toContain(limit);
     expect(report([{ ...entry, link: "https://example.org/archive" }]).limits).not.toContain(limit);
     const wrong = report([{ ...entry, source: "maker", link: "https://example.org/maker" }]);
@@ -318,7 +318,7 @@ describe("covering the source plan in the final check", () => {
         task: 1, source: "community", state: "searched", query, answer_quote, matching_reports,
       }] } });
     const threads = [{ url: "https://forum.example/thread" }];
-    const limit = "A search of the principal community (Specialist Forum) was reported, but AskRigor could not match the required search declaration and answer quote.";
+    const limit = "A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.";
     expect(report([query], threads, 1).limits).not.toContain(limit);
     expect(report(["another query"], threads, 1).limits).toContain(limit);
     expect(report([query], [], 0).limits).toContain(limit);
@@ -337,7 +337,7 @@ describe("covering the source plan in the final check", () => {
       queries: [query], threads_read: [{ url: "https://general.example/thread" }] }] }, { research_coverage: {
       plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
     } });
-    expect(result.limits).toContain("A search of the principal community (近接法の会) was reported, but AskRigor could not match the required search declaration and answer quote.");
+    expect(result.limits).toContain("A search of the principal community (近接法の会) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.");
     expect(result.next_steps).toEqual([]);
     const changed = check({}, { research_coverage: {
       plan: { ...plan, rows: [{ task: 1, coverage: { ...coverage, duration: "一週間" } }] }, results: [],
@@ -356,7 +356,7 @@ describe("covering the source plan in the final check", () => {
         threads_read: [{ url: "https://forum.example/thread" }] }] }, { research_coverage: {
       plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
     } });
-    expect(report("longevity forum").limits).not.toContain("A search of the principal community (Longevity Forum) was reported, but AskRigor could not match the required search declaration and answer quote.");
+    expect(report("longevity forum").limits).not.toContain("A search of the principal community (Longevity Forum) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.");
     expect(advisoryNotes(report("General Forum"))).toContain(
       "For the principal community (Longevity Forum) in task 1, give the matching search and the answer's own words on what it found.");
   });

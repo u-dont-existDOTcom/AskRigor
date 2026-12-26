@@ -185,7 +185,7 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
       const scope = source === "community" ? name :
         `${source === "maker" ? "the maker's records" : source === "studies" ? "studies" : name} for ${coverage.target}`;
       if (reported) {
-        limits.push(`A search of ${scope} was reported, but AskRigor could not match the required search declaration and answer quote.`);
+        limits.push(`A search of ${scope} was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.`);
       } else {
         limits.push(`No completed search of ${scope} was reported.` +
           (entries.length === 1 && entry?.reason !== undefined ? ` Reported reason: ${entry.reason}` : ""));

@@ -354,7 +354,7 @@ Give the reason the older names and terms search was reported as incomplete in t
   New:
 
 ```text
-A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.
+A search of older names and terms for leaf infusion was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.
 No completed search of primary books for leaf infusion was reported. Reported reason: The archive was closed.
 No completed search of citation trails for leaf infusion was reported.
 No completed search of specialist studies for leaf infusion was reported.
@@ -372,7 +372,7 @@ For the principal community (Specialist Forum) in task 1, give the matching sear
   New:
 
 ```text
-A search of the principal community (Specialist Forum) was reported, but AskRigor could not match the required search declaration and answer quote.
+A search of the principal community (Specialist Forum) was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.
 ```
 
 **final-wrong-coverage-proof** (ready_with_limits → ready_with_limits):

@@ -38,3 +38,5 @@ A maker's own valid test is still evidence (471 1a); its favourable result is a 
 | It does not judge the reasoning or whether the conclusions are right. | It does not independently verify funding or judge the reasoning or whether the conclusions are right. |
 
 For the exact-target hosted parity evidence only, the existing CI source temporarily chooses the pinned target for draft 631's replay baseline instead of the PR's main base. No repository settings change. Restore the ordinary source after the proof. Compare both switch modes, including unchanged provider inputs and wire fields, with only the already documented intentional funding differences excluded. The reviewed draft adds no funding switch; a strictly identical result from active new funding guidance cannot be asserted.
+
+W111 carries the later accepted panel wording: “(even if only to say that it didn't check who paid)”. The prior proposed sentence above is the history of #631's join, not the current wording.
