@@ -88,6 +88,7 @@ export const YEAR_CASES: Case[] = [
   { label: "leak invalid calendar date", leak: true, files: reader("1987-02-29") },
   { label: "leak mixed year and total", leak: true, files: reader("Study from 1999; corpus 1987.") },
   { label: "leak two bare matched occurrences", leak: true, files: reader("1987 comments, 1987 results.") },
+  { label: "leak two distinct matched totals", leak: true, files: reader("Smith (1987); 2051 comments") },
 ];
 
 export async function compareYears() {

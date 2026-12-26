@@ -48,8 +48,8 @@ The check compares the exact path and UTF-8 bytes of the added line in the Git b
 or absence of a final newline. Changing one space, letter, Unicode spelling, line ending or path invalidates
 the entry. Moving the same bytes within the same file does not; a rename needs a new entry. Quoted or
 undecodable paths and undecodable lines cannot qualify. Only one matched comment-total occurrence, ungrouped
-and between 1900 and 2099, may pass on such a line. A line with another year-shaped number or another
-matched total (even the same number twice) cannot qualify; the list does not say which is the year.
+and between 1900 and 2099, may pass on such a line. Other years that do not match a map total do not block
+approval. A second matched total (even the same number twice) cannot qualify; the list does not say which is the year.
 File names and commit messages cannot qualify. Every video ID and count-cluster check still runs with all
 tokens, including the number on an approved line. The normal output counts how many listed line occurrences
 were excepted from the total rule, not how many lines were cleared of every possible match.

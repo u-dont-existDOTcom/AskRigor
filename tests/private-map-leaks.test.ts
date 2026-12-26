@@ -298,11 +298,13 @@ describe("private year-line approvals (invented maps only)", () => {
   it("compares strict and reviewed outcomes on the ordinary and leak cases, using the union of ordinary approvals", async () => {
     const { rows } = await compareYears();
     expect(rows.filter((row) => !row.leak)).toHaveLength(25);
-    expect(rows.filter((row) => row.leak)).toHaveLength(22);
+    expect(rows.filter((row) => row.leak)).toHaveLength(23);
     expect(rows.filter((row) => !row.leak && row.strict)).toHaveLength(23);
     expect(rows.filter((row) => !row.leak && row.reviewed).map((row) => row.label)).toEqual([
-      "ordinary commit message", "ordinary filename", "ordinary two year-shaped numbers",
+      "ordinary commit message", "ordinary filename",
     ]);
+    expect(rows.find((row) => row.label === "ordinary two year-shaped numbers")).toMatchObject({ reviewed: false, passed: 1 });
+    expect(rows.find((row) => row.label === "leak two distinct matched totals")).toMatchObject({ reviewed: true, passed: 0 });
     expect(rows.filter((row) => row.leak && !row.strict)).toEqual([]);
     expect(rows.filter((row) => row.leak && !row.reviewed)).toEqual([]);
   });
@@ -310,6 +312,7 @@ describe("private year-line approvals (invented maps only)", () => {
   it("requires the private digest, exact path and exact bytes, not citation syntax", async () => {
     for (const line of [
       "J Invent Med 1987;160:301–310", "Smith 1987 (note 2) used", "3 July 1987.",
+      "Compare 1987 and 1999.", "Compare 1999 and 1987.",
       "<li>Study published 1987; declared", "山田（１９８７）による研究。", "الباحث (١٩٨٧) درس ذلك.",
     ]) {
       const strict = await scan({ [path]: [line] });
@@ -353,10 +356,10 @@ describe("private year-line approvals (invented maps only)", () => {
     expect(yearLineDigest("\uD800", true)).toBeNull();
   });
 
-  it("never excepts grouped, repeated or mixed totals, or a line containing another year-shaped number", async () => {
+  it("never excepts grouped, repeated or multiple matched totals", async () => {
     for (const line of [
       ...["1,987", "1.987", "1 987", "1_987", "1 987", "1 987", "1 987", "１,９８７", "١,٩٨٧"].map((value) => "Smith (" + value + ")"),
-      "Smith (1987); total 1987.", "Smith (1987); 2051 comments", "Smith (1999); total 1987", "Smith (1987); 1,987 comments",
+      "Smith (1987); total 1987.", "Smith (1987); 2051 comments", "Smith (2051); 1987 comments", "Smith (1987); 1,987 comments",
     ]) {
       const result = await scan({ [path]: [line] }, approvalsFor(path, line + "\n"));
       expect(totals(result).length, line).toBeGreaterThan(0);

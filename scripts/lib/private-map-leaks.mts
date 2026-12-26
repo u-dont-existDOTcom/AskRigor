@@ -293,13 +293,12 @@ export async function scanDiff(
     if (!/[0-9]|\p{Nd}/u.test(text)) return;
     const tokens = numbersIn(text, true);
     // A line approval authenticates only bytes, not which of two occurrences meant a year.
-    // Never except a line with multiple year-shaped numbers or matched totals; keep all tokens for the other rules.
+    // Never except a line with multiple matched total occurrences; keep all tokens for the other rules.
     let excepted = false;
     if (line > 0 && pathCanBeApproved && path !== null
       && (options.collectYearLines || (options.approvedYearLines?.size ?? 0) > 0)) {
       const matches = tokens.filter((token) => index.totals.has(token));
-      const yearLike = tokens.filter((token) => /^(?:19|20)\d{2}$/.test(token));
-      if (matches.length === 1 && yearLike.length === 1 && yearLike[0] === matches[0]
+      if (matches.length === 1 && /^(?:19|20)\d{2}$/.test(matches[0]!)
         && [...asciiDigits(text).matchAll(NUMBER)].some(([run]) => run === matches[0])
         && !index.videoIds.some(({ id }) => path!.includes(id))
         && !numbersIn(path, true).some((token) => index.totals.has(token))) {
