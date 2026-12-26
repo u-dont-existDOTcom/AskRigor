@@ -68,9 +68,10 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
     await call("Network.setBlockedURLs", { urls: ["http://*", "https://*"] });
     const render = (text: AtlasReaderText) => renderAtlasFinding({ finding: personFinding({ publicationNumber: "P-971043",
       reader: text, status: { kind: "checked", atlasNumber: "F-971043", checkedOn: "2026-12-24" }, numbers: [],
-      certainty: "low", sources: [{ title: "Invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.1" }] },
+      certainty: "low", officialWarnings: [{ lines: ["The invented regulator reports an interaction."],
+        link: "https://example.org/invented-label", linkText: "Read the label", readLabel: true }], sources: [{ title: "Invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.1" }] },
         { title: "Second invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.2" }] }] }),
-      siblings: [], participation: null, readerLayout: true });
+      siblings: [], participation: null, readerLayout: true, traditionLabels: [{ section: "tcm", tradition: "Invented traditional label." }] });
     const extra = "The first invented study followed 200 adults and found 8% fewer flares, with a range from 20% fewer to 5% more. The second followed 160 adults and found 15% fewer, with a range from 28% to 2% fewer.";
     const phrase = "The fictional study did not measure sleep or daily activities.";
     const text: AtlasReaderText = { title: "Two small invented studies suggest fewer Velmor flares",
@@ -113,7 +114,7 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
     };
     const axNodes = async () => (await call("Accessibility.getFullAXTree")).nodes.filter((n: any) => !n.ignored);
     const picture = async (name: string, width: number) => {
-      if (process.env.GITHUB_HEAD_REF !== "f18-w143") return;
+      if (!["f18-w143", "gpt/f22-w150-sixth-join"].includes(process.env.GITHUB_HEAD_REF ?? "")) return;
       const height: number = await evaluate("document.documentElement.scrollHeight");
       const { data } = await call("Page.captureScreenshot", { format: "png", captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height, scale: 1 } });
@@ -130,6 +131,11 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
         return [innerWidth, document.documentElement.scrollWidth <= innerWidth, f.open, summary.getBoundingClientRect().height >= 44,
           f.getBoundingClientRect().top >= document.querySelector('.glance').getBoundingClientRect().bottom,
           f.getBoundingClientRect().bottom <= document.querySelector('#studies').getBoundingClientRect().top]; })()`)).toEqual([width, true, false, true, true, true]);
+      expect(await evaluate(`(() => { const warning = document.querySelectorAll('section.official-warnings');
+        const fold = document.querySelector('details.reader-more');
+        return [warning.length, warning[0].getBoundingClientRect().bottom <= fold.getBoundingClientRect().top,
+          document.body.innerText.split('Invented traditional label.').length - 1,
+          document.body.innerText.includes('Invented study')]; })()`)).toEqual([1, true, 1, true]);
       const closed = await axNodes();
       expect(closed.some((n: any) => n.name?.value === "More from the studies" && n.properties?.some((p: any) => p.name === "expanded" && p.value?.value === false))).toBe(true);
       expect(closed.some((n: any) => n.name?.value?.includes(phrase))).toBe(false);

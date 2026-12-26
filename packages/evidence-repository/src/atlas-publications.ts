@@ -1,3 +1,4 @@
+import { storedOfficialWarningsSchema } from "./atlas-official-warnings.js";
 import type { Pool, PoolClient } from "pg";
 import { sha256 } from "./hash.js";
 import { z } from "zod";
@@ -220,6 +221,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
   // stamp. It goes with any version, so a finding that makes only a version 1 or 2 publication still says so.
   ai_readings: z.literal(ATLAS_AI_READINGS_CALLER).optional(),
   funding_flag: atlasFundingFlagSchema.optional(),
+  official_warnings: storedOfficialWarningsSchema.optional(),
 }).strict().superRefine((published, context) => {
   // Versions 2 and 3 always have the card's question and usual answer; version 1 has none of version 2's fields, and
   // versions 1 and 2 none of version 3's.

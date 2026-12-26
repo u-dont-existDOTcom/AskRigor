@@ -198,7 +198,6 @@ export function callerReadingsDevNote(repeatPass: boolean): string {
     'check and send later_inputs.ai_readings set to "caller". ' + DEV_AI_READINGS_FIRST_CHECK;
 }
 export const CALLER_READINGS_DEV_NOTE = callerReadingsDevNote(false);
-// Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
 export const FIRST_PASS_LIMIT = "This was a first pass, not the full research.";
 // Answer-synthesis advice, not a panel limit, finding or blocking check.
 export const FIRST_PASS_OPEN_CHECKS_GUIDANCE =
@@ -207,6 +206,7 @@ export const FIRST_PASS_OPEN_CHECKS_GUIDANCE =
   "can estimate it. Use existing community, source and repair limits; explain each gap only once. Don't invent " +
   "checks or estimates or include personal details or people's names. " +
   "If a check could overturn a claim, word that claim as provisional. The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.";
+// Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
 export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
   "need not repeat them. The answer " +
   "states, in its own words, only those that change what this person should believe or do; if the checked draft " +

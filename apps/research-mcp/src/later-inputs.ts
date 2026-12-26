@@ -2,6 +2,7 @@ import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
 import { traditionItemSchema } from "@askrigor/evidence-repository";
 import { traditionEditSchema } from "./atlas/traditions-review.js";
 import { splitAtlasClassificationCall } from "./atlas/classification.js";
+import { reviewerOfficialWarningsSchema } from "@askrigor/evidence-repository";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -538,6 +539,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
     classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
       .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
+    official_warnings: reviewerOfficialWarningsSchema.nullable().optional()
+      .describe("edit_finding with the accepted finding's latest version: replace the declaration, or null to remove it; attribute reading and choosing separately. Review the finding first, then add the warnings."),
     reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),

@@ -146,7 +146,7 @@ interface Reply {
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
 function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
-  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore } = {}) {
+  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore; warnings?: boolean } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -207,7 +207,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     async callRaw(input: Record<string, unknown>, auth: unknown = owner()) { return handler(input, auth as never); },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
-      const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
+      const schema = options.warnings || input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
         ? researchContributionReviewRuntimeOutputSchema : researchContributionReviewOutputSchema;
       const structured = schema.parse(result.structuredContent) as Record<string, any>;
       expect(structured.canonicalEvidenceChangedByThisCall).toBe(false);
@@ -2282,4 +2282,43 @@ it("W113 G: measures the largest valid five-finding tag inspection at the client
     maxes.push({chatGpt,pages,visible,wire});
   }
   console.info("W113 G paged largest inspection",JSON.stringify(maxes));
+});
+
+it("adds, replaces and removes official warnings only by accepted version, with distinct reader and chooser", async () => {
+  await stubProviders();
+  const h = harness({ warnings: true });
+  const original = { entries: [{ status: "not_looked_for" }], read_by: "ai", chosen_by: "person" };
+  await h.save(DOI_CARD);
+  const sha = await inspected(h, "ARF-0042", 1);
+  const refused = await h.call({ action: "edit_finding", card: "ARF-0042", finding: 1, cardSha256: sha, official_warnings: original });
+  expect(refused.text).toMatch(/review the finding first, then add the warnings/i);
+  const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256: sha,
+    topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE] });
+  expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  const edit = (version: number, official_warnings: unknown) => h.call({ action: "edit_finding", atlasNumber: "F-1001",
+    version, note: "Official warnings declaration corrected.", official_warnings });
+  const inspect = () => h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+  const unauthorized = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+    note: "Not authorized", official_warnings: original }, owner("auth0|other"));
+  expect(unauthorized.isError).toBe(true);
+  const added = await edit(1, original);
+  expect(added.structured.outcome, added.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: original.entries, reviewer: { read_by: "ai", chosen_by: "person" } });
+  const replacement = { entries: [{ status: "none_found", where: "Example regulator" }], read_by: "person", chosen_by: "ai" };
+  expect((await edit(1, replacement)).isError).toBe(true);
+  const replaced = await edit(2, replacement);
+  expect(replaced.structured.outcome, replaced.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: replacement.entries, reviewer: { read_by: "person", chosen_by: "ai" } });
+  const ordinary = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 3,
+    appliesTo: "Adults in the invented trial.", correction: false });
+  expect(ordinary.structured.outcome, ordinary.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: replacement.entries, reviewer: { read_by: "person", chosen_by: "ai" } });
+  const removed = await edit(4, null);
+  expect(removed.structured.outcome, removed.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas).not.toHaveProperty("officialWarnings");
 });

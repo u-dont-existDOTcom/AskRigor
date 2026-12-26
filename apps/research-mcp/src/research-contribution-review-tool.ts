@@ -346,7 +346,7 @@ export const researchContributionReviewOutputSchema = z.object({
   findings: atlasFindingsListSchema.optional(),
   card: atlasCardViewSchema.optional(),
   // The earlier-rule flag is private review metadata. Keep it off the published tool list.
-  atlas: atlasStatusSchema.omit({ earlierSearchRule: true }).optional(),
+  atlas: atlasStatusSchema.omit({ earlierSearchRule: true, officialWarnings: true }).optional(),
   checks: atlasChecksSchema.optional(),
   retry: atlasRetrySchema.optional(),
   // forget_card (decision 7): what was removed, and the steps left for the owner.
@@ -490,6 +490,9 @@ export function createResearchContributionReviewHandler(
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);
     }
     const parsed = request.data;
+    if (parsed.official_warnings !== undefined && parsed.action !== "edit_finding") {
+      return reviewError("invalid_request", "Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.");
+    }
     // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
     const reviewerRole = authorizeOwnerReview(extra, options, parsed);
     if (typeof reviewerRole !== "string") return reviewerRole;
