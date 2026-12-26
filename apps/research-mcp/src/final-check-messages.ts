@@ -5,7 +5,7 @@ export const COMPLETE_CHECKS_TIP = "To give AskRigor's checks more room to finis
   'for example: "complete askrigor checks".';
 // Owner answer 217b (2 November 2026): the panel's folded lines under a passing check, what the check covers and what the
 // comparison with the quick answer is.
-export const FINAL_CHECK_PANEL_SCOPE = "AskRigor's final check confirms that the sources are real and the ones named, " +
+export const FINAL_CHECK_PANEL_SCOPE = "AskRigor's final check confirms that the sources are real and the ones named (not that they support the claim), " +
   "that each study is described the way it was read, that the AI declared the funding status of each key study (even if only to say that it didn't " +
   "check who paid), that the figures shown match the counts declared from the " +
   "studies, that safety statements rest on a search for named harms, that nothing taken back earlier comes back, and " +
