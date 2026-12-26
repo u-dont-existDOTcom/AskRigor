@@ -9,6 +9,7 @@
  * - Nothing here decides what a page says: atlas/person-claims.ts does, from a reading bound to the digest of what
  *   the routes show.
  */
+import { isDeepStrictEqual } from "node:util";
 import type { Pool, PoolClient } from "pg";
 
 import { assertSafeAtlasSchema, atlasPool, type PostgresAtlasStoreOptions } from "./atlas-findings.js";
@@ -63,11 +64,19 @@ export interface AtlasPersonSentenceReading {
   foldedNames: string[];
 }
 
+/** The exact normalized grouped list read with the finding, never model-written strings. */
+export interface AtlasPersonTagReading {
+  tags: Array<{ name: string; other_names: string[] }>;
+  label: AtlasPersonLabel;
+}
+
 export interface AtlasPersonReading {
   publicationNumber: string;
   /** The digest the stored sentences were read for; null when never read. */
   digest: string | null;
   sentences: AtlasPersonSentenceReading[];
+  tagReading?: AtlasPersonTagReading;
+  combinedAttemptDigest?: string;
   readAt: string | null;
   model: string | null;
   /** The digest the failed attempts count for, and how many; three park it (Fable 4.6a). */
@@ -123,7 +132,7 @@ export interface AtlasPersonClaimReads {
    * Every sentence taken off and not put back, by number, with its folded names and the context of the finding it was
    * taken off (topic and source identifiers): a finding sharing a name or a context key is read again with it.
    */
-  listTakenOffMemory(): Promise<Array<{ removalNumber: number; foldedNames: string[]; contextKeys: string[] }>>;
+  listTakenOffMemory(): Promise<Array<{ removalNumber: number; foldedNames: string[]; contextKeys: string[]; changedAt?: string }>>;
   /** The public history of dispute states, newest first: no words, no names (design 4.6). */
   listPersonChanges(limit: number): Promise<AtlasPersonChange[]>;
   /** Sentences taken off anywhere, by their keys: the same sentence stays off on every publication (Codex, B). */
@@ -215,7 +224,7 @@ export interface AtlasPersonHint { disputeNumber: number; subjectKind: AtlasPers
 /** The worker's, the dispute form's and the main session's writes, through the review role's functions. */
 export interface AtlasPersonClaimStore {
   saveReading(input: { publicationNumber: string; digest: string; sentences: AtlasPersonSentenceReading[];
-    model: string; at: string }): Promise<void>;
+    model: string; at: string; tagReading?: AtlasPersonTagReading | null }): Promise<void>;
   recordFailure(input: { publicationNumber: string; digest: string; at: string; limit: number; reason: string }):
     Promise<{ attempts: number; parked: boolean }>;
   /**
@@ -223,7 +232,7 @@ export interface AtlasPersonClaimStore {
    * running; otherwise its attempt is counted before the call, and it holds until the call ends or the lease passes.
    */
   claimReading(input: { publicationNumber: string; digest: string; again: boolean; at: string; limit: number;
-    leaseSeconds: number }):
+    leaseSeconds: number; combined?: boolean }):
     Promise<{ claimed: boolean; attempts: number; parked: boolean }>;
   /** Reserves spend for one call under the day's cap, across workers and restarts; false at the cap. */
   reserveSpend(input: { day: string; amountUsd: number; capUsd: number; hint: boolean; hintCap: number }):
@@ -278,6 +287,9 @@ function readingOf(row: Record<string, unknown>): AtlasPersonReading {
     publicationNumber: String(row.subject_id),
     digest: typeof row.digest === "string" ? row.digest : null,
     sentences: Array.isArray(row.sentences) ? row.sentences as AtlasPersonSentenceReading[] : [],
+    ...(row.topic_tag_reading !== null && typeof row.topic_tag_reading === "object"
+      ? { tagReading: row.topic_tag_reading as AtlasPersonTagReading } : {}),
+    ...(typeof row.combined_attempt_digest === "string" ? { combinedAttemptDigest: row.combined_attempt_digest } : {}),
     readAt: row.read_at === null || row.read_at === undefined ? null : iso(row.read_at as Date),
     model: typeof row.model === "string" ? row.model : null,
     attemptDigest: typeof row.attempt_digest === "string" ? row.attempt_digest : null,
@@ -320,7 +332,7 @@ export function postgresPersonClaimReads(client: PoolClient, since: string): Atl
       const numbers = validNumbers(raw);
       if (numbers.length === 0) return [];
       return (await client.query(`SELECT subject_id, digest, sentences, read_at, model, attempt_digest, attempts, parked,
-        last_failure FROM atlas_person_readings WHERE subject_kind IN ('publication', 'glance')
+        last_failure, topic_tag_reading, combined_attempt_digest FROM atlas_person_readings WHERE subject_kind IN ('publication', 'glance')
          AND subject_id = ANY($1::text[])`, [numbers])).rows
         .map(readingOf);
     },
@@ -339,11 +351,11 @@ export function postgresPersonClaimReads(client: PoolClient, since: string): Atl
         ORDER BY removal_number`, [numbers])).rows.map(removalOf);
     },
     async listTakenOffMemory() {
-      return (await client.query<{ removal_number: string; folded_names: string[]; context_keys: string[] }>(
-        `SELECT removal_number, folded_names, context_keys FROM atlas_person_removals WHERE state = 'taken_off'
+      return (await client.query<{ removal_number: string; folded_names: string[]; context_keys: string[]; changed_at: Date }>(
+        `SELECT removal_number, folded_names, context_keys, changed_at FROM atlas_person_removals WHERE state = 'taken_off'
            AND (cardinality(folded_names) > 0 OR cardinality(context_keys) > 0) ORDER BY removal_number`))
         .rows.map((row) => ({ removalNumber: Number(row.removal_number), foldedNames: row.folded_names,
-          contextKeys: row.context_keys }));
+          contextKeys: row.context_keys, changedAt: iso(row.changed_at) }));
     },
     async listPersonChanges(limit) {
       const rows = (await client.query<Record<string, unknown>>(`SELECT change_number, subject_kind, subject_id, state,
@@ -408,15 +420,15 @@ export class PostgresAtlasPersonClaimStore implements AtlasPersonClaimStore, Atl
 
   async saveReading(input: Parameters<AtlasPersonClaimStore["saveReading"]>[0]): Promise<void> {
     if (!SUBJECT.test(input.publicationNumber) || !SHA256.test(input.digest)) throw new AtlasPersonClaimQueryError();
-    await this.call("SELECT save_atlas_person_reading($6, $1, $2, $3::jsonb, $4, $5::timestamptz)",
+    await this.call("SELECT save_atlas_person_reading_with_tags($6, $1, $2, $3::jsonb, $4, $5::timestamptz, $7::jsonb)",
       [input.publicationNumber, input.digest, JSON.stringify(input.sentences), input.model, input.at,
-        atlasPersonSubjectKindOf(input.publicationNumber)]);
+        atlasPersonSubjectKindOf(input.publicationNumber), input.tagReading == null ? null : JSON.stringify(input.tagReading)]);
   }
 
   async recordFailure(input: Parameters<AtlasPersonClaimStore["recordFailure"]>[0]) {
     if (!SUBJECT.test(input.publicationNumber) || !SHA256.test(input.digest)) throw new AtlasPersonClaimQueryError();
     const [row] = await this.call<{ attempts: number; parked: boolean }>(
-      "SELECT attempts, parked FROM fail_atlas_person_reading($6, $1, $2, $3, $4::timestamptz, $5)",
+      "SELECT attempts, parked FROM fail_atlas_person_reading_with_tags($6, $1, $2, $3, $4::timestamptz, $5)",
       [input.publicationNumber, input.digest, input.reason, input.at, input.limit,
         atlasPersonSubjectKindOf(input.publicationNumber)]);
     return { attempts: Number(row?.attempts ?? input.limit), parked: row?.parked !== false };
@@ -425,9 +437,9 @@ export class PostgresAtlasPersonClaimStore implements AtlasPersonClaimStore, Atl
   async claimReading(input: Parameters<AtlasPersonClaimStore["claimReading"]>[0]) {
     if (!SUBJECT.test(input.publicationNumber) || !SHA256.test(input.digest)) throw new AtlasPersonClaimQueryError();
     const [row] = await this.call<{ claimed: boolean; attempts: number; parked: boolean }>(
-      "SELECT claimed, attempts, parked FROM claim_atlas_person_reading($1, $2, $3, $7, $4::timestamptz, $5, $6)",
+      "SELECT claimed, attempts, parked FROM claim_atlas_person_reading_with_tags($1, $2, $3, $7, $4::timestamptz, $5, $6, $8)",
       [atlasPersonSubjectKindOf(input.publicationNumber), input.publicationNumber, input.digest, input.at, input.limit,
-        input.leaseSeconds, input.again]);
+        input.leaseSeconds, input.again, input.combined === true]);
     return { claimed: row?.claimed === true, attempts: Number(row?.attempts ?? input.limit), parked: row?.parked !== false };
   }
 
@@ -577,8 +589,8 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
       },
       listTakenOffMemory: async () => this.removals.filter(({ state, foldedNames, removalNumber }) =>
         state === "taken_off" && (foldedNames.length > 0 || (this.contexts.get(removalNumber) ?? []).length > 0))
-        .map(({ removalNumber, foldedNames }) => ({ removalNumber, foldedNames: [...foldedNames],
-          contextKeys: [...(this.contexts.get(removalNumber) ?? [])] })),
+        .map(({ removalNumber, foldedNames, changedAt }) => ({ removalNumber, foldedNames: [...foldedNames],
+          contextKeys: [...(this.contexts.get(removalNumber) ?? [])], changedAt })),
       listPersonChanges: async (limit) => [...this.changes].reverse().slice(0, limit).map((change) => ({ ...change })),
       readRemovalsBySentenceKeys: async (raw) => {
         const keys = new Set(raw);
@@ -608,8 +620,13 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
     const prior = this.readings.get(input.publicationNumber);
     // Another digest's running claim stays whole: its owner, attempts and parking (Codex's fifth review of B).
     const running = prior !== undefined && prior.attemptDigest !== input.digest && (prior.claimedUntil ?? "") > input.at;
+    const priorTags = prior?.digest === input.digest ? prior.tagReading : undefined;
+    const tagReading = input.tagReading == null || priorTags?.label === "none" ||
+      isDeepStrictEqual(priorTags?.tags, input.tagReading.tags) ? priorTags : input.tagReading;
     this.readings.set(input.publicationNumber, { publicationNumber: input.publicationNumber, digest: input.digest,
       sentences: structuredClone(input.sentences), readAt: input.at, model: input.model,
+      ...(tagReading == null ? {} : { tagReading: structuredClone(tagReading) }),
+      ...(running && prior.combinedAttemptDigest !== undefined ? {combinedAttemptDigest:prior.combinedAttemptDigest} : {}),
       attemptDigest: running ? prior.attemptDigest : null, attempts: running ? prior.attempts : 0,
       parked: running ? prior.parked : false, claimedUntil: running ? prior.claimedUntil : null });
   }
@@ -622,7 +639,7 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
     }
     const wasParked = current.parked && current.attemptDigest === input.digest;
     const attempts = current.attemptDigest === input.digest ? current.attempts + (input.reason === "attempt" ? 1 : 0) : 1;
-    const parked = attempts >= input.limit;
+    const parked = attempts >= input.limit + (current.attemptDigest === input.digest && current.combinedAttemptDigest === input.digest ? 1 : 0);
     this.readings.set(input.publicationNumber, { ...current, attemptDigest: input.digest, attempts, parked,
       lastFailure: input.reason, claimedUntil: null });
     if (input.reason.startsWith("refusal:")) this.notify("refusal", input.publicationNumber, null, input.reason, input.at);
@@ -639,11 +656,16 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
       (current.attemptDigest === input.digest && current.parked)) {
       return { claimed: false, attempts: current.attempts, parked: current.parked };
     }
+    if (input.combined === true && current.attemptDigest === input.digest && current.attempts > 0)
+      return { claimed: false, attempts: current.attempts, parked: current.parked };
     const attempts = current.attemptDigest === input.digest ? current.attempts + 1 : 1;
-    this.readings.set(input.publicationNumber, { ...current, attemptDigest: input.digest, attempts,
-      parked: attempts >= input.limit, lastFailure: "attempt",
+    const combinedAttemptDigest = input.combined === true ? input.digest : current.attemptDigest === input.digest ? current.combinedAttemptDigest : undefined;
+    const parked = attempts >= input.limit + (combinedAttemptDigest === input.digest ? 1 : 0);
+    const { combinedAttemptDigest: _previousCombined, ...previous } = current;
+    this.readings.set(input.publicationNumber, { ...previous, attemptDigest: input.digest, attempts,
+      ...(combinedAttemptDigest === undefined ? {} : { combinedAttemptDigest }), parked, lastFailure: "attempt",
       claimedUntil: new Date(Date.parse(input.at) + input.leaseSeconds * 1_000).toISOString() });
-    return { claimed: true, attempts, parked: attempts >= input.limit };
+    return { claimed: true, attempts, parked };
   }
 
   private notify(kind: AtlasPersonNotice["kind"], publicationNumber: string, disputeNumber: number | null,

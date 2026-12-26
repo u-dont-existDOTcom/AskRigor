@@ -1,3 +1,4 @@
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -144,6 +145,7 @@ function service(github = new FakeGitHub(), options: {
   limiter?: LessonAttemptLimiter;
   secret?: string;
   now?: Date;
+  classifications?: ConstructorParameters<typeof FindingsSaveService>[0]["classifications"];
 } = {}) {
   return new FindingsSaveService({
     receiptSecret: () => "secret" in options ? options.secret : SECRET,
@@ -157,6 +159,7 @@ function service(github = new FakeGitHub(), options: {
     version: "0.1.0",
     build: "0123abc",
     now: () => options.now ?? NOW,
+    ...(options.classifications === undefined ? {} : { classifications: options.classifications }),
   });
 }
 
@@ -493,6 +496,41 @@ describe("findings library save", () => {
     expect(github.issues[0]!.body).not.toContain("Commenters on two videos");
   });
 
+  it("stores a declaration by the kept finding ordinal after an earlier omitted finding, even with reader pages off", async () => {
+    const card = { ...CARD, findings: [{ ...CARD.findings[0], sources: ["aaaaaaaaaaa"], tags: ["community_checked"] }, CARD.findings[0]] };
+    const digest = findingsCardDigest(findingsCardSchema.parse(card));
+    const save = vi.fn(async () => undefined);
+    const github = new FakeGitHub();
+    const classification = [{index:0,declaration:{places:{problem:{type:"place" as const,key:"sleep",reason:"Omitted outcome"},
+      kind:{type:"does_not_apply" as const}}},problems:[]},
+      {index:1,declaration:{places:{problem:{type:"place" as const,key:"gut-health",reason:"Kept outcome"},
+        kind:{type:"does_not_apply" as const}}},problems:[]}];
+    await expect(service(github,{classifications:{save}}).save(saveInput({findings_card:card,
+      finalization_receipt:finalization({findings:digest,bases:["comment_audit","full_text_audit"]})}),
+      {...CONTEXT,classification})).resolves.toMatchObject({status:"saved"});
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({cardNumber:42,cardSha256:digest,findingNumber:1,placeKeys:["gut-health"]}));
+    expect(storedRecord(github.issues[0]!.body).card.findings[0]).not.toHaveProperty("atlas_classification");
+  });
+
+  it("does not attach a declaration to a different card joined by duplicate fingerprint", async () => {
+    const github = new FakeGitHub();
+    const write = vi.fn(async () => undefined);
+    const save = service(github, { classifications: { save: write } });
+    await save.save(saveInput(), CONTEXT);
+    const other = { ...CARD, public_value: { ...CARD.public_value, who_else: "Older adults with hip osteoarthritis" } };
+    const dropped = vi.fn();
+    const classification = [{ index: 0, declaration: { places: {
+      problem: { type: "place" as const, key: "gut-health", reason: "Example outcome" },
+      kind: { type: "does_not_apply" as const },
+    } }, problems: [] }];
+    await expect(save.save(saveInput({ findings_card: other, contributor: BOB,
+      finalization_receipt: finalization({ receipts: 8, findings: findingsCardDigest(findingsCardSchema.parse(other)) }),
+    }), { ...CONTEXT, classification, onClassificationFailure: dropped })).resolves.toMatchObject({ status: "existing_card" });
+    expect(write).not.toHaveBeenCalled();
+    expect(dropped).toHaveBeenCalledWith("different_card");
+  });
+
   it("saves nothing when every finding rests on YouTube comments", async () => {
     const card = { ...CARD, findings: [{ ...CARD.findings[0], sources: ["aaaaaaaaaaa"], tags: ["community_checked"] }] };
     const github = new FakeGitHub();
@@ -745,6 +783,7 @@ describe("finalize_research, save_research_findings and the findings library", (
   function connectorTool(
     name: "finalize_research" | "save_research_findings" | "submit_research_contribution" | "manage_research_access",
     options: RegisterToolsOptions,
+    rawWire = false,
   ) {
     let handler: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
     registerTools({
@@ -755,7 +794,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     return async (input: Record<string, unknown>, subject?: string, scopes = ["research:use"]) => {
       const { finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
       // The contribution tool accepts any call and checks it itself; the access tool's input is plain.
-      const parsed = name === "finalize_research" && !("later_inputs" in input)
+      const parsed = rawWire ? input : name === "finalize_research" && !("later_inputs" in input)
         ? finalizeResearchInputSchema.parse(input)
         : name === "save_research_findings" ? saveResearchFindingsInputSchema.parse(input) : input;
       // A checked answer says how each key study it cites was read (the owner, 5 Nov 2026); the shared helper gives
@@ -1323,7 +1362,8 @@ describe("finalize_research, save_research_findings and the findings library", (
   // AskRigor#475: the card was asked for only in a note a passing check puts off "for a later answer", so a safety
   // finding reached the Atlas only when the owner asked. A free contributor's first pass with no card now says the
   // card belongs to this answer, in its text and in what an app reading only the structured content sees.
-  it("asks a free contributor's first pass with no card for it in this turn, and saves the card the next call sends", async () => {
+  it.each([false, true])("asks a free contributor's first pass with no card for it in this turn, and saves the card the next call sends (Atlas pages: %s)", async atlasPages => {
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", atlasPages ? "enabled" : "disabled");
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
     const service = await accessService();
@@ -1332,7 +1372,9 @@ describe("finalize_research, save_research_findings and the findings library", (
     const first = await finalize(withoutCard, "auth0|free");
     const output = first.structuredContent as unknown as FinalizeResearchOutput & { round_token?: string };
     expect(output).toMatchObject({ status: "ready_with_limits",
-      findings_card: { status: "absent", problems: [FINDINGS_CARD_REMINDER] } });
+      findings_card: { status: "absent", problems: [FINDINGS_CARD_REMINDER,
+        ...(atlasPages ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])] } });
+    expect((first.content as Array<{ text: string }>)[0]!.text).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
     expect(output.notes?.some((note) => note.startsWith(FINDINGS_CARD_REQUEST_START))).toBe(true);
     expect(output).not.toHaveProperty("turn_already_passed");
     expect((first.content as Array<{ text: string }>)[0]!.text).toContain(`\nFindings card: ${FINDINGS_CARD_REMINDER}`);
@@ -1491,6 +1533,34 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(JSON.stringify(result.content)).toContain("the save had not finished; it may still complete");
     expect(result.structuredContent).not.toHaveProperty("saved_line");
     expect(JSON.stringify(result.content)).not.toContain("Saved to AskRigor's findings library");
+  });
+
+  it.each([
+    { misplaced: "card atlas_classification", card: { ...CHECKED_CARD, atlas_classification: { places: "invented" } },
+      note: "Atlas classification dropped: atlas_classification: belongs inside a finding." },
+    { misplaced: "finding topic_tags", card: { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], topic_tags: ["invented"] }] },
+      note: "Finding 1, AI Atlas classification dropped: topic_tags: belongs inside atlas_classification." },
+    { misplaced: "finding places", card: { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], places: { invented: true } }] },
+      note: "Finding 1, AI Atlas classification dropped: places: belongs inside atlas_classification." },
+  ])("keeps a card and returns a dropped note for misplaced $misplaced on both tools", async ({ card, note }) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const access = await accessService();
+    const { calls, findingsSave } = recorder();
+    const options = { researchContributorAccessService: access, findingsLibrary: true, findingsSave };
+    const finalize = connectorTool("finalize_research", options);
+    const { findings_card: _ordinary, ...rest } = request();
+    const checked = await finalize({ ...rest, later_inputs: { findings_card: card } }, "auth0|free");
+    expect(checked.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(JSON.stringify(checked.content)).toContain(note);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
+    const save = connectorTool("save_research_findings", options, true);
+    const saved = await save({ later_inputs: { findings_card: card }, finalization_receipt: finalization(),
+      user_consent: "yes_to_this_save" }, "auth0|paid");
+    expect(saved.isError).not.toBe(true);
+    expect(JSON.stringify(saved.content)).toContain(note);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
   });
 
   it("offers a paid-private answer's save and saves only after the user's yes", async () => {

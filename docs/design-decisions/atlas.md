@@ -156,6 +156,66 @@ Not done: keeping a page's text; looking any other line up in a page (source lin
 Why: the owner, 4 Nov: "so we don't lose findings on technicalities".\
 Decided: 4 Nov 2026 (owner answer 242a).
 
+<a id="atlas-reader-pages"></a>
+
+**A finding's page leads with the finding said for a reader: the takeaway as the title, how much in people out of 100, how sure and why, whom it applies to, what was studied, what it shows and doesn't, and what would change it; the research record stays below. Lists show the takeaway.**\
+Why: the owner, 18 Nov 2026 (340c): "people want to see at a glance a title that tells them basically what they need to know", "HOW MUCH DOES IT HELP?"; and 1 Dec 2026, that the finding pages "aren't readable or useful" and don't follow AskRigor's own reporting protocol (HRP's CountsOutOf100WithEvidenceGrade, BottomLineEvenWhenUncertain, PlainLanguageThenTechnicalNuance). The research AI writes a finding for researchers while the papers are open; nothing turned it into words for a reader.\
+How: reader texts are reviewed in Git (`atlas/reader-texts.ts`), each written from the papers and checked sentence by sentence by a model from another company, with a blind glance test; the program checks only exact things (lengths, the page guard, contact details, numbers in the title also in the how-much line). Sites that already track a topic's research (c19early.org, IPAK-EDU's Live Culture Evidence Map; the owner, 6 Nov and 1 Dec 2026) are linked on the topics he named, as leads to studies, not as verdicts.\
+Not done: rewriting a finding's own claim (it stays as the research record); a pooled result across study designs, as c19early shows; a reader text for a finding with person marks. · Decided: 18 Nov 2026 (owner answers 340c, 350a); built 1 Dec 2026 behind `ASKRIGOR_ATLAS_READER_PAGES`, not yet released.
+
+<a id="atlas-reader-study-charts"></a>
+
+**A study chart draws a mark for every study it lists, or for none: a study whose number the page doesn't hold is never shown blank beside one that has a mark. Results on a finding's page carry a fixed word for how sure: none when high, "probably" when moderate, "possibly" when low, "unclear" when very low.**\
+Why: the owner, 1 Dec 2026 (451c), asked for evidence maps people can see at a glance, like c19early's; his vaccine rule (21 Nov 2026) is "balanced or not at all". The first mockup drew the US asthma study's results for P-1284 and nothing for the Danish study four times its size that found no link, because the page held only that study's conclusion: the eye reads a blank row as no evidence. The fixed words follow Cochrane's plain-language summaries, so a reader learns one word per grade instead of each text's own hedges.\
+How: `studiesSection` in `atlas/pages.ts` draws marks only when every row has a number, and otherwise lists every study in words with its size; every number in a chart row must also be in the reader text's own sentences (`readerTextProblems`), and numerical study rows label the estimate, show the reported interval and explain whether it includes an increase, a decrease or no change, without treating any estimate as certain. Interpret practical importance in the reviewed prose using a justified threshold when available; do not invent a threshold or editorial verdict in the renderer. The page also leads with one big how-much line, links to each part, the day of the research at the top, and folds the research record; a finding's own counts are drawn as bars out of 100 with the difference and its range, up front only when its reader text gives the same numbers (otherwise folded as the counts the research recorded, since a stored table can read the paper differently, as P-1238's raw counts against its 13-year risks).\
+Not done: pictures of people (squares out of 400) for low-certainty links, the category tree, the research AI recording study results, and the Vaccines page's framing, all waiting for the owner's question 453; a pooled number; p-values. · Decided: 2 Dec 2026 (the reviewer's design choice, under the owner's 451c and his vaccine rule); built behind `ASKRIGOR_ATLAS_READER_PAGES`, not yet released.
+
+## How readers find Atlas items
+
+<a id="atlas-reader-tree"></a>
+
+**Let readers browse Health by problem or by kind.** Someone looking for a vaccine should find it under Vaccines, even when the finding’s home is a health problem. An item has one home and up to two more places. Keep the home in the trail. The first place in each group lists the item with its own findings or reports. Further places in that group list it under “Also about this, filed elsewhere”. Society and history stands on its own outside Health.
+
+The owner chose the two ways in on 2 December 2026 (453 1a). The new places include Vaccines, Lungs, breathing and allergies, Cancer, and a place for findings outside Health. Vaccines follows the same rules as other categories (4c). Use pictures of people only at moderate or high certainty (2a). The research AI will record each study’s results for every finding in a later release (3b).
+
+On 8 December 2026 at 19:54 UTC the owner approved the reader wording with three changes (475 1b). The Health description reads “Health findings and people’s own reports in the AskRigor Atlas, by problem or by kind of treatment, test or exposure.” The Atlas home links to “See the findings about society and history”. “Also in:” separates places with a middle dot so commas can remain in their names. Keep reports and findings under separate headings, including when filed elsewhere.
+
+Keep Home and environment and Hospital care under By problem (2a). Show Weight at the existing Diet and weight address (3b). Sort the problems A to Z in English. Keep the kinds in the chosen order of Vaccines, Supplements, Medicines, Herbs and plants, Food and diet, Practices and therapies, Tests and screening, then Toxins and exposures (4c). These changes apply only with `ASKRIGOR_ATLAS_READER_PAGES` enabled.
+
+Placing items waits for the protocol the owner requested on 8 December. He asked for a coherent rule to choose the best categories whenever someone saves an item, without asking him each time. This draft covers browsing. Automatic placement remains separate.
+
+<a id="atlas-automatic-places"></a>
+
+**A finding's home is its problem page; when no problem applies, its kind page.** (Owner answer 567a, approved 24 December 2026.) Its saving AI may declare one problem and one kind and, where justified, one more place. An absent or faulty declaration does not stop the save. The reason and any suggestion remain private; only the live place keys of visible findings are shown. A reviewer's choice, including clearing the places altogether, wins over the declaration. The reader-page switch enables this projection, not ingestion; a new card saved while the switch is off can use its stored declaration once it is on. No existing findings are classified in this draft.
+
+Migration 0079 stores these declarations and the optional tag names and alternate names alongside the old card and publication, keyed by the checked card digest and kept finding number. It does not widen the strict JSON records. The review list shows declarations and structural faults in a bounded date-ordered list. The AI gets the full instruction on the first eligible saving plan, not on inspect. A missing declaration never calls for another final check. Draft 1 only: tags are private and not searched or displayed. Later tag visibility must use the same authoritative visibility query as the findings; measure before adding an extra visibility counter. No report or glance-row classification here, no release.
+
+<a id="atlas-shared-tags-and-report-places"></a>
+
+**Shared topic tags help readers find findings by their other names; reports and rows at a glance can be placed in the new reader tree too.** Draft 2 (#792, migration 0080) shows shared topic tags from eligible visible findings. Search also matches their other names as whole words; findings found only by another name come last and show the name that matched. A reviewer's correction wins, and the same visibility changes invalidate the kept tag index. Draft 3 (#793, migration 0081) gives people's reports and curated rows their new reader places without changing their legacy keys. A report can appear at its home and a second place without being duplicated at its old home; a row uses its new problem when one is assigned, otherwise its old one. Existing legacy placements remain when the reader pages are off.
+
+These changes are built and tested in the stacked drafts, not a decision to publish tags. Public tag display and search await the owner's release question. No automatic reclassification of existing items or change to the live setting is authorized here.
+
+
+<a id="atlas-topic-tags-person-reading"></a>
+
+**Topic tags are read too (W57, draft only).** An ordinary reading with reader pages on may send the exact
+list of topic names and grouped other names to the same reader; its separate whole-list verdict is saved with
+the sentence labels and body digest in the existing reading row. Any person, organization accusation or uncertain
+list stays out; a malformed list verdict does not invalidate good sentence labels. A body-only save keeps the
+verdict at the same digest and drops it at another digest. A report at the same digest never sends a list again
+after clearance or if the declared list matches a held list; a different declaration after a held list may go along.
+One combined attempt, then three ordinary attempts after a failure or crash, use the existing claim, cap and lease.
+A finding read before reader pages are switched on shows no AI-declared tags until it is read again. A later nonempty
+AI declaration leaves the previously cleared list visible until the body digest changes, a taken-off name matches,
+the newest declaration is explicitly empty, or a reviewer overrides it. That cleared list may show again if the AI
+later declares a nonempty list. Tag changes alone never cause readings.
+An eligible reviewed list needs no further model reading; a matching taken-off name is allowed only when its
+correction is newer than the removal. Mark off or held body means no public tags. One gate governs every tag
+origin, partner, filter, alias, search and lookup. A tag-read failure leaves ordinary work, finding pages and
+ordinary search available without tags; a failed tag-filtered list answers 503, not a cached empty list.
+The existing cache can hold a previous snapshot for 60 seconds. The owner can inspect the held
+list and verdict privately. No setting change or release is authorized by this draft.
 
 <a id="reviewer-checked-claim-source"></a>
 

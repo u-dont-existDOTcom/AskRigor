@@ -18,6 +18,7 @@ import {
   prepareAtlasFindingIntent,
   sha256,
   type AtlasResearch,
+  type AtlasClassificationStore,
 } from "@askrigor/evidence-repository";
 
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
@@ -133,7 +134,7 @@ interface Reply {
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
 function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
-  publications?: PostgresAtlasPublicationStore } = {}) {
+  publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -155,6 +156,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
   const atlas = new AtlasReview({
     store: review,
     reader: canonical,
+    ...(options.classifications && {classifications:options.classifications,atlasReaderPages:true}),
     ...(options.publications && { publications: options.publications,
       placements: { listPlacements: async () => [], setPlacements: vi.fn() } }),
     inbox: new GitHubFindingsReview({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -1774,4 +1776,17 @@ describe("claim-specific retraction use through Atlas review and promotion (ARL-
     const intents = await h.review.inspectIntents(["F-1001"]);
     expect(JSON.stringify(intents)).not.toContain('"integrityAssessment"');
   });
+});
+
+
+it("W57 gives the owner the exact held tag list and its verdict during finding inspection",async()=>{
+  await stubProviders();
+  const list=[{name:"Invented withheld name",other_names:["Invented alias"]}];
+  const h=harness({classifications:{save:async()=>{},effective:async()=>[],inspect:async()=>[],
+    inspectTagReadings:async()=>[{findingNumber:1,publicationNumber:"P-1001",declared:list,reading:{tags:list,label:"person"},override:null}]} as AtlasClassificationStore});
+  await h.save(DOI_CARD);
+  const result=await h.call({action:"inspect_finding",card:"ARF-0042",finding:1});
+  expect(result.text).toContain("Invented withheld name");
+  expect(result.text).toContain("Invented alias");
+  expect(result.text).toContain("verdict: person");
 });

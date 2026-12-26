@@ -83,7 +83,14 @@ const digestOf = (text: string) => {
   return createHash("sha256").update(reduced).digest("hex");
 };
 
-export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
+export const REACH_READER_TREE_PATHS = [
+  "/atlas", "/atlas/health", "/atlas/health/toxins-and-detox", "/atlas/health/lungs-breathing-and-allergies",
+  "/atlas/health/cancer", "/atlas/health/vaccines", "/atlas/health/medicines", "/atlas/health/herbs-and-plants",
+  "/atlas/health/food-and-diet", "/atlas/health/practices-and-therapies", "/atlas/health/tests-and-screening",
+  "/atlas/society-and-history",
+] as const;
+
+export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReachSnapshot> {
   let clock = SAVED_AT;
   const now = () => new Date(clock);
   const publications = new InMemoryAtlasPublicationStore();
@@ -130,22 +137,34 @@ export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
   const source = new InMemoryAtlasPageSource({ publications });
   // The map awards a point for publication in the previous 30 days. Use the scenario's clock for
   // rendering as well as publication so the frozen November comparison cannot age out.
-  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock });
+  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock, readerPages: readerTree });
   const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const pages: Record<string, AtlasReachPage> = {};
   try {
-    const paths = ["/atlas", "/atlas/findings", "/atlas/topics", `/atlas/topics/${VELMOR_TOPIC.key}`,
+    const paths = readerTree ? REACH_READER_TREE_PATHS : ["/atlas", "/atlas/findings", "/atlas/topics", `/atlas/topics/${VELMOR_TOPIC.key}`,
       "/atlas/search?q=zentarine", "/atlas/search?q=Zentaro", "/atlas/map", "/atlas/sitemap.xml", "/atlas/changes",
       "/atlas/challenges", "/atlas/health", `/atlas/health/${HEALTH.subcategories[0]!.key}`,
       ...Object.values(numbers).map((number) => `/atlas/findings/${number}`)];
     for (const path of paths) {
       const response = await fetch(`${base}${path}`);
       const body = await response.text();
+      // W71 adds a second, phone-only header to reader pages; it changes neither reach nor the existing
+      // desktop header. Remove only that exact addition from the historical reader-tree digest. All
+      // other bytes, including the old navigation and main content, still compare against the same snapshot.
+      // The ordinary-layout scenario must never normalize this header (its full bytes are unchanged).
+      let digestBody = readerTree ? body
+        .replace('class="site-header reader-header"', 'class="site-header"')
+        .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "") : body;
+      // W76 removes just the medical sentence on the declared non-health category. Compare the rest of
+      // that page against the historical reader tree; the separate route test verifies the actual omission.
+      if (readerTree && path === "/atlas/society-and-history") digestBody = digestBody.replace(
+        '<p>Its findings are written without the people whose research produced them.</p>',
+        '<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>');
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
-        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(body) };
+        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };
     }
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => error === undefined ? resolve() : reject(error)));
