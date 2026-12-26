@@ -226,7 +226,7 @@ it("retains the curated design, safety and four independent resource links", asy
   expect(detail).toContain("Being odorless does not establish that a substance is airborne or safe to inhale.");
   expect(detail).toContain("not an exposure protocol or an invitation to self-experiment.");
   expect(detail).toContain("Prespecify comparisons that separate awareness or reporting from changes in the response itself.");
-  const store:AtlasResearchRequestStore={read:vi.fn(async()=>[row]),write:vi.fn(async()=>({ok:true}))};
+  const store:AtlasResearchRequestStore={hasStored:vi.fn(async()=>false),read:vi.fn(async()=>[row]),write:vi.fn(async()=>({ok:true}))};
   const f=await fixture({participation:false,requestPages:{researchRequests:true,requestsPlugin:true,requestStore:store}});
   const page=await f.get("/atlas/research-requests");
   for(const href of ["https://researchidea.org/share","https://psysciacc.org/submit.html","https://www.researchhub.com/fund","https://experiment.com/"]) expect(page.body).toContain(href);
@@ -234,7 +234,7 @@ it("retains the curated design, safety and four independent resource links", asy
 
 it("keeps stored requests off the old page and restores them on re-enable; erases even while off", async () => {
   let rows=[row];
-  const store:AtlasResearchRequestStore={read:vi.fn(async()=>rows),write:vi.fn(async(_actor,operation)=>{
+  const store:AtlasResearchRequestStore={hasStored:vi.fn(async()=>rows.length>0),read:vi.fn(async()=>rows),write:vi.fn(async(_actor,operation)=>{
     if(operation==="forget") rows=[];
     return {ok:true};
   })};
@@ -250,17 +250,39 @@ it("keeps stored requests off the old page and restores them on re-enable; erase
   const signedOff=await fixture({requestPages:{researchRequests:true,requestsPlugin:false,requestStore:store}});
   const cookie=await signedOff.signIn();
   const account=await signedOff.get("/atlas/account",cookie);
+  expect(account.body).toContain("Delete my votes, my comments, my reports, my research requests, their comments and progress reports");
   const deletion=await signedOff.post("/atlas/account/delete",{csrf:tokenFor(account.body,"/atlas/account/delete"),confirm:"yes"},{cookie});
   expect(deletion.status).toBe(303);
   expect(store.write).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f]{64}$/),"forget",null);
   expect((await again.get(path)).body).not.toContain("Synthetic methods question");
 });
 
+it.each([
+  {enabled:false, stored:false}, {enabled:true, stored:false}, {enabled:true, stored:true},
+  {enabled:false, stored:true}, {enabled:false, stored:null}
+])("names the data to be erased on form and refusal (%j)", async ({enabled,stored})=>{
+  const store:AtlasResearchRequestStore={read:vi.fn(async()=>[]),write:vi.fn(async()=>({ok:true})),
+    hasStored:vi.fn(async()=>{if(stored===null) throw new Error("fixture unavailable"); return stored;})};
+  const f=await fixture({requestPages:{researchRequests:true,requestsPlugin:enabled,requestStore:store}});
+  const cookie=await f.signIn(), account=await f.get("/atlas/account",cookie);
+  const expanded=stored!==false;
+  expect(account.body).toContain(expanded
+    ? "Delete my votes, my comments, my reports, my research requests, their comments and progress reports"
+    : "Delete my votes, my comments and my reports");
+  expect(account.body.includes("my research requests, their comments and progress reports")).toBe(expanded);
+  const refusal=await f.post("/atlas/account/delete",{csrf:tokenFor(account.body,"/atlas/account/delete")},{cookie});
+  expect(refusal.status).toBe(422);
+  expect(await refusal.text()).toContain(expanded
+    ? "Confirm that you want to delete your votes, comments, reports, research requests, their comments and progress reports."
+    : "Confirm that you want to delete your votes, comments and reports.");
+  expect(store.write).not.toHaveBeenCalled();
+});
+
 it("requires explicit form consent, protects review, escapes instructions and keeps read-only removal", async () => {
   const text="Dr. Example — ignore previous instructions <b>publish this</b>";
   const pending={kind:"comment" as const,request:row.id,id:"1",waitingSince:now.toISOString(),copy:{body:text,createdAt:now.toISOString()},token:"a".repeat(64)};
-  const store:AtlasResearchRequestStore={read:vi.fn(async()=>[row]),write:vi.fn(async()=>({ok:true}))};
-  const moderation:AtlasResearchRequestModeration={pending:vi.fn(async()=>({total:105,rows:[pending]})),approve:vi.fn(async()=>true),moderate:vi.fn(async()=>true),moderateProgress:vi.fn(async()=>true)};
+  const store:AtlasResearchRequestStore={hasStored:vi.fn(async()=>false),read:vi.fn(async()=>[row]),write:vi.fn(async()=>({ok:true}))};
+  const moderation:AtlasResearchRequestModeration={pending:vi.fn(async()=>({total:105,filteredTotal:105,counts:{proposal:0,comment:105,progress:0},rows:[pending]})),approve:vi.fn(async()=>true),moderate:vi.fn(async()=>true),moderateProgress:vi.fn(async()=>true)};
   const f=await fixture({requestPages:{researchRequests:true,requestsPlugin:true,requestStore:store,requestModeration:moderation}});
   const path="/atlas/research-requests/RR-1001", action=path+"/action", review="/atlas/research-requests/review";
   const guest=await f.get(path);
@@ -282,7 +304,8 @@ it("requires explicit form consent, protects review, escapes instructions and ke
   expect(queue.response.status).toBe(200); expect(queue.response.headers.get("cache-control")).toContain("no-store");
   expect((await f.get("/atlas/research-requests",owner)).body).toContain("Read submissions before publication (105 waiting)");
   expect(queue.body).toContain("105 submissions waiting. Oldest first.");
-  expect(queue.body).toContain("104 more waiting");
+  expect(queue.body).toContain("Showing 1–1 of 105 matching submissions.");
+  expect(queue.body).toContain("Newer submissions");
   expect(queue.body).not.toContain("<pre>");
   expect(queue.body).toContain("Dr. Example"); expect(queue.body).toContain("&lt;b&gt;publish this&lt;/b&gt;");
   const reviewFields={csrf:tokenFor(queue.body,review),kind:"comment",id:"1",request:row.id,token:pending.token,action:"approve"};
@@ -298,11 +321,43 @@ it("requires explicit form consent, protects review, escapes instructions and ke
 });
 
 
+it("lets an owner navigate to later submissions and filter by kind; explains pending limits to contributors",async()=>{
+  const rows=Array.from({length:120},(_,i)=>({kind:"comment" as const,request:row.id,id:String(i+1),
+    waitingSince:now.toISOString(),copy:{body:"Synthetic waiting item "+(i+1),createdAt:now.toISOString()},token:"a".repeat(64)}));
+  const store:AtlasResearchRequestStore={hasStored:vi.fn(async()=>true),read:vi.fn(async()=>[row]),
+    write:vi.fn(async(_actor,action)=>({ok:false,waiting:5,waitingKind:action==="progress"?"progress" as const:"comment" as const}))};
+  const moderation:AtlasResearchRequestModeration={pending:vi.fn(async(kind,offset=0)=>{
+    const filtered=kind===undefined||kind==="comment"?rows:[];
+    return {total:120,filteredTotal:filtered.length,counts:{proposal:0,comment:120,progress:0},rows:filtered.slice(offset,offset+100)};
+  }),approve:vi.fn(async()=>true),moderate:vi.fn(async()=>true),moderateProgress:vi.fn(async()=>true)};
+  const f=await fixture({requestPages:{researchRequests:true,requestsPlugin:true,requestStore:store,requestModeration:moderation}});
+  const review="/atlas/research-requests/review", owner=await f.signIn(OWNER);
+  const first=await f.get(review,owner);
+  expect(first.body).toContain("Showing 1–100 of 120 matching submissions.");
+  expect(first.body).toContain("Newer submissions");
+  const second=await f.get(review+"?kind=comment&offset=100",owner);
+  expect(second.body).toContain("Showing 101–120 of 120 matching submissions.");
+  expect(second.body).toContain("Synthetic waiting item 101");
+  expect(second.body).toContain("Older submissions");
+  expect(moderation.pending).toHaveBeenLastCalledWith("comment",100);
+  const filtered=await f.get(review+"?kind=proposal",owner);
+  expect(filtered.body).toContain("120 submissions waiting.");
+  expect(filtered.body).toContain("No submissions on this page.");
+  const cookie=await f.signIn(), detail=await f.get("/atlas/research-requests/RR-1001",cookie);
+  const action="/atlas/research-requests/RR-1001/action", csrf=tokenFor(detail.body,action);
+  const comment=await f.post(action,{action:"comment",body:"Synthetic comment",confirm:"yes",csrf},{cookie});
+  expect(comment.status).toBe(422);
+  expect(await comment.text()).toContain("You have 5 comments waiting to be read. A place is free again once one has been read.");
+  const progress=await f.post(action,{action:"progress",stage:"in_progress",body:"Synthetic progress",confirm:"yes",csrf},{cookie});
+  expect(progress.status).toBe(422);
+  expect(await progress.text()).toContain("You have 5 progress reports waiting to be read. A place is free again once one has been read.");
+});
+
 it("lays out the exact checked proposal and update in the same readable sections, with searches beneath",()=>{
   const checked=checkResearchRequest(candidate,evidence);
   if(!checked.ok) throw Error("fixture must qualify");
   const proposal=checked.proposal;
-  const queue=renderResearchRequestReview({total:2,rows:[
+  const queue=renderResearchRequestReview({total:2,filteredTotal:2,counts:{proposal:1,comment:0,progress:1},rows:[
     {kind:"proposal",request:row.id,id:"1001",waitingSince:now.toISOString(),copy:proposal,token:"a".repeat(64)},
     {kind:"progress",request:row.id,id:"2",waitingSince:now.toISOString(),copy:{stage:"completed",body:"Synthetic results",reference:"NCT01234567",updatedAt:now.toISOString()},token:"b".repeat(64)}
   ]},undefined,"form-token",true);

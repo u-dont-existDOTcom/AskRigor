@@ -1,3 +1,5 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { errorEnvelope, okEnvelope } from "@askrigor/contracts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -57,14 +59,16 @@ function openResolution(urls: string[]) {
       full_text_lead_status: "open_location_available" as const, best_location: locations[0], oa_locations: locations } });
 }
 
-async function acquireOnce(input: Record<string, unknown> = { doi: DOI }): Promise<{ text: string; receipt?: string; output: unknown }> {
+async function acquireOnce(input: Record<string, unknown> = { doi: DOI }, inventoryLabel?: string): Promise<{ text: string; receipt?: string; output: unknown }> {
   const server = createAskRigorServer();
   const client = new Client({ name: "askrigor-full-text-test", version: "0.1.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   await client.connect(clientTransport);
   try {
-    const result = await client.callTool({ name: "acquire_open_full_text", arguments: input });
+    const call = () => client.callTool({ name: "acquire_open_full_text", arguments: input }) as Promise<CallToolResult>;
+    const result = inventoryLabel === undefined ? await call() : await joinedInventory(inventoryLabel, call,
+      raw => [raw.structuredContent?.access_boundary as string]);
     expect(result.isError).not.toBe(true);
     return {
       output: result,
@@ -101,7 +105,7 @@ describe("MCP full-text lead receipts", () => {
         data: [{ source: "MED", id: "9990001", doi: DOI, title, authors: ["Sample"] }] })
     }));
     const result = await acquireOnce({ doi: DOI, candidate_texts: [{ url: "https://example.test/paper", text: article,
-      retrieved_via: "client_search_index" }] });
+      retrieved_via: "client_search_index" }] }, "W150 B1 requested journal / named working copy");
     expect(result.text).toContain(version);
     expect(result.text).toContain("Numbers can differ from the published article.");
     expect(result.output).toMatchObject({ structuredContent: { source: { version, provider: "client_supplied" },
@@ -127,7 +131,7 @@ describe("MCP full-text lead receipts", () => {
         accessStatus: "complete", pagination: { exhausted: true }, returned: 0, data: [] })
     }));
     prepare();
-    const found = await acquireOnce({ doi, candidate_texts: [{ url, text: article, retrieved_via: "client_search_index" }] });
+    const found = await acquireOnce({ doi, candidate_texts: [{ url, text: article, retrieved_via: "client_search_index" }] }, "W150 B1 dated working copy");
     const version = "SSRN working paper (2020-07-31)";
     expect(found.text).toContain(version);
     expect(found.text).toContain("AskRigor did not fetch this copy.");

@@ -27,10 +27,12 @@ export interface AtlasResearchRequestView {
   comments: Array<{ id: string; body: string; createdAt: string; owned: boolean; flags: number; reviewed: boolean }>;
 }
 export type AtlasResearchRequestOperation = "offer"|"submit"|"vote"|"unvote"|"comment"|"delete"|"flag"|"withdraw"|"forget"|"progress"|"delete_progress"|"flag_progress";
+export interface AtlasResearchRequestWriteResult { ok: boolean; id?: string; duplicate?: boolean; waiting?: number; waitingKind?: "comment" | "progress"; }
 export interface AtlasResearchRequestStore {
+  hasStored(actor: string): Promise<boolean>;
   read(actor: string | null, target: string | null, category: string | null, newest: boolean, offset: number): Promise<AtlasResearchRequestView[]>;
   write(actor: string, operation: AtlasResearchRequestOperation, target: string | null, value?: Record<string, unknown>):
-    Promise<{ok: boolean; id?: string; duplicate?: boolean}>;
+    Promise<AtlasResearchRequestWriteResult>;
 }
 export interface PendingResearchRequestText {
   kind: "proposal" | "comment" | "progress";
@@ -40,9 +42,10 @@ export interface PendingResearchRequestText {
   token: string;
   waitingSince: string;
 }
-export interface PendingResearchRequestQueue { total: number; rows: PendingResearchRequestText[]; }
+export type PendingResearchRequestKind = PendingResearchRequestText["kind"];
+export interface PendingResearchRequestQueue { total: number; filteredTotal: number; counts: Record<PendingResearchRequestKind, number>; rows: PendingResearchRequestText[]; }
 export interface AtlasResearchRequestModeration {
-  pending(): Promise<PendingResearchRequestQueue>;
+  pending(kind?: PendingResearchRequestKind, offset?: number): Promise<PendingResearchRequestQueue>;
   approve(kind: PendingResearchRequestText["kind"], id: string, token: string): Promise<boolean>;
   moderate(target: string, comment: string | null): Promise<boolean>;
   moderateProgress(target: string, progress: string): Promise<boolean>;
@@ -59,14 +62,21 @@ export class PostgresAtlasResearchRequestStore implements AtlasResearchRequestSt
       "SELECT " + this.schema + ".read_atlas_research_requests($1,$2,$3,$4,$5) AS value",[actor,target,category,newest,offset]);
     return rows[0]!.value;
   }
+  async hasStored(actor: string): Promise<boolean> {
+    const {rows} = await this.pool.query<{value: {ok: boolean; hasData?: boolean}}>(
+      "SELECT " + this.schema + ".write_atlas_research_request($1,'has_data',NULL,'{}'::jsonb) AS value", [actor]);
+    const result = rows[0]?.value;
+    if (!result?.ok || typeof result.hasData !== "boolean") throw new Error("REQUEST_DATA_UNAVAILABLE");
+    return result.hasData;
+  }
   async write(actor: string, operation: AtlasResearchRequestOperation, target: string | null, value: Record<string, unknown> = {}) {
-    const {rows} = await this.pool.query<{value: {ok:boolean;id?:string;duplicate?:boolean}}>(
+    const {rows} = await this.pool.query<{value: AtlasResearchRequestWriteResult}>(
       "SELECT " + this.schema + ".write_atlas_research_request($1,$2,$3,$4::jsonb) AS value",[actor,operation,target,JSON.stringify(value)]);
     return rows[0]!.value;
   }
-  async pending() {
+  async pending(kind?: PendingResearchRequestKind, offset = 0) {
     const {rows} = await this.pool.query<{value: PendingResearchRequestQueue}>(
-      "SELECT " + this.schema + ".pending_atlas_research_requests() AS value");
+      "SELECT " + this.schema + ".pending_atlas_research_requests($1,$2) AS value", [kind ?? null, offset]);
     return rows[0]!.value;
   }
   async approve(kind: PendingResearchRequestText["kind"], id: string, token: string) {

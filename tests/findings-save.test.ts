@@ -1,3 +1,4 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import * as binaryResults from "../apps/research-mcp/src/binary-results.js";
 import { clientResultBytes, withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
@@ -1453,7 +1454,10 @@ describe("finalize_research, save_research_findings and the findings library", (
     const service = await accessService();
     const finalize = connectorTool("finalize_research", { researchContributorAccessService: service, findingsLibrary: true, findingsSave });
     const { findings_card: card, ...withoutCard } = request();
-    const first = await finalize(withoutCard, "auth0|free");
+    const first = await joinedInventory("W150 B1 official-warning request and reminder", () => finalize(withoutCard, "auth0|free"), raw => {
+      const out = raw.structuredContent as unknown as FinalizeResearchOutput;
+      return [out.notes!.find(note=>note.startsWith(FINDINGS_CARD_REQUEST_START))!, out.findings_card.problems[0]!];
+    });
     const output = first.structuredContent as unknown as FinalizeResearchOutput & { round_token?: string };
     expect(output).toMatchObject({ status: "ready_with_limits",
       findings_card: { status: "absent", problems: [FINDINGS_CARD_REMINDER,
@@ -1647,6 +1651,22 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(JSON.stringify(saved.content)).toContain(note);
     expect(calls).toHaveLength(2);
     expect(calls[1]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
+  });
+
+  it("W150 B1 retains the card when an official warning is omitted, and inventories the note", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const access = await accessService();
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", {researchContributorAccessService:access, findingsLibrary:true, findingsSave});
+    const {findings_card: card, ...rest} = request();
+    const note = "findings_card.findings[0].official_warnings: omitted; invalid or unsafe optional declaration. The finding can still be saved.";
+    const result = await joinedInventory("W150 B1 omitted optional warning", () => finalize({...rest, later_inputs:{
+      findings_card:{...card,findings:[{...card.findings[0],official_warnings:{entries:[{status:"invented"}]}}]}
+    }}, "auth0|free"), () => [note]);
+    expect(result.structuredContent).toMatchObject({findings_card:{status:"checked",saved:{status:"saved"}},notes:expect.arrayContaining([note])});
+    expect((result.content[0] as {text:string}).text).toContain(note);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]![0].findings_card).toEqual(findingsCardSchema.parse(CHECKED_CARD));
   });
 
   it("offers a paid-private answer's save and saves only after the user's yes", async () => {

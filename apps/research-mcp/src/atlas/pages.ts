@@ -2488,7 +2488,7 @@ ${hiddenFields(tokens.signOutEverywhere, ACCOUNT_PATH)}
 <form method="post" action="/atlas/account/delete" class="forget-form">
 ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 <p><input type="checkbox" id="forget-confirm" name="confirm" value="yes" required>
-<label for="forget-confirm">${view.researchRequests?"Delete my votes, comments, reports and research requests":"Delete my votes, my comments and my reports"}</label></p>
+<label for="forget-confirm">${view.researchRequests?"Delete my votes, my comments, my reports, my research requests, their comments and progress reports":"Delete my votes, my comments and my reports"}</label></p>
 ${view.forgetRecord ? html`<input type="hidden" name="recordSnapshot" value="${view.forgetRecord.snapshot}">
 <input type="hidden" name="recordCsrf" value="${view.forgetRecord.csrf}">
 <p><input type="checkbox" id="forget-record" name="includeResearchRecord" value="yes">

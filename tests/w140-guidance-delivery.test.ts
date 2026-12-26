@@ -18,7 +18,7 @@ import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-
 import { CALL_RECORD_SENTENCE } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
 import { SWEEP_ARGUMENTS, sweepFetch } from "./helpers/w140-sweep.js";
-import { uncoveredLines } from "./helpers/w142-result-inventory.js";
+import { uncoveredLines, unlistedDirectionPaths } from "./helpers/w142-result-inventory.js";
 import { checkDelivery } from "./helpers/w140-delivery.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
@@ -34,8 +34,11 @@ const chatGpt = { _meta: { "openai/locale": "en-US" } };
 const uncovered = new Map<string, Set<string>>();
 async function inventoried(label: string, call: () => Promise<CallToolResult>): Promise<CallToolResult> {
   let observed = false;
+  let observedTool: string | undefined;
   const result = await withGuidanceInventory((tool, raw, declared) => {
     observed = true;
+    observedTool = tool;
+    expect(unlistedDirectionPaths(raw, declared, tool), label + "/" + tool + " unlisted direction fields").toEqual([]);
     for (const line of uncoveredLines(raw, declared)) {
       if (!uncovered.has(line)) uncovered.set(line, new Set());
       uncovered.get(line)!.add(label + "/" + tool);
@@ -43,7 +46,7 @@ async function inventoried(label: string, call: () => Promise<CallToolResult>): 
   }, call);
   // SDK input validation may refuse before entering a result producer, but not a successful call.
   if (!result.isError) expect(observed, `No inventory observation for ${label}`).toBe(true);
-  checkDelivery(result);
+  checkDelivery(result, observedTool);
   return result;
 }
 afterAll(async () => {
@@ -66,7 +69,7 @@ describe("W140 delivery invariants", () => {
     const raw: CallToolResult = {
       content: [guidanceText("Found 10 records. " + first + " " + second, first, second),
         { type: "text", text: quote }],
-      structuredContent: { count: 10, guide: first, signed: "synthetic-signed-bytes" }
+      structuredContent: { count: 10, next_step: first, signed: "synthetic-signed-bytes" }
     };
     const old = JSON.stringify(raw);
     expect(JSON.stringify(resultForClient("example", raw, true))).toBe(old);
@@ -113,6 +116,31 @@ describe("W140 delivery invariants", () => {
     expect(added(packedError)).toBeUndefined();
     expect(packedError.structuredContent).toEqual(structuredError.structuredContent);
     expect(text(packedError)).toEqual([...text(error), JSON.stringify(structuredError.structuredContent)]);
+  });
+
+  it("never counts a matching sentence in stored data as a delivered direction", () => {
+    const direction = "Read the provenance before trusting the declaration.";
+    const raw = { content: [guidanceText(direction)], structuredContent: {
+      title: direction, declaration: { reason: direction, details: { quotation: direction }},
+      passages: [direction], description: "Earlier text. " + direction + " Later text."
+    } };
+    expect(added(resultForClient("example", raw, false))).toEqual([direction]);
+    const delivered = { ...raw, structuredContent: { ...raw.structuredContent, next_step: direction } };
+    expect(added(resultForClient("example", delivered, false))).toBeUndefined();
+    const signIn = { ...raw, structuredContent: { connection: { next_step: direction } } };
+    expect(added(resultForClient("example", signIn, false))).toBeUndefined();
+    const newField = { ...raw, structuredContent: { new_direction: direction } };
+    expect(unlistedDirectionPaths(newField, [direction])).toEqual(["new_direction"]);
+    expect(unlistedDirectionPaths(signIn, [direction])).toEqual([]);
+    const note = { ...raw, structuredContent: { notes: [direction] } };
+    expect(unlistedDirectionPaths(note, [direction], "finalize_research")).toEqual([]);
+    expect(unlistedDirectionPaths(note, [direction], "fetch_pubmed_record")).toEqual(["notes.*"]);
+    expect(added(resultForClient("finalize_research", note, false))).toBeUndefined();
+    expect(added(resultForClient("fetch_pubmed_record", note, false))).toEqual([direction]);
+    const buried = { ...raw, structuredContent: { notes: [{ passage: direction }] } };
+    expect(unlistedDirectionPaths(buried, [direction], "finalize_research")).toEqual(["notes.*.passage"]);
+    expect(added(resultForClient("finalize_research", buried, false))).toEqual([direction]);
+
   });
 
   it("names an existing value and delivers a complete direction without changing its source text", async () => {

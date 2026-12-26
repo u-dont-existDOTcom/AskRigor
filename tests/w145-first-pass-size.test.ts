@@ -48,7 +48,9 @@ it.each([true, false])("W145 passing first-pass wire, ChatGPT=%s", async chatGpt
   };
   const call = () => handlers.get("finalize_research")!(withSourceReading(input, { check: { secret: SECRET } }),
     chatGpt ? { _meta: { "openai/locale": "en-US" } } : {});
-  const result = BASELINE ? await call() : await joinedInventory("W150 passing first pass", call);
+  const result = BASELINE ? await call() : await joinedInventory("W150 passing first pass", call, raw => [
+    (raw.structuredContent?.notes as string[]).find(note => note.startsWith(ADVICE_START))!
+  ]);
   expect(result.isError).not.toBe(true);
   const structured = result.structuredContent!;
   const summary = result.content[0]!;
