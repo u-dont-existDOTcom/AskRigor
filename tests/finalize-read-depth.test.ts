@@ -215,9 +215,10 @@ it.each([true,false])("W150 B1 depth/funding correction then first-pass advice, 
 });
 
 
-// W179: the actual full final check must return its advisory in both MCP model views and in the
-// Action adapter without changing the status, next steps or published list. No live Crossref call.
-it("returns publication notice guidance through the full SDK final check and Action, without a new gate", async()=>{
+// W179: actual full final check uses both MCP model views without changing the status,
+// next steps or published list. At this base Action has no finalize_research operation;
+// the controlled report is a distinct route and its published contract must not change.
+it("returns publication notice guidance through the full SDK final check, without a new gate or Action route", async()=>{
   const {resetAtlasSourceCheckCacheForTests}=await import("../apps/research-mcp/src/findings/source-checks.js");
   const {createResearchActionRoutes}=await import("../apps/research-mcp/src/actions/research-routes.js");
   const input=withSourceReading(withCommunitySkip(base()),{check:{secret:SECRET}});
@@ -253,13 +254,16 @@ it("returns publication notice guidance through the full SDK final check and Act
     expect(checked.structuredContent?.next_steps).toEqual(normal.structuredContent?.next_steps);
     expect(await client.listTools()).toEqual(listBefore);
     expect(calls).toEqual([[DOI]]);
-    const route=createResearchActionRoutes().find(r=>r.operationId==="finalize_research");
-    expect(route).toBeDefined();
-    const action=await route!.handle({request:{} as never,clientIp:"mcp",body:input});
-    expect(action.status).toBe(200);
-    expect((action.body as Record<string,unknown>).publication_notice_guidance).toContain(note);
+    expect(createResearchActionRoutes().some(r=>r.operationId==="finalize_research")).toBe(false);
+    // On a subsequent ordinary check the newly named notice takes the one batch slot.
+    const again=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(again.isError).not.toBe(true);
+    expect(again.structuredContent?.publication_notice_guidance).toContain(note);
+    expect(again.structuredContent?.publication_notice_guidance).toContain("This answer relies on a paper with a publication notice:");
+    expect(again.structuredContent?.publication_notice_guidance).not.toContain("not confirmed");
+    expect(again.structuredContent?.status).toEqual(normal.structuredContent?.status);
     expect(calls).toEqual([[DOI],[note]]);
-    console.log("W179 actual full/Action check publication advisory, old/new status",normal.structuredContent?.status,checked.structuredContent?.status);
+    console.log("W179 actual full check publication advisory, old/new status",normal.structuredContent?.status,checked.structuredContent?.status);
   } finally {
     await client.close();await server.close();vi.unstubAllEnvs();vi.unstubAllGlobals();resetAtlasSourceCheckCacheForTests();
   }
