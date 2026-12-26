@@ -64,6 +64,10 @@ describe("public-site deployment packet", () => {
     expect(caddy).toContain("/compare/index.html");
     expect(caddy).toContain("/compare/free-chatgpt/index.html");
     expect(caddy).toContain("/how-to-research/index.html");
+    expect(caddy).toContain("handle /test-it-yourself/ {\n\t\trewrite * /test-it-yourself/index.html\n\t\tfile_server");
+    expect(caddy).toContain("redir /test-it-yourself /test-it-yourself/ permanent");
+    expect(installer).toContain("site/test-it-yourself/index.html");
+    expect(installer).toContain("https://askrigor.com/test-it-yourself/");
     expect(caddy).toContain("handle /how-well-it-works {\n\t\trewrite * /how-well-it-works/index.html\n\t\tfile_server");
     expect(caddy).toContain("redir /how-well-it-works/ /how-well-it-works permanent");
     expect(installer).toContain("site/how-well-it-works/index.html");

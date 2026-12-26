@@ -16,16 +16,17 @@ const pages = [
   ["site/support/index.html", "Support | AskRigor", "https://askrigor.com/support"],
   ["site/sign-in-help/index.html", "Sign-in help | AskRigor", "https://askrigor.com/sign-in-help"],
   ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"],
+  ["site/test-it-yourself/index.html", "Testing a remedy on yourself: a fair test | AskRigor", "https://askrigor.com/test-it-yourself/"],
   ["site/how-well-it-works/index.html", "How well AskRigor catches errors | AskRigor", "https://askrigor.com/how-well-it-works"]
 ] as const;
 
 const pageHtml = async (file: string) => readFile(rootFile(file), "utf8");
 
 describe("AskRigor public site", () => {
-  it("ships exactly eleven complete public pages", async () => {
+  it("ships exactly twelve complete public pages", async () => {
     const result = await validatePublicSite(rootFile("site/"));
     expect(result.errors).toEqual([]);
-    expect(result.pages).toBe(11);
+    expect(result.pages).toBe(12);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
   });
 
@@ -83,7 +84,8 @@ describe("AskRigor public site", () => {
     // People can also share a report on the Atlas.
     // The explanation of ChatGPT's risk warning on Add AskRigor links to the Privacy Notice.
     // W122: ten missing Atlas menu links and six contextual privacy links.
-    expect(result.internalLinks).toBe(201);
+    // W129: 17 links (new guide frame and three contextual links).
+    expect(result.internalLinks).toBe(218);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
