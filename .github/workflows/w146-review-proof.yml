@@ -1,0 +1,27 @@
+name: W146 hosted targeted-comment and catalog proof
+on:
+  push:
+    branches: [f18-w146]
+permissions:
+  contents: read
+concurrency:
+  group: w146-targeted-proof
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build exact pinned workspace
+        id: build
+        run: npm run build
+      - name: Each independent review regression (red before repair)
+        run: npm run test:run -- tests/w146-review-sdk.test.ts tests/w146-review-folding.test.ts tests/w146-review-next-call.test.ts tests/w146-review-guidance.test.ts tests/w146-review-ledger.test.ts

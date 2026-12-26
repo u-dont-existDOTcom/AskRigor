@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import * as videoAudit from "../apps/research-mcp/src/youtube-video-community-audit.js";
+import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer, servedToolList } from "../scripts/freeze-tool-lists.mts";
+import { config, video, words, row, deps, now } from "./helpers/w146-review-audit.js";
+
+const surfaces = [...FROZEN_FIXTURE_SURFACES, "gemini-off"] as const;
+const serverFor = (surface: typeof surfaces[number]) => surface === "gemini-off"
+  ? createAskRigorServer("gemini", { mcpSurface: "/mcp/gemini", geminiFinalCheckMode: "off" })
+  : frozenSurfaceServer(surface);
+function paths(value: unknown, path = ""): string[] {
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, child]) => key === "oneOf" ? [path + "." + key] : paths(child, path + "." + key));
+}
+afterEach(() => vi.restoreAllMocks());
+
+describe("W146 review 1 — published output schemas are open unions, not exclusive ones", () => {
+  it.each(surfaces)("has no output oneOf on %s", async surface => {
+    const bad = (await servedToolList(serverFor(surface))).flatMap(tool =>
+      paths(tool.outputSchema).map(path => tool.name + path));
+    expect(bad).toEqual([]);
+  });
+  it.each(surfaces.flatMap(surface => (["not searched", "matches", "no matches", "last step"] as const)
+    .map(shape => [surface, shape] as const)))("checks %s %s using SDK callTool", async (surface, shape) => {
+    const actual = videoAudit.auditYoutubeVideoCommunity;
+    const first = [row("invented-a", "brighter lantern"), ...Array.from({length: 30}, (_, i) => row("invented-b-"+i,"ordinary lantern "+"x ".repeat(120)))];
+    const second = [row("invented-last", "worse lantern")];
+    const fixture = deps(first, second);
+    const initial = shape === "last step" ? await actual({video_id_or_url: video, comment_search_words: words}, config, { dependencies: deps(first, second), now }) : undefined;
+    vi.spyOn(videoAudit, "auditYoutubeVideoCommunity").mockImplementation(async (input) =>
+      actual(input, config, { dependencies: fixture, now }));
+    const server = serverFor(surface);
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "w146-review-sdk", version: "1.0.0" });
+    try {
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+      const listed = (await client.listTools()).tools.find(t => t.name === "audit_youtube_video_community");
+      expect(listed).toBeDefined();
+      const args = shape === "last step" ? { continuation_token: initial!.continuation_token!, comment_search_words: words } :
+        { video_id_or_url: video, ...(shape === "not searched" ? {} : { comment_search_words: shape === "no matches" ? ["imagined-nonmatch"] : words }) };
+      // listTools above populates the SDK's output-schema validator. Do not call server handlers directly.
+      const result = await client.callTool({ name: "audit_youtube_video_community", arguments: args });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent?.targeted_comments).toMatchObject(shape === "not searched" ? { status: "not_searched" } :
+        { status: "searched_this_step", matched: shape === "no matches" ? 0 : 1 });
+      expect(result.structuredContent?.continuation_recommended).toBe(shape !== "last step");
+      if (shape === "last step") expect(result.structuredContent?.sample).toBeDefined();
+    } finally { await client.close(); await server.close(); }
+  }, 30_000);
+});
+
