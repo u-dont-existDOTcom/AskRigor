@@ -1,4 +1,5 @@
-import { withoutFollowUpNotesForLogs } from "./conversation-learning.js";
+import { liveFollowUpRuleNames, withoutFollowUpNotesForLogs } from "./conversation-learning.js";
+import { withinDeadline } from "./deadline.js";
 import { randomUUID } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { researchRecordMessage, researchRecordReplyText, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
@@ -279,15 +280,19 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       const facts = signInFacts(this.identity, signInRefused, challenge, toolRefusal);
       const durationMs = performance.now() - started;
       if (fullAccountKey !== undefined && (this.researchRecord !== undefined || (fullLog !== undefined && service !== undefined))) {
-        const savedResult = projection.replyForLog(withoutFollowUpNotesForLogs(result));
-        const savedRpcError = projection.replyForLog(rpcError);
+        const refused = signInRefused || rpcKind !== undefined || response.isError === true;
+        const ruleNames = refused && projection.mayEcho
+          ? await withinDeadline(liveFollowUpRuleNames().catch(() => undefined), 250, undefined) : undefined;
+        const projectReply = (reply: unknown) => projection.replyForLog(reply, refused, ruleNames);
+        const savedResult = projectReply(withoutFollowUpNotesForLogs(result));
+        const savedRpcError = projectReply(rpcError);
         let err = challenge ?? resultCode ?? recordObject(rpcError).code;
         if (err === undefined && isYoutubeResearchTool(tool)) {
           const failure = diagnostics.textOnlyFailure;
           err = structured.error_code ?? (failure && response.isError === true && summary === failure.text ? failure.code : undefined) ??
             (response.isError === true && sdkValidationFailure(tool, structured, summary) ? ErrorCode.InvalidParams : undefined);
         }
-        const cleanError = projection.replyForLog(err);
+        const cleanError = projectReply(err);
         const errorCode = typeof cleanError === "number" || typeof cleanError === "string" ? String(cleanError).toLowerCase() : "";
         const outcome = signInRefused || rpcKind === "validation_error" || response.isError === true
           ? "refused" : rpcKind !== undefined ? "failed" : "answered";
@@ -305,7 +310,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         });
         if (write.replyState === undefined && fullLog !== undefined && service !== undefined) {
           const args = withoutResearchRecordInputs(projection.args);
-          void recordFullResearchCall(service, fullLog, fullEntry, args, projection.replyForLog(withoutFollowUpNotesForLogs(payloadResult)), this.identity.scrub ?? [],
+          void recordFullResearchCall(service, fullLog, fullEntry, args, projectReply(withoutFollowUpNotesForLogs(payloadResult)), this.identity.scrub ?? [],
             () => researchRecordGrouping({ tool, accountKey: fullAccountKey, app, receivedAt: fullEntry.received_at,
               arguments: projection.args, result: savedResult }, params._meta)).catch(() => undefined);
         }

@@ -125,7 +125,7 @@ describe("private follow-up projection through HTTP", () => {
           delivered.push(args);
           if (args.scenario === "throw") throw new Error("Fixture failure: " + secret);
           const refused = args.scenario === "refusal";
-          const text = "Ordinary fixture reply. " + secret;
+          const text = "Ordinary fixture reply." + (refused ? " " + secret : "");
           return { content: [{ type: "text" as const, text }],
             ...(route === "/mcp/gemini" ? {} : { structuredContent: { text } }),
             ...(refused ? { isError: true, _meta: { "askrigor/errorCode": "authorization_required" } } : {}) };
@@ -149,7 +149,7 @@ describe("private follow-up projection through HTTP", () => {
           body: JSON.stringify({ jsonrpc: "2.0", id: i + 1, method: "tools/call", params: { name: "search_pubmed", arguments: args } }) });
         expect(response.status).toBe(200);
         const wire = await response.text();
-        if (i < 3) expect(wire).toContain(secret);
+        if (i === 1 || i === 2) expect(wire).toContain(secret);
         if (i === 0) expect(wire.includes("structuredContent")).toBe(route !== "/mcp/gemini");
         if (i > 0) expect(wire).toContain("isError");
         await vi.waitFor(() => {
@@ -191,7 +191,7 @@ it("omits an oversized reply copy, keeps ordinary arguments, and never manufactu
   const projection = followUpForLogs(args);
   expect(projection.args).toEqual({ query: args.query });
   expect(projection.replyForLog(undefined)).toBeUndefined();
-  expect(projection.replyForLog({ content: [{ type: "text", text: args.follow_up.candidate }] }))
+  expect(projection.replyForLog({ content: [{ type: "text", text: args.follow_up.candidate }] }, true))
     .toEqual({ omitted: "[private follow-up material omitted]" });
 });
 
@@ -203,14 +203,14 @@ it("does not retain exact echoed private sentences including escaped text and ma
   const projection = followUpForLogs(args);
   expect(projection.args).toEqual({ query: args.query, later_inputs: { reading: { follow_up: "six weeks" } } });
   const result = { text: JSON.stringify({ [key]: phrase }), structuredContent: { [key]: phrase, ordinary: "public text" } };
-  const saved = projection.replyForLog(result);
+  const saved = projection.replyForLog(result, true);
   expect(JSON.stringify(saved)).not.toContain(key);
   expect(JSON.stringify(saved)).not.toContain("An invented sentence");
   expect(saved).toMatchObject({ structuredContent: { ordinary: "public text" } });
   expect(result.structuredContent[key]).toBe(phrase);
 });
 
-it("may cut a matching common word in the two history copies, but not in the app reply", async () => {
+it("keeps a passing answer intact in both histories with a real closed-list declaration", async () => {
   const service = new ResearchContributorAccessService({
     store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 39),
   });
@@ -228,13 +228,13 @@ it("may cut a matching common word in the two history copies, but not in the app
     { record: async row => { full.push(structuredClone(row)); return true; }, sweep: async () => 0 }, { accountKey: key }, record);
   const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
   const mcp = new McpServer({ name: "synthetic-common-word", version: "1.0.0" });
-  const text = "The ordinary result is not_relevant to the question.";
+  const text = "The evidence is weak. The comparison group was small.";
   mcp.registerTool("search_pubmed", { inputSchema: z.object({ query: z.string() }).passthrough() },
-    () => ({ content: [{ type: "text" as const, text }], structuredContent: { status: "not_relevant", text } }));
+    () => ({ content: [{ type: "text" as const, text }], structuredContent: { status: "ready", community_evidence_note: "comparison", text } }));
   try {
     await mcp.connect(transport);
     transport.onmessage?.({ jsonrpc: "2.0", id: 1, method: "tools/call", params: {
-      name: "search_pubmed", arguments: { query: "ordinary query", learn_from_conversation: "not_relevant" },
+      name: "search_pubmed", arguments: { query: "ordinary query", later_inputs: { follow_up: { gap: "comparison", effect: "evidence", rule: "NotFlatMerge", reason: "not_selected" } } },
     } });
     await vi.waitFor(() => {
       expect(sent).toHaveBeenCalledTimes(1);
@@ -242,14 +242,29 @@ it("may cut a matching common word in the two history copies, but not in the app
       expect(rows).toHaveLength(1);
     });
     expect(sent.mock.calls[0]![0]).toMatchObject({ result: {
-      content: expect.arrayContaining([{ type: "text", text }]), structuredContent: { status: "not_relevant", text },
+      content: expect.arrayContaining([{ type: "text", text }]), structuredContent: { status: "ready", community_evidence_note: "comparison", text },
     } });
     for (const saved of [JSON.parse(full[0]!.payload), rows[0]]) {
       expect(saved).toMatchObject({ arguments: { query: "ordinary query" } });
-      expect(JSON.stringify(saved)).not.toContain("not_relevant");
-      expect(JSON.stringify(saved)).toContain("The ordinary result is [private follow-up material omitted] to the question.");
+      expect(saved).toMatchObject({ result: {
+        content: expect.arrayContaining([{ type: "text", text }]),
+        structuredContent: { status: "ready", community_evidence_note: "comparison", text },
+      } });
+      expect(JSON.stringify(saved)).not.toContain("private follow-up material omitted");
+      expect(JSON.stringify(saved)).not.toContain("NotFlatMerge");
     }
   } finally {
     await mcp.close();
   }
+});
+
+it("keeps closed-list values even in a refusal, and never removes matching words from a passing answer", () => {
+  const args = { later_inputs: { follow_up: { gap: "comparison", effect: "evidence", rule: "NotFlatMerge", reason: "not_selected",
+    candidate: "ordinary wording" } } };
+  const projection = followUpForLogs(args);
+  const result = { text: "comparison evidence NotFlatMerge not_selected ordinary wording", community_evidence_note: "comparison" };
+  expect(projection.replyForLog(result)).toEqual(result);
+  expect(projection.replyForLog(result, true, new Set(["NotFlatMerge"]))).toEqual({
+    text: "comparison evidence NotFlatMerge not_selected [private follow-up material omitted]", community_evidence_note: "comparison",
+  });
 });
