@@ -7,7 +7,7 @@ import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, Re
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { communitySkipCaveat, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { discoveryQueryDigest, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { ownAiPlannerRequest } from "../apps/research-mcp/src/own-ai-planner.js";
 import { planTaskSchema } from "../apps/research-mcp/src/research-steering.js";
@@ -56,8 +56,9 @@ const validCorpus = { product, ratings_shown: 893, reviews_shown: 12, reviews_re
   item_identity: { exact_product: 12, variant_unresolved: 0, other_variant_excluded: 0 } };
 const reviewBase = (corpora?: unknown[]) => ({ ...base(), community_evidence: "researched",
   commercial_review_applicability: { status: "required", products: [product] },
+  single_community_reason: REASON, shopping: { status: "not_requested" },
   principal_communities: [{ name: reviewSite, platform: "review_site" }], community_searches: [reviewSearch(corpora)],
-  answer_draft: base().answer_draft + "\n\nOn [Synthetic Reviews](https://reviews.example/product): " +
+  answer_draft: base().answer_draft + "\n\nOn [Synthetic Reviews](https://reviews.example/product) (all of it, not audited, unseen by AskRigor): " +
     Object.values(reviewQuotes).join(" "),
 });
 const target = { community: reviewSite, product, target: 20 };
@@ -131,7 +132,9 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
   await show("plan-invalid-coverage", manage(menuArgs({ kind: "not-a-coverage-kind" }), true));
   await show("plan-ask", manage(menuArgs(historical, { steering_choice: "Which route do you mean?" }), true));
   const finalize = (data: Record<string, unknown>, later: Record<string, unknown> = {}) => call("finalize_research", {
-    ...data, later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED }],
+    ...data, later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
+      ...(String(data.answer_draft).includes("https://reviews.example/product") ? [{ source: "https://reviews.example/product",
+        reading: "own_read_to_end", quote: "all of it, not audited, unseen by AskRigor" }] : [])],
       ai_readings: "caller", findings_save: "off", ...later },
   }, true);
   const hist = plans.get("historical")!;
@@ -199,7 +202,7 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
   vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
   const ownRegistration = { ...registration, later_inputs: { asked: ["What is known about the synthetic shrub?"] } };
   const own = await show("own-ai-registration", manage(ownRegistration, true));
-  await show("own-ai-invalid-reply", manage({ ...ownRegistration, later_inputs: { ...ownRegistration.later_inputs,
+  print("own-ai-invalid-reply", await manage({ ...ownRegistration, later_inputs: { ...ownRegistration.later_inputs,
     own_ai_plan: { status: "submitted", receipt: own.structuredContent?.research_receipt, screen_searches: 1,
       requirements: { open_discovery: false, open_discovery_not_applicable_reason: "Not an open request.",
         community_discovery: false, family_follow_up_task: null, options_checklist: { status: "not_applicable",
