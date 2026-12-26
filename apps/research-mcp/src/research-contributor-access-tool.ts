@@ -114,7 +114,7 @@ import {
   STEERING_CHOICE,
   asideGuidance,
   asideNextStep,
-  ORDINARY_STEERING_WORDING,
+  ORDINARY_STEERING_OUTLINE_WORDING,
   correctedMenu,
   correctedMenuSchema,
   framingGuidance, screenFirst, URGENT_FIRST, URGENT_FIRST_PLAIN,
@@ -1004,8 +1004,8 @@ function registrationMenuOutline(target: string, receipt: string, devAccount: bo
     plain_answer_receipt: receipt });
   // switch: named-question
   if (!devAccount) {
-    // Reuse the ordinary menu's exact instruction, not a new steering rule or a default judgment.
-    outline.researchMenu.steering_could_help = `<${ORDINARY_STEERING_WORDING}>`;
+    // Reuse the ordinary menu's instruction and name the question's field, without a default judgment.
+    outline.researchMenu.steering_could_help = `<${ORDINARY_STEERING_OUTLINE_WORDING}>`;
   }
   // Owner answer 413a: where the menu accounts for the claims. Sent back as they are, these read as not given.
   if (accounting) {
@@ -3072,15 +3072,44 @@ function steeringChoiceUnclearRefusal(plan: ResearchMenuInput, source?: string):
   };
 }
 
-function steeringChoiceRefusal(plan: ResearchMenuInput, source?: string): CallToolResult {
+/** An AI declared that the person answered a named question on the same signed task menu, but omitted the
+ * allocation. Do not put the question back to the person, and do not treat the declaration alone as approval. */
+function namedAnswerAllocationRefusal(plan: ResearchMenuInput, recommended: Array<{ task: number; minutes: number }>,
+  source?: string): CallToolResult {
+  const example = correctedMenu({ ...plan, ...(recommended.length > 0 ? { allocation: recommended } : {}) });
+  if (source !== undefined) example.source_first = source;
+  const message = "plan_research planned nothing yet: you declared person_answered true for this named question, " +
+    "but later_inputs.researchMenu.allocation is missing. Do not ask the named question again if the person " +
+    "has answered it. Use their answer to decide what the research checks. If they gave an allocation, send " +
+    "that allocation with your declaration, not one of your own. " +
+    (recommended.length > 0
+      ? "If their answer left the allocation to you, use the recommendation in corrected_later_inputs and call " +
+        "plan_research again with person_answered true."
+      : "If their answer left the allocation to you, nothing more is recommended; do no more research: check " +
+        "the answer with finalize_research and give it. If they gave an allocation, put it in corrected_later_inputs.") +
+    " Only a reply the person really gave counts.";
+  return {
+    content: [{ type: "text", text: message + "\nCorrected later_inputs: " + JSON.stringify(example) }],
+    structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+      ok: false,
+      error: { code: "invalid_request", message },
+      problems: ["later_inputs.researchMenu.allocation: missing after the declared answer to the named question"],
+      corrected_later_inputs: example,
+    }),
+    isError: true,
+  };
+}
+
+function steeringChoiceRefusal(plan: ResearchMenuInput, source: string | undefined, requireNamedChoice: boolean): CallToolResult {
   const example = correctedMenu(plan, true);
   if (source !== undefined) example.source_first = source;
   const message = "plan_research planned nothing yet: whether this menu asks the person first rests on your " +
-    "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out (steering_could_help alone, " +
-    "true or false, does not replace it). Call it again with corrected_later_inputs, after replacing " +
+    "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out" +
+    (requireNamedChoice ? " (steering_could_help alone, true or false, does not replace it)"
+      : " (give one question or the word none)") + ". Call it again with corrected_later_inputs, after replacing " +
     `${MENU_PLACEHOLDERS.steering_choice} with that question or with the word none: ${STEERING_CHOICE}.`;
   return {
-    content: [{ type: "text", text: steeringChoiceRefusalText(example) }],
+    content: [{ type: "text", text: steeringChoiceRefusalText(example, requireNamedChoice) }],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: false,
       error: { code: "invalid_request", message },
@@ -3215,9 +3244,11 @@ async function planResearchAction(
   // judgment plans nothing until it names the question the AI would ask this person, or none; the yes or no alone
   // no longer answers there. So the AI decides a short menu, not the default, and decides it by trying to name a
   // choice of the person's first.
+  // W75: on other accounts a missing judgment or bare yes also returns to the AI, but a bare no still counts.
   // switch: named-question
-  if (devFeatureEnabled(devAccount, () => steeringChoiceLeftOut(plan, account.steering, menu, claims, additions))) {
-    const refused = steeringChoiceRefusal(plan, outcome);
+  if ((devAccount || plan.steering_could_help !== false) &&
+      steeringChoiceLeftOut(plan, account.steering, menu, claims, additions)) {
+    const refused = steeringChoiceRefusal(plan, outcome, devAccount);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
@@ -3225,6 +3256,16 @@ async function planResearchAction(
   // is handed back when the decision rests on it, for the exact word or the question.
   if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims, additions)) {
     const refused = steeringChoiceUnclearRefusal(plan, outcome);
+    return result.person_steered_problem === undefined ? refused
+      : withMenuReadingSentence(refused, result.person_steered_problem);
+  }
+  // W75 E: a declared answer to a named question on the same signed task menu needs its allocation, not
+  // another ask. This is a correction, never authorization; a changed menu or unverified declaration still
+  // follows the ordinary rules (the existing digest binds kind, could_change, loop and marks, not the task wording or question).
+  if (result.next === "ask" && result.steering_choice !== undefined && plan.person_answered === true &&
+      digest !== undefined && plan.menu_digest === digest && (plan.allocation ?? []).length === 0 &&
+      result.target_matches_plain_answer !== false) {
+    const refused = namedAnswerAllocationRefusal(plan, result.recommended, outcome);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }

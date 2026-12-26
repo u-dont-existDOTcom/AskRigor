@@ -2295,7 +2295,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
         youDecide: true, reason: null, tasks: [
           { kind: tasks[0]!.kind, could_change: "conclusion", recommended: true, minutes: 3 },
           { kind: tasks[1]!.kind, could_change: "confidence", recommended: true, minutes: 1 },
-          { kind: tasks[2]!.kind, could_change: "detail", recommended: false, minutes: 0 },
+          { kind: tasks[2]!.kind, could_change: "detail", recommended: true, minutes: 2 },
         ] }]);
       // The person's own allocation, with their reason, cleaned to one line.
       const own = { researchMenu: { ...planned.researchMenu, allocation: [{ task: 1, minutes: 6 }, { task: 3, minutes: 2 }],
@@ -2318,7 +2318,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
       expect(history[0]).toEqual({ days_ago: 0, lane: "research", you_decide: false,
         reason: "I want the trials, not forums.", tasks: [
           { kind: tasks[0]!.kind, recommended: true, minutes: 6 }, { kind: tasks[1]!.kind, recommended: true, minutes: 0 },
-          { kind: tasks[2]!.kind, recommended: false, minutes: 2 }] });
+          { kind: tasks[2]!.kind, recommended: true, minutes: 2 }] });
       expect(researchPlannerBundle(memory.seen[before]!.source, "2026-11-14").menu_history).toEqual(history);
       // Turned off: deleted, and the next registration gives the planner none.
       await call(learn(false));
