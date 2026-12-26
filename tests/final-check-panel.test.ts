@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -36,7 +37,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -115,7 +116,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates reading-depth checks." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" +
       communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
@@ -232,7 +233,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const input = fixture({
         receipts: studies.map(({ doi }) => issueResearchReceipt("study_audit", { doi, lim: ["cmp"], unc: ["den"] },
           { secret: SECRET })),
-        key_sources: studies.map(({ doi, marker }) => ({ id: doi, status: "validated", read_depth: "full_text_audited",
+        key_sources: studies.map(({ doi, marker }) => ({ id: doi, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited",
           answer_marker: marker })),
         answer_draft: studies.map(({ doi, marker }) => `[${marker}](https://doi.org/${doi}) décrit les groupes.`).join(" "),
       });
@@ -281,7 +282,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       await server.connect(b); await client.connect(a);
       const input = fixture({
         receipts: [issueResearchReceipt("full_text_lead", { doi: "10.1000/depth", state: "ABSTRACT_ONLY" }, { secret: SECRET })],
-        key_sources: [{ id: "10.1000/depth", status: "lead_only", read_depth: "abstract_only", answer_marker: "Study", other_route }],
+        key_sources: [{ id: "10.1000/depth", status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Study", other_route }],
         answer_draft: "[Study](https://doi.org/10.1000/depth) is a lead."
       });
       const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...input }) });
@@ -541,7 +542,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(expectedLeadSearchWording(saved[name]));
+      .toEqual(expectedFundingDeclarationCount(expectedLeadSearchWording(saved[name]), name));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -588,7 +589,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [RECEIPTS.abstract],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", read_depth: "metadata_only", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "metadata_only", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n[DOI citation](https://doi.org/${ABSTRACT_DOI}). ${metadata}`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -673,7 +674,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [abstract, search],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", read_depth: "found_in_search", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "found_in_search", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n${doiLink} The search listed it.`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -965,7 +966,10 @@ describe("evidence explorer switch and text fallback", () => {
     if (first?.type !== "text") return result;
     const lines = first.text.split("\n");
     const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
-    if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
+    const expected = baseFundingGuidance === undefined
+      ? CHECK_FIT_GUIDANCE.replace("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
+      : CHECK_FIT_GUIDANCE;
+    if (closing >= 0 && lines[closing + 1] !== expected) lines.splice(closing + 1, 0, expected);
     const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
       "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
       ") or to add the closing questions this result asks for;",
@@ -1041,8 +1045,20 @@ describe("evidence explorer switch and text fallback", () => {
     : escaped(JSON.stringify(text).slice(1, -1), times - 1);
   const occurrences = (wire: string, text: string) => [...new Set([escaped(text, 2), escaped(text, 1)])]
     .reduce((count, form) => count + wire.split(form).length - 1, 0);
+  // Put the intentionally added seventh check aside when comparing with a base from before funding.
+  // Use the same transformation for W55's exact wording pairs; the full runtime description changed in both
+  // lanes, so its funding-normalized form must be matched before removing the older W55 difference.
+  const withBaseFundingWordings = (text: string) => baseFundingGuidance !== undefined
+    ? text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance)
+    : text.replaceAll("Only seven checks can return", "Only six checks can return")
+      .replaceAll("the seven blocking checks", "the six blocking checks")
+      .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
+      .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
+      .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
+        "). All other diagnostics");
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
-    [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
+    [2, 1].reduce((text, times) => text.replaceAll(escaped(withBaseFundingWordings(draft), times),
+      escaped(withBaseFundingWordings(main), times)), out), wire);
 
   // W53 changes only the singular and plural missing source_sentence notes on a first passing check.
   // Keep the exact old endings from the producer, and derive their replacement from the first-pass renderer.
@@ -1139,6 +1155,47 @@ describe("evidence explorer switch and text fallback", () => {
     return { finish, account, judge, fullText, abstract };
   }
 
+  // W94: real tool handler, synthetic receipts and fixed clock, no paid/provider I/O.
+  // The full text returned to the caller is printed, not a selection of favourable phrases.
+  it.each([
+    ["trials du fabricant", "interested_party", false, "independence"],
+    ["résultat défavorable au fabricant", "interested_party", true, "against"],
+    ["paiement sans lien établi", "funder_stake_unclear", false, "unclear"],
+    ["financement non déclaré", "paper_doesnt_say", false, "not-reported"],
+    ["financement non vérifié", "not_checked", false, "unchecked"],
+    ["étude indépendante déclarée", "no_stake_found", false, "independent"],
+    ["lien moindre avec le secteur", "lesser_tie", false, "lesser"],
+  ] as const)("W94 complete tool result: %s", async (label, funding, against, key) => {
+    const { finish } = await connector("/mcp/claude");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const id = "10.1000/depth";
+    const input = withSourceReading(fixture({
+      research_target: "Un filtre réduit-il les fissures ?",
+      answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth). Le résultat concerne un filtre.",
+      key_sources: [{ id, status: "validated", funding, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+      later_inputs: { funding_recommendations: [{ recommendation: label, sources: [id],
+        against_interest: against ? [id] : [], independent_search: "none_found", registry_count: "not_counted" }] },
+    }), { check: { secret: SECRET } });
+    const result = await finish(input, "dev");
+    expect(result.isError).not.toBe(true);
+    const limits = (result.structuredContent?.limits as string[] | undefined) ?? [];
+    const text = result.content.filter(block => block.type === "text").map(block => block.text).join("\n");
+    if (key === "independence" || key === "lesser") {
+      expect(limits.join(" ")).toContain("No study cited for " + label + " was shown to be independent.");
+    }
+    if (key === "against" || key === "independent") {
+      expect(limits.join(" ")).not.toContain("No study cited for " + label);
+    }
+    if (key === "unclear") expect(limits.join(" ")).toContain("couldn't be established");
+    if (key === "not-reported") expect(limits.join(" ")).toContain("didn't say who paid");
+    if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
+    expect(text).toContain(FUNDING_INPUT_GUIDANCE);
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("including if who paid was not checked");
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
+    console.log("W94 FULL RETURN " + key + "\n" + JSON.stringify(result, null, 2));
+  });
+
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
     const { finish: run } = await connector(surface);
     const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
@@ -1189,23 +1246,49 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.judge.mockClear();
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
-      const result = await baseline.finish(call, "dev");
+      const baseCall = baseFundingGuidance !== undefined ? call : { ...call,
+        key_sources: (call.key_sources as FinalizeResearchInput["key_sources"] | undefined)?.map(
+          ({ funding: _funding, funding_quote: _quote, ...source }) => source),
+      };
+      const result = await baseline.finish(baseCall, "dev");
       const base = { result: withRequiredNextStepGuidance(withExpectedGuidance(result)), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
         expect.arrayContaining(decemberLessonGuidance(off!.result)),
       );
+      // R2 intentionally adds a panel-only declaration count. For a base that predates funding, check its
+      // exact field and summary line against these synthetic study declarations before comparing the rest.
+      const declaredStudies = (call.key_sources as FinalizeResearchInput["key_sources"] | undefined) ?? [];
+      const interested = declaredStudies.filter(({ funding }) => funding === "interested_party").length;
+      const lesser = declaredStudies.filter(({ funding }) => funding === "lesser_tie").length;
+      const expectedCount = interested + lesser === 0 ? undefined :
+        `Study funding declarations: ${interested} of ${declaredStudies.length} key studies by interested parties; ` +
+        `${lesser} of ${declaredStudies.length} with a lesser tie.`;
+      const countLine = expectedCount === undefined ? undefined : `${expectedCount} (For the panel; no further check.)`;
+      if (baseFundingGuidance === undefined) {
+        expect(base.result.structuredContent?.study_funding_count).toBeUndefined();
+        expect(off!.result.structuredContent?.study_funding_count).toBe(expectedCount);
+        const summary = first?.type === "text" ? first.text.split("\n") : [];
+        expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
+          .toEqual(countLine === undefined ? [] : [countLine]);
+        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(off!.result.structuredContent) });
+      }
       const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
+        const beforeFunding = run === off && baseFundingGuidance === undefined && expectedCount !== undefined;
+        const withoutOwnReading = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
+        const result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          ? { ...block, text: block.text.split("\n")
+            .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
-        let wire = withMainWordings(JSON.stringify({ ...run, result: { ...result, content } }));
+        let wire = JSON.stringify({ ...run, result: { ...result, content } });
+        if (run === off) wire = withBaseFundingWordings(wire);
+        wire = withMainWordings(wire);
         const token = run.result.structuredContent?.round_token;
         if (typeof token === "string") {
           const round = readCheckRound(token, { secret: SAVED_SECRET, bind: roundBinding(String(call.research_target)),
@@ -1249,7 +1332,8 @@ describe("evidence explorer switch and text fallback", () => {
       for (const [draft, main] of W55_WORDINGS) {
         expect(occurrences(draftWire!, main), main).toBe(0);
         expect(occurrences(draftWire!, draft), draft)
-          .toBe(occurrences(mainWire!, main) + occurrences(mainWire!, draft));
+          .toBe(occurrences(mainWire!, withBaseFundingWordings(main)) +
+            occurrences(mainWire!, withBaseFundingWordings(draft)));
       }
       if (passingResult(base.result)) {
         for (const [deferred, old] of MISSING_SENTENCE_WORDINGS) {
@@ -1303,6 +1387,7 @@ describe("evidence explorer switch and text fallback", () => {
   }
   let baseNote: string | undefined;
   let baseDirectory: string | undefined;
+  let baseFundingGuidance: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     const baseRef = configuredBase !== undefined ? configuredBase || undefined
@@ -1319,8 +1404,16 @@ describe("evidence explorer switch and text fallback", () => {
     await run("git", ["archive", "--output", archive, stdout.trim(),
       "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
     await run("tar", ["-xf", archive, "-C", baseDirectory]);
-    const path = join(baseDirectory, "apps/research-mcp/src/register-tools.ts");
-    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ path));
+    const source = join(baseDirectory, "apps/research-mcp/src");
+    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ join(source, "register-tools.ts")));
+    const { finalizeResearchRuntimeInputSchema }: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
+      await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
+    const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
+      { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
+    ]);
+    if (declared.success && declared.data[0]?.funding === "no_stake_found") {
+      ({ FUNDING_DECLARATION_GUIDANCE: baseFundingGuidance } = await import(/* @vite-ignore */ join(source, "study-funding.ts")));
+    }
   });
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
@@ -1523,6 +1616,15 @@ describe("evidence explorer switch and text fallback", () => {
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
 describe("rendered final check result", () => {
+  it("shows declared study funding counts outside the folded limits on every check status", () => {
+    const count = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
+      const root = render({ status, study_funding_count: count, limits: [] });
+      expect(root.children.filter(({ textContent }) => textContent === count)).toHaveLength(1);
+    }
+    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding declarations:");
+  });
+
   it("shows the reading comparison once under the figures and above the folded limits", () => {
     const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
     const rest = "Not searched: <b>années perdues</b>.";

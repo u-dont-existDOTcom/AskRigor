@@ -1,3 +1,4 @@
+import type { AtlasPublishedFinding } from "@askrigor/evidence-repository";
 import { createHash } from "node:crypto";
 
 import {
@@ -738,6 +739,7 @@ export type StoredFinding = Omit<FindingsCard["findings"][number],
   backing?: StoredBacking[];
   /** Owner answer 252a: how each source was read, as the receipt signed it. */
   source_reading?: SourceReadingEntry[];
+  funding_flag?: NonNullable<AtlasPublishedFinding["funding_flag"]>;
   /**
    * Owner answer 252a: what people report in the forum threads read for this research, as the card declared it, with the
    * communities and how many threads were read in place of the threads' links (research-behind.ts).
@@ -911,7 +913,7 @@ export function storedCardWithoutYouTubeFindings(card: StoredFindingsCard): {
     ...card,
     findings: card.findings.map(({
       youtube_videos: _videos, verified_bases: _bases, backing: _backing, source_reading: _reading, forum_signal: _signal,
-      named_videos: _named, record_citations: _records, ...finding
+      named_videos: _named, record_citations: _records, funding_flag: _funding, ...finding
     }) => finding),
   } as FindingsCard;
   const stored = withoutYouTubeData(checked, drawnFromComments);
@@ -923,13 +925,14 @@ export function storedCardWithoutYouTubeFindings(card: StoredFindingsCard): {
         // The finding as stored keeps its signed bases, its research behind it (owner answer 252a) and the videos the
         // person named (owner answer 307b), which its own save stored as the receipt signed them.
         const { verified_bases: bases, backing, source_reading: reading, forum_signal: signal, named_videos: named,
-          record_citations: records } = card.findings[stored.kept[index]!]!;
+          record_citations: records, funding_flag: funding } = card.findings[stored.kept[index]!]!;
         return {
           ...finding,
           ...(bases === undefined ? {} : { verified_bases: [...bases] }),
           ...(records === undefined ? {} : { record_citations: structuredClone(records) }),
           ...(backing === undefined ? {} : { backing: backing.map((line) => ({ ...line })) }),
           ...(reading === undefined ? {} : { source_reading: reading.map((entry) => ({ ...entry })) }),
+          ...(funding === undefined ? {} : { funding_flag: funding }),
           ...(signal === undefined ? {} : { forum_signal: structuredClone(signal) }),
           ...((named ?? []).some((link) => NAMED_VIDEO_LINK.test(link))
             ? { named_videos: named!.filter((link) => NAMED_VIDEO_LINK.test(link)) } : {}),

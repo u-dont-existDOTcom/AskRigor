@@ -26,6 +26,8 @@ import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
 import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
+import { laterKeySourcesSchema } from "./key-source.js";
+import { fundingRecommendationsSchema } from "./study-funding.js";
 import { studyMapSchema } from "./study-map.js";
 import { RESEARCH_COVERAGE_RESULT_GUIDE, researchCoverageSchema } from "./research-coverage.js";
 import { EVIDENCE_MATCH_GUIDE, evidenceMatchSchema } from "./claim-evidence-match.js";
@@ -223,6 +225,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // Advisory declaration: even malformed values must not affect input validity or finalization.
     effect_review: z.unknown().optional().describe("Optional caller-declared effect magnitude review, as described in HRP loading guidance."),
     balance: balanceSchema.optional(),
+    key_sources: laterKeySourcesSchema,
+    funding_recommendations: fundingRecommendationsSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
     material_identity: materialIdentitySchema.optional().describe(
@@ -239,7 +243,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
-      .describe("Treatment comparison declaration. Missing declarations, unfinished research and wording gaps are notes; only the five source, reading, number, harm-screen and retraction checks block."),
+      .describe("Treatment comparison declaration. Missing declarations, unfinished research and wording gaps are notes; only the seven final checks can block."),
     open_leads: openLeadsSchema.optional()
       .describe("Optional planning for a later pass: studies or communities not yet reached, with what each could change."),
     another_pass_estimate: researchPlanSchema.shape.another_pass_estimate

@@ -3,16 +3,16 @@ import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js"
 import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
 
 describe("owner 195 runtime guidance", () => {
-  it("describes only the six blocking checks, and which limits the answer states in the model's own words", () => {
+  it("describes only the seven blocking checks, and which limits the answer states in the model's own words", () => {
     const operation = RESEARCH_OPERATIONS.find(({ name }) => name === "finalize_research")!;
     const description = operation.description;
     expect(operation.runtimeInputSchema.shape.answer_draft.description).toContain("their exact wording is not checked");
     expect(operation.runtimeOutputSchema.shape.caveats.description).toContain("does not block");
     // The published schema keeps its 195 wording (the tool list is fixed, 189a); the runtime description names the
     // sixth check of owner answer 217b.
-    expect(operation.runtimeOutputSchema.shape.next_step_kinds.description).toContain("Only the five blocking checks");
+    expect(operation.runtimeOutputSchema.shape.next_step_kinds.description).toContain("Only the seven blocking checks");
     expect(operation.runtimeOutputSchema.shape.round.description).toContain("Only calls with blocking steps");
-    expect(description).toContain("Only six checks can return not_ready");
+    expect(description).toContain("Only seven checks can return not_ready");
     expect(description).toContain("source receipts and links");
     expect(description).toContain("read depth");
     expect(description).toContain("arithmetic and shown figures");

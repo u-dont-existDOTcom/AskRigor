@@ -574,7 +574,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "its shape, and what keeps it truthful."),
   // Enforcing HRP, stage 1 (runtime only): what can stop the answer, here as well as in the text.
   what_stops: whatStopsSchema.optional()
-    .describe("With plan_research, while AskRigor keeps a findings ledger: the six checks that stop a whole answer, " +
+    .describe("With plan_research, while AskRigor keeps a findings ledger: the seven checks that stop a whole answer, " +
       "each in its scope, once the call gives a usable answer_draft and research_target; everything else is a note to " +
       "fix or dispute."),
   // Owner answer 395b (runtime only): when a dev account's paused planning call starts again; null once none runs. Only
@@ -815,7 +815,7 @@ export interface ResearchContributorToolOptions {
   /**
    * Enforcing HRP, stage 1 (design-v2 of 17 Nov 2026): while the findings ledger is on for the account (whether it is
    * one of the owner's development accounts is given), plan_research says up front what can stop an answer at the final
-   * check (the owner's note on question 338): the six whole-answer stops.
+   * check (the owner's note on question 338): the seven whole-answer stops.
    */
   findingsLedger?: (devAccount: boolean) => boolean;
   /**

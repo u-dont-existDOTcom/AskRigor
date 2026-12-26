@@ -3360,7 +3360,7 @@ describe("the development trial for planning in the caller", () => {
       community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
       not_relevant_reason: "Synthetic fixture for registration chronology.",
       answer_draft: "[Study](https://doi.org/10.1000/source-order) (abstract only, not audited) was found.",
-      key_sources: [{ id: "10.1000/source-order", status: "lead_only", read_depth: "abstract_only", answer_marker: "Study" }],
+      key_sources: [{ id: "10.1000/source-order", status: "lead_only", funding: "lesser_tie", read_depth: "abstract_only", answer_marker: "Study" }],
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
       safety_claims: [], key_terms: [], mechanism_claims: [], recommendations: [],
       plain_answer_comparison: original.plainAnswer.claims.map(claim => ({ claim, outcome: "not_checked" })),

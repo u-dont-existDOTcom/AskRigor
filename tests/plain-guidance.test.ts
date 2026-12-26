@@ -1,5 +1,5 @@
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
-// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, the two HRP page-count changes, and the coverage additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -60,8 +60,8 @@ const READ_AND_FOLLOW_W45 = "HRP governs this research and answer. All hrp_core.
   "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
 const OPENING_W45 = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
   "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
-  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
-  "registered before research when its receipt is supplied.";
+  "binary arithmetic and figures, named harms for safety claims, retractions, comparison with a plain answer " +
+  "registered before research when its receipt is supplied, and who paid for each key source.";
 const UNIVERSAL_VOICE_W45 = "Universal is written to be saved by a person as their own instructions, so \"I\" and \"me\" in " +
   "it mean the person using AskRigor, not this tool.";
 const OTHER_PROVIDERS_W45 = "Under AskRigor's protocol (the AskRigor owner's rule of 21 Oct 2026), other providers' " +
@@ -261,8 +261,10 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Coverage is optional and never displaces the core; preserve the original 725 / 767 boundary.
-    for (const [targetLength, status] of [[369, "here"], [411, "here"], [515, "here"], [516, "here"], [725, "here"], [745, "here"], [746, "load_it"], [767, "load_it"]] as const) {
+    // Retain both parents' checks: the funding core is shorter, so the observed optional-guide and core
+    // boundaries move with it. The exact boundary probes will be verified on the joined build.
+    for (const [targetLength, status] of [[369, "here"], [515, "here"], [725, "here"], [1229, "here"],
+      [1375, "here"], [1376, "here"], [1585, "here"], [1605, "here"], [1606, "load_it"], [1627, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
       expect(old.status).toBe(status);
@@ -271,12 +273,12 @@ describe("where the switch holds", () => {
       expect(plain.nextStep).not.toContain("Add a task with coverage");
       expect(plain.text.split("coverage {kind: historical_route or regional_product").length).toBeLessThanOrEqual(2);
       // Adjacent measured boundaries for this synthetic registration: the optional guide
-      // fits through 515, is absent at 516–745 while the core remains, and the core moves
-      // to load_it at 746. Assert both response surfaces and both wording modes.
+      // fits through 1375, is absent at 1376–1605 while the core remains, and the core moves
+      // to load_it at 1606. Assert both response surfaces and both wording modes.
       const coverage = "coverage {kind: historical_route or regional_product";
       for (const result of [old, plain]) {
         expect(result.nextStep).not.toContain(coverage);
-        if (targetLength <= 515 || targetLength >= 746) expect(result.text).toContain(coverage);
+        if (targetLength <= 1375 || targetLength >= 1606) expect(result.text).toContain(coverage);
         else expect(result.text).not.toContain(coverage);
       }
       expect(plain.core).toEqual(old.core);

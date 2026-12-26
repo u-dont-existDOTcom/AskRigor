@@ -1,6 +1,7 @@
 import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
+import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -3383,6 +3384,7 @@ function defineResearchOperations(
       const checkCurrentCore = coreChecked && await lightLookUp !== true;
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
+        fundingText: (options.sourceLineTexts ?? AskRigorSourceLineTexts).fullText,
         secret,
         ...(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled !== true
           ? { legacyMalformedInput: true } : {}),
@@ -3930,14 +3932,20 @@ function defineResearchOperations(
           : note);
         if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
-      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
+      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
+      const fundingLimits = result.limits.filter(isFundingLimit);
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
-          `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
+          (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
+          `${result.receipts_verified} receipt(s) verified.` +
           // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
             ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
+          (fundingLimits.length === 0 ? "" :
+            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -3959,7 +3967,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
@@ -4586,6 +4594,7 @@ function literatureSearchReceipt(
   return researchReceipt("literature_search", {
     src: source,
     q: discoveryQueryDigest([query]),
+    ...(source === "ctgov" ? { qe: trialRegistryQueryDigest(query) } : {}),
     ret: result.pagination.returned,
     ids,
     // The owner, 6 Nov 2026: each Europe PMC record's identifiers, by their places in ids, so the final check counts the
