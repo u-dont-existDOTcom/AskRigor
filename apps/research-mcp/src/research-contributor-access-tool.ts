@@ -1495,9 +1495,9 @@ function recordRevokeWarning(accountKey: string, counts: ResearchWithdrawal): Ca
     pendingRecordRevokes.set(accountKey, pending);
   }
   const withdrawal = withdrawalReport(counts, true);
-  const message = ["No change has been made. Before revoking access:",
+  const message = ["This call has not withdrawn your agreement. Before revoking access:",
     ...withdrawal.lines,
-    `You can download your research first at ${recordDownloadUrl}. `,
+    `You can download your research first at ${recordDownloadUrl}. Counts may change before confirmation, including if this call is saved in your research record.`,
     "Ask the person whether they want to revoke access with the consequences above. Only if they confirm, call " +
     `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
     "This confirmation lasts 15 minutes."].join("\n");

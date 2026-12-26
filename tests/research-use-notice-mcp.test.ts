@@ -320,6 +320,8 @@ describe("inspect's next step for an account whose research waits on the notice"
       message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
     } });
     const words = textOf(warning);
+    expect(words).toContain("Research record: AskRigor could not establish what would happen to it.");
+    expect(warning.structuredContent).toMatchObject({ withdrawal: { record: { outcome: "unknown", steps: null } } });
     expect(words).toContain("Ask the person whether they want to revoke access with the consequences above.");
     const code = words.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
     expect(code).toBeDefined();

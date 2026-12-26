@@ -1112,11 +1112,6 @@ async function verify(
 const OWNER_SUBJECT = "auth0|synthetic-postgres-owner-login";
 const STANDING = "OWNER_STANDING_INSTRUCTION_2026_11_06";
 
-/**
- * The public user count on the access role: active accounts made by the start of the count's day outside the owner's
- * keys and the dev references, and of those, the accounts with an answered call from 7 days before the count up to the
- * start of its day. Synthetic rows only, removed afterwards.
- */
 // W169: the real PostgreSQL access role and the actual tool (both response halves).
 async function verifyWithdrawalReceipt({ admin, store, service, reviewService, checks }: {
   admin: Pool; store: PostgresResearchContributorAccessStore; service: ResearchContributorAccessService;
@@ -1124,7 +1119,9 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
 }): Promise<void> {
   const root = mkdtempSync(join(tmpdir(), "askrigor-w169-"));
   const vault = new SharedAnswerVault({ directory: join(root, "copies"), key: Buffer.alloc(32, 31) });
+  const developer = "auth0|w169-developer";
   const handler = createManageResearchAccessHandler({ service,
+    devAccountKeys: () => new Set([service.accountKeyForSubject(developer)]),
     sharedAnswers: { vault, allow: () => true, versions: async () => ({}) } });
   const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
   const call = (subject: string, input: Record<string, unknown>) => execute(input, { authInfo: {
@@ -1174,20 +1171,30 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
   const expectCounts = (actual: { pending: number | null; accepted: number | null; record: { outcome: string; steps: number | null } },
     p: number, a: number, outcome: string, steps: number) => deepStrictEqual(
       [actual.pending, actual.accepted, actual.record.outcome, actual.record.steps], [p, a, outcome, steps]);
+  const state = async (subject: string) => (await admin.query(
+    `SELECT (SELECT count(*)::int FROM ${SCHEMA}.research_contribution_proposals WHERE account_key=$1 AND status='PENDING_REVIEW') AS pending,
+      (SELECT count(*)::int FROM ${SCHEMA}.research_contribution_proposals WHERE account_key=$1 AND status='ACCEPTED') AS accepted,
+      (SELECT count(*)::int FROM ${SCHEMA}.research_contribution_proposals WHERE account_key=$1 AND status='WITHDRAWN') AS withdrawn,
+      (SELECT count(*)::int FROM ${SCHEMA}.research_record_steps WHERE account_key=$1) AS steps`,
+    [key(subject)])).rows[0];
   try {
-    for (const subject of subjects) await service.acceptFreeContributor(subject, FREE_AGREEMENT);
+    for (const subject of [...subjects, developer]) await service.acceptFreeContributor(subject, FREE_AGREEMENT);
     await proposal(all, "all-pending-one"); await proposal(all, "all-pending-two");
     await proposal(all, "all-accepted", true);
     await proposal(pending, "pending-only");
     await proposal(foreign, "foreign-one"); await proposal(foreign, "foreign-two"); await proposal(foreign, "foreign-three");
     await proposal(foreign, "foreign-accepted", true);
     await proposal(failure, "failure-pending"); await proposal(race, "race-pending");
-    for (const subject of [all, foreign, failure, race, failureNotice]) assert(
+    for (const subject of [all, foreign, failure, race, failureNotice, developer]) assert(
       await records.setPreference(key(subject), true), "W169_RECORD_PREFERENCE");
     await step(all, 1); await step(all, 2); await step(all, 3);
-    await step(foreign, 1); await step(failure, 1); await step(race, 1);
+    await step(foreign, 1); await step(failure, 1); await step(race, 1); await step(developer, 1);
     await records.noteFailure(key(failureNotice), false, new Date(Date.now() + 1000).toISOString(), "synthetic-w169-notice");
-    const copy = vault.share({ question: "What did the synthetic study find?", answer: "Synthetic result.", confirmed: true });
+    const sent = await call(shared, { action: "share_answer", later_inputs: { sharedAnswer: {
+      question: "What did the synthetic study find?", answer: "Synthetic result.", confirmed: true,
+    } } });
+    const copy = manageResearchAccessRuntimeOutputSchema.parse(sent.structuredContent).sharedAnswer;
+    assert(copy !== undefined && !sent.isError, "W169_SHARED_ONLY_ACCOUNT_COULD_NOT_SEND");
 
     const allPreview = await preview(all);
     expectCounts(allPreview.report, 2, 1, "would_delete", 3);
@@ -1195,6 +1202,7 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
       allPreview.text.includes("1 accepted contribution would stay") &&
       allPreview.text.includes("3 saved steps): would be deleted"), "W169_PREVIEW_WORDS");
     expectCounts(await service.previewWithdrawal(all, false), 2, 1, "deleted", 3);
+    deepStrictEqual(await state(all), { pending: 2, accepted: 1, withdrawn: 0, steps: 3 });
     // Change the pending count between preview and confirmation. The result must use the transaction, not the preview.
     await proposal(all, "arrived-after-preview");
     const complete = report(await confirm(all, allPreview.code));
@@ -1203,6 +1211,7 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
       complete.text.includes("3 saved steps): was deleted") && complete.text.includes("14 days"), "W169_RESULT_WORDS");
     assert((await service.inspect(all)).status === "REVOKED", "W169_CONFIRMATION_DID_NOT_REVOKE");
     expectCounts(await service.previewWithdrawal(all, false), 0, 1, "none", 0);
+    deepStrictEqual(await state(all), { pending: 0, accepted: 1, withdrawn: 3, steps: 0 });
     expectCounts(await service.previewWithdrawal(foreign, false), 3, 1, "deleted", 1);
     // Deliberately wrong receipts: cached preview count, accepted included in withdrawn,
     // another account counted, and an inflated record count must each fail the same oracle.
@@ -1234,6 +1243,11 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
     expectCounts(notice.report, 0, 0, "would_delete", 0);
     expectCounts(report(await confirm(failureNotice, notice.code)).report, 0, 0, "deleted", 0);
     checks.push("w169_failure_notice_without_steps_is_a_saved_record");
+    const devPreview = await preview(developer);
+    expectCounts(devPreview.report, 0, 0, "would_keep", 1);
+    expectCounts(report(await confirm(developer, devPreview.code)).report, 0, 0, "kept", 1);
+    deepStrictEqual(await state(developer), { pending: 0, accepted: 0, withdrawn: 0, steps: 1 });
+    checks.push("w169_developer_record_kept_as_previewed");
 
     // An actual fault in PostgreSQL after the account update and record purge, before withdrawing its proposal.
     const failedPreview = await preview(failure);
@@ -1247,6 +1261,7 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
       assert(result.isError && !result.structuredContent?.withdrawal, "W169_FAILED_TRANSACTION_CLAIMED_SUCCESS");
       assert((await service.inspect(failure)).status === "ACTIVE", "W169_FAILED_TRANSACTION_REVOKED");
       expectCounts(await service.previewWithdrawal(failure, false), 1, 0, "deleted", 1);
+      deepStrictEqual(await state(failure), { pending: 1, accepted: 0, withdrawn: 0, steps: 1 });
     } finally {
       await admin.query(`DROP TRIGGER w169_fail_withdrawal ON ${SCHEMA}.research_contribution_proposals;
         DROP FUNCTION ${SCHEMA}.w169_fail_withdrawal()`);
@@ -1258,12 +1273,19 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
     expectCounts(sorted[0]!, 0, 0, "none", 0);
     expectCounts(sorted[1]!, 1, 0, "deleted", 1);
     expectCounts(await service.previewWithdrawal(foreign, false), 3, 1, "deleted", 1);
+    deepStrictEqual(await state(race), { pending: 0, accepted: 0, withdrawn: 1, steps: 0 });
+    deepStrictEqual(await state(foreign), { pending: 3, accepted: 1, withdrawn: 0, steps: 1 });
     checks.push("w169_two_database_withdrawals_count_each_pending_contribution_and_record_step_once");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 }
 
+/**
+ * The public user count on the access role: active accounts made by the start of the count's day outside the owner's
+ * keys and the dev references, and of those, the accounts with an answered call from 7 days before the count up to the
+ * start of its day. Synthetic rows only, removed afterwards.
+ */
 async function verifyUserCounts(context: { admin: Pool; restricted: Pool; checks: string[] }): Promise<void> {
   const { admin, restricted, checks } = context;
   const at = new Date("2026-11-21T00:30:00.000Z");
