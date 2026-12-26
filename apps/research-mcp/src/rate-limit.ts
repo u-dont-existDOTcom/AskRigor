@@ -3,6 +3,8 @@ import { isIP } from "node:net";
 export interface TokenBucketLimiter {
   readonly size: number;
   consume(key: string): boolean;
+  /** Zero means admitted; positive seconds mean refused, without spending a token. */
+  consumeWithRetry?(key: string): number;
 }
 
 export interface ConcurrencyLimiter {
@@ -63,9 +65,9 @@ export function createKeyedConcurrencyLimiter(maxInFlightPerKey: number) {
     get size() {
       return counts.size;
     },
-    tryAcquire(key: string): (() => void) | undefined {
+    tryAcquire(key: string, limit = maxInFlightPerKey): (() => void) | undefined {
       const count = counts.get(key) ?? 0;
-      if (count >= maxInFlightPerKey) return undefined;
+      if (count >= limit) return undefined;
       counts.set(key, count + 1);
       let released = false;
       return () => {
@@ -86,41 +88,49 @@ export function createTokenBucketLimiter(
   validateNonnegativeNumber(options.refillTokensPerMinute, "refillTokensPerMinute");
   validatePositiveInteger(options.maxKeys, "maxKeys");
   validatePositiveNumber(options.idleTtlMs, "idleTtlMs");
-  const now = options.now ?? Date.now;
+  const now = options.now ?? (() => performance.now());
+  let lastTime = -Infinity;
   const buckets = new Map<string, Bucket>();
-  const refillPerMillisecond = options.refillTokensPerMinute / 60_000;
+  // Scale tokens by the interval: with whole-millisecond time and integer rates, the boundary is exact.
+  const unit = 60_000;
+  const capacity = options.capacity * unit;
+  const refillPerMillisecond = options.refillTokensPerMinute;
+
+  function consumeWithRetry(key: string): number {
+    const currentTime = Math.max(lastTime, Math.floor(now()));
+    if (!Number.isFinite(currentTime)) {
+      throw new Error("Token bucket clock must return a finite number");
+    }
+
+    lastTime = currentTime;
+    evictOldestExpired(buckets, currentTime, options.idleTtlMs);
+    const existing = buckets.get(key);
+    const expired = existing !== undefined &&
+      currentTime - existing.lastSeenAt > options.idleTtlMs;
+    const bucket = existing === undefined || expired
+      ? { tokens: capacity, updatedAt: currentTime, lastSeenAt: currentTime }
+      : refill(existing, currentTime, capacity, refillPerMillisecond);
+
+    if (existing !== undefined) buckets.delete(key);
+    while (buckets.size >= options.maxKeys) {
+      const oldestKey = buckets.keys().next().value as string | undefined;
+      if (oldestKey === undefined) break;
+      buckets.delete(oldestKey);
+    }
+
+    const allowed = bucket.tokens >= unit;
+    if (allowed) bucket.tokens -= unit;
+    bucket.lastSeenAt = currentTime;
+    buckets.set(key, bucket);
+    // The HTTP production bucket always refills. Zero-refill synthetic limiters have no finite wait.
+    return allowed ? 0 : refillPerMillisecond === 0 ? 60
+      : Math.max(1, Math.ceil((unit - bucket.tokens) / refillPerMillisecond / 1_000));
+  }
 
   return {
-    get size() {
-      return buckets.size;
-    },
-    consume(key: string): boolean {
-      const currentTime = now();
-      if (!Number.isFinite(currentTime)) {
-        throw new Error("Token bucket clock must return a finite number");
-      }
-
-      evictOldestExpired(buckets, currentTime, options.idleTtlMs);
-      const existing = buckets.get(key);
-      const expired = existing !== undefined &&
-        currentTime - existing.lastSeenAt > options.idleTtlMs;
-      const bucket = existing === undefined || expired
-        ? { tokens: options.capacity, updatedAt: currentTime, lastSeenAt: currentTime }
-        : refill(existing, currentTime, options.capacity, refillPerMillisecond);
-
-      if (existing !== undefined) buckets.delete(key);
-      while (buckets.size >= options.maxKeys) {
-        const oldestKey = buckets.keys().next().value as string | undefined;
-        if (oldestKey === undefined) break;
-        buckets.delete(oldestKey);
-      }
-
-      const allowed = bucket.tokens >= 1;
-      if (allowed) bucket.tokens -= 1;
-      bucket.lastSeenAt = currentTime;
-      buckets.set(key, bucket);
-      return allowed;
-    }
+    get size() { return buckets.size; },
+    consume: key => consumeWithRetry(key) === 0,
+    consumeWithRetry,
   };
 }
 

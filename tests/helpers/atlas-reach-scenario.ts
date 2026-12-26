@@ -26,6 +26,7 @@ import { HEALTH } from "../../apps/research-mcp/src/atlas/health-tree.js";
 import { AtlasKeptReview } from "../../apps/research-mcp/src/atlas/kept-review.js";
 import { lookupAtlas } from "../../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler } from "../../apps/research-mcp/src/atlas/pages-http.js";
+import { atlasStylesheetPath } from "../../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher, planCardPublication } from "../../apps/research-mcp/src/atlas/publication.js";
 import { createAskRigorHttpServer } from "../../apps/research-mcp/src/server.js";
 import { beforeW122AtlasWording } from "./w122-atlas-wording.js";
@@ -82,10 +83,19 @@ const digestOf = (text: string) => {
     '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
     '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
     'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>\n', "");
+  // W118: the ordinary finding figure explicitly labels its estimate; checked in atlas-pages.test.ts.
+  reduced = reduced.replaceAll("<p>Estimated difference: ", "<p>Difference: ");
   return createHash("sha256").update(reduced).digest("hex");
 };
 
-export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
+export const REACH_READER_TREE_PATHS = [
+  "/atlas", "/atlas/health", "/atlas/health/toxins-and-detox", "/atlas/health/lungs-breathing-and-allergies",
+  "/atlas/health/cancer", "/atlas/health/vaccines", "/atlas/health/medicines", "/atlas/health/herbs-and-plants",
+  "/atlas/health/food-and-diet", "/atlas/health/practices-and-therapies", "/atlas/health/tests-and-screening",
+  "/atlas/society-and-history",
+] as const;
+
+export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReachSnapshot> {
   let clock = SAVED_AT;
   const now = () => new Date(clock);
   const publications = new InMemoryAtlasPublicationStore();
@@ -132,22 +142,41 @@ export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
   const source = new InMemoryAtlasPageSource({ publications });
   // The map awards a point for publication in the previous 30 days. Use the scenario's clock for
   // rendering as well as publication so the frozen November comparison cannot age out.
-  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock });
+  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock, readerPages: readerTree });
   const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const pages: Record<string, AtlasReachPage> = {};
   try {
-    const paths = ["/atlas", "/atlas/findings", "/atlas/topics", `/atlas/topics/${VELMOR_TOPIC.key}`,
+    const paths = readerTree ? REACH_READER_TREE_PATHS : ["/atlas", "/atlas/findings", "/atlas/topics", `/atlas/topics/${VELMOR_TOPIC.key}`,
       "/atlas/search?q=zentarine", "/atlas/search?q=Zentaro", "/atlas/map", "/atlas/sitemap.xml", "/atlas/changes",
       "/atlas/challenges", "/atlas/health", `/atlas/health/${HEALTH.subcategories[0]!.key}`,
       ...Object.values(numbers).map((number) => `/atlas/findings/${number}`)];
     for (const path of paths) {
       const response = await fetch(`${base}${path}`);
       const body = await response.text();
+      // W71 adds a second, phone-only header to reader pages; it changes neither reach nor the existing
+      // desktop header. Remove only that exact addition from the historical reader-tree digest. All
+      // other bytes, including the old navigation and main content, still compare against the same snapshot.
+      // The ordinary-layout scenario must never normalize this header (its full bytes are unchanged).
+      let digestBody = readerTree ? body
+        .replace('class="site-header reader-header"', 'class="site-header"')
+        .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "") : body;
+      // W76 removes just the medical sentence on the declared non-health category. Compare the rest of
+      // that page against the historical reader tree; the separate route test verifies the actual omission.
+      if (readerTree && path === "/atlas/society-and-history") digestBody = digestBody.replace(
+        '<p>Its findings are written without the people whose research produced them.</p>',
+        '<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>');
+      // W113 changes the one stylesheet address, not the reach or wording. Preserve the historical digest;
+      // atlas-reader-refresh tests independently assert the exact hash/path and content for both switches.
+      if (body.startsWith("<!doctype html>")) {
+        const link=`<link rel="stylesheet" href="${atlasStylesheetPath(readerTree)}">`;
+        if (digestBody.split(link).length !== 2) throw new Error(`Unexpected stylesheet at ${path}`);
+        digestBody = digestBody.replace(link,'<link rel="stylesheet" href="/atlas/atlas.css">');
+      }
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
-        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(body) };
+        homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };
     }
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => error === undefined ? resolve() : reject(error)));

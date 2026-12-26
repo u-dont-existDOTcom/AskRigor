@@ -1,3 +1,6 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import { checkDelivery } from "./helpers/w140-delivery.js";
+import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -37,7 +40,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -350,7 +353,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const output = result.structuredContent as FinalizeResearchOutput;
       const direct = finalizeResearch(input, { secret: SECRET, findings: "closed" });
       // Separate calls start separate random turns; the signed state must still match the exact readable result.
-      expect(output).toEqual({
+      expect(withoutGuidanceField(output as unknown as Record<string, unknown>)).toEqual({
         ...direct, carry_forward: expect.any(String), round_token: expect.any(String),
         carried: { ...direct.carried, turn: expect.stringMatching(/^[0-9a-f]{16}$/u) }
       });
@@ -959,7 +962,8 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  // Apply W36's two summary edits and W38's missing-state wording only to the expected base text.
+  // Apply W36's two summary edits and the explicitly reviewed missing-state wording only to the expected base text.
+  // A stacked base may be the older W38 wording or the intermediate #587 wording, not yet the F4 fix.
   // The actual response, the state that follows the wording and all provider inputs must still match.
   function withExpectedGuidance(result: CallToolResult): CallToolResult {
     const first = result.content[0];
@@ -1013,9 +1017,9 @@ describe("evidence explorer switch and text fallback", () => {
 
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
-    const structuredText = JSON.stringify(result.structuredContent);
+    const structuredText = JSON.stringify(withoutGuidanceField(result.structuredContent ?? {}));
     return { ...result, structuredContent: check, content: result.content.map((block) =>
-      block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(check) } : block) };
+      block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(withoutGuidanceField(check)) } : block) };
   }
 
   // W55 (owner answer 493) changes the final check's result on purpose in four places that main's code doesn't have
@@ -1221,7 +1225,7 @@ describe("evidence explorer switch and text fallback", () => {
       expect(result.structuredContent?.evidence_explorer).toMatchObject({
         rows: [{ depth: "full_text" }], plain_text: expect.stringContaining("All (1) · Full text (1) · Abstract only (0) · Other (0)"),
       });
-      expect(result.content).toContainEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent!)) });
       expect(fold(render(result.structuredContent), "What AskRigor checked").all("button")).toHaveLength(4);
     }
   });
@@ -1272,7 +1276,7 @@ describe("evidence explorer switch and text fallback", () => {
         const summary = first?.type === "text" ? first.text.split("\n") : [];
         expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
           .toEqual(countLine === undefined ? [] : [countLine]);
-        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(off!.result.structuredContent) });
+        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(off!.result.structuredContent!)) });
       }
       const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
@@ -1281,12 +1285,23 @@ describe("evidence explorer switch and text fallback", () => {
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
         const beforeFunding = run === off && baseFundingGuidance === undefined && expectedCount !== undefined;
         const withoutOwnReading = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
-        const result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
+        let result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
+        if (result.structuredContent?.repair_plan !== undefined) {
+          expect(result.structuredContent.repair_plan).toEqual(missingComparisonPlan);
+          const retry = missingComparisonPlan.guidance;
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + retry + "\n") });
+          result = withoutPanel(result, "repair_plan");
+          guidance.push(retry);
+        }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n")
             .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
-        let wire = JSON.stringify({ ...run, result: { ...result, content } });
+        // W140 permits only the delivery field to differ from the base.
+        // The delivered copy can name a field or complete a sentence; compare every original byte as before.
+        checkDelivery(result);
+        let wire = JSON.stringify({ ...run, result: { ...result,
+          structuredContent: withoutGuidanceField(result.structuredContent ?? {}), content } });
         if (run === off) wire = withBaseFundingWordings(wire);
         wire = withMainWordings(wire);
         const token = run.result.structuredContent?.round_token;
@@ -1300,6 +1315,8 @@ describe("evidence explorer switch and text fallback", () => {
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
+          const oldExample = 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."';
+          wire = wire.replace(JSON.stringify(oldExample).slice(1, -1), "to continue from the actual blocker");
           // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
           // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
           // signature-derived state and every other byte, rather than discarding the carry token or the notes.
@@ -1327,7 +1344,7 @@ describe("evidence explorer switch and text fallback", () => {
       };
       expect(comparableWire(off!), baseNote).toEqual(comparableWire(base, true));
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
-      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
+      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(withoutDeliveryGuidance(run.result)));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
       for (const [draft, main] of W55_WORDINGS) {
         expect(occurrences(draftWire!, main), main).toBe(0);
@@ -1420,6 +1437,94 @@ describe("evidence explorer switch and text fallback", () => {
   });
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
+  });
+
+  // W139: measure the complete registered-tool response, not an isolated projection. This
+  // fixture has precisely N missing funding declarations; every other declaration and receipt
+  // is identical between the exact PR base and the candidate. All operations are synthetic.
+  it.each([1, 3, 8])("W139 complete wire, %i open steps, and passing control", async (count) => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    const exactBase = configuredBase === "b9233fa3f8ad6e9655287d23ea1581f3ee3b60db";
+    const baseline = exactBase && mainRegister !== undefined
+      ? await connector("/mcp/claude", SAVED_SECRET, mainRegister) : undefined;
+    if (exactBase) expect(baseline).toBeDefined();
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const ids = Array.from({ length: count }, (_, i) => "10.1000/w139-" + (i + 1));
+    const key_sources = ids.map((id, i) => ({
+      id, status: "validated" as const, read_depth: "full_text_audited" as const,
+      funding: "not_checked" as const, answer_marker: "Study " + (i + 1)
+    }));
+    const complete = withSourceReading(fixture({
+      receipts: ids.map(doi => issueResearchReceipt("study_audit", { doi, content: "a".repeat(16) },
+        { secret: SAVED_SECRET })),
+      key_sources,
+      answer_draft: ids.map((id, i) => "[Study " + (i + 1) + "](https://doi.org/" + id + ").").join(" ") +
+        "\n\n" + communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
+    }), { check: { secret: SAVED_SECRET } });
+    const open = { ...complete, key_sources: key_sources.map(({ funding: _funding, ...source }) => source) };
+    const after = await joinedInventory("blocked check with repair plan", () => runtime.finish(open));
+    const plan = after.structuredContent?.repair_plan as FinalizeResearchOutput["repair_plan"];
+    expect(after.structuredContent?.status).toBe("not_ready");
+    const steps = after.structuredContent?.next_steps as string[];
+    expect(steps).toHaveLength(count);
+    expect(plan?.required).toEqual([{ action: "declare_study_funding", next_step_indexes: ids.map((_, i) => i) }]);
+    ids.forEach((id, i) => expect(steps[i]).toContain("Give key_sources.funding for " + id));
+    expect(after.content[0]).toMatchObject({ type: "text", text: expect.stringContaining(plan!.guidance) });
+    expect(after.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(after.structuredContent!)) });
+    const passing = await runtime.finish(complete);
+    const selfTest = "This is only a first look: one stretch without and one with can't tell the remedy from time, luck or hope. For a fair test, see [Testing a remedy on yourself](https://askrigor.com/test-it-yourself/).";
+    const proposed = "Track time spent on a harmless task for one stretch without and one with a changed schedule.";
+    const caveat = "In an unblinded test, the person knows what they took or did, so expectation, effort and practice can produce a change; the test alone cannot show what caused it.";
+    const selfTestResult = await joinedInventory("passing check with self-test line", () => runtime.finish({
+      ...complete, answer_draft: complete.answer_draft + "\n\n" + proposed + "\n" + selfTest + "\n" + caveat,
+      proposed_tests: [{ quote: proposed, blinded: false }]
+    }));
+    expect(["ready", "ready_with_limits"]).toContain(selfTestResult.structuredContent?.status);
+    // Unblinded-test wording is a limit, not one of the as-written caveats.
+    expect(selfTestResult.structuredContent?.limits).toContain(caveat);
+    expect(JSON.stringify(selfTestResult.structuredContent?.ai_guidance ?? [])).not.toContain(caveat);
+    expect(["ready", "ready_with_limits"]).toContain(passing.structuredContent?.status);
+    expect(passing.structuredContent?.repair_plan).toBeUndefined();
+    if (baseline !== undefined) {
+      const before = await baseline.finish(open);
+      expect(before.structuredContent?.status).toBe("not_ready");
+      expect(before.structuredContent?.next_steps).toEqual(steps);
+      const previousPassing = await baseline.finish(complete);
+      expect(JSON.stringify(passing)).toBe(JSON.stringify(previousPassing));
+      const size = (result: CallToolResult) => JSON.stringify(result).length;
+      console.log("W139_MEASUREMENT " + JSON.stringify({
+        surface: "/mcp/claude", open_steps: count, base: size(before), candidate: size(after),
+        added: size(after) - size(before), passing: size(passing), passing_base: size(previousPassing)
+      }));
+    }
+  });
+
+  it("W142 refused comparison keeps the notes and indexes every repair once", async () => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const saved = OFF_CASES.find(({name}) => name === "sentence in later_inputs")!;
+    const input = bindPlainAnswer(saved.call, runtime.account);
+    const result = await runtime.finish(input, "dev");
+    const data = result.structuredContent!;
+    expect(data.status).toBe("not_ready");
+    expect(data.repair_plan).toEqual(missingComparisonPlan);
+    const plan = data.repair_plan as NonNullable<FinalizeResearchOutput["repair_plan"]>;
+    const steps = data.next_steps as string[];
+    const indexed = plan.required.flatMap(entry => entry.next_step_indexes);
+    expect(indexed).toEqual(steps.map((_, index) => index));
+    expect(new Set(steps).size).toBe(steps.length);
+    expect(Array.isArray(data.notes)).toBe(true);
+    if (mainRegister !== undefined) {
+      const old = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+      const before = await old.finish(bindPlainAnswer(saved.call, old.account), "dev");
+      expect(before.structuredContent?.status).toBe("not_ready");
+      expect(before.structuredContent?.next_steps).toEqual(steps);
+      console.log("W142_REFUSAL "+JSON.stringify({base:configuredBase,
+        before:JSON.stringify(before).length,after:JSON.stringify(result).length,
+        oldNotes:before.structuredContent?.notes,notes:data.notes,steps,repair:plan.required}));
+    }
   });
 
   it.each(OFF_CASES)("returns the same wire result and provider inputs for saved $name", async ({ call }) => {
@@ -1614,6 +1719,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(result.structuredContent?.status).toBe("ready_with_limits");
     expect(result.structuredContent).not.toHaveProperty("evidence_explorer");
     expect(size(result)).toBeLessThanOrEqual(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
+    expect(JSON.stringify(result.structuredContent).length).toBeLessThanOrEqual(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
     expect(size(result) + JSON.stringify(panel).length).toBeGreaterThan(CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS);
   });
 

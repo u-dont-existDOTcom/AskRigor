@@ -18,10 +18,20 @@ export const PROTOCOL_ACTION_TEXT_MAX_BYTES = 48_000;
 // audit's comments, the call record, an all-journals search page) shows what fits within this many bytes of text and
 // structured content, and says exactly how much it shows of how much (the review of 12 Nov 2026).
 export const MCP_RESULT_MAX_BYTES = 40_000;
-export const PUBLIC_MCP_CONCURRENCY_LIMIT = 16;
+/**
+ * Account limits (owner answer 586 1c 2a, 26 Dec 2026). These protect processor time per account;
+ * the global bearer and public slots still bound concurrent work, not aggregate requests per minute.
+ * All MCP surfaces share each verified account's counts. Unaccepted sign-ins stay in the address pool.
+ */
+export const MCP_REQUEST_LIMITS = {
+  anonymous: { capacity: 60, refillTokensPerMinute: 60, concurrency: 16, dailyCapacity: null },
+  free: { capacity: 120, refillTokensPerMinute: 60, concurrency: 12, dailyCapacity: 5_000 },
+  paid: { capacity: 480, refillTokensPerMinute: 240, concurrency: 24, dailyCapacity: 20_000 },
+  dev: { capacity: 600, refillTokensPerMinute: 600, concurrency: 24, dailyCapacity: null },
+} as const;
+export const PUBLIC_MCP_CONCURRENCY_LIMIT = MCP_REQUEST_LIMITS.anonymous.concurrency;
 /** Requests that carry a bearer token have their own slots, so requests without one can't crowd them out. */
 export const BEARER_MCP_CONCURRENCY_LIMIT = 32;
-export const ACCOUNT_MCP_CONCURRENCY_LIMIT = 24;
 export const PUBLIC_MCP_BROWSER_ORIGINS = [
   "https://gemini.google.com"
 ] as const;
@@ -70,24 +80,11 @@ export interface ResearchContributionReviewConfig {
   ssl: false | { rejectUnauthorized: false };
 }
 
+export const MCP_LIMIT_MAX_KEYS = 10_000;
 export const PUBLIC_RATE_LIMIT = {
-  capacity: 60,
-  refillTokensPerMinute: 60,
-  maxKeys: 10_000,
-  idleTtlMs: 5 * 60_000
-} as const;
-
-/**
- * MCP requests of a signed-in account, counted by account. An app such as ChatGPT sends many people's requests from
- * its own addresses, and a reverse proxy can make every request look like one address, so a per-address limit stopped
- * research that one person was running in a few chats. The rate limit is separate from the 24 simultaneous requests
- * allowed per account. It stops a runaway client: building the tool server
- * costs 50 to 90 ms of processor time a request (measured 25 Dec 2026), so 600 a minute is up to a full core.
- */
-export const ACCOUNT_RATE_LIMIT = {
-  capacity: 600,
-  refillTokensPerMinute: 600,
-  maxKeys: 10_000,
+  capacity: MCP_REQUEST_LIMITS.anonymous.capacity,
+  refillTokensPerMinute: MCP_REQUEST_LIMITS.anonymous.refillTokensPerMinute,
+  maxKeys: MCP_LIMIT_MAX_KEYS,
   idleTtlMs: 5 * 60_000
 } as const;
 
@@ -605,6 +602,17 @@ export function atlasReviewEnabledFromEnv(
  */
 export function atlasPagesEnabledFromEnv(
   value = process.env.ASKRIGOR_ATLAS_PAGES
+): boolean {
+  return value?.trim() === "enabled";
+}
+
+/**
+ * Whether the Atlas pages lead with each finding said for a reader (the owner's direction 350a, 18 Nov 2026, and his
+ * note of 1 Dec 2026 that the finding pages "aren't readable or useful"): ASKRIGOR_ATLAS_READER_PAGES set to "enabled".
+ * Off, the pages are as before, so a release can carry the reader layout switched off until the owner says.
+ */
+export function atlasReaderPagesEnabledFromEnv(
+  value = process.env.ASKRIGOR_ATLAS_READER_PAGES
 ): boolean {
   return value?.trim() === "enabled";
 }

@@ -1,4 +1,7 @@
 import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
+import { traditionItemSchema } from "@askrigor/evidence-repository";
+import { traditionEditSchema } from "./atlas/traditions-review.js";
+import { splitAtlasClassificationCall } from "./atlas/classification.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -17,6 +20,7 @@ import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
 import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
+import { FINDINGS_RECEIPT_RECOVERY } from "./findings/connector-tool.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
@@ -527,6 +531,13 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    traditionPreview:traditionItemSchema.optional().describe("list_traditions: exact current public P-number to inspect."),
+    traditionEdit:traditionEditSchema.optional().describe("label_traditions: revision, exact binding and one reviewed label set and/or comparison list."),
+    tagCorrection: z.object({item:z.string().trim().toUpperCase().regex(/^[PF]-[1-9][0-9]{3,}$/u),
+      topic_tags:z.unknown()}).strict().optional()
+      .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
+    classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
+      .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
     reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
@@ -540,7 +551,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "clear_challenge: P numbers, up to 100."),
     // Owner answer 229a: where items sit under Health.
     placements: placementsInputSchema.optional()
-      .describe("With place_items: [{item, subcategory}], 1 to 200 entries; subcategory a key list_unplaced lists, or null."),
+      .describe("With place_items: [{item, subcategory, also_in?}], 1 to 200 entries. Use a home key or null, and up to two extra keys from list_unplaced."),
     // Owner answer 229a: people's reports.
     reportState: z.enum(["received", "published", "held", "refused"]).optional()
       .describe("With list_reports: the state to list; received (the check's queue) by default."),
@@ -599,7 +610,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // Atlas Release B (Fable's recheck): the owner's notice to acknowledge.
     claimSource: claimSourceInputSchema.optional().describe("record_claim_source: P-number, exact sentence and 1–4 sources " +
       "with fixed name, HTTPS link, place, confirming words and exact part; remove_claim_source: P-number and sentenceKey. " +
-      CLAIM_SOURCE_GUIDANCE + " list_claim_sources takes no claimSource."),
+      CLAIM_SOURCE_GUIDANCE + " list_claim_sources: omit claimSource for short rows; give publicationNumber for private detail, or copy the returned claimSourcePage.nextCall."),
     personNotice: personNoticeNumberSchema.optional()
       .describe("With ack_person_notice, which needs it: the notice's number, as list_person_notices gives it."),
   },
@@ -881,7 +892,9 @@ export function withLaterInputs(
     publishedInputSchema: publication,
     runtimeSchema,
     execute: async (supplied, extra) => {
-      const raw = withoutResearchRecordInputs(supplied);
+      const ordinary = withoutResearchRecordInputs(supplied);
+      const classification = tool === "save_research_findings" ? splitAtlasClassificationCall(ordinary) : undefined;
+      const raw = classification?.input ?? ordinary;
       if (runtime.handler === "merges") return execute(raw, extra);
       if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
         return inputError(["Give study_checks only in later_inputs."]);
@@ -892,6 +905,11 @@ export function withLaterInputs(
       if (tool === "manage_research_access") {
         for (const field of ["keepFailedSearches", ...(Object.hasOwn(laterShape,"learn_from_conversation") ? ["learn_from_conversation"] : []), "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
+      }
+      if (tool === "review_research_contribution") {
+        for (const field of ["traditionPreview", "traditionEdit"]) {
+          if (Object.hasOwn(raw, field)) return inputError([field + ": give this input only in later_inputs."]);
         }
       }
       // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.
@@ -933,10 +951,26 @@ export function withLaterInputs(
         { reportInput: true });
       if (!parsed.success) {
         const issues = parsed.error.issues;
+        if (tool === "save_research_findings" &&
+            issues.some(({ path }) => path.length === 1 && path[0] === "finalization_receipt")) {
+          // A receipt is signed. Never suggest lengthening or shortening it. Keep the original error envelope
+          // for text-only clients and a valid refusal for clients enforcing the published save result schema.
+          const consentMissing = issues.some(({ path }) => path[0] === "user_consent");
+          const remaining = issues.filter(({ path }) => path[0] !== "finalization_receipt" && path[0] !== "user_consent");
+          const recovery = "finalization_receipt: a signed receipt is required. " + (consentMissing
+            ? "user_consent: do not attempt a save without permission for this card." : FINDINGS_RECEIPT_RECOVERY);
+          return {
+            ...inputError([
+              recovery,
+              ...issueProblems(remaining, [], additions, true),
+            ]),
+            structuredContent: { status: "card_not_checked", retryable: false, reason_code: "invalid_request", recovery_guidance: recovery },
+          };
+        }
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(parsed.data, extra);
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
     },
   };
 }

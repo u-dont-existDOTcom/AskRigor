@@ -18,6 +18,7 @@ import {
   ATLAS_SUBJECT_MAX_CHARACTERS,
   ATLAS_SUBJECT_TYPES,
   withoutFormatCharacters,
+  YOUTUBE_VIDEO_ID, isYouTubeVideoId, isSourceIdentifier,
   type AtlasNumberEntry,
   type HeldYouTubeFindingContent
 } from "@askrigor/evidence-repository";
@@ -1003,24 +1004,7 @@ function heldText(value: string, videoIds: readonly string[]): string {
   return held.trim() === "" ? "(link)" : held;
 }
 
-/** A YouTube video ID, as a card's source: 11 URL-safe characters that are not a study identifier. */
-export function isYouTubeVideoId(value: string): boolean {
-  return YOUTUBE_VIDEO_ID.test(value) && !STUDY_IDENTIFIER.test(value);
-}
-
-/** A DOI, PMID, PMCID or NCT id (any case, with or without its usual prefix), or a YouTube video id. */
-export function isSourceIdentifier(value: string): boolean {
-  return STUDY_IDENTIFIER.test(value) || YOUTUBE_VIDEO_ID.test(value);
-}
-
-const STUDY_IDENTIFIER = new RegExp(
-  "^(?:(?:https?://(?:dx\\.)?doi\\.org/|doi:\\s*)?10\\.\\d{4,9}/\\S+" +
-    "|(?:pmid:?\\s*)?\\d{1,9}" +
-    "|(?:pmcid:?\\s*)?pmc\\d{1,9}" +
-    "|nct\\d{8})$",
-  "iu"
-);
-const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/u;
+export { isYouTubeVideoId, isSourceIdentifier };
 
 /** A topic key as the privacy screen reads it: its own module (topic-key.ts), so the Atlas's reading shares it. */
 export { topicKeyText };

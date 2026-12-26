@@ -2,13 +2,14 @@ import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
+import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, storedResearchQuestion, type ResearchInputFingerprint, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
 import { isOwnerReviewTool } from "./owner-review-recording.js";
 import { FINALIZE_RESEARCH_CONTRACT, parseFinalizeResearchInput } from "./research-finalization-gate.js";
-import { plainAnswerAccountBinding, RESEARCH_RECEIPT_MAX_CHARACTERS, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
+import { recordReceiptCandidates } from "./research-record-receipts.js";
+import { plainAnswerAccountBinding, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
 import { readResearchMenu } from "./research-steering.js";
 
 type FinishedCall = Pick<ResearchRecordEntry, "tool" | "app" | "accountKey" | "receivedAt" | "arguments" | "result">;
@@ -93,19 +94,9 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
     if (!read.ok || (read.kind === "plain_answer" && read.claims.acct !== plainAnswerAccountBinding(signing, call.accountKey))) return;
     return read;
   }
-  const candidates = new Set<unknown>([body.research_receipt, body.finalization_receipt]);
-  // HRP core and signed error results can carry their issued token only in a dedicated text block.
-  if (Array.isArray(reply.content)) for (const block of reply.content) {
-    const item = object(block);
-    if (item.type !== "text" || typeof item.text !== "string" || !item.text.startsWith("research_receipt: rr1~")) continue;
-    const receipt = /^research_receipt: (rr1~[^\s]+)(?:\s|$)/u.exec(item.text)?.[1];
-    if (receipt) candidates.add(receipt);
-  }
   const issued = new Set<string>();
   const targets = new Set<string>();
-  for (const candidate of candidates) {
-    if (typeof candidate !== "string" || candidate.length > RESEARCH_RECEIPT_MAX_CHARACTERS ||
-        !/^rr1~[a-z_]+~[^~\s]*~[0-9]{1,12}~[A-Za-z0-9_-]{22}$/u.test(candidate)) continue;
+  for (const candidate of recordReceiptCandidates(call.result, true)) {
     // This fingerprint compares exact bytes with a final check's actual verdict, even if the historical
     // signing key has since rotated. It grants no target or registration membership on its own.
     issued.add(digest(candidate));
@@ -178,7 +169,7 @@ export class ResearchRecordCapture {
   private sweep?: Promise<void>;
 
   constructor(private readonly store: Pick<ResearchRecordStore, "preference" | "append" | "noteFailure">,
-    private readonly options: { failureDirectory?: string; env?: NodeJS.ProcessEnv; deadlineMs?: number } = {}) {}
+    private readonly options: { failureDirectory?: string; env?: NodeJS.ProcessEnv; deadlineMs?: number; fingerprint?: (key: string) => ResearchInputFingerprint | undefined } = {}) {}
 
   private wait<T>(work: Promise<T>): Promise<T> {
     return bounded(work, this.options.deadlineMs ?? 2_000);
@@ -294,14 +285,15 @@ export class ResearchRecordCapture {
             researchId + " in later_inputs.research_id (optional and never blocks a call)." };
         }
       }
+      const fingerprint = this.options.fingerprint?.(accountKey);
+      if (grouping.question !== undefined) grouping.question = storedResearchQuestion(grouping.question, fingerprint);
+      clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
+        args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)), fingerprint);
+      clean.result = JSON.parse(scrubResearchJson(storedResearchResult(call.tool,
+        attempt?.replyState === "disconnected" ? null : call.result, attempt?.errorCode, fingerprint, call.arguments), scrub));
       if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
       }
-      if (omitResult) {
-        clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
-          args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)));
-      }
-      clean.result = storedResearchResult(call.tool, clean.result, attempt?.errorCode);
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (attempt?.replyState === "completed_after_disconnect") {
         // An erased pending row must stay erased. A genuine write error goes through the catch below.

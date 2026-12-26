@@ -520,6 +520,7 @@ for required_member in \
   site/sign-in-help/index.html \
   site/roadmap/index.html \
   site/how-to-research/index.html \
+  site/test-it-yourself/index.html \
   site/how-well-it-works/index.html \
   site/compare/index.html \
   site/compare/free-chatgpt/index.html \
@@ -660,6 +661,7 @@ verify_public_routes() {
     https://askrigor.com/sign-in-help \
     https://askrigor.com/roadmap \
     https://askrigor.com/how-to-research \
+    https://askrigor.com/test-it-yourself/ \
     https://askrigor.com/how-well-it-works \
     https://askrigor.com/compare \
     https://askrigor.com/compare/free-chatgpt

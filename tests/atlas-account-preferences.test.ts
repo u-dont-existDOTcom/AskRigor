@@ -1,3 +1,5 @@
+import { createAccountRequestLimiter } from "../apps/research-mcp/src/account-request-limit.js";
+import { MCP_REQUEST_LIMITS } from "../apps/research-mcp/src/config.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService } from "@askrigor/evidence-repository";
 import { fixture, closeAtlasServers, bytes, SUBJECT, OTHER_SUBJECT, tokenFor } from "./helpers/atlas-participation-fixture.js";
@@ -39,6 +41,39 @@ describe("signed-in preferences editor",()=>{
     const clear={csrf:tokenFor(confirmed.body,PREFERENCES_PATH+"/clear"),return:"/atlas/account",revision:rev,confirm:"yes"};
     expect((await f.post(PREFERENCES_PATH+"/clear",clear,{cookie})).status).toBe(303);
     expect(await service.readAnswerPreferences(key)).toBeNull();
+  });
+  it("shares account slots with two chats and refuses preference, privacy, report, request and reader routes before work", async () => {
+    const service = new ResearchContributorAccessService({store: new InMemoryResearchContributorAccessStore(), identitySecret: bytes(11)});
+    const key = service.accountKeyForSubject(SUBJECT);
+    const limiter = createAccountRequestLimiter({now: () => 0, policies: {
+      ...MCP_REQUEST_LIMITS, free: {...MCP_REQUEST_LIMITS.free, concurrency: 2}
+    }});
+    const f = await fixture({readerPages: true, requestPages: {researchRequests: true, requestsPlugin: true},
+      serverOptions: {accountRequestLimiter: limiter, researchContributorAccessService: service},
+      preferences: {service, enabled: account => account === key}});
+    const cookie = await f.signIn();
+    const before = await f.get("/atlas/account", cookie);
+    expect(before.response.status).toBe(200);
+    const form = {csrf: tokenFor(before.body, PREFERENCES_PATH), return: "/atlas/account", revision: "",
+      terms:"plain", length:"concise", layout:"automatic", subject:"statistics", "term-statistics":"median"};
+    const chat1 = limiter.admit(key, "free"), chat2 = limiter.admit(key, "free");
+    if (!("release" in chat1) || !("release" in chat2)) throw Error("synthetic chat admission failed");
+    try {
+      for (const path of ["/atlas/account", "/atlas/findings/P-1001", "/atlas/research-requests"]) {
+        const refused = await f.get(path, cookie);
+        expect(refused.response.status).toBe(503);
+        expect(refused.response.headers.get("retry-after")).toBe("2");
+      }
+      for (const path of [PREFERENCES_PATH, "/atlas/account/research-privacy", "/atlas/research-requests/RR-0001/action", "/atlas/findings/P-1001/report"]) {
+        const refused = await f.post(path, form, {cookie});
+        expect(refused.status).toBe(503);
+        expect(refused.headers.get("retry-after")).toBe("2");
+      }
+      expect(await service.readAnswerPreferences(key)).toBeNull();
+      chat2.release();
+      expect((await f.post(PREFERENCES_PATH,form,{cookie})).status).toBe(303);
+      expect((await service.readAnswerPreferences(key))?.choices.subjects).toEqual({statistics:["median"]});
+    } finally { chat1.release(); chat2.release(); }
   });
   it("clears unchecked subjects and rejects foreign or duplicate samples",()=>{
     const form=new URLSearchParams({csrf:"x",return:"/atlas/account",revision:"",terms:"plain",length:"standard",

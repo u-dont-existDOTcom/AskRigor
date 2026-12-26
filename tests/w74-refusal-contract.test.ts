@@ -91,9 +91,9 @@ const saving: Record<NonNullable<FindingsSaveResult["reason_code"]>, SaveCase> =
   invalid_request: { status: "card_not_checked", field: "findings_card", next: "finalize_research" },
   receipts_unavailable: { status: "card_not_checked", field: "field: none", next: "do not retry" },
   receipt_invalid: { status: "card_not_checked", field: "finalization_receipt", next: "finalize_research" },
-  receipt_expired: { status: "card_not_checked", field: "finalization receipt", next: "finalize_research again" },
+  receipt_expired: { status: "card_not_checked", field: "finalization receipt", next: "check the same draft and card again with finalize_research now" },
   card_not_in_receipt: { status: "card_not_checked", field: "findings_card", next: "finalize_research" },
-  card_changed: { status: "card_not_checked", field: "card", next: "exactly as the last finalize_research call checked it" },
+  card_changed: { status: "card_not_checked", field: "card", next: "Restore the exact checked card and its matching valid finalization_receipt" },
   public_value_missing: { status: "card_not_checked", field: "public_value", next: "check it again" },
   // #587: personal details in the caller’s own words can be removed, but a record quotation must remain exact.
   unsafe_card: { status: "privacy_rejected", field: "card", next: "Remove personal details from your own words. For a record " +

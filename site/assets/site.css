@@ -131,3 +131,19 @@ code { padding: 0.1em 0.25em; background: color-mix(in srgb, var(--line) 45%, tr
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; transition: none; }
 }
+
+/* W129: the approved self-test guide; keep the table and source notes readable on phones. */
+.self-test-guide article { overflow-wrap: anywhere; }
+.self-test-guide table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--surface); }
+.self-test-guide th, .self-test-guide td { padding: 0.5rem 0.35rem; border: 1px solid var(--line); text-align: start; vertical-align: top; }
+.self-test-guide th { font-weight: 700; }
+.self-test-guide thead { background: color-mix(in srgb, var(--line) 40%, var(--surface)); }
+.self-test-guide li + li { margin-top: 0.5rem; }
+.self-test-safety { margin-top: 2rem; padding: 1rem; border: 2px solid var(--focus); border-radius: 0.5rem; background: var(--surface); }
+.self-test-safety h2 { margin-top: 0; }
+.self-test-guide :target { outline: 2px solid var(--focus); outline-offset: 0.2rem; scroll-margin-top: 1rem; }
+.self-test-back { display: inline-block; margin-inline-start: 0.15rem; }
+@media (max-width: 30rem) {
+  .self-test-guide th, .self-test-guide td { padding: 0.35rem 0.25rem; }
+  .self-test-guide ol, .self-test-guide ul { padding-inline-start: 1.5rem; }
+}

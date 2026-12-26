@@ -114,3 +114,14 @@ reference). The account must be authenticated with research:use and be on the ex
 changed by this draft. Unset the first setting to restore the original list; refresh that one app only for either
 change. All other accounts keep their original list and version. The comparison uses separate version caches; no
 provider call or full-release decision accompanies it. See [W116](../superpowers/plans/2026-12-26-w116-tool-reference.md).
+
+<a id="request-limits-by-account-kind"></a>
+
+**Limit request traffic according to account kind, not the old 600 a minute for every signed-in account.** On 26 December 2026 the owner said: “i don't think just anyone should be able to slam the server like that. dev accounts yes. paid accounts can get higher limits we can brainstorm what makes sense.” This replaces decision 579b's uniform signed-in allowance. Free/no-mode accounts receive a lower burst, refill and concurrency ceiling; active paid-private access receives more; the development list retains the former rate. On 26 December at 08:22 UTC the owner answered “586 1c 2a” and added “make sure they are aware they can not run 2 askrigor chats side by side then on free level”. The decided numerical values are together in `MCP_REQUEST_LIMITS` in `apps/research-mcp/src/config.ts`. Classification is server-only, background, bounded and read-only; the development list wins. No persistent quota, new setting, purchase proposal or release authorization follows from this decision. Refused tokens retain the address count of #809. A signed-in limit refusal adds no short or daily debt.
+
+
+## W142 fifth join — draft, not a release
+
+RELEASE-DAY MARKER: before releasing this build, set the Privacy Notice effective date to the actual release day of the fifth join. The 24 December draft date is not a release decision, and the 27 December date belongs to #813, not this build. No date is asserted here.
+
+OWNER YES REQUIRED BEFORE RELEASE: the coordinator's W142 correction to the shared-copy disclosure applies to the Privacy Notice, confirmation text and receipt, and privacy data map. The exact old/new wording is in the integration ledger. This changes what a person is told about AI processing and possible chat retention; no release approval is inferred.

@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -231,10 +232,10 @@ describe("call records at the MCP endpoints", () => {
     expect(JSON.stringify(access.inputSchema)).not.toContain("list_calls");
     expect(JSON.stringify(access.outputSchema)).not.toContain("retention_days");
     const first = await client.callTool({ name: "manage_research_access", arguments: { action: "list_calls" } });
-    expect(first.structuredContent).toEqual({ ok: true, calls: [], retention_days: 7 });
+    expect(withoutGuidanceField(first.structuredContent!)).toEqual({ ok: true, calls: [], retention_days: 7 });
     await waitForPendingCallRecords(store);
     const second = await client.callTool({ name: "manage_research_access", arguments: { action: "list_calls" } });
-    expect(second.structuredContent).toEqual({ ok: true, calls: [expect.objectContaining({
+    expect(withoutGuidanceField(second.structuredContent!)).toEqual({ ok: true, calls: [expect.objectContaining({
       tool: "manage_research_access", action: "list_calls", outcome: "answered",
     })], retention_days: 7 });
     await waitForPendingCallRecords(store);

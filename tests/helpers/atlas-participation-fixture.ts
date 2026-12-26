@@ -6,6 +6,7 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from
 
 import {
   InMemoryAtlasPageSource,
+  type InMemoryAtlasPersonClaims,
   InMemoryAtlasParticipation,
   InMemoryAtlasPlacements,
   InMemoryAtlasPublicationStore,
@@ -35,7 +36,7 @@ import { planCardPublication } from "../../apps/research-mcp/src/atlas/publicati
 import { findingsCardDigest, findingsCardSchema, withoutYouTubeData } from "../../apps/research-mcp/src/findings/card.js";
 import type { TokenBucketLimiter } from "../../apps/research-mcp/src/rate-limit.js";
 import type { FindingsRecord, FindingsSaveAccount } from "../../apps/research-mcp/src/findings/service.js";
-import { createAskRigorHttpServer } from "../../apps/research-mcp/src/server.js";
+import { createAskRigorHttpServer, type AskRigorHttpServerOptions } from "../../apps/research-mcp/src/server.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./atlas-scenario.js";
 
 // The Atlas's sign-in, votes and comments over HTTP for the tests (decision 171, sections 4D and 4E): two synthetic
@@ -117,14 +118,14 @@ export async function closeAtlasServers(): Promise<void> {
 }
 
 /** Serves a handler on a free port; the handler can be given once the address is known. */
-export async function serve(handler: AtlasPagesHandler | ((base: string) => AtlasPagesHandler)): Promise<string> {
+export async function serve(handler: AtlasPagesHandler | ((base: string) => AtlasPagesHandler), serverOptions?: AskRigorHttpServerOptions): Promise<string> {
   let inner: AtlasPagesHandler | undefined = typeof handler === "function" ? undefined : handler;
   const late: AtlasPagesHandler = {
     dispatch: (request: IncomingMessage, response: ServerResponse, options: AtlasPagesDispatchOptions) =>
-      inner!.dispatch(request, response, options),
+      inner!.dispatch(request, response, serverOptions === undefined ? {...options, requestLimits: undefined} : options),
     refuseTarget: (request: IncomingMessage, response: ServerResponse) => inner!.refuseTarget(request, response),
   };
-  const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: late });
+  const server = createAskRigorHttpServer({ publicServerEnabled: false, ...serverOptions, atlasPagesHandler: late });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   closers.push(() => new Promise<void>((resolve, reject) => server.close((error) => error === undefined ? resolve() : reject(error))));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -150,6 +151,10 @@ export interface Fixture {
 }
 
 export async function fixture(options: {
+  serverOptions?: AskRigorHttpServerOptions;
+  readerPages?: boolean;
+  published?: InMemoryAtlasPublicationStore;
+  personClaims?: { since: string; store: InMemoryAtlasPersonClaims };
   requestPages?: Pick<CreateAtlasPagesHandlerOptions,"researchRequests"|"requestsPlugin"|"requestsReadOnly"|"requestStore"|"requestModeration">;
   limiters?: AtlasParticipationRuntime["limiters"];
   rateLimiter?: TokenBucketLimiter;
@@ -175,7 +180,7 @@ export async function fixture(options: {
   conversationLearning?: AtlasParticipationRuntime["conversationLearning"];
   privacyChoiceRevision?: AtlasParticipationRuntime["privacyChoiceRevision"];
 } = {}): Promise<Fixture> {
-  const published = await publications();
+  const published = options.published ?? await publications();
   const store = new InMemoryAtlasParticipation(published);
   const placements = new InMemoryAtlasPlacements();
   const reports = new InMemoryAtlasReports(placements);
@@ -188,10 +193,12 @@ export async function fixture(options: {
     settings.publicOrigin = origin;
     return createAtlasPagesHandler({
       enabled: true,
+      readerPages: options.readerPages,
+      personClaims: options.personClaims,
       ...options.requestPages,
       publicOrigin: origin,
       ...(options.noSource === true ? {} : { source: (options.wrapSource ?? ((inner) => inner))(
-        new InMemoryAtlasPageSource({ publications: published, participation: store, placements, reports })) }),
+        new InMemoryAtlasPageSource({ publications: published, participation: store, placements, reports, personClaims: options.personClaims })) }),
       signal,
       ...(options.now === undefined ? {} : { now: options.now }),
       ...(options.rateLimiter === undefined ? {} : { rateLimiter: options.rateLimiter }),
@@ -219,7 +226,7 @@ export async function fixture(options: {
         },
       }),
     });
-  });
+  }, options.serverOptions);
   const get = async (path: string, cookie?: string) => {
     const response = await fetch(`${base}${path}`, { redirect: "manual", ...(cookie === undefined ? {} : { headers: { cookie } }) });
     return { response, body: await response.text() };

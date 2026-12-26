@@ -297,6 +297,19 @@ describe("owner delivery, the public change history and owner rechecks (Codex's 
     expect(log).toEqual(["open_notices count=1 legal=1"]);
   });
 
+  it("describes the ordinary and combined-attempt parking limits in the owner's notice", async () => {
+    const store = new InMemoryAtlasPersonClaims();
+    for (let attempt=1; attempt<=4; attempt++) {
+      const claim = {publicationNumber:"P-1001",digest:"a".repeat(64),at:NOW.toISOString(),limit:3};
+      await store.claimReading({...claim,again:false,leaseSeconds:60,combined:attempt===1});
+      await store.recordFailure({...claim,reason:"timeout"});
+    }
+    const review = new AtlasReview({ personNotices: store, now: () => NOW } as unknown as ConstructorParameters<typeof AtlasReview>[0]);
+    const listed=await review.run({action:"list_person_notices"} as never,{} as never);
+    expect(listed.personNotices?.open?.map(n=>n.kind)).toEqual(["parked"]);
+    expect(listed.text).toContain("after three ordinary attempts, or four when the first included tags");
+  });
+
   it("records each removal in the public history, and puts a finding the owner checked back before him", async () => {
     const store = new InMemoryAtlasPersonClaims();
     store.ownerChecked.add("P-1001");

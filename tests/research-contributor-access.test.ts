@@ -64,6 +64,41 @@ function fixture() {
 }
 
 describe("research contributor access", () => {
+  it("gives the exact one-chat inspect guidance in text and settings only for an active non-dev free account", async () => {
+    const { service, store } = fixture();
+    const key = service.accountKeyForSubject(SUBJECT);
+    let dev = false;
+    const handler = createManageResearchAccessHandler({ service,
+      devAccountKeys: () => new Set(dev ? [researchAccountReference(key)] : []),
+    });
+    const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+    const call = async (input: Record<string, unknown>) => {
+      const result = await execute(input, { authInfo: {
+        token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT },
+      } });
+      expect(result.structuredContent?.settings_guidance).toEqual(expect.any(String));
+      return [
+        result.content.map(block => block.type === "text" ? block.text : "").join(" "),
+        result.structuredContent?.settings_guidance,
+      ];
+    };
+    const guidance = "This account uses AskRigor for free: it can run one AskRigor chat at a time. If a step is refused for too many requests, tell the person so.";
+    for (const words of await call({ action: "inspect" })) expect(words).not.toContain(guidance);
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    for (const words of await call({ action: "inspect" })) expect(words).toContain(guidance);
+    dev = true;
+    for (const words of await call({ action: "inspect" })) expect(words).not.toContain(guidance);
+    dev = false;
+    store.grantPrivateEntitlement({
+      entitlementId: "88888888-8888-4888-a888-888888888888", accountKey: key, status: "ACTIVE",
+      source: "OWNER_GRANTED", externalReferenceSha256: null, grantedAt: "2026-08-31T00:00:00.000Z",
+      expiresAt: "2026-09-02T00:00:00.000Z", revokedAt: null,
+    });
+    await service.activatePaidPrivate(SUBJECT);
+    for (const words of await call({ action: "inspect" })) expect(words).not.toContain(guidance);
+  });
+
   it("reads an account by the key derived from its subject, as the Atlas account page does", async () => {
     const { store, service } = fixture();
     const accountKey = service.accountKeyForSubject(SUBJECT);
@@ -261,6 +296,26 @@ describe("research contributor access", () => {
       payload: contact,
     })).rejects.toMatchObject({ code: "CONTRIBUTION_PRIVACY_REJECTED" });
     expect(store.allProposals()).toHaveLength(0);
+  });
+
+  it("classifies only active paid mode with a live stored entitlement, without writing the account", async () => {
+    const store = new InMemoryResearchContributorAccessStore();
+    let now = NOW;
+    const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET, now: () => now });
+    const key = service.accountKeyForSubject(SUBJECT);
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(false);
+    store.grantPrivateEntitlement({
+      entitlementId: "88888888-8888-4888-a888-888888888888", accountKey: key, status: "ACTIVE",
+      source: "OWNER_GRANTED", externalReferenceSha256: null, grantedAt: "2026-08-31T00:00:00.000Z",
+      expiresAt: "2026-09-02T00:00:00.000Z", revokedAt: null,
+    });
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(false);
+    await service.activatePaidPrivate(SUBJECT);
+    const before = await store.getAccount(key);
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(true);
+    now = "2026-09-02T00:00:00.000Z";
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(false);
+    expect(await store.getAccount(key)).toEqual(before);
   });
 
   it("fails paid-private mode closed without an entitlement and never contributes with one", async () => {
@@ -957,7 +1012,7 @@ describe("W109 opening preferences", () => {
     vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
     try {
       const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,length:"concise",subjects:{statistics:["median","confidence-interval"]}});
-      expect(JSON.stringify(await call())).not.toContain("AskRigor answer preferences.");
+      expect(JSON.stringify(await call())).not.toContain("This person's saved AskRigor answer preferences.");
       await service.acceptFreeContributor(SUBJECT,agreement());
       vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","");
       const before = await call();
@@ -1125,7 +1180,7 @@ it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W119 combined first inspe
     }
     expect(JSON.stringify(replies[0]).includes("Concise answers.")).toBe(enabled);
     expect(JSON.stringify(replies[0]).includes("knows median")).toBe(enabled);
-    expect(JSON.stringify(replies[1])).not.toContain("AskRigor answer preferences.");
+    expect(JSON.stringify(replies[1])).not.toContain("This person's saved AskRigor answer preferences.");
     expect(write).not.toHaveBeenCalled();
     const sizes=replies.map(r=>({text:r.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
       structured:Buffer.byteLength(JSON.stringify(r.structuredContent),"utf8"),total:clientResultBytes(r),wire:Buffer.byteLength(JSON.stringify(r),"utf8")}));

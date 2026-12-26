@@ -1,5 +1,7 @@
 import { continuationMarker, isOmittedYoutubeResult, isYoutubeResearchTool, storedArgumentFragment, storedResearchArguments,
-  storedResearchResult } from "./research-stored-result.js";
+  storedResearchResult, protectedStorageKeys, protectedReceiptPrefixes } from "./research-stored-result.js";
+import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
+import { protectedYoutubeHostInFragment } from "./research-storage-whole-value.js";
 import type { ResearchRecordGrouping } from "./research-record.js";
 import type { Pool } from "pg";
 import type { ResearchErrorLogApp, ResearchLogRoute, SignInLogFacts } from "./research-error-log.js";
@@ -8,6 +10,32 @@ export const FULL_CALL_LOG_PAYLOAD_BYTES = 256 * 1024;
 export const FULL_CALL_LOG_OPT_IN_DAILY_CALLS = 200;
 export const FULL_CALL_LOG_DEV_DAILY_CALLS = 2_000;
 export const FULL_CALL_LOG_TRUNCATED = "\n[AskRigor full call log: payload cut at the 256 KiB limit]";
+// This literal LF suffix cannot be introduced by a caller's JSON string. Only
+// the writer appends it, AFTER typed projection and auth scrubbing.
+export const PROJECTED_FULL_CALL_LOG_TRUNCATED = "\n[AskRigor storage projection v1]" + FULL_CALL_LOG_TRUNCATED;
+
+/** Preserve the cap exactly, without splitting a UTF-8 code point. */
+export function capProjectedFullCallPayload(text: string): string {
+  const bytes = Buffer.from(text);
+  if (bytes.length <= FULL_CALL_LOG_PAYLOAD_BYTES) return text;
+  let end = FULL_CALL_LOG_PAYLOAD_BYTES - Buffer.byteLength(PROJECTED_FULL_CALL_LOG_TRUNCATED);
+  while ((bytes[end]! & 0xc0) === 0x80) end--;
+  return bytes.subarray(0, end).toString("utf8") + PROJECTED_FULL_CALL_LOG_TRUNCATED;
+}
+
+/** Old mixed fragments have no provenance. Keep only those with no exact
+ * protected JSON key (including an escaped mirror), receipt prefix, or host.
+ * This is a conservative cut decision, not filtering free text in whole calls. */
+export function safeOrdinaryFullCallFragment(tool: string, text: string): boolean {
+  if (isYoutubeResearchTool(tool) || !text.endsWith(FULL_CALL_LOG_TRUNCATED)) return false;
+  if (text.endsWith(PROJECTED_FULL_CALL_LOG_TRUNCATED)) return true;
+  if (protectedReceiptPrefixes.some(prefix => text.includes(prefix)) || protectedYoutubeHostInFragment.test(text)) return false;
+  for (const key of protectedStorageKeys) {
+    // JSON.stringify writes these ASCII keys literally; nested JSON mirrors escape quotes.
+    if (new RegExp('(?:\\\\)?"' + key.replace(/[.*+?^$(){}|[\]\\]/gu, "\\$&") + '(?:\\\\)?"\\s*:', "u").test(text)) return false;
+  }
+  return true;
+}
 
 type LogDigests = Pick<ResearchRecordGrouping, "registration" | "targetDigest" | "receipts" | "conversationDigest">;
 type YoutubeLogFields = {
@@ -49,7 +77,7 @@ function legacyCutArguments(text: string): unknown {
   return null;
 }
 
-export function readYoutubeFullCallPayload(tool: string, text: string): YoutubeLogFields {
+export function readYoutubeFullCallPayload(tool: string, text: string, fingerprint?: ResearchInputFingerprint): YoutubeLogFields {
   const cut = text.endsWith(FULL_CALL_LOG_TRUNCATED);
   const json = cut ? text.slice(0, -FULL_CALL_LOG_TRUNCATED.length) : text;
   let payload: unknown;
@@ -57,8 +85,8 @@ export function readYoutubeFullCallPayload(tool: string, text: string): YoutubeL
     if (cut) {
       let args = legacyCutArguments(json);
       if (args === null && json.startsWith('{"arguments":')) {
-        const { marker } = storedArgumentFragment(tool, json.slice('{"arguments":'.length));
-        if (marker) args = { continuation_token: marker };
+        const recovered = storedArgumentFragment(tool, json.slice('{"arguments":'.length), fingerprint);
+        if (recovered.text) args = JSON.parse(recovered.text);
       }
       return { arguments: args, result: null, grouping: {}, cut };
     }
@@ -69,24 +97,24 @@ export function readYoutubeFullCallPayload(tool: string, text: string): YoutubeL
   }
   const marked = isOmittedYoutubeResult(payload.result);
   const prefix = marked && cut && typeof payload.arguments_fragment === "string"
-    ? storedArgumentFragment(tool, payload.arguments_fragment) : undefined;
-  const args = payload.arguments ?? (prefix?.marker ? { continuation_token: prefix.marker } : null);
+    ? storedArgumentFragment(tool, payload.arguments_fragment, fingerprint) : undefined;
+  const args = payload.arguments ?? (prefix?.text ? JSON.parse(prefix.text) : null);
   return { arguments: args, result: payload.result, cut, grouping: marked ? logDigests(payload.grouping) : {},
     ...(prefix ? { arguments_fragment: prefix.text } : {}) };
 }
 
 /** Keep the marker and server-derived digests readable even if the diagnostic cap cuts the request. */
-export function youtubeFullCallPayload(tool: string, fields: YoutubeLogFields, errorCode?: string): string {
-  const result = storedResearchResult(tool, fields.result, errorCode);
+export function youtubeFullCallPayload(tool: string, fields: YoutubeLogFields, errorCode?: string, fingerprint?: ResearchInputFingerprint): string {
+  const result = storedResearchResult(tool, fields.result, errorCode, fingerprint);
   const header = { result, grouping: logDigests(fields.grouping) };
-  const args = storedResearchArguments(tool, fields.arguments);
+  const args = storedResearchArguments(tool, fields.arguments, undefined, fingerprint);
   const whole = JSON.stringify({ ...header, arguments: args });
   if (!fields.cut && Buffer.byteLength(whole) <= FULL_CALL_LOG_PAYLOAD_BYTES) return whole;
   if (fields.cut && fields.arguments_fragment === undefined && args !== null && Buffer.byteLength(whole + FULL_CALL_LOG_TRUNCATED) <= FULL_CALL_LOG_PAYLOAD_BYTES) {
     return whole + FULL_CALL_LOG_TRUNCATED;
   }
   // Keep the whole fingerprint even when a preceding argument alone exhausts the budget.
-  const prefix = fields.arguments_fragment === undefined ? undefined : storedArgumentFragment(tool, fields.arguments_fragment);
+  const prefix = fields.arguments_fragment === undefined ? undefined : storedArgumentFragment(tool, fields.arguments_fragment, fingerprint);
   const marker = continuationMarker(tool, args) ?? prefix?.marker;
   const cutArgs = marker ? { continuation_token: marker } : null;
   const fragment = prefix?.text ?? (args === null ? "" : JSON.stringify(args));
@@ -104,6 +132,20 @@ export function youtubeFullCallPayload(tool: string, fields: YoutubeLogFields, e
     else high = mid - 1;
   }
   return encode(low);
+}
+
+/** Re-project direct appends and historical records before writing. An incomplete old member is never kept. */
+export function storedFullCallPayload(tool: string, text: string, errorCode?: string, fingerprint?: ResearchInputFingerprint): string {
+  if (safeOrdinaryFullCallFragment(tool, text)) return text;
+  const parsed = readYoutubeFullCallPayload(tool, text, fingerprint);
+  if (isYoutubeResearchTool(tool)) return youtubeFullCallPayload(tool, parsed, errorCode, fingerprint);
+  const args = storedResearchArguments(tool, parsed.arguments, undefined, fingerprint);
+  const result = parsed.cut && parsed.result === null
+    ? { omitted: "incomplete_full_call_payload" } : storedResearchResult(tool, parsed.result, errorCode, fingerprint, parsed.arguments);
+  const stored = JSON.stringify({ arguments: args, result });
+  if (Buffer.byteLength(stored) + (parsed.cut ? Buffer.byteLength(FULL_CALL_LOG_TRUNCATED) : 0) <= FULL_CALL_LOG_PAYLOAD_BYTES)
+    return stored + (parsed.cut ? FULL_CALL_LOG_TRUNCATED : "");
+  return capProjectedFullCallPayload(stored + (parsed.cut ? FULL_CALL_LOG_TRUNCATED : ""));
 }
 
 export interface ResearchFullCallLogEntry {
@@ -127,14 +169,14 @@ export interface ResearchFullCallLogStore {
 }
 
 export class PostgresResearchFullCallLogStore implements ResearchFullCallLogStore {
-  constructor(private readonly pool: Pool, private readonly schema = "living_evidence") {
+  constructor(private readonly pool: Pool, private readonly schema = "living_evidence", private readonly storageFingerprintSecret?: Uint8Array) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
   }
 
   async record(entry: ResearchFullCallLogEntry, enabledByDefault: boolean): Promise<boolean> {
     const cap = enabledByDefault ? FULL_CALL_LOG_DEV_DAILY_CALLS : FULL_CALL_LOG_OPT_IN_DAILY_CALLS;
-    const payload = isYoutubeResearchTool(entry.tool)
-      ? youtubeFullCallPayload(entry.tool, readYoutubeFullCallPayload(entry.tool, entry.payload), entry.error_code) : entry.payload;
+    const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, entry.account_key);
+    const payload = storedFullCallPayload(entry.tool, entry.payload, entry.error_code, fingerprint);
     const values: unknown[] = [entry.account_key, enabledByDefault, entry.received_at, entry.duration_ms, entry.route,
       entry.app, entry.tool, entry.outcome, entry.error_code ?? null, entry.sign_in ?? null, payload, cap];
     const link = entry.call_id === undefined ? "" : ",$13::uuid";

@@ -89,6 +89,26 @@
       ]
     },
     {
+      "id": "account-request-limits",
+      "setting": null,
+      "modes": null,
+      "who": "dev",
+      "gates": "The existing development-account list selects the higher request ceiling without a database lookup; all other verified accounts receive their server-determined free or active paid-private ceiling.",
+      "owner_answer": "Owner answer 586 1c 2a, 26 Dec 2026 at 08:22 UTC, replacing 579b (docs/design-decisions/releases.md#request-limits-by-account-kind).",
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": "Review and rehearse the accepted account limits before the authorized release.",
+      "next_step_due": "2026-12-27",
+      "note": "Draft only, intentionally different account ceilings, not a trial or a new setting. The existing development list is unchanged.",
+      "code": [
+        "apps/research-mcp/src/server.ts#accountKinds",
+        "apps/research-mcp/src/config.ts#MCP_REQUEST_LIMITS",
+        "apps/research-mcp/src/account-request-limit.ts#createAccountKindCache",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#freeAccountGuidance"
+      ]
+    },
+    {
       "id": "relevant-instructions",
       "setting": "ASKRIGOR_RELEVANT_INSTRUCTIONS",
       "modes": ["dev"],
@@ -965,6 +985,45 @@
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_PAGES",
         "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_PAGES"
+      ]
+    },
+    {
+      "id": "atlas-reader-pages",
+      "setting": "ASKRIGOR_ATLAS_READER_PAGES",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Use the reviewed reader layout only when explicitly enabled; otherwise keep the existing Atlas pages.",
+      "owner_answer": "Owner answers 340c, 350a and 451c (docs/design-decisions/atlas.md#atlas-reader-pages)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Complete the draft gates and obtain the owner's separate release decision.",
+      "next_step_due": null,
+      "note": "Off by default; not released or enabled.",
+      "code": [
+        "apps/research-mcp/src/config.ts#atlasReaderPagesEnabledFromEnv",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_READER_PAGES"
+      ]
+    },
+    {
+      "id": "atlas-traditions",
+      "setting": "ASKRIGOR_ATLAS_TRADITIONS",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Both Traditions and reader pages enabled; at least three distinct eligible public reader findings per section. Reviewer-only labels do not publish findings.",
+      "owner_answer": "Owner answers 403 (1b, 2a), 406 and 407b (docs/design-decisions/atlas.md#atlas-traditions)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Obtain the owner's separate release decision after first findings are reviewed, bound and labelled.",
+      "next_step_due": null,
+      "note": "Off by default; no production labels or settings changed.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_TRADITIONS"
       ]
     },
     {

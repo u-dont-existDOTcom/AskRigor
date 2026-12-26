@@ -51,6 +51,14 @@ jobs:
       - name: Run deterministic verification
         run: npm run verify
 
+      - name: Run Atlas person reading PostgreSQL checks in a separate database
+        env:
+          PGPASSWORD: ci-only-password
+          ASKRIGOR_PERSON_PG_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_person_readings_ci
+        run: |
+          createdb -h 127.0.0.1 -p 5432 -U askrigor_ci askrigor_person_readings_ci
+          npm run test:run -- tests/atlas-person-claims.postgres.test.ts
+
       - name: Run PostgreSQL living-evidence acceptance and fixture pilot
         env:
           DATABASE_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_living_evidence

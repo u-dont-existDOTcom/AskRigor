@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 279a (9 Nov 2026), from the owner's report AskRigor#434: research the person can steer. The framing goes
 // with the plain answer, a quick screen ends in a numbered menu of next tasks with times, and each account sets its
 // research style once. Nothing here blocks research: AskRigor's results say what to do next.
@@ -21,6 +22,7 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RESEARCH_USE_SCOPE, createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { WHAT_STOPS_TEXT } from "../apps/research-mcp/src/findings-ledger.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import {
@@ -303,7 +305,7 @@ describe("the research style each account sets once (owner answer 279a)", () => 
     const set = await manage({ action: "set_research_steering", later_inputs: { researchSteering: { style: "autonomous",
       checkBackMinutes: 20 } } });
     expect(set.isError).not.toBe(true);
-    expect(set.structuredContent).toEqual({ ok: true, steering: { style: "autonomous", checkBackMinutes: 20,
+    expect(withoutGuidanceField(set.structuredContent!)).toEqual({ ok: true, steering: { style: "autonomous", checkBackMinutes: 20,
       adjustmentDetail: "flagged" } });
     expect(text(set)).toContain("Research style: autonomous (goes on through the research and reports as it goes), " +
       "checking back after 20 minutes; for what key observational studies adjusted for, only adjustments that look " +
@@ -490,6 +492,27 @@ const TASKS: ResearchMenuInput["tasks"] = [
 ];
 const menu = (overrides: Partial<ResearchMenuInput> = {}): ResearchMenuInput =>
   ({ research_target: TARGET, tasks: TASKS, ...overrides });
+
+describe("Atlas classification instructions (owner answer 567a)", () => {
+  it.each(["/mcp", "/mcp/claude"] as const)("only gives the full instructions on the first eligible menu: %s", async surface => {
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "enabled");
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect(surface, "auth0|person");
+    const inspect = await manage({ action: "inspect" });
+    expect(text(inspect)).not.toContain(ATLAS_CLASSIFICATION_GUIDANCE);
+    const plan = (overrides: Partial<ResearchMenuInput> = {}) => manage({
+      action: "plan_research", later_inputs: { researchMenu: menu({ steering_could_help: false, ...overrides }) },
+    });
+    const initial = await plan();
+    expect(initial.structuredContent?.atlas_classification_guidance).toBe(ATLAS_CLASSIFICATION_GUIDANCE);
+    expect(initial.content.filter(part => part.text === ATLAS_CLASSIFICATION_GUIDANCE)).toHaveLength(0);
+    expect((await plan({ done: [1] })).structuredContent).not.toHaveProperty("atlas_classification_guidance");
+    await service.setFindingsSave("auth0|person", false);
+    expect((await plan()).structuredContent).not.toHaveProperty("atlas_classification_guidance");
+  });
+});
 
 describe("balanced research goes on as asked (owner answer 304a)", () => {
   it("signs every task field and the receipt under a key distinct from the menu digest", () => {

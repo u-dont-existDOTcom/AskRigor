@@ -1,4 +1,5 @@
 // Owner answer 195: these checks advise the model; only the five named integrity checks block.
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { heldFor } from "../apps/research-mcp/src/askrigor-holds.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
@@ -753,7 +754,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect(registered.isError).not.toBe(true);
     const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
     // 11 Nov 2026: with the next step as a runtime field (whether to ask the person and end the turn, or go on).
-    expect(registered.structuredContent).toEqual({
+    expect(withoutGuidanceField(registered.structuredContent!)).toEqual({
       ok: true, plainAnswer: { requested: true, note: true, claims: 2 }, research_receipt: receipt,
       next_step: expect.any(String),
       menu_outline: expect.objectContaining({ researchMenu: expect.objectContaining({

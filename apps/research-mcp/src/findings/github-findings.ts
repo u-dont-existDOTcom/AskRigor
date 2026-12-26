@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { ATLAS_CALLER_READINGS_SENTENCE } from "@askrigor/evidence-repository";
 
 import {
@@ -43,6 +44,8 @@ export const UNSAVED_CARD_LABEL = "unsaved-card";
 
 export interface GitHubFindingsSubmission {
   record: FindingsRecord;
+  /** For a declaration, confirm an existing card has the exact same kept findings. */
+  checkClassificationIdentity?: true;
   fingerprint: string;
   /** sha256 of the finalization receipt the save came with. */
   receiptSha256: string;
@@ -67,6 +70,7 @@ export interface GitHubFindingsQueueResult {
   occurrenceCount: number;
   /** A repeated save on the original card’s own research thread, not a later occurrence’s thread. */
   ownExistingCard?: true;
+  classificationIdentityMismatch?: true;
   /** How many of the thread's earlier open cards this save replaced. */
   replaced: number;
   /** The issue numbers of the cards this save replaced, ascending. */
@@ -147,6 +151,7 @@ interface OpenCard {
   /** Whether the issue carries the set-aside label. */
   setAside: boolean;
   metadata: CardMetadata;
+  body: string;
 }
 
 const HEX_64 = /^[a-f0-9]{64}$/u;
@@ -333,8 +338,21 @@ export class GitHubFindingsQueue {
       }
     }
     replacedCards.sort((left, right) => left - right);
+    let classificationIdentityMismatch = false;
+    if (same !== undefined && input.checkClassificationIdentity) {
+      // A duplicate fingerprint sorts claims and ignores the rest of the original card. Never attach a declaration
+      // to a different card or to a kept ordinal that the original receipt did not save.
+      try {
+        const { parseFindingsRecordBody } = await import("./github-findings-review.js");
+        const prior = parseFindingsRecordBody(same.body, "card");
+        classificationIdentityMismatch = prior === undefined || prior === "tampered" ||
+          prior.record.card_sha256 !== input.record.card_sha256 ||
+          !isDeepStrictEqual(prior.record.card.findings, input.record.card.findings);
+      } catch { classificationIdentityMismatch = true; }
+    }
     return {
       ...saved,
+      ...(classificationIdentityMismatch ? { classificationIdentityMismatch: true as const } : {}),
       ...(saved.kind === "existing" && same?.metadata.thread === input.thread ? { ownExistingCard: true as const } : {}),
       replaced: replacedCards.length,
       replacedCards,
@@ -369,6 +387,7 @@ export class GitHubFindingsQueue {
           beyondQuickAnswer: labeled(BEYOND_QUICK_ANSWER_LABEL),
           setAside: labeled(SET_ASIDE_LABEL),
           metadata,
+          body: issue.body,
         });
       }
       if (response.length < 100) break;

@@ -704,6 +704,32 @@ The coordinator must create that label in the repository before it can be used.
   lesson-consent safe failure, and remaining editor/UI fields retained as
   pending rather than inferred from server evidence
 
+## Evidence-methods research — historical audit
+
+The 21 reviewed notes from #640 (December 5–7) document the comparison of the Users' Guides, meta-analysis and causal-inference methods with AskRigor's earlier rules. Each memo dates its original claims and records its December 26 cross-check against #841 and #829, including later decisions that replaced proposals. These are research records, not controlling instructions or evidence of release.
+
+- [Evidence memo 01 — book inventory and ROBINS-I/GRADE dispute](research/users-guides-methodology-audit/01-evidence-and-contradictions.md): resource 4 inventory, chapter map, primary-source chronology, Guyatt/GRADE positions, ROBINS-I V1/V2 scope and misuse, provisional contradiction register.
+- [Evidence memo 02 — current Cochrane/GRADE and meta-analysis conflicts](research/users-guides-methodology-audit/02-current-guidance-and-meta-analysis-conflicts.md): current version/access notes, dual GRADE pathways for NRSI, Borenstein versus Cochrane on model choice, ROB-ME, heterogeneity, thresholds, QUADAS-3 and resource 5 access.
+- [Evidence memo 03 — Users' Guides chapter review and HRP crosswalk](research/users-guides-methodology-audit/03-users-guides-chapter-review-and-hrp-crosswalk.md): 18-chapter analysis, HRP strengths, tensions, stale tools and proposed but unapproved gaps.
+- [Evidence memo 04 — individual-response spread rule audit](research/users-guides-methodology-audit/04-spread-of-individual-results-causal-audit.md): review of HRP SpreadOfIndividualResults against the didgeridoo RCT, potential-outcomes identifiability, and 2024 bounds on treatment-effect heterogeneity.
+- [Evidence memo 05 — Introduction to Meta-Analysis detailed review](research/users-guides-methodology-audit/05-introduction-to-meta-analysis-detailed-review.md): chapter-level review of the attached second edition, including unlisted supplemental chapters 50–52, internal inconsistencies, model-choice and publication-bias cautions, dependent effect sizes, and HRP gaps.
+- [Evidence memo 04a — treatment-response heterogeneity dispute](research/users-guides-methodology-audit/04-treatment-response-heterogeneity-and-hrp-rule-audit.md): balanced comparison of SD_IR, SD_D/potential-outcomes bounds, the 2025 critique and 2026 response/reply, and proposed HRP correction.
+- [Evidence memo 05a — random-effects and heterogeneity guidance](research/users-guides-methodology-audit/05-random-effects-and-heterogeneity-guidance-conflicts.md): detailed Borenstein/Cochrane comparison, I², prediction intervals, meta-regression and current HRP alignment.
+- [Evidence memo 06 — Hernán & Robins causal inference crosswalk](research/users-guides-methodology-audit/06-hernan-robins-causal-inference-and-hrp-crosswalk.md): source/version limitations, identification assumptions, target trials, and HRP comparison.
+- [Evidence memo 07 — ROBINS-I, Core GRADE and pragmatic pathways](research/users-guides-methodology-audit/07-robins-i-core-grade-and-pragmatic-pathways.md): Guyatt's exact position, current GRADE dual pathway, ROBINS-I V2 draft and Penn CEP adaptation.
+- [Evidence memo 08 — noninferiority appraisal gap](research/users-guides-methodology-audit/08-noninferiority-and-estimand-appraisal-gap.md): HRP gap analysis against Users' Guides Chapter 7, ICH E10, FDA guidance, ICH E9(R1) and CONSORT extension.
+- [Evidence memo 09 — decision log and open questions](research/users-guides-methodology-audit/09-decision-log-and-open-questions.md): provisional retain/adapt/reject/defer decisions, cross-resource contradictions, source-access limits, and the AskRigor planning action that cleared the earlier blocker.
+- [Recovery note 00 — prior review persistence](research/users-guides-methodology-audit/00-prior-review-recovery-and-persistence.md): records that the earlier Users' Guides review had no verifiable GitHub artifact and documents the reconstruction.
+- [Evidence memo 09a — design-specific risk-of-bias tool map](research/users-guides-methodology-audit/09-design-specific-risk-of-bias-tool-map.md): routes intervention effects, exposure effects, diagnosis and prognosis to appropriate tools; compares ROBINS-I, ROBINS-E, Newcastle-Ottawa and QUADAS versions.
+- [Evidence memo 10 — dependent effect sizes and unit of analysis](research/users-guides-methodology-audit/10-dependent-effect-sizes-and-unit-of-analysis.md): repeated outcomes/timepoints, multi-arm shared controls, clusters, crossovers and current Cochrane/HRP coverage.
+- [Evidence memo 11 — effect-size metrics and precision](research/users-guides-methodology-audit/11-effect-size-metrics-conversion-and-precision.md): Chapters 3–9 of Borenstein, including conversion assumptions, OR/RR distinctions and precision versus validity.
+- [Evidence memo 12 — fixed-effect terminology](research/users-guides-methodology-audit/12-fixed-effect-fixed-effects-terminology.md): distinguishes common-effect, fixed-effect, fixed-effects and random-effects estimands.
+- [Evidence memo 13 — synthesis, Simpson's paradox and further methods](research/users-guides-methodology-audit/13-effect-size-synthesis-simpsons-paradox-and-further-methods.md): Chapters 36–43, p-value methods, rare events, Bayesian synthesis and psychometric methods.
+- [Evidence memo 14 — reporting, cumulative analysis and software COI](research/users-guides-methodology-audit/14-reporting-cumulative-analysis-criticisms-and-software-coi.md): Chapters 44–49, synthesis purpose, reporting, cumulative evidence, meta-analysis criticisms and CMA financial disclosure.
+- [Evidence memo 15 — synthesis without meta-analysis (SWiM)](research/users-guides-methodology-audit/15-synthesis-without-meta-analysis-SWiM.md): distinguishes unstructured narrative/vote counting from rigorous structured synthesis when quantitative pooling is inappropriate.
+- [Evidence memo 16 — synthetic regression tests and current causal-inference crosswalk](research/users-guides-methodology-audit/16-synthetic-regression-tests-and-current-causal-inference-crosswalk.md): ten worked assertions, the current What If source boundary and the HRP causal-method crosswalk.
+- [Evidence memo 17 — multiverse analysis and analytic flexibility](research/users-guides-methodology-audit/17-multiverse-analysis-and-analytic-flexibility.md): maps defensible analysis choices, dependence and inference, and AskRigor's current coverage and remaining gaps.
+
 ## Privacy
 
 - `living-evidence-source-storage-policy.md`: approved isolated-pilot and
@@ -875,3 +901,5 @@ Current owner requirements and verified code/evidence outrank stale plans or sum
 ## Task-mode integration
 
 - `superpowers/plans/2026-09-30-task-mode-integration.md`: portable task/capability routing, exact source preservation, and separate memory, source, and deployment boundaries.
+
+- [Atlas Traditions reviewer guide](atlas-traditions-review.md) — the public-finding prerequisite, version-bound labels and comparison edits.

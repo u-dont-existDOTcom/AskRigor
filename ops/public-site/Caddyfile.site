@@ -72,6 +72,13 @@ askrigor.com {
 		file_server
 	}
 
+	# The self-test guide uses the trailing slash in every answer link.
+	redir /test-it-yourself /test-it-yourself/ permanent
+	handle /test-it-yourself/ {
+		rewrite * /test-it-yourself/index.html
+		file_server
+	}
+
 	handle /how-well-it-works {
 		rewrite * /how-well-it-works/index.html
 		file_server

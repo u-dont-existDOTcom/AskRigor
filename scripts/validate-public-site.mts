@@ -167,6 +167,12 @@ const pageRequirements = [
     fragments: ["<h1>How well AskRigor catches errors</h1>", "<h2>What this means for you</h2>"]
   },
   {
+    path: "test-it-yourself/index.html",
+    title: "Testing a remedy on yourself: a fair test | AskRigor",
+    canonical: "https://askrigor.com/test-it-yourself/",
+    fragments: ['<h1>Testing a remedy on yourself: a fair test</h1>', 'id="self-test-safety"', 'id="self-test-steps"', 'id="note-21"']
+  },
+  {
     // The cautions the owner approved for the "How to research" page (owner answer 365 1a, Inbox 19 Nov 2026): the
     // draft's page text word for word, every number linked to its source.
     path: "how-to-research/index.html",

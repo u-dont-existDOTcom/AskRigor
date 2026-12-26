@@ -62,6 +62,8 @@ export interface OwnAccountInput {
   shown: (quote: string) => boolean;
   /** later_inputs.source_reading's entries, as given. */
   entries: readonly { source: string; reading: string; quote: string }[];
+  /** Fields that disagreed in an entry discarded by the gate, matched to the exact link or marker. */
+  readingConflict?: (source: string) => ReadonlySet<string> | undefined;
   /** Whether an entry's source names a key source, as the gate matches key_sources' ids. */
   keySource?: (source: string) => boolean;
   /** The Atlas's public origin (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, by default https://askrigor.com). */
@@ -197,7 +199,10 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
       missing.push(rule`${source.slice(0, 160)}… (address exceeds ${SOURCE_READING_LIMITS.linkCharacters} characters; use a shorter exact source link in answer_draft)`);
       continue;
     }
-    missing.push(given.length === 0 ? rule`${source}` : rule`${source} (its entry's quote is not in the answer)`);
+    const fields = input.readingConflict?.(source);
+    missing.push(fields !== undefined
+      ? rule`${source} (source_reading: ${[...fields].sort().join("; ")} disagree; all its entries were set aside)`
+      : given.length === 0 ? rule`${source}` : rule`${source} (its entry's quote is not in the answer)`);
   }
   // An own-account entry for a source AskRigor has a record of, for a key source named by its id, or for one the draft
   // doesn't hold, is a note: the result already names the words for a recorded source and for a key source (the review

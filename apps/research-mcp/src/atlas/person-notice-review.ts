@@ -54,7 +54,7 @@ const KIND_WORDS: Readonly<Record<AtlasPersonNotice["kind"], string>> = {
   legal: "a legal letter or a request about personal data",
   dispute: "a dispute of a claim about a named person",
   refusal: "the reading refused a finding",
-  parked: "a finding's reading was parked after three failures, so it is not shown",
+  parked: "a finding's reading was parked after three ordinary attempts, or four when the first included tags, so it is not shown",
   recheck: "a claim was taken off or disputed on a finding the owner checked",
 };
 

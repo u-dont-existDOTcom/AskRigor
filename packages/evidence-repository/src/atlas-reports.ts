@@ -1,3 +1,4 @@
+import { isLegacyHealthPlace, validReportReaderPlaces, type ReportReaderPlaces } from "./atlas-reader-place-keys.js";
 import type { Pool } from "pg";
 
 import { assertSafeAtlasSchema, atlasPool, type PostgresAtlasStoreOptions } from "./atlas-findings.js";
@@ -70,6 +71,8 @@ export interface AtlasReportDecision {
   /** With publish and publish_with_warning only: where it sits. */
   categoryKey: string | null;
   subcategoryKey: string | null;
+  /** Reader-on verdict: explicit problem and kind, independent of the old home. */
+  readerPlaces?: ReportReaderPlaces;
   at: string;
 }
 
@@ -177,7 +180,8 @@ function checkDecision(decision: AtlasReportDecision): void {
     (categoryKey === null || KEY.test(categoryKey)) && (subcategoryKey === null || KEY.test(subcategoryKey)) &&
     (research === null || (typeof research === "object" && !Array.isArray(research) &&
       new TextEncoder().encode(JSON.stringify(research)).length <= ATLAS_REPORT_RESEARCH_MAX_BYTES)) &&
-    validAt(at);
+    validAt(at) && (decision.readerPlaces === undefined || (publishes && categoryKey === "health" &&
+      isLegacyHealthPlace(subcategoryKey) && validReportReaderPlaces(decision.readerPlaces)));
   if (!valid) throw invalid();
 }
 
@@ -307,6 +311,7 @@ export class InMemoryAtlasReports implements AtlasReportStore, AtlasReportReview
     if (row.state === "published") {
       await this.placements?.setPlacements([{ itemNumber: decision.publicId, categoryKey: decision.categoryKey,
         subcategoryKey: decision.subcategoryKey }], at);
+      if (decision.readerPlaces !== undefined) this.placements?.setReportReaderPlaces(decision.publicId,decision.readerPlaces);
     }
     return row.state;
   }
@@ -500,12 +505,13 @@ export class PostgresAtlasReportReviewStore implements AtlasReportReviewStore {
 
   async decideReport(decision: AtlasReportDecision): Promise<AtlasReportState | null> {
     checkDecision(decision);
+    const places = decision.readerPlaces;
     const rows = await call<{ report_state: AtlasReportState }>(this.pool,
-      `SELECT report_state FROM ${this.schema}.decide_atlas_report($1::text, $2::text, $3::text, $4::text, $5::jsonb,
-         $6::text, $7::text, $8::timestamptz)`,
+      `SELECT report_state FROM ${this.schema}.${places === undefined ? "decide_atlas_report" : "decide_atlas_report_with_reader_places"}
+        ($1::text, $2::text, $3::text, $4::text, $5::jsonb, $6::text, $7::text, $8::timestamptz${places === undefined ? "" : ", $9::text, $10::text"})`,
       [decision.publicId, decision.verdict, decision.aiWarning, decision.reason,
         decision.research === null ? null : JSON.stringify(decision.research), decision.categoryKey,
-        decision.subcategoryKey, decision.at]);
+        decision.subcategoryKey, decision.at, ...(places === undefined ? [] : [places.problem,places.kind])]);
     return rows[0]?.report_state ?? null;
   }
 }

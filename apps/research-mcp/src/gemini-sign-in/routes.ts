@@ -10,7 +10,7 @@ import {
 } from "../account-terms/decision.js";
 import { answeredPage } from "../account-terms/pages.js";
 import type { TermsAnswer } from "../account-terms/tokens.js";
-import { cookieHeader, readCookie, readForm, sameSitePost } from "../atlas/participation.js";
+import { AtlasFormError, cookieHeader, readCookie, readForm, sameSitePost } from "../atlas/participation.js";
 import type { TokenBucketLimiter } from "../rate-limit.js";
 import { GEMINI_ISSUER_PATH, GEMINI_RESOURCE_PATH, GEMINI_SCOPE } from "./config.js";
 import {
@@ -209,7 +209,11 @@ export function createGeminiSignInRoutes(
     let form: URLSearchParams;
     try {
       form = await readForm(request);
-    } catch {
+    } catch (error) {
+      if (error instanceof AtlasFormError && error.status === 408) {
+        response.setHeader("connection", "close");
+        return fail(response, 408, "invalid_request");
+      }
       return fail(response, 400, "invalid_request");
     }
     pinHeaders(request);
@@ -281,7 +285,11 @@ export function createGeminiSignInRoutes(
     let form: URLSearchParams;
     try {
       form = await readForm(request);
-    } catch {
+    } catch (error) {
+      if (error instanceof AtlasFormError && error.status === 408) {
+        response.setHeader("connection", "close");
+        return fail(response, 408, "invalid_request");
+      }
       return fail(response, 400, "invalid_request");
     }
     pinHeaders(request);

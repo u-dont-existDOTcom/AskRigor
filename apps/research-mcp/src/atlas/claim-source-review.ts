@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import { z } from "zod";
 import { ATLAS_CLAIM_SOURCE_NAMES, type AtlasClaimSourceStore } from "@askrigor/evidence-repository";
 import type { AtlasReviewResult } from "../findings/atlas-review.js";
@@ -12,8 +13,12 @@ const detailSchema = z.object({place:exact(2000),words:exact(4000),part:exact(40
 const sourceSchema = linkSchema.extend(detailSchema.shape);
 export const CLAIM_SOURCE_GUIDANCE = "Every claim in the sentence needs a source; otherwise leave the warning. " +
   "Never record an accusation of wrongdoing, whatever kind the reading gave it. These are the reviewer's judgments.";
+export const claimSourcePageCursorSchema = z.object({
+  mode:z.enum(["rows","details"]),viewSha256:z.string().regex(/^[a-f0-9]{64}$/u),
+  offset:z.number().int().positive().max(Number.MAX_SAFE_INTEGER),check:z.string().regex(/^[a-f0-9]{8}$/u),
+}).strict();
 export const claimSourceInputSchema = z.object({
-  publicationNumber:exact(32),sentence:exact(4000).optional(),sentenceKey:z.string().regex(/^[a-f0-9]{64}$/u).optional(),
+  publicationNumber:exact(32).optional(),page:claimSourcePageCursorSchema.optional(),sentence:exact(4000).optional(),sentenceKey:z.string().regex(/^[a-f0-9]{64}$/u).optional(),
   sources:z.array(sourceSchema).min(1).max(4).optional(),
 }).strict();
 export type ClaimSourceInput = z.infer<typeof claimSourceInputSchema>;
@@ -25,6 +30,19 @@ const historySchema = z.object({
 }).strict();
 export const claimSourceHistorySchema = z.array(historySchema);
 export type ClaimSourceHistory = z.infer<typeof claimSourceHistorySchema>;
+export const claimSourceRowsSchema = z.array(historySchema.pick({
+  recordNumber:true,publicationNumber:true,sentenceKey:true,recordedAt:true,endedAt:true,applies:true,reason:true,
+}).extend({sourceNames:z.array(z.enum(ATLAS_CLAIM_SOURCE_NAMES))}).strict());
+export type ClaimSourceRows = z.infer<typeof claimSourceRowsSchema>;
+export const claimSourcePageSchema = z.object({
+  mode:z.enum(["rows","details"]),publicationNumber:exact(32).optional(),total:z.number().int().nonnegative(),viewSha256:z.string().regex(/^[a-f0-9]{64}$/u),
+  start:z.number().int().nonnegative(),endExclusive:z.number().int().nonnegative(),totalUnits:z.number().int().nonnegative(),
+  json:z.string().min(1).optional(),guidance:z.string(),
+  next:claimSourcePageCursorSchema.optional(),
+  nextCall:z.object({action:z.literal("list_claim_sources"),later_inputs:z.object({
+    claimSource:z.object({publicationNumber:exact(32).optional(),page:claimSourcePageCursorSchema}).strict(),
+  }).strict()}).strict().optional(),
+}).strict();
 
 export interface ClaimSourceReviewDependencies {
   store:AtlasClaimSourceStore;
@@ -32,7 +50,7 @@ export interface ClaimSourceReviewDependencies {
   load(publicationNumber:string):Promise<AtlasFindingModel|undefined>;
 }
 const refused = (reason: string): AtlasReviewResult => ({
-  ok:false,text:`Nothing was recorded: ${reason}. ${CLAIM_SOURCE_GUIDANCE}`,
+  ok:false,text:`Nothing was recorded: ${reason}. ${guidancePart(CLAIM_SOURCE_GUIDANCE)}`,
   error:{code:"invalid_request",message:reason},
 });
 const P = /^P-[1-9][0-9]{3,}$/u;
@@ -40,8 +58,12 @@ const P = /^P-[1-9][0-9]{3,}$/u;
 export async function reviewClaimSource(deps: ClaimSourceReviewDependencies, action: ClaimSourceAction,
   input: ClaimSourceInput | undefined, now: Date): Promise<AtlasReviewResult> {
   if (action === "list_claim_sources") {
-    if (input !== undefined) return refused("list_claim_sources takes no claimSource");
-    const records = await deps.store.listClaimSources();
+    if (input?.sentence !== undefined || input?.sentenceKey !== undefined || input?.sources !== undefined ||
+        (input?.publicationNumber !== undefined && !P.test(input.publicationNumber))) {
+      return refused("list_claim_sources takes only a P-number and/or its returned page marker");
+    }
+    const records = (await deps.store.listClaimSources()).filter(record =>
+      input?.publicationNumber === undefined || record.publicationNumber === input.publicationNumber);
     const pages = new Map<string,AtlasFindingModel|undefined>();
     const results: ClaimSourceHistory = [];
     for (const record of records) {
@@ -53,9 +75,18 @@ export async function reviewClaimSource(deps: ClaimSourceReviewDependencies, act
       const reason = claimSourceProblem(record,item);
       results.push({...record,applies:reason===null,reason});
     }
-    return {ok:true,text:`${results.length} claim source records, active and ended. ${CLAIM_SOURCE_GUIDANCE}`,claimSources:results};
+    // Keep applicable records first, temporarily inapplicable records next, and definitively ended ones last.
+    const rank = (record: ClaimSourceHistory[number]) => record.applies ? 0 : record.endedAt === null ? 1 : 2;
+    results.sort((a,b)=>rank(a)-rank(b)||a.recordNumber-b.recordNumber);
+    const text = `${results.length} claim source records, active and ended. ${guidancePart(CLAIM_SOURCE_GUIDANCE)}`;
+    if (input?.publicationNumber !== undefined) return {ok:true,text,claimSourceDetails:results};
+    // The unfiltered view never returns the private words, locations, exact confirmed parts or links.
+    const rows:ClaimSourceRows = results.map(({recordNumber,publicationNumber,sentenceKey,recordedAt,endedAt,applies,reason,sources}) =>
+      ({recordNumber,publicationNumber,sentenceKey,recordedAt,endedAt,applies,reason,sourceNames:sources.map(s=>s.name)}));
+    return {ok:true,text,claimSources:rows};
   }
-  if (input === undefined || !P.test(input.publicationNumber)) return refused("a P-number is required");
+  if (input?.publicationNumber === undefined || !P.test(input.publicationNumber)) return refused("a P-number is required");
+  if (input.page !== undefined) return refused("page markers are only for list_claim_sources");
   if (action === "remove_claim_source") {
     if (input.sentenceKey === undefined || input.sentence !== undefined || input.sources !== undefined) {
       return refused("remove_claim_source needs the P-number and sentenceKey from list_claim_sources");
@@ -87,5 +118,5 @@ export async function reviewClaimSource(deps: ClaimSourceReviewDependencies, act
       removed_or_disputed:"sentence is removed or disputed, including waiting reports"};
     return refused(reasons[result] ?? "the record was refused");
   }
-  return {ok:true,text:`${result==="recorded"?"Source record saved":"Identical source record unchanged; its original date stays"}. ${CLAIM_SOURCE_GUIDANCE}`};
+  return {ok:true,text:`${result==="recorded"?"Source record saved":"Identical source record unchanged; its original date stays"}. ${guidancePart(CLAIM_SOURCE_GUIDANCE)}`};
 }

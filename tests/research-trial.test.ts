@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answers 413a and 412a, and promise P90 (24 November 2026): three changes to research, each behind a switch of its
 // own, and a test window that turns any of them on for one dev account for at most two hours, in memory only, so the same
 // question can be asked with the change and without it. Off by default: every text and result is then as before. Owner
@@ -361,7 +362,7 @@ describe("a switch in mode trial", () => {
     expect(said(during).replace(claimAccountingRequest, ordinaryRequest)).toBe(said(before));
     expect(during.structuredContent?.plain_answer_request).toBe(claimAccountingRequest);
     expect({ ...during.structuredContent, plain_answer_request: ordinaryRequest }).toEqual(before.structuredContent);
-    expect(during.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(during.structuredContent) });
+    expect(during.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(during.structuredContent as Record<string, unknown>)) });
     expect(JSON.stringify(during.structuredContent)).not.toMatch(/trial|window/iu);
     expect(await asks(call, "auth0|dev2")).toBe(false);
     expect(await asks(call, "auth0|person")).toBe(false);

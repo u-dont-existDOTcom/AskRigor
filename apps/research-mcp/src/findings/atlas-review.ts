@@ -1,3 +1,6 @@
+import { AtlasTraditionReview, ATLAS_TRADITION_ACTIONS, ATLAS_TRADITION_OUTCOMES, type AtlasTraditionRequest, type atlasTraditionsSchema } from "../atlas/traditions-review.js";
+import type { AtlasTraditionStore, AtlasPageSource } from "@askrigor/evidence-repository";
+import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import { atlasBasisSchema } from "../atlas/reuse.js";
 import { discoveryQueryDigest } from "../research-receipts.js";
 import { randomUUID } from "node:crypto";
@@ -80,7 +83,7 @@ import {
   type PreparedAtlasFindingIntent,
   withoutFormatCharacters,
 } from "@askrigor/evidence-repository";
-import { ATLAS_CLAIM_SOURCE_ACTIONS, reviewClaimSource, type ClaimSourceInput, type ClaimSourceHistory,
+import { ATLAS_CLAIM_SOURCE_ACTIONS, reviewClaimSource, type ClaimSourceInput, type ClaimSourceHistory, type ClaimSourceRows,
   type ClaimSourceReviewDependencies } from "../atlas/claim-source-review.js";
 import type { CrossrefConfig, PubmedConfig } from "@askrigor/sources";
 import { z } from "zod";
@@ -254,6 +257,7 @@ export const ATLAS_REVIEW_ACTIONS = [
   ...ATLAS_KEEP_ACTIONS,
   // Owner answer 229a: where items sit under Health, and people's reports.
   ...ATLAS_PLACEMENT_ACTIONS,
+  ...ATLAS_TRADITION_ACTIONS,
   ...ATLAS_REPORT_ACTIONS,
   // The owner, 3 Nov: a problem's rows at a glance, each shown on the owner's yes.
   ...ATLAS_GLANCE_ACTIONS,
@@ -293,6 +297,7 @@ export const ATLAS_REVIEW_OUTCOMES = [
   ...ATLAS_PARTICIPATION_OUTCOMES,
   ...ATLAS_KEEP_OUTCOMES,
   ...ATLAS_PLACEMENT_OUTCOMES,
+  ...ATLAS_TRADITION_OUTCOMES,
   ...ATLAS_REPORT_OUTCOMES,
   ...ATLAS_GLANCE_OUTCOMES,
   ...ATLAS_CHALLENGE_OUTCOMES,
@@ -487,6 +492,8 @@ export interface AtlasReviewRequest {
   disagreement?: AtlasDisagreement;
   rationale?: string;
   cursor?: string;
+  classificationSince?: string;
+  tagCorrection?: {item:string;topic_tags:unknown};
   includeSetAside?: boolean;
   publicationState?: AtlasPublicationState;
   publication?: string;
@@ -500,6 +507,8 @@ export interface AtlasReviewRequest {
   items?: string[];
   /** place_items (owner answer 229a), from later_inputs.placements. */
   placements?: import("zod").infer<typeof placementsInputSchema>;
+  traditionPreview?: AtlasTraditionRequest["traditionPreview"];
+  traditionEdit?: AtlasTraditionRequest["traditionEdit"];
   /** People's reports (owner answer 229a), from later_inputs.reportState, later_inputs.report and later_inputs.verdict. */
   reportState?: "received" | "published" | "held" | "refused";
   report?: string;
@@ -597,6 +606,9 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   list_kept: [],
   // Owner answer 229a: the placements come in later_inputs.placements.
   place_items: [],
+  list_traditions: [],
+  label_traditions: [],
+  correct_tags: [],
   list_unplaced: ["cursor"],
   // Owner answer 229a: the report, its verdict and the state to list come in later_inputs.
   list_reports: ["cursor"],
@@ -1118,6 +1130,7 @@ export interface AtlasReviewResult {
   kept?: AtlasKept;
   /** Owner answer 229a: the placements set, or the publications that sit in no subcategory. */
   placements?: AtlasPlacements;
+  traditions?: import("zod").infer<typeof atlasTraditionsSchema>;
   /** Owner answer 229a: the reports listed, or the one checked or decided. */
   reports?: AtlasReports;
   /** The rows at a glance listed, or the one proposed or changed. */
@@ -1128,7 +1141,8 @@ export interface AtlasReviewResult {
   dossiers?: AtlasDossiers;
   /** Atlas Release B: the owner's open notices on claims about named people, or the one acknowledged. */
   personNotices?: AtlasPersonNotices;
-  claimSources?: ClaimSourceHistory;
+  claimSources?: ClaimSourceRows;
+  claimSourceDetails?: ClaimSourceHistory;
 }
 
 // Dependencies ----------------------------------------------------------------------------------------------------------
@@ -1175,6 +1189,10 @@ export interface AtlasReviewDependencies {
   participation?: AtlasModerationStore;
   /** Where items sit under Health (owner answer 229a), through the review role's two placement functions. */
   placements?: AtlasPlacementStore;
+  traditions?: { store: AtlasTraditionStore; source: AtlasPageSource };
+  classifications?: AtlasClassificationStore;
+  /** Only the reader layout makes the additional place keys available. */
+  atlasReaderPages?: boolean;
   /** People's reports (owner answer 229a), through the review role's two report functions. */
   reports?: AtlasReportReviewStore;
   /** A problem's rows at a glance, through the review role's three glance functions. */
@@ -1292,10 +1310,12 @@ export class AtlasReview {
     try {
       switch (request.action) {
         case "list_findings": return await this.list(request);
-        case "inspect_finding":
-          return request.atlasNumber !== undefined
+        case "inspect_finding": {
+          const result = request.atlasNumber !== undefined
             ? await this.inspectFinding(normalizedNumber(request.atlasNumber))
             : await this.inspectCard(request, providers);
+          return await this.withTagInspection(request,result);
+        }
         case "accept_finding": return await this.decideItem(request, providers, "accept");
         case "edit_finding":
           return request.version === undefined
@@ -1327,6 +1347,13 @@ export class AtlasReview {
         case "show_on_pages":
         case "list_kept":
           return await this.keepAction(request.action, request);
+        case "list_traditions":
+        case "label_traditions":
+          if (request.reviewerRole !== "primary") return errorOf("invalid_request", "The main reviewer login is required.");
+          if (this.deps.traditions === undefined) return errorOf("review_service_unavailable", "Tradition review is not configured.");
+          return await new AtlasTraditionReview(this.deps.traditions).run({action:request.action,
+            traditionPreview:request.traditionPreview,traditionEdit:request.traditionEdit});
+        case "correct_tags":
         case "place_items":
         case "list_unplaced":
           return await this.placementAction(request.action, request);
@@ -1531,7 +1558,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "The rows at a glance are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasGlanceReview({ glance, now: this.now }).run({
+    const result = await new AtlasGlanceReview({ glance, now: this.now, readerPages:this.deps.atlasReaderPages === true }).run({
       action,
       ...(request.glanceRow === undefined ? {} : { glanceRow: request.glanceRow }),
       ...(request.glanceRowId === undefined ? {} : { glanceRowId: request.glanceRowId }),
@@ -1553,7 +1580,7 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "People's reports are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasReportReview({ reports, now: this.now }).run({
+    const result = await new AtlasReportReview({ reports, now: this.now, readerPages:this.deps.atlasReaderPages === true }).run({
       action,
       ...(request.reportState === undefined ? {} : { reportState: request.reportState }),
       ...(request.report === undefined ? {} : { report: request.report }),
@@ -1576,9 +1603,12 @@ export class AtlasReview {
       return errorOf("review_service_unavailable", "The Atlas's categories are not configured: they need the review " +
         "database. Nothing was changed.");
     }
-    const result = await new AtlasPlacementReview({ placements, now: this.now,
-      ...(this.deps.publications === undefined ? {} : { publications: this.deps.publications }) }).run({
+    const result = await new AtlasPlacementReview({ placements, now: this.now, readerPages: this.deps.atlasReaderPages === true,
+      ...(this.deps.publications === undefined ? {} : { publications: this.deps.publications }),
+      ...(this.deps.classifications === undefined ? {} : { classifications: this.deps.classifications }) }).run({
       action,
+      ...(request.tagCorrection === undefined ? {} : {tagCorrection:request.tagCorrection}),
+      ...(request.classificationSince === undefined ? {} : { classificationSince: request.classificationSince }),
       ...(request.placements === undefined ? {} : { placements: request.placements }),
       ...(request.cursor === undefined ? {} : { cursor: request.cursor }),
     });
@@ -1804,6 +1834,28 @@ export class AtlasReview {
   }
 
   // inspect_finding ---------------------------------------------------------------------------------------------------
+
+  private async withTagInspection(request:AtlasReviewRequest,result:AtlasReviewResult): Promise<AtlasReviewResult> {
+    const store=this.deps.classifications;
+    if (!result.ok || !this.deps.atlasReaderPages || store?.inspectTagReadings === undefined || request.lead !== undefined) return result;
+    try {
+      const rows=await store.inspectTagReadings(request.atlasNumber !== undefined
+        ? {atlasNumber:normalizedNumber(request.atlasNumber)}
+        : {cardNumber:findingsCardNumber(request.card!)!,cardSha256:result.card!.cardSha256,
+          ...(request.finding===undefined ? {} : {findingNumber:request.finding})});
+      if (!rows.length) return result;
+      const lines=rows.map(row=>{
+        const reading=row.reading as {tags?:unknown;label?:unknown} | null;
+        return `Finding ${row.findingNumber}${row.publicationNumber ? " ("+row.publicationNumber+")" : ""}: `+
+          (reading == null ? "tag list not read" : `tag list read: ${JSON.stringify(reading.tags)}; verdict: ${String(reading.label)}`)+
+          (row.declared == null ? "" : `; latest declaration: ${JSON.stringify(row.declared)}`)+
+          (row.override == null ? "" : `; reviewer override: ${JSON.stringify(row.override)}`);
+      });
+      return {...result,text:result.text+"\nTopic tags (owner inspection only):\n"+lines.join("\n")};
+    } catch {
+      return {...result,text:result.text+"\nTopic tag inspection unavailable; try again."};
+    }
+  }
 
   private async inspectCard(request: AtlasReviewRequest, providers: AtlasProviderConfig): Promise<AtlasReviewResult> {
     const cardNumber = findingsCardNumber(request.card!)!;
