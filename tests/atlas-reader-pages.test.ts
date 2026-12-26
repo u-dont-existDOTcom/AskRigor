@@ -3,7 +3,7 @@ import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } f
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
-import { atlasReaderPlacement, withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { atlasReaderPlacement, searchTextsOf, withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { ATLAS_CSS, ATLAS_READER_CSS, atlasReaderLayout, renderAtlasChanges, renderAtlasFinding, renderAtlasFindings, renderAtlasHome, renderAtlasMap, renderAtlasSearch, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { quoteLine, researchSource, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
@@ -130,6 +130,46 @@ describe("reader texts", () => {
     expect(readerTextProblems({ ...READER, ...change } as AtlasReaderText)).not.toEqual([]);
   });
 
+  it("W143 admits only a bounded, nonempty fold with guarded labels and sentences", () => {
+    const entry = { under: "Other result", text: "The invented study gave a second result." };
+    const problems = (more: unknown) => readerTextProblems({ ...READER, more } as AtlasReaderText);
+    expect(problems(undefined)).toEqual([]);
+    expect(problems([entry])).toEqual([]);
+    expect(problems(Array.from({ length: 12 }, () => entry))).toEqual([]);
+    expect(problems(Array.from({ length: 13 }, () => entry))).toContain("more: 1 to 12 entries");
+    for (const invalid of [null, {}, [], [null], [entry, {}], [{ ...entry, extra: "hidden" }]]) {
+      expect(problems(invalid)).not.toEqual([]);
+    }
+    for (const field of ["under", "text"] as const) {
+      for (const value of ["", " untrimmed", "trailing ", "Call study@example.org.", "As card ARF-0042 put it.",
+        "See youtube.com/watch?v=aaaaaaaaaaa.", "Hidden\u200b control", "Control\u202e character"]) {
+        expect(problems([{ ...entry, [field]: value }]), `${field}: ${value}`).not.toEqual([]);
+      }
+    }
+    expect(problems([{ under: "x".repeat(60), text: "x".repeat(450) }])).toEqual([]);
+    expect(problems([{ ...entry, under: "x".repeat(61) }])).toContain("more[0].under: longer than 60 characters");
+    expect(problems([{ ...entry, text: "x".repeat(451) }])).toContain("more[0].text: longer than 450 characters");
+    const total = Array.from({ length: 6 }, () => ({ under: "x".repeat(40), text: "x".repeat(360) }));
+    expect(problems(total)).toEqual([]);
+    expect(problems([{ ...total[0]!, text: "x".repeat(361) }, ...total.slice(1)])).toContain("more: longer than 2400 characters together");
+  });
+
+  it("W143 allows the six field limits and caps only folded summaries at 300 visible words", () => {
+    const fields = { howMuchLine: 170, howMuch: 452, howSureWhy: 450, means: 720, who: 260, studied: 260 } as const;
+    for (const [field, length] of Object.entries(fields)) {
+      expect(readerTextProblems({ ...READER, [field]: "x".repeat(length) })).toEqual([]);
+      expect(readerTextProblems({ ...READER, [field]: "x".repeat(length + 1) })).toContain(`${field}: longer than ${length} characters`);
+    }
+    const wordsOf = (count: number) => Array(count).fill("word").join(" ");
+    const atLimit = { ...READER, more: [{ under: "Other detail", text: wordsOf(80) }],
+      howMuchLine: wordsOf(30), howMuch: wordsOf(60), howSureWhy: wordsOf(55), means: wordsOf(85),
+      who: wordsOf(35), studied: wordsOf(35) };
+    expect(readerTextProblems(atLimit)).toEqual([]);
+    const excess = { ...atLimit, means: wordsOf(86) };
+    expect(readerTextProblems(excess)).toEqual(["visible text: more than 300 words"]);
+    expect(readerTextProblems({ ...excess, more: undefined })).toEqual([]);
+  });
+
   it("takes the sample as written, with a number in the title the how-much line gives", () => {
     expect(readerTextProblems(READER)).toEqual([]);
     expect(readerTextProblems({ ...READER, title: "3 in 100 zentarine users had a Velmor flare in a year" })).toEqual([]);
@@ -213,6 +253,52 @@ describe("withReaderTexts", () => {
     // Kept remains a visibility decision outside the shared sentence gate (tags still exclude it).
     expect(withReaderTexts({ finding: plainView({ ...BOUND_READER, kept: true }) }).finding.reader)
       .toBe(ATLAS_READER_TEXTS["P-1251"]);
+  });
+
+  it("W143 binds both layers, refuses old/stale bindings, and keeps the same person/source gate and short projections", () => {
+    const raw = finding({ publicationNumber: "P-971043" });
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const entries = [{ under: "Foldlabelword", text: "Foldsentenceword was reported in the invented study." },
+      { under: "Another item", text: "The invented result was uncertain." }];
+    const text: AtlasReaderText = { ...READER, more: entries, findingDigest: readerFindingDigest(raw) };
+    const legacy = readerEvidenceDigest(raw);
+    const binding = readerEvidenceDigest(raw, text);
+    expect(readerEvidenceDigest(raw, READER)).toBe(legacy);
+    expect(binding).not.toBe(legacy); // The earlier build knows only v2, so hides this summary.
+    expect(catalog[raw.publicationNumber]).toBeUndefined();
+    try {
+      catalog[raw.publicationNumber] = { ...text, evidenceDigest: legacy };
+      expect(atlasReaderText(raw)).toBeUndefined();
+      catalog[raw.publicationNumber] = { ...text, evidenceDigest: binding };
+      expect(atlasReaderText(raw)?.more).toEqual(entries);
+      const read = plainView(raw);
+      expect(withReaderTexts({ finding: read }).finding.reader?.more).toEqual(entries);
+      const full = readerSurfaces(read);
+      expect(full[0]).toContain("Foldlabelword");
+      expect(full[0]).toContain("Foldsentenceword");
+      for (const short of full.slice(1)) expect(short).not.toMatch(/Foldlabelword|Foldsentenceword/u);
+      expect(full[0]!.match(/<meta[^>]+>/gu)?.join(" ")).not.toMatch(/Foldlabelword|Foldsentenceword/u);
+      expect(searchTextsOf(read, true).find(part => part.field === "research")?.text).toContain("Foldlabelword\nFoldsentenceword");
+      expect(JSON.stringify(searchTextsOf(read, false))).not.toContain("Foldlabelword");
+      const markedRaw = { ...raw, whyNotUsual: MARKED_SENTENCE };
+      const marked = personView(markedRaw, readingFor(markedRaw, markedRule));
+      expect(withReaderTexts({ finding: marked }).finding.reader).toBeUndefined();
+      expect(JSON.stringify(searchTextsOf(marked, true))).not.toContain("Foldlabelword");
+      const retracted = { ...raw, sources: raw.sources.map(source => ({ ...source, retraction: "retracted" as const })) };
+      expect(atlasReaderText(retracted)).toBeUndefined();
+      expect(JSON.stringify(searchTextsOf(retracted, true))).not.toContain("Foldlabelword");
+      const baseKey = readerSummaryKey(raw.publicationNumber, text);
+      for (const more of [[{ ...entries[0]!, under: "Changed label" }, entries[1]!],
+        [{ ...entries[0]!, text: "Changed sentence." }, entries[1]!], [...entries].reverse()]) {
+        const changed = { ...text, more, evidenceDigest: binding };
+        catalog[raw.publicationNumber] = changed;
+        expect(readerSummaryKey(raw.publicationNumber, changed)).not.toBe(baseKey);
+        expect(readerEvidenceDigest(raw, changed)).not.toBe(binding);
+        expect(atlasReaderText(raw)).toBeUndefined();
+        expect(JSON.stringify(searchTextsOf(raw, true))).not.toContain("Foldsentenceword");
+        expect(readerPage(raw)).not.toContain("More from the studies");
+      }
+    } finally { delete catalog[raw.publicationNumber]; }
   });
 
   it("never attaches one to a finding that carries a person mark", () => {
@@ -649,6 +735,16 @@ describe("a reader text's big line and study rows", () => {
     expect(readerTextProblems(ATLAS_READER_TEXTS["P-1284"]!)).toEqual([]);
   });
 
+  it("W143 permits numeric support in fold sentences but never in a label alone or as support for a title/big line", () => {
+    const folded = { ...READER_WITH_STUDIES, more: [{ under: "Study results", text: READER_WITH_STUDIES.means }],
+      means: "It shows a link, not a cause." };
+    expect(readerTextProblems(folded)).toEqual([]);
+    expect(readerTextProblems({ ...folded, title: "Flares were 50% higher" })).toContain('title: the number 50 is not in the "how much" line');
+    expect(readerTextProblems({ ...folded, howMuchLine: "Flares were 50% higher" })).toContain('howMuchLine: the number 50 is not in the "how much" line');
+    expect(readerTextProblems({ ...folded, more: [{ under: "50%", text: "A result was reported." }] }))
+      .toContain("studies.rows[0].results[0].percent: the number 50 is not in the text's sentences");
+  });
+
   const withRow = (change: Partial<AtlasReaderText["studies"] extends infer S ? S extends { rows: Array<infer R> } ? R : never : never>,
     result?: Partial<NonNullable<AtlasReaderText["studies"]>["rows"][number]["results"][number]>): AtlasReaderText => ({
     ...READER_WITH_STUDIES,
@@ -717,6 +813,32 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<details class="fold made" id="made">\n<summary><h2>How this page was made</h2></summary>');
     expect(html).toContain("In the zentarine cohort the association attenuated");
     expect(html).not.toMatch(/<details[^>]* open/u);
+  });
+
+  it("W143 places a closed native fold after the glance and before the chart, with change last", () => {
+    const text = { ...READER_WITH_STUDIES, more: [{ under: "Other result & limits", text: "A result in the invented study." },
+      { under: "Follow-up", text: "The study reported a further detail." }] };
+    const rendered = page(finding({ reader: text }));
+    const start = rendered.indexOf('<details class="fold reader-more" id="more">');
+    const end = rendered.indexOf("</details>", start);
+    const fold = rendered.slice(start, end);
+    expect(start).toBeGreaterThan(rendered.indexOf("What was studied</dt>"));
+    expect(end).toBeLessThan(rendered.indexOf('id="studies"'));
+    expect(end).toBeLessThan(rendered.indexOf('id="recorded"'));
+    expect(fold).toContain("<summary><h2>More from the studies</h2></summary>");
+    expect(fold).toContain("<p><strong>Other result &amp; limits</strong> A result in the invented study.</p>");
+    expect(fold).toContain("<p><strong>Follow-up</strong> The study reported a further detail.</p>");
+    expect(fold.trimEnd().endsWith(`<p><strong>What would change this</strong> ${text.wouldChange}</p>`)).toBe(true);
+    expect(rendered).not.toContain('id="change"');
+    expect(rendered).not.toContain('href="#change"');
+    expect(rendered).toContain('href="#more">More from the studies');
+    expect(rendered.split(text.wouldChange)).toHaveLength(2);
+    expect(rendered).not.toMatch(/<script|<details[^>]* open/u);
+    expect(atlasPageProblems(rendered)).toEqual([]);
+    const oldPage = page(finding({ reader: READER_WITH_STUDIES }));
+    expect(oldPage).not.toContain('id="more"');
+    expect(oldPage).toContain('<h2 id="change">What would change it</h2>');
+    expect(oldPage).toContain('href="#change"');
   });
 
   it("draws every study's result on one scale when each has a number", () => {
@@ -817,6 +939,14 @@ describe("a finding's recorded counts beside its reader text", () => {
     const html = page(finding({ reader: READER, numbers: counts(6, 4) }));
     expect(html).toContain('<section aria-labelledby="numbers">\n<h2 id="numbers">The numbers</h2>');
     expect(html).toContain('<figure class="counts-chart">');
+  });
+
+  it("W143 uses matching folded counts after the fold, not for a people picture at a glance", () => {
+    const text = { ...READER, more: [{ under: "Other counts", text: "There were 9 of 200 and 4 of 200 recorded flares." }] };
+    const rendered = page(finding({ reader: text, certainty: "moderate", numbers: counts(9, 4) }));
+    expect(rendered).toContain('<section aria-labelledby="numbers">');
+    expect(rendered).not.toContain('class="people-picture"');
+    expect(rendered.indexOf('id="more"')).toBeLessThan(rendered.indexOf('id="numbers"'));
   });
 
   it("folds them as the record's, and says so, when the text's figures differ", () => {

@@ -53,7 +53,7 @@ import {
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
 import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personDigestOf, personSentencesOf, personTopicSentences, relevantRemovalNumbers, foldedPersonNameMatches,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
-import { atlasReaderText, type AtlasReaderText } from "./reader-texts.js";
+import { atlasReaderText, readerMoreStrings, type AtlasReaderText } from "./reader-texts.js";
 
 /**
  * What the public Atlas pages show (decision 171, section 4C; plan
@@ -1542,7 +1542,7 @@ export function searchTextsOf(finding: ShownFinding, includeReaderText = false):
     ["numbers", finding.numbers.flatMap((entry) => [entry.outcome, entry.followUp, entry.option, entry.comparator])],
     // Owner answer 252a: the research behind it and what people report, as the page shows them.
     ["research", [...finding.research.flatMap(({ lines }) => lines.flatMap(({ sentence, conclusion, against }) =>
-      [sentence, conclusion, against])), text?.studied, text?.studies?.scale,
+      [sentence, conclusion, against])), text?.studied, ...(text === undefined ? [] : readerMoreStrings(text)), text?.studies?.scale,
       ...(text?.studies?.rows.flatMap(row => [row.name, row.where, ...row.results.map(result => result.group)]) ?? [])]],
     ["people", finding.forumSignal === null ? []
       : [...finding.forumSignal.communities, finding.forumSignal.mechanism, finding.forumSignal.studiesMeasured]],
