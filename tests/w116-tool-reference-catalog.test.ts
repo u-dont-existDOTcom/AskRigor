@@ -174,7 +174,9 @@ describe("W116 reference catalog, not a new runtime contract", () => {
         expect(first.json.result.tools, surface).toStrictEqual(withVersion(original, surface, false));
         const selected = await rpc(surface, a);
         expect(selected.response.status, surface).toBe(200);
-        expect(selected.response.headers.get("cache-control")).toContain("no-store");
+        expect(selected.response.headers.get("cache-control"), surface).toContain("no-store");
+        expect(selected.response.headers.get("cache-control"), surface).toContain("private");
+        expect(selected.response.headers.get("cache-control"), surface).toContain("no-transform");
         expect(selected.json.result.tools, surface).toStrictEqual(withVersion(candidate, surface, true));
         if (surface === "gemini") expect(Buffer.byteLength(JSON.stringify(selected.json.result))).toBeLessThan(24700);
         // Cache may not bleed either direction after serving a candidate.

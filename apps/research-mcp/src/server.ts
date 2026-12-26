@@ -287,7 +287,34 @@ function leanAccount(request: IncomingMessage, service: ResearchContributorAcces
 }
 
 /** W116: one exact full pseudonymous account key, never a reference prefix or caller header. */
-export function referenceCatalogForRequest(request: IncomingMessage, signIn: SignInState | undefined,
+export /** The SDK's SSE response can replace an earlier Cache-Control header at writeHead.
+ * Keep its no-cache/no-transform behavior and forbid storage of the account-specific response.
+ * Only a selected candidate request installs this response-local wrapper.
+ */
+function protectReferenceCache(response: ServerResponse): void {
+  const value = "private, no-store, no-cache, no-transform";
+  const writeHead = response.writeHead;
+  response.setHeader("Cache-Control", value);
+  response.writeHead = function (this: ServerResponse, statusCode: number, ...args: unknown[]): ServerResponse {
+    // Node's two writeHead overloads accept a header object or a flat raw header array.
+    const position = typeof args[0] === "string" ? 1 : 0;
+    const headers = args[position];
+    if (Array.isArray(headers)) {
+      const filtered: unknown[] = [];
+      for (let i = 0; i < headers.length; i += 2) {
+        if (String(headers[i]).toLowerCase() !== "cache-control") filtered.push(headers[i], headers[i + 1]);
+      }
+      args[position] = [...filtered, "Cache-Control", value];
+    } else if (headers !== null && typeof headers === "object") {
+      args[position] = { ...Object.fromEntries(Object.entries(headers).filter(([key]) => key.toLowerCase() !== "cache-control")),
+        "Cache-Control": value };
+    }
+    this.setHeader("Cache-Control", value);
+    return Reflect.apply(writeHead, this, [statusCode, ...args]);
+  } as typeof response.writeHead;
+}
+
+function referenceCatalogForRequest(request: IncomingMessage, signIn: SignInState | undefined,
   service: ResearchContributorAccessService | undefined): boolean {
   if (process.env.ASKRIGOR_TOOL_REFERENCE_CATALOG !== "account" || signIn?.state !== "accepted" || service === undefined) return false;
   const selected = process.env.ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY?.trim().toLowerCase();
@@ -1097,7 +1124,7 @@ export function createAskRigorHttpServer(
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
           if (leanSurface) serverOptions.leanCatalog = true;
           serverOptions.plainReferenceCatalog = referenceCatalogForRequest(request, signIn, researchContributorAccessService);
-          if (serverOptions.plainReferenceCatalog) response.setHeader("Cache-Control", "private, no-store");
+          if (serverOptions.plainReferenceCatalog) protectReferenceCache(response);
           // switch: relevant-instructions
           // Request-local: never infer the account from an unverified client header or cached catalog.
           serverOptions.relevantInstructions = process.env.ASKRIGOR_RELEVANT_INSTRUCTIONS === "dev" &&

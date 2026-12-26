@@ -108,3 +108,10 @@ keeps its original reference, and successful calls retain exactly the same resul
 The menu examples and correction payloads can still use the legacy spelling; both names are deliberately valid, and a saved
 run must show whether the app actually chooses the plainer alias. Neither name changes menu admission or consent. A live
 comparison, including whether any first question is unnecessary or omitted, remains the owner's next step.
+
+The first full hosted run proved all five catalog versions (including both Gemini modes), exact frozen bytes and the
+short error-reference test, but found two defects: the SDK writes its SSE cache header later than the candidate route
+sets it, and the routing name type was unintentionally included by the private-report vocabulary generator. The response
+now preserves the SDK's no-cache/no-transform behavior with private/no-store on the candidate only, and the routing
+type is derived from its real catalog map rather than declaring new report-like literal codes. The generated report
+vocabulary remains exactly unchanged. Both failures must pass on the repaired head.
