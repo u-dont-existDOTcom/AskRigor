@@ -11,6 +11,8 @@ import {
 } from "@askrigor/evidence-repository";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { comparisonCall, RECEIPTS, SECRET, NOW } from "./helpers/closing-comparison-cases.js";
+import { CONTEXT_DECLARATION_LIMIT, CONTEXT_MISSING_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
 import { CLAIMS_ON_THE_MENU } from "../apps/research-mcp/src/claim-accounting.js";
 import {
   claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv, sameDepthModeFromEnv
@@ -472,5 +474,40 @@ describe("trial context search beside the numbered plan", () => {
     const disabled = await plan(true);
     expect(words(disabled)).toContain("ignored later_inputs.context_applies");
     expect(disabled.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+  });
+});
+
+describe("trial final check does not stop for context or sellers", () => {
+  it("adds only the honest limits, including when the ordinary result is blocked", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    const { set, invoke } = await tool({});
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
+    const finalCall = comparisonCall(["audited"], undefined, { receipts: [RECEIPTS.audited] });
+    const check = (input: Record<string, unknown>) => invoke("finalize_research", input, "auth0|dev");
+    const control = await check(finalCall);
+    await set({ ...ON, contextAndSeller: true });
+    const missing = await check(finalCall);
+    expect(missing.structuredContent?.limits).toEqual(expect.arrayContaining([CONTEXT_DECLARATION_LIMIT, SELLER_DECLARATION_LIMIT]));
+    expect(missing.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    expect(missing.structuredContent?.next_step_kinds).toEqual(control.structuredContent?.next_step_kinds);
+    expect(missing.structuredContent?.round).toEqual(control.structuredContent?.round);
+    const input = (declarations: Record<string, unknown>, base = finalCall) => ({ ...base,
+      later_inputs: { ...base.later_inputs as object, ...declarations },
+    });
+    const complete = await check(input({ context_comparison: { status: "not_applicable" }, seller_records: [] }));
+    expect(complete.structuredContent?.limits).toEqual(control.structuredContent?.limits);
+    const partial = await check(input({ context_comparison: { status: "none_found" }, seller_records: [{ seller: "Meadow" }] }));
+    expect(partial.structuredContent?.limits).toEqual(expect.arrayContaining([CONTEXT_MISSING_LIMIT, SELLER_UNCHECKED_LIMIT]));
+    expect(partial.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    const blocked = { ...finalCall, receipts: ["synthetic-invalid-receipt"] };
+    const on = await check(input({ context_comparison: "given", seller_records: [{ unknown_field: true }] }, blocked));
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "off");
+    const off = await check(blocked);
+    expect(on.structuredContent?.status).toBe("not_ready");
+    expect(on.structuredContent?.next_steps).toEqual(off.structuredContent?.next_steps);
+    expect(on.structuredContent?.next_step_kinds).toEqual(off.structuredContent?.next_step_kinds);
+    expect(on.structuredContent?.round).toEqual(off.structuredContent?.round);
   });
 });

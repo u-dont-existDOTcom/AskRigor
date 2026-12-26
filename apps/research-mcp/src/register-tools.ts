@@ -67,7 +67,7 @@ import { textualAbsenceNotes } from "./textual-absence.js";
 import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { EFFECT_MAGNITUDE_GUIDANCE, effectMagnitudeNotes } from "./effect-magnitude-review.js";
-import { CONTEXT_AND_SELLER_GUIDANCE, CONTEXT_AND_SELLER_REMINDER, CONTEXT_AND_SELLER_SECTION } from "./context-and-seller-trial.js";
+import { CONTEXT_AND_SELLER_GUIDANCE, CONTEXT_AND_SELLER_REMINDER, CONTEXT_AND_SELLER_SECTION, splitContextAndSeller } from "./context-and-seller-trial.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -3280,8 +3280,13 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
+      const { ordinary: senseInput, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
+      // switch: context-and-seller-trial
+      const contextSeller = researcher !== undefined && extra?.surface !== "action" &&
+        options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", researcher.accountKey,
+          isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) ? splitContextAndSeller(senseInput) : undefined;
+      const input = contextSeller?.ordinary ?? senseInput;
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3415,6 +3420,7 @@ function defineResearchOperations(
         // switch: health-declaration
         ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
           ? { healthDeclaration: true } : {}),
+        ...(contextSeller === undefined ? {} : { contextAndSeller: contextSeller.declarations }),
         ...(checkCurrentCore
           ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey),
             digest: expectedCore === undefined ? "" : hrpCoreDigest(expectedCore) } }

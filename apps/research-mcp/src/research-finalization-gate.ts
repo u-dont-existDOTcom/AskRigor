@@ -156,6 +156,7 @@ import {
   type ResearchReceiptRejection
 } from "./research-receipts.js";
 import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { contextAndSellerLimits, type ContextAndSellerDeclarations } from "./context-and-seller-trial.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -2070,6 +2071,8 @@ export interface FinalizeResearchOptions {
   closingComparison?: boolean;
   /** Development account display only (owner answer 525.6a). */
   sameDepth?: boolean;
+  /** Caller-only trial declarations; advisory, never part of the ordinary input or judge. */
+  contextAndSeller?: ContextAndSellerDeclarations;
   /**
    * Owner answer 482c (9 Dec 2026), while its switch holds for the account (ASKRIGOR_HEALTH_DECLARATION,
    * health-declaration.ts): later_inputs.health_question is read, and research declared outside health and safety is
@@ -2158,6 +2161,8 @@ export function finalizeResearch(
     { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
   const input = parsed.data;
+  const contextSellerLimits = options.contextAndSeller === undefined ? []
+    : contextAndSellerLimits(options.contextAndSeller, input.answer_draft ?? "");
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
@@ -2176,7 +2181,8 @@ export function finalizeResearch(
       ...(secondReading === undefined ? {} : { second_reading: secondReading }),
       ...(callerReads ? { ai_readings: callerReadings(input) } : {}),
       limits: [
-        "This AskRigor server cannot verify research receipts. The research steps still apply, and the answer says that research completion was not server-verified."
+        "This AskRigor server cannot verify research receipts. The research steps still apply, and the answer says that research completion was not server-verified.",
+        ...contextSellerLimits,
       ],
       caveats: [],
       must_report: input.community_findings === undefined
@@ -5374,7 +5380,7 @@ export function finalizeResearch(
     ? "stopped"
     : nextSteps.length > 0
       ? "not_ready"
-      : limits.length > 0 || balance.limits.length > 0
+      : limits.length > 0 || balance.limits.length > 0 || contextSellerLimits.length > 0
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
@@ -6034,7 +6040,7 @@ export function finalizeResearch(
     });
   }
   // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.
-  parsedOutput.limits.push(...balance.limits);
+  parsedOutput.limits.push(...balance.limits, ...contextSellerLimits);
   if (balance.notes.length > 0) parsedOutput.notes = [...parsedOutput.notes ?? [], ...balance.notes];
   return parsedOutput;
 }
