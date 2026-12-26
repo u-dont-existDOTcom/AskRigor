@@ -1,4 +1,4 @@
-import { continuationMarker, storedResearchArguments, storedResearchResult, omittedYoutubeResult, isYoutubeResearchTool, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { continuationMarker, storedResearchArguments, storedResearchResult, FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, omittedYoutubeResult, isYoutubeResearchTool, type ResearchRecordStep } from "@askrigor/evidence-repository";
 
 export const YOUTUBE_RECORD_RESULT_LINE = "What YouTube returned for this step is not kept.";
 
@@ -17,8 +17,10 @@ export interface ReadableResearchStep extends ResearchRecordStep {
 /** Keep the reason machine-readable in the download even when the displayed wording changes. */
 export function readableResearchStep(step: ReadableResearchStep): ReadableResearchStep {
   if (!isYoutubeResearchTool(step.tool)) {
-    const args = storedResearchArguments(step.tool, step.arguments);
-    const result = storedResearchResult(step.tool, step.result);
+    const cut = step.cut && typeof step.result === "string" && step.result.endsWith(FULL_CALL_LOG_TRUNCATED)
+      ? readYoutubeFullCallPayload(step.tool, step.result) : undefined;
+    const args = storedResearchArguments(step.tool, cut ? cut.arguments : step.arguments);
+    const result = storedResearchResult(step.tool, cut ? cut.result ?? { omitted: "incomplete_full_call_payload" } : step.result);
     return args === step.arguments && result === step.result ? step : { ...step, arguments: args, result };
   }
   // Older rows and verified downloads may still carry the original tool response.

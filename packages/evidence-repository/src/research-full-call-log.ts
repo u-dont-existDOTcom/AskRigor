@@ -71,7 +71,7 @@ export function readYoutubeFullCallPayload(tool: string, text: string, fingerpri
   const marked = isOmittedYoutubeResult(payload.result);
   const prefix = marked && cut && typeof payload.arguments_fragment === "string"
     ? storedArgumentFragment(tool, payload.arguments_fragment, fingerprint) : undefined;
-  const args = payload.arguments ?? (prefix?.marker ? { continuation_token: prefix.marker } : null);
+  const args = payload.arguments ?? (prefix?.text ? JSON.parse(prefix.text) : null);
   return { arguments: args, result: payload.result, cut, grouping: marked ? logDigests(payload.grouping) : {},
     ...(prefix ? { arguments_fragment: prefix.text } : {}) };
 }
