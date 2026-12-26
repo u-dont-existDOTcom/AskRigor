@@ -7,6 +7,11 @@ import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askri
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 
+// Same fixture entropy for the finalizer's signed round and carry-forward tokens; no output rewriting.
+vi.mock("node:crypto", async (importOriginal) => {
+  const crypto = await importOriginal<typeof import("node:crypto")>();
+  return { ...crypto, randomBytes: (size: number) => size === 8 ? Buffer.alloc(size, 7) : crypto.randomBytes(size) };
+});
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
   ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
@@ -144,6 +149,10 @@ it("W92 captures complete off-switch tool returns, without normalizing returned 
   const refused = await client.callTool({name:"validate_study_method_audit",arguments:{
     document_handle:coverage.document_handle,audit:{...studyAudit(index),source_content_sha256:"0".repeat(64)}
   }});
+  const unknownLater = await client.callTool({name:"validate_study_method_audit",arguments:{
+    document_handle:coverage.document_handle,audit:studyAudit(index),later_inputs:{synthetic_future_input:true}
+  }});
+  expect(unknownLater.isError).toBe(true);
   // Compare the full finalization gate with the same actual reading/audit receipts.
   const declaration = {status:"not_applicable" as const, reason:"Synthetic fixture isolates reading checks."};
   const input = {receipts:[String(first.structuredContent?.research_receipt),String(audited.structuredContent?.research_receipt)],
@@ -187,7 +196,7 @@ it("W92 captures complete off-switch tool returns, without normalizing returned 
   }
   expect(pages.length).toBeGreaterThan(1);
   expect(page.structuredContent?.coverage_receipt).toMatchObject({exhausted:true});
-  const result = JSON.stringify([jats,first,audited,refused,fullCheck,slimCheck,pages],null,2)+"\n";
+  const result = JSON.stringify([jats,first,audited,refused,unknownLater,fullCheck,slimCheck,pages],null,2)+"\n";
   if (process.env.W92_PARITY_OUTPUT) writeFileSync(process.env.W92_PARITY_OUTPUT,result);
   console.log("W92 OFF audit",JSON.stringify(audited.content));
 });

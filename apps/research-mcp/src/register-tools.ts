@@ -6227,6 +6227,14 @@ function collectResearchOperations(
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
+      // The held visual input belongs only to the enabled account, including the list in a refused call.
+      const ordinaryStudyInputs = name === STUDY_AUDIT_TOOL
+        ? withLaterInputs(name, config.inputSchema, execute,
+          Object.fromEntries(Object.entries(laterInputShape("validate_study_method_audit")).filter(([key]) => key !== "visual_audit")),
+          { schema: studyMethodAuditActionInputSchema })
+        : undefined;
+      const studyInputs: ResearchOperationHandler = ordinaryStudyInputs === undefined ? evolving.execute : (input, extra) =>
+        materialVisualEvidenceFor(options, extra) ? evolving.execute(input, extra) : ordinaryStudyInputs.execute(input, extra);
       // Keep the caller plan out of both the published list and ordinary later-input error messages.
       const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() !== "off"
         ? withLaterInputs(name, config.inputSchema, execute, {
@@ -6303,7 +6311,7 @@ function collectResearchOperations(
               switchHoldsFor(options, "claimAccounting", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
           } })
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
-        : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
+        : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(studyInputs)
         : evolving.execute;
       const callRecord = options.researchCallRecord;
       const remind = callRecord !== undefined && DISCOVERY_OPERATION_NAMES.has(name) &&
