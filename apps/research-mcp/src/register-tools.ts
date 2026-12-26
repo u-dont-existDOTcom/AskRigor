@@ -1,4 +1,4 @@
-import { TARGETED_WORDS_GUIDANCE, TARGETED_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE } from "./youtube-targeted-comments.js";
+import { TARGETED_WORDS_GUIDANCE, TARGETED_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
@@ -2628,7 +2628,7 @@ function defineResearchOperations(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
               result.records_retrieved_cumulative)} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)} ${guidancePart(MCP_VIDEO_COMMENTS_NOT_SHOWN)}` +
-              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") + targetedCommentText(result) + guidancePart(TARGET_CONTINUATION_FALLBACK_NOTE) : summary + targetedCommentText(result) + guidancePart(TARGET_CONTINUATION_FALLBACK_NOTE),
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") + targetedCommentText(result) + guidancePart(TARGET_NEXT_CALL_FALLBACK_NOTE) : summary + targetedCommentText(result) + guidancePart(TARGET_NEXT_CALL_FALLBACK_NOTE),
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
               shown: result.records_returned_for_analysis,
@@ -6931,12 +6931,11 @@ function youtubeCommunitySurveyFailure(
   });
 }
 
-const TARGET_CONTINUATION_FALLBACK_NOTE = " The full next call did not fit: send the continuation_token with these same words.";
 function targetedCommentText(result: { targeted_comments?: YoutubeVideoCommunityAuditOutput["targeted_comments"] }): string {
   const target = result.targeted_comments;
   if (target === undefined) return "";
   if (target.status === "not_searched") return " " + target.note + " " + guidancePart(target.guidance, "See targeted_comments.guidance.");
-  if (target.note.includes(TARGET_CONTINUATION_FALLBACK_NOTE.trim())) guidancePart(TARGET_CONTINUATION_FALLBACK_NOTE);
+  if (target.note.includes(TARGET_NEXT_CALL_FALLBACK_NOTE.trim())) guidancePart(TARGET_NEXT_CALL_FALLBACK_NOTE);
   return ` ${target.note} ${target.readable_inspected} readable records inspected; ${target.matched} matched; ${target.shown} shown in targeted_comments. ${guidancePart(TARGETED_GUIDANCE, "See targeted_comments.guidance.")}`;
 }
 

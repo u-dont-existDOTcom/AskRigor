@@ -8132,10 +8132,6 @@
             {
               "type": "object",
               "properties": {
-                "continuation_token": {
-                  "type": "string",
-                  "maxLength": 65536
-                },
                 "product_identity": {
                   "type": "object",
                   "properties": {
@@ -8203,7 +8199,6 @@
                 }
               },
               "required": [
-                "continuation_token",
                 "later_inputs"
               ],
               "additionalProperties": true
@@ -8211,10 +8206,6 @@
             {
               "type": "object",
               "properties": {
-                "continuation_token": {
-                  "type": "string",
-                  "maxLength": 65536
-                },
                 "product_identity": {
                   "type": "object",
                   "properties": {
@@ -8276,7 +8267,6 @@
                 }
               },
               "required": [
-                "continuation_token",
                 "comment_search_words"
               ],
               "additionalProperties": true
