@@ -101,8 +101,10 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
     later_inputs: { findings_save: "off" } };
   await show("registration-chatgpt", manage(registration, true));
   await show("registration-text-client", manage(registration));
-  await show("registration-source-first", manage({ ...registration, later_inputs: {
-    ...registration.later_inputs, source_first: "supplied", asked: ["Read https://example.org/source first"] } }, true));
+  const sourceFirst = { ...registration, later_inputs: {
+    ...registration.later_inputs, source_first: "supplied", asked: ["Read https://example.org/source first"] } };
+  await show("registration-source-first", manage(sourceFirst, true));
+  await show("registration-source-first-text-client", manage(sourceFirst));
   print("own-ai-planner-request", ownAiPlannerRequest({ accounting: false, indirect: false }, "synthetic-receipt", { menuHistory: [] }));
   print("plan-task-schema", z.toJSONSchema(planTaskSchema, { target: "draft-7", io: "input" }));
   const laterShape = (finalizeResearchLaterShape as (ledger: boolean, match?: boolean) => z.ZodRawShape);
@@ -126,6 +128,7 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
     plans.set(name, menu);
   }
   await show("plan-refused", manage(menuArgs(specialist, {}, true), true));
+  await show("plan-invalid-coverage", manage(menuArgs({ kind: "not-a-coverage-kind" }), true));
   await show("plan-ask", manage(menuArgs(historical, { steering_choice: "Which route do you mean?" }), true));
   const finalize = (data: Record<string, unknown>, later: Record<string, unknown> = {}) => call("finalize_research", {
     ...data, later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED }],
@@ -134,6 +137,10 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
   const hist = plans.get("historical")!;
   const withPlan = { ...base(), receipts: [...receipts(), ...(baseline ? [] : [hist.coverage_receipt])] };
   await show("final-missing-plan", finalize(withPlan));
+  const firstRound = await show("final-before-retry", finalize(base()));
+  const prior = firstRound.structuredContent as FinalizeResearchOutput;
+  await show("final-plan-receipt-retry", finalize({ ...withPlan, round_token: prior.round_token,
+    carried_state: prior.carry_forward }));
   for (const [name, menu] of plans) {
     await show("final-open-" + name, finalize(base(), baseline ? {} : {
       research_coverage: { plan: menu.coverage_plan, results: [] },
@@ -149,6 +156,14 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
   await show("final-bad-coverage-entries", finalize(base(), baseline ? {} : {
     research_coverage: { plan: hist.coverage_plan, results: malformedRows },
   }));
+  const communityMenu = plans.get("community")!;
+  const communityData = { ...base(), community_evidence: "researched",
+    community_searches: [{ community: "General Forum", platform: "forum", queries: ["rinse two weeks"],
+      threads_read: [{ url: "https://forum.example/thread" }] }] };
+  await show("final-wrong-community", finalize(communityData, baseline ? {} : {
+    research_coverage: { plan: communityMenu.coverage_plan, results: [{ task: 1, source: "community",
+      state: "searched", query: "rinse two weeks", answer_quote: statement, matching_reports: 1 }] },
+  }));
   await show("final-wrong-coverage-proof", finalize(base(), baseline ? {} : {
     research_coverage: { plan: { ...(hist.coverage_plan as object), proof: "0".repeat(64) }, results: [] },
   }));
@@ -159,6 +174,15 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
     baseline ? {} : { review_reading_targets: [target] }));
   await show("final-target-shortfall", finalize(reviewBase([validCorpus]), baseline ? {} : {
     review_reading_targets: [target],
+  }));
+  await show("final-target-shortfall-explained", finalize(reviewBase([validCorpus]), baseline ? {} : {
+    review_reading_targets: [{ ...target, shortfall: "Only twelve written reviews were accessible." }],
+  }));
+  await show("final-target-no-read", finalize({ ...reviewBase([validCorpus]),
+    community_searches: [{ ...reviewSearch([validCorpus]), threads_read: [], url: "https://reviews.example/product",
+      access_boundary: "blocked" }] }, baseline ? {} : { review_reading_targets: [target] }));
+  await show("final-target-invalid", finalize(reviewBase([validCorpus]), baseline ? {} : {
+    review_reading_targets: [{ ...target, target: 0 }],
   }));
   await show("final-target-reached", finalize(reviewBase([validCorpus]), baseline ? {} : {
     review_reading_targets: [{ ...target, target: 10 }],
@@ -171,8 +195,22 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
   }));
   // Off rejection is printed on both revisions; it must not advertise evidence_match while off.
   await show("final-trial-off", finalize(base(), { evidence_match: [evidence] }));
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject(subject));
+  vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+  const ownRegistration = { ...registration, later_inputs: { asked: ["What is known about the synthetic shrub?"] } };
+  const own = await show("own-ai-registration", manage(ownRegistration, true));
+  await show("own-ai-invalid-reply", manage({ ...ownRegistration, later_inputs: { ...ownRegistration.later_inputs,
+    own_ai_plan: { status: "submitted", receipt: own.structuredContent?.research_receipt, screen_searches: 1,
+      requirements: { open_discovery: false, open_discovery_not_applicable_reason: "Not an open request.",
+        community_discovery: false, family_follow_up_task: null, options_checklist: { status: "not_applicable",
+          reason: "One named source." }, reading_depth: "none" },
+      reply: { about: "Synthetic question", steering_choice: "none", lane: "research", person_said_go_on: false,
+        tasks: [{ task: "Find a source", kind: "study_search", could_change: "conclusion", person_asked: false,
+          sources: 1, discovery: false, ...(baseline ? {} : { coverage: null }), w96_probe: true }],
+        discovery_searches: [] } },
+  } }, true));
+  vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "off");
   if (!baseline) {
-    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject(subject));
     vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "trial");
     await show("trial-window-on", manage({ action: "set_research_trial", later_inputs: {
       researchTrial: { claimAccounting: false, hrpCore: false, indirectEvidence: false, evidenceMatch: true, minutes: 15 },
