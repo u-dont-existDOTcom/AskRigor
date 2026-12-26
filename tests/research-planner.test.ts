@@ -3137,7 +3137,7 @@ describe("the development trial for planning in the caller", () => {
     const wrongNested = await call(submit(token, { ...submitted, reply: { ...submitted.reply,
       tasks: [{ ...submitted.reply.tasks[0]!, [strangeKey]: strangeValue }, ...submitted.reply.tasks.slice(1)] } }));
     expect(wrongNested.structuredContent?.problems).toEqual([
-      "own_ai_plan.reply.tasks.0 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, claims.",
+      "own_ai_plan.reply.tasks.0 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, coverage, claims.",
     ]);
     for (const refused of [wrongOuter, wrongFallback, wrongNested]) {
       expect(refused.structuredContent?.ok).toBe(false);
