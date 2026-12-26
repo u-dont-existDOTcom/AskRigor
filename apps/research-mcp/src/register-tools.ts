@@ -3938,6 +3938,9 @@ function defineResearchOperations(
       // guidance on refusal, on any key-source/funding declaration, and on the frozen Gemini route.
       const noKeySourceResult = passing && options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
         checkedInput !== undefined && checkedInput.key_sources.length === 0 &&
+        // A comparison may cite audited or abstract-read papers outside key_sources. That is not a no-source answer.
+        result.reading_summary === undefined && result.source_reading === undefined && result.linked_reading === undefined &&
+        result.own_reading === undefined && !checkedInput.plain_answer_comparison?.some((entry) => (entry.sources?.length ?? 0) > 0) &&
         (checkedInput.funding_recommendations?.length ?? 0) === 0 &&
         (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +

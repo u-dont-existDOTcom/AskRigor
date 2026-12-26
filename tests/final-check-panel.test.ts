@@ -1477,6 +1477,9 @@ describe("evidence explorer switch and text fallback", () => {
     const counted = "from a full-text audit of 1 study and the abstract of 1 study";
     const run = await compareSwitch(call, runtime, baseline,
       (wire) => wire.replaceAll(counted, "from a full-text audit of 1 study"));
+    // W111: comparison-only papers are still study evidence even with no key_sources.
+    // The short-answer result must not strip their full declaration guidance.
+    expect((run.result.content[0] as { text: string }).text).toContain(FUNDING_INPUT_GUIDANCE);
     expect(run.result.structuredContent?.plain_answer_note).toContain(`This research confirmed that, ${counted}: `);
     const panel = run.result.structuredContent?.evidence_explorer;
     expect(panel).toMatchObject({ rows: [
