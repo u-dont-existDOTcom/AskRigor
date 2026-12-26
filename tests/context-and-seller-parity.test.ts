@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService } from "@askrigor/evidence-repository";
@@ -23,11 +22,7 @@ vi.mock("../apps/research-mcp/src/askrigor-holds.js", async (importOriginal) => 
   heldFor: async () => undefined,
 }));
 
-// Complete serialized MCP output digests from detached current line at 26cfd3b61783dda6f3c41ef3d11febf36183bf47, with the same fixed clock and entropy.
-const FIXTURE = new URL("./fixtures/context-and-seller-current-line-off.json", import.meta.url);
 const SURFACES = ["/mcp", "/mcp/claude"] as const;
-// The process singleton captures Date.now at import time, before fake time is installed. Supply its own fixed clock.
-const fixedWindows = createResearchTrialWindows(() => NOW.getTime());
 const DEV = "test|trial-dev";
 const OTHER = "test|trial-other";
 const QUESTION = "How much does night-shift work contribute to insomnia?";
@@ -53,7 +48,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function connector(mode: string | undefined, surface: typeof SURFACES[number] = "/mcp/claude") {
+type SeedWindow = "none" | "other" | "context";
+
+async function connector(mode: string | undefined, surface: typeof SURFACES[number] = "/mcp/claude",
+  seedWindow: SeedWindow = "none") {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", mode);
@@ -72,7 +70,20 @@ async function connector(mode: string | undefined, surface: typeof SURFACES[numb
     proposalReviewAndNoAuthorityAcknowledged: true,
     paidPrivateAlternativeAcknowledged: true,
   });
-  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(DEV));
+  const devKey = service.accountKeyForSubject(DEV);
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", devKey);
+  // Isolate every arm's state; the process singleton captured real Date.now before fake time was installed.
+  const fixedWindows = createResearchTrialWindows(() => NOW.getTime());
+  if (seedWindow !== "none") {
+    fixedWindows.set(devKey, {
+      minutes: 10, claimAccounting: false, hrpCore: seedWindow === "other", indirectEvidence: false,
+      ...(seedWindow === "context" ? { contextAndSeller: true } : {}),
+    });
+    expect(fixedWindows.window(devKey)).toMatchObject({
+      hrpCore: seedWindow === "other", until: NOW.getTime() + 600_000,
+    });
+    expect(fixedWindows.window(devKey)?.contextAndSeller === true).toBe(seedWindow === "context");
+  }
   const handlers = new Map<string, ResearchOperationHandler>();
   registerTools({ registerTool: (name: string, _config: unknown, handler: ResearchOperationHandler) => {
     handlers.set(name, handler);
@@ -85,7 +96,7 @@ async function connector(mode: string | undefined, surface: typeof SURFACES[numb
     runningVersions: { hrp: "fixture-hrp", universal: "fixture-universal", build: "fixture-build" },
   });
   return async (name: string, input: Record<string, unknown>, user: string | null = DEV) => {
-    const result = await handlers.get(name)!(input, { ...(surface === "/mcp" ? { _meta: { "openai/locale": "en-US" } } : {}),
+    const result = await handlers.get(name)!(structuredClone(input), { ...(surface === "/mcp" ? { _meta: { "openai/locale": "en-US" } } : {}),
       ...(user === null ? {} : { authInfo: {
       token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: user },
@@ -123,6 +134,20 @@ const BASELINE_CALLS = [
   ["finalize", "finalize_research", FINAL_CALL],
   ["finalize with trial fields", "finalize_research", SELLER_CALL],
   ["finalize invalid", "finalize_research", { answer_draft: "No receipts." }],
+] as const;
+
+// Run each pair on this very checkout, not against a digest of a previous protocol version.
+// Other users must stay unchanged even while the development account's context trial is actually open.
+const INACTIVE_CASES = [
+  ["development without a window", DEV, "none"],
+  ["development with another switch", DEV, "other"],
+  ["ordinary account", OTHER, "context"],
+  ["no sign-in", null, "context"],
+] as const;
+const INACTIVE_SURFACES = SURFACES.flatMap(surface =>
+  INACTIVE_CASES.map(([label, user, seedWindow]) => [surface, label, user, seedWindow] as const));
+
+const WINDOW_CALLS = [
   ["window trial field", "manage_research_access", { action: "set_research_trial", later_inputs: {
     researchTrial: { minutes: 10, claimAccounting: false, hrpCore: true, indirectEvidence: false, contextAndSeller: true } } }],
   ["old window", "manage_research_access", { action: "set_research_trial", later_inputs: {
@@ -130,44 +155,68 @@ const BASELINE_CALLS = [
   ["inspect after old window", "manage_research_access", { action: "inspect" }],
 ] as const;
 
-describe("the context and seller trial", () => {
-  it("returns the pinned line's exact result bytes when disabled, including requests with trial fields", async () => {
-    const digests: Record<string, Record<string, string>> = {};
-    for (const surface of SURFACES) {
-      const call = await connector("off", surface);
-      const calls: Record<string, string> = {};
-      for (const [label, name, input] of BASELINE_CALLS) {
-        const result = await call(name, input);
-        if (label === "old window") {
-          expect(result.isError).not.toBe(true);
-          expect(result.structuredContent?.researchTrial).toMatchObject({ hrpCore: true, until: new Date(NOW.getTime() + 600_000).toISOString() });
-        }
-        calls[label] = createHash("sha256").update(JSON.stringify(result)).digest("hex");
-      }
-      const awaiting = await call("manage_research_access", plan(QUESTION, undefined, "Which age group matters?"));
-      calls["plan asks"] = createHash("sha256").update(JSON.stringify(awaiting)).digest("hex");
-      const later = awaiting.structuredContent?.you_decide_later_inputs as { researchMenu: Record<string, unknown> };
-      expect(later?.researchMenu).toBeDefined();
-      const approval = await call("manage_research_access", { action: "plan_research", later_inputs: {
-        ...later, researchMenu: { ...later.researchMenu, person_answered: true },
-      } });
-      calls["approved plan"] = createHash("sha256").update(JSON.stringify(approval)).digest("hex");
-      const replan = await call("manage_research_access", { action: "plan_research", later_inputs: {
-        ...later, researchMenu: { ...later.researchMenu, done: [1], steering_choice: "none", person_answered: true },
-      } });
-      calls["replan"] = createHash("sha256").update(JSON.stringify(replan)).digest("hex");
-      for (const [label, user] of [["ordinary account", OTHER], ["anonymous", null]] as const) {
-        for (const [name, input] of [["manage_research_access", { action: "inspect" }],
-          ["load_protocol", { protocol: "hrp", section: "index" }]] as const) {
-          const result = await call(name, input, user);
-          calls[label + " " + name] = createHash("sha256").update(JSON.stringify(result)).digest("hex");
-        }
-      }
-      digests[surface] = calls;
-      vi.useRealTimers();
+async function ordinaryResults(mode: string | undefined, surface: typeof SURFACES[number], user: string | null,
+  seedWindow: SeedWindow) {
+  const call = await connector(mode, surface, seedWindow);
+  const results = new Map<string, Awaited<ReturnType<typeof call>>>();
+  for (const [label, name, input] of BASELINE_CALLS) results.set(label, await call(name, input, user));
+  const ask = plan(QUESTION, undefined, "Which age group matters?");
+  const awaiting = await call("manage_research_access", ask, user);
+  results.set("plan asks", awaiting);
+  // A refusal (e.g. no sign-in) still gets tested for approval/replan, with a synthetic ordinary menu.
+  const returned = awaiting.structuredContent?.you_decide_later_inputs as typeof ask.later_inputs | undefined;
+  if (user !== null) expect(returned?.researchMenu, "signed-in plan asks").toBeDefined();
+  const later = returned ?? ask.later_inputs;
+  results.set("approved plan", await call("manage_research_access", { action: "plan_research", later_inputs: {
+    ...later, researchMenu: { ...later.researchMenu, person_answered: true },
+  } }, user));
+  results.set("replan", await call("manage_research_access", { action: "plan_research", later_inputs: {
+    ...later, researchMenu: { ...later.researchMenu, done: [1], steering_choice: "none", person_answered: true },
+  } }, user));
+  return results;
+}
+
+async function windowResults(mode: string | undefined, surface: typeof SURFACES[number], user: string | null,
+  seedWindow: SeedWindow) {
+  const call = await connector(mode, surface, seedWindow);
+  const results = new Map<string, Awaited<ReturnType<typeof call>>>();
+  for (const [label, name, input] of WINDOW_CALLS) {
+    const result = await call(name, input, user);
+    if (label === "old window" && user === DEV) {
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent?.researchTrial).toMatchObject({
+        hrpCore: true, until: new Date(NOW.getTime() + 600_000).toISOString(),
+      });
     }
-    expect(digests).toEqual(JSON.parse(readFileSync(FIXTURE, "utf8")));
+    results.set(label, result);
+  }
+  return results;
+}
+
+function expectSameResults<T>(expected: Map<string, T>, actual: Map<string, T>, scenario: string) {
+  expect([...actual.keys()]).toEqual([...expected.keys()]);
+  for (const [label, result] of expected) {
+    // A readable object diff first, then the full serialized bytes (no normalization).
+    expect(actual.get(label), scenario + " / " + label).toEqual(result);
+    expect(JSON.stringify(actual.get(label)), scenario + " / " + label + " serialized").toBe(JSON.stringify(result));
+  }
+}
+
+describe("the context and seller trial", () => {
+  it.each(INACTIVE_SURFACES)("matches absent and trial on %s / %s", async (surface, label, user, seedWindow) => {
+    const absent = await ordinaryResults(undefined, surface, user, seedWindow);
+    const trial = await ordinaryResults("trial", surface, user, seedWindow);
+    expectSameResults(absent, trial, surface + " / " + label);
   });
+
+  it.each(INACTIVE_SURFACES)("matches absent, off and an invalid setting for the window control on %s / %s",
+    async (surface, label, user, seedWindow) => {
+      // In trial mode set_research_trial legitimately names the extra switch; compare only equivalent off settings.
+      const absent = await windowResults(undefined, surface, user, seedWindow);
+      for (const mode of ["off", "on"]) {
+        expectSameResults(absent, await windowResults(mode, surface, user, seedWindow), surface + " / " + label + " / " + mode);
+      }
+    });
 
   it("keeps every frozen public tool catalog unchanged during the trial", async () => {
     vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
