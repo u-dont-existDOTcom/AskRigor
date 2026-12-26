@@ -321,6 +321,43 @@ it("requires explicit form consent, protects review, escapes instructions and ke
 });
 
 
+it("read-only request pages refuse every new write and permit only the six removal actions", async () => {
+  const store:AtlasResearchRequestStore={hasStored:vi.fn(async()=>false),read:vi.fn(async()=>[{...row,voted:true}]),write:vi.fn(async()=>({ok:true}))};
+  const moderation:AtlasResearchRequestModeration={pending:vi.fn(async()=>({total:0,filteredTotal:0,counts:{proposal:0,comment:0,progress:0},rows:[]})),approve:vi.fn(async()=>true),moderate:vi.fn(async()=>true),moderateProgress:vi.fn(async()=>true)};
+  const f=await fixture({requestPages:{researchRequests:true,requestsPlugin:true,requestsReadOnly:true,requestStore:store,requestModeration:moderation}});
+  const path="/atlas/research-requests/RR-1001", action=path+"/action";
+  const cookie=await f.signIn(OWNER), page=await f.get(path,cookie), csrf=tokenFor(page.body,action);
+  const blocked:Record<string,string>[]=[
+    {action:"vote"}, {action:"comment",body:"Synthetic comment",confirm:"yes"},
+    {action:"progress",stage:"in_progress",body:"Synthetic progress",confirm:"yes"},
+    {action:"flag",comment:"1"}, {action:"flag_progress",progress:"1"}, {action:"unknown"},
+  ];
+  for(const fields of blocked){
+    const response=await f.post(action,{csrf,...fields},{cookie});
+    expect(response.status,fields.action).toBe(503);
+    expect(await response.text()).toContain("Discussion temporarily closed");
+    expect(store.write).not.toHaveBeenCalled();
+    expect(moderation.moderate).not.toHaveBeenCalled();
+    expect(moderation.moderateProgress).not.toHaveBeenCalled();
+  }
+  const allowed:Record<string,string>[]=[{action:"withdraw"},{action:"delete",comment:"1"},{action:"unvote"},{action:"delete_progress"}];
+  for(const fields of allowed){
+    const response=await f.post(action,{csrf,...fields},{cookie});
+    expect(response.status,fields.action).toBe(303);
+    expect(store.write).toHaveBeenLastCalledWith(expect.stringMatching(/^[0-9a-f]{64}$/),fields.action,row.id,
+      ...((fields.action==="delete_progress")?[]:[fields.action==="delete"?{comment:"1"}:{}]));
+  }
+  expect(store.write).toHaveBeenCalledTimes(4);
+  expect((await f.post(action,{csrf,action:"moderate",comment:"1"},{cookie})).status).toBe(303);
+  expect(moderation.moderate).toHaveBeenCalledTimes(1);
+  expect(moderation.moderate).toHaveBeenCalledWith(row.id,"1");
+  expect((await f.post(action,{csrf,action:"moderate_progress",progress:"1"},{cookie})).status).toBe(303);
+  expect(moderation.moderateProgress).toHaveBeenCalledTimes(1);
+  expect(moderation.moderateProgress).toHaveBeenCalledWith(row.id,"1");
+  expect(store.write).toHaveBeenCalledTimes(4);
+});
+
+
 it("lets an owner navigate to later submissions and filter by kind; explains pending limits to contributors",async()=>{
   const rows=Array.from({length:120},(_,i)=>({kind:"comment" as const,request:row.id,id:String(i+1),
     waitingSince:now.toISOString(),copy:{body:"Synthetic waiting item "+(i+1),createdAt:now.toISOString()},token:"a".repeat(64)}));

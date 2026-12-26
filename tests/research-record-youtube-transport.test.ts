@@ -442,6 +442,21 @@ it("preserves ordinary forum fields and projects copied YouTube receipts without
   } finally { await close(); }
 });
 
+it("projects a whole copied YouTube receipt in an authored field in both stores, preserving adjacent authored prose", async () => {
+  const { key, rows, full, call, close } = await openTransport("/mcp", "finalize_research", async () => body);
+  try {
+    const args = { answer_draft: receipt, research_target: note };
+    await call(undefined, args);
+    await vi.waitFor(() => expect(full).toHaveLength(1));
+    expect(rows).toHaveLength(1);
+    const projectedArgs = { ...args, answer_draft: receiptMarker(key) };
+    expect(rows[0]?.arguments).toEqual(projectedArgs);
+    expect(JSON.parse(full[0]!.payload!).arguments).toEqual(projectedArgs);
+    expect(JSON.stringify([rows, full])).not.toContain(receipt);
+    expect(JSON.stringify([rows, full])).toContain(note);
+  } finally { await close(); }
+});
+
 it("keeps the text-only video claims refusal code and leaves the refusal on the wire", async () => {
   const code = "gemini_video_continuation_unavailable";
   const input = { video: "invalid synthetic thistledrift video reference" };
