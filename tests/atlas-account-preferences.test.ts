@@ -20,6 +20,8 @@ describe("signed-in preferences editor",()=>{
     expect(before.response.headers.get("cache-control")).toBe("private, no-store");
     expect(before.body).toContain("Plain words (recommended)");
     expect(before.body).toContain("Your AI gets your saved choices when it checks in with AskRigor at the start of research. In a chat that is already open, ask it to check in with AskRigor again.");
+    expect(before.body).toContain("These choices don't change the evidence AskRigor looks for, the checks it makes, or what it needs to tell you about risks and uncertainty.");
+    expect(before.body).not.toContain("They don't change the evidence AskRigor looks for");
     expect(before.body).toContain("AskRigor keeps these choices and gives them to your AI app each time you start research with AskRigor. That app has its own privacy rules.");
     expect(before.body).toContain("You change your subjects, or clear everything, on this page.");
     const fields={csrf:tokenFor(before.body,PREFERENCES_PATH),return:"/atlas/account",revision:"",
