@@ -36,6 +36,10 @@ for historical checks only.
 - [Account ceilings and caller-owned CLI execution](superpowers/plans/2026-12-07-account-ceilings-local-cli.md): remove per-account planner/reviewer ceilings; `ASKRIGOR_OWN_AI_PLANNER` off, trial (the blind comparison's two arms, the paid planner kept) and dev (caller-owned planning and final AI readings on dev accounts); keep the published MCP tool list unchanged.
 - [Deferred Runner publication and local CLI handoff for Claude](handoffs/2026-12-07-runner-local-cli-publication-follow-up.md): explicitly deferred until the server-side PR is complete.
 
+## Evidence-methods research
+
+- [Users’ Guides, meta-analysis and causal-inference methodology audit](research/users-guides-methodology-audit/00-prior-review-recovery-and-persistence.md) and [audit plan](superpowers/plans/2026-12-05-users-guides-methodology-audit.md): the research record from #640, including the methodological crosswalks and unresolved gaps.
+
 ## Validation and release
 
 After a successful deploy, use the released checkout and copy only public receipts into a
