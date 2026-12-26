@@ -44,7 +44,7 @@ jobs:
           "$pg/pg_ctl" -D "$1/db" -l "$1/pg.log" -o "-h 127.0.0.1 -p 55432 -k $1" -w start >/dev/null
           trap '"$pg/pg_ctl" -D "$1/db" -m immediate -w stop >/dev/null' EXIT
           "$pg/createdb" -h 127.0.0.1 -p 55432 w130
-          env -i PATH="$PATH" HOME="$HOME" W130_ISOLATED=yes DATABASE_URL="postgresql://$(id -un)@127.0.0.1:55432/w130" \
+          env -i PATH="$PATH" HOME="$HOME" W130_ISOLATED=yes W130_ATTRIBUTION_ONLY=yes DATABASE_URL="postgresql://$(id -un)@127.0.0.1:55432/w130" \
             "$2" --import tsx scripts/profile-mcp-request-cost.mts
           RUN
           chmod 700 "$scratch/profile.sh"
