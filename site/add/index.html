@@ -16,9 +16,10 @@
     <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
     <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
   </div></header>
-  <main id="content" class="shell">
+  <main id="content" class="shell add-page">
     <section class="hero">
       <h1>Add AskRigor to your AI.</h1>
+      <p>AskRigor is an app your AI uses to find and read studies, check numbers, and say what it couldn't check.</p>
       <ul>
         <li><b>Claude:</b> works today, free plan included.</li>
         <li><b>Gemini:</b> if your app has custom connectors.</li>
@@ -30,10 +31,10 @@
     <section aria-labelledby="first">
       <h2 id="first">The first time you use it</h2>
       <p>You need an AskRigor account as well as your AI app's account. You'll sign in and choose how your research is used.</p>
-      <p>Free use requires agreeing to share eligible research. Eligible findings can then be saved under that agreement.</p>
-      <p>Eligible saved findings from ordinary free accounts can appear in the public Atlas before review. They show the general question, findings, certainty, public sources and community summaries, without naming you. Raw chat is not part of the shared research.</p>
-      <p>Other eligible research progress may go to private review.</p>
-      <p>Paid private use is for accounts with paid access already; there is no public checkout. AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.</p>
+      <p>To use AskRigor for free, you agree to let it save and share research that meets its sharing rules.</p>
+      <p>With free use, findings that pass AskRigor's automatic checks can appear in the public Atlas before anyone has read them. They show the general question, findings, how certain they are, public sources and community summaries, without naming you. Your chat itself isn't shared. Findings held back aren't published.</p>
+      <p>Other research, such as the searches and studies found, may be sent for private review if it meets those rules.</p>
+      <p>Paid private use is only available to accounts that already have paid access; you can't buy it on the site yet. With paid use, AskRigor shares no research without a separate yes; it asks before sharing a copy of an answer, sending feedback or saving findings.</p>
       <p>Read the <a href="/privacy">Privacy Notice</a> and <a href="/terms">Terms</a>. For help, see <a href="/support">Support</a>. <a href="/compare">See the difference it makes</a>.</p>
       <p>Before allowing all tools, read <a href="#chatgpt-permissions">what the tools can save, send, publish, delete or change</a>.</p>
     </section>
@@ -56,7 +57,7 @@
       <ol class="steps">
         <li>In Gemini's settings, add AskRigor as a custom connector. Use <code>https://mcp.askrigor.com/mcp/gemini</code> as the server address.</li>
         <li>Sign in with your AskRigor account.</li>
-        <li>If shown, read the notice. <b>Accept and continue</b> enables free research; without consent, paid access is needed.</li>
+        <li>If AskRigor shows its free-use notice, read it. <b>Accept and continue</b> enables free research; without consent, paid access is needed.</li>
         <li>If Gemini asks whether to let it connect to AskRigor, allow it.</li>
       </ol>
       <p>If Gemini says the connection failed, remove AskRigor in Gemini's settings and add it again. <a href="/sign-in-help">If Gemini shows a sign-in error</a>.</p>
@@ -68,8 +69,11 @@
       <ol class="steps">
         <li>On the web, go to <a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>.</li>
         <li>Select the plus button, then <b>Add custom MCP server</b>.</li>
-        <li>Name it <b>AskRigor</b> and enter <code>https://mcp.askrigor.com/mcp</code>.</li>
-        <li>Read the risk warning, create the plugin and sign in to AskRigor when asked.</li>
+        <li>Name it <b>AskRigor</b> and enter <code>https://mcp.askrigor.com/mcp</code> under <b>Connection</b>.</li>
+        <li>Choose <b>OAuth</b> for authentication.</li>
+        <li>Read the risk warning, tick the box to continue, then choose <b>Create as a plugin</b>.</li>
+        <li>Review the tools, install the plugin and sign in to AskRigor when asked.</li>
+        <li>Start a new chat.</li>
       </ol>
       <p><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI's guide</a> describes business plans; access may vary by account.</p>
       <p><b>Type @AskRigor to use it.</b> Start your message with <b>@AskRigor</b> and pick it from the list that appears, then ask your question. Just naming AskRigor often isn't enough: ChatGPT, in Instant mode especially, may answer on its own without it.</p>

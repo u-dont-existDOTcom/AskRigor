@@ -94,6 +94,8 @@ const pageRequirements = [
       "and enter <code>https://mcp.askrigor.com/mcp</code>",
       '<a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>',
       "<b>Add custom MCP server</b>",
+      "<b>OAuth</b>",
+      "Start a new chat.",
       "<code>https://mcp.askrigor.com/mcp/gemini</code>",
       '<a href="/sign-in-help">If Gemini shows a sign-in error</a>',
       "Add custom connector",
