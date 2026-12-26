@@ -15,7 +15,7 @@ const LIMIT_MS = 2_000;
 const LIMIT_ROWS = 20;
 const COPY_BYTES = 2_048;
 const OPEN_INSTRUCTION = "Before you rely on the paper, open the notice and the authors’ reply if there is one, and say what they change for this question. A notice alone does not show that the paper is wrong or right.";
-const FINAL_INSTRUCTION = "Open the notice, and the authors’ reply if there is one, before you send the answer. If it changes what you say, change the answer and check it again. Otherwise name the notice in one short sentence beside that paper. Adding that sentence alone does not require another check.";
+const FINAL_INSTRUCTION = "Open the notice, and the authors’ reply if there is one, before you send the answer. If it changes what you say, change the answer and check it again. Otherwise name the notice in one short sentence beside that paper. Adding that sentence or fixing a bibliographic typo alone does not require another check.";
 const UNCONFIRMED_INSTRUCTION = "Check that the linked record is the notice for this paper first.";
 
 const doiList = (ids: readonly unknown[]): string[] =>
@@ -93,13 +93,16 @@ export interface PublicationNoticeProvider {
 async function within<T>(deadline: number, work: (remaining: number) => Promise<T>): Promise<T | undefined> {
   const remaining = Math.floor(deadline - performance.now());
   if (remaining <= 0) return undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancelTimer: (() => void) | undefined;
   try {
     return await Promise.race([
       Promise.resolve().then(() => work(remaining)).catch(() => undefined),
-      new Promise<undefined>(resolve => {timer = setTimeout(resolve, remaining);})
+      new Promise<undefined>(resolve => {
+        const timer = setTimeout(resolve, remaining);
+        cancelTimer = () => clearTimeout(timer);
+      })
     ]).then(value => performance.now() >= deadline ? undefined : value);
-  } finally { if (timer !== undefined) clearTimeout(timer); }
+  } finally { cancelTimer?.(); }
 }
 
 export class PublicationNotices {
@@ -164,7 +167,7 @@ function rowText(row: PublicationNotice, final: boolean): string {
   return row.confirmed
     ? (final ? `This answer relies on a paper with a publication notice: ${row.paper}, ${detail}.`
       : `Publication notice on record for ${row.paper}: ${detail}.`)
-    : `Crossref lists ${detail} for ${row.paper}, not confirmed.${title}`;
+    : `${final ? "This answer relies on a paper for which Crossref lists" : "Crossref lists"} ${detail} for ${row.paper}, not confirmed.${title}`;
 }
 function severity(row: PublicationNotice): number {
   return row.kinds.some(k => k === "retraction" || k === "withdrawal" || k === "expression of concern") ? 0 : 1;

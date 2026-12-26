@@ -142,7 +142,7 @@ export function createOpenFullTextHandleStore(
       if (!isOpenFullTextHandle(handle) || entry === undefined || !entry.claimed) {
         throw new OpenFullTextHandleError();
       }
-      const bytes = entryBytes(handle, state);
+      const bytes = entryBytes(handle, state) + (entry.noticeKeys?.size ?? 0) * 64;
       if (totalBytes - entry.bytes + bytes > maxTotalBytes) {
         throw new Error("Open full-text replacement exceeds store capacity");
       }
@@ -162,11 +162,13 @@ export function createOpenFullTextHandleStore(
     markNoticeKeys(handle: string, keys: readonly string[]) {
       prune(validNow(now));
       const entry = available(handle);
-      const delivered = entry.noticeKeys ??= new Set();
-      for (const key of keys) {
-        if (delivered.size >= 128) break;
-        if (/^[a-f0-9]{64}$/u.test(key)) delivered.add(key);
-      }
+      const delivered = new Set(entry.noticeKeys);
+      for (const key of keys) if (/^[a-f0-9]{64}$/u.test(key)) delivered.add(key);
+      const added = (delivered.size - (entry.noticeKeys?.size ?? 0)) * 64;
+      if (totalBytes + added > maxTotalBytes) throw new OpenFullTextHandleError();
+      entry.noticeKeys = delivered;
+      entry.bytes += added;
+      totalBytes += added;
     },
     rollback(handle: string) {
       const entry = entries.get(handle);

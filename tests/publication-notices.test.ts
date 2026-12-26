@@ -125,7 +125,7 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     expect(next.result.structuredContent?.full_text_guidance).not.toContain(ids.S10);
     expect(attachPublicationNotices(page,service.rows([ids.H11]).filter(r=>!next.shown.includes(r.key))).result).toBe(page);
     const final=attachPublicationNotices(page,await service.final([ids.H11]),{final:true});
-    expect(final.result.structuredContent?.publication_notice_guidance).toContain("Adding that sentence alone does not require another check.");
+    expect(final.result.structuredContent?.publication_notice_guidance).toContain("Adding that sentence or fixing a bibliographic typo alone does not require another check.");
     expect(final.result.structuredContent?.blocks).toEqual(page.structuredContent?.blocks);
     expect(final.result.structuredContent?.publication_notice_guidance).not.toContain(ids.S10);
     console.log("W179 served retraction/concern fixture after full first page: 1/1, unsaid 0");

@@ -5849,7 +5849,7 @@ function registerOpenFullTextMcpTools(
     },
     async (input, extra) => {
       const service = options.publicationNotices ?? configuredPublicationNotices();
-      const inputDoi = normalizeDoiIdentifier(input.doi);
+      const inputDoi = normalizeDoiIdentifier(typeof input.doi === "string" ? input.doi.replace(/^http:\/\//iu,"https://") : input.doi);
       if (inputDoi !== undefined) void service?.opening(inputDoi).catch(() => {});
       let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined);
       // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.

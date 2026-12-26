@@ -177,7 +177,7 @@ export interface AtlasSourceCheckOptions {
 export const ATLAS_SOURCE_CHECK_REUSE_MS = 10 * 60 * 1_000;
 const ATLAS_SOURCE_CHECK_CACHE_ENTRIES = 1_000;
 
-/** Complete source checks kept in this process for reuse, each for ATLAS_SOURCE_CHECK_REUSE_MS. */
+/** Complete source checks and exact Crossref publication records share this process's one bounded reuse memory. */
 export class AtlasSourceCheckCache {
   private readonly entries = new Map<string, { value: AtlasCheckedSource | ProvenanceEnvelope<CrossrefPublicationIntegrityData>; storedAt: number }>();
 

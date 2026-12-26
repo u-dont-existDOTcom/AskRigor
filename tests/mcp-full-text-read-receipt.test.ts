@@ -442,3 +442,56 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
   expect(verifyResearchReceipt(String(done.structuredContent?.research_receipt),{secret:SECRET}))
     .toMatchObject({ok:true,kind:"study_audit",claims:{vis:"discrepant,aggregates only",doi:DOI}});
 });
+
+// W179: the SDK must accept the runtime-only advisory on an ordinary reading page; text bytes never move.
+// Delay the record until the first page has returned, then finish the recorded notice lookup out of band.
+it("delivers a late publication notice once on the same document's next page", async () => {
+  const { resetAtlasSourceCheckCacheForTests, processCache } = await import("../apps/research-mcp/src/findings/source-checks.js");
+  resetAtlasSourceCheckCacheForTests();
+  const index = documentIndex("Synthetic method-rich source paragraph. ".repeat(4_000));
+  const allPages = async (first: Awaited<ReturnType<typeof client.callTool>>) => {
+    const pages=[first];
+    let page=first;
+    while (!(page.structuredContent?.coverage_receipt as {exhausted:boolean}).exhausted) {
+      page = await client.callTool({name:"continue_open_full_text",arguments:{
+        document_handle:(page.structuredContent?.coverage_receipt as {document_handle:string}).document_handle}});
+      expect(page.isError).not.toBe(true);
+      pages.push(page);
+    }
+    return pages;
+  };
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const baseline=await allPages(await client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}}));
+  const noticeDoi="10.1234/notice-late";
+  const paper={DOI,title:[index.source.title],"updated-by":[{DOI:noticeDoi,type:"retraction",updated:{"date-parts":[[2026,12,1]]}}]};
+  const notice={DOI:noticeDoi,title:["Retraction: "+index.source.title],"update-to":[{DOI,type:"retraction",updated:{"date-parts":[[2026,12,1]]}}]};
+  let release: (()=>void)|undefined;
+  const calls:string[]=[];
+  vi.stubEnv("CROSSREF_MAILTO","notice-fixture@example.test");
+  vi.stubGlobal("fetch",vi.fn(async(input:URL)=>{
+    const url=new URL(input);expect(url.hostname).toBe("api.crossref.org");
+    if(url.searchParams.has("filter")){
+      calls.push("notice");
+      return new Response(JSON.stringify({status:"ok","message-type":"work-list",message:{items:[notice]}}));
+    }
+    calls.push("paper");
+    return new Promise<Response>(resolve=>{release=()=>resolve(new Response(JSON.stringify({status:"ok","message-type":"work",message:paper})));});
+  }));
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const first=await client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}});
+  expect(first.isError).not.toBe(true);
+  expect(JSON.stringify(first)).not.toContain(noticeDoi);
+  await vi.waitFor(()=>expect(release).toBeDefined());
+  release!();
+  await vi.waitFor(()=>expect(processCache.getPublication(noticeDoi,Date.now())).toBeDefined());
+  const pages=await allPages(first);
+  expect(pages.map(p=>p.structuredContent?.blocks)).toEqual(baseline.map(p=>p.structuredContent?.blocks));
+  const shown=pages.filter(p=>String(p.structuredContent?.full_text_guidance).includes(noticeDoi));
+  expect(shown).toHaveLength(1);
+  expect(JSON.stringify(shown[0]?.content)).toContain(noticeDoi);
+  expect(shown[0]?.structuredContent?.full_text_guidance).toContain("Publication notice on record");
+  expect(calls).toEqual(["paper","notice"]);
+  expect(pages.at(-1)?.structuredContent).toHaveProperty("research_receipt");
+  console.log("W179 actual SDK multiple page retraction unsaid: 0 of 1");
+  resetAtlasSourceCheckCacheForTests();
+});
