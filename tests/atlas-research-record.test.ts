@@ -31,6 +31,10 @@ function step(number: number): ResearchRecordStep {
     } }, cut: number === 3 };
 }
 
+function projectedFixtureRow(row: ResearchRecordStep): ResearchRecordStep {
+  return row.cut ? { ...row, arguments: {}, result: { omitted: "incomplete_full_call_payload" } } : row;
+}
+
 function deleteFields(body: string, action: string) {
   const form = body.split(`action="${action}"`)[1]?.split("</form>")[0] ?? "";
   const snapshot = form.match(/name="snapshot" value="([a-f0-9]{64})"/u)?.[1];
@@ -219,7 +223,7 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("content-type")).toMatch(/^text\/plain; charset=utf-8$/u);
     const data = decodeResearchRecordAttachment(download.body);
     verifyResearchRecordDownload(data);
-    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped) });
+    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped)!.map(projectedFixtureRow) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 151");
   });
 
@@ -289,7 +293,7 @@ describe("the signed-in Atlas research record", () => {
     expect(next.body).not.toContain("East question?");
     const download = await f.get(`${path}/download`, f.cookie);
     const data = decodeResearchRecordAttachment(download.body);
-    expect(data.steps).toEqual(ungrouped.map(row => row.cut ? { ...row, arguments: {}, result: { omitted: "incomplete_full_call_payload" } } : row));
+    expect(data.steps).toEqual(ungrouped.map(projectedFixtureRow));
     expect(data.stepCount).toBe(ungrouped.length);
     expect(data.registrationDividers).toEqual([
       { id: first.id, receivedAt: stamp, app: "chatgpt", question: "East question?", afterStepCount: 0 },
@@ -335,7 +339,7 @@ describe("the signed-in Atlas research record", () => {
       expect(response.headers.get("content-disposition")).toContain("attachment");
       const data = decodeResearchRecordAttachment(body);
       expect(data.steps.map((row) => row.id)).toEqual(["9", "1", "2", "3", "4", "5", "6", "7", "8", "11"]);
-      expect(data.steps[3]).toEqual(shared);
+      expect(data.steps[3]).toEqual(projectedFixtureRow(shared));
       expect(data).toMatchObject({ research: "all", stepCount: 10, notices: [
         { day: "2026-10-26", kind: "failed", count: 3 }, { day: "2026-10-25", kind: "cut", count: 1 },
       ] });
@@ -407,7 +411,7 @@ describe("the signed-in Atlas research record", () => {
     expect(Buffer.byteLength(machine)).toBe(Number(trailer![1]));
     const raw = JSON.parse(machine);
     verifyResearchRecordDownload(raw);
-    expect(raw.steps).toEqual(rows.map(row => row.cut ? { ...row, arguments: {}, result: { omitted: "incomplete_full_call_payload" } } : row));
+    expect(raw.steps).toEqual(rows.map(projectedFixtureRow));
     expect(decodeResearchRecordAttachment(Buffer.from(body))).toEqual(raw);
   });
 
