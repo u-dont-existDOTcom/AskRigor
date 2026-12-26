@@ -872,7 +872,7 @@ export function withLaterInputs(
     const openEnum = OPEN_INPUT_ENUMS[tool];
     if (openEnum !== undefined) properties[openEnum.field] = { type: "string", description: openEnum.description };
     const { $schema: _draft, ...laterPublished } = z.toJSONSchema(laterInputsField, { target: "draft-7", io: "input" });
-    return { ...published, additionalProperties: published.additionalProperties, properties: { ...properties, later_inputs: laterPublished } };
+    return { ...published, additionalProperties: published.additionalProperties, properties: { ...properties, later_inputs: laterPublished as ConnectorJsonSchema } };
   };
   const metadata = declarations ? declarations.read(tool, "input-meta", buildMetadata) : buildMetadata();
   const topLevel = new Set(Object.keys(metadata.properties!));

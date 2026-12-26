@@ -62,8 +62,8 @@ export function declarationScope(surface: unknown, lean: unknown, geminiFinalChe
   if (version !== undefined && !/^[0-9a-f]{16}$/u.test(version)) return undefined;
   const catalog: Catalog | undefined = surface === "/mcp" && (geminiFinalCheck === undefined || geminiFinalCheck === false)
     ? lean === true ? "lean" : lean === undefined || lean === false ? "chatgpt" : undefined
-    : surface === "/mcp/claude" && !lean && (geminiFinalCheck === undefined || geminiFinalCheck === false) ? "claude"
-    : surface === "/mcp/gemini" && !lean && typeof geminiFinalCheck === "boolean"
+    : surface === "/mcp/claude" && (lean === undefined || lean === false) && (geminiFinalCheck === undefined || geminiFinalCheck === false) ? "claude"
+    : surface === "/mcp/gemini" && (lean === undefined || lean === false) && typeof geminiFinalCheck === "boolean"
       ? geminiFinalCheck ? "gemini-check" : "gemini" : undefined;
   if (catalog === undefined) return undefined;
   const key = catalog + (version === undefined ? ":unversioned" : ":versioned");

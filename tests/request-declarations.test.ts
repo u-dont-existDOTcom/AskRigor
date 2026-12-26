@@ -26,9 +26,14 @@ describe("request-independent declarations", () => {
       const version = await toolListVersionOf(server(surface,geminiMode,false));
       expect(await toolListVersionOf(server(surface,geminiMode,true))).toBe(version);
       const versioned = JSON.stringify(await servedToolList(server(surface,geminiMode,false,version)));
+      expect(JSON.stringify(await servedToolList(server(surface,geminiMode,true,version)))).toBe(versioned);
+      const warmed = declarationCacheSnapshot();
+      const frozen = JSON.stringify(warmed);
       for (let i=0;i<3;i++) {
         expect(JSON.stringify(await servedToolList(server(surface,geminiMode,true)))).toBe(JSON.stringify(base));
         expect(JSON.stringify(await servedToolList(server(surface,geminiMode,true,version)))).toBe(versioned);
+        expect(declarationCacheSnapshot()).toEqual(warmed);
+        expect(JSON.stringify(declarationCacheSnapshot())).toBe(frozen);
       }
     }
   }, 120_000);
