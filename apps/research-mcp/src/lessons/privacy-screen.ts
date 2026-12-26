@@ -115,7 +115,7 @@ function candidateTextValues(candidate: LessonCandidate): string[] {
  * The deterministic screen for one text: the first rule it breaks, or
  * undefined. Lessons screen every field with it; findings cards reuse it.
  */
-export function screenPrivateText(value: string): PrivacyScreenReasonCode | undefined {
+export function screenPrivateText(value: string, phoneText = value): PrivacyScreenReasonCode | undefined {
   if (forbiddenControlCharacters.test(value) || disallowedInvisibleCharacters.test(value) || markdownOrHtmlLinkPattern.test(value)) {
     return "control_or_markup";
   }
@@ -125,7 +125,7 @@ export function screenPrivateText(value: string): PrivacyScreenReasonCode | unde
   if (rawConversationPattern.test(value)) return "raw_conversation";
   if (longCopiedMaterialPattern.test(value)) return "quoted_material";
   if (firstPersonMedicalPattern.test(value) || personalAgeOrDatePattern.test(value)) return "personal_narrative";
-  if (emailPattern.test(value) || phonePattern.test(value) || addressPattern.test(value) || postalAddressPattern.test(value)) {
+  if (emailPattern.test(value) || phonePattern.test(phoneText) || addressPattern.test(value) || postalAddressPattern.test(value)) {
     return "direct_identifier";
   }
   if (promptInjectionPattern.test(value)) return "prompt_injection_like_text";

@@ -1,5 +1,6 @@
 import { contactDetailKinds } from "../atlas/contact-check.js";
-import { withoutSourceIdentifiers } from "./research-identifiers.js";
+import { withAsciiDigits } from "../unicode-numbers.js";
+import { withoutResearchIdentifiers, withoutSourceIdentifiers } from "./research-identifiers.js";
 import { screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
 
 /**
@@ -8,9 +9,43 @@ import { screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/priv
  * the owner accepts (findings/acceptance-checks.ts) use the same screen.
  */
 export function screenFindingsText(value: string, field = ""): PrivacyScreenReasonCode | undefined {
-  // A record can reach an accepted page without an intervening public preview.
-  if (/(?:^|\.)record_citations\[/u.test(field) && contactDetailKinds(value).length > 0) return "direct_identifier";
-  return screenPrivateText(withoutStudyForms(withoutWrappingQuotes(value)));
+  const text = withoutStudyForms(withoutWrappingQuotes(value));
+  const phoneText = withoutStudyNumbers(text);
+  // Only the phone check reads the numeric exceptions; record email and handle checks read the original text.
+  if (/(?:^|\.)record_citations\[/u.test(field) &&
+    (contactDetailKinds(value).some(kind => kind !== "phone_number") ||
+      contactDetailKinds(phoneText).includes("phone_number"))) return "direct_identifier";
+  return screenPrivateText(text, phoneText);
+}
+
+/**
+ * Phone-only view of scientific text. Keep the stricter lesson phone pattern (even a bare digit run
+ * can be a phone). Read decimal digits from every script, compatibility-width characters and dashes.
+ * Mask bounded, real calendar dates and exact prefixed registry shapes, not partial numbers.
+ * A 3-3-3 group is a plausible phone; so is a longer international group. Only nonzero 1/2-3-3
+ * grouped counts are excepted. A local phone in that exact form cannot be distinguished structurally.
+ * A plus, adjoining digit group or phone punctuation prevents the exception. Keep nonnumeric
+ * sentinels, never join separate numbers by deleting a date or identifier.
+ */
+const DATE = /(?<![\p{L}\p{N}_+.-])(?:((?:19|20)\d{2})[-.](\d{2})[-.](\d{2})|(\d{1,2})\.(\d{1,2})\.((?:19|20)\d{2}))(?![\p{L}\p{N}_+-]|\.\d)/gu;
+const GROUPED_COUNT = /(?<![\p{L}\p{N}_+.(-])([1-9]\d?)([ .])\d{3}\2\d{3}(?![\p{L}\p{N}_+-]|[ .()-]*\d)/gu;
+
+function validDate(year: number, month: number, day: number): boolean {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function withoutStudyNumbers(text: string): string {
+  const normalized = withAsciiDigits(text.normalize("NFKC")).replace(/[‐-―−﹘﹣－]/gu, "-");
+  return withoutResearchIdentifiers(normalized, "SOURCE")
+    .replace(DATE, (whole, year, month, day, d, m, y, offset: number, source: string) => {
+      if (/[+\d][ .()-]*$/u.test(source.slice(0, offset)) ||
+        /^[ .()-]*\d/u.test(source.slice(offset + whole.length))) return whole;
+      if (year !== undefined && whole[4] !== whole[7]) return whole;
+      return validDate(Number(year ?? y), Number(month ?? m), Number(day ?? d)) ? "DATE" : whole;
+    })
+    .replace(GROUPED_COUNT, (whole, _first, _separator, offset: number, source: string) =>
+      /(?:[+\d][ .()-]*)$/u.test(source.slice(0, offset)) ? whole : "COUNT");
 }
 
 // A link's destination may hold one level of parentheses, as many DOIs do.
@@ -42,7 +77,7 @@ export function withoutPubMedRecordNumbers(query: string): string {
  * a video's own page keep their text, a bare study link becomes "SOURCE", and so does a DOI, a PMID or PMCID and an NCT
  * number in its exact shape (research-identifiers.ts; not one whose number the text goes on with), a year range
  * "YEARS", a statistic-shaped decimal "N", and an apostrophe inside a word goes. Each rule is exact and structural.
- * Other trial registries' numbers are set aside by the research dossier's screen only: a card's texts are public.
+ * Other registry forms are set aside only for the phone check (withoutStudyNumbers).
  */
 export function withoutStudyForms(text: string): string {
   return withoutSourceIdentifiers(text
