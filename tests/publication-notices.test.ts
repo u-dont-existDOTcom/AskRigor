@@ -151,4 +151,30 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     expect(result.structuredContent?.blocks).toEqual(action.structuredContent.blocks);
     console.log("W179 Action bytes",before,after,after-before);
   });
+
+  it("every serious recorded row omitted on a full first page can fit on a second page; a one-page late notice goes to the final check",async()=>{
+    const {notices}=fixtureProvider();
+    const page:CallToolResult={content:[{type:"text",text:"ordinary"}],structuredContent:{blocks:[{text:"text"}]}};
+    const full={...page,structuredContent:{blocks:[{text:"x".repeat(39980)}]}};
+    let serious=0,unsaid=0;
+    for(const id of ["H07","H08","H11","S10","S03","H09"]){
+      await notices.opening(ids[id]);
+      const rows=notices.rows([ids[id]]);
+      const first=attachPublicationNotices(full,rows);
+      expect(first.result).toBe(full);
+      const second=attachPublicationNotices(page,rows.filter(row=>!first.shown.includes(row.key)));
+      for(const row of rows.filter(row=>row.kinds.some(k=>["retraction","expression of concern","withdrawal"].includes(k)))){
+        serious++;if(!second.shown.includes(row.key))unsaid++;
+      }
+    }
+    expect(unsaid).toBe(0);
+    console.log("W179 recorded serious rows unsaid after second page",unsaid,"of",serious);
+    const fresh=new AtlasSourceCheckCache();
+    const {provider}=fixtureProvider();
+    const late=new PublicationNotices(provider,fresh);
+    expect(attachPublicationNotices(page,late.rows([ids.H11])).result).toBe(page);
+    await late.opening(ids.H11);
+    const final=attachPublicationNotices(page,await late.final([ids.H11]),{final:true});
+    expect(final.result.structuredContent?.publication_notice_guidance).toContain(ids.H11);
+  });
 });

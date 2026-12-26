@@ -320,3 +320,37 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
     } });
   });
 });
+
+
+it("W179 carries the optional notice to Gemini's distinct slim final check, from signed source identity only", async()=>{
+  const {PublicationNotices}=await import("../apps/research-mcp/src/publication-notices.js");
+  const {AtlasSourceCheckCache}=await import("../apps/research-mcp/src/findings/source-checks.js");
+  const {checkCrossrefPublicationIntegrityBatch}=await import("@askrigor/sources");
+  const run=session();
+  const receipt=run.sign("fetch_pubmed_record",abstract);
+  const input={answer_draft:draft,run:run.token,receipts:[receipt],
+    key_sources:[{id:`PMID:${pmid}`,url,depth:"abstract" as const,quote}],sections:[]};
+  const original=await finalizeGeminiResearch(input,binding,now+1000);
+  const notice="10.88888/erratum-gemini";
+  const requests:string[][]=[];
+  vi.stubGlobal("fetch",vi.fn(async(input:URL)=>{
+    const requested=new URL(input);expect(requested.hostname).toBe("api.crossref.org");
+    const dois=requested.searchParams.get("filter")!.split(",").map(s=>s.slice(4));
+    requests.push(dois);
+    return new Response(JSON.stringify({status:"ok","message-type":"work-list",message:{items:[
+      {DOI:doi,title:["Synthetic Gemini study"],"updated-by":[{DOI:notice,type:"correction",updated:{"date-parts":[[2026,12,1]]}}]}
+    ]}}));
+  }));
+  try {
+    const service=new PublicationNotices({one:async()=>{throw new Error("unexpected single request");},
+      batch:(ids,ms)=>checkCrossrefPublicationIntegrityBatch(ids,{mailto:"notice-fixture@example.test"},ms)},new AtlasSourceCheckCache());
+    const result=await finalizeGeminiResearch(input,binding,now+1000,false,false,service);
+    expect(requests).toEqual([[doi]]);
+    expect(result.structuredContent?.publication_notice_guidance).toContain(notice);
+    expect(result.structuredContent?.publication_notice_guidance).toContain("not confirmed");
+    expect(JSON.stringify(result.content)).toContain(notice);
+    expect(result.structuredContent?.status).toEqual(original.structuredContent?.status);
+    expect(result.structuredContent?.problems).toEqual(original.structuredContent?.problems);
+    expect(result.structuredContent?.relay).toEqual(original.structuredContent?.relay);
+  } finally {vi.unstubAllGlobals();}
+});

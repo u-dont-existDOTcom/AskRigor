@@ -4372,11 +4372,13 @@ function defineResearchOperations(
         const ordinaryWithFit = withApifySourceFitShadow(ordinary, sourceFit,
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
         const rows = await finalNoticeRows;
+        const wireExtra = extra as ResearchOperationExtra | undefined;
+        const extraBytes = wireExtra?.geminiResultBytes ??
+          (options.mcpSurface === "/mcp/gemini" && geminiFullProtocolApplies(wireExtra, options)
+            ? (candidate: CallToolResult) => clientResultBytes({...candidate,
+                content:[...candidate.content,guidanceText(FULL_PROTOCOL_GEMINI)]}, false) : undefined);
         return rows === undefined ? ordinaryWithFit : attachPublicationNotices(ordinaryWithFit, rows, {
-          final: true, action: isActionCall(extra),
-          ...((extra as ResearchOperationExtra | undefined)?.geminiResultBytes === undefined ? {} : {
-            extraBytes: (extra as ResearchOperationExtra).geminiResultBytes
-          })
+          final: true, action: isActionCall(extra), ...(extraBytes === undefined ? {} : {extraBytes})
         }).result;
       };
       if (explorerEnabled) {

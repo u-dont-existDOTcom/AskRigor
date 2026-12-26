@@ -175,6 +175,11 @@ function severity(row: PublicationNotice): number {
 export interface NoticeDeliveryOptions { final?: boolean; action?: boolean; extraBytes?: (candidate: CallToolResult) => number; }
 export function attachPublicationNotices(result: CallToolResult, rows: readonly PublicationNotice[], options: NoticeDeliveryOptions = {}):
   {result: CallToolResult; shown: string[]} {
+  try { return fitPublicationNotices(result, rows, options); }
+  catch { return {result, shown: []}; } // Advisory processing must never refuse the underlying tool.
+}
+function fitPublicationNotices(result: CallToolResult, rows: readonly PublicationNotice[], options: NoticeDeliveryOptions):
+  {result: CallToolResult; shown: string[]} {
   const original = result.structuredContent;
   if (result.isError || original === undefined || rows.length === 0) return {result, shown: []};
   const field = options.final ? "publication_notice_guidance" : "full_text_guidance";
