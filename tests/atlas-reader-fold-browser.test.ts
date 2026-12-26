@@ -175,9 +175,12 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
         const content = await (await document.getPage(number)).getTextContent();
         pages.push(content.items.map(item => "str" in item ? item.str : "").join(" "));
       }
-      const printed = pages.join(" ").replace(/\s+/gu, " ");
-      expect(printed).toContain(phrase);
-      expect(printed).toContain("What would change this");
+      // Chrome's PDF text splits typographic ligatures into separate items (e.g. "fi ctional").
+      // Compare the actual characters in order, independent of extraction's added whitespace.
+      const letters = (value: string) => value.normalize("NFKC").replace(/\s+/gu, "");
+      const printed = letters(pages.join(" "));
+      for (const part of ["More from the studies", ...text.more!.flatMap(entry => [entry.under, entry.text]),
+        "What would change this", text.wouldChange]) expect(printed).toContain(letters(part));
     } finally {
       await loading.destroy();
     }
