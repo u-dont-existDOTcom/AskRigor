@@ -759,6 +759,32 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).not.toMatch(/<details[^>]* open/u);
   });
 
+  it("W143 places a closed native fold after the glance and before the chart, with change last", () => {
+    const text = { ...READER_WITH_STUDIES, more: [{ under: "Other result & limits", text: "A result in the invented study." },
+      { under: "Follow-up", text: "The study reported a further detail." }] };
+    const rendered = page(finding({ reader: text }));
+    const start = rendered.indexOf('<details class="fold reader-more" id="more">');
+    const end = rendered.indexOf("</details>", start);
+    const fold = rendered.slice(start, end);
+    expect(start).toBeGreaterThan(rendered.indexOf("What was studied</dt>"));
+    expect(end).toBeLessThan(rendered.indexOf('id="studies"'));
+    expect(end).toBeLessThan(rendered.indexOf('id="recorded"'));
+    expect(fold).toContain("<summary><h2>More from the studies</h2></summary>");
+    expect(fold).toContain("<p><strong>Other result &amp; limits</strong> A result in the invented study.</p>");
+    expect(fold).toContain("<p><strong>Follow-up</strong> The study reported a further detail.</p>");
+    expect(fold.trimEnd().endsWith(`<p><strong>What would change this</strong> ${text.wouldChange}</p>`)).toBe(true);
+    expect(rendered).not.toContain('id="change"');
+    expect(rendered).not.toContain('href="#change"');
+    expect(rendered).toContain('href="#more">More from the studies');
+    expect(rendered.split(text.wouldChange)).toHaveLength(2);
+    expect(rendered).not.toMatch(/<script|<details[^>]* open/u);
+    expect(atlasPageProblems(rendered)).toEqual([]);
+    const oldPage = page(finding({ reader: READER_WITH_STUDIES }));
+    expect(oldPage).not.toContain('id="more"');
+    expect(oldPage).toContain('<h2 id="change">What would change it</h2>');
+    expect(oldPage).toContain('href="#change"');
+  });
+
   it("draws every study's result on one scale when each has a number", () => {
     const html = page(finding({ reader: READER_WITH_STUDIES }));
     expect(html).toContain("The studies, side by side");

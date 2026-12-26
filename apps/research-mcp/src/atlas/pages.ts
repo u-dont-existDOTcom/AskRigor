@@ -2110,8 +2110,11 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
     : status.kind === "lead" && finding.verifiedBases.length === 0
       ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, ${READER_BASIS_WORDS.forum_read}, or a recorded search that found no records.`
       : html`${statusWords(status.kind, true)}.`;
-  const changes = text !== undefined || finding.whatWouldChangeIt !== null;
+  const more = text?.more === undefined ? "" : folded("more", "More from the studies", html`${text.more.map(entry =>
+    html`<p><strong>${entry.under}</strong> ${entry.text}</p>`)}<p><strong>What would change this</strong> ${text.wouldChange}</p>`, 2, "reader-more");
+  const changes = more === "" && (text !== undefined || finding.whatWouldChangeIt !== null);
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
+  if (more !== "") parts.push(["more", "More from the studies"]);
   if (text?.studies !== undefined) parts.push(["studies", "The studies"]);
   if (text !== undefined) parts.push(["means", "What it shows"]);
   if (changes) parts.push(["change", "What would change it"]);
@@ -2148,7 +2151,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${text === undefined ? "" : readerSummaryNotices(finding, text).map(notice => html`<p class="error-line" role="note">${notice}</p>`)}${wideContext(tags)}
-${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${more}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>
@@ -2957,6 +2960,13 @@ details.fold { margin: 1.25rem 0; border-top: 1px solid var(--line); }
 details.fold > summary { cursor: pointer; padding: 0.6rem 0 0.2rem; }
 details.fold > summary h2, details.fold > summary h3 { display: inline; margin: 0; }
 details.fold[open] > summary { margin-bottom: 0.5rem; }
+.reader-more > summary { min-height: 44px; }
+.reader-more p { overflow-wrap: anywhere; }
+@media print {
+  /* The print copy includes every study detail, even if the reader never opened the fold. */
+  details.reader-more::details-content { content-visibility: visible; display: block; }
+  details.reader-more > :not(summary) { display: block; }
+}
 .studies .study { margin: 1rem 0; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .studies .study h3 { margin: 0 0 0.2rem; }
 .study-results { margin: 0.4rem 0 0; padding: 0; list-style: none; }
