@@ -1,0 +1,146 @@
+{
+  "kind": "static checkout only; no live server or providers",
+  "commit": "aee8d78f59f5b30aa50bf19b3e10a1b288d48325",
+  "images": [
+    {
+      "file": "375-test-it-yourself.jpg",
+      "path": "/test-it-yourself/",
+      "width": 375,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "tableRight": 344,
+      "tableLeft": 16,
+      "height": 900,
+      "pageHeight": 10543,
+      "clip": null,
+      "sha256": "2c93c6865f138615c20096716bb8587c0b35c32976448795214a2f6ceaa15c71"
+    },
+    {
+      "file": "375-table-and-safety.jpg",
+      "path": "/test-it-yourself/",
+      "width": 375,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "tableRight": 344,
+      "tableLeft": 16,
+      "height": 900,
+      "pageHeight": 10543,
+      "clip": {
+        "x": 0,
+        "y": 1320,
+        "width": 375,
+        "height": 1573,
+        "scale": 1
+      },
+      "sha256": "20598a07cbd12c2848fba48bddf06cbcd99f838a296bd8cb376f03f34ecb22eb"
+    },
+    {
+      "file": "375-steps-and-result.jpg",
+      "path": "/test-it-yourself/",
+      "width": 375,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "tableRight": 344,
+      "tableLeft": 16,
+      "height": 900,
+      "pageHeight": 10543,
+      "clip": {
+        "x": 0,
+        "y": 2784,
+        "width": 375,
+        "height": 2542,
+        "scale": 1
+      },
+      "sha256": "b33595619f73a4e981bf67c9f542909c2e6f44dfc271471798c572888170e016"
+    },
+    {
+      "file": "375-source-notes.jpg",
+      "path": "/test-it-yourself/",
+      "width": 375,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "tableRight": 344,
+      "tableLeft": 16,
+      "height": 900,
+      "pageHeight": 10543,
+      "clip": {
+        "x": 0,
+        "y": 5325,
+        "width": 375,
+        "height": 1274,
+        "scale": 1
+      },
+      "sha256": "557d533ea87370654230adb2e980dd39d9496005b8655d85f49ae1c391020dac"
+    },
+    {
+      "file": "1280-test-it-yourself.jpg",
+      "path": "/test-it-yourself/",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "tableRight": 998.96875,
+      "tableLeft": 266.03125,
+      "height": 900,
+      "pageHeight": 5908,
+      "clip": null,
+      "sha256": "c2f95f3c11135de18c4c316b801ace591fabe218cbe237aa64ae659acc9bd3c5"
+    },
+    {
+      "file": "1280-table-and-safety.jpg",
+      "path": "/test-it-yourself/",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "tableRight": 998.96875,
+      "tableLeft": 266.03125,
+      "height": 900,
+      "pageHeight": 5908,
+      "clip": {
+        "x": 0,
+        "y": 867,
+        "width": 1280,
+        "height": 988,
+        "scale": 1
+      },
+      "sha256": "3b58d3c4496dad8dc49e1fe8c4abcb4bc9845d59b9c2cba58cd49c5a0d076916"
+    },
+    {
+      "file": "1280-steps-and-result.jpg",
+      "path": "/test-it-yourself/",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "tableRight": 998.96875,
+      "tableLeft": 266.03125,
+      "height": 900,
+      "pageHeight": 5908,
+      "clip": {
+        "x": 0,
+        "y": 1899,
+        "width": 1280,
+        "height": 1477,
+        "scale": 1
+      },
+      "sha256": "c8217a114f9df38f6088c64de5252c1bdbc83c10e82f5a3edfcacf7535138514"
+    },
+    {
+      "file": "1280-source-notes.jpg",
+      "path": "/test-it-yourself/",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "tableRight": 998.96875,
+      "tableLeft": 266.03125,
+      "height": 900,
+      "pageHeight": 5908,
+      "clip": {
+        "x": 0,
+        "y": 3375,
+        "width": 1280,
+        "height": 652,
+        "scale": 1
+      },
+      "sha256": "b53699d342bef5b0e7104e2fc2c944a40278ffbdb778ab75ea2551b11b159701"
+    }
+  ]
+}
