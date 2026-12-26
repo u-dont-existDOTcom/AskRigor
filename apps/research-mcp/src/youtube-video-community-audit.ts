@@ -32,6 +32,8 @@ import {
   type YoutubeVideoAuditContinuationState
 } from "./youtube-audit-continuation.js";
 
+import { targetCommentWordsSchema, targetedCommentResultSchema, matchTargetedComments, unsearchedComments } from "./youtube-targeted-comments.js";
+
 const TOKEN_LIFETIME_MS = 3_600_000;
 const MIN_SECRET_BYTES = 32;
 const DEFAULT_ANALYSIS_LIMIT = 500;
@@ -61,6 +63,7 @@ const PARTIAL_CORPUS_EVIDENCE_LIMITATION =
 
 export const youtubeVideoCommunityAuditInputSchema = z.object({
   product_identity: productIdentitySchema.optional(),
+  comment_search_words: targetCommentWordsSchema.optional(),
   video_id_or_url: z.string().min(1).max(2_048).optional(),
   continuation_token: z.string().min(1).max(65_536).optional(),
   analysis_limit: z.number().int().min(1).max(500).optional().describe(
@@ -133,6 +136,7 @@ export const youtubeVideoCommunityAuditOutputSchema = z.object({
   insufficient_depth: z.boolean(),
   continuation_recommended: z.boolean(),
   continuation_token: z.string().max(65_536).optional(),
+  targeted_comments: targetedCommentResultSchema.optional(),
   sample: z.object({
     mode: z.enum(["all", "deterministic_hash_chronological"]),
     corpus_count: z.number().int().nonnegative(),
@@ -280,6 +284,8 @@ export async function auditYoutubeVideoCommunity(
     throw new Error("YouTube audit segment video did not match the continuation chain");
   }
   let state: YoutubeVideoAuditContinuationState;
+  let targeted = unsearchedComments();
+  const words = parsedInput.data.comment_search_words;
   try {
     state = advanceYoutubeAuditState(
       baseState,
@@ -293,7 +299,8 @@ export async function auditYoutubeVideoCommunity(
         reply_count_mismatches: segment.reply_count_mismatches
       },
       segment.next_cursor ?? resumeCursor ?? { thread_offset: 0, top_level_emitted: false },
-      identity === undefined ? undefined : (comment) => classifyProductComment(identity, productClass!, comment.text)
+      identity === undefined ? undefined : (comment) => classifyProductComment(identity, productClass!, comment.text),
+      words === undefined ? undefined : (accepted) => { targeted = matchTargetedComments(accepted, words); }
     );
   } catch (error) {
     if (error instanceof YoutubeAuditIdentifierMembershipBoundaryError) {
@@ -572,6 +579,7 @@ export async function auditYoutubeVideoCommunity(
     insufficient_depth: insufficientDepth,
     continuation_recommended: canAutoContinue && continuationToken !== undefined,
     ...(continuationToken === undefined ? {} : { continuation_token: continuationToken }),
+    targeted_comments: targeted,
     ...(sample === undefined ? {} : { sample }),
     receipt: {
       completion_state: completionState,

@@ -365,7 +365,8 @@ export function advanceYoutubeAuditState(
     reply_count_mismatches: YoutubeReplyCountMismatch[];
   },
   cursor: YoutubeCommentSegmentCursor,
-  classifyComment?: (comment: YoutubeComment) => CommentProductClass
+  classifyComment?: (comment: YoutubeComment) => CommentProductClass,
+  onAccepted?: (comments: readonly YoutubeComment[]) => void
 ): YoutubeVideoAuditContinuationState {
   const numericCounters = [
     counters.top_level_comments_retrieved,
@@ -466,7 +467,9 @@ export function advanceYoutubeAuditState(
     seen_identifier_membership: membership.toString("base64url"),
     reply_count_mismatches: [...mismatchByParent.values()]
   };
-  return parseState(candidate);
+  const parsed = parseState(candidate);
+  onAccepted?.(acceptedComments);
+  return parsed;
 }
 
 function parseState(value: unknown): YoutubeVideoAuditContinuationState {

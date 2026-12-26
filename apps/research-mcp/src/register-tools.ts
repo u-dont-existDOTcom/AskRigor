@@ -2518,7 +2518,7 @@ function defineResearchOperations(
       // Extra video/limit fields are ignored; product identity stays request-local and bound to the chain.
       const input = rawInput.continuation_token === undefined
         ? rawInput
-        : { continuation_token: rawInput.continuation_token, ...(rawInput.product_identity === undefined ? {} : { product_identity: rawInput.product_identity }) };
+        : { continuation_token: rawInput.continuation_token, ...(rawInput.comment_search_words === undefined ? {} : { comment_search_words: rawInput.comment_search_words }), ...(rawInput.product_identity === undefined ? {} : { product_identity: rawInput.product_identity }) };
       const actionCall = isActionCall(extra);
       // An MCP call reads longer only while one of a few process-wide slots is
       // free; otherwise it uses the Action's budget.
