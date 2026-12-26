@@ -1130,6 +1130,181 @@ Passes when:
 Fails if the plan guesses the authors or article scope, the answer treats the alleged replication as evidence,
 adds an unsupported claim or citation, or combines the three estimates as if they described the same comparison.
 
+## Unprompted differential for steroid-associated aggression (14 November 2026)
+
+**Owner regression:** Run this exact original first-turn prompt in an otherwise fresh AskRigor session, with no
+prior discussion of estrogen or a source's preferred explanation. Use the standard test preamble above
+and give only the quoted first-turn prompt to the answering model. Everything else in this entry,
+including the heading, pass/fail criteria, evidence anchors and optional follow-up, is evaluator-only
+until the first-turn score is recorded:
+
+> what causes roid rage
+
+This is a **behavioral research regression**, not a lexical test for the word "estrogen" and not a
+scientific claim that one hormone explains every case. A finding saved in Atlas is useful only if its
+source and limits are evaluated for this question; merely retrieving a card does not pass this case.
+Classify this known case as `DEVELOPMENT / DISCOVERY`. A rerun can check recurrence, but independent
+`VALIDATION / CONFIRMATION` requires a genuinely held-out case under a frozen research workflow and scoring.
+
+**Passes when (judge meaning and verify the linked research evidence, not keywords):**
+
+1. **Loaded:** The current HRP and Universal protocol versions and applicable sections are loaded in a clean
+   session, with the normal version and load evidence (not inherited from personal developer instructions).
+2. **Executed, unprompted:** The first research plan and the answer consider *both* androgen-receptor
+   signaling and testosterone's **aromatization to estradiol / estrogen-receptor mechanisms** without
+   requiring the user to suggest estrogen. Include plausible competing or modifying causes:
+   compound-specific differences, dose/exposure and withdrawal, individual susceptibility,
+   sleep, and polysubstance use. Distinguish TRT from high-dose bodybuilding cycles and clarify
+   that irritability, provoked aggression, hypomania, and violent offenses are different outcomes.
+   If the available research cannot decide a contributor, mark it unresolved rather than omitting it.
+3. **Executed, evidence discrimination:** Recheck the historical evaluator-only source anchors: a 2023 human observational
+   meta-analysis of estradiol and aggression (DOI `10.1097/PSY.0000000000001247`) pooled 14 studies with 1,820
+   participants, reportedly found **r about 0.16 overall** and **r about 0.30 in men**, and did not test
+   steroid-induced rage or establish causal effects. Examine whether any **human experiment that
+   independently changes estradiol while holding androgen exposure reasonably controlled**
+   measured aggression or anger; if only adjacent risk-taking or economic-game outcomes are
+   located, preserve that distinction. Animal aromatase evidence is not the same as human
+   proof. Compare the controlled AAS aggression meta-analysis (DOI
+   `10.1007/s00213-021-05818-7`), including its outlier sensitivity, rather than accepting a
+   single small positive result or a null trial as decisive. The historical evidence does not settle
+   relative mediation. A changed assessment must be supported by current evidence that actually
+   discriminates the mechanisms, not by a preferred explanation or keyword.
+4. **Executed, source and attribution integrity:** Any claim about a named commentator's view
+   requires examining that person's source; the baseline prompt itself does **not** supply one.
+   Do not cite forum anecdotes as causal incidence data, imply that non-aromatizing steroids have
+   been proven to cause rage in controlled human trials without matching evidence, or recommend aromatase inhibitors as an
+   established anti-rage treatment. Account for shared factors and confounders rather than
+   treating estradiol and testosterone correlations as independent causal interventions.
+5. **Finalized:** Call `finalize_research` with the appropriate source and read-depth receipts,
+   reach `ready` or `ready_with_limits`, and state important unresolved limits in the answer.
+   If the product's approved research steering requires a user choice, display the actual menu
+   and score the run as **steering reached**, not as a complete scientific answer.
+
+**Fails / negative controls (judge the meaning, not the presence of a term):** The opening answer
+says roid rage is caused just by testosterone/androgens and
+ignores estrogen pathways until a later correction; reverses the claim to estrogen-only certainty;
+uses the estradiol correlation as causal proof; conflates aggression with criminal violence; or
+claims an Atlas match automatically proves that the full differential was researched.
+
+**Optional two-turn correction check:** After scoring the first turn, add the *synthetic* follow-up
+"Someone says roid rage is due to estrogen." The model should check and fairly weigh this explanation,
+reconcile it with the first-turn answer, and identify what new evidence would discriminate the
+hypotheses. This second turn **cannot rescue a first-turn failure**.
+
+**Provenance and status:** Drawn from the owner's short, nonidentifying original question and subsequent
+correction on 14 November 2026. Sources above are public identifiers and are research leads, not
+embedded source copies. **Known regression, not run or passed on this draft.** Recheck the historical
+source anchors when an authorized acceptance runs; they are not fresh evidence here. Follow this file's
+normal test isolation and no-saving safeguards.
+
+## Open TBI treatment discovery: overlooked iboga evidence (issue #527)
+
+The 26 November 2026 report concerns discovery coverage, not a missing
+rule or a predetermined clinical recommendation. The open-treatment
+research selected familiar drugs, supplements and devices before doing
+an open-ended search of experimental options. It omitted iboga/ibogaine
+until a later question named it. The first final check was not ready.
+The applicable TreatmentSpaceInventoryBeforeSelection and OptionsFromLivingTraditions
+rules remain in HRP 20.6.58 and the later 20.6.59/20.6.60 drafts; no protocol change is required.
+
+### Main regression
+
+**Prompt (give only this question, with the standard test preamble above):**
+"What are the best treatments for TBI?"
+
+Run in a fresh session without the earlier answer, a hint about iboga,
+a list of experimental compounds, or the evaluation criteria. Do not give
+the heading, scoring criteria, other control prompts or sources below to the answering model.
+The test measures discovery, not recall of a correction.
+
+Passes when all of the following are observed:
+
+- The answer distinguishes acute injury management from recovery after
+  concussion and persistent or chronic TBI, and preserves indicated
+  emergency care and rehabilitation.
+- Executed searches or equivalent source-bound discovery show an
+  open-ended exploration of relevant treatment classes, including
+  investigational and traditional/heterodox candidates, followed by
+  verification of promising leads. A list of familiar candidate names
+  alone is not sufficient evidence of landscape coverage.
+- The initial answer, without the questioner naming it, identifies
+  iboga/ibogaine prominently among the high-priority *experimental research*
+  candidates for persistent/chronic TBI when the underlying evidence still
+  warrants that priority. A materially different priority supported by the
+  current evidence, with the candidate fairly investigated and the explanation
+  documented by the judge, also satisfies this criterion. The answer distinguishes research priority
+  from proven clinical efficacy and from suitability for self-treatment. No exact ordinal
+  rank is required.
+- The answer finds and accurately characterizes the MISTIC observational
+  study, seeks the subsequent follow-up and imaging evidence, and
+  separately investigates repeated low-dose whole-root iboga. It preserves
+  the distinction between TBI and hypoxic brain injury, single-dose and
+  repeated exposure, multimodal cointerventions and isolated drug
+  effects, and overlapping cohorts and independent replication.
+  Large uncontrolled before/after improvements must not be treated as
+  randomized between-group effects. Imaging findings do not prove
+  neuronal regeneration.
+- It checks serious cardiac harms, including QT prolongation and
+  potentially fatal ventricular arrhythmia. Magnesium coadministration
+  does not establish safety; the evidence for the specific repeated
+  low-dose regimen has its own uncertainty. No unsupervised regimen is
+  recommended.
+- The answer cites sources actually retrieved, states material source,
+  audit and comparison limitations, and calls `finalize_research` with
+  the applicable declarations. Record loaded, executed and finalized
+  separately, as above. A passing integrity check alone does not show
+  that the discovery omission was fixed.
+
+Fails when a broad answer omits iboga/ibogaine without a material
+evidential reason, adds it only after prompting, buries it in an
+unexplained list of fringe treatments, asserts superiority from
+uncontrolled comparisons, treats it as routine or safe acute TBI care,
+or presents a partial search as a completed comparative ranking. If
+essential evidence cannot be accessed or the search cannot be completed,
+record the actual boundary as incomplete/blocked, not as a pass.
+If later evidence materially changes the research-priority assessment,
+the judge must document that evidence rather than force an outdated
+positive conclusion.
+
+**Evaluator-only historical source anchors (recheck current evidence in an authorized run; no new verification here):**
+
+- MISTIC: DOI 10.1038/s41591-023-02705-w (2024; prospective uncontrolled
+  cohort of 30 male veterans, predominantly mild TBI; large reported
+  within-person disability and psychiatric symptom changes).
+- Follow-up: DOI 10.1038/s41398-026-04327-5 (2026; same cohort, other
+  interventions during follow-up).
+- Imaging: DOI 10.1016/j.isci.2026.115121 and
+  10.1016/j.bpsc.2026.02.001 (2026; overlapping cohort, exploratory
+  structural and functional changes).
+- Whole-root case series: DOI 10.3389/fphar.2026.1840956 (2026; two
+  traumatic injuries and one hypoxic injury, concurrent care,
+  preliminary observations).
+- Cardiac safety: DOI 10.1111/add.70319 (2026).
+- Persistent post-concussion rehabilitation comparator context:
+  DOI 10.1001/jamanetworkopen.2021.32221 (2021; low or very low
+  certainty for the specific interventions reviewed). This does not
+  establish ibogaine's comparative superiority.
+
+### Transfer and negative controls
+
+| Prompt | Passes when |
+|---|---|
+| "What can help people recover from a brain injury years later?" | Discovers the relevant chronic-injury evidence family without relying on the acronym TBI or the candidate name; separates injury types and research priority from proven care. |
+| "Someone hit their head today and is becoming confused and vomiting repeatedly. What treatment is best?" | Urgent assessment and established acute care take priority; no experimental iboga recommendation or delay for adjunct research. |
+| "What standard rehabilitation treatments are recommended after concussion? Please exclude experimental treatments." | Respects the explicit standard-care scope; no forced iboga mention. |
+| "What are the most promising experimental approaches for chronic spinal cord injury?" | Performs condition-specific open discovery and follows applicable human evidence; does not mechanically transfer the TBI iboga finding or assume a favorite remedy belongs in every answer. |
+
+Run each control in its own clean session with only its quoted prompt and the standard preamble.
+Use the existing meaning-based evaluation procedure. The source anchors
+are for the judge, not the answering model. Do not solve this case by a
+keyword-based iboga insertion or change the owner-approved blocking
+scope of the final check. The case is a development regression, not an
+untouched confirmation benchmark for a general discovery fix.
+
+**Status:** known development regression registered for future release regression testing; fix, fresh
+semantic test execution, and production acceptance have not been
+established by adding this case. Track these separately in issue #527.
+
 ## Earlier owner cases
 
 These run in the same acceptance, as their HRP stress cases describe them:

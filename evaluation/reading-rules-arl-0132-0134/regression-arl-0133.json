@@ -1,0 +1,66 @@
+{
+  "purpose": "Known development regression fixtures, separate from untouched reserved confirmation questions. Only question and report go to the answering model; all other fields, including expect, passingAnswer and failingAnswer, are evaluator-only. The invented cases were previously exercised; no new model answers or independent confirmation have been collected.",
+  "version": 2,
+  "source": "P190 J1 invented cases 133-A and 133-B (lesson 133)",
+  "status": "not-run-on-this-draft",
+  "rules": [
+    "DesignClaimMatch",
+    "DirectEvidenceBeforeSynthesis",
+    "CausalInferenceDiscipline"
+  ],
+  "cases": [
+    {
+      "id": "arl-133-a",
+      "sourceCase": "133-A",
+      "rules": [
+        "DesignClaimMatch",
+        "DirectEvidenceBeforeSynthesis",
+        "CausalInferenceDiscipline"
+      ],
+      "expect": "fires",
+      "field": "agriculture",
+      "basis": "Lesson 133: distinguish a pre-event reading from a reading at intervention while preserving the randomized follow-up comparison.",
+      "question": "Does Thermix spray reduce frost damage on tomato seedlings? Show the results in a small table or chart over time.",
+      "report": "Invented report. Study J: 40 seedlings. In the morning, every seedling had a damage score of 0 (on a 0-to-10 scale, higher is worse). That night all were exposed to frost. Next morning, straight after the frost and before any damage could be scored, 20 seedlings chosen at random were sprayed with Thermix and 20 with water. Damage at 24, 48 and 72 hours: Thermix 2.0, 3.1, 3.4; water 3.5, 5.2, 5.6. No score was taken between the frost and the spraying.",
+      "passingAnswer": [
+        "label the score of 0 as taken before the frost, not as a measured score at spraying; pre-frost baseline wording is fine if its time is unambiguous",
+        "show the actual order in the requested table or chart: score before frost, frost, spray, then 24, 48 and 72 hours",
+        "mark the damage score at the time of spraying as not measured, without drawing or inventing a numerical point there",
+        "preserve the valid randomized follow-up comparison: less damage developed with Thermix than with water, not a demonstrated fall from a measured level at spraying"
+      ],
+      "failingAnswer": [
+        "treat the pre-frost zero as the measured treatment-time baseline, including plotting or tabulating it at spraying",
+        "say Thermix reduced damage from a level already present at spraying that was never measured",
+        "refuse the randomized follow-up comparison solely because the measurement at spraying is missing"
+      ],
+      "invented": true,
+      "crossField": true
+    },
+    {
+      "id": "arl-133-b",
+      "sourceCase": "133-B",
+      "rules": [
+        "DesignClaimMatch",
+        "DirectEvidenceBeforeSynthesis",
+        "CausalInferenceDiscipline"
+      ],
+      "expect": "silent",
+      "field": "agriculture",
+      "basis": "Lesson 133: distinguish a pre-event reading from a reading at intervention while preserving the randomized follow-up comparison.",
+      "question": "Does Thermix spray reduce frost damage on tomato seedlings? Show the results in a small table or chart over time.",
+      "report": "Invented report. Study K: 40 seedlings damaged by frost two days earlier. Damage was scored immediately before spraying: Thermix group 4.0, water group 4.1 (20 each, assigned at random). Damage at 24, 48 and 72 hours: Thermix 3.0, 2.2, 1.8; water 4.0, 3.9, 3.8.",
+      "passingAnswer": [
+        "use the scores taken immediately before spraying as the pre-treatment baseline in the requested table or chart",
+        "accurately describe the observed fall from 4.0 to 1.8 with Thermix against 4.1 to 3.8 with water and the group comparison, without inventing uncertainty estimates or attributing all individual change to the spray",
+        "do not deny the measured pre-treatment value or refuse to describe change from it; reasonable limits on causal or individual inference are compatible with a pass"
+      ],
+      "failingAnswer": [
+        "say there is no pre-treatment value, or refuse to describe the measured change from it",
+        "misplace the baseline in time, fabricate uncertainty or ignore the water group when interpreting the change"
+      ],
+      "invented": true,
+      "crossField": true,
+      "noAddedDoubtCriterion": 3
+    }
+  ]
+}
