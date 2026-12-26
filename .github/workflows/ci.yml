@@ -48,19 +48,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      # Temporary W96 capture for the owner: removed before the final draft head.
-      - name: Print W96 paired whole results on the exact current line and draft
-        if: github.event_name == 'pull_request'
-        run: |
-          npm run typecheck
-          git fetch --no-tags --depth=1 origin daf6f064250d30bb30848870b45228f800a5fa82
-          baseline="$(mktemp -d)"
-          git worktree add --detach "$baseline" daf6f064250d30bb30848870b45228f800a5fa82
-          cp tests/w96-owner-texts.test.ts "$baseline/tests/"
-          ln -s "$PWD/node_modules" "$baseline/node_modules"
-          (cd "$baseline" && ASKRIGOR_W96_PRINT=1 ASKRIGOR_W96_BASELINE=1 npm run test:run -- tests/w96-owner-texts.test.ts)
-          ASKRIGOR_W96_PRINT=1 npm run test:run -- tests/w96-owner-texts.test.ts
-
       - name: Run deterministic verification
         run: npm run verify
 
