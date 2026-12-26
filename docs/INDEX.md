@@ -901,3 +901,5 @@ Current owner requirements and verified code/evidence outrank stale plans or sum
 ## Task-mode integration
 
 - `superpowers/plans/2026-09-30-task-mode-integration.md`: portable task/capability routing, exact source preservation, and separate memory, source, and deployment boundaries.
+
+- [Atlas Traditions reviewer guide](atlas-traditions-review.md) — the public-finding prerequisite, version-bound labels and comparison edits.

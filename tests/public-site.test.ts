@@ -494,11 +494,10 @@ describe("AskRigor public site", () => {
       "does not contain raw comment or reply text",
       "Apart from the full call log and the research record of an account that has them on, AskRigor’s application and " +
         "reverse proxy do not log YouTube queries, URLs, identifiers, comment text, request or response bodies, provider " +
-        "bodies, or credentials. Those two keep what the AI asked a YouTube tool, such as search words, a video’s address " +
-        "and a page marker, and never what YouTube returned. A receipt that AskRigor issued for what it read, when an AI " +
-        "sends it back in a later step, is kept with that step: it can hold video and channel IDs, counts and status codes " +
-        "and, for a product audit or survey, the product name the AI supplied, with no YouTube titles, channel names or " +
-        "comment text."
+        "bodies, or credentials. Those two keep the AI’s search words, and never what YouTube returned to a YouTube tool. The research record also keeps the AI’s research notes. " +
+        "Where a structured input calls for a YouTube video or channel ID, video address, page marker or YouTube receipt, AskRigor keeps a fingerprint instead of the original value. " +
+        "The fingerprint is specific to the account and cannot be used to recover the original value or continue a search from that value. " +
+        "If the AI includes an address or ID in its search words or a note, that text stays. Earlier daily research-record copies can retain the original values for up to 14 days when daily copies succeed; a failed copy can extend that time."
     ]) expect(privacy).toContain(fragment);
 
     const terms = await pageHtml("site/terms/index.html");
@@ -686,11 +685,11 @@ describe("AskRigor public site", () => {
       "<p>When an AskRigor tool refuses sign-in, we may keep the reason and whether it asked your app to reconnect.",
       "This diagnostic has no account key, token, subject, client ID, address, or header and is kept for up to 30 days.</p>",
       "<p>With <strong>Keep my full call log</strong> on,",
-      "For a YouTube tool it keeps what your AI asked and never what YouTube returned.",
+      "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and never what YouTube returned.",
       "200 calls per UTC day for an opted-in account and 2,000 for a developer account",
       "We exclude these logs from backups.</p>",
       "<p><strong>Your research record.</strong> On your Atlas account page",
-      "For a YouTube tool it keeps what your AI asked and the time, and never what YouTube returned.",
+      "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and the time, and never what YouTube returned.",
       "Turning the record off stops recording and keeps what is saved.",
       "Deleting a step also deletes its matching copy in the full call log.",
       "Until you confirm, your access and your record stay as they are; when you confirm, the record is deleted.",
@@ -761,7 +760,7 @@ describe("AskRigor public site", () => {
   });
 
   // Owner answer 200a (2026-10-30): a de-identified copy, sent only on the person's confirmation, kept apart from the
-  // account, read only by the owner, deleted after 90 days or sooner with its code.
+  // account, opened only by the owner through an AI app, deleted after 90 days or sooner with its code.
   it("says how a shared question and answer is sent, kept and deleted", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
@@ -769,7 +768,7 @@ describe("AskRigor public site", () => {
       "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
       "AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
       "apart from your account: it does not store which account sent it.",
-      "It is never published, and only AskRigor’s owner reads it, to make test cases and fixes.",
+      "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "It is deleted after 90 days, or sooner when you ask AskRigor to delete it with the code it gives you when you send it.",
       "To delete a shared question and answer sooner, ask AskRigor to delete it with the code it gave you when you sent it",
     ]) expect(privacy).toContain(fragment);

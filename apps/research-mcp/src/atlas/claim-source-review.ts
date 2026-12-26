@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import { z } from "zod";
 import { ATLAS_CLAIM_SOURCE_NAMES, type AtlasClaimSourceStore } from "@askrigor/evidence-repository";
 import type { AtlasReviewResult } from "../findings/atlas-review.js";
@@ -49,7 +50,7 @@ export interface ClaimSourceReviewDependencies {
   load(publicationNumber:string):Promise<AtlasFindingModel|undefined>;
 }
 const refused = (reason: string): AtlasReviewResult => ({
-  ok:false,text:`Nothing was recorded: ${reason}. ${CLAIM_SOURCE_GUIDANCE}`,
+  ok:false,text:`Nothing was recorded: ${reason}. ${guidancePart(CLAIM_SOURCE_GUIDANCE)}`,
   error:{code:"invalid_request",message:reason},
 });
 const P = /^P-[1-9][0-9]{3,}$/u;
@@ -77,7 +78,7 @@ export async function reviewClaimSource(deps: ClaimSourceReviewDependencies, act
     // Keep applicable records first, temporarily inapplicable records next, and definitively ended ones last.
     const rank = (record: ClaimSourceHistory[number]) => record.applies ? 0 : record.endedAt === null ? 1 : 2;
     results.sort((a,b)=>rank(a)-rank(b)||a.recordNumber-b.recordNumber);
-    const text = `${results.length} claim source records, active and ended. ${CLAIM_SOURCE_GUIDANCE}`;
+    const text = `${results.length} claim source records, active and ended. ${guidancePart(CLAIM_SOURCE_GUIDANCE)}`;
     if (input?.publicationNumber !== undefined) return {ok:true,text,claimSourceDetails:results};
     // The unfiltered view never returns the private words, locations, exact confirmed parts or links.
     const rows:ClaimSourceRows = results.map(({recordNumber,publicationNumber,sentenceKey,recordedAt,endedAt,applies,reason,sources}) =>
@@ -117,5 +118,5 @@ export async function reviewClaimSource(deps: ClaimSourceReviewDependencies, act
       removed_or_disputed:"sentence is removed or disputed, including waiting reports"};
     return refused(reasons[result] ?? "the record was refused");
   }
-  return {ok:true,text:`${result==="recorded"?"Source record saved":"Identical source record unchanged; its original date stays"}. ${CLAIM_SOURCE_GUIDANCE}`};
+  return {ok:true,text:`${result==="recorded"?"Source record saved":"Identical source record unchanged; its original date stays"}. ${guidancePart(CLAIM_SOURCE_GUIDANCE)}`};
 }

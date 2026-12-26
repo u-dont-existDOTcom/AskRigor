@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -46,8 +47,8 @@ async function withTool(reader: SecondReader, run: (call: (input: unknown) => Pr
     await run(async (input) => {
       const result = await client.callTool({ name: "finalize_research", arguments: input as Record<string, unknown> });
       expect(result.isError).not.toBe(true);
-      expect(finalizeResearchOutputSchema.safeParse(result.structuredContent).success).toBe(true);
-      return result.structuredContent!;
+      expect(finalizeResearchOutputSchema.safeParse(withoutGuidanceField(result.structuredContent!)).success).toBe(true);
+      return withoutGuidanceField(result.structuredContent!);
     });
   } finally { await client.close(); await server.close(); }
 }

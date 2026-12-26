@@ -621,7 +621,7 @@ describe("W144 baseline: paper identity and structural refusals", () => {
   const ssrn = { doi: "10.2139/ssrn.9417801", title: "Trial note fixture" };
   const repositoryUrl = "https://ssrn.com/abstract=9417801";
   const header = ssrn.title + "\nAvery Sample\nRobin Fixture\nJuly 31, 2020\nElectronic copy available at: " + repositoryUrl;
-  const work = { DOI: ssrn.doi, title: [ssrn.title], author: [{ family: "Sample" }, { family: "Fixture" }],
+  const work = { DOI: ssrn.doi, title: [ssrn.title], author: [{ family: "Sample", given: "Avery" }, { family: "Fixture", given: "Robin" }],
     posted: { "date-parts": [[2020, 7, 31]] }, resource: { primary: { URL: repositoryUrl } } };
 
   const footer = "Electronic copy available at: " + repositoryUrl;
@@ -667,6 +667,7 @@ describe("W144 baseline: paper identity and structural refusals", () => {
     ["fused page counter", suppliedArticle(header.replace("9417801", "94178011"), footer.replace("9417801", "94178011")), "exact SSRN record"],
     ["wrong title", suppliedArticle(header.replace(ssrn.title, ssrn.title + " different")), "front title"],
     ["wrong byline", suppliedArticle(header.replace("Robin Fixture", "Robin Other")), "byline"],
+    ["same family but different given name", suppliedArticle(header.replace("Avery Sample", "Riley Sample")), "byline"],
     ["different own DOI", suppliedArticle(header + "\nDOI 10.1234/synthetic.journal"), "different DOI"],
     ["wrong date", suppliedArticle(header.replace("July 31, 2020", "July 21st, 2020")), "the registry says 2020-07-31"],
     ["wrong ordinal", suppliedArticle(header.replace("July 31, 2020", "July 31th, 2020")), "later revision"],

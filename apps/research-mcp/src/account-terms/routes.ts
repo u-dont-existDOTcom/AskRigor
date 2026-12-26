@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { RESEARCH_USE_NOTICE_VERSION, type TermsPageAnswerStore } from "@askrigor/evidence-repository";
 
-import { readForm } from "../atlas/participation.js";
+import { AtlasFormError, readForm } from "../atlas/participation.js";
 import type { TokenBucketLimiter } from "../rate-limit.js";
 import {
   conversationLearningFromNoticeForm, decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer,
@@ -175,8 +175,10 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
       } else {
         try {
           fields = await readForm(request);
-        } catch {
-          write(response, 400, expiredPage());
+        } catch (error) {
+          if (error instanceof AtlasFormError && error.status === 408) {
+            write(response, 408, expiredPage(), PAGE_POLICY, { connection: "close" });
+          } else write(response, 400, expiredPage());
           return true;
         }
       }

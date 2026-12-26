@@ -223,6 +223,6 @@ describe("the research-record attachment", () => {
     expect(renderResearchRecordStep({ ...step, tool: "finalize_research", arguments: { answer_draft: "One.\nTwo." } }, 3))
       .toContain("Draft\n    > One.\n    > Two.");
     expect(renderResearchRecordStep({ ...step, arguments: null, result: "a partial result", cut: true }, 4))
-      .toContain("Only a fragment of this call was kept.");
+      .toContain("Only part of this call was saved.");
   });
 });

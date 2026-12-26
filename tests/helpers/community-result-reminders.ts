@@ -21,6 +21,11 @@ export function expectCommunityRemindersInTextOnly(result: { content: unknown; s
   expect(text).toContain(COMMUNITY_RESEARCH_REMINDER);
   if (video) expect(text).toContain(VIDEO_COMMENT_MAP_REMINDER);
   else expect(text).not.toContain(VIDEO_COMMENT_MAP_REMINDER);
-  expect(JSON.stringify(result.structuredContent)).not.toContain(COMMUNITY_RESEARCH_REMINDER);
-  expect(JSON.stringify(result.structuredContent)).not.toContain(VIDEO_COMMENT_MAP_REMINDER);
+  const { ai_guidance, ...canonical } = (result.structuredContent ?? {}) as Record<string, unknown>;
+  expect(JSON.stringify(canonical)).not.toContain(COMMUNITY_RESEARCH_REMINDER);
+  expect(JSON.stringify(canonical)).not.toContain(VIDEO_COMMENT_MAP_REMINDER);
+  const delivered = (ai_guidance as string[] | undefined)?.join(" ") ?? "";
+  expect(delivered).toContain(COMMUNITY_RESEARCH_REMINDER);
+  if (video) expect(delivered).toContain(VIDEO_COMMENT_MAP_REMINDER);
+  else expect(delivered).not.toContain(VIDEO_COMMENT_MAP_REMINDER);
 }

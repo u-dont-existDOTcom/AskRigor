@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import {
   ATLAS_NEWS_NUMBER,
   AtlasNewsError,
@@ -83,7 +84,7 @@ export async function runAtlasNewsAction(request: AtlasNewsRequest, deps: AtlasN
   Promise<AtlasNewsActionResult> {
   let timer: NodeJS.Timeout | undefined;
   const late: AtlasNewsActionResult = { ok: false, text: "The database didn't answer in time; nothing is known to have " +
-    "changed. Read back with list_news_items.", news: { action: request.action, status: "unknown", result: {} } };
+    "changed. " + guidancePart("Read back with list_news_items."), news: { action: request.action, status: "unknown", result: {} } };
   try {
     const work = newsAction(request, deps).catch((): AtlasNewsActionResult => ({ ok: false, text: "The news store " +
       "couldn't be reached just now; nothing is known to have changed.", news: { action: request.action,

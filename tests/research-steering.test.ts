@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 279a (9 Nov 2026), from the owner's report AskRigor#434: research the person can steer. The framing goes
 // with the plain answer, a quick screen ends in a numbered menu of next tasks with times, and each account sets its
 // research style once. Nothing here blocks research: AskRigor's results say what to do next.
@@ -304,7 +305,7 @@ describe("the research style each account sets once (owner answer 279a)", () => 
     const set = await manage({ action: "set_research_steering", later_inputs: { researchSteering: { style: "autonomous",
       checkBackMinutes: 20 } } });
     expect(set.isError).not.toBe(true);
-    expect(set.structuredContent).toEqual({ ok: true, steering: { style: "autonomous", checkBackMinutes: 20,
+    expect(withoutGuidanceField(set.structuredContent!)).toEqual({ ok: true, steering: { style: "autonomous", checkBackMinutes: 20,
       adjustmentDetail: "flagged" } });
     expect(text(set)).toContain("Research style: autonomous (goes on through the research and reports as it goes), " +
       "checking back after 20 minutes; for what key observational studies adjusted for, only adjustments that look " +

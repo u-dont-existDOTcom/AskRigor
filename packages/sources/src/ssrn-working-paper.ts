@@ -5,6 +5,7 @@ export interface SsrnWorkingPaper {
   record: string;
   title: string;
   authors: readonly string[];
+  givenNames?: readonly (string | undefined)[];
   date: string;
   abstract?: string;
 }
@@ -78,11 +79,20 @@ export function matchSsrnWorkingPaper(
   const matchingAuthors = bylines.filter((lines) => {
     const text = " " + normalizeIdentityText(lines.join(" ")) + " ";
     let offset = 0;
-    return paper.authors.every((author) => {
-      const token = " " + normalizeIdentityText(author) + " ";
-      const found = text.indexOf(token, offset);
-      if (found < 0) return false;
-      offset = found + token.length - 1;
+    return paper.authors.every((author, i) => {
+      const family = normalizeIdentityText(author);
+      const given = normalizeIdentityText(paper.givenNames?.[i] ?? "");
+      const names = given === "" ? [family] : [
+        given + " " + family,
+        given.split(" ").map((part) => Array.from(part)[0]).join(" ") + " " + family
+      ];
+      const matches = names.map((name) => {
+        const token = " " + name + " ";
+        return { token, found: text.indexOf(token, offset) };
+      }).filter(({ found }) => found >= 0).sort((a, b) => a.found - b.found);
+      const match = matches[0];
+      if (match === undefined) return false;
+      offset = match.found + match.token.length - 1;
       return true;
     });
   });

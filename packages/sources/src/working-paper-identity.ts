@@ -1,4 +1,4 @@
-import { declaredArticleDoi, sectionKind } from "./full-text-admission.js";
+import { declaredArticleDoi, normalizedHeading, sectionKind } from "./full-text-admission.js";
 import { nberOwnRecord, nberRecordFromDoi } from "./nber-working-paper.js";
 import { ssrnRecordFromDoi, ssrnRecordFromUrl } from "./ssrn-working-paper.js";
 
@@ -13,7 +13,8 @@ export function workingPaperConflict(doi: string | undefined, text: string): str
   if (doi === undefined) return undefined;
   const workingDoi = ssrnRecordFromDoi(doi) !== undefined || nberRecordFromDoi(doi) !== undefined;
   const lines = text.slice(0, 8_000).split(/\r?\n/u);
-  const references = lines.findIndex((line) => sectionKind(line) === "references");
+  const references = lines.findIndex((line) => workingDoi ? sectionKind(line) === "references" :
+    sectionKind(line) !== undefined || normalizedHeading(line) === "introduction");
   const front = references < 0 ? lines : lines.slice(0, references);
   for (const line of front) {
     const record = ownWorkingPaperRecord(line);

@@ -21,17 +21,17 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       await client.query("SET search_path TO living_evidence,pg_catalog");
       const ledger = async () => (await client.query("SELECT migration_id,migration_sha256 FROM schema_migrations ORDER BY migration_id")).rows;
       const complete = await ledger();
-      expect(complete).toHaveLength(72);
+      expect(complete).toHaveLength(73);
       const applied = async () => (await client.query("SELECT migration_id FROM schema_migrations ORDER BY applied_at")).rows.map(row => row.migration_id);
-      expect((await applied()).slice(-7)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning",
-        "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places"]);
-      expect(complete.slice(-4).map(r => r.migration_id)).toEqual(["0083_atlas_claim_sources", "0086_atlas_queue_dependencies", "0087_account_preferences", "0088_atlas_research_requests"]);
+      expect((await applied()).slice(-8)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning",
+        "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places","0089_atlas_traditions"]);
+      expect(complete.slice(-5).map(r => r.migration_id)).toEqual(["0083_atlas_claim_sources", "0086_atlas_queue_dependencies", "0087_account_preferences", "0088_atlas_research_requests", "0089_atlas_traditions"]);
       // W119: rebuild the exact live 63-migration schema in this disposable database,
       // not a database pretending to be old by deleting just a ledger row.
       // No historical backfill data in this synthetic empty-of-user-data schema.
       const liveIds = complete.map(r=>r.migration_id as string).filter(id=>![
         "0063_research_privacy","0069_conversation_learning","0083_atlas_claim_sources","0087_account_preferences","0088_atlas_research_requests",
-        "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places"
+        "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places","0089_atlas_traditions"
       ].includes(id));
       expect(liveIds).toHaveLength(63);
       expect(liveIds.at(-1)).toBe("0086_atlas_queue_dependencies");
@@ -48,8 +48,8 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       expect(live).toEqual(complete.filter(r=>liveIds.includes(r.migration_id)));
       await repo.migrate();
       expect(await ledger()).toEqual(complete);
-      expect((await applied()).slice(-7)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning",
-        "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places"]);
+      expect((await applied()).slice(-8)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning",
+        "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places","0089_atlas_traditions"]);
       expect((await client.query("SELECT status,mode,research_privacy,conversation_learning FROM research_use_accounts WHERE account_key=$1",[existingKey])).rows[0])
         .toEqual({status:"ACTIVE",mode:"PAID_PRIVATE",research_privacy:"minimal",conversation_learning:null});
       console.log("W124 migrations: empty",complete.length,"forward from live",live.length,"to",complete.length,"with original hashes unchanged");

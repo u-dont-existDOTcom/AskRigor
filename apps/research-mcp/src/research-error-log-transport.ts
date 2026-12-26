@@ -1,3 +1,4 @@
+import { withoutDeliveryGuidance } from "./tool-result.js";
 import { liveFollowUpRuleNames, withoutFollowUpNotesForLogs } from "./conversation-learning.js";
 import { withinDeadline } from "./deadline.js";
 import { randomUUID } from "node:crypto";
@@ -284,7 +285,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const ruleNames = refused && projection.mayEcho
           ? await withinDeadline(liveFollowUpRuleNames().catch(() => undefined), 250, undefined) : undefined;
         const projectReply = (reply: unknown) => projection.replyForLog(reply, refused, ruleNames);
-        const savedResult = projectReply(withoutFollowUpNotesForLogs(result));
+        const savedResult = projectReply(withoutFollowUpNotesForLogs(withoutDeliveryGuidance(result)));
         const savedRpcError = projectReply(rpcError);
         let err = challenge ?? resultCode ?? recordObject(rpcError).code;
         if (err === undefined && isYoutubeResearchTool(tool)) {
@@ -310,7 +311,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         });
         if (write.replyState === undefined && fullLog !== undefined && service !== undefined) {
           const args = withoutResearchRecordInputs(projection.args);
-          void recordFullResearchCall(service, fullLog, fullEntry, args, projectReply(withoutFollowUpNotesForLogs(payloadResult)), this.identity.scrub ?? [],
+          void recordFullResearchCall(service, fullLog, fullEntry, args, projectReply(withoutFollowUpNotesForLogs(withoutDeliveryGuidance(payloadResult))), this.identity.scrub ?? [],
             () => researchRecordGrouping({ tool, accountKey: fullAccountKey, app, receivedAt: fullEntry.received_at,
               arguments: projection.args, result: savedResult }, params._meta)).catch(() => undefined);
         }

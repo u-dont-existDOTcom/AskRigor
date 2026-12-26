@@ -238,6 +238,7 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
     const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
     const title = work.title?.find((value) => value.trim().length > 0)?.trim();
     const authors = work.author?.map(({ family }) => family?.trim() ?? "") ?? [];
+    const givenNames = work.author?.map((author) => z.string().safeParse(author.given).data);
     const posted = datePartsSchema.safeParse(work.posted);
     const parts = [posted.data, work["published-online"], work.issued]
       .map((value) => value?.["date-parts"][0] ?? []).find((value) => value.length === 3);
@@ -253,7 +254,8 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
       return { limitation: "Crossref did not confirm a title, author list and full version date for this SSRN record." };
     }
     const abstract = z.string().safeParse(work.abstract).data;
-    return { paper: { doi, record, title, authors, date, ...(abstract === undefined ? {} : { abstract }) } };
+    return { paper: { doi, record, title, authors, date,
+      ...(givenNames === undefined ? {} : { givenNames }), ...(abstract === undefined ? {} : { abstract }) } };
   } catch {
     return { limitation: "Crossref did not confirm the exact SSRN working-paper record. Try the DOI's repository page to verify the version." };
   }

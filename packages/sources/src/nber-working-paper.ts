@@ -61,7 +61,11 @@ export async function matchNberWorkingPaper(
     ? { month: "long", year: "numeric", timeZone: "UTC" } : { dateStyle: "long", timeZone: "UTC" };
   const dates = new Set([paper.date, ...["en-US", "en-GB"].map((locale) =>
     new Intl.DateTimeFormat(locale, options).format(date))].map(exact));
-  if (!header.some((line) => dates.has(exact(line)))) return missing("the printed date does not confirm the registered date " + paper.date + "; a different date can be a later revision.");
+  const printedDates = header.filter((line) => /^(?:\d{4}-\d{2}(?:-\d{2})?|\p{L}+\s+\d{4}|\p{L}+\s+\d{1,2},\s+\d{4}|\d{1,2}\s+\p{L}+\s+\d{4})$/u.test(line));
+  if (printedDates.length === 0 || printedDates.some((line) => !dates.has(exact(line)))) return missing(
+    "the printed date does not confirm the registered date: the page says " +
+    (printedDates.length === 0 ? "no recognized date" : printedDates.join("; ")) + ", the registry says " + paper.date +
+    ". A different date can be a later revision.");
   // A fetched numbered PDF on the independently registered NBER host ties it
   // to the record. A client-supplied URL does not establish retrieval.
   const officialPdf = fetchedUrl !== undefined && nberRecordFromUrl(fetchedUrl) === paper.record &&

@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { PostgresAtlasPageSource, type AtlasPageSource } from "@askrigor/evidence-repository";
 import { z } from "zod";
@@ -253,9 +254,9 @@ export function atlasTrackersLine(output: Pick<z.infer<typeof atlasLookupOutputS
 export async function atlasLookupToolResult(input: unknown, dependencies: AtlasLookupDependencies): Promise<CallToolResult> {
   const output = await lookupAtlas(input, dependencies);
   return { content: [{ type: "text", text: `Atlas lookup: ${output.status}; ${output.findings.length} matching findings and ${output.open_trails.length} open research trails. ` +
-    "Before research, build on the returned findings and leads; pass the research_receipt to finalize_research and declare each finding in atlas_reuse. " +
+    guidancePart("Before research, build on the returned findings and leads; pass the research_receipt to finalize_research and declare each finding in atlas_reuse. ") +
     (output.research_receipt === undefined ? "No lookup receipt was issued." : `research_receipt: ${output.research_receipt}`) +
-    atlasTrackersLine(output) }],
+    guidancePart(atlasTrackersLine(output)) }],
     // A failed lookup that signed its attempt receipt is not an error result: clients keep a result's receipt only then.
     structuredContent: output,
     ...(["error", "inaccessible"].includes(output.status) && output.research_receipt === undefined ? { isError: true } : {}) };
