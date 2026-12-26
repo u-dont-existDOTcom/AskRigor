@@ -2211,10 +2211,10 @@ describe("full-text search", () => {
     expect(searchAtlasIndex(withNames,{search,page:12}).results.every(r=>r.alsoCalled?.length)).toBe(true);
   });
 
-  it("measures the cached visibility read, warm/cold search and finding page on the same 2,050 invented rows", async () => {
+  it.each([400, 2050])("measures the cached visibility read, warm/cold search and finding page on %i invented rows", async (count) => {
     const fixtureData=await fixture();
     const [seed]=await fixtureData.source.read(reads=>reads.listPublications({publicationNumbers:[fixtureData.shown.effect],limit:1}));
-    const pubs=Array.from({length:2050},(_,i)=>({...seed!,publicationNumber:`P-${10000-i}`}));
+    const pubs=Array.from({length:count},(_,i)=>({...seed!,publicationNumber:`P-${10000-i}`}));
     const tagRows=pubs.map(({publicationNumber})=>({itemNumber:publicationNumber,
       topicTags:[{name:"Invented tag",other_names:["Ecstasy"]}]}));
     const source:AtlasPageSource=await withClearedTags({read:work=>fixtureData.source.read(reads=>work({...reads,
@@ -2228,7 +2228,7 @@ describe("full-text search", () => {
       return {ms:performance.now()-start,value};
     };
     const coldBefore=await measure(async()=>{const index=await loadAtlasSearchIndex(source);return {index,result:searchAtlasIndex(index,{search})};});
-    const coldAfter=await measure(async()=>{const index=await loadAtlasSearchIndex(source,false,true);return {index,result:searchAtlasIndex(index,{search})};});
+    const coldAfter=await measure(async()=>{const index=await loadAtlasSearchIndex(source,false,true,true);return {index,result:searchAtlasIndex(index,{search})};});
     const warmBefore=await measure(async()=>searchAtlasIndex(coldBefore.value.index,{search}));
     const warmAfter=await measure(async()=>searchAtlasIndex(coldAfter.value.index,{search}));
     const path=findingPath(pubs[0]!.publicationNumber);
@@ -2237,14 +2237,14 @@ describe("full-text search", () => {
     const coldPageAfter=await measure(()=>text(on,path));
     const pageBefore=await measure(()=>text(off,path));
     const pageAfter=await measure(()=>text(on,path));
-    console.info("Atlas 2050 in-memory snapshot path ms",JSON.stringify({
+    console.info(`Atlas ${count} in-memory snapshot path ms`,JSON.stringify({
       coldBefore:coldBefore.ms,coldAfter:coldAfter.ms,warmBefore:warmBefore.ms,warmAfter:warmAfter.ms,
       coldPageBefore:coldPageBefore.ms,coldPageAfter:coldPageAfter.ms,pageBefore:pageBefore.ms,pageAfter:pageAfter.ms,
     }));
     expect(coldBefore.value.result.total).toBe(0);
-    expect(coldAfter.value.result.total).toBe(2050);
+    expect(coldAfter.value.result.total).toBe(count);
     expect(warmBefore.value.total).toBe(0);
-    expect(warmAfter.value.total).toBe(2050);
+    expect(warmAfter.value.total).toBe(count);
     expect(pageBefore.value.body).not.toContain("Invented tag");
     expect(pageAfter.value.body).toContain("Invented tag");
   },120_000);
