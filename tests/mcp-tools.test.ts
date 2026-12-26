@@ -2148,6 +2148,7 @@ describe("AskRigor MCP tools", () => {
         text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${COMMUNITY_LEADS_GUIDANCE}` +
           sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
+      expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
         record_type: "youtube_comments",
@@ -2249,6 +2250,7 @@ describe("AskRigor MCP tools", () => {
           // The review of W55's first build: a query-bounded search read only the comments it matched.
           `saying so. ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
+      expect((result.structuredContent?.ai_guidance as string[] | undefined)?.join(" ")).toContain(COMMUNITY_LEADS_GUIDANCE);
       // No count from a query-bounded search, zero included, may be read as absence.
       expect(result.structuredContent).toMatchObject({
         absence_inference_permitted: false,
