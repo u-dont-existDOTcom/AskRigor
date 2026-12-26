@@ -1173,6 +1173,7 @@ export interface RegisterToolsOptions {
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
   leanCatalog?: boolean;
+  plainReferenceCatalog?: boolean;
   geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
   secondReader?: SecondReader;
@@ -6166,7 +6167,7 @@ export function registerTools(
       ? withGeminiOpeningPreferences(handler, options) : handler;
     const execute = forTextClients(operation.name, opening, recording);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
-      const lean = leanPublication(operation, execute);
+      const lean = leanPublication(operation, execute, options.plainReferenceCatalog === true);
       register(operation.name, lean.config, withObservedToolResult(lean.withReference));
       continue;
     }

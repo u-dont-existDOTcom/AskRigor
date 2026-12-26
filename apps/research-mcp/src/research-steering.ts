@@ -406,7 +406,7 @@ const MENU_FIELDS: MenuFields = menuFields(researchMenuSchema.shape, planTaskSch
 const CLAIMS_MENU_FIELDS: MenuFields = menuFields(claimsResearchMenuSchema.shape, claimsPlanTaskSchema.shape);
 const ALLOCATION_FIELDS: ReadonlySet<string> = new Set(["task", "minutes"]);
 const MENU_ALIASES: Readonly<Record<string, string>> = Object.freeze({ user_allocation: "allocation",
-  allocations: "allocation" });
+  allocations: "allocation", clarifying_question: "steering_choice" });
 const TASK_ALIASES: Readonly<Record<string, string>> = Object.freeze({ title: "task", name: "task" });
 
 /** An object read in its own field names: exact names first, then other case forms and aliases; the rest left out. */
