@@ -1,4 +1,4 @@
-import { continuationMarker, storedResearchArguments, omittedYoutubeResult, isYoutubeResearchTool, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { continuationMarker, storedResearchArguments, storedResearchResult, omittedYoutubeResult, isYoutubeResearchTool, type ResearchRecordStep } from "@askrigor/evidence-repository";
 
 export const YOUTUBE_RECORD_RESULT_LINE = "What YouTube returned for this step is not kept.";
 
@@ -16,7 +16,11 @@ export interface ReadableResearchStep extends ResearchRecordStep {
 
 /** Keep the reason machine-readable in the download even when the displayed wording changes. */
 export function readableResearchStep(step: ReadableResearchStep): ReadableResearchStep {
-  if (!isYoutubeResearchTool(step.tool)) return step;
+  if (!isYoutubeResearchTool(step.tool)) {
+    const args = storedResearchArguments(step.tool, step.arguments);
+    const result = storedResearchResult(step.tool, step.result);
+    return args === step.arguments && result === step.result ? step : { ...step, arguments: args, result };
+  }
   // Older rows and verified downloads may still carry the original tool response.
   const errorCode = omittedYoutubeResult(step.result, step.errorCode).error_code;
   const args = storedResearchArguments(step.tool, step.arguments);
