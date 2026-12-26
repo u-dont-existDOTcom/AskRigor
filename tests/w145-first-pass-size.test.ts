@@ -43,7 +43,7 @@ it.each([true, false])("W145 passing first-pass wire, ChatGPT=%s", async chatGpt
     safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     open_leads: [{ direction: "studies", topic: "Earlier usage of the term", why: "Could change the historical interpretation." }],
     another_pass_estimate: "About a quarter of an hour if accessible.",
-    answer_draft: `[Study](https://doi.org/${DOI}) describes the mechanism.\\n\\n${communitySkipCaveat(REASON)}`
+    answer_draft: `[Study](https://doi.org/${DOI}) describes the mechanism.\n\n${communitySkipCaveat(REASON)}`
   };
   const result = await handlers.get("finalize_research")!(withSourceReading(input, { check: { secret: SECRET } }),
     chatGpt ? { _meta: { "openai/locale": "en-US" } } : {});

@@ -40,4 +40,4 @@ jobs:
           cd ../candidate
           git rev-parse HEAD
           npm ci
-          npm run test:run -- tests/w145-first-pass-size.test.ts
+          npm run test:run -- tests/w145-first-pass-size.test.ts tests/finalize-caveats-as-written.test.ts tests/finalize-community-report-identity.test.ts tests/finalize-round-limit.test.ts
