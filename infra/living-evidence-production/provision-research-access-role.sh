@@ -96,6 +96,12 @@ GRANT SELECT ON TABLE living_evidence.research_error_log TO askrigor_error_log_r
 -- Older schemas need not yet have the full-call table or the four record readers.
 DO $reader_grants$
 BEGIN
+  IF to_regclass('living_evidence.follow_up_signals') IS NOT NULL THEN
+    GRANT SELECT ON TABLE living_evidence.follow_up_signals TO askrigor_error_log_reader;
+  END IF;
+  IF to_regclass('living_evidence.follow_up_rule_details') IS NOT NULL THEN
+    GRANT SELECT ON TABLE living_evidence.follow_up_rule_details TO askrigor_error_log_reader;
+  END IF;
   IF to_regclass('living_evidence.research_full_call_log') IS NOT NULL THEN
     GRANT SELECT ON TABLE living_evidence.research_full_call_log TO askrigor_error_log_reader;
   END IF;
@@ -156,6 +162,15 @@ GRANT UPDATE (status, mode, notice_version, agreement_json, activated_at, revoke
   research_style, check_back_minutes, adjustment_detail, learn_menu_choices)
   ON TABLE living_evidence.research_use_accounts
   TO askrigor_research_access;
+-- Also works if the role is provisioned before migration 0063, which grants this on existing roles.
+DO \$research_privacy_grants\$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'living_evidence'
+    AND table_name = 'research_use_accounts' AND column_name = 'research_privacy') THEN
+    GRANT UPDATE (research_privacy) ON TABLE living_evidence.research_use_accounts TO askrigor_research_access;
+  END IF;
+END
+\$research_privacy_grants\$;
 GRANT SELECT ON TABLE living_evidence.research_private_entitlements
   TO askrigor_research_access;
 GRANT SELECT, INSERT ON TABLE living_evidence.research_contribution_proposals
@@ -174,6 +189,21 @@ BEGIN
   END IF;
 END
 \$error_log_grants\$;
+DO \$conversation_learning_grants\$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'living_evidence'
+    AND table_name = 'research_use_accounts' AND column_name = 'conversation_learning') THEN
+    GRANT SELECT (research_privacy), UPDATE (research_privacy) ON TABLE living_evidence.research_use_accounts TO askrigor_research_access;
+    GRANT UPDATE (conversation_learning) ON TABLE living_evidence.research_use_accounts TO askrigor_research_access;
+  END IF;
+  IF to_regclass('living_evidence.follow_up_signals') IS NOT NULL THEN
+    GRANT SELECT, INSERT, UPDATE (observations) ON TABLE living_evidence.follow_up_signals TO askrigor_research_access;
+  END IF;
+  IF to_regclass('living_evidence.follow_up_rule_details') IS NOT NULL THEN
+    GRANT SELECT, INSERT, UPDATE (observations) ON TABLE living_evidence.follow_up_rule_details TO askrigor_research_access;
+  END IF;
+END
+\$conversation_learning_grants\$;
 DO \$full_call_log_grants\$
 BEGIN
   IF to_regprocedure('living_evidence.valid_research_sign_in_facts(jsonb)') IS NOT NULL THEN

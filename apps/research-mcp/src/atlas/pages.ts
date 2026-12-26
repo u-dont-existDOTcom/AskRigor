@@ -313,19 +313,21 @@ export interface PageFrame {
   current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
   noReferrer?: boolean;
+  referrerPolicy?: "same-origin" | "no-referrer";
   body: SafeHtml;
 }
 
 export function page(frame: PageFrame): string {
   const current = (name: PageFrame["current"]) => frame.current === name ? html` aria-current="page"` : "";
   const reader = frame.reader;
+  const referrer = frame.noReferrer ? "no-referrer" : frame.referrerPolicy;
   return html`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${frame.description}">
-${frame.noReferrer ? html`<meta name="referrer" content="no-referrer">` : ""}
+${referrer ? html`<meta name="referrer" content="${referrer}">` : ""}
 ${frame.noindex ? html`<meta name="robots" content="noindex">` : ""}
 <title>${frame.title}</title>
 ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN}${frame.path}">
@@ -382,7 +384,7 @@ const shortened = (text: string, length: number) =>
 
 /** Queries may themselves name a forbidden card or host. Numeric entities show the exact escaped text without
  * confusing the stored-content guard with user input. No input ever becomes markup, a source URL or a log entry. */
-const queryText = (text: string) => new SafeHtml(Array.from(text,
+export const queryText = (text: string) => new SafeHtml(Array.from(text,
   (character) => `&#${character.codePointAt(0)!};`).join(""));
 const queryParameter = (text: string) => Array.from(new TextEncoder().encode(text),
   (byte) => `%${byte.toString(16).padStart(2, "0")}`).join("");
@@ -1672,6 +1674,9 @@ export interface AtlasAccountView {
   fullCallLog?: { enabled: boolean; csrf: string };
   preferences?: SafeHtml;
   readings?: SafeHtml;
+  researchPrivacy?: SafeHtml;
+  conversationLearning?: { enabled: boolean; csrf: string; revision?: string };
+  learningNotice?: boolean;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1740,9 +1745,19 @@ from your account, never your email address. Votes are shown only as totals; com
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>${view.researchRequests?html`<p>The same form deletes your research proposals and their discussions, your priority votes, comments and research updates. Your private research record is a separate choice.</p>`:""}
+${view.researchPrivacy}
+${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
+<h2 id="conversation-learning">Learning from conversations</h2>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send the name of an existing protocol rule (or no rule) and why the rule did not prevent the gap: no rule, not selected, selected but not received, received but not followed, or unknown. The contribution uses fixed choices only, not words from your chat. The totals have no account link or set expiry and cannot be removed later by account. A new general lesson is separate: your AI shows you the exact words and asks before sending them for private review. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
+<input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
+${view.conversationLearning.revision === undefined ? "" : html`<input type="hidden" name="revision" value="${view.conversationLearning.revision}">`}
+<p>Saved choice: <strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong></p>
+<button type="submit" name="keep" value="${view.conversationLearning.enabled ? "off" : "on"}">${view.conversationLearning.enabled ? "Turn off conversation learning" : "Turn on conversation learning"}</button>
+</form></section>`}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
-<h2 id="keep-failed-searches">Research privacy</h2>
+<h2 id="keep-failed-searches">${view.researchPrivacy ? "Failed searches" : "Research privacy"}</h2>
 <p>Allow AskRigor to keep search words from failed calls for up to 30 days to diagnose faults. Search words can include health details.</p>
 <label for="keep-failed-searches-choice">Keep my failed searches</label>
 <select name="keep" id="keep-failed-searches-choice">
@@ -1755,6 +1770,7 @@ ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
 <p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
+${view.learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this log. This covers the separate follow-up contribution, not ordinary questions or answers sent to other tool fields.</p>` : ""}
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
 ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
@@ -2174,6 +2190,10 @@ input[type="text"], input:not([type]), textarea {
   color: var(--text);
   font: inherit;
 }
+#privacy-level { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+#privacy-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; font-size: 0.9rem; }
+#privacy-labels span:nth-child(2) { text-align: center; }
+#privacy-labels span:last-child { text-align: right; }
 .name-form input { width: auto; flex: 1 1 12rem; }
 .account .forget-form { flex-basis: 100%; margin-top: 0.75rem; }
 .account .account-link { flex-basis: 100%; margin: 0; }

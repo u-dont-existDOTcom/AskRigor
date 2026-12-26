@@ -171,6 +171,9 @@ export async function fixture(options: {
   fullCallLog?: AtlasParticipationRuntime["fullCallLog"];
   researchRecord?: AtlasParticipationRuntime["researchRecord"];
   preferences?: AtlasParticipationRuntime["preferences"];
+  researchPrivacy?: AtlasParticipationRuntime["researchPrivacy"];
+  conversationLearning?: AtlasParticipationRuntime["conversationLearning"];
+  privacyChoiceRevision?: AtlasParticipationRuntime["privacyChoiceRevision"];
 } = {}): Promise<Fixture> {
   const published = await publications();
   const store = new InMemoryAtlasParticipation(published);
@@ -210,6 +213,9 @@ export async function fixture(options: {
           fullCallLog: options.fullCallLog,
           researchRecord: options.researchRecord,
           preferences: options.preferences,
+          researchPrivacy: options.researchPrivacy,
+          conversationLearning: options.conversationLearning,
+          privacyChoiceRevision: options.privacyChoiceRevision,
         },
       }),
     });

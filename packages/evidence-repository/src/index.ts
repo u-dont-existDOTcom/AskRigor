@@ -208,6 +208,7 @@ export {
   ADJUSTMENT_DETAILS,
   CHECK_BACK_MINUTES,
   DEFAULT_RESEARCH_STEERING,
+  RESEARCH_PRIVACY_LEVELS,
   RESEARCH_STYLES,
   researchSteeringOf,
   researchSteeringSchema,
@@ -220,6 +221,7 @@ export {
   type ResearchMenuChoiceTask,
   type AdjustmentDetail,
   type ResearchSteering,
+  type ResearchPrivacy,
   type ResearchStyle,
   type ActiveResearchAccount,
   type NoticeAcceptedBy,
@@ -751,6 +753,7 @@ export * from "./atlas-person-claims.js";
 
 export * from "./account-preferences.js";
 export * from "./research-error-log.js";
+export * from "./follow-up-signals.js";
 
 export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignInLogFacts,
   type ResearchLogRoute } from "./research-error-log.js";
