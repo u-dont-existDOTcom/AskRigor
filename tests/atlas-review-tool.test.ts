@@ -1814,17 +1814,58 @@ it("W113 G: measures the largest valid five-finding tag inspection at the client
   const card = { ...DOI_CARD, findings: Array.from({ length: 5 }, (_, i) => ({ ...DOI_CARD.findings[0]!,
     claim: `Invented distinct result ${String.fromCharCode(65+i)} in a synthetic trial.` })) };
   await h.save(card);
-  const raw = await h.callRaw({ action: "inspect_finding", card: "ARF-0042" });
-  expect(raw.structuredContent?.outcome).toBe("finding_inspected");
-  const text = raw.content[0]?.type === "text" ? raw.content[0].text : "";
-  for (const row of rows) for (const tags of [row.declared, row.reading.tags, row.override]) {
-    expect(text).toContain(JSON.stringify(tags));
+  const selector = { card: "ARF-0042" };
+  const maxes: Array<{chatGpt:boolean; pages:number; visible:number; wire:number}> = [];
+  for (const chatGpt of [true,false]) {
+    const auth = {...owner(), ...(chatGpt ? {_meta:{"openai/test":true}} : {})};
+    let request: Record<string,unknown> = {action:"inspect_finding",...selector};
+    let start = 0, view = "", pages = 0, visible = 0, wire = 0;
+    const fragments: string[] = [];
+    for (;;) {
+      const raw = await h.callRaw(request,auth);
+      const data = researchContributionReviewRuntimeOutputSchema.parse(raw.structuredContent);
+      expect(data.ok).toBe(true);
+      expect(data.outcome).toBe("finding_inspected");
+      expect(data.canonicalEvidenceChangedByThisCall).toBe(false);
+      const page = data.inspectionPage!;
+      expect(page).toBeDefined();
+      visible = Math.max(visible,clientResultBytes(raw));
+      wire = Math.max(wire,Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution",raw,chatGpt))));
+      expect(visible).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES-1024);
+      expect(wire).toBeLessThanOrEqual(chatGpt ? MCP_RESULT_MAX_BYTES-1024 : 150_000);
+      expect(page.byteStart).toBe(start);
+      if (pages === 0) view=page.viewSha256;
+      expect(page.viewSha256).toBe(view);
+      expect(Buffer.byteLength(page.json)).toBe(page.byteEndExclusive-start);
+      fragments.push(page.json);
+      start=page.byteEndExclusive;
+      pages++;
+      expect(pages).toBeLessThan(30);
+      if (page.nextCall === undefined) {expect(start).toBe(page.totalBytes);break;}
+      const {later_inputs,...ordinary}=page.nextCall;
+      expect(ordinary).toEqual({action:"inspect_finding",...selector});
+      request={...ordinary,...later_inputs};
+      if(pages===1) {
+        const bad=await h.callRaw({...request,reviewPage:{...later_inputs.reviewPage,byteStart:start+1}},auth);
+        expect(bad.isError).toBe(true);
+        const original=rows[0]!.declared[0]!.name;
+        rows[0]!.declared[0]!.name=name(40);
+        try {
+          const stale=await h.callRaw(request,auth);
+          expect(stale.structuredContent?.error).toMatchObject({code:"payload_mismatch"});
+        } finally {rows[0]!.declared[0]!.name=original;}
+      }
+    }
+    const joined=fragments.join("");
+    expect(sha256(joined)).toBe(view);
+    const {selector: selected,result:raw}=JSON.parse(joined);
+    expect(selected).toEqual(selector);
+    expect(raw.structuredContent.outcome).toBe("finding_inspected");
+    expect(raw.structuredContent.card.items.filter((item:{item:string})=>item.item==="finding")).toHaveLength(5);
+    const text=raw.content[0].text;
+    for(const row of rows) for(const tags of [row.declared,row.reading.tags,row.override]) expect(text).toContain(JSON.stringify(tags));
+    expect(clientResultBytes(raw)).toBeGreaterThan(MCP_RESULT_MAX_BYTES);
+    maxes.push({chatGpt,pages,visible,wire});
   }
-  const measured = { visible: clientResultBytes(raw),
-    chatgpt: Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution", raw, true))),
-    other: Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution", raw, false))),
-    clientLimit: MCP_RESULT_MAX_BYTES, otherWireLimit: 150_000 };
-  console.info("W113 G maximum unpaged inspection", JSON.stringify(measured));
-  // Test the suspected overflow BEFORE changing inspection delivery.
-  expect(measured.visible).toBeGreaterThan(0);
+  console.info("W113 G paged largest inspection",JSON.stringify(maxes));
 });

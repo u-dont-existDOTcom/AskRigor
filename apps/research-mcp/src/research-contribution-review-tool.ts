@@ -391,6 +391,21 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
       later_inputs: z.object({ reviewPage: proposalPageCursorSchema }).strict(),
     }).strict().optional(),
   }).strict().optional(),
+  // The same exact JSON fragment pager for unusually large owner-only finding inspections.
+  inspectionPage: z.object({
+    viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    byteStart: z.number().int().nonnegative(),
+    byteEndExclusive: z.number().int().positive(),
+    totalBytes: z.number().int().positive(),
+    json: z.string().min(1),
+    guidance: z.string(),
+    next: proposalPageCursorSchema.optional(),
+    nextCall: z.object({
+      action: z.literal("inspect_finding"), card: atlasReviewInputShape.card,
+      finding: atlasReviewInputShape.finding, lead: atlasReviewInputShape.lead, atlasNumber: atlasReviewInputShape.atlasNumber,
+      later_inputs: z.object({ reviewPage: proposalPageCursorSchema }).strict(),
+    }).strict().optional(),
+  }).strict().optional(),
   atlas: atlasStatusSchema.optional(),
   // Owner answers 229a and 231a: keep_for_research, show_on_pages and list_kept, runtime-only (owner answer 189a).
   kept: atlasKeptSchema.optional(),
@@ -470,13 +485,14 @@ export function createResearchContributionReviewHandler(
     // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
     const reviewerRole = authorizeOwnerReview(extra, options, parsed);
     if (typeof reviewerRole !== "string") return reviewerRole;
-    if (parsed.reviewPage !== undefined && parsed.action !== "status") {
-      return reviewError("invalid_request", "Use later_inputs.reviewPage only with status and the returned proposalId. " +
+    if (parsed.reviewPage !== undefined && parsed.action !== "status" &&
+      !(parsed.action === "inspect_finding" && parsed.reviewPage.mode === "inspect")) {
+      return reviewError("invalid_request", "Use later_inputs.reviewPage only with the returned status or inspect_finding nextCall. " +
         "No review decision was recorded.");
     }
     if (parsed.reviewPage !== undefined && parsed.reviewPage.check !== pageMarkerCheck(parsed.reviewPage)) {
-      return reviewError("invalid_request", "The proposal review page marker check does not match. " +
-        "Copy the exact proposalPage.nextCall from the previous result, or call status without the marker to restart.");
+      return reviewError("invalid_request", "The review page marker check does not match. " +
+        "Copy the exact nextCall from the previous result, or restart the same inspection without the marker.");
     }
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
@@ -527,6 +543,13 @@ export function createResearchContributionReviewHandler(
           ...(dossierConflictReader === undefined ? {} : { dossierConflictReader }) } as AtlasReviewRequest,
         options.atlas.providers(),
       ));
+      if (parsed.action === "inspect_finding" && atlasResult.structuredContent?.ok === true) {
+        const selector = { ...(parsed.card === undefined ? {} : {card:parsed.card}),
+          ...(parsed.finding === undefined ? {} : {finding:parsed.finding}),
+          ...(parsed.lead === undefined ? {} : {lead:parsed.lead}),
+          ...(parsed.atlasNumber === undefined ? {} : {atlasNumber:parsed.atlasNumber}) };
+        return pageOwnerAtlasInspection(atlasResult, isChatGptCall(extra), selector, parsed.reviewPage);
+      }
       return parsed.action === "list_claim_sources" && atlasResult.structuredContent?.ok === true
         ? pageOwnerClaimSources(atlasResult, isChatGptCall(extra), parsed.claimSource) : atlasResult;
     }
@@ -861,6 +884,42 @@ function pageOwnerClaimSources(full: CallToolResult, chatGpt: boolean, input?: C
 function pageMarkerCheck(marker: Omit<ProposalPageCursor, "check">): string {
   return crc32(Buffer.from(JSON.stringify([marker.viewSha256, marker.byteStart, marker.mode]), "utf8"))
     .toString(16).padStart(8, "0");
+}
+
+/**
+ * The unpaged owner inspection can exceed the client limit with maximum-length topic tags. Keep small inspections
+ * unchanged. If necessary, collect the exact original result as JSON; each call reauthorizes and rereads the view.
+ */
+function pageOwnerAtlasInspection(full: CallToolResult, chatGpt: boolean,
+  selector: Pick<AtlasReviewRequest,"card"|"finding"|"lead"|"atlasNumber">, cursor?: ProposalPageCursor): CallToolResult {
+  if (cursor === undefined && ownerReviewResultFits(full,chatGpt)) return full;
+  const fields = full.structuredContent!;
+  const json = Buffer.from(JSON.stringify({ selector, result: full }), "utf8");
+  const viewSha256 = createHash("sha256").update(json).digest("hex");
+  const start = cursor?.byteStart ?? 0;
+  if (cursor !== undefined && cursor.viewSha256 !== viewSha256) {
+    return reviewError("payload_mismatch", "The finding inspection changed since the previous page. Discard its fragments " +
+      "and restart the same inspection without reviewPage. No review decision was recorded.");
+  }
+  if (start >= json.length || continuationByte(json,start)) {
+    return reviewError("invalid_request", "The finding inspection offset is invalid. Copy inspectionPage.nextCall unchanged, " +
+      "or restart without reviewPage.");
+  }
+  return fitReviewJsonFragment(json,start,(end):CallToolResult=>{
+    const marker = {viewSha256,byteStart:end,mode:"inspect" as const};
+    const next = end < json.length ? {...marker,check:pageMarkerCheck(marker)} : undefined;
+    const nextCall = next === undefined ? undefined : {action:"inspect_finding" as const,...selector,later_inputs:{reviewPage:next}};
+    const guidance = "Collect inspectionPage.json unchanged, starting at byte 0. Each byteStart must equal the preceding " +
+      "byteEndExclusive, the final byteEndExclusive must equal totalBytes, and all viewSha256 values must match. " +
+      "Parse the joined JSON for the exact original result. If the view changes, discard the fragments and restart. " +
+      (next === undefined ? "This is the final fragment. " : "Call review_research_contribution with inspectionPage.nextCall exactly as given. ") +
+      "Do not decide until all fragments have been read.";
+    const page = {viewSha256,byteStart:start,byteEndExclusive:end,totalBytes:json.length,
+      json:json.subarray(start,end).toString("utf8"),guidance,...(next===undefined?{}:{next,nextCall})};
+    return {content:[{type:"text",text:"The finding inspection is paged, not truncated. "+guidance}],
+      structuredContent:researchContributionReviewRuntimeOutputSchema.parse({ok:true,outcome:fields.outcome,
+        canonicalEvidenceChangedByThisCall:false,inspectionPage:page})};
+  },chatGpt);
 }
 
 function pageOwnerReviewProposal(
