@@ -179,7 +179,7 @@ async function client(){
   for(const surface of surfaces)for(const kind of kinds){
     const c=await spawnServer(), latencies=[],profiles={};
     try {
-      for(const [name,number] of [["first",1],["2-99",98],["hundredth",1],["101-300",attributionOnly?20:200]]){
+      for(const [name,number] of [["first",1],["2-99",98],["hundredth",1],[attributionOnly?"101-120":"101-300",attributionOnly?20:200]]){
         await c.command("begin");
         for(let n=0;n<number;n++)latencies.push(await c.send(surface,kind));
         profiles[name]=await c.command("end");
