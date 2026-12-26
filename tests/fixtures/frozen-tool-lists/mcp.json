@@ -1727,7 +1727,7 @@
           "additionalProperties": true
         },
         "repository_study_audit": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "object",
               "properties": {
@@ -2193,7 +2193,7 @@
           "additionalProperties": true
         },
         "repository_study_audit": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "object",
               "properties": {
@@ -8052,7 +8052,7 @@
           "type": "string"
         },
         "targeted_comments": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "object",
               "properties": {
