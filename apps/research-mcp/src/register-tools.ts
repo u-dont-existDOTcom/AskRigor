@@ -36,7 +36,7 @@ import { atlasNearFinder, type AskRigorHoldsOptions } from "./askrigor-holds.js"
 import { OWNER_POINTERS } from "./owner-pointers.js";
 import type { AtlasPageSource } from "@askrigor/evidence-repository";
 import { currentProtocolElementNames } from "./protocol-rule-names.js";
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { readAnswer, secondReaderEnabled, type SecondReader } from "./second-reader.js";
 import {
   findingsLedgerAccountsFromEnv, findingsLedgerEnabledFromEnv, findingsLedgerGuidance, findingsLedgerMemory,
@@ -298,10 +298,15 @@ import {
   type YoutubeVideoCommunityAuditOutput
 } from "./youtube-video-community-audit.js";
 import {
+  decodeYoutubeAuditContinuation,
   YoutubeAuditContinuationError,
   YoutubeAuditIdentifierMembershipBoundaryError,
   YoutubeAuditRestartRequiredError
 } from "./youtube-audit-continuation.js";
+import {
+  isYoutubeMcpAuditHandle, youtubeMcpAuditHandles, YoutubeAuditHandleUnavailableError,
+  type YoutubeMcpAuditHandleStore, type YoutubeMcpAuditScope
+} from "./youtube-mcp-audit-handle-store.js";
 import type {
   RegisteredResearchOperation,
   ResearchOperationExtra,
@@ -1177,6 +1182,10 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Trusted, normalized HTTP address bucket (capacity only, not an identity). */
+  youtubeAuditAddressBucket?: string;
+  /** Isolated process-store seam for deterministic tests. */
+  youtubeAuditHandleStore?: YoutubeMcpAuditHandleStore;
   atlasResearchRequests?: AtlasResearchRequestDoor | null;
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
@@ -2522,10 +2531,22 @@ function defineResearchOperations(
     async (rawInput, extra) => {
       // A continuation token carries the chain's video and analysis limit, so
       // Extra video/limit fields are ignored; product identity stays request-local and bound to the chain.
-      const input = rawInput.continuation_token === undefined
+      let input = rawInput.continuation_token === undefined
         ? rawInput
         : { continuation_token: rawInput.continuation_token, ...(rawInput.comment_search_words === undefined ? {} : { comment_search_words: rawInput.comment_search_words }), ...(rawInput.product_identity === undefined ? {} : { product_identity: rawInput.product_identity }) };
       const actionCall = isActionCall(extra);
+      const secret = youtubeAuditContinuationSecret();
+      const handles = options.youtubeAuditHandleStore ?? youtubeMcpAuditHandles;
+      const scope = actionCall ? undefined : youtubeAuditScope(extra, options, secret);
+      if (!actionCall && input.continuation_token !== undefined && isYoutubeMcpAuditHandle(input.continuation_token)) {
+        const token = scope === undefined ? undefined : handles.resolve(input.continuation_token, scope);
+        if (token === undefined) {
+          const failure = youtubeVideoCommunityAuditFailure(input, new YoutubeAuditHandleUnavailableError());
+          // No invented cumulative count in the text, no provider call, no restart.
+          return youtubeToolResult("", compactYoutubeAuditForMcp(failure, MCP_YOUTUBE_AUDIT_MAX_BYTES, MCP_BOUNDED_SAMPLE_LIMITATION));
+        }
+        input = { ...input, continuation_token: token };
+      }
       // An MCP call reads longer only while one of a few process-wide slots is
       // free; otherwise it uses the Action's budget.
       const releaseLongSlot = actionCall ? undefined : LONG_VIDEO_AUDIT_SLOTS.tryAcquire();
@@ -2534,7 +2555,7 @@ function defineResearchOperations(
       try {
         result = await auditYoutubeVideoCommunity(input, {
           youtube: youtubeConfig(),
-          continuation_secret: youtubeAuditContinuationSecret()
+          continuation_secret: secret
         }, {
           max_elapsed_ms: long
             ? PUBLIC_TOOL_LIMITS.mcpYoutubeVideoAuditElapsedMs
@@ -2653,6 +2674,18 @@ function defineResearchOperations(
           "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
           `after ${result.records_retrieved_cumulative} record(s). ` + guidancePart("This video's audit cannot continue; state it as " +
           "incomplete and continue with the other videos."));
+      }
+      // Preserve the exact size decisions of the long-token view. The shorter
+      // field is substituted only after the existing compactor has finished.
+      if (scope !== undefined && view.continuation_token !== undefined) {
+        try {
+          const expires = decodeYoutubeAuditContinuation(view.continuation_token, secret, Date.now()).expires_at_ms;
+          const handle = handles.remember(view.continuation_token, expires, scope);
+          if (handle !== undefined) view = { ...view, continuation_token: handle };
+        } catch {
+          // An expired or otherwise unadmittable token is returned exactly as
+          // before; the ordinary continuation verification still governs it.
+        }
       }
       return build(view, geminiBytes === undefined);
     }
@@ -6566,6 +6599,23 @@ function youtubeConfig() {
   return { apiKey: process.env.YOUTUBE_API_KEY ?? "" };
 }
 
+function youtubeAuditScope(extra: ResearchOperationExtra | undefined, options: RegisterToolsOptions,
+  secret: string): YoutubeMcpAuditScope | undefined {
+  const auth = extra?.authInfo;
+  const key = (kind: string, value: string) => createHmac("sha256", secret).update(JSON.stringify([kind, value])).digest("hex");
+  if (auth !== undefined) {
+    const subject = auth.extra?.subject;
+    // The SDK receives authInfo from the server's verified identity, not a
+    // caller-supplied argument. Never issue an anonymous handle to an
+    // authenticated request without a stable subject.
+    if (typeof subject !== "string" || !subject || auth.expiresAt === undefined ||
+        auth.expiresAt <= Date.now() / 1000) return undefined;
+    return { accountKey: options.researchContributorAccessService?.accountKeyForSubject(subject) ??
+      key("youtube-audit-account", subject) };
+  }
+  return { addressBucket: key("youtube-audit-address", options.youtubeAuditAddressBucket ?? "unknown") };
+}
+
 function youtubeAuditContinuationSecret(): string {
   return process.env.ASKRIGOR_YOUTUBE_CONTINUATION_SECRET ?? "";
 }
@@ -6958,12 +7008,13 @@ function youtubeVideoCommunityAuditFailure(
       : "unknown0000"
     : parseYoutubeVideoId(parsed.video_id_or_url) ?? "unknown0000");
   const continuationError = cause instanceof YoutubeAuditContinuationError ? cause : undefined;
+  const unavailable = cause instanceof YoutubeAuditHandleUnavailableError ? cause : undefined;
   const restartError = cause instanceof YoutubeAuditRestartRequiredError ? cause : undefined;
   const identifierBoundary = cause instanceof YoutubeAuditIdentifierMembershipBoundaryError
     ? cause
     : undefined;
   const snapshot = restartError?.snapshot ?? identifierBoundary?.snapshot;
-  const limitation = identityError?.message ?? (restartError?.code ===
+  const limitation = unavailable?.message ?? identityError?.message ?? (restartError?.code ===
     "youtube_video_audit_continuation_migration_restart_required"
     ? "This continuation predates the full-corpus identifier-membership upgrade and cannot be resumed safely; restart the audit from the video ID."
     : identifierBoundary !== undefined
@@ -6974,9 +7025,9 @@ function youtubeVideoCommunityAuditFailure(
           ? "YouTube video community audit failed before reaching a valid completion state."
           : "The YouTube video audit continuation is invalid; restart the audit from the video ID.");
   const error: ProviderErrorShape = {
-    code: identityError?.code ?? identifierBoundary?.code ?? restartError?.code ?? continuationError?.code ??
+    code: unavailable?.code ?? identityError?.code ?? identifierBoundary?.code ?? restartError?.code ?? continuationError?.code ??
       "youtube_video_community_audit_failed",
-    message: identityError !== undefined ? limitation : continuationError === undefined && restartError === undefined &&
+    message: unavailable !== undefined || identityError !== undefined ? limitation : continuationError === undefined && restartError === undefined &&
         identifierBoundary === undefined
       ? "YouTube video community audit failed"
       : limitation,

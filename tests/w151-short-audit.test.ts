@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, expect, it, vi } from "vitest";
 import * as audit from "../apps/research-mcp/src/youtube-video-community-audit.js";
+import { createYoutubeMcpAuditHandleStore, YoutubeAuditHandleUnavailableError } from "../apps/research-mcp/src/youtube-mcp-audit-handle-store.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { config, deps, row, video, words } from "./helpers/w146-review-audit.js";
 
@@ -83,11 +84,55 @@ it("continues four results with only short values and all three steps' sought ma
   vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", config.continuation_secret);
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", config.continuation_secret);
   const { targetIds } = fakeAudit();
-  const results = await walk(createAskRigorServer("standard"));
-  size("audit", results);
+  const baseline = await walk(createAskRigorServer("standard", {
+    youtubeAuditHandleStore: createYoutubeMcpAuditHandleStore({ maxTotalBytes: 1 })
+  }));
+  const results = await walk(createAskRigorServer("standard", {
+    youtubeAuditHandleStore: createYoutubeMcpAuditHandleStore({ now: () => clock })
+  }));
+  size("before", baseline);
+  size("after", results);
+  const withoutValue = (r: CallToolResult) => {
+    const value = r.structuredContent?.continuation_token;
+    return typeof value === "string" ? JSON.stringify(r).replaceAll(value, "CONTINUATION_VALUE") : JSON.stringify(r);
+  };
+  expect(baseline.slice(0, 3).every(r => String(r.structuredContent?.continuation_token).length > 300)).toBe(true);
+  expect(results.map(withoutValue)).toEqual(baseline.map(withoutValue));
+  for (const [i, r] of results.slice(0, 3).entries()) {
+    expect(r.structuredContent?.continuation_token).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
+    expect(JSON.stringify(r)).not.toContain(String(baseline[i]!.structuredContent?.continuation_token));
+  }
   for (const r of results.slice(0, 3)) expect(r.structuredContent?.targeted_comments).toMatchObject({ shown: 0, matches: [] });
   expect(results[3]!.structuredContent?.targeted_comments).toMatchObject({
     matched_so_far: 3, matches: expect.arrayContaining(targetIds.map(id => expect.objectContaining({ id })))
   });
   expect(results.slice(0, 3).map(r => String(r.structuredContent?.continuation_token).length)).toEqual([37, 37, 37]);
 }, 30_000);
+
+it("an unavailable short value stops before any audit or provider work and names the partial-reading boundary", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(clock);
+  vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", config.continuation_secret);
+  const { fixture } = fakeAudit();
+  const server = createAskRigorServer("standard", {
+    youtubeAuditHandleStore: createYoutubeMcpAuditHandleStore({ now: () => clock })
+  });
+  const caller = new Client({ name: "w151-missing-pointer", version: "1" });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  try {
+    await server.connect(b); await caller.connect(a); await caller.listTools();
+    const result = await caller.callTool({ name: "audit_youtube_video_community", arguments: {
+      continuation_token: "ayh1_" + "A".repeat(32), video_id_or_url: video
+    } }) as CallToolResult;
+    const message = new YoutubeAuditHandleUnavailableError().message;
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent?.error).toMatchObject({
+      code: "youtube_video_audit_continuation_unavailable", message
+    });
+    expect(JSON.stringify(result.content)).toContain(message);
+    expect(result.structuredContent?.receipt).toMatchObject({ synthesis_lock: "block", completion_state: "incomplete" });
+    expect(result.structuredContent?.continuation_token).toBeUndefined();
+    expect(audit.auditYoutubeVideoCommunity).not.toHaveBeenCalled();
+    expect(fixture.get_video).not.toHaveBeenCalled();
+    expect(fixture.get_segment).not.toHaveBeenCalled();
+  } finally { await caller.close(); await server.close(); }
+});

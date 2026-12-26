@@ -1194,7 +1194,8 @@ export function createAskRigorHttpServer(
               ? "on" : "off";
           }
           const toolListVersion = await toolListVersionFor(profile, serverOptions);
-          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion,
+            youtubeAuditAddressBucket: addressLimitKey(resolveClientIp(request, trustedClientIpHeader)) });
         }
         const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined
