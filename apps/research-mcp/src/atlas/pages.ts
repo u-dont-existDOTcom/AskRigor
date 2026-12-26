@@ -2,6 +2,9 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  atlasRecordEvidenceLabel,
+  atlasRecordLocatorLabel,
+  type CheckedAtlasRecordCitation,
   type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
@@ -1196,6 +1199,24 @@ ${anchors.map((anchor, index) => html`<li>${one ? "" : `Video ${index + 1}: `}${
  * notice, how AskRigor read it and whether its printed figures match its own data, the paper's own sentence and
  * conclusion found word for word, and the strongest thing against the finding, in AskRigor's words.
  */
+function recordCitationsSection(records: readonly CheckedAtlasRecordCitation[] | undefined, marked: readonly number[] = []): SafeHtml | "" {
+  if (!records?.length) return "";
+  return html`<section aria-labelledby="record-citations">
+<h2 id="record-citations">Reports, books and archival records</h2>
+${records.map((record, index) => html`<article><h3>${record.identifier}</h3>
+<p>${record.edition_or_version} · ${record.locator}</p>
+${marked.includes(index) ? html`<p>Some text in this citation has been marked or left out by the person-claim check. The match refers to the original passage.</p>
+<p>${record.passage}</p>` : html`<blockquote>${record.passage}</blockquote>`}
+<p>Cited for: ${record.claim}</p>
+<p>${atlasRecordEvidenceLabel(record)} ${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.</p>
+${record.issuer === undefined ? "" : html`<p>Issuer supplied by the researcher: ${record.issuer}</p>`}
+${record.evidence.passage === "unread" ? "" : html`<details><summary>Read receipt</summary>
+<dl><dt>Receipt SHA-256</dt><dd><code>${record.evidence.receipt.receipt_sha256}</code></dd>
+<dt>Page digest</dt><dd><code>${record.evidence.receipt.page_digest}</code></dd>
+<dt>Text digest</dt><dd><code>${record.evidence.receipt.text_digest}</code></dd></dl></details>`}</article>`)}
+</section>`;
+}
+
 function researchSection(research: readonly ShownResearchSource[]): SafeHtml | "" {
   if (research.length === 0) return "";
   return html`<section aria-labelledby="research">
@@ -1490,7 +1511,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>
-`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
 <h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>

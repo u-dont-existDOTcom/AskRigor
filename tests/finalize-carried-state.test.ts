@@ -35,6 +35,51 @@ it.each([
 });
 
 describe("conversation state carried between final checks", () => {
+  it("reports a valid signature separately from an unverified conversation", () => {
+    const previous = check();
+    expect(previous.carry_forward).toBeDefined();
+    const result = check({ carried_state: previous.carry_forward });
+    expect(result.carry_forward_note).toBe(
+      "The supplied state has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.",
+    );
+    expect(result.status).toBe(previous.status);
+    expect(result.next_steps).toEqual(previous.next_steps);
+    expect(result.carry_forward).toBeDefined();
+  });
+
+  it("issues no replacement for a malformed or oversized state dropped during input recovery", () => {
+    for (const malformed of [{ token: "invented" }, "x".repeat(48_001)]) {
+      const result = finalizeResearch({ ...base(), carried_state: malformed }, { secret: SECRET, now: NOW });
+      expect(result.status).toBe(check().status);
+      expect(result.next_steps).toEqual(check().next_steps);
+      expect(result.carry_forward_note).toContain("The supplied state did not verify.");
+      expect(result.carry_forward).toBeUndefined();
+    }
+  });
+
+  it("reports a corrupt state without issuing a replacement or holding back the answer", () => {
+    const previous = check();
+    expect(previous.carry_forward).toBeDefined();
+    const result = check({ carried_state: previous.carry_forward!.replace(/^cs2~/u, "cs9~") });
+    expect(result.status).toMatch(/^ready/u);
+    expect(result.next_steps).toEqual([]);
+    expect(result.carry_forward_note).toBe(
+      "The supplied state did not verify. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. No replacement state was returned. On the next permitted finalize_research call, pass the last verified state from this conversation if there is one; otherwise omit carried_state. An answer check and a continuation check each report their own result.",
+    );
+    expect(result.carry_forward).toBeUndefined();
+  });
+
+  it("reports a retry without state without inferring that it is the first check", () => {
+    const previous = check();
+    expect(previous.carry_forward_note).toBeUndefined();
+    expect(previous.round_token).toBeDefined();
+    const result = check({ round_token: previous.round_token });
+    expect(result.status).toBe(previous.status);
+    expect(result.carry_forward_note).toBe(
+      "This retry supplied no conversation state. If an earlier final check in this conversation returned carry_forward, pass the latest verified value as carried_state on the next permitted finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here. An answer check and a continuation check each report their own result.",
+    );
+  });
+
   it("returns signed, readable declarations, including on not_ready calls, and accepts the same observations next turn", () => {
     const first = check({ user_observations: [observation], primary_outcome: "Explain the effect", rejected_options: ["Option A"], principal_communities: [{ name: "r/Example", platform: "reddit", named_by_user: true }] });
     expect(first.carry_forward).toBeDefined(); expect(verifyCarriedState(first.carry_forward!, { secret: SECRET })).toEqual({ ok: true, state: first.carried });
@@ -146,7 +191,9 @@ describe("conversation state carried between final checks", () => {
     const token = check({ user_observations: [observation], rejected_options: ["Old option"] }).carry_forward!;
     const tampered = token.slice(0, -3) + (token.at(-3) === "a" ? "b" : "a") + token.slice(-2);
     const result = check({ carried_state: tampered, rejected_options: ["Option A"], recommendations: [{ quote: "Try A.", intervention: "Option A", safety_check: "resolved", long_term_use: false }] });
-    expect(advisoryNotes(result)).toContain("carried_state does not verify: pass exactly the carry_forward value from the last final check in this conversation that gave one, or leave carried_state out if none has.");
+    expect(result.carry_forward_note).toContain("The supplied state did not verify.");
+    expect(result.carry_forward_note).toContain("pass the last verified state from this conversation if there is one; otherwise omit carried_state.");
+    expect(advisoryNotes(result).join("\n")).not.toContain("carried_state does not verify");
     expect(advisoryNotes(result).join("\n")).toContain("recommendations[0] puts forward Option A");
     // No replacement token, so the model cannot pass on a state that lost the earlier one.
     expect(result.carry_forward).toBeUndefined(); expect(result.carried).toBeUndefined();

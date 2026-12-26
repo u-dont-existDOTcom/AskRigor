@@ -324,10 +324,31 @@ describe("the exact checks (owner answer 252a)", () => {
       .toEqual([]);
   });
 
+  it("does not let a record citation replace the exact zero-result receipts of a declared search absence", () => {
+    const first = { database: "pubmed" as const, query: "invented absence test" };
+    const second = { database: "europepmc" as const, query: "invented absence test" };
+    // This is the research-behind gate; the independent record-citation admission tests
+    // separately exercise the exact authenticated record and its checked version.
+    const base = { sources: [], kind: "nothing_found", direction: "descriptive",
+      record_citations: [{ fixture: "historical record" }] };
+    const check = (searches: Array<typeof first | typeof second>,
+      zeroResultSearch: ResearchBehindContext["zeroResultSearch"]) =>
+      researchBehindProblems({ findings: [{ ...base, searches }] }, { ...context, zeroResultSearch });
+    const rejected = [expect.stringMatching(/verified complete zero-record literature_search receipt/u)];
+    expect(check([], () => true)).toEqual(rejected);
+    expect(check([first], () => false)).toEqual(rejected);
+    expect(check([first, second], (search) => search.database === first.database)).toEqual(rejected);
+    expect(check([first, second], (search) => (search.database === first.database || search.database === second.database)
+      && search.query === first.query)).toEqual([]);
+    // A read historical record can support a different, non-absence finding.
+    expect(researchBehindProblems({ findings: [{ ...base, kind: "correction" }] }, context)).toEqual([]);
+  });
+
+
   it("lets a finding rest on its forum signal alone, but not on nothing", () => {
     expect(problems(card())).toEqual([]);
     expect(problems(card({ forum: { forum_signal: undefined } })))
-      .toEqual([expect.stringMatching(/findings\[1\]\.sources is empty: cite a key source, or, .* give its forum_signal/u)]);
+      .toEqual([expect.stringMatching(/findings\[1\]\.sources is empty: cite a key source, or, .* give its forum_signal.*record_citations/u)]);
   });
 });
 

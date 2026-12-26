@@ -160,8 +160,8 @@ export function repeatPassNote(note: string, asks: "answer" | "input" = "answer"
 export const CALLER_READINGS_NOTE = "This call left the final check's AI readings to the app that sent it " +
   "(later_inputs.ai_readings caller): the review of the draft, the second reading and the meaning judge. AskRigor's " +
   "server made none of them, and its rule checks ran as always. A pass tests the answer's safety statements, harms " +
-  "and figures only as far as the call declared them (ai_readings.declared counts what it gave). A findings card " +
-  "from this call is saved as any call's is, and each of its findings' Atlas pages says that AskRigor's server " +
+  "and figures only as far as the call declared them (ai_readings.declared counts what it gave). The usual rules " +
+  "for saving a findings card still apply. If a finding appears in the Atlas, its page says that AskRigor's server " +
   "checked the sources and the app that ran the research made the AI readings.";
 // W55: the dev planning instructions and the unmarked-call note ask for the same readings before the first check.
 export const DEV_AI_READINGS_FIRST_CHECK = "Before your first final check, make the applicable AI readings: review the " +

@@ -1028,6 +1028,52 @@ retention and provider-side deletion remain governed by the provider.
 
 ## Findings library
 
+A saved finding’s optional record citations (2 December 2026) keep the report,
+book or archival record’s identifier, edition or version, optional issuer, exact
+locator, quoted passage and the claim it is cited for. The card’s privacy screen
+covers all those text fields before any save. For a public page the existing
+reader signed, the save may reread it and keep the read receipt’s SHA-256 with
+the page and extracted-text digests and the result of the passage match. The
+card excludes the submitted page URL, raw read receipt and complete page text.
+Keeping the submitted address would expand retained data to raw locators, which
+can contain identifiers or tracking parameters. The digests bind the private
+check but are not a publicly usable link, so a public reader cannot independently
+open the exact page from this citation. Any change to retention or display of
+the address awaits the owner’s release decision.
+Separately enabled private call logs and research records can include tool
+arguments and results under their own retention settings.
+
+If a retained record field contains a YouTube link, the whole save waits. No partial
+copy goes to the private review queue. The researcher must supply a safe
+exact excerpt and submit the whole card again. A signed link to a video the
+person named belongs in its separate field. Other rejected cards can still
+go to private review with their record citations omitted. Only accepted findings expose
+these fields in the public Atlas, including when automatic showing is enabled.
+A book identifier written as ISBN followed by a hyphenated ISBN-10 or ISBN-13
+with a valid check digit is screened as a book identifier. The original
+identifier is kept. A phone number alongside it still fails the screen.
+On save and during review, the Atlas contact check also looks for email
+addresses, messaging handles and phone numbers in retained citation text.
+It recognises full-width digits. Repeating the same citation with another
+read receipt takes one place on the accepted finding. The original private
+card retains the submissions.
+
+A recheck can leave up to three distinct citations on the current version.
+Matched passages come first, with newer submissions first within each group.
+The review request can contain citations the current version does not show.
+Erasing the research behind a finding removes its record citations, including
+those in earlier recheck requests. Forgetting the original card is separate.
+
+A record citation checks whether the stated passage appeared in the material
+read; it does not certify that the passage supports the claim. The separate
+claim-source records for named-person sentences are bound to a publication,
+sentence and current evidence digest, subject to their own reviewer decisions,
+disputes, removals and expiry. A matched passage never creates one of those
+records or verifies the named-person claim. Record citation fields pass the
+same person-claim display check as the rest of the finding. A reader sees a
+warning if citation text was marked or omitted; the stored passage and its
+match are unchanged.
+
 Owner decisions Q9 to Q11 (2026-09-30): free AskRigor use is reciprocal, so what
 AskRigor learns from free research is saved. When `finalize_research` checks a
 free contributor account's answer, the server saves that answer's checked
@@ -1146,7 +1192,7 @@ What the model sends, and when:
   contributor's answer needs: the question in general terms (at most 300
   characters), what a quick ordinary answer would say (400), one to five
   findings, each with a claim (500), certainty, whom it applies to (300), one
-  sentence copied from the answer (`answer_quote`), one to ten source
+  sentence copied from the answer (`answer_quote`), up to ten source
   identifiers (DOI, PMID, PMCID or YouTube video id; no tool verifies an NCT id
   yet, so a trial is cited through its paper), why the usual answer misses it
   (300), allowlisted tags and what would change it (300), whom the findings
@@ -1241,7 +1287,8 @@ What the model sends, and when:
   one-liner, a way it could work in the AI's words, how studies relate to the
   reports, one of HRP's four relationships, and with `outcome_mismatch` what
   the studies measured instead, at most 300 characters each). A finding may
-  give no source when it rests on its forum signal alone. The final check
+  leave the source list empty when it gives a record citation or rests on its
+  forum signal alone. The final check
   checks only what is exact: a line's source is one of the finding's key
   sources, and a figure's one of its sources; each thread is a web link, not
   YouTube, given once, and read in that call (a verified `forum_thread_read`

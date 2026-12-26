@@ -117,6 +117,26 @@ describe("what the Atlas publishes of a finding", () => {
     expect(older.card).not.toHaveProperty("topic");
   });
 
+  it("keeps an ISBN ending in X on a decided card when the owner adds a topic", () => {
+    const record = recordOf(VELMOR_CARD);
+    const { topic: _topic, ...card } = record.card;
+    const identifier = "ISBN 0-8044-2957-X";
+    const book = { kind: "book" as const, identifier, edition_or_version: "Second edition", locator: "page 14",
+      passage: "The reading room opened in spring.", claim: "The reading room opened in spring.",
+      evidence: { passage: "unread" as const } };
+    const publish = (issuer: string) => planCardPublication({
+      record: { ...record, card: { ...card, findings: [
+        { ...card.findings[0]!, record_citations: [{ ...book, issuer }] },
+      ] } },
+      setAside: false, route: { route: "owner", paidPrivate: false },
+      ownerTopic: { key: "reading-rooms", label: "Reading rooms" },
+      decided: new Map([[1, { state: "accepted" as const, atlasNumber: "F-1001" }]]),
+    }).drafts[0];
+    expect(publish("Cedar Press")).toMatchObject({ state: "accepted", heldBecause: null,
+      published: { record_citations: [{ identifier }] } });
+    expect(publish("Cedar Press 555-123-4567")).toMatchObject({ state: "held", heldBecause: ["phone_number"] });
+  });
+
   it("projects the card's topic and the finding's fields, with raw counts, and nothing that ties it to a person", () => {
     const record = recordOf(VELMOR_CARD, [["full_text_audit"], []]);
     const effect = publishedFindingOf(record, 1)!;
@@ -564,6 +584,27 @@ describe("publishing at the save", () => {
       expect(line).not.toContain("https://");
     }
     expect((await h.store.inspect({})).map(({ publicationNumber }) => publicationNumber)).toEqual(["P-1001"]);
+  });
+
+  it("reports a pending record as awaiting review while keeping it off public pages", async () => {
+    const record = recordOf(VELMOR_CARD);
+    record.card.findings[0]!.record_citations = [{
+      kind: "book", identifier: "Invented library history", edition_or_version: "First edition",
+      locator: "Chapter two", passage: "The reading room opened in May.", claim: "The room opened in spring.",
+      evidence: { passage: "unread" },
+    }];
+    record.card.findings[1] = { ...record.card.findings[1]!, tags: ["community_checked"] };
+    const rows: unknown[] = [];
+    const store = new InMemoryAtlasPublicationStore();
+    await new AtlasCardPublisher({ store, showOnPages: true }).afterSave({
+      record, issueNumber: 42, kind: "created", setAside: false, replacedCards: [], account: FREE,
+      onNotPublished: (values) => rows.push(...values)
+    });
+    expect(await store.inspect({})).toEqual([]);
+    expect(rows).toEqual([
+      { findingNumber: 1, reason: "supervisor_review_required" },
+      { findingNumber: 2, reason: "youtube_comments" },
+    ]);
   });
 
   it("reports the plan's left-out position apart from published rows", async () => {

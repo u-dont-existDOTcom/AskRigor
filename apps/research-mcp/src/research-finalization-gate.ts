@@ -1268,6 +1268,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
+  droppedCarriedState?: true;
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
@@ -1348,6 +1349,8 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   if (readingShape !== undefined) notes.push(readingShape);
   const parsed = runtime.safeParse(salvaged);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+    ...(parsed.success && normalized.carried_state !== undefined && parsed.data.carried_state === undefined
+      ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
@@ -1573,10 +1576,9 @@ function checkCarriedState(input: FinalizeResearchInput, secret: string, turn: s
   if (input.carried_state !== undefined) {
     const verified = verifyCarriedState(input.carried_state, { secret });
     if (verified.ok) carried = verified.state;
-    else {
-      invalid = true;
-      nextSteps.push(joinRules("carried_state does not verify: pass exactly the carry_forward value from the last final check ", "in this conversation that gave one, or leave carried_state out if none has."));
-    }
+    // The result gives one continuity note below; the answer's advisory notes must not
+    // tell the caller to choose a different token or repeat that instruction.
+    else invalid = true;
   }
   const rejected = new Set((input.rejected_options ?? []).map(optionKey));
   const reopened = new Set((input.reopened ?? []).map(optionKey));
@@ -2157,6 +2159,23 @@ interface VideoAudit {
   // Comments and replies retrieved; zero when comments were disabled or
   // inaccessible, so there is nothing to report.
   records: number;
+}
+
+// Both the structured note and the rendered result give the same choice of state.
+export function carryForwardGuidance(mode: "omitted" | "supplied" | "no_replacement"): string {
+  const provenance = "An AI in the same signed-in chat uses the state returned in this chat, never from another. " +
+    "A client carrying state between requests must verify the signed-in account and conversation match. " +
+    "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified.";
+  if (mode === "omitted") return "If an earlier final check in this conversation returned " +
+    "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+    "finalize_research call, in this turn or a later one. " + provenance +
+    " If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.";
+  if (mode === "supplied") return provenance +
+    " If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state " +
+    "in this conversation's next permitted finalize_research call, in this turn or a later one.";
+  return provenance +
+    " No replacement state was returned. On the next permitted finalize_research call, pass the last verified state " +
+    "from this conversation if there is one; otherwise omit carried_state.";
 }
 
 export function finalizeResearch(
@@ -5973,14 +5992,27 @@ export function finalizeResearch(
   }
   // A carried state that does not verify gets no replacement: the model passes the last good one again.
   // A stopped check is carried as one that did not pass, with every kind it left open, asked for or not.
-  const carry = carriedInvalid ? undefined : buildCarriedState(input, carried, options, {
+  const carry = carriedInvalid || parsed.droppedCarriedState ? undefined : buildCarriedState(input, carried, options, {
     status: status === "stopped" ? "not_ready" : status,
     open: checkRound === undefined ? [...new Set(stepKinds)] : [...new Set(openSteps.map(({ kind }) => kind))],
     caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: givenNotes,
     ...(previousOpen === undefined ? {} : { previousOpen })
   });
-  if (carry === "too_large") output.carry_forward_note = CARRIED_STATE_TOO_LARGE;
-  else if (carry !== undefined) Object.assign(output, carry);
+  // A signature proves the state was issued by AskRigor, not its conversation provenance.
+  const stateInputNote = carriedInvalid || parsed.droppedCarriedState
+    ? "The supplied state did not verify."
+    : input.carried_state !== undefined ? "The supplied state has a valid AskRigor signature."
+    : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
+  const hasReplacement = carry !== undefined && carry !== "too_large";
+  if (stateInputNote !== undefined || carry === "too_large") {
+    output.carry_forward_note = [
+      stateInputNote,
+      carry === "too_large" ? CARRIED_STATE_TOO_LARGE : undefined,
+      carryForwardGuidance(hasReplacement ? (input.carried_state === undefined ? "omitted" : "supplied") : "no_replacement"),
+      "An answer check and a continuation check each report their own result.",
+    ].filter(Boolean).join(" ");
+  }
+  if (hasReplacement) Object.assign(output, carry);
   // Codex's re-review of 17 Nov 2026, finding 7: the ledger's notes, given once every note of the call is, are given
   // once in a turn as the check's own are. settleFindingsLedger leaves out one an earlier check of this turn gave, and
   // gives the carried state again with the ledger's notes among those this turn has given.
@@ -7224,6 +7256,14 @@ function findingsCardCheck(
   // A source that is not an identifier is already unverified above.
   for (const { field, reasonCode } of screenFindingsCard(card)) {
     if (reasonCode === "not_a_source_identifier") continue;
+    if (field.includes(".record_citations[") && field.endsWith(".passage") && reasonCode !== "record_video_link") {
+      problems.push(rule`The privacy check flagged findings_card.${field}. Choose a safe exact excerpt that supports the claim. Do not rewrite the quotation. Resubmit the whole card for checking. If the answer passed, wait until a later answer to resubmit.`);
+      continue;
+    }
+    if (reasonCode === "record_video_link") {
+      problems.push(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is on hold. Choose another exact excerpt that supports the claim without the link. Keep the quotation verbatim. Resubmit the whole card for checking. If the answer passed, wait until a later answer to resubmit.`);
+      continue;
+    }
     problems.push(
       joinRules(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: rewrite it in general `, "terms. The check is automatic and reads English, so if a numeral or an abbreviation tripped it, word that "), "differently (for answer_quote, in the answer too).")
     );
