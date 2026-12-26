@@ -120,6 +120,9 @@ GRANT EXECUTE ON FUNCTION living_evidence.keep_atlas_publications(text[], text[]
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_kept_publications()
   TO askrigor_research_review;
+-- W121: reviewer-only tradition metadata; not a publication action.
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_traditions() TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_traditions(integer,jsonb,jsonb) TO askrigor_research_review;
 -- Owner answer 229a (migration 0025): where items sit under Health.
 GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements(jsonb, timestamptz)
   TO askrigor_research_review;

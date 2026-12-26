@@ -267,7 +267,7 @@ function plainPersonReading(view: PersonClaimView): boolean {
  * or the reading is current and entirely plain. The renderers then read finding.reader wherever they list or show a
  * finding. Nothing else in the model changes.
  */
-function visibleReaderText(finding: ShownFinding): AtlasReaderText | undefined {
+export function visibleReaderText(finding: ShownFinding): AtlasReaderText | undefined {
   return !finding.readerSummaryTakenOff && (finding.personClaims === undefined || plainPersonReading(finding.personClaims))
     ? atlasReaderText(finding) : undefined;
 }
@@ -903,7 +903,7 @@ ShownFinding["topic"] {
   return publication.atlasNumber === null ? null : findings.get(publication.atlasNumber)?.topic ?? null;
 }
 
-async function shownFindings(reads: AtlasPageReads, publications: readonly AtlasPagePublication[], raw = false,
+export async function shownFindings(reads: AtlasPageReads, publications: readonly AtlasPagePublication[], raw = false,
   onWaitingForReading?: (publicationNumber: string) => void):
   Promise<ShownFinding[]> {
   const findings = await readFindings(reads, publications.flatMap(({ atlasNumber }) => atlasNumber === null ? [] : [atlasNumber]));

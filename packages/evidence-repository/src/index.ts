@@ -754,3 +754,5 @@ export * from "./research-stored-result.js";
 export * from "./research-record.js";
 
 export * from "./atlas-classifications.js";
+
+export * from "./atlas-traditions.js";

@@ -1,6 +1,7 @@
 import { atlasChanges } from "../atlas/change-signal.js";
 import {
   PostgresAtlasModerationStore,
+  PostgresAtlasTraditionStore,
   PostgresAtlasClassificationStore,
   PostgresAtlasPlacementStore,
   PostgresAtlasReportReviewStore,
@@ -245,6 +246,8 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
         ssl: review.ssl,
       })),
       atlasReaderPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
+      ...(claimSourcePages === undefined ? {} : { traditions: { source:claimSourcePages,
+        store:new PostgresAtlasTraditionStore({connectionString:review.connectionString,schema:review.schema,ssl:review.ssl}) } }),
       classifications: new PostgresAtlasClassificationStore({ connectionString: review.connectionString, schema: review.schema, ssl: review.ssl }),
       // Owner answer 229a: where items sit under Health, through the same role's two placement functions.
       placements: announcingPlacementStore(new PostgresAtlasPlacementStore({

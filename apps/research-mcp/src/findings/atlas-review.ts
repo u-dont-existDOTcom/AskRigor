@@ -1,3 +1,5 @@
+import { AtlasTraditionReview, ATLAS_TRADITION_ACTIONS, ATLAS_TRADITION_OUTCOMES, type AtlasTraditionRequest, type atlasTraditionsSchema } from "../atlas/traditions-review.js";
+import type { AtlasTraditionStore, AtlasPageSource } from "@askrigor/evidence-repository";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
 import { atlasBasisSchema } from "../atlas/reuse.js";
 import { discoveryQueryDigest } from "../research-receipts.js";
@@ -250,6 +252,7 @@ export const ATLAS_REVIEW_ACTIONS = [
   ...ATLAS_KEEP_ACTIONS,
   // Owner answer 229a: where items sit under Health, and people's reports.
   ...ATLAS_PLACEMENT_ACTIONS,
+  ...ATLAS_TRADITION_ACTIONS,
   ...ATLAS_REPORT_ACTIONS,
   // The owner, 3 Nov: a problem's rows at a glance, each shown on the owner's yes.
   ...ATLAS_GLANCE_ACTIONS,
@@ -289,6 +292,7 @@ export const ATLAS_REVIEW_OUTCOMES = [
   ...ATLAS_PARTICIPATION_OUTCOMES,
   ...ATLAS_KEEP_OUTCOMES,
   ...ATLAS_PLACEMENT_OUTCOMES,
+  ...ATLAS_TRADITION_OUTCOMES,
   ...ATLAS_REPORT_OUTCOMES,
   ...ATLAS_GLANCE_OUTCOMES,
   ...ATLAS_CHALLENGE_OUTCOMES,
@@ -498,6 +502,8 @@ export interface AtlasReviewRequest {
   items?: string[];
   /** place_items (owner answer 229a), from later_inputs.placements. */
   placements?: import("zod").infer<typeof placementsInputSchema>;
+  traditionPreview?: AtlasTraditionRequest["traditionPreview"];
+  traditionEdit?: AtlasTraditionRequest["traditionEdit"];
   /** People's reports (owner answer 229a), from later_inputs.reportState, later_inputs.report and later_inputs.verdict. */
   reportState?: "received" | "published" | "held" | "refused";
   report?: string;
@@ -595,6 +601,8 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   list_kept: [],
   // Owner answer 229a: the placements come in later_inputs.placements.
   place_items: [],
+  list_traditions: [],
+  label_traditions: [],
   correct_tags: [],
   list_unplaced: ["cursor"],
   // Owner answer 229a: the report, its verdict and the state to list come in later_inputs.
@@ -1117,6 +1125,7 @@ export interface AtlasReviewResult {
   kept?: AtlasKept;
   /** Owner answer 229a: the placements set, or the publications that sit in no subcategory. */
   placements?: AtlasPlacements;
+  traditions?: import("zod").infer<typeof atlasTraditionsSchema>;
   /** Owner answer 229a: the reports listed, or the one checked or decided. */
   reports?: AtlasReports;
   /** The rows at a glance listed, or the one proposed or changed. */
@@ -1175,6 +1184,7 @@ export interface AtlasReviewDependencies {
   participation?: AtlasModerationStore;
   /** Where items sit under Health (owner answer 229a), through the review role's two placement functions. */
   placements?: AtlasPlacementStore;
+  traditions?: { store: AtlasTraditionStore; source: AtlasPageSource };
   classifications?: AtlasClassificationStore;
   /** Only the reader layout makes the additional place keys available. */
   atlasReaderPages?: boolean;
@@ -1332,6 +1342,12 @@ export class AtlasReview {
         case "show_on_pages":
         case "list_kept":
           return await this.keepAction(request.action, request);
+        case "list_traditions":
+        case "label_traditions":
+          if (request.reviewerRole !== "primary") return errorOf("invalid_request", "The main reviewer login is required.");
+          if (this.deps.traditions === undefined) return errorOf("review_service_unavailable", "Tradition review is not configured.");
+          return await new AtlasTraditionReview(this.deps.traditions).run({action:request.action,
+            traditionPreview:request.traditionPreview,traditionEdit:request.traditionEdit});
         case "correct_tags":
         case "place_items":
         case "list_unplaced":
