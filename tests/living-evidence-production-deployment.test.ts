@@ -698,7 +698,8 @@ describe("production living-evidence deployment", () => {
     expect(migrateList.length).toBeGreaterThanOrEqual(19);
     expect(pinned).toEqual(migrateList);
     expect(files).toEqual([...migrateList].sort());
-    expect(migrateList.slice(-3)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning"]);
+    expect(migrateList.slice(-7)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning",
+      "0052_atlas_also_in","0079_atlas_classification","0080_atlas_topic_tags","0081_atlas_report_glance_reader_places"]);
   });
 
   it("grants only the current five Atlas review functions, revoked from PUBLIC", async () => {

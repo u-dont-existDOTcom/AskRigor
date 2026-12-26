@@ -69,3 +69,43 @@ jobs:
         env:
           DATABASE_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_living_evidence
         run: npm run community-forum:lab-validate && npm run community-forum:acceptance
+
+  w142-evidence:
+    name: W142 one-time synthetic join evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up exact Node runtime
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install and build locked dependencies
+        run: npm ci && npm run typecheck
+      - name: Audit privacy preservation and catalogs
+        run: node scripts/w142-privacy-proof.mjs
+      - name: Synthetic phone pictures
+        run: |
+          node --import tsx scripts/w142-render.mts /tmp/w142-html
+          node scripts/w142-capture.mjs /tmp/w142-html /tmp/w142-pictures
+      - name: Targeted cross-parent checks
+        env:
+          W142_PROBE_OUTPUT: /tmp/w142-joined.json
+          ASKRIGOR_EXPLORER_BASE: ""
+        run: |
+          npx --no-install vitest run tests/w142-probe.test.ts tests/atlas-account-preferences.test.ts tests/account-rate-limit.test.ts tests/atlas-pages.test.ts tests/atlas-reader-refresh.test.ts tests/atlas-release-a-reach.test.ts tests/living-evidence-production-deployment.test.ts tests/release-packet.test.ts tests/w122-privacy-preservation.test.ts tests/atlas-claim-sources.test.ts tests/atlas-reader-pages.test.ts tests/finalization-repairs.test.ts
+      - name: Compare identical provider-free fixtures against exact #813
+        run: |
+          base=c62f8bf445625141f11847d9550945a5efaff126
+          git worktree add --detach "$RUNNER_TEMP/w142-base" "$base"
+          cp tests/w142-probe.test.ts "$RUNNER_TEMP/w142-base/tests/"
+          cd "$RUNNER_TEMP/w142-base"
+          npm ci
+          npm run typecheck
+          W142_PROBE_OUTPUT=/tmp/w142-base.json W142_BASE_ONLY=1 npx --no-install vitest run tests/w142-probe.test.ts
+          node -e 'const fs=require("node:fs"),a=JSON.parse(fs.readFileSync("/tmp/w142-base.json")),b=JSON.parse(fs.readFileSync("/tmp/w142-joined.json")); console.log("W142_COMPARE "+JSON.stringify({base:a.off,joined:b.off,compared:Object.keys(a.snapshots).length,different:Object.keys(a.snapshots).filter(k=>JSON.stringify(a.snapshots[k])!==JSON.stringify(b.snapshots[k]))}));'

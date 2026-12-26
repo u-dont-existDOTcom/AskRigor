@@ -6,10 +6,11 @@ export function beforeW122AtlasWording(html: string): string {
   const help = '<p>This searches findings already in the Atlas. To research a new question, ' +
     '<a href="https://askrigor.com/add">add AskRigor to your AI</a>.</p>';
   let original = html
-    .replace('<li><a href="https://askrigor.com/add">Add AskRigor to your AI</a></li>\n', "")
-    .replace('<li><a href="https://askrigor.com/">AskRigor home</a></li>', '<li><a href="https://askrigor.com/">AskRigor</a></li>')
-    .replace(/(<li><a href="\/atlas\/research-requests"(?: aria-current="page")?>)Proposed new studies(<\/a><\/li>)/u, "$1Research requests$2")
+    .replaceAll('<li><a href="https://askrigor.com/add">Add AskRigor to your AI</a></li>\n', "")
+    .replaceAll('<li><a href="https://askrigor.com/">AskRigor home</a></li>', '<li><a href="https://askrigor.com/">AskRigor</a></li>')
+    .replaceAll(/(<li><a href="\/atlas\/research-requests"(?: aria-current="page")?>)Proposed new studies(<\/a><\/li>)/gu, "$1Research requests$2")
     .replace('<label for="atlas-header-query">Search existing findings</label>', '<label for="atlas-header-query">Search findings</label>')
+    .replace('<label for="atlas-phone-query">Search existing findings</label>', '<label for="atlas-phone-query">Search findings</label>')
     .replace('<label for="atlas-query">Search existing findings</label>', '<label for="atlas-query">Search findings</label>');
   if (original.includes("<title>Search existing findings | AskRigor Atlas</title>")) {
     original = original
@@ -20,5 +21,7 @@ export function beforeW122AtlasWording(html: string): string {
   } else {
     original = original.replace(help + "\n</div></header>", "</div></header>");
   }
-  return original;
+  // The reader phone header adds a second navigation; the joined W122 search help
+  // occupies an empty line in its desktop header. Normalize that one extra newline.
+  return original.replace('</form>\n\n</div><div class="shell phone-header">', '</form>\n</div><div class="shell phone-header">');
 }

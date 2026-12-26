@@ -356,7 +356,7 @@ ${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}
 ` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
       ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
 ${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
-` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">${readerHeader ? "AskRigor" : "AskRigor home"}</a></li>
+` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor home</a></li>
 ${includeHelp ? html`<li><a href="#help">Crisis help</a></li>
 ` : ""}</ul></nav>`;
   return html`<!doctype html>

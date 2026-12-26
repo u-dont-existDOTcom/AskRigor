@@ -1,3 +1,4 @@
+import { beforeW122AtlasWording } from "./helpers/w122-atlas-wording.js";
 import { createHash } from "node:crypto";
 import { atlasStylesheetAt, atlasStylesheetPath, ATLAS_CSS, ATLAS_READER_CSS } from "../apps/research-mcp/src/atlas/pages.js";
 import { atlasRouteOf } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -22,7 +23,7 @@ it("keeps exact pinned release-build bytes with reader pages off, except the app
     if (!result.body.startsWith("<!doctype html>")) return [path, result];
     const link = `<link rel="stylesheet" href="${atlasStylesheetPath(false)}">`;
     expect(result.body.split(link), path).toHaveLength(2);
-    let body = result.body.replace(link, '<link rel="stylesheet" href="/atlas/atlas.css">');
+    let body = beforeW122AtlasWording(result.body.replace(link, '<link rel="stylesheet" href="/atlas/atlas.css">'));
     // W118 changes only the calculated figure wording; restore those exact phrases for the pinned byte comparison.
     // The new wording itself is asserted separately in atlas-pages.test.ts and atlas-reader-pages.test.ts.
     if (path.includes("/atlas/findings/P-")) {
@@ -34,7 +35,7 @@ it("keeps exact pinned release-build bytes with reader pages off, except the app
   }));
   // Owner review 8086074345 expressly repairs the report form in BOTH layouts. Keep the pinned release
   // fixture intact: exactly these two response receipts (observed on hosted run 51906838603) change.
-  // Every other response still has to match the old build byte for byte after CSS-link normalization.
+  // Every other response still has to match the old build byte for byte after CSS-link and approved W122 navigation normalization.
   expect(rawPageDigests(normalized)).toEqual({
     ...reference.pages,
     "person mark /atlas/findings/P-1001/person": {
