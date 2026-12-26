@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { errorEnvelope, okEnvelope } from "@askrigor/contracts";
 import { describe, expect, it, vi } from "vitest";
 
@@ -623,7 +624,11 @@ describe("W144 baseline: paper identity and structural refusals", () => {
   const work = { DOI: ssrn.doi, title: [ssrn.title], author: [{ family: "Sample" }, { family: "Fixture" }],
     posted: { "date-parts": [[2020, 7, 31]] }, resource: { primary: { URL: repositoryUrl } } };
 
-  it("SSRN: PDF lookup works; supplied-text-only makes no lookup and cannot establish the short-title identity; ordinal date fails the PDF fallback", async () => {
+  const footer = "Electronic copy available at: " + repositoryUrl;
+  const suppliedArticle = (front = header, marker = footer) =>
+    syntheticArticleText(front).replace("\nResults\n", "\n" + marker + "\nResults\n")
+      .replace("\nDiscussion\n", "\n" + marker + "\nDiscussion\n") + "\nReferences\nSynthetic reference.";
+  it("SSRN: conventional PDF, ordinal PDF and supplied text without page marks pass; mixed candidates share one registry request", async () => {
     const fetchRegistry = vi.fn(async (_request: URL) => Response.json({ status: "ok", "message-type": "work", message: work }));
     vi.stubGlobal("fetch", fetchRegistry);
     try {
@@ -636,18 +641,47 @@ describe("W144 baseline: paper identity and structural refusals", () => {
       expect(fetchRegistry).toHaveBeenCalledOnce();
       expect(String(fetchRegistry.mock.calls[0]?.[0])).toBe("https://api.crossref.org/works/" + encodeURIComponent(ssrn.doi));
       fetchRegistry.mockClear();
-      const supplied = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(text)] }, CONFIG, rt);
-      expect(supplied.data.candidates).toMatchObject([{ state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
-        retrieval_provider: "client_search_index", limitations: expect.arrayContaining([expect.stringContaining("not found: doi")]) }]);
-      expect(supplied.data.document_index).toBeUndefined();
-      expect(fetchRegistry).not.toHaveBeenCalled();
+      const ordinalText = suppliedArticle(header.replace("July 31, 2020", "July 31st, 2020"));
+      const supplied = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(ordinalText)] }, CONFIG, rt);
+      expect(supplied.data.candidates).toMatchObject([{ state: "FULL_TEXT_READABLE", identity_verification: "title_match",
+        retrieval_provider: "client_search_index" }]);
+      expect(supplied.data.document_index?.source).toMatchObject({ doi: ssrn.doi, version: "SSRN working paper (2020-07-31)",
+        provider: "client_supplied", format: "plain_text",
+        content_sha256: createHash("sha256").update(ordinalText, "utf8").digest("hex") });
+      expect(supplied.data.document_index!.blocks.every((block) => block.page_number === undefined)).toBe(true);
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      fetchRegistry.mockClear();
       const ordinal = runtime(syntheticPdf(text.replace("July 31, 2020", "July 31st, 2020")), { identity: ssrn, type: "application/pdf" });
       ordinal.searchEuropePmc = noEuropePmc;
-      const refused = await acquireOpenFullText({ doi: ssrn.doi, candidate_urls: [{ url: URL }] }, CONFIG, ordinal);
-      expect(refused.data.candidates).toMatchObject([{ state: "IDENTITY_MISMATCH",
-        limitations: expect.arrayContaining([expect.stringContaining("date on the PDF")]) }]);
+      const mixed = await acquireOpenFullText({ doi: ssrn.doi, candidate_urls: [{ url: URL }],
+        candidate_texts: [suppliedText(ordinalText)] }, CONFIG, ordinal);
+      expect(mixed.data.candidates?.map((candidate) => candidate.state)).toEqual(["FULL_TEXT_READABLE", "FULL_TEXT_READABLE"]);
       expect(fetchRegistry).toHaveBeenCalledOnce();
-      console.log("W144_BASELINE SSRN: standard-date PDF=FULL_TEXT_READABLE, registry=1; text-only=IDENTITY_MISMATCH, registry=0; ordinal-date PDF=IDENTITY_MISMATCH (date), registry=1");
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it.each([
+    ["cover only", syntheticArticleText(header) + "\nReferences\nSynthetic reference.", "repeated exact SSRN"],
+    ["reference only", syntheticArticleText(header.replace(footer, "")) + "\nReferences\n" + footer + "\n" + footer, "exact SSRN record"],
+    ["swapped body number", suppliedArticle(header, footer.replace("9417801", "9417802")), "exact SSRN record"],
+    ["fused page counter", suppliedArticle(header.replace("9417801", "94178011"), footer.replace("9417801", "94178011")), "exact SSRN record"],
+    ["wrong title", suppliedArticle(header.replace(ssrn.title, ssrn.title + " different")), "front title"],
+    ["wrong byline", suppliedArticle(header.replace("Robin Fixture", "Robin Other")), "byline"],
+    ["different own DOI", suppliedArticle(header + "\nDOI 10.1234/synthetic.journal"), "different DOI"],
+    ["wrong date", suppliedArticle(header.replace("July 31, 2020", "July 21st, 2020")), "the registry says 2020-07-31"],
+    ["wrong ordinal", suppliedArticle(header.replace("July 31, 2020", "July 31th, 2020")), "later revision"],
+    ["truncated", suppliedArticle().split("\nReferences\n")[0]!, "repeated exact SSRN"]
+  ])("SSRN supplied text refuses %s", async (_name, text, reason) => {
+    const fetchRegistry = vi.fn(async () => Response.json({ status: "ok", "message-type": "work", message: work }));
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const rt = runtime("", { identity: ssrn });
+      rt.searchEuropePmc = noEuropePmc;
+      const result = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(text)] }, CONFIG, rt);
+      expect(result.data.candidates).toMatchObject([{ state: "IDENTITY_MISMATCH",
+        limitations: expect.arrayContaining([expect.stringContaining(reason)]) }]);
+      expect(result.data.document_index).toBeUndefined();
+      expect(fetchRegistry).toHaveBeenCalledOnce();
     } finally { vi.unstubAllGlobals(); }
   });
 

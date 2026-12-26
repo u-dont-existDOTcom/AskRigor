@@ -1,4 +1,4 @@
-import { declaredArticleDoi, normalizeIdentityText, normalizedHeading, sectionKind } from "./full-text-admission.js";
+import { declaredArticleDoi, normalizedHeading, sectionKind } from "./full-text-admission.js";
 
 export interface SsrnWorkingPaper {
   doi: string;
@@ -28,23 +28,35 @@ export function ssrnRecordFromUrl(value: string): string | undefined {
 /** A mirror can supply text. The public DOI registry supplies the independent bibliographic record. */
 export function matchSsrnWorkingPaper(
   paper: SsrnWorkingPaper,
-  pages: readonly string[]
+  pages: readonly string[],
+  suppliedText = false
 ): { version: string } | { limitation: string } {
-  const frontLines = pages.slice(0, 2).join("\n").split("\n");
+  const text = pages.join("\n");
+  const lines = text.split(/\r?\n/u);
+  const referenceStartInDocument = lines.findIndex((line) => sectionKind(line) === "references");
+  const beforeReferences = referenceStartInDocument < 0 ? lines : lines.slice(0, referenceStartInDocument);
+  const frontLines = (suppliedText ? text.slice(0, 8_000) : pages.slice(0, 2).join("\n")).split(/\r?\n/u);
+  const medium = suppliedText ? "supplied text" : "PDF";
   const referenceStart = frontLines.findIndex((line) => sectionKind(line) === "references");
   const identityLines = referenceStart < 0 ? frontLines : frontLines.slice(0, referenceStart);
   const ownDoi = declaredArticleDoi(identityLines.join("\n"), { pdf: true });
   if (ownDoi !== undefined && ownDoi !== paper.doi) {
-    return { limitation: "The PDF names a different DOI from the requested SSRN working paper." };
+    return { limitation: "The " + medium + " names a different DOI from the requested SSRN working paper." };
   }
-  const repositoryRecords = new Set(identityLines.flatMap((line) => {
+  const recordLine = (line: string): string | undefined => {
     const url = /^(?:Electronic copy available at:\s*)?(https?:\/\/\S+)$/iu.exec(line.trim())?.[1];
-    const record = url === undefined ? undefined : ssrnRecordFromUrl(url);
+    return url === undefined ? undefined : ssrnRecordFromUrl(url);
+  };
+  const repositoryRecords = new Set((suppliedText ? beforeReferences : identityLines).flatMap((line) => {
+    const record = recordLine(line);
     return record === undefined ? [] : [record];
   }));
   if (repositoryRecords.size !== 1 || !repositoryRecords.has(paper.record)) {
-    return { limitation: "The PDF does not show the exact SSRN record in its own front pages." };
+    return { limitation: "The " + medium + " does not show the exact SSRN record in its own front pages or body." };
   }
+  // Exact words, including combining marks; only case, punctuation and layout are normalized.
+  const normalizeIdentityText = (value: string): string =>
+    value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim().replace(/\s+/gu, " ");
   const title = normalizeIdentityText(paper.title);
   const bylines = pages.slice(0, 2).flatMap((page) => {
     const lines = page.slice(0, 8_000).split("\n").map((line) => line.trim()).filter(Boolean);
@@ -61,22 +73,60 @@ export function matchSsrnWorkingPaper(
     }
     return candidates;
   });
-  if (bylines.length === 0) return { limitation: "The PDF's front-page title does not match the registered working-paper title." };
+  if (bylines.length === 0) return { limitation: "The " + medium + "'s front title does not match the registered working-paper title." };
   const matchingAuthors = bylines.filter((lines) => {
     const text = " " + normalizeIdentityText(lines.join(" ")) + " ";
-    return paper.authors.every((author) => text.includes(" " + normalizeIdentityText(author) + " "));
+    let offset = 0;
+    return paper.authors.every((author) => {
+      const token = " " + normalizeIdentityText(author) + " ";
+      const found = text.indexOf(token, offset);
+      if (found < 0) return false;
+      offset = found + token.length - 1;
+      return true;
+    });
   });
-  if (matchingAuthors.length === 0) return { limitation: "The PDF's front-page byline does not match the registered working-paper authors." };
+  if (matchingAuthors.length === 0) return { limitation: "The " + medium + "'s front byline does not match the registered working-paper authors." };
 
   const date = new Date(paper.date + "T00:00:00Z");
   const options = { dateStyle: "long", timeZone: "UTC" } as const;
   const permittedDates = new Set([paper.date, ...["en-US", "en-GB"].map((locale) =>
     new Intl.DateTimeFormat(locale, options).format(date))].map(normalizeIdentityText));
-  const dateLine = /^(?:\d{4}-\d{2}-\d{2}|\p{L}+\s+\d{1,2},\s+\d{4}|\d{1,2}\s+\p{L}+\s+\d{4})$/u;
-  if (!matchingAuthors.some((lines) => {
-    const dates = lines.filter((line) => dateLine.test(line));
-    return dates.length > 0 && dates.every((line) => permittedDates.has(normalizeIdentityText(line)));
-  })) return { limitation: "The date on the PDF does not confirm the working-paper version registered for this SSRN record." };
+  const dateLine = /^(?:\d{4}-\d{2}-\d{2}|\p{L}+\s+\d{1,2}(?:st|nd|rd|th)?,\s+\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+\p{L}+\s+\d{4})$/iu;
+  const withoutOrdinal = (line: string) => line.replace(/\b(\d{1,2})(st|nd|rd|th)\b/giu, (whole, digits: string, suffix: string) => {
+    const ordinal = new Intl.PluralRules("en", { type: "ordinal" }).select(Number(digits));
+    const expected = ({ one: "st", two: "nd", few: "rd", other: "th" } as Record<string, string>)[ordinal];
+    return suffix.toLowerCase() === expected ? digits : whole;
+  });
+  const dates = [...new Set(matchingAuthors.flatMap((lines) => lines.filter((line) => dateLine.test(line))))];
+  if (dates.length === 0 || dates.some((line) => !permittedDates.has(normalizeIdentityText(withoutOrdinal(line))))) {
+    return { limitation: "The date on the " + medium + " does not confirm the registered working-paper version: the page says " +
+      (dates.length === 0 ? "no recognized full date" : dates.join("; ")) + ", the registry says " + paper.date +
+      ". A different date can be a later revision; send a public copy of the registered version." };
+  }
+  if (suppliedText) {
+    // No page marks are required. Two isolated own-record lines must be inside
+    // substantial body prose, separated by prose, before the references.
+    // A cover/footer alone or a list of copied citations cannot establish this.
+    const bodyStart = beforeReferences.findIndex((line) => {
+      const kind = sectionKind(line);
+      return kind === "methods" || kind === "results" || kind === "discussion" || normalizedHeading(line) === "introduction";
+    });
+    const body = bodyStart < 0 ? [] : beforeReferences.slice(bodyStart);
+    let sinceRecord = 0;
+    let internalRecords = 0;
+    for (const line of body) {
+      if (recordLine(line) === paper.record) {
+        if (sinceRecord >= 1_000) internalRecords++;
+        sinceRecord = 0;
+      } else if (sectionKind(line) === undefined) {
+        sinceRecord += line.trim().length;
+      }
+    }
+    if (referenceStartInDocument < 0 || internalRecords < 2 || sinceRecord < 1_000 ||
+        !lines.slice(referenceStartInDocument + 1).some((line) => line.trim().length > 0)) {
+      return { limitation: "The supplied text does not show repeated exact SSRN record lines separated by substantive body paragraphs and followed by the end of the paper. Send the complete numbered-version text, including its own record lines and references." };
+    }
+  }
 
   return { version: "SSRN working paper (" + paper.date + ")" };
 }

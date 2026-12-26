@@ -208,12 +208,12 @@ export async function acquireOpenFullText(
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
-  const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
+  const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
   // W48: only with table facts asked for does the candidate route keep an admitted page's markup.
   const candidateRuntime = runtime.tableFacts === true ? { ...runtime.candidateRuntime, keepHtmlMarkup: true } : runtime.candidateRuntime;
   const results = await Promise.all([
     ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper)),
-    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
+    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper))
   ]);
   for (const result of results) {
     candidates.push(result.candidate);

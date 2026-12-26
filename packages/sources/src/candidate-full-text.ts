@@ -4,7 +4,7 @@ import { auditableDocumentIndexSchema, rememberDocumentDeclaredDoi, type Auditab
 import { articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf } from "./unpaywall-full-text.js";
-import type { SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
+import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 
 export interface CandidateFullTextRuntime {
   fetchDocument?: typeof fetchCandidateDocument;
@@ -89,7 +89,8 @@ export function acquireSuppliedCandidateFullText(
   supplied: CandidateText,
   identity: FrozenArticleIdentity,
   abstractText: string | undefined,
-  runtime: Pick<CandidateFullTextRuntime, "now"> = {}
+  runtime: Pick<CandidateFullTextRuntime, "now"> = {},
+  workingPaper?: SsrnWorkingPaperLookup
 ): { candidate: FullTextCandidate; index?: AuditableDocumentIndex; abstractVerified?: boolean } {
   const record: FullTextCandidate = {
     url: supplied.url, ...sourceClassification(supplied.url, undefined, identity.publisher_host),
@@ -107,8 +108,17 @@ export function acquireSuppliedCandidateFullText(
   }
   let checked: { candidate: FullTextCandidate; index?: AuditableDocumentIndex };
   try {
-    checked = inspectCandidateText(record, identity, { text: supplied.text },
-      createHash("sha256").update(supplied.text, "utf8").digest("hex"), "plain_text");
+    const hash = createHash("sha256").update(supplied.text, "utf8").digest("hex");
+    checked = inspectCandidateText(record, identity, { text: supplied.text }, hash, "plain_text");
+    if (checked.candidate.state === "IDENTITY_MISMATCH" && workingPaper !== undefined) {
+      const matched = "limitation" in workingPaper ? workingPaper : matchSsrnWorkingPaper(workingPaper.paper, [supplied.text], true);
+      if ("limitation" in matched) {
+        checked.candidate.limitations = [...checked.candidate.limitations ?? [], matched.limitation];
+      } else if ("paper" in workingPaper) {
+        checked = inspectCandidateText(record, { ...identity, title: workingPaper.paper.title }, { text: supplied.text }, hash,
+          "plain_text", undefined, matched.version);
+      }
+    }
   } catch {
     checked = { candidate: { ...record, state: "CANDIDATE_FOUND_FETCH_BLOCKED",
       limitations: ["The supplied text could not be indexed within the document's structural limits."] } };
@@ -127,16 +137,17 @@ function inspectCandidateText(
   extracted: { text: string; title?: string; doi?: string },
   hash: string,
   format: "html_text" | "plain_text",
-  html?: string
+  html?: string,
+  matchedWorkingVersion?: string
 ): { candidate: FullTextCandidate; index?: AuditableDocumentIndex } {
   let declarationText = extracted.text;
   let citationDoi = extracted.doi;
-  let verification = verifyArticleIdentity(identity, extracted.text, extracted.title,
-    extracted.doi === undefined ? {} : { citation_doi: extracted.doi });
+  let verification = matchedWorkingVersion === undefined ? verifyArticleIdentity(identity, extracted.text, extracted.title,
+    extracted.doi === undefined ? {} : { citation_doi: extracted.doi }) : "title_match" as const;
   let blocks = textBlocks(extracted.text);
   let admission = admitFullText(blocks);
   // Whole-page inspection retains the original identity and admission rules.
-  if (verification === undefined || admission.state !== "FULL_TEXT_READABLE") {
+  if (matchedWorkingVersion === undefined && (verification === undefined || admission.state !== "FULL_TEXT_READABLE")) {
     const embedded = uniqueEmbeddedBlock(extracted.text, identity);
     if (embedded !== undefined) {
       const text = splitInlineHeadings(embedded);
@@ -165,7 +176,8 @@ function inspectCandidateText(
       primary_identifier: identity.doi ?? identity.pmcid ?? identity.pmid, canonical_url: record.url,
       ...(identity.doi === undefined ? {} : { doi: identity.doi }),
       ...(identity.pmcid === undefined ? {} : { pmcid: identity.pmcid }), ...(identity.pmid === undefined ? {} : { pmid: identity.pmid }),
-      ...(identity.title === undefined ? {} : { title: identity.title }), format,
+      ...(identity.title === undefined ? {} : { title: identity.title }),
+      ...(matchedWorkingVersion === undefined ? {} : { version: matchedWorkingVersion }), format,
       content_sha256: hash, document_completeness: "full_text_with_body", identity_verification: verification },
     blocks, section_paths: [...new Map(blocks.map((block) => [JSON.stringify(block.section_path), block.section_path])).values()]
   });
