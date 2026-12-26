@@ -251,7 +251,7 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
       // The core still loads as one page, without the rule.
       const core = sections.filter(({ core: isCore }) => isCore)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      // Read the live legacy core group explicitly.
       const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);

@@ -92,6 +92,21 @@ describe("approved full research after a limited passing check", () => {
     secret: SECRET, now: at(0), plainAnswer: { note: false, account: owner }
   });
 
+  it("W62a full-research authorization survives an earlier reading of the named video only", () => {
+    const named = "fixture-vid";
+    const registrationWithVideo = receipt("plain_answer", {
+      acct: account, target: researchTargetDigest(target), claims: ["c".repeat(16)], t: 100, fr: "1", vids: [named],
+    });
+    const reading = (video: string) => receipt("youtube_video_metadata", { video, t: 50 });
+    const pending = [{ kind: "key_study", index: 0 }, { kind: "forum_page", index: 3 }];
+    const withVideo = (video: string) => fullCheck({
+      ...input([reading(video), registrationWithVideo, paper, forum]),
+      later_inputs: { full_research_pending: pending },
+    });
+    expect(withVideo(named).full_research_next?.work).toEqual(pending);
+    expect(withVideo("other-video").full_research_next).toBeUndefined();
+  });
+
   it("uses exact authorization from the latest request without guessing the language", () => {
     const grant = "Menez l’enquête complète.";
     const latest = `Relisez la question. ${grant}`;

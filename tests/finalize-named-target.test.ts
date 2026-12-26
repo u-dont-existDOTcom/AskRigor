@@ -1,3 +1,4 @@
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { expectPassingLimits, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -554,10 +555,10 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
     for (const declared of ["fascia", "forefeet", "stiffness", "2 cm", "feel stiff"]) {
       expect(JSON.stringify(receipt), declared).not.toContain(declared);
       expect(JSON.stringify(result.carried ?? {}), declared).not.toContain(declared);
-      expect(result.carry_forward ?? "", declared).not.toContain(declared);
+      expect(JSON.stringify(decodedFinalization(result, SECRET).carried), declared).not.toContain(declared);
     }
     // Only the label comes back, in its caveat and limit; the fingerprint never does.
-    const output = JSON.stringify(result);
+    const output = JSON.stringify(decodedFinalization(result, SECRET));
     for (const declared of ["forefeet", "stiffness", "2 cm", "feel stiff"]) expect(output, declared).not.toContain(declared);
   });
 

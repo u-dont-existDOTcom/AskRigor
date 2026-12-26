@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 
+import { issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { safetyLimitsFromEnv } from "../apps/research-mcp/src/config.js";
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
 import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
@@ -14,6 +15,7 @@ import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts
 import {
   SAFETY_LIMIT_FOR_JUDGE, SAFETY_LIMIT_MARK, SAFETY_LIMITS_SHAPE, reviewSafetyLimits, safetyLimitCount, safetyLimitSentence, safetyLimitsSchema, type SafetyLimitEntry,
 } from "../apps/research-mcp/src/safety-limits.js";
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // Promise P69 (the owner, chat, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from
@@ -166,7 +168,7 @@ describe("finalize_research with safety_limits (promise P69)", () => {
       expect(off.notes ?? []).toEqual(base.notes ?? []);
       expect(off.next_steps).toEqual(base.next_steps);
       expect(JSON.stringify(off)).not.toContain(SAFETY_LIMIT_MARK);
-      expect(JSON.stringify(off)).not.toMatch(/sentinel|safety_limits/u);
+      expect(JSON.stringify(decodedFinalization(off, SECRET))).not.toMatch(/sentinel|safety_limits/u);
     }
   });
 
@@ -177,7 +179,7 @@ describe("finalize_research with safety_limits (promise P69)", () => {
     expect(on.limits).toContain(sentence);
     const judged = meaningJudgeSourceOf(on);
     expect(judged).toBeDefined();
-    expect(JSON.stringify(judged)).not.toContain("Zq7");
+    expect(JSON.stringify(judged)).not.toContain("Zq7 synthetic topic words");
     // The same numbering as the result's limits, the safety limit's place held by a fixed line.
     expect(judged!.limits).toHaveLength((on.limits ?? []).length);
     const place = (on.limits ?? []).indexOf(sentence);
@@ -217,14 +219,25 @@ describe("finalize_research with safety_limits (promise P69)", () => {
 
   it("asks for nothing when no declaration comes, and keeps the entry's words in the limits alone", () => {
     const missing = run(undefined, true);
-    expect(JSON.stringify(missing)).not.toContain("safety_limits");
+    expect(JSON.stringify(decodedFinalization(missing, SECRET))).not.toContain("safety_limits");
     expect(missing.status).toBe(run(undefined, false).status);
     // The entry's words come back only in the result's limits (and the caveats they are kept with), never in a note,
     // a step, a receipt or any other field (the findings ledger keeps notes; Codex's red team of 21 Nov 2026).
     const on = run({ safety_limits: [entry({ left_out: "Zq7 synthetic topic words" })] }, true);
     const { limits, caveats, ...rest } = on as typeof on & { caveats?: unknown };
     expect(JSON.stringify(limits)).toContain("Zq7 synthetic topic words");
-    expect(JSON.stringify(rest)).not.toContain("Zq7");
+    // Recreate the clean carried state whose encoding collided with the old short marker on CI.
+    const collision = issueCarriedState({
+      v: 2, issued_at: "2026-12-25T17:53:43.241Z", observations: [], retracted: [], rejected: [],
+      named_communities: [], current_turn_named_communities: [], last_status: "ready_with_limits",
+      turn: "8f0b165328d7818e", first_turn: true,
+    }, { secret: SECRET })!;
+    expect(verifyCarriedState(collision, { secret: SECRET }).ok).toBe(true);
+    for (const result of [rest, { ...rest, carry_forward: collision }]) {
+      const { visible, carried, receipt, round } = decodedFinalization(result, SECRET);
+      expect(JSON.stringify(visible)).not.toContain("Zq7 synthetic topic words");
+      expect(JSON.stringify({ carried, receipt, round })).not.toContain("Zq7");
+    }
     expect(Array.isArray(caveats) ? caveats.join("\n") : "").not.toContain("safety_limits");
   });
 });

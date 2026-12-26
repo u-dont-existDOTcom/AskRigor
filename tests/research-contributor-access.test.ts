@@ -1,11 +1,11 @@
-import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices }
+import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { ASKED_REQUEST, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   deterministicUuid,
@@ -697,7 +697,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     if (accepted) await service.acceptFreeContributor(SUBJECT, agreement());
     const task = { task: "Read the original study", kind: "full_text" as const, could_change: "conclusion" as const };
     const planner: ResearchPlanner = {
-      enabled: true, dailyCapUsd: 1, accountDailyCalls: 10,
+      enabled: true, dailyCapUsd: 1,
       ...(mode === "paused" ? { pausedUntil: () => Date.now() + 60_000 } : {}),
       plan: async () => ({ planning: mode === "failed" ? { status: "skipped", reason: "error" } :
         { status: "planned", plan: { about: "The method and its nearest alternative.", steering_choice: "none",
@@ -898,5 +898,43 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     const outline = result.structuredContent?.menu_outline as { researchMenu: { research_target: string } };
     expect(outline.researchMenu.research_target).toBe(length <= 300 ? target : MENU_PLACEHOLDERS.research_target);
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+  });
+});
+
+describe("source-fit trial leaves the actual research menu unchanged", () => {
+  async function run(enabled: boolean, correction: boolean, notice: boolean) {
+    vi.stubEnv("ASKRIGOR_APIFY_SOURCE_FIT_SHADOW", enabled ? "dev" : "off");
+    vi.stubEnv("ASKRIGOR_OAUTH_ALLOWED_SUBJECT", SUBJECT);
+    try {
+      const { service } = fixture();
+      await service.acceptFreeContributor(SUBJECT, agreement());
+      const toolListVersion = notice ? "1a2b3c4d5e6f7a8b" : undefined;
+      const handler = createManageResearchAccessHandler({
+        service, toolListVersion,
+        devAccountKeys: () => new Set([researchAccountReference(service.accountKeyForSubject(SUBJECT))]),
+      });
+      const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+      return await withResearchMenuReading(execute, { toolListVersion })({
+        action: "plan_research",
+        later_inputs: { researchMenu: {
+          research_target: "Is the synthetic method practical?",
+          steering_choice: "none", steering_could_help: false,
+          tasks: [{ task: "Read the original report", kind: "full_text", could_change: "conclusion" }],
+          ...(correction ? { ignored_field: "synthetic" } : {}),
+        } },
+      }, { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT } } });
+    } finally { vi.unstubAllEnvs(); }
+  }
+
+  it("matches switch off through the composed handler with and without corrections and tool-list notices", async () => {
+    const base = await run(false, false, false);
+    expect(base.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+    for (const correction of [false, true]) for (const notice of [false, true]) {
+      const off = await run(false, correction, notice);
+      expect(await run(true, correction, notice)).toEqual(off);
+      expect(off.structuredContent?.source_fit_advisory).toBeUndefined();
+      expect(off.content.length).toBe(base.content.length + Number(correction) + Number(notice));
+    }
   });
 });

@@ -437,7 +437,7 @@ export const FINDINGS_ATLAS_SENTENCE = "Saved findings that AskRigor's owner acc
  * why_not_usual stays the model's, for the owner's review.
  */
 export const VERIFIED_BASES = [
-  "full_text_audit", "comment_audit", "bounded_absence", "research_correction", "forum_read",
+  "full_text_audit", "comment_audit", "bounded_absence", "research_correction", "forum_read", "zero_record_search",
 ] as const;
 export type VerifiedBasis = typeof VERIFIED_BASES[number];
 

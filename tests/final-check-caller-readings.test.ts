@@ -10,7 +10,7 @@ import {
   researchAccountReference,
 } from "@askrigor/evidence-repository";
 
-import { CALLER_READINGS_NOTE } from "../apps/research-mcp/src/final-check-messages.js";
+import { CALLER_READINGS_DEV_NOTE, CALLER_READINGS_NOTE } from "../apps/research-mcp/src/final-check-messages.js";
 import { aiReadingsMarker, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
@@ -21,6 +21,7 @@ import {
   type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import type { MeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import type { SecondReader } from "../apps/research-mcp/src/second-reader.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
@@ -107,7 +108,7 @@ function finalizeTool(options: RegisterToolsOptions) {
 function readers() {
   const calls = { review: 0, second: 0 };
   const researchReviewer: ResearchReviewer = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     review: async () => {
       calls.review += 1;
       return { reviewing: { status: "reviewed", review: { gaps: [], searches: 1 } }, costUsd: 0.11, milliseconds: 10 };
@@ -259,5 +260,98 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     expect(calls).toEqual({ review: 1, second: 1 });
     expect(notesOf(result).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(true);
     expect(result.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+  });
+});
+
+// ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): a dev account's final check leaves the three AI
+// readings to the app that sends it with no marker, except on the Gemini route. Modes off and trial leave them as above.
+describe("a dev account's final check with the switch ASKRIGOR_OWN_AI_PLANNER dev", () => {
+  it("makes no review and no second reading for a dev account, says so, and leaves any other account as before",
+    async () => {
+      const service = await accounts();
+      vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+      const { calls, researchReviewer, secondReader } = readers();
+      const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+      const dev = await finalize(request());
+      expect(dev.structuredContent).toMatchObject({ status: "ready_with_limits",
+        second_reading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER } });
+      expect(dev.structuredContent).not.toHaveProperty("ai_readings");
+      expect(dev.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found. " +
+        "Its rule checks ran on AskRigor's server; no AI readings were recorded for this check.");
+      expect(verifyResearchReceipt(dev.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
+      expect(notesOf(dev)).toContain(CALLER_READINGS_DEV_NOTE);
+      // K27: the user-visible disclosure must remain true, independent of the production constant.
+      const disclosure = notesOf(dev).find((note) => note.startsWith("On this dev account the server's setting"))!;
+      expect(disclosure).toContain("AskRigor's server made none of them, and its rule checks ran as always.");
+      expect(disclosure).toContain("If these readings change the draft, or change a declaration about its safety " +
+        "statements, harms or figures, send the changed draft and declarations for one more final check before giving " +
+        "the answer. A findings card, effect declaration or dossier alone needs no new check.");
+      expect(disclosure).not.toContain("the app that ran the research made the AI readings");
+      expect(disclosure).toContain("No card or dossier was saved because nobody has said who made the AI readings; " +
+        'make them before your next final check and send later_inputs.ai_readings set to "caller".');
+      expect(disclosure).toContain("Before your first final check");
+      expect(disclosure).toContain("later_inputs.findings_card.findings[].draws_on_youtube_comments");
+      expect(verifyResearchReceipt(dev.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).toMatchObject({ fs: "off" });
+      expect(disclosure).toContain("For a light look-up, omit the draft review.");
+      expect(notesOf(dev)).not.toContain(CALLER_READINGS_NOTE);
+      expect(calls).toEqual({ review: 0, second: 0 });
+      // Another value than "caller" does not bring AskRigor's own readings back, and no note says it would.
+      const server = await finalize(withLater(request(), { ai_readings: "server" }));
+      expect(server.structuredContent).not.toHaveProperty("ai_readings");
+      expect(verifyResearchReceipt(server.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).not.toHaveProperty("ar");
+      expect(verifyResearchReceipt(server.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).toMatchObject({ fs: "off" });
+      expect(notesOf(server).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(false);
+      expect(calls).toEqual({ review: 0, second: 0 });
+      // A marked call keeps the note every account's marked call gets.
+      const declared = await finalize(marked());
+      expect(notesOf(declared)).toContain(CALLER_READINGS_NOTE);
+      expect(declared.structuredContent).toMatchObject({ ai_readings: { by: "caller" } });
+      expect(declared.structuredContent!.check_line).toContain(CALLER_READINGS_CHECK_LINE);
+      expect(verifyResearchReceipt(declared.structuredContent!.finalization_receipt as string, { secret: SECRET }).claims).toMatchObject({ ar: "caller" });
+      // Any other account: as before.
+      const ordinary = await finalize(request(), "auth0|person");
+      expect(ordinary.structuredContent?.second_reading).toMatchObject({ status: "ran" });
+      expect(ordinary.structuredContent).not.toHaveProperty("ai_readings");
+      expect(calls).toEqual({ review: 0, second: 1 });
+    });
+
+  it("does not ask for another check after a repeat pass", async () => {
+    const service = await accounts();
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+    const { researchReviewer, secondReader } = readers();
+    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+    const first = await finalize(request());
+    expect(first.structuredContent?.status).toBe("ready_with_limits");
+    expect(notesOf(first)).toContain(CALLER_READINGS_DEV_NOTE);
+    const again = await finalize({ ...request(), round_token: first.structuredContent!.round_token,
+      carried_state: first.structuredContent!.carry_forward });
+    expect(again.structuredContent).toMatchObject({ status: "ready_with_limits", turn_already_passed: true });
+    const note = notesOf(again).find(n => n.startsWith("On this dev account the server's setting"))!;
+    expect(note).toContain("fix the answer with no further check in this turn");
+    expect(note).not.toContain("one more final check");
+  });
+
+  it("leaves the Gemini route as before, and so do modes off and trial", async () => {
+    const service = await accounts();
+    for (const [mode, surface] of [["dev", "/mcp/gemini"], ["off", "/mcp/claude"], ["trial", "/mcp/claude"],
+      [undefined, "/mcp/claude"], ["DEV", "/mcp/claude"], ["Trial", "/mcp/claude"]] as const) {
+      vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+      const { calls, researchReviewer, secondReader } = readers();
+      // Legacy full handler only: Gemini's published read-only check is a separate registration.
+      const judge = vi.fn<MeaningJudge["judge"]>().mockResolvedValue({
+        cached: false, costUsd: 0, milliseconds: 0, judgment: {
+          status: "ran", youtube: [], comparison: [], sourceLines: [], limits: [], standalone: [],
+        },
+      });
+      const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader,
+        meaningJudge: { enabled: true, judge }, mcpSurface: surface });
+      const dev = await finalize(request({ answer_draft: "[Trial](https://doi.org/" + DOI + ") was read in full. " +
+        ANSWER + " The difference was statistically significant." }));
+      expect(dev.structuredContent, `${mode} ${surface}`).not.toHaveProperty("ai_readings");
+      expect(notesOf(dev), `${mode} ${surface}`).not.toContain(CALLER_READINGS_DEV_NOTE);
+      expect(calls, `${mode} ${surface}`).toEqual({ review: 1, second: 1 });
+      expect(judge, `${mode} ${surface}`).toHaveBeenCalledOnce();
+      expect(dev.structuredContent).toMatchObject({ meaning_judge: { status: "ran" } });
+    }
   });
 });

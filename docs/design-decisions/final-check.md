@@ -18,6 +18,18 @@ Not done: a reader on AskRigor's side (a request for one gets a sentence saying 
 Owner answer 519a (12 Dec 2026) approves the six rule passages. State all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer. Sources named together and read the same way can share one note. For a study, include only a search result and not read for this answer among the possibilities, and say whether its method audit was validated, or that it was not audited. The mark belongs in AskRigor’s guidance and results. The existing read-depth check uses entries, quoted words and receipts. It cannot verify a reading for which it has no record. Under answer 493, each link or ChatGPT marker with no record needs an entry, even a shop link. A named source without a link can pass. A reported examination is distinct from a validated method audit. Answer 515a (12 Dec 2026) approves `markdown-it-footnote` 4.0.0 and `parse5` 8.0.1 for reading links.\
 Not done: 1a (leave sources AskRigor has no record of as they were) and 1b (ask for their readings in a note only); 2a (no rule change, the result texts only) and 2c (2b plus a sentence in HRP's always-loaded core, paid for by cutting other text there); 3a (only what AskRigor's records show in the bracket). Open: the placement hold, whether the check may hold an answer back when the bracket isn't beside the source, decided after the measurement on saved drafts; not built, not even behind a switch. Gemini's final check is unchanged. · Decided: 10 Dec 2026 (owner answer 493).
 
+Follow-up after #726, 18 Dec: keep bare web addresses intact before Markdown
+emphasis, preserve explicit link destinations, distinguish adjacent unspaced
+prose from internationalized addresses without allowing an ASCII prefix to
+stand for a different link, and name a full internationalized address when
+the check asks for its entry. The actual fetched ClinicalTrials.gov registration
+has an NCT-only reading receipt and a record-read bracket, not a paper audit;
+search listings remain search-only. The panel unifies its AI-account notes,
+counts checked Atlas sources and read trial registrations, and uses the
+same reading/audit words as the tool results; a video moment never means
+the whole video. None of these repairs changes the six blocking rules,
+approved protocol text, or published tool list.
+
 <a id="six-blocking-checks"></a>
 
 **Only seven checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, a claim-by-claim comparison with the quick answer, and a funding declaration for each key source.**\
@@ -127,3 +139,15 @@ the gate’s normalized visible text and link-target views, dropping matched ret
 carries only keyed fingerprints and lengths for up to five current and twenty earlier quotations, scoped
 to the account and research target; older fingerprint formats do not carry over. A masked prefix index and full-window rolling-hash pair filter candidate windows in bounded scans; only a matching full keyed quote digest establishes a match. A paraphrase or an omission can need review. A complete matching retraction removes the mark; a statement only partly taken back may still be listed without a matching quote, so the note asks the AI to check for that as well. An older receipt or a state at its size limit may have no fingerprints.
 No additional server storage, check round or reason to hold an answer. Off by default.
+
+## Bare address boundaries and recorded trial readings (18 Dec 2026, #728 review)
+
+When text follows a bare address with no space, AskRigor does not guess where the address ends.
+It accepts an exactly declared address and otherwise asks for angle brackets.
+Markdown's paired emphasis markers remain syntax; literal path characters stay intact. Round 3 restores main's Markdown escape and entity decoding in those addresses, using the parser's own rules for escaped characters.
+The coordinator's 18 Dec round-2 decision retains main's end-of-address behaviour; the proposed new rule and separate
+delimiter step are not part of this draft. A fetched individual trial registration receives partial-reading credit, not credit
+for its posted results or an audit. The result instructs the AI to use its signed research receipt; an alternate
+official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
+not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
+tool-list change; the existing owner-approved reading rules are unchanged.

@@ -14,6 +14,7 @@ import {
   ATLAS_VERIFIED_BASES,
   assertSafeAtlasSchema,
   hasAtlasSearchOnlyBasis,
+  hasStoredAtlasSearchScope,
   atlasPool,
   type AtlasReviewStore,
   type PostgresAtlasStoreOptions,
@@ -175,7 +176,8 @@ export const atlasFundingFlagSchema = z.enum([
   "interested_party_only", "funding_not_checked", "funding_not_reported", "independence_unconfirmed",
 ]);
 
-export const atlasPublishedFindingSchema = z.object({
+/** Storage contract for existing copies, including decided and withdrawn rows. */
+export const storedAtlasPublishedFindingSchema = z.object({
   schema: z.enum([ATLAS_PUBLICATION_SCHEMA, ATLAS_PUBLICATION_SCHEMA_V2, ATLAS_PUBLICATION_SCHEMA_V3]),
   topic: atlasPublicationTopicSchema.nullable(),
   claim: publishedText(500),
@@ -238,7 +240,7 @@ export const atlasPublishedFindingSchema = z.object({
   if (!v3 && versionThree.length > 0) {
     for (const key of versionThree) context.addIssue({ code: "custom", path: [key], message: "only version 3 has it" });
   }
-  const searchOnly = hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
+  const searchOnly = hasStoredAtlasSearchScope({ kind: published.kind, direction: published.direction,
     searches: published.searches, verifiedBases: published.verified_bases });
   if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly) {
     context.addIssue({ code: "custom", path: ["sources"],
@@ -260,6 +262,15 @@ export const atlasPublishedFindingSchema = z.object({
   const read = (published.source_reading ?? []).map(({ source }) => source);
   if (new Set(read).size !== read.length) {
     context.addIssue({ code: "custom", path: ["source_reading"], message: "each source read once" });
+  }
+});
+/** Apply current admission only to new publication drafts. */
+export const atlasPublishedFindingSchema = storedAtlasPublishedFindingSchema.superRefine((published, context) => {
+  if (published.sources.length === 0 &&
+      !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 && published.forum_signal !== undefined) &&
+      !hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
+        searches: published.searches, verifiedBases: published.verified_bases })) {
+    context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
   }
 });
 export type AtlasPublishedFinding = z.infer<typeof atlasPublishedFindingSchema>;
@@ -1308,7 +1319,7 @@ function publicationFromRow(row: PublicationRow): AtlasPublicationView {
     withdrawnBecause: row.withdrawn_because === null ? null
       : z.enum(ATLAS_PUBLICATION_WITHDRAWN_REASONS).parse(row.withdrawn_because),
     ownerReason: row.owner_reason,
-    published: row.published_json === null ? null : atlasPublishedFindingSchema.parse(row.published_json),
+    published: row.published_json === null ? null : storedAtlasPublishedFindingSchema.parse(row.published_json),
     publishedAt: instant(row.published_at),
     stateChangedAt: instant(row.state_changed_at),
     cardForgottenAt: row.card_forgotten_at === null ? null : instant(row.card_forgotten_at),

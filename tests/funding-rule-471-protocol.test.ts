@@ -86,11 +86,11 @@ describe("the funding rule after owner answer 471", () => {
     }
     expect(replay).toBe(draft);
     expect(element(draft, "FinalizeResearch")).toBe(element(base, "FinalizeResearch"));
-    expect(from).toEqual({ version: "20.6.57", revisionDate: "2026-12-17",
-      sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46" });
-    expect(edits).toHaveLength(25);
+    expect(from).toEqual({ version: "20.6.59", revisionDate: "2026-12-25",
+      sha256: "3398cba39ef7b7e13766bbc195a8e1337a3d0e16f6d77bf41a9f6a0118cd53a5" });
+    expect(edits).toHaveLength(24);
     const history = (text: string) => text.match(/<RevisionHistory>([\s\S]*?)<\/RevisionHistory>/u)![1]!;
-    const newEntry = history(draft).match(/  <Revision version="20\.6\.58"[^>]*>[\s\S]*?<\/Revision>\n/u)![0]!;
+    const newEntry = history(draft).match(/  <Revision version="20\.6\.60"[^>]*>[\s\S]*?<\/Revision>\n/u)![0]!;
     expect(history(draft).replace(newEntry, "")).toBe(history(base));
   });
 
@@ -156,7 +156,7 @@ describe("the funding rule after owner answer 471", () => {
   it("uses the reviewed clause on different standards in the rule and revision entry", async () => {
     const draft = await loadProtocol("hrp");
     expect(element(draft, CLAUSE_476C.rule)).toContain(CLAUSE_476C.after);
-    expect(draft.match(/<Revision version="20\.6\.58"[^>]*>([\s\S]*?)<\/Revision>/u)?.[1])
+    expect(draft.match(/<Revision version="20\.6\.60"[^>]*>([\s\S]*?)<\/Revision>/u)?.[1])
       .toContain("where it gave no reason or its stated reasoning does not account for the difference, as you judge it, saying how sure you are");
   });
 
@@ -184,7 +184,7 @@ describe("the funding rule after owner answer 471", () => {
 
   it("attributes the new funding sentence decision to the owner and the revised wording to Claude", async () => {
     const text = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url), "utf8");
-    const revision = text.match(/<Revision version="20\.6\.58"[\s\S]*?<\/Revision>/u)?.[0] ?? "";
+    const revision = text.match(/<Revision version="20\.6\.60"[\s\S]*?<\/Revision>/u)?.[0] ?? "";
     expect(revision).toContain("The owner decided to add the sentence on 23 December 2026 after a second model challenged it.");
     expect(revision).toContain("Claude supplied the revised wording; both wordings are held for the owner's release decision.");
     const decisions = await readFile(new URL("../docs/design-decisions/research.md", import.meta.url), "utf8");

@@ -512,7 +512,9 @@ export function createOpenFullTextExecutor(
         const { table_facts: stored, ...source } = state;
         const tables = options.tableFactsSwitchOn?.() === true ? stored : undefined;
         if (checks) {
-          if (!options.studyChecksEnabled || !state.study_checks_enabled) throw new OpenFullTextHandleError();
+          // Do not expose handle state to a caller who is not currently eligible.
+          if (!options.studyChecksEnabled) throw new OpenFullTextHandleError();
+          if (!state.study_checks_enabled) throw new StudyChecksUnavailableForHandleError();
           if (!state.cursor.exhausted) throw new OpenFullTextNotReadError();
         }
         if (state.cursor.exhausted && !requests && !checks && !(tables && tables.table < tables.tables.length)) {
@@ -1037,6 +1039,15 @@ function createAuditHash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 }
 
+// Like StudyCheckSizeError, this is an MCP-runtime refusal, not a new public
+// action or tool-list field. The continuation catch rolls back the claim first.
+export class StudyChecksUnavailableForHandleError extends Error {
+  constructor() {
+    super("This handle was acquired without study checks. Continue any remaining pages without study_checks. " +
+      "If you still need a comparison, acquire the same source again while eligible for study checks, read all its text pages, " +
+      "then request study_checks with the new handle and its matching source_content_sha256.");
+  }
+}
 export class StudyCheckSizeError extends Error {
   constructor() {
     super("Not enough space beside a source segment for these checks. Request fewer figures or inspect the printed values directly.");

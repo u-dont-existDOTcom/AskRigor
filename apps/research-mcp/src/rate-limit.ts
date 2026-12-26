@@ -55,6 +55,30 @@ export function createConcurrencyLimiter(maxInFlight: number): ConcurrencyLimite
   };
 }
 
+/** Counts only accounts with a live permit. Releases are idempotent even after an account disappears and returns. */
+export function createKeyedConcurrencyLimiter(maxInFlightPerKey: number) {
+  validatePositiveInteger(maxInFlightPerKey, "maxInFlightPerKey");
+  const counts = new Map<string, number>();
+  return {
+    get size() {
+      return counts.size;
+    },
+    tryAcquire(key: string): (() => void) | undefined {
+      const count = counts.get(key) ?? 0;
+      if (count >= maxInFlightPerKey) return undefined;
+      counts.set(key, count + 1);
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        const remaining = counts.get(key)! - 1;
+        if (remaining === 0) counts.delete(key);
+        else counts.set(key, remaining);
+      };
+    }
+  };
+}
+
 export function createTokenBucketLimiter(
   options: TokenBucketOptions
 ): TokenBucketLimiter {

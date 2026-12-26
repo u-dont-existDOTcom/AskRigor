@@ -128,6 +128,10 @@ describe("plan_research asks for the dossier before the first final check (Codex
     expect(RESEARCH_DOSSIER_REQUEST).toContain("If this research is personal to the conversation, send no dossier.");
     expect(RESEARCH_DOSSIER_GUARDS).toContain("A YouTube refusal is final for this research");
     expect(RESEARCH_DOSSIER_GUARDS).toContain("verified false positive");
+    expect(RESEARCH_DOSSIER_SHAPE).toContain('youtube_use ("none" or a nonempty array');
+    expect(RESEARCH_DOSSIER_GUARDS).toContain("however obtained, including through other tools");
+    expect(RESEARCH_DOSSIER_GUARDS).toContain("search snippet used as evidence");
+    expect(RESEARCH_DOSSIER_GUARDS).toContain("independently checked paper");
   });
 
   it("asks nothing without the store, for a paid or saving-off account, before the person answers, or for a light look-up", async () => {

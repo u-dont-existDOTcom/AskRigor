@@ -193,14 +193,14 @@ describe("a community declared searched or read needs this call's receipt for it
     const toEnd = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 12, v: "reddit", e: "1" });
     const partWay = sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 12, v: "reddit", e: "0" });
     const step = (given: string, verified: string, label: string) => `source_reading gives ${THREAD} the reading ` +
-      `${given} (${given === "full_text_audited" ? AUDITED : given === "full_text_read" ? "full text read" : "part of the text read"}), ` +
+      `${given} (${given === "full_text_audited" ? AUDITED : given === "full_text_read" ? "full text read, not audited" : "part of the text read, not audited"}), ` +
       `more than this call's receipts show: this check verifies ${verified} (${label}). Remove the source_reading entry ` +
       `claiming ${given} for ${THREAD}, or change its reading to ${verified}, with the answer's words saying so, in its ` +
       "language, copied into its quote.";
     // An audit claimed of a thread, read_depth left out: it claims more than the thread's read, under read_depth.
     const audited = thread("full_text_audited", toEnd);
     expect(audited.status).toBe("not_ready");
-    expect(audited.next_steps).toEqual([step("full_text_audited", "full_text_read", "full text read")]);
+    expect(audited.next_steps).toEqual([step("full_text_audited", "full_text_read", "full text read, not audited")]);
     // Read to its end, it is fully read, and shown.
     const plain = thread("full_text_read", toEnd);
     expect(plain.next_steps).toEqual([]);
@@ -208,11 +208,11 @@ describe("a community declared searched or read needs this call's receipt for it
       shown: true });
     // A receipt from before the reader said counts as part-way, the under-claim (the fourth check of 5 Nov 2026).
     expect(thread("full_text_read", read(THREAD)).next_steps)
-      .toEqual([step("full_text_read", "partial_text", "part of the text read")]);
+      .toEqual([step("full_text_read", "partial_text", "part of the text read, not audited")]);
     expect(thread("partial_text", read(THREAD)).next_steps).toEqual([]);
     expect(thread("full_text_read", toEnd, "full_text_read").next_steps).toEqual([]);
     // Read part-way, it is part read: a full reading claims more, and read_depth full_text_read is refused.
-    expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read")]);
+    expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read, not audited")]);
     expect(thread("partial_text", partWay).next_steps).toEqual([]);
     const redditPart = (claims: Record<string, string>) =>
       sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 4, v: "reddit", ...claims });
@@ -224,7 +224,7 @@ describe("a community declared searched or read needs this call's receipt for it
     // A last page establishes an endpoint, but cannot vouch for preceding pages supplied to this check.
     for (const incomplete of [[last], [start, last], [middle, last]]) {
       expect(thread("full_text_read", incomplete).next_steps).toEqual([
-        step("full_text_read", "partial_text", "part of the text read")
+        step("full_text_read", "partial_text", "part of the text read, not audited")
       ]);
       expect(thread("partial_text", incomplete).next_steps).toEqual([]);
     }

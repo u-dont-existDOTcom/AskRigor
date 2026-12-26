@@ -8,7 +8,7 @@ import { DOSSIER_PRIVACY_READING_MODEL } from "./dossier-privacy-reading.js";
  * dossiers are on and only when some shown dossier is a candidate. It runs on the research planner's own Claude API
  * path (research-planner.ts: the same key file, client, daily cap and spending record) with the smallest model that
  * path prices, as the privacy reading does, and answers which pairs of findings conflict, by their ids, never words.
- * "Benefit against harm on the same outcome" counts. A reading that cannot be made (the planner off, a request too
+ * "Benefit against harm on the same outcome" counts. A reading that cannot be made (that path off, a request too
  * long for one call, the day's cap reached, a timeout, an error, a declined or unreadable reply) holds the copy,
  * waiting for the conflict check. Nothing is retried, and no call starts once the save's outer deadline has passed
  * (Codex's re-review of stage 2: the save stops waiting then, so a later call would be paid for nothing).
@@ -167,7 +167,7 @@ export async function readDossierConflicts(request: DossierConflictRequest, call
 
 /**
  * The conflict reader a save uses: the planner's path, starting no batch once the save's outer deadline (stopAt) has
- * passed; with the planner off there is no reading. Either way the copy is then held, waiting for the conflict check.
+ * passed; with that path off there is no reading. Either way the copy is then held, waiting for the conflict check.
  */
 export function deadlineConflictReader(call: DossierConflictCall | undefined, stopAt: number,
   now: () => number = Date.now): DossierConflictReader {
