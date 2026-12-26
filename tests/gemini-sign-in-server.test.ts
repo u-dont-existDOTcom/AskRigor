@@ -227,6 +227,7 @@ function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest
     'given in later_inputs.source_reading, and, marked "unseen by AskRigor", the same for each link or source marker AskRigor has no record of;',
     "given in later_inputs.source_reading;");
   fundingWire = replaceOneWireText(fundingWire, `\n${CHECK_FIT_GUIDANCE}`, "");
+  fundingWire = replaceOneWireText(fundingWire, "); and key-study funding.", "); and each key source declares who paid.");
   expect(createHash("sha256").update(fundingWire).digest("hex"), mode).toBe(fundingDigest);
 }
 

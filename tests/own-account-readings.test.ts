@@ -757,8 +757,8 @@ describe("round 2 bare addresses", () => {
       ...(key ? ["Other study (" + AUDITED + ")."] : [])),
       later_inputs: withEntries(...entries, ...(key ? [{ source: publisherDOI, reading: "full_text_audited", quote: AUDITED }] : [])),
       ...(key ? { key_sources: [
-        { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: publisherDOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Other study" }
+        { id: DOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: publisherDOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Other study" }
       ] } : {})
     });
   };

@@ -3163,6 +3163,7 @@ describe("AskRigor MCP tools", () => {
       });
     } finally {
       await server.close();
+      vi.unstubAllEnvs();
     }
   });
 
