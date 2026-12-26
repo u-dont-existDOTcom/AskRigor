@@ -24,3 +24,5 @@ The page's words, source notes, table and steps are locked; no changes without a
 At 20256de3c, independently compared the approved source with the checked-in fixture (identical bytes) and page: 71 visible content blocks, 10 external link occurrences, 27 reference/return pairs all match. No page wording change. The previous hosted capture confused the vertical scrollbar with horizontal overflow; measure against client width, verify table edges, and retain both viewport widths as hosted review pictures. The pre-build rule attack is recorded in the draft discussion.
 
 The standalone picture job could not start; reuse the already functioning pull-request workflow with the isolated static capture, then remove the capture code before final verification. No new package or service.
+
+The capture step completed successfully in hosted run 51925503398, job 160542446728, using the static site and loopback-only network. The temporary capture step and script are removed from the source candidate; final checks must run on the clean head. Picture inspection and final test conclusions are recorded in the draft discussion, not inferred from the capture step alone.
