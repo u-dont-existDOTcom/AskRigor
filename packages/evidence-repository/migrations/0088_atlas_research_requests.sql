@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS atlas_research_request_offers (
   submitted_at timestamptz,
   PRIMARY KEY (actor_key,title_key)
 );
+CREATE INDEX IF NOT EXISTS atlas_rr_unanswered_offers ON atlas_research_request_offers(offered_at) WHERE submitted_at IS NULL;
 CREATE TABLE IF NOT EXISTS atlas_research_request_submissions (
   actor_key text NOT NULL CHECK (actor_key ~ '^[0-9a-f]{64}$'),
   submitted_at timestamptz NOT NULL DEFAULT now()
@@ -140,6 +141,12 @@ BEGIN
     DELETE FROM atlas_research_request_progress_flags WHERE participant_key=actor;
     RETURN '{"ok":true}'::jsonb;
   END IF;
+  -- Run both retention rules even when no person proceeds from an offer to a submission.
+  -- Submitted offers retain their consumed marker until account erasure, including after withdrawal.
+  IF operation IN ('offer','submit') THEN
+    DELETE FROM atlas_research_request_submissions WHERE submitted_at < now()-interval '24 hours';
+    DELETE FROM atlas_research_request_offers WHERE submitted_at IS NULL AND offered_at <= now()-interval '90 days';
+  END IF;
   IF operation='offer' THEN
     IF coalesce(value->>'titleKey','') !~ '^[0-9a-f]{64}$'
        OR coalesce(value->>'proposalKey','') !~ '^[0-9a-f]{64}$'
@@ -170,7 +177,6 @@ BEGIN
       SELECT number INTO existing FROM atlas_research_requests WHERE title_key=value->>'titleKey' AND (reviewed_at IS NOT NULL OR author_key=actor);
       RETURN CASE WHEN existing IS NULL THEN '{"ok":false}'::jsonb ELSE jsonb_build_object('ok',true,'id','RR-'||existing::text,'duplicate',true) END;
     END IF;
-    DELETE FROM atlas_research_request_submissions WHERE submitted_at < now()-interval '24 hours';
     IF (SELECT count(*) FROM atlas_research_request_submissions WHERE actor_key=actor) >= 5
       THEN RETURN '{"ok":false}'::jsonb; END IF;
     INSERT INTO atlas_research_request_spent(digest,expires_at) VALUES (value->>'receipt',now()+interval '24 hours')

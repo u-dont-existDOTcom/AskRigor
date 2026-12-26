@@ -141,6 +141,24 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
         expect(await write(c,"submit",null,{...value,titleKey,receipt:"b".repeat(64)})).toEqual({ok:false});
       }
       expect(await write(c,"offer",null,{titleKey:"f".repeat(64),proposalKey:value.proposalKey})).toEqual({ok:false});
+      // Owner review point 8: unanswered offers age out at 90 days even if the next call is an offer,
+      // while a consumed offer remains after withdrawal, and a still-recent offer stays private.
+      const expired="1".repeat(64), fresh="2".repeat(64), used="3".repeat(64), trigger="4".repeat(64);
+      await client.query("INSERT INTO atlas_research_request_offers(actor_key,title_key,proposal_key,offered_at,submitted_at) VALUES ($1,$2,$5,now()-interval '91 days',NULL),($1,$3,$5,now()-interval '89 days',NULL),($1,$4,$5,now()-interval '91 days',now()-interval '91 days')",[a,expired,fresh,used,value.proposalKey]);
+      await client.query("INSERT INTO atlas_research_request_submissions(actor_key,submitted_at) VALUES ($1,now()-interval '25 hours')",[a]);
+      expect(await write(b,"offer",null,{titleKey:trigger,proposalKey:value.proposalKey})).toEqual({ok:true});
+      expect((await client.query("SELECT title_key FROM atlas_research_request_offers WHERE actor_key=$1 ORDER BY title_key",[a])).rows.map(r=>r.title_key)).toEqual([fresh,used]);
+      expect((await client.query("SELECT count(*)::int AS n FROM atlas_research_request_submissions WHERE actor_key=$1",[a])).rows[0].n).toBe(0);
+      expect(await write(a,"submit",null,{...value,titleKey:expired,receipt:"0".repeat(64)})).toEqual({ok:false});
+      expect(await write(a,"offer",null,{titleKey:used,proposalKey:value.proposalKey})).toEqual({ok:false});
+      expect(await write(a,"offer",null,{titleKey:fresh,proposalKey:value.proposalKey})).toEqual({ok:false});
+      expect(await write(a,"offer",null,{titleKey:expired,proposalKey:value.proposalKey})).toEqual({ok:true});
+      // A submit also cleans expired unanswered offers belonging to a different account.
+      await client.query("UPDATE atlas_research_request_offers SET offered_at=now()-interval '90 days' WHERE actor_key=$1 AND title_key=$2",[a,expired]);
+      expect((await write(b,"submit",null,{...value,titleKey:trigger,receipt:"0".repeat(64)})).ok).toBe(true);
+      expect((await client.query("SELECT title_key FROM atlas_research_request_offers WHERE actor_key=$1 ORDER BY title_key",[a])).rows.map(r=>r.title_key)).toEqual([fresh,used]);
+      await write(a,"forget",null); await write(b,"forget",null);
+
       await client.query("SELECT moderate_atlas_research_request('RR-0001',null)");
       await repo.migrate();
       expect(await read(null,"RR-0001")).toEqual([]);

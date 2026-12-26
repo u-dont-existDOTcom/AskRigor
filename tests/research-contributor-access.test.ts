@@ -983,3 +983,31 @@ it("submits and withdraws a checked research request through the real account op
     .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
   expect(store.write).toHaveBeenLastCalledWith(key,"withdraw","RR-1001");
 });
+
+it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W114 measures the first ordinary inspect byte cost for %s",async mode=>{
+  const run=async(enabled:boolean)=>{
+    const {store,service}=fixture();
+    if(mode==="FREE_CONTRIBUTOR") await service.acceptFreeContributor(SUBJECT,agreement());
+    else {
+      store.grantPrivateEntitlement({entitlementId:"88888888-8888-4888-a888-888888888888",
+        accountKey:service.accountKeyForSubject(SUBJECT),status:"ACTIVE",source:"OWNER_GRANTED",
+        externalReferenceSha256:null,grantedAt:"2026-08-31T00:00:00.000Z",expiresAt:null,revokedAt:null});
+      await service.activatePaidPrivate(SUBJECT);
+    }
+    const write=vi.fn(async()=>({ok:true}));
+    const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{enabled,
+      store:{read:vi.fn(async()=>[]),write},participantKeyFor:()=>"a".repeat(64),publicOrigin:"https://example.test"}});
+    const result=await handler({action:"inspect"},{authInfo:{token:"fixture-token",clientId:"fixture-client",
+      scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+    expect(result.structuredContent).toMatchObject({ok:true});
+    expect(write).not.toHaveBeenCalled();
+    return {text:result.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
+      structured:Buffer.byteLength(JSON.stringify(result.structuredContent),"utf8"),total:clientResultBytes(result)};
+  };
+  const off=await run(false), on=await run(true);
+  const delta={text:on.text-off.text,structured:on.structured-off.structured,total:on.total-off.total};
+  expect(delta.total).toBe(delta.text+delta.structured);
+  expect(delta.text).toBeGreaterThan(0);
+  expect(delta.structured).toBeGreaterThan(0);
+  console.log("W114 first inspect bytes",mode,JSON.stringify({off,on,delta}));
+});
