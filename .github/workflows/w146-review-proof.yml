@@ -1,11 +1,11 @@
 name: W146 hosted targeted-comment and catalog proof
 on:
   push:
-    branches: [f18-w146]
+    branches: [f18-w146-review-proof]
 permissions:
   contents: read
 concurrency:
-  group: w146-targeted-proof
+  group: w146-review-proof
   cancel-in-progress: true
 jobs:
   proof:
