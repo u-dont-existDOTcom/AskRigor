@@ -1,3 +1,4 @@
+import { guidanceText } from "../tool-result.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
@@ -182,7 +183,7 @@ export function connectorLessonToolResult(raw: ConnectorLessonSubmissionResult):
 
 function receipt(text: string, result: ConnectorLessonSubmissionResult, isError: boolean): CallToolResult {
   return {
-    content: [{ type: "text", text }],
+    content: [isError ? guidanceText(text) : guidanceText(text, ONE_REPORT_PER_INCIDENT)],
     structuredContent: { ...result },
     ...(isError ? { isError: true } : {}),
   };

@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { Pool } from "pg";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { ResearchContributorAccessService, type PostgresResearchContributorAccessStore } from "@askrigor/evidence-repository";
+import { withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { signedResearchClients } from "./lib/signed-research-clients.mts";
 import { measureMegabyteCalls } from "./research-record-parallel-results-acceptance.mts";
 
@@ -61,7 +62,9 @@ export async function verifySaveDuringErasure(admin: Pool, schema: string, acces
           [recording, note]);
           assert.equal(result.rowCount, 1);
           assert.deepEqual(JSON.parse(result.rows[0].arguments_text), { protocol: "hrp", later_inputs: { research_note: note } });
-          assert.equal(result.rows[0].result_text, JSON.stringify(reply));
+          assert.ok(Array.isArray(reply.structuredContent?.ai_guidance), "the structured-only viewer receives the delivery guidance");
+          assert.equal(result.rows[0].result_text, JSON.stringify(withoutDeliveryGuidance(reply)));
+          assert.equal(JSON.parse(result.rows[0].result_text).structuredContent.ai_guidance, undefined);
         });
       await measureMegabyteCalls(admin, schema, options, subjects[1], recording,
         "independent account during erasure", "saved");

@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import { atlasChanges } from "./change-signal.js";
 import { tagsOf } from "./classification.js";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
@@ -111,7 +112,7 @@ export class AtlasPlacementReview {
     if (!await this.deps.classifications.correctTags(item,tags,this.deps.now().toISOString()))
       return invalid("No eligible publication for that finding.");
     atlasChanges.announce();
-    return {ok:true,outcome:"tags_corrected",text:`Tags corrected for ${item}. On an eligible finding they go public without another reading; use no individual's name or accusation in any language. ` + problems.join("; ")};
+    return {ok:true,outcome:"tags_corrected",text:`Tags corrected for ${item}. ${guidancePart("On an eligible finding they go public without another reading; use no individual's name or accusation in any language.")} ` + guidancePart(problems.join("; "), problems.length ? "Tag adjustments: " + problems.join("; ") : "")};
   }
 
   private async declarations(since: string, cursor?: string): Promise<AtlasPlacementResult> {
@@ -146,9 +147,9 @@ export class AtlasPlacementReview {
       return {source:"AI declaration" as const,...row,...(cutFields.length ? {cutFields: [...new Set(cutFields)]} : {})};
     });
     return {ok:true,outcome:"unplaced_listed",
-      text:`${declarations.length} AI declaration(s) since ${since}; places, reasons, suggestions, tags and other names are AI-written, not reviewer decisions. ` +
+      text:`${declarations.length} AI declaration(s) since ${since}; ${guidancePart("places, reasons, suggestions, tags and other names are AI-written, not reviewer decisions.", "Places, reasons, suggestions, tags and other names are AI-written, not reviewer decisions.")} ` +
         (declarations.some(row => row.cutFields?.length)
-          ? "Every field listed in cutFields is cut: it shows only the beginning, not the whole original text. " : "") +
+          ? guidancePart("Every field listed in cutFields is cut: it shows only the beginning, not the whole original text. ") : "") +
         JSON.stringify(declarations) + (nextCursor ? " Next cursor: " + nextCursor : ""),
       placements:{changed:null,subcategories:subcategories(true),unplaced:[],nextCursor,declarations}};
   }
@@ -237,8 +238,8 @@ export class AtlasPlacementReview {
       outcome: "unplaced_listed",
       text: unplaced.length === 0 ? "Every shown publication sits in a subcategory."
         : `${unplaced.length} shown publication(s) sit in no subcategory yet${nextCursor === null ? "" : " (more with " +
-          "the cursor)"}. Place them with place_items and later_inputs.placements: [{item, subcategory, also_in?}]. ` +
-          "Use keys from placements.subcategories for the home and up to two other places.",
+          "the cursor)"}. ${guidancePart("Place them with place_items and later_inputs.placements: [{item, subcategory, also_in?}]. " +
+          "Use keys from placements.subcategories for the home and up to two other places.")}`,
       placements: { changed: null, subcategories: subcategories(readerPages), unplaced, nextCursor },
     };
   }

@@ -1,3 +1,4 @@
+import { guidancePart } from "./tool-result.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -75,7 +76,7 @@ export async function toolListFromServer(server: McpServer) {
  */
 export function toolListNotice(declared: string | undefined, current: string | undefined, plain = false):
   string | undefined {
-  return toolListNoticeRule(declared, current, plain)?.text;
+  return guidancePart(toolListNoticeRule(declared, current, plain)?.text);
 }
 
 /**

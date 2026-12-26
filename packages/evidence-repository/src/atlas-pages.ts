@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
+import { ATLAS_TRADITIONS_READ_SQL, atlasTraditionStateSchema, type AtlasTraditionState, type AtlasTraditionStore } from "./atlas-traditions.js";
 
 import {
   ATLAS_ERASED_TEXT,
@@ -228,6 +229,7 @@ export interface AtlasPagePlacement {
 
 /** The reads one page makes, inside one snapshot. */
 export interface AtlasPageReads {
+  listTraditions?(): Promise<AtlasTraditionState>;
   /** Publications in a state the pages show: unreviewed with its published fields, accepted or edited. */
   listPublications(query: AtlasPagePublicationQuery): Promise<AtlasPagePublication[]>;
   /** The accepted findings these F numbers name; an F number the canonical writer has not written yet is absent. */
@@ -629,6 +631,10 @@ function validateOwnCommentsRead(participantKey: string, before: number | undefi
 
 function postgresReads(client: PoolClient): AtlasPageReads {
   return {
+    async listTraditions() {
+      const { rows } = await client.query<{state:unknown}>(ATLAS_TRADITIONS_READ_SQL);
+      return atlasTraditionStateSchema.parse(rows[0]?.state);
+    },
     async listPublications(raw) {
       const query = validatePublicationQuery(raw);
       const result = await client.query<{
@@ -1037,6 +1043,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
     participation?: InMemoryAtlasParticipation;
     /** Where items sit in the categories (owner answer 229a); none without it. */
     placements?: InMemoryAtlasPlacements;
+    traditions?: AtlasTraditionStore;
     /** People's reports (owner answer 229a); none without it. */
     reports?: InMemoryAtlasReports;
     /** The rows shown at a glance on the owner's yes; none without it. */
@@ -1064,6 +1071,7 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
     const person = this.stores.personClaims;
     return {
       ...(person === undefined ? {} : { personClaims: person.store.pageReads(person.since) }),
+      ...(this.stores.traditions === undefined ? {} : { listTraditions: () => this.stores.traditions!.inspect() }),
       listPublications: async (raw) => {
         const query = validatePublicationQuery(raw);
         const state = await this.state();

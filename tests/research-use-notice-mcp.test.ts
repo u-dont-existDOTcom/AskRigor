@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -190,7 +191,7 @@ describe("free contributor notice v6 on both connector surfaces", () => {
 
       const off = await setSaving(false);
       expect(off.isError).not.toBe(true);
-      expect(off.structuredContent).toEqual({ ok: true, findingsSave: false });
+      expect(withoutGuidanceField(off.structuredContent!)).toEqual({ ok: true, findingsSave: false });
       expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V5, findingsSave: false })]);
 
       const on = await setSaving(true);
@@ -204,7 +205,7 @@ describe("free contributor notice v6 on both connector surfaces", () => {
       expect(accepted.isError).not.toBe(true);
       // Accepting the notice leaves the setting as it was, so nothing is saved, or published, until it is switched on.
       expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V6, findingsSave: false })]);
-      expect((await setSaving(true)).structuredContent).toEqual({ ok: true, findingsSave: true });
+      expect(withoutGuidanceField((await setSaving(true)).structuredContent!)).toEqual({ ok: true, findingsSave: true });
     },
   );
 });

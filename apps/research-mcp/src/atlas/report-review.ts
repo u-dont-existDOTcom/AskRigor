@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import {
   ATLAS_REPORT_AI_WARNING_MAX,
   ATLAS_REPORT_HOLD_REASONS,
@@ -156,7 +157,7 @@ export class AtlasReportReview {
       outcome: "reports_listed",
       text: [lead, ...lines, ...(state === "received" && shown.length > 0 ? ["Record each with check_report and " +
         "later_inputs {report, verdict: {verdict, aiWarning?, reason?, subcategory?, research?}}."] : []),
-        ...(this.deps.readerPages && (state === "received" || state === "held") ? [readerPlacesInstruction] : [])].join("\n"),
+        ...(this.deps.readerPages && (state === "received" || state === "held") ? [guidancePart(readerPlacesInstruction)] : [])].join("\n"),
       reports: { reports: shown.map(viewOf), nextCursor, decided: null, subcategories: subcategories() },
     };
   }

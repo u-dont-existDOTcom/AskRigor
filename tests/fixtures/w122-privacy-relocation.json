@@ -1259,11 +1259,11 @@
     {
       "id": "45.5.2",
       "old": "For a YouTube tool it keeps what your AI asked and never what YouTube returned.",
-      "new": "For a YouTube tool it keeps what your AI asked and never what YouTube returned.",
+      "new": "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and never what YouTube returned.",
       "section": "full-call-log",
       "paragraph": 1,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 223
     },
     {
@@ -1274,7 +1274,7 @@
       "paragraph": 1,
       "unit": 3,
       "changed": false,
-      "offset": 303
+      "offset": 333
     },
     {
       "id": "45.5.4",
@@ -1284,7 +1284,7 @@
       "paragraph": 1,
       "unit": 4,
       "changed": false,
-      "offset": 368
+      "offset": 398
     },
     {
       "id": "45.5.5",
@@ -1294,7 +1294,7 @@
       "paragraph": 1,
       "unit": 5,
       "changed": false,
-      "offset": 402
+      "offset": 432
     },
     {
       "id": "45.5.6",
@@ -1304,7 +1304,7 @@
       "paragraph": 2,
       "unit": 1,
       "changed": false,
-      "offset": 458
+      "offset": 488
     },
     {
       "id": "45.5.7",
@@ -1314,7 +1314,7 @@
       "paragraph": 2,
       "unit": 2,
       "changed": false,
-      "offset": 611
+      "offset": 641
     },
     {
       "id": "45.5.8",
@@ -1324,7 +1324,7 @@
       "paragraph": 2,
       "unit": 3,
       "changed": false,
-      "offset": 686
+      "offset": 716
     },
     {
       "id": "45.5.9",
@@ -1334,7 +1334,7 @@
       "paragraph": 2,
       "unit": 4,
       "changed": false,
-      "offset": 761
+      "offset": 791
     },
     {
       "id": "45.5.10",
@@ -1344,7 +1344,7 @@
       "paragraph": 2,
       "unit": 5,
       "changed": false,
-      "offset": 829
+      "offset": 859
     },
     {
       "id": "45.6.1",
@@ -1369,11 +1369,11 @@
     {
       "id": "45.6.3",
       "old": "For a YouTube tool it keeps what your AI asked and the time, and never what YouTube returned.",
-      "new": "For a YouTube tool it keeps what your AI asked and the time, and never what YouTube returned.",
+      "new": "For a YouTube tool it keeps the tool inputs under the fingerprint rule below and the time, and never what YouTube returned.",
       "section": "research-record",
       "paragraph": 1,
       "unit": 3,
-      "changed": false,
+      "changed": true,
       "offset": 307
     },
     {
@@ -1384,7 +1384,7 @@
       "paragraph": 1,
       "unit": 4,
       "changed": false,
-      "offset": 401
+      "offset": 431
     },
     {
       "id": "45.6.5",
@@ -1394,7 +1394,7 @@
       "paragraph": 1,
       "unit": 5,
       "changed": false,
-      "offset": 456
+      "offset": 486
     },
     {
       "id": "45.6.6",
@@ -1404,7 +1404,7 @@
       "paragraph": 1,
       "unit": 6,
       "changed": false,
-      "offset": 515
+      "offset": 545
     },
     {
       "id": "45.6.7",
@@ -1414,7 +1414,7 @@
       "paragraph": 1,
       "unit": 7,
       "changed": false,
-      "offset": 593
+      "offset": 623
     },
     {
       "id": "45.6.8",
@@ -1424,7 +1424,7 @@
       "paragraph": 1,
       "unit": 8,
       "changed": false,
-      "offset": 653
+      "offset": 683
     },
     {
       "id": "45.6.9",
@@ -1434,7 +1434,7 @@
       "paragraph": 1,
       "unit": 9,
       "changed": false,
-      "offset": 693
+      "offset": 723
     },
     {
       "id": "45.6.10",
@@ -1444,7 +1444,7 @@
       "paragraph": 2,
       "unit": 1,
       "changed": false,
-      "offset": 747
+      "offset": 777
     },
     {
       "id": "45.6.11",
@@ -1454,7 +1454,7 @@
       "paragraph": 2,
       "unit": 2,
       "changed": false,
-      "offset": 811
+      "offset": 841
     },
     {
       "id": "45.6.12",
@@ -1464,7 +1464,7 @@
       "paragraph": 2,
       "unit": 3,
       "changed": false,
-      "offset": 860
+      "offset": 890
     },
     {
       "id": "45.6.13",
@@ -1474,7 +1474,7 @@
       "paragraph": 2,
       "unit": 4,
       "changed": false,
-      "offset": 949
+      "offset": 979
     },
     {
       "id": "45.6.14",
@@ -1484,7 +1484,7 @@
       "paragraph": 2,
       "unit": 5,
       "changed": false,
-      "offset": 1055
+      "offset": 1085
     },
     {
       "id": "45.6.15",
@@ -1494,7 +1494,7 @@
       "paragraph": 2,
       "unit": 6,
       "changed": false,
-      "offset": 1160
+      "offset": 1190
     },
     {
       "id": "45.6.16",
@@ -1504,7 +1504,7 @@
       "paragraph": 3,
       "unit": 1,
       "changed": false,
-      "offset": 1224
+      "offset": 1254
     },
     {
       "id": "45.6.17",
@@ -1514,7 +1514,7 @@
       "paragraph": 3,
       "unit": 2,
       "changed": false,
-      "offset": 1293
+      "offset": 1323
     },
     {
       "id": "45.6.18",
@@ -1524,7 +1524,7 @@
       "paragraph": 3,
       "unit": 3,
       "changed": false,
-      "offset": 1427
+      "offset": 1457
     },
     {
       "id": "45.6.19",
@@ -1534,7 +1534,7 @@
       "paragraph": 3,
       "unit": 4,
       "changed": false,
-      "offset": 1475
+      "offset": 1505
     },
     {
       "id": "45.6.20",
@@ -1544,7 +1544,7 @@
       "paragraph": 3,
       "unit": 5,
       "changed": false,
-      "offset": 1560
+      "offset": 1590
     },
     {
       "id": "45.6.21",
@@ -1554,7 +1554,7 @@
       "paragraph": 4,
       "unit": 1,
       "changed": false,
-      "offset": 1752
+      "offset": 1782
     },
     {
       "id": "45.6.22",
@@ -1564,7 +1564,7 @@
       "paragraph": 4,
       "unit": 2,
       "changed": false,
-      "offset": 2188
+      "offset": 2218
     },
     {
       "id": "45.1.7",
@@ -1749,11 +1749,11 @@
     {
       "id": "42.1.5",
       "old": "It is never published, and only AskRigor’s owner reads it, to make test cases and fixes.",
-      "new": "It is never published, and only AskRigor’s owner reads it, to make test cases and fixes.",
+      "new": "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "section": "shared-answer",
       "paragraph": 2,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 698
     },
     {
@@ -1764,7 +1764,7 @@
       "paragraph": 2,
       "unit": 3,
       "changed": false,
-      "offset": 787
+      "offset": 960
     },
     {
       "id": "42.1.7",
@@ -1774,7 +1774,7 @@
       "paragraph": 2,
       "unit": 4,
       "changed": false,
-      "offset": 906
+      "offset": 1079
     },
     {
       "id": "49.1.1",
@@ -2959,22 +2959,22 @@
     {
       "id": "39.2.6",
       "old": "Those two keep what the AI asked a YouTube tool, such as search words, a video’s address and a page marker, and never what YouTube returned.",
-      "new": "Those two keep what the AI asked a YouTube tool, such as search words, a video’s address and a page marker, and never what YouTube returned.",
+      "new": "Those two keep the AI’s search words, and never what YouTube returned to a YouTube tool. The research record also keeps the AI’s research notes.",
       "section": "youtube-retention",
       "paragraph": 4,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 2369
     },
     {
       "id": "39.2.7",
       "old": "A receipt that AskRigor issued for what it read, when an AI sends it back in a later step, is kept with that step: it can hold video and channel IDs, counts and status codes and, for a product audit or survey, the product name the AI supplied, with no YouTube titles, channel names or comment text.",
-      "new": "A receipt that AskRigor issued for what it read, when an AI sends it back in a later step, is kept with that step: it can hold video and channel IDs, counts and status codes and, for a product audit or survey, the product name the AI supplied, with no YouTube titles, channel names or comment text.",
+      "new": "Where a structured input calls for a YouTube video or channel ID, video address, page marker or YouTube receipt, AskRigor keeps a fingerprint instead of the original value. The fingerprint is specific to the account and cannot be used to recover the original value or continue a search from that value. If the AI includes an address or ID in its search words or a note, that text stays. Earlier daily research-record copies can retain the original values for up to 14 days when daily copies succeed; a failed copy can extend that time.",
       "section": "youtube-retention",
       "paragraph": 4,
       "unit": 3,
-      "changed": false,
-      "offset": 2510
+      "changed": true,
+      "offset": 2514
     },
     {
       "id": "39.2.8",
@@ -2984,7 +2984,7 @@
       "paragraph": 5,
       "unit": 1,
       "changed": false,
-      "offset": 2809
+      "offset": 3050
     },
     {
       "id": "39.2.9",
@@ -2994,7 +2994,7 @@
       "paragraph": 5,
       "unit": 2,
       "changed": false,
-      "offset": 2910
+      "offset": 3151
     },
     {
       "id": "39.3.1",
@@ -3004,7 +3004,7 @@
       "paragraph": 6,
       "unit": 1,
       "changed": false,
-      "offset": 3121
+      "offset": 3362
     },
     {
       "id": "39.3.2",
@@ -3014,7 +3014,7 @@
       "paragraph": 6,
       "unit": 2,
       "changed": false,
-      "offset": 3375
+      "offset": 3616
     },
     {
       "id": "39.4.1",
@@ -3024,7 +3024,7 @@
       "paragraph": 7,
       "unit": 1,
       "changed": false,
-      "offset": 3470
+      "offset": 3711
     },
     {
       "id": "39.4.2",
@@ -3034,7 +3034,7 @@
       "paragraph": 7,
       "unit": 2,
       "changed": false,
-      "offset": 3584
+      "offset": 3825
     },
     {
       "id": "44.1.1",

@@ -35,6 +35,21 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
+it("W121: tradition review fields go only in later_inputs", async () => {
+  const execute = vi.fn(async () => ({ content: [] }));
+  const wrapped = withLaterInputs("review_research_contribution", z.object({action:z.string()}), execute);
+  const preview = "P-976100";
+  const edit = {revision:0,reviewedPublicText:true,change:{item:preview,binding:"a".repeat(64),
+    labels:[{section:"tcm",tradition:"Invented paste for an invented use; a powder was tested.",group:"useful"}]}};
+  for (const [field,value,action] of [["traditionPreview",preview,"list_traditions"],["traditionEdit",edit,"label_traditions"]] as const) {
+    const top = await wrapped.execute({action,[field]:value});
+    expect(top.isError).toBe(true);
+    expect(text(top)).toContain(field + ": give this input only in later_inputs.");
+    await wrapped.execute({action,later_inputs:{[field]:value}});
+    expect(execute).toHaveBeenLastCalledWith(expect.objectContaining({action,[field]:value}),undefined);
+  }
+});
+
 it("requires the correct later decision-map path even on direct execution", async () => {
   for (const [tool, key] of [
     ["validate_study_method_audit", "analysis_decision_map"],
@@ -343,7 +358,7 @@ describe("later_inputs (owner answer 189a)", () => {
               "researchTrial", "hrpCoreHeld",
               // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
               "health_question"]
-              : operation.name === "review_research_contribution" ? ["tagCorrection", "classificationSince", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
+              : operation.name === "review_research_contribution" ? ["traditionPreview", "traditionEdit", "tagCorrection", "classificationSince", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
                 // Atlas news, stage 1: the day's payload, an item (or all) and a day, for the owner's news actions.

@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import * as heldModule from "../apps/research-mcp/src/askrigor-holds.js";
 import { HRP_CORE_RESULT_LIMITS } from "../apps/research-mcp/src/hrp-core.js";
 import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
@@ -1953,9 +1954,9 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
           { type: "text", text: heldText(held) },
           { type: "text", text: `research_receipt: ${structured.research_receipt} Keep it only in case the person ` +
             "asks for the research after all." },
-          { type: "text", text: JSON.stringify(structured) },
+          { type: "text", text: JSON.stringify(withoutGuidanceField(structured)) },
         ]);
-        expect(structured).toEqual({
+        expect(withoutGuidanceField(structured)).toEqual({
           ok: true,
           plainAnswer: { requested: true, note: true, claims: 1 },
           research_receipt: structured.research_receipt,
@@ -2208,7 +2209,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
     const on = await call(learn(true));
     expect(on.isError, words(on)).not.toBe(true);
     expect(first(on)).toBe(LEARN_MODE_ON);
-    expect(on.structuredContent).toEqual({ ok: true, steering: { ...STORED_DEFAULT_STEERING, learnMenuChoices: true } });
+    expect(withoutGuidanceField(on.structuredContent as Record<string, unknown>)).toEqual({ ok: true, steering: { ...STORED_DEFAULT_STEERING, learnMenuChoices: true } });
     const both = await call(learn(false, { style: "guided" }));
     expect(first(both)).toBe("Research style: guided (asks you at the start and before every long task), checking " +
       "back after 10 minutes; for what key observational studies adjusted for, only adjustments that look doubtful " +
@@ -2228,13 +2229,13 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
     const offAnyway = await call(learn(false), "auth0|person");
     expect(offAnyway.isError, words(offAnyway)).not.toBe(true);
     expect(first(offAnyway)).toBe(LEARN_MODE_OFF);
-    expect(offAnyway.structuredContent).toEqual({ ok: true, steering: { style: "balanced", checkBackMinutes: 10,
+    expect(withoutGuidanceField(offAnyway.structuredContent as Record<string, unknown>)).toEqual({ ok: true, steering: { style: "balanced", checkBackMinutes: 10,
       adjustmentDetail: "flagged" } });
     expect((await service.activeAccount("auth0|person")).steering).toEqual(STORED_DEFAULT_STEERING);
     // Its style alone is changed as before, and its result names no learn mode.
     const style = await call({ action: "set_research_steering", later_inputs: { researchSteering: { style: "guided" } } },
       "auth0|person");
-    expect(style.structuredContent).toEqual({ ok: true, steering: { style: "guided", checkBackMinutes: 10,
+    expect(withoutGuidanceField(style.structuredContent!)).toEqual({ ok: true, steering: { style: "guided", checkBackMinutes: 10,
       adjustmentDetail: "flagged" } });
     expect(words(style)).not.toMatch(/learn/iu);
     // A dev account while the planning call is off or absent is refused the same way when it turns learn mode on, and
@@ -2975,14 +2976,14 @@ describe("the open discovery search from the plan to the go-ahead (AskRigor#527)
     expect(menu.tasks.map(({ task, discovery }) => [task.slice(0, 20), discovery])).toEqual([
       ["Find what is being t", true], ["Search trials compar", undefined]]);
     expect(menu.discovery_searches).toEqual(DISCOVERY_REPLY.discovery_searches);
-    expect(manageResearchAccessRuntimeOutputSchema.safeParse(registered.structuredContent).success).toBe(true);
+    expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(registered.structuredContent!)).success).toBe(true);
     // A balanced first menu goes on; its go-ahead names the discovery task and its searches.
     const planned = await call({ action: "plan_research", later_inputs: { researchMenu: menu } });
     expect(planned.isError, words(planned)).not.toBe(true);
     const content = planned.structuredContent as { next_step: string; researchMenu: Record<string, unknown> };
     expect(content.researchMenu).toMatchObject({ next: "go_on", tasks: [{ n: 1, discovery: true }, { n: 2 }],
       discovery_searches: DISCOVERY_REPLY.discovery_searches });
-    expect(manageResearchAccessRuntimeOutputSchema.safeParse(planned.structuredContent).success).toBe(true);
+    expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(planned.structuredContent!)).success).toBe(true);
     for (const text of [words(planned), content.next_step]) {
       expect(text).toContain(`Task 1 ${DISCOVERY_GO_AHEAD} Its searches, as AskRigor's plan wrote them: PubMed ` +
         `(search_pubmed) "condition stage outcome", later_inputs.sort date; ClinicalTrials.gov (search_clinical_trials) ` +
@@ -3497,7 +3498,7 @@ describe("the development trial for planning in the caller", () => {
       output[name] = result;
       expect(Buffer.byteLength(JSON.stringify(result)), name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
       expect(JSON.stringify(result.structuredContent).length, name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
-      expect(result.content.at(-1), name).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(result.content.at(-1), name).toEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>)) });
       expect(Buffer.byteLength(JSON.stringify({ ...result, content: result.content.slice(0, -1) })), name)
         .toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.chatGptBytes);
       return result;

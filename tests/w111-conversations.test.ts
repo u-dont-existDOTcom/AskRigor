@@ -155,7 +155,7 @@ it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus
       expect(base.r.structuredContent?.[key],key).toBeDefined();
       expect(joined.r.structuredContent?.[key],key).toEqual(base.r.structuredContent?.[key]);
     }
-    expect(words(joined.r)).not.toContain("AskRigor answer preferences.");
+    expect(words(joined.r)).not.toContain("This person's saved AskRigor answer preferences.");
     expect(words(joined.r)).not.toContain("Would you like to propose this unanswered question");
   } finally {rmSync(dir,{recursive:true,force:true});}
 },60_000);

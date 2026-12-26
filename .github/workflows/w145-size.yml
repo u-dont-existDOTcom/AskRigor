@@ -21,7 +21,7 @@ jobs:
       - name: Check out exact pre-W145 baseline
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: b0d47dd55df922aaaec0854c33e7b5240aeb1065
+          ref: 31b9ccfb64c6a3f13167b400be4c2025a22d1cab
           path: baseline
           persist-credentials: false
       - name: Set up exact Node runtime

@@ -1,3 +1,5 @@
+import { guidancePart } from "./tool-result.js";
+import { atlasTraditionsSchema } from "./atlas/traditions-review.js";
 import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -139,6 +141,11 @@ export const researchContributionReviewInputSchema = z.object({
     (value.action !== "move_publication" || value.topicKey === undefined || value.topicLabel === undefined)) {
     context.addIssue({ code: "custom", path: ["topicPrivacyReview"],
       message: "topicPrivacyReview goes only with a move_publication request that sets a topic" });
+  }
+  const tradition = value as {traditionEdit?:unknown;traditionPreview?:unknown};
+  if ((value.action === "label_traditions") !== (tradition.traditionEdit !== undefined) ||
+      (tradition.traditionPreview !== undefined && value.action !== "list_traditions")) {
+    context.addIssue({code:"custom",message:"traditionEdit goes only with label_traditions; traditionPreview only with list_traditions."});
   }
   if (isAtlasReviewAction(value.action)) {
     // Owner answers 229a and 231a: later_inputs.items goes only with keep_for_research and show_on_pages, and, since
@@ -411,6 +418,7 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
   kept: atlasKeptSchema.optional(),
   // Owner answer 229a: place_items and list_unplaced, runtime-only (owner answer 189a).
   placements: atlasPlacementsSchema.optional(),
+  traditions: atlasTraditionsSchema.optional(),
   // Owner answer 229a: list_reports, check_report and decide_report, runtime-only (owner answer 189a).
   reports: atlasReportsSchema.optional(),
   // The owner, 3 Nov: a problem's rows at a glance, runtime-only.
@@ -602,7 +610,7 @@ export function createResearchContributionReviewHandler(
           : outcome === "accepted_promotion_failed"
             ? `The accepted proposal's promotion failed: the canonical writer refused it with ${proposal.promotion!.failureCode}, ` +
               "a conflict with what the append-only canonical store already holds, so nothing from it was written and " +
-              "it no longer holds back later accepted proposals. Filing the research again needs a corrected proposal."
+              "it no longer holds back later accepted proposals. " + guidancePart("Filing the research again needs a corrected proposal.")
             : outcome === "rejected"
               ? "The proposal was rejected and no promotion intent exists."
               : outcome === "withdrawn"
@@ -650,7 +658,7 @@ function sharedAnswerReview(
   if (action === "list_shared_answers") {
     const kept = vault.list();
     return result(kept.length === 0 ? "No shared answers are kept." : `${kept.length} shared answer(s) kept, newest ` +
-      "first, without their text; read_shared_answer shows one: " + kept.map((item) =>
+      "first, without their text; " + guidancePart("read_shared_answer shows one: ", "Use read_shared_answer to show one of the answers in `sharedAnswers.kept`.") + kept.map((item) =>
         `${item.id} (shared ${item.sharedAt}, expires ${item.expiresAt}${item.build === undefined ? "" : `, build ` +
           item.build.slice(0, 12)}; ${item.characters.question} + ${item.characters.answer} characters` +
           `${item.characters.improve > 0 ? ", with what to improve" : ""})`).join("; "), { kept });
@@ -661,8 +669,8 @@ function sharedAnswerReview(
   }
   const answer = vault.read(id!);
   if (answer === undefined) return result("No shared answer with that ID is kept.", {});
-  return result(`Shared answer ${answer.id}, shared ${answer.sharedAt}, expires ${answer.expiresAt}. It is ` +
-    "participant-given and unverified, for regression cases and fixes only; never publish it.\n\nQuestion:\n" +
+  return result(`Shared answer ${answer.id}, shared ${answer.sharedAt}, expires ${answer.expiresAt}. ` +
+    guidancePart("It is participant-given and unverified, for regression cases and fixes only; never publish it.") + "\n\nQuestion:\n" +
     `${answer.question}\n\nAnswer:\n${answer.answer}` +
     (answer.improve === undefined ? "" : `\n\nWhat to improve:\n${answer.improve}`), { answer });
 }
@@ -1022,6 +1030,7 @@ function atlasToolResult(result: AtlasReviewResult): CallToolResult {
     ...(result.participation === undefined ? {} : { participation: result.participation }),
     ...(result.kept === undefined ? {} : { kept: result.kept }),
     ...(result.placements === undefined ? {} : { placements: result.placements }),
+    ...(result.traditions === undefined ? {} : { traditions: result.traditions }),
     ...(result.reports === undefined ? {} : { reports: result.reports }),
     ...(result.glance === undefined ? {} : { glance: result.glance }),
     ...(result.challenges === undefined ? {} : { challenges: result.challenges }),

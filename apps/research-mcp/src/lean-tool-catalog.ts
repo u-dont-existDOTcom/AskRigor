@@ -1,3 +1,4 @@
+import { guidanceText } from "./tool-result.js";
 import type { ConnectorJsonSchema } from "./connector-input-schema.js";
 import { permissiveConnectorInputSchema, strictConnectorInputSchema } from "./connector-input-schema.js";
 import { candidateFullReferenceText } from "./tool-reference-catalog.js";
@@ -77,10 +78,10 @@ export function leanPublication(operation: RegisteredResearchOperation, execute:
   }
   compact(schema, "");
   const text = [`Reference for ${name}`, ...guidance].join("\n");
-  // Outside recording and text adaptation. Keep structured results, receipts and UI metadata intact.
+  // Outside call recording; inside the single final delivery projection.
   const withReference: ResearchOperationHandler = async (input, extra) => {
     const result = await execute(input, extra);
-    return result.isError === true ? { ...result, content: [...result.content, { type: "text", text }] } : result;
+    return result.isError === true ? { ...result, content: [...result.content, guidanceText(text, ...guidance)] } : result;
   };
   return { config: { ...config, description, inputSchema: permissiveConnectorInputSchema(schema) }, withReference };
 }
