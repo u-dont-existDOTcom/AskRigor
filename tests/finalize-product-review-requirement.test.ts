@@ -162,6 +162,8 @@ describe("finalize_research product review requirement", () => {
     expect(result.limits.join(" ")).not.toContain("24 were reported read");
     expect(result.must_report.join(" ")).not.toContain("12 reviews read");
     expect(result.must_report.join(" ")).not.toContain("12 exact-product review(s)");
+    expect(result.must_report.join(" ")).not.toContain("12 review(s) of ");
+    expect(result.must_report.join(" ")).toContain(`written-review count unconfirmed for ${target.product}`);
     expect(result.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community}, but the distinct number reached is unconfirmed.`);
     expect(result.next_steps).toEqual([]);
   });

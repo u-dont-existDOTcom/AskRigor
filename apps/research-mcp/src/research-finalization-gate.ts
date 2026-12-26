@@ -8449,6 +8449,37 @@ function writtenReviewCountFits({ reviews_shown, reviews_read, selection }: Revi
     (reviews_read <= reviews_shown && (selection !== "all" || reviews_read === reviews_shown));
 }
 
+/** One count rule shared by the target, product and community report paths. */
+function reviewTargetCounts(input: FinalizeResearchInput) {
+  const reviewSearches = (input.community_searches ?? []).filter(({ platform }) => platform === "review_site");
+  const reviewKey = (community: string, product: string) =>
+    JSON.stringify([communityKey(community, "review_site"), normalizeProductName(product)]);
+  const readingTargets = new Map<string, NonNullable<FinalizeResearchInput["review_reading_targets"]>>();
+  for (const entry of input.review_reading_targets ?? []) {
+    const key = reviewKey(entry.community, entry.product);
+    const group = readingTargets.get(key) ?? [];
+    group.push(entry);
+    readingTargets.set(key, group);
+  }
+  const matchingCounts = new Map<string, ReviewCorpus[]>();
+  for (const search of reviewSearches) {
+    if (search.threads_read.length === 0) continue;
+    for (const corpus of search.review_corpora ?? []) {
+      if (!writtenReviewCountFits(corpus)) continue;
+      const key = reviewKey(search.community, corpus.product);
+      const group = matchingCounts.get(key) ?? [];
+      group.push(corpus);
+      matchingCounts.set(key, group);
+    }
+  }
+  const mayReport = (search: ReviewSearch, corpus: ReviewCorpus): boolean => {
+    const key = reviewKey(search.community, corpus.product);
+    return writtenReviewCountFits(corpus) && (!readingTargets.has(key) ||
+      (search.threads_read.length > 0 && (matchingCounts.get(key)?.length ?? 0) <= 1));
+  };
+  return { reviewSearches, readingTargets, matchingCounts, mayReport };
+}
+
 /** Exact consistency checks of declarations; no web or semantic inference occurs here. */
 function productIdentityDeclarations(
   input: FinalizeResearchInput,
@@ -8490,34 +8521,11 @@ function productIdentityDeclarations(
       }
     }
   }
-  const reviewSearches = (input.community_searches ?? []).filter(({ platform }) => platform === "review_site");
-  const reviewKey = (community: string, product: string) =>
-    JSON.stringify([communityKey(community, "review_site"), normalizeProductName(product)]);
-  const readingTargets = new Map<string, NonNullable<FinalizeResearchInput["review_reading_targets"]>>();
-  for (const entry of input.review_reading_targets ?? []) {
-    const key = reviewKey(entry.community, entry.product);
-    const group = readingTargets.get(key) ?? [];
-    group.push(entry);
-    readingTargets.set(key, group);
-  }
-  const matchingCounts = new Map<string, ReviewCorpus[]>();
-  for (const search of reviewSearches) {
-    if (search.threads_read.length === 0) continue;
-    for (const corpus of search.review_corpora ?? []) {
-      if (!writtenReviewCountFits(corpus)) continue;
-      const key = reviewKey(search.community, corpus.product);
-      const group = matchingCounts.get(key) ?? [];
-      group.push(corpus);
-      matchingCounts.set(key, group);
-    }
-  }
+  const { reviewSearches, readingTargets, matchingCounts, mayReport } = reviewTargetCounts(input);
   for (const search of reviewSearches) {
     for (const corpus of search.review_corpora ?? []) {
-      if (!writtenReviewCountFits(corpus)) continue;
-      const key = reviewKey(search.community, corpus.product);
-      // A declared reading target with no read entry or several possible counts cannot support
-      // a distinct written-review count in the answer instructions. The target check below names the gap.
-      if (readingTargets.has(key) && (search.threads_read.length === 0 || (matchingCounts.get(key)?.length ?? 0) > 1)) continue;
+      // The target check below names the gap when there is no read entry or several possible counts.
+      if (!mayReport(search, corpus)) continue;
       const counts = corpus.item_identity;
       if (counts === undefined) {
         out.requireDeclaration(rule`Give item_identity for ${corpus.product} in ${search.community}: exact_product, variant_unresolved and other_variant_excluded counts, adding up to reviews_read.`);
@@ -8716,10 +8724,17 @@ function pagesLeftCaveat(name: string, boundary: NonNullable<CommunitySearch["ac
   return start === undefined ? undefined : `${completedCaveat(start, name)} Reports on those pages are not included.`;
 }
 
-function forumLane(search: CommunitySearch): string {
+function forumLane(search: CommunitySearch, mayReport: (corpus: ReviewCorpus) => boolean = () => true): string {
+  const unconfirmed = new Set<string>();
   const read = search.review_corpora === undefined
     ? `${search.threads_read.length} thread(s) read`
-    : search.review_corpora.map(({ product, reviews_read }) => `${reviews_read} review(s) of ${product} read`).join("; ");
+    : search.review_corpora.flatMap((corpus) => {
+      if (mayReport(corpus)) return [`${corpus.reviews_read} review(s) of ${corpus.product} read`];
+      const note = `written-review count unconfirmed for ${corpus.product}`;
+      if (unconfirmed.has(note)) return [];
+      unconfirmed.add(note);
+      return [note];
+    }).join("; ");
   return `${search.community} (${read}): Benefits: ${search.benefit_reports} ` +
     `No effect: ${search.no_effect_reports} Adverse: ${search.adverse_reports} Effect on the answer: ` +
     `${search.effect_on_answer} ${forumLaneInstruction(search.community)}`;
@@ -8793,6 +8808,7 @@ function communityCoverage(
     threads_read.some(({ url }) => forumReadUrls.has(forumThreadDigest(url))))
     .map(({ community, platform }) => communityKey(community, platform)));
   // Buyer-review corpora are declared by the caller. Match them by site even when the failed page has its own entry.
+  const targetedCounts = reviewTargetCounts(input);
   const reviewSitesWithReads = new Set((input.community_searches ?? []).flatMap(({ platform, review_corpora, threads_read, url }) => {
     if (platform !== "review_site" || !review_corpora?.some(writtenReviewCountFits)) return [];
     const reviewPage = threads_read[0]?.url ?? url;
@@ -9048,7 +9064,8 @@ function communityCoverage(
         );
       }
     }
-    for (const { product, reviews_shown: shown, reviews_read: read, selection } of corpora) {
+    const mayReport = (corpus: ReviewCorpus) => targetedCounts.mayReport(search, corpus);
+    for (const { product, reviews_shown: shown, reviews_read: read, selection } of corpora.filter(mayReport)) {
       const chosen = PARTIAL_REVIEW_SELECTIONS.get(selection);
       if (chosen === undefined) continue;
       out.requireLimit(
@@ -9063,7 +9080,7 @@ function communityCoverage(
         joinRules(rule`Say what ${name} showed: give ${missing.join(", ")} in its community_searches entry, even if the signal is `, "weak or neutral.")
       );
     } else {
-      out.lanes.push(forumLane(search));
+      out.lanes.push(forumLane(search, mayReport));
       const urls = search.threads_read.map(({ url }) => url);
       const quotes = search.answer_quotes === undefined ? [] : [search.answer_quotes];
       const supplied = search.access_boundary === "supplied_by_user";
