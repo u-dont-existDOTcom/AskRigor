@@ -3,7 +3,7 @@ import {
   randomUUID,
 } from "node:crypto";
 
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { answerPreferencesSchema, normalizeAnswerPreferences, type AnswerPreferences, type SavedAnswerPreferences } from "./account-preferences.js";
 import { createAccountPostgresPools, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
@@ -429,6 +429,64 @@ export interface ResearchRecordRevokeOptions {
   confirmRecordDeletion: boolean;
 }
 
+type WithdrawalOutcome = "deleted" | "kept" | "none" | "unknown";
+interface WithdrawalEffect {
+  outcome: WithdrawalOutcome;
+  count: number | null;
+}
+
+// Counts are about this account only. null means the store cannot establish a count.
+export interface ResearchWithdrawal {
+  pending: number | null;
+  accepted: number | null;
+  record: { outcome: WithdrawalOutcome; steps: number | null };
+  fullLog: WithdrawalEffect;
+  readerPairing: WithdrawalEffect;
+  waitingCopies: WithdrawalEffect;
+  learning: WithdrawalEffect;
+}
+
+interface WithdrawalSnapshot {
+  pending: number | null;
+  accepted: number | null;
+  steps: number | null;
+  hasRecord: boolean;
+  active: boolean;
+  fullLog: number | null;
+  readerPairing: number | null;
+  waitingCopies: number | null;
+  learning: number | null;
+}
+
+function withdrawalCount(value: unknown): number | null {
+  const count = typeof value === "string" && /^\d+$/u.test(value) ? Number(value) : value;
+  return typeof count === "number" && Number.isSafeInteger(count) && count >= 0 ? count : null;
+}
+
+function previewEffect(count: number | null, clears: boolean): WithdrawalEffect {
+  return { count, outcome: count === null ? "unknown" : count === 0 ? "none" : clears ? "deleted" : "kept" };
+}
+
+function completedEffect(before: number | null, after: number | null): WithdrawalEffect {
+  if (before === null || after === null) return { outcome: "unknown", count: null };
+  if (before === 0 && after === 0) return { outcome: "none", count: 0 };
+  if (before > 0 && after === 0) return { outcome: "deleted", count: before };
+  if (before === after) return { outcome: "kept", count: after };
+  return { outcome: "unknown", count: before };
+}
+
+function previewWithdrawal(snapshot: WithdrawalSnapshot, developer: boolean): ResearchWithdrawal {
+  return {
+    pending: snapshot.pending, accepted: snapshot.accepted,
+    record: { outcome: snapshot.hasRecord ? (snapshot.active && !developer ? "deleted" : "kept") :
+      snapshot.steps === null ? "unknown" : "none", steps: snapshot.steps },
+    fullLog: previewEffect(snapshot.fullLog, snapshot.active),
+    readerPairing: previewEffect(snapshot.readerPairing, true),
+    waitingCopies: previewEffect(snapshot.waitingCopies, true),
+    learning: previewEffect(snapshot.learning, true),
+  };
+}
+
 export interface ResearchContributorAccessStore {
   getAccount(accountKey: string, includeNoticePreferences?: boolean): Promise<ResearchUseAccountRecord | null>;
   readAnswerPreferences(accountKey: string): Promise<SavedAnswerPreferences | null>;
@@ -452,7 +510,8 @@ export interface ResearchContributorAccessStore {
     proposalKind: ResearchContributionProposalKind,
     idempotencyKey: string,
   ): Promise<ResearchContributionProposalRecord | null>;
-  revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<number>;
+  previewWithdrawal(accountKey: string, developer: boolean): Promise<ResearchWithdrawal>;
+  revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<ResearchWithdrawal>;
   /** Sets the account's plain-answer note; false when the account has no row. */
   setPlainAnswerNote(accountKey: string, enabled: boolean): Promise<boolean>;
   /** Sets the account's detailed lesson reports; false when the account has no row. */
@@ -740,11 +799,20 @@ export class ResearchContributorAccessService {
     return accessView("ACTIVE", "PAID_PRIVATE", at, at);
   }
 
+  previewWithdrawal(subject: string, developer: boolean): Promise<ResearchWithdrawal> {
+    return this.store.previewWithdrawal(this.accountKeyForSubject(subject), developer);
+  }
+
   async revoke(subject: string, options?: ResearchRecordRevokeOptions): Promise<ResearchAccessView> {
+    return (await this.revokeWithResult(subject, options)).access;
+  }
+
+  async revokeWithResult(subject: string, options?: ResearchRecordRevokeOptions):
+    Promise<{ access: ResearchAccessView; withdrawal: ResearchWithdrawal }> {
     const accountKey = this.accountKeyForSubject(subject);
     const prior = await this.store.getAccount(accountKey);
     const at = this.now();
-    await this.store.revokeAccount({
+    const withdrawal = await this.store.revokeAccount({
       accountKey,
       status: "REVOKED",
       mode: null,
@@ -756,7 +824,7 @@ export class ResearchContributorAccessService {
       updatedAt: at,
       noticeAcceptedBy: null,
     }, options);
-    return accessView("REVOKED", null, null, at);
+    return { access: accessView("REVOKED", null, null, at), withdrawal };
   }
 
   async requireActive(subject: string): Promise<ResearchUseMode> {
@@ -1424,7 +1492,16 @@ implements ResearchContributorAccessStore {
     return filed === undefined ? null : structuredClone(filed);
   }
 
-  async revokeAccount(accountRecord: ResearchUseAccountRecord): Promise<number> {
+  async previewWithdrawal(accountKey: string, _developer: boolean): Promise<ResearchWithdrawal> {
+    const own = [...this.proposals.values()].filter(proposal => proposal.accountKey === accountKey);
+    return { pending: own.filter(p => p.status === "PENDING_REVIEW").length,
+      accepted: own.filter(p => p.status === "ACCEPTED").length, record: { outcome: "unknown", steps: null },
+      fullLog: previewEffect(null, true), readerPairing: previewEffect(null, true),
+      waitingCopies: previewEffect(null, true),
+      learning: previewEffect(this.accounts.get(accountKey)?.conversationLearning === true ? 1 : 0, true) };
+  }
+
+  async revokeAccount(accountRecord: ResearchUseAccountRecord): Promise<ResearchWithdrawal> {
     let withdrawn = 0;
     for (const [proposalId, proposal] of this.proposals) {
       if (
@@ -1444,9 +1521,14 @@ implements ResearchContributorAccessStore {
     const key = accountRecord.accountKey;
     if (this.accounts.get(key)?.status === "ACTIVE" && accountRecord.status !== "ACTIVE" &&
       this.fullCallLogPreferences.get(key) === true) this.fullCallLogPreferences.delete(key);
+    const learningBefore = this.accounts.get(key)?.conversationLearning === true ? 1 : 0;
     this.accounts.set(key, this.keepingSettings(accountRecord));
     this.bumpPrivacyRevision(key);
-    return withdrawn;
+    const accepted = [...this.proposals.values()].filter(p => p.accountKey === key && p.status === "ACCEPTED").length;
+    return { pending: withdrawn, accepted, record: { outcome: "unknown", steps: null },
+      fullLog: previewEffect(null, true), readerPairing: previewEffect(null, true),
+      waitingCopies: previewEffect(null, true),
+      learning: completedEffect(learningBefore, this.accounts.get(key)?.conversationLearning === true ? 1 : 0) };
   }
 
   grantPrivateEntitlement(record: ResearchPrivateEntitlementRecord): void {
@@ -1949,7 +2031,37 @@ implements ResearchContributorAccessStore {
     return result.rowCount === 0 ? null : proposalFromRow(result.rows[0]!);
   }
 
-  async revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<number> {
+  private async withdrawalSnapshot(db: Pool | PoolClient, key: string): Promise<WithdrawalSnapshot> {
+    // One snapshot for the preview; under the account lock for an actual withdrawal.
+    // The record's existing account-scoped reader counts physical steps, not overlapping research groups.
+    const { rows: [row] } = await db.query<{ pending: string; accepted: string; steps: string;
+      has_record: boolean; active: boolean; full_log: string; reader_pairing: string;
+      waiting_copies: string; learning: string }>(
+      `WITH steps AS MATERIALIZED (
+        SELECT count(*) AS n FROM ${this.schema}.read_research_record_steps($1,'all',NULL,NULL,NULL,NULL,NULL,0,NULL,true)
+      ), proposals AS (
+        SELECT count(*) FILTER (WHERE status = 'PENDING_REVIEW') AS pending,
+          count(*) FILTER (WHERE status = 'ACCEPTED') AS accepted
+        FROM ${this.schema}.research_contribution_proposals WHERE account_key = $1
+      )
+      SELECT proposals.pending, proposals.accepted, steps.n AS steps,
+        CASE WHEN steps.n > 0 THEN true ELSE
+          jsonb_array_length(${this.schema}.list_research_record($1)->'notices') > 0 END AS has_record,
+        EXISTS (SELECT 1 FROM ${this.schema}.research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE') AS active,
+        extra.full_log, extra.reader_pairing, extra.waiting_copies, extra.learning
+      FROM steps, proposals, ${this.schema}.research_withdrawal_counts($1) AS extra`, [key]);
+    if (!row) throw new Error("WITHDRAWAL_SNAPSHOT_MISSING");
+    return { pending: withdrawalCount(row.pending), accepted: withdrawalCount(row.accepted),
+      steps: withdrawalCount(row.steps), hasRecord: row.has_record, active: row.active,
+      fullLog: withdrawalCount(row.full_log), readerPairing: withdrawalCount(row.reader_pairing),
+      waitingCopies: withdrawalCount(row.waiting_copies), learning: withdrawalCount(row.learning) };
+  }
+
+  async previewWithdrawal(accountKey: string, developer: boolean): Promise<ResearchWithdrawal> {
+    return previewWithdrawal(await this.withdrawalSnapshot(this.reads, accountKey), developer);
+  }
+
+  async revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<ResearchWithdrawal> {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
@@ -1959,22 +2071,13 @@ implements ResearchContributorAccessStore {
           set_config('askrigor.confirm_research_record_deletion', $2, true)`,
           [options.developer ? "on" : "off", options.confirmRecordDeletion ? "on" : "off"]);
       }
-      await client.query(
-        `INSERT INTO ${this.schema}.research_use_accounts
+      const lock = () => client.query(
+        `SELECT account_key FROM ${this.schema}.research_use_accounts WHERE account_key = $1 FOR UPDATE`, [record.accountKey]);
+      const insert = `INSERT INTO ${this.schema}.research_use_accounts
           (account_key, status, mode, notice_version, agreement_json,
            activated_at, revoked_at, created_at, updated_at, notice_accepted_by, notice_accepted_at)
-         VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, NULL, NULL)
-         ON CONFLICT (account_key) DO UPDATE SET
-           status = EXCLUDED.status,
-           mode = EXCLUDED.mode,
-           notice_version = EXCLUDED.notice_version,
-           agreement_json = EXCLUDED.agreement_json,
-           activated_at = EXCLUDED.activated_at,
-           revoked_at = EXCLUDED.revoked_at,
-           updated_at = EXCLUDED.updated_at,
-           notice_accepted_by = NULL,
-           notice_accepted_at = NULL`,
-        [
+         VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, NULL, NULL)`;
+      const values = [
           record.accountKey,
           record.status,
           record.mode,
@@ -1984,16 +2087,44 @@ implements ResearchContributorAccessStore {
           record.revokedAt,
           record.createdAt,
           record.updatedAt,
-        ],
-      );
+        ];
+      if ((await lock()).rowCount === 0) {
+        // A missing row cannot have dependent records. Insert it, or lock the row a concurrent enrolment created.
+        await client.query(insert + " ON CONFLICT (account_key) DO NOTHING", values);
+        await lock();
+      }
+      const before = await this.withdrawalSnapshot(client, record.accountKey);
+      await client.query(insert + `
+         ON CONFLICT (account_key) DO UPDATE SET
+           status = EXCLUDED.status,
+           mode = EXCLUDED.mode,
+           notice_version = EXCLUDED.notice_version,
+           agreement_json = EXCLUDED.agreement_json,
+           activated_at = EXCLUDED.activated_at,
+           revoked_at = EXCLUDED.revoked_at,
+           updated_at = EXCLUDED.updated_at,
+           notice_accepted_by = NULL,
+           notice_accepted_at = NULL`, values);
       const result = await client.query<{ withdrawn_count: number }>(
         `SELECT ${this.schema}.withdraw_pending_research_contribution_proposals(
            $1::text, $2::timestamptz
          ) AS withdrawn_count`,
         [record.accountKey, record.updatedAt],
       );
+      const after = await this.withdrawalSnapshot(client, record.accountKey);
+      const recordOutcome = before.steps === null || after.steps === null ? { outcome: "unknown" as const, steps: null } :
+        !before.hasRecord && !after.hasRecord ? { outcome: "none" as const, steps: 0 } :
+        before.hasRecord && !after.hasRecord ? { outcome: "deleted" as const, steps: before.steps } :
+        before.steps === after.steps && after.hasRecord ? { outcome: "kept" as const, steps: after.steps } :
+        { outcome: "unknown" as const, steps: null };
+      const withdrawal: ResearchWithdrawal = { pending: withdrawalCount(result.rows[0]?.withdrawn_count),
+        accepted: after.accepted, record: recordOutcome,
+        fullLog: completedEffect(before.fullLog, after.fullLog),
+        readerPairing: completedEffect(before.readerPairing, after.readerPairing),
+        waitingCopies: completedEffect(before.waitingCopies, after.waitingCopies),
+        learning: completedEffect(before.learning, after.learning) };
       await client.query("COMMIT");
-      return result.rows[0]?.withdrawn_count ?? 0;
+      return withdrawal;
     } catch (error) {
       await client.query("ROLLBACK");
       if (error instanceof Error && error.message === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {

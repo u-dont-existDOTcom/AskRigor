@@ -43,6 +43,7 @@ import {
   type OwnerDossierPublisher,
   type CanonicalIdentityReader,
   type ResearchAccessView,
+  type ResearchWithdrawal,
   type ResearchMenuChoice,
   type ResearchMenuChoiceInput,
   type ResearchSteering,
@@ -188,6 +189,7 @@ import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
 import {
   SHARED_ANSWER_KEPT,
+  SHARED_ANSWER_RETENTION_DAYS,
   SharedAnswersFullError,
   sharedAnswerProblems,
   type SharedAnswers,
@@ -407,6 +409,24 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     kept: z.string(),
   }).strict().optional(),
   sharedAnswerDeleted: z.boolean().optional(),
+  withdrawal: z.object({
+    phase: z.enum(["preview", "completed"]),
+    pending: z.number().int().nonnegative().nullable(),
+    accepted: z.number().int().nonnegative().nullable(),
+    record: z.object({ outcome: z.enum(["would_delete", "would_keep", "deleted", "kept", "none", "unknown"]),
+      steps: z.number().int().nonnegative().nullable() }).strict(),
+    fullLog: z.object({ outcome: z.enum(["would_delete", "would_keep", "deleted", "kept", "none", "unknown"]),
+      count: z.number().int().nonnegative().nullable() }).strict(),
+    readerPairing: z.object({ outcome: z.enum(["would_delete", "would_keep", "deleted", "kept", "none", "unknown"]),
+      count: z.number().int().nonnegative().nullable() }).strict(),
+    waitingCopies: z.object({ outcome: z.enum(["would_delete", "would_keep", "deleted", "kept", "none", "unknown"]),
+      count: z.number().int().nonnegative().nullable() }).strict(),
+    learning: z.object({ outcome: z.enum(["would_delete", "would_keep", "deleted", "kept", "none", "unknown"]),
+      count: z.number().int().nonnegative().nullable() }).strict(),
+    sharedCopy: z.literal("unknown"),
+    lines: z.array(z.string()),
+    aiInstructions: z.array(z.string()),
+  }).strict().optional(),
   // Owner answer 229a: the report sent to the Atlas, or taken down.
   atlasReport: atlasReportResultSchema.optional(),
   researchRequest: z.object({id:z.string(), page:z.string().nullable(), duplicate:z.boolean().optional()}).optional(),
@@ -1436,7 +1456,82 @@ function confirmRecordRevoke(accountKey: string, code: string | undefined): bool
   return true;
 }
 
-function recordRevokeWarning(accountKey: string): CallToolResult {
+function withdrawalReport(counts: ResearchWithdrawal, preview: boolean) {
+  const lines: string[] = [];
+  const { pending, accepted, record, fullLog, readerPairing, waitingCopies, learning } = counts;
+  const amount = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  if (pending === null) lines.push("Pending contributions: AskRigor could not establish how many " +
+    (preview ? "would be withdrawn." : "were withdrawn."));
+  else if (!preview || pending > 0) lines.push(`${amount(pending, "pending contribution")} ${preview ? "would be withdrawn" : pending === 1 ? "was withdrawn" : "were withdrawn"}.`);
+  if (accepted === null) lines.push("Accepted contributions: AskRigor could not establish how many " +
+    (preview ? "would stay." : "remain."));
+  else if (!preview || accepted > 0) lines.push(`${amount(accepted, "accepted contribution")} ${preview ? "would stay" : accepted === 1 ? "remains" : "remain"}.`);
+  if (record.outcome === "unknown") lines.push("Research record: AskRigor could not establish " +
+    (preview ? "what would happen to it." : "what happened to it."));
+  else if (record.outcome === "none") {
+    if (!preview) lines.push("There was no saved research record to delete.");
+  } else {
+    const steps = record.steps === null ? "number of saved steps unknown" : amount(record.steps, "saved step");
+    lines.push(`Research record (${steps}): ${record.outcome === "deleted"
+      ? preview ? "would be deleted." : "was deleted."
+      : preview ? "would be kept." : "was kept."}`);
+    if (record.outcome === "deleted") lines.push("Older private backup copies normally age out within 14 days; " +
+      "if a daily backup fails, they stay until one succeeds.");
+    else lines.push("You can separately download or delete the record at https://askrigor.com/atlas/account/research-record.");
+  }
+  const effectText = (effect: typeof fullLog, label: string, verb: string, plural = false) => {
+    if (effect.count === null || effect.count === 0) return;
+    if (effect.outcome === "unknown") lines.push(label + ": AskRigor could not establish what " +
+      (preview ? "would happen to it." : "happened to it."));
+    else lines.push(label + ": " + (effect.outcome === "deleted"
+      ? preview ? "would be " + verb + "." : (plural ? "were " : "was ") + verb + "."
+      : preview ? "would stay." : "stayed."));
+  };
+  effectText(fullLog, `Full call log (${fullLog.count === null ? "count unknown" : amount(fullLog.count, "saved call")})`, "deleted");
+  if ((fullLog.count ?? 0) > 0) {
+    if (preview) lines.push("There is no account-page download of the full call log; only maintainers can read it to find faults.");
+    if (fullLog.outcome === "deleted") lines.push(preview
+      ? "A saved on choice for this log would be cleared." : "A saved on choice for this log was cleared, if you had one.");
+  }
+  effectText(readerPairing, "Your dossier reader pairing", "ended");
+  effectText(waitingCopies, `${waitingCopies.count === 1 ? "Dossier copy" : "Dossier copies"} waiting to be read (${waitingCopies.count ?? "count unknown"})`, "erased", waitingCopies.count !== 1);
+  effectText(learning, "Automatic follow-up learning", "turned off");
+  const uncounted = [[fullLog, "full call log"], [readerPairing, "dossier reader pairing"],
+    [waitingCopies, "waiting dossier copies"], [learning, "automatic follow-up learning"]] as const;
+  const unknown = uncounted.filter(([effect]) => effect.count === null).map(([, name]) => name);
+  if (unknown.length > 0) lines.push("AskRigor could not establish whether you had these items: " + unknown.join(", ") + ".");
+  lines.push("Your saved answer preferences and any saved off choices for the full call log and research record stay as they were. " +
+    "Any Gemini links stay connected; you can disconnect them separately.");
+  // Neither card IDs nor codes for a shared answer are linked to the account. Do not infer their existence.
+  lines.push("If you have findings cards in the public Atlas, revoking access does not remove them. " +
+    "You can request deletion with the card's ARF number; already accepted findings stay while valid. " +
+    "Private dossiers waiting for review are withdrawn on revocation; approved public copies stay until taken down in review.");
+  lines.push("AskRigor cannot tell whether you sent a copy of an answer: it keeps these copies apart from your account. " +
+    `Revoking access does not delete such a copy. It expires after ${SHARED_ANSWER_RETENTION_DAYS} days, or you can delete it sooner with its code. ` +
+    "A copy opened by the owner may remain in the owner's AI chat.");
+  lines.push(preview ? "After revocation, you would need to accept the current notice again or have verified paid-private access to use connected research tools." :
+    "Your research access has been revoked. You can still manage your agreement and delete a shared answer with its code; " +
+    "to use connected research tools again, accept the current notice or activate verified paid-private access.");
+  if (preview) {
+    if (record.outcome !== "none") lines.push(record.outcome === "unknown"
+      ? `If you have a saved research record, you can download it first at ${recordDownloadUrl}.`
+      : `You can download your research first at ${recordDownloadUrl}.`);
+    lines.push("Counts may change before confirmation, including if this call is saved.");
+  }
+  const phaseOutcome = (outcome: typeof record.outcome) => preview && outcome === "deleted" ? "would_delete" as const :
+    preview && outcome === "kept" ? "would_keep" as const : outcome;
+  const phaseEffect = (effect: typeof fullLog) => ({ ...effect, outcome: phaseOutcome(effect.outcome) });
+  const aiInstructions = [
+    "For the AI, if the person asks to delete their shared copy with its code: call manage_research_access with action delete_shared_answer and later_inputs.shareCode.",
+    "For the AI, if the person asks to disconnect Gemini: call manage_research_access with action disconnect_gemini.",
+  ];
+  return { phase: preview ? "preview" as const : "completed" as const, pending, accepted,
+    record: { ...record, outcome: phaseOutcome(record.outcome) }, fullLog: phaseEffect(fullLog),
+    readerPairing: phaseEffect(readerPairing), waitingCopies: phaseEffect(waitingCopies),
+    learning: phaseEffect(learning), sharedCopy: "unknown" as const, lines, aiInstructions };
+}
+
+function recordRevokeWarning(accountKey: string, counts: ResearchWithdrawal): CallToolResult {
   let pending = pendingRecordRevokes.get(accountKey);
   if (!pending || pending.expires <= Date.now()) {
     pendingRecordRevokes.delete(accountKey);
@@ -1444,11 +1539,17 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     pending = { code: randomBytes(16).toString("hex"), expires: Date.now() + 15 * 60_000 };
     pendingRecordRevokes.set(accountKey, pending);
   }
-  return accessError("invalid_request", "Your research access is still active. Revoking it permanently deletes " +
-    `your research record. You can download your research first at ${recordDownloadUrl}. ` +
-    "Ask the person whether they want to revoke access and delete the record. Only if they confirm, call " +
+  const withdrawal = withdrawalReport(counts, true);
+  const message = ["This call has not withdrawn your agreement. Before revoking access:",
+    ...withdrawal.lines,
+    ...withdrawal.aiInstructions,
+    "Ask the person whether they want to revoke access with the consequences above. Only if they confirm, call " +
     `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
-    "This confirmation lasts 15 minutes.");
+    "This confirmation lasts 15 minutes."].join("\n");
+  return { content: [{ type: "text", text: message }], isError: true,
+    structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+      ok: false, error: { code: "invalid_request", message }, withdrawal,
+    }) };
 }
 
 // Only a digest of a verified registration and a delivery bit, never its text or account.
@@ -1993,6 +2094,18 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const accountKey = options.service.accountKeyForSubject(auth.subject);
       // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting, sense-check, research-record-dev, health-declaration
       const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
+      if (parsed.action === "revoke") {
+        if (!confirmRecordRevoke(accountKey, parsed.confirmRecordDeletion)) {
+          return recordRevokeWarning(accountKey, await options.service.previewWithdrawal(auth.subject, devAccount));
+        }
+        const { access, withdrawal: counts } = await options.service.revokeWithResult(auth.subject, {
+          developer: devAccount, confirmRecordDeletion: true,
+        });
+        const withdrawal = withdrawalReport(counts, false);
+        return { content: [{ type: "text", text: [...withdrawal.lines, ...withdrawal.aiInstructions].join("\n") }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: true, access, withdrawal,
+            accountReference: researchAccountReference(accountKey) }) };
+      }
       const { outdatedNoticeVersion, ...access } = parsed.action === "inspect"
         ? await options.service.inspect(auth.subject)
         : parsed.action === "accept_free_contributor"
@@ -2002,12 +2115,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               "PERSON",
               parsed.keepFailedSearches === true ? { keepFailedSearches: true } : undefined,
             )
-          : parsed.action === "activate_paid_private"
-            ? await options.service.activatePaidPrivate(auth.subject)
-            : await options.service.revoke(auth.subject, {
-              developer: devAccount, confirmRecordDeletion: confirmRecordRevoke(accountKey, parsed.confirmRecordDeletion),
-            });
-      if (parsed.action === "revoke") pendingRecordRevokes.delete(accountKey);
+          : await options.service.activatePaidPrivate(auth.subject);
       // The account's reference, which the user can give the owner (for example to mark a dev account).
       const accountReference = researchAccountReference(accountKey);
       // An active account's settings, read once: every active account is asked for its plain answer
@@ -2212,9 +2320,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         }),
       };
     } catch (error) {
-      if (error instanceof ResearchAccessError && error.code === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
-        return recordRevokeWarning(options.service.accountKeyForSubject(auth.subject));
-      }
       if (input.action === "plan_research" && !(error instanceof ResearchAccessError)) {
         return accessError("invalid_request", "plan_research could not return a usable menu; field: none identified. " +
           "If the service is available, try again once with the same researchMenu and receipt. If it still refuses, " +

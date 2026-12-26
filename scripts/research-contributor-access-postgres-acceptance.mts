@@ -3,7 +3,13 @@ import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acce
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
 import { readMaintainerSnapshot } from "./read-research-error-log-maintainer.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
-import { rejects } from "node:assert/strict";
+import { rejects, deepStrictEqual, throws } from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createManageResearchAccessHandler, manageResearchAccessInputSchema, manageResearchAccessRuntimeOutputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { SharedAnswerVault } from "../apps/research-mcp/src/shared-answers.js";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -58,6 +64,7 @@ import {
   ResearchContributionRejectedError,
   ResearchContributionReviewService,
   ResearchContributorAccessService,
+  researchAccountReference,
   atlasCommenterMarker,
   atlasCommenterTag,
   atlasCurrentLabels,
@@ -188,7 +195,7 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
   const lateIds = [...(live63 ? ["0083_atlas_claim_sources"] : []), "0087_account_preferences",
     "0088_atlas_research_requests", "0063_research_privacy", "0069_conversation_learning",
     "0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
-    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions"];
+    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions", "0090_withdrawal_receipt_counts"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
   const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
@@ -1074,6 +1081,7 @@ async function verify(
       "WITHDRAWAL_REVIEW_RACE_BROKE_ATOMICITY",
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
+    await verifyWithdrawalReceipt({ admin, restricted, store, service, reviewService, checks });
     await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
     await verifyResearchRecordSpeed(adminUrl, checks);
     await verifyLargeRecordDeletion(admin, accessUrl, SCHEMA, checks);
@@ -1104,6 +1112,298 @@ async function verify(
 
 const OWNER_SUBJECT = "auth0|synthetic-postgres-owner-login";
 const STANDING = "OWNER_STANDING_INSTRUCTION_2026_11_06";
+
+// W169: the real PostgreSQL access role and the actual tool (both response halves).
+async function verifyWithdrawalReceipt({ admin, restricted, store, service, reviewService, checks }: {
+  admin: Pool; restricted: Pool; store: PostgresResearchContributorAccessStore; service: ResearchContributorAccessService;
+  reviewService: ResearchContributionReviewService; checks: string[];
+}): Promise<void> {
+  // Include UPDATE OF status and all-column UPDATE triggers, including internal
+  // state changes. The explicit classification forces a new trigger to be reviewed.
+  const catalog = (await admin.query<{ name: string }>(`SELECT t.tgname AS name
+    FROM pg_trigger t JOIN pg_attribute a ON a.attrelid = t.tgrelid AND a.attname = 'status'
+    WHERE t.tgrelid = $1::regclass AND NOT t.tgisinternal AND (t.tgtype & 16) <> 0
+      AND (cardinality(t.tgattr::smallint[]) = 0 OR a.attnum = ANY(t.tgattr::smallint[]))
+    ORDER BY t.tgname`, [SCHEMA + ".research_use_accounts"])).rows.map(row => row.name);
+  const explained: Record<string, string> = {
+    clear_conversation_learning: "Named: automatic follow-up learning is turned off.",
+    privacy_choice_revision: "Not named: internal revision advances to invalidate old forms; no person's content is erased.",
+    research_dossier_public_on_revocation: "Named: private dossiers awaiting review are withdrawn; approved public copies stay.",
+    research_dossiers_withdraw_on_revocation: "Named: private dossiers waiting for review are withdrawn.",
+    research_full_call_log_preference_changed: "Named: full call log and saved off choice.",
+    research_record_changed: "Named: research record, saved off choice and backups.",
+    research_use_accounts_notice_acceptance: "Not separately named: acceptance metadata cleared; the access-revoked line covers ending the agreement.",
+    stop_dossier_reader: "Named: reader pairing ends and waiting copies erased.",
+  };
+  const matchesCatalog = (list: Record<string, string>) => deepStrictEqual(Object.keys(list).sort(), catalog);
+  matchesCatalog(explained);
+  const incomplete = { ...explained };
+  delete incomplete.research_full_call_log_preference_changed;
+  throws(() => matchesCatalog(incomplete));
+  checks.push("w169_every_status_trigger_classified_missing_full_log_trigger_rejected");
+  const root = mkdtempSync(join(tmpdir(), "askrigor-w169-"));
+  const vault = new SharedAnswerVault({ directory: join(root, "copies"), key: Buffer.alloc(32, 31) });
+  const developer = "auth0|w169-developer";
+  const handler = createManageResearchAccessHandler({ service,
+    devAccountKeys: () => new Set([researchAccountReference(service.accountKeyForSubject(developer))]),
+    sharedAnswers: { vault, allow: () => true, versions: async () => ({}) } });
+  const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+  const call = (subject: string, input: Record<string, unknown>) => execute(input, { authInfo: {
+    token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+    expiresAt: Math.floor(Date.now() / 1_000) + 300, extra: { subject },
+  } });
+  const key = (subject: string) => service.accountKeyForSubject(subject);
+  const subjects = ["all", "empty", "pending", "shared", "foreign", "failure", "race", "failure-notice"]
+    .map(name => "auth0|w169-" + name);
+  const [all, empty, pending, shared, foreign, failure, race, failureNotice] = subjects as
+    [string,string,string,string,string,string,string,string];
+  const records = store.researchRecordStore();
+  const proposal = async (subject: string, label: string, accepted = false) => {
+    const { record } = await service.submitProposal(subject, {
+      proposalKind: "RESEARCH_FRONTIER", privacyBoundary: PRIVACY_BOUNDARY,
+      payload: researchFrontierFixture("w169-" + label),
+    });
+    if (accepted) await reviewService.decide({ proposalId: record.proposalId, expectedPayloadSha256: record.payloadSha256,
+      decision: "ACCEPT", reason: "Synthetic W169 acceptance." });
+  };
+  const step = async (subject: string, n: number) => {
+    const stored = await records.append({
+      accountKey: key(subject), callId: deterministicUuid("w169-step-" + subject + n),
+      receivedAt: new Date(Date.now() + 1000 + n).toISOString(), route: "/mcp", app: "chatgpt",
+      tool: "search_pubmed", outcome: "answered", arguments: { query: "Synthetic W169" },
+      result: { content: [{ type: "text", text: "Synthetic result" }] },
+    }, false);
+    assert(stored, "W169_STEP_NOT_STORED");
+  };
+  const report = (result: Awaited<ReturnType<typeof call>>) => {
+    const parsed = manageResearchAccessRuntimeOutputSchema.parse(result.structuredContent);
+    assert(parsed.withdrawal !== undefined, "W169_REPORT_MISSING");
+    const text = result.content.flatMap(item => item.type === "text" ? [item.text] : []).join("\n");
+    for (const line of [...parsed.withdrawal.lines, ...parsed.withdrawal.aiInstructions])
+      assert(text.includes(line), "W169_HALVES_DIFFER");
+    assert(parsed.withdrawal.lines.every(line => !/manage_research_access|delete_shared_answer|later_inputs|disconnect_gemini/u.test(line)) &&
+      parsed.withdrawal.aiInstructions.some(line => line.includes("delete_shared_answer")) &&
+      parsed.withdrawal.lines.some(line => line.includes("delete it sooner with its code")), "W169_AI_IN_PERSON_LINES");
+    return { report: parsed.withdrawal, text };
+  };
+  const preview = async (subject: string) => {
+    const result = await call(subject, { action: "revoke" });
+    assert(result.isError && (await service.inspect(subject)).status === "ACTIVE", "W169_PREVIEW_CHANGED_ACCESS");
+    const shown = report(result);
+    const code = shown.text.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    assert(code !== undefined && shown.report.phase === "preview", "W169_CONFIRMATION_MISSING");
+    return { ...shown, code };
+  };
+  const confirm = (subject: string, code: string) => call(subject, { action: "revoke",
+    later_inputs: { confirmRecordDeletion: code } });
+  const expectCounts = (actual: { pending: number | null; accepted: number | null; record: { outcome: string; steps: number | null } },
+    p: number, a: number, outcome: string, steps: number) => deepStrictEqual(
+      [actual.pending, actual.accepted, actual.record.outcome, actual.record.steps], [p, a, outcome, steps]);
+  const state = async (subject: string) => (await admin.query(
+    `SELECT (SELECT count(*)::int FROM ${SCHEMA}.research_contribution_proposals WHERE account_key=$1 AND status='PENDING_REVIEW') AS pending,
+      (SELECT count(*)::int FROM ${SCHEMA}.research_contribution_proposals WHERE account_key=$1 AND status='ACCEPTED') AS accepted,
+      (SELECT count(*)::int FROM ${SCHEMA}.research_contribution_proposals WHERE account_key=$1 AND status='WITHDRAWN') AS withdrawn,
+      (SELECT count(*)::int FROM ${SCHEMA}.research_record_steps WHERE account_key=$1) AS steps`,
+    [key(subject)])).rows[0];
+  const logs = new PostgresResearchFullCallLogStore(restricted, SCHEMA);
+  const logCall = async (subject: string) => {
+    const t = (await admin.query<{ t: Date }>("SELECT clock_timestamp()+interval '1 second' AS t")).rows[0]!.t;
+    assert(await logs.record({ account_key: key(subject), received_at: t.toISOString(),
+      duration_ms: 10, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered",
+      payload: '{"arguments":{"query":"synthetic"},"result":{"content":[],"structuredContent":{}}}' }, subject === developer), "W169_FULL_LOG_CALL_NOT_STORED");
+  };
+  const extraState = async (subject: string) => (await admin.query<{ full_log: number; paired: boolean; pending_pair: boolean;
+    waiting: number; learning: boolean | null; keep_full_call_log: boolean | null; keep_research_record: boolean | null }>(
+    `SELECT (SELECT count(*)::int FROM ${SCHEMA}.research_full_call_log WHERE account_key=$1) AS full_log,
+      EXISTS (SELECT FROM ${SCHEMA}.dossier_reader_account WHERE account_key=$1 AND reader_hash IS NOT NULL) AS paired,
+      EXISTS (SELECT FROM ${SCHEMA}.dossier_reader_pair WHERE confirmed_by=$1) AS pending_pair,
+      (SELECT count(*)::int FROM ${SCHEMA}.dossier_reader_job WHERE account_key=$1 AND candidate IS NOT NULL) AS waiting,
+      conversation_learning AS learning, keep_full_call_log, keep_research_record
+      FROM ${SCHEMA}.research_use_accounts WHERE account_key=$1`, [key(subject)])).rows[0]!;
+  const seedReader = async (subject: string, n: number, paired: boolean) => {
+    if (paired) await admin.query(`INSERT INTO ${SCHEMA}.dossier_reader_account(account_key, reader_hash, paired_at)
+      VALUES ($1,$2,now())`, [key(subject), "synthetic-reader-" + subject]);
+    else await admin.query(`INSERT INTO ${SCHEMA}.dossier_reader_pair(code_hash, proof_hash, expires_at, confirmed_by)
+      VALUES ($2,$3,now()+interval '10 minutes',$1)`, [key(subject), "synthetic-code-" + subject, "synthetic-proof-" + subject]);
+    for (let i = 0; i < n; i++) await admin.query(`INSERT INTO ${SCHEMA}.dossier_reader_job
+      (id,account_key,thread_key,request_key,created_at,expires_at,correct_until,candidate,digest)
+      VALUES ($1,$2,$3,$3,now(),now()+interval '1 day',now()+interval '2 days','{}'::jsonb,'synthetic')`,
+      [deterministicUuid("w169-reader-" + subject + i), key(subject), "w169-thread-" + i]);
+  };
+  const expectEffect = (effect: { outcome: string; count: number | null }, expected: string, count: number) =>
+    deepStrictEqual(effect, { outcome: expected, count });
+  try {
+    for (const subject of [...subjects, developer]) await service.acceptFreeContributor(subject, FREE_AGREEMENT);
+    for (const subject of [all, foreign, failure]) {
+      assert(await service.setKeepFullCallLog(key(subject), true), "W169_LOG_OPT_IN");
+      assert(await service.setConversationLearning(key(subject), true), "W169_LEARNING_OPT_IN");
+      await logCall(subject);
+    }
+    await logCall(all); await logCall(developer); // Developer default on, not a saved opt-in.
+    await seedReader(all, 2, true); await seedReader(foreign, 1, true); await seedReader(failure, 1, false);
+    assert(await service.setKeepFullCallLog(key(empty), false) && await records.setPreference(key(empty), false) &&
+      await service.setConversationLearning(key(empty), false), "W169_OFF_CHOICES");
+    const choices = await service.saveAnswerPreferences(key(all), null,
+      { terms: "more", length: "detailed", layout: "paragraphs", subjects: {} });
+    assert(choices !== null, "W169_ANSWER_PREFS");
+    await expectPermissionDenied(() => restricted.query("SELECT payload FROM " + SCHEMA + ".research_full_call_log"));
+    await expectPermissionDenied(() => restricted.query("SELECT reader_hash FROM " + SCHEMA + ".dossier_reader_account"));
+    await expectPermissionDenied(() => restricted.query("SELECT candidate FROM " + SCHEMA + ".dossier_reader_job"));
+    for (const role of ["askrigor_reader", "askrigor_research_review", "askrigor_error_log_reader"])
+      assert(!(await admin.query<{ allowed: boolean }>("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",
+        [role, SCHEMA + ".research_withdrawal_counts(text)"])).rows[0]?.allowed, "W169_COUNT_ROLE_TOO_WIDE");
+    await proposal(all, "all-pending-one"); await proposal(all, "all-pending-two");
+    await proposal(all, "all-accepted", true);
+    await proposal(pending, "pending-only");
+    await proposal(foreign, "foreign-one"); await proposal(foreign, "foreign-two"); await proposal(foreign, "foreign-three");
+    await proposal(foreign, "foreign-accepted", true);
+    await proposal(failure, "failure-pending"); await proposal(race, "race-pending");
+    for (const subject of [all, foreign, failure, race, failureNotice, developer]) assert(
+      await records.setPreference(key(subject), true), "W169_RECORD_PREFERENCE");
+    await step(all, 1); await step(all, 2); await step(all, 3);
+    await step(foreign, 1); await step(failure, 1); await step(race, 1); await step(developer, 1);
+    await records.noteFailure(key(failureNotice), false, new Date(Date.now() + 1000).toISOString(), "synthetic-w169-notice");
+    const sent = await call(shared, { action: "share_answer", later_inputs: { sharedAnswer: {
+      question: "What did the synthetic study find?", answer: "Synthetic result.", confirmed: true,
+    } } });
+    const copy = manageResearchAccessRuntimeOutputSchema.parse(sent.structuredContent).sharedAnswer;
+    assert(copy !== undefined && !sent.isError, "W169_SHARED_ONLY_ACCOUNT_COULD_NOT_SEND");
+
+    const allPreview = await preview(all);
+    expectCounts(allPreview.report, 2, 1, "would_delete", 3);
+    assert(allPreview.text.includes("2 pending contributions would be withdrawn") &&
+      allPreview.text.includes("1 accepted contribution would stay") &&
+      allPreview.text.includes("3 saved steps): would be deleted"), "W169_PREVIEW_WORDS");
+    expectCounts(await service.previewWithdrawal(all, false), 2, 1, "deleted", 3);
+    deepStrictEqual(await state(all), { pending: 2, accepted: 1, withdrawn: 0, steps: 3 });
+    const beforeExtras = await extraState(all);
+    deepStrictEqual(beforeExtras, { full_log: 2, paired: true, pending_pair: false, waiting: 2,
+      learning: true, keep_full_call_log: true, keep_research_record: true });
+    expectEffect(allPreview.report.fullLog, "would_delete", beforeExtras.full_log);
+    expectEffect(allPreview.report.readerPairing, "would_delete", 1);
+    expectEffect(allPreview.report.waitingCopies, "would_delete", beforeExtras.waiting);
+    expectEffect(allPreview.report.learning, "would_delete", 1);
+    assert(allPreview.text.includes("Full call log (2 saved calls): would be deleted.") &&
+      allPreview.text.includes("Your dossier reader pairing: would be ended.") &&
+      allPreview.text.includes("Dossier copies waiting to be read (2): would be erased.") &&
+      allPreview.text.includes("Automatic follow-up learning: would be turned off.") &&
+      allPreview.text.includes("research-record/all/download"), "W169_PREVIEW_EXTRA_EFFECTS");
+    // Change the pending AND full-log counts between preview and confirmation.
+    await proposal(all, "arrived-after-preview"); await logCall(all);
+    const atConfirmation = await extraState(all);
+    const complete = report(await confirm(all, allPreview.code));
+    expectCounts(complete.report, 3, 1, "deleted", 3);
+    assert(complete.text.includes("3 pending contributions were withdrawn") && complete.text.includes("1 accepted contribution remains") &&
+      complete.text.includes("3 saved steps): was deleted") && complete.text.includes("14 days"), "W169_RESULT_WORDS");
+    expectEffect(complete.report.fullLog, "deleted", atConfirmation.full_log);
+    assert(atConfirmation.full_log === 3, "W169_LOG_ARRIVED_AFTER_PREVIEW");
+    expectEffect(complete.report.readerPairing, "deleted", 1);
+    expectEffect(complete.report.waitingCopies, "deleted", atConfirmation.waiting);
+    expectEffect(complete.report.learning, "deleted", 1);
+    assert(complete.text.includes("Full call log (3 saved calls): was deleted.") &&
+      complete.text.includes("Your dossier reader pairing: was ended.") &&
+      complete.text.includes("Dossier copies waiting to be read (2): were erased.") &&
+      complete.text.includes("Automatic follow-up learning: was turned off.") &&
+      complete.text.includes("saved answer preferences") && complete.text.includes("Gemini links stay connected"), "W169_RESULT_EXTRA_EFFECTS");
+    deepStrictEqual(await extraState(all), { full_log: 0, paired: false, pending_pair: false, waiting: 0,
+      learning: false, keep_full_call_log: null, keep_research_record: null });
+    deepStrictEqual(await service.readAnswerPreferences(key(all)), choices);
+    deepStrictEqual(await extraState(foreign), { full_log: 1, paired: true, pending_pair: false, waiting: 1,
+      learning: true, keep_full_call_log: true, keep_research_record: true });
+    throws(() => expectEffect(complete.report.fullLog, "deleted", beforeExtras.full_log));
+    checks.push("w169_full_log_actual_count_pairing_waiting_copies_learning_and_other_account_unchanged");
+    assert((await service.inspect(all)).status === "REVOKED", "W169_CONFIRMATION_DID_NOT_REVOKE");
+    expectCounts(await service.previewWithdrawal(all, false), 0, 1, "none", 0);
+    deepStrictEqual(await state(all), { pending: 0, accepted: 1, withdrawn: 3, steps: 0 });
+    expectCounts(await service.previewWithdrawal(foreign, false), 3, 1, "deleted", 1);
+    // Deliberately wrong receipts: cached preview count, accepted included in withdrawn,
+    // another account counted, and an inflated record count must each fail the same oracle.
+    for (const wrong of [
+      { ...complete.report, pending: allPreview.report.pending },
+      { ...complete.report, pending: 4 },
+      { ...complete.report, pending: 6, accepted: 2 },
+      { ...complete.report, accepted: 0 },
+      { ...complete.report, record: { outcome: "deleted", steps: 4 } },
+    ]) throws(() => expectCounts(wrong, 3, 1, "deleted", 3));
+    checks.push("w169_transaction_counts_preview_changes_foreign_account_and_deliberately_wrong_counts");
+
+    for (const [subject, n] of [[empty, 0], [pending, 1], [shared, 0]] as const) {
+      const before = await preview(subject);
+      expectCounts(before.report, n, 0, "none", 0);
+      assert(!before.text.includes("0 pending contributions") && !before.text.includes("0 accepted contributions") &&
+        !before.text.includes("no saved research record") && !before.text.includes("research-record/all/download"), "W169_PREVIEW_LISTS_ABSENT_ITEMS");
+      for (const effect of [before.report.fullLog, before.report.readerPairing, before.report.waitingCopies, before.report.learning])
+        expectEffect(effect, "none", 0);
+      assert(!/Full call log \(|Your dossier reader pairing:|Dossier cop(?:y|ies) waiting|Automatic follow-up learning:/u.test(before.text),
+        "W169_PREVIEW_NAMES_ABSENT_EXTRA_ITEMS");
+      const after = report(await confirm(subject, before.code));
+      expectCounts(after.report, n, 0, "none", 0);
+      for (const effect of [after.report.fullLog, after.report.readerPairing, after.report.waitingCopies, after.report.learning])
+        expectEffect(effect, "none", 0);
+      assert(!/Full call log \(|Your dossier reader pairing:|Dossier cop(?:y|ies) waiting|Automatic follow-up learning:|research-record\/all\/download/u.test(after.text),
+        "W169_RESULT_NAMES_ABSENT_EXTRA_ITEMS");
+      assert(after.report.sharedCopy === "unknown" && after.text.includes("delete_shared_answer") &&
+        after.text.includes("90 days"), "W169_SHARED_COPY_NOT_ACCOUNT_LINKED");
+    }
+    deepStrictEqual(await extraState(empty), { full_log: 0, paired: false, pending_pair: false, waiting: 0,
+      learning: false, keep_full_call_log: false, keep_research_record: false });
+    assert(vault.list().length === 1, "W169_REVOKE_ERASED_SHARED_COPY");
+    const deleted = await call(shared, { action: "delete_shared_answer", later_inputs: { shareCode: copy.code } });
+    assert(deleted.structuredContent?.sharedAnswerDeleted === true && vault.list().length === 0, "W169_CODE_CANNOT_DELETE_AFTER_REVOKE");
+    checks.push("w169_empty_pending_only_shared_only_and_real_code_deletion_after_revoke");
+
+    const notice = await preview(failureNotice);
+    expectCounts(notice.report, 0, 0, "would_delete", 0);
+    expectCounts(report(await confirm(failureNotice, notice.code)).report, 0, 0, "deleted", 0);
+    checks.push("w169_failure_notice_without_steps_is_a_saved_record");
+    const devPreview = await preview(developer);
+    expectCounts(devPreview.report, 0, 0, "would_keep", 1);
+    const devBefore = await extraState(developer);
+    assert(devBefore.full_log === 1, "W169_DEVELOPER_LOG_FIXTURE");
+    expectEffect(devPreview.report.fullLog, "would_delete", devBefore.full_log);
+    const devAfter = report(await confirm(developer, devPreview.code));
+    expectCounts(devAfter.report, 0, 0, "kept", 1);
+    expectEffect(devAfter.report.fullLog, "deleted", devBefore.full_log);
+    assert(devAfter.text.includes("Full call log (1 saved call): was deleted.") &&
+      (await extraState(developer)).full_log === 0, "W169_DEVELOPER_FULL_LOG_MUST_BE_DELETED");
+    deepStrictEqual(await state(developer), { pending: 0, accepted: 0, withdrawn: 0, steps: 1 });
+    checks.push("w169_developer_record_kept_full_log_deleted_as_previewed");
+
+    // An actual fault in PostgreSQL after the account update and record purge, before withdrawing its proposal.
+    const failedPreview = await preview(failure);
+    const failureExtras = await extraState(failure);
+    expectEffect(failedPreview.report.readerPairing, "would_delete", 1);
+    expectEffect(failedPreview.report.waitingCopies, "would_delete", 1);
+    await admin.query(`CREATE FUNCTION ${SCHEMA}.w169_fail_withdrawal() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'synthetic W169 withdrawal failure'; END $$;
+      CREATE TRIGGER w169_fail_withdrawal BEFORE UPDATE OF status ON ${SCHEMA}.research_contribution_proposals
+      FOR EACH ROW WHEN (NEW.status = 'WITHDRAWN' AND NEW.account_key = '${key(failure)}')
+      EXECUTE FUNCTION ${SCHEMA}.w169_fail_withdrawal()`);
+    try {
+      const result = await confirm(failure, failedPreview.code);
+      assert(result.isError && !result.structuredContent?.withdrawal, "W169_FAILED_TRANSACTION_CLAIMED_SUCCESS");
+      assert((await service.inspect(failure)).status === "ACTIVE", "W169_FAILED_TRANSACTION_REVOKED");
+      expectCounts(await service.previewWithdrawal(failure, false), 1, 0, "deleted", 1);
+      deepStrictEqual(await state(failure), { pending: 1, accepted: 0, withdrawn: 0, steps: 1 });
+      deepStrictEqual(await extraState(failure), failureExtras);
+    } finally {
+      await admin.query(`DROP TRIGGER w169_fail_withdrawal ON ${SCHEMA}.research_contribution_proposals;
+        DROP FUNCTION ${SCHEMA}.w169_fail_withdrawal()`);
+    }
+    checks.push("w169_failed_database_withdrawal_rolls_back_account_record_proposals_and_claims_nothing");
+    const outcomes = await Promise.all([1, 2].map(() => service.revokeWithResult(race,
+      { developer: false, confirmRecordDeletion: true })));
+    const sorted = outcomes.map(result => result.withdrawal).sort((a, b) => a.pending! - b.pending!);
+    expectCounts(sorted[0]!, 0, 0, "none", 0);
+    expectCounts(sorted[1]!, 1, 0, "deleted", 1);
+    expectCounts(await service.previewWithdrawal(foreign, false), 3, 1, "deleted", 1);
+    deepStrictEqual(await state(race), { pending: 0, accepted: 0, withdrawn: 1, steps: 0 });
+    deepStrictEqual(await state(foreign), { pending: 3, accepted: 1, withdrawn: 0, steps: 1 });
+    checks.push("w169_two_database_withdrawals_count_each_pending_contribution_and_record_step_once");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
 /**
  * The public user count on the access role: active accounts made by the start of the count's day outside the owner's
@@ -6456,7 +6756,7 @@ export async function verifyAtlasParticipation(context: {
         "research_contribution_identity_keys", "append_research_full_call_log",
         "expire_research_full_call_log", "valid_research_sign_in_facts",
         "append_research_record", "set_research_record_preference", "note_research_record_failure", "list_research_record",
-        "read_research_record_steps", "delete_research_record",
+        "read_research_record_steps", "delete_research_record", "research_withdrawal_counts",
         ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS,
         "read_atlas_research_requests", "write_atlas_research_request"].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,

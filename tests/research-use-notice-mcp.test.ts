@@ -10,7 +10,6 @@ import {
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
-  ResearchAccessError,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -310,15 +309,7 @@ describe("inspect's next step for an account whose research waits on the notice"
       return connect(surface, subject);
     };
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("developer-research"));
-    // Stand in for the SQL trigger that checks retained steps / the saved preference under the account lock.
-    // The PostgreSQL acceptance exercises that check and deletion against real rows.
-    const revoke = service.revoke.bind(service);
-    const requests = vi.spyOn(service, "revoke").mockImplementation(async (subject, options) => {
-      if (!options?.developer && !options?.confirmRecordDeletion) {
-        throw new ResearchAccessError("RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED", "Confirmation required.");
-      }
-      return revoke(subject, options);
-    });
+    const requests = vi.spyOn(service, "revokeWithResult");
     const [first, second, developer] = await Promise.all([
       connectActive(firstSubject), connectActive(secondSubject), connectActive("developer-research"),
     ]);
@@ -326,10 +317,12 @@ describe("inspect's next step for an account whose research waits on the notice"
       client.callTool({ name: "manage_research_access", arguments: args });
     const warning = await call(first, { action: "revoke" });
     expect(warning.structuredContent).toMatchObject({ ok: false, error: {
-      message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
+      message: expect.stringContaining("If you have a saved research record, you can download it first at https://askrigor.com/atlas/account/research-record/all/download"),
     } });
     const words = textOf(warning);
-    expect(words).toContain("Ask the person whether they want to revoke access and delete the record.");
+    expect(words).toContain("Research record: AskRigor could not establish what would happen to it.");
+    expect(warning.structuredContent).toMatchObject({ withdrawal: { record: { outcome: "unknown", steps: null } } });
+    expect(words).toContain("Ask the person whether they want to revoke access with the consequences above.");
     const code = words.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
     expect(code).toBeDefined();
     expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
@@ -342,8 +335,13 @@ describe("inspect's next step for an account whose research waits on the notice"
     await service.acceptFreeContributor(firstSubject, agreement(V6), "PERSON");
     expect((await call(first, confirm)).isError).toBe(true);
     expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
-    expect((await call(developer, { action: "revoke" })).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
-    expect(requests).toHaveBeenCalledWith("developer-research", { developer: true, confirmRecordDeletion: false });
+    const devPreview = await call(developer, { action: "revoke" });
+    expect(devPreview.structuredContent).toMatchObject({ withdrawal: { phase: "preview" } });
+    const devCode = textOf(devPreview).match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    expect(devCode).toBeDefined();
+    expect((await call(developer, { action: "revoke", later_inputs: { confirmRecordDeletion: devCode } })).structuredContent)
+      .toMatchObject({ access: { status: "REVOKED" }, withdrawal: { phase: "completed" } });
+    expect(requests).toHaveBeenCalledWith("developer-research", { developer: true, confirmRecordDeletion: true });
   });
 
   it("gives a revoked account the step too, and none to the revoke itself", async () => {
@@ -351,7 +349,11 @@ describe("inspect's next step for an account whose research waits on the notice"
     const client = await connect("/mcp", "revoked-next-step");
     await client.callTool({ name: "manage_research_access",
       arguments: { action: "accept_free_contributor", agreement: agreement(V6) } });
-    const revoked = await client.callTool({ name: "manage_research_access", arguments: { action: "revoke" } });
+    const preview = await client.callTool({ name: "manage_research_access", arguments: { action: "revoke" } });
+    const code = textOf(preview).match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    expect(code).toBeDefined();
+    const revoked = await client.callTool({ name: "manage_research_access",
+      arguments: { action: "revoke", later_inputs: { confirmRecordDeletion: code } } });
     expect(revoked.structuredContent).toMatchObject({ access: { status: "REVOKED" } });
     expect(revoked.structuredContent).not.toHaveProperty("next_step");
     expect(JSON.stringify(revoked)).not.toContain(OPT_IN_LABEL);

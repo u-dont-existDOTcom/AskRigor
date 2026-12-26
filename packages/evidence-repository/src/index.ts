@@ -238,6 +238,7 @@ export {
   type ProposalSubmission,
   type SubmitProposalOptions,
   type ResearchAccessView,
+  type ResearchWithdrawal,
   type ResearchContributionProposalKind,
   type ResearchContributionProposalRecord,
   type ResearchContributorAccessServiceOptions,

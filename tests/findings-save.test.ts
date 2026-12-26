@@ -1299,7 +1299,9 @@ describe("finalize_research, save_research_findings and the findings library", (
       await manage(call, subject);
       await manage(call, "auth0|paid", scopes);
       await manage({ ...call, action: "publish_own_dossier" }, subject, scopes);
-      await manage({ ...call, action: "revoke" }, subject, scopes);
+      const invalidRevoke = await manage({ ...call, action: "revoke" }, subject, scopes);
+      expect(invalidRevoke.isError).toBe(true);
+      expect((await service.inspect(subject)).status).toBe("ACTIVE");
       expect(inspectOwn).not.toHaveBeenCalled();
       await manage(call, subject, scopes);
       expect(inspectOwn).toHaveBeenCalledExactlyOnceWith(key, ownerDossier.number, 1);
