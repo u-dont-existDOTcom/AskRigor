@@ -27,4 +27,4 @@ jobs:
           ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags --depth=1 origin "$ASKRIGOR_EXPLORER_BASE"
-          npm run test:run -- tests/w153-markdown-compat.test.ts tests/final-check-panel.test.ts tests/gemini-final-check.test.ts
+          npm run test:run -- tests/w153-markdown-compat.test.ts tests/final-check-panel.test.ts tests/gemini-final-check.test.ts tests/w153-anthropic-wire.test.ts
