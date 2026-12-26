@@ -61,3 +61,38 @@ jobs:
         env:
           DATABASE_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_living_evidence
         run: npm run community-forum:lab-validate && npm run community-forum:acceptance
+
+  w136-evidence:
+    name: W136 one-time synthetic join evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Set up exact Node runtime
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install and build locked dependencies
+        run: npm ci && npm run typecheck
+      - name: Capture synthetic pages and measure joined calls
+        env:
+          W136_PROBE_OUTPUT: /tmp/w136-joined.json
+        run: |
+          node --import tsx scripts/w136-render.mts /tmp/w136-html
+          node scripts/w136-capture.mjs /tmp/w136-html /tmp/w136-pictures
+          npx --no-install vitest run tests/w136-probe.test.ts tests/w136-offers.test.ts
+      - name: Compare the exact accepted base with identical provider-free fixtures
+        run: |
+          base=b9233fa3f8ad6e9655287d23ea1581f3ee3b60db
+          git fetch --no-tags --depth=1 origin "$base"
+          git worktree add --detach "$RUNNER_TEMP/w136-base" "$base"
+          cp tests/w136-probe.test.ts "$RUNNER_TEMP/w136-base/tests/"
+          cd "$RUNNER_TEMP/w136-base"
+          npm ci
+          npm run typecheck
+          W136_PROBE_OUTPUT=/tmp/w136-base.json W136_BASE_ONLY=1 npx --no-install vitest run tests/w136-probe.test.ts
+          node -e 'const fs=require("node:fs"),a=JSON.parse(fs.readFileSync("/tmp/w136-base.json")),b=JSON.parse(fs.readFileSync("/tmp/w136-joined.json")); console.log("W136_COMPARE "+JSON.stringify({base:a.off,joined:b.off,on:b.on,compared:Object.keys(a.snapshots).length,different:Object.keys(a.snapshots).filter(k=>JSON.stringify(a.snapshots[k])!==JSON.stringify(b.snapshots[k]))}));'
