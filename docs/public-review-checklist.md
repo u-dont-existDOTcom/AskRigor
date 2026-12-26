@@ -694,3 +694,6 @@ execution steps are:
 7. Reconcile each portal-only state in
    `docs/public-submission-packet-v0.1.0.json` from direct evidence before
    submission; repository files alone do not prove portal completion.
+
+
+W129 source candidate: before release check the complete approved self-test guide against its fixture, all 21 notes and return links, table at 375 and 1280 CSS pixels, the distinct safety section before Steps, exact paper and timed-video hrefs, and the three contextual links. The link at the end of an answer belongs only to eligible first looks; no test for exclusions or unknown onset/offset, and only a reason for slow aims. The model's execution of these instructions is not established by the deterministic check.
