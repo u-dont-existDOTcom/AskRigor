@@ -129,7 +129,7 @@ describe("W146 literal comment leads", () => {
     const view = compactYoutubeAuditForMcp(start, 40_000, "bounded");
     expect(view.sample).toBeUndefined();
     expect(view.records_returned_for_analysis).toBe(0);
-    expect(view.next_call).toEqual({ later_inputs: { comment_search_words: words } });
+    expect(view.next_call).toEqual({ comment_search_words: words });
     expect(view.targeted_comments).toMatchObject({ matched: 1, shown: 0, matches: [] });
     const next = await auditYoutubeVideoCommunity({ continuation_token: start.continuation_token, comment_search_words: words }, config, { now, dependencies: d });
     expect(next.targeted_comments).toMatchObject({ readable_inspected: 1, matched: 1, matched_so_far: 2, matches: expect.arrayContaining([expect.objectContaining({ id: "earlier" }), expect.objectContaining({ id: "later" })]) });

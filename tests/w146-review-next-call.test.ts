@@ -10,7 +10,7 @@ it("W146 review 3 — continuation appears once and words and deferred counts fi
   const huge = "x".repeat(25_000);
   for (const view of [compactYoutubeAuditForMcp({...start,continuation_token:huge},40_000,"bounded"),boundYoutubeAuditForAction({...start,continuation_token:huge},40_000)]) {
     expect(view.continuation_token).toBe(huge);
-    expect(view.next_call).toMatchObject({later_inputs:{comment_search_words:words}});
+    expect(view.next_call).toMatchObject({comment_search_words:words});
     expect(view.next_call).not.toHaveProperty("continuation_token");
     expect(view.targeted_comments).toMatchObject({matched:1,shown:0,matches:[]});
     expect(JSON.stringify(view.next_call)).not.toContain(huge);
