@@ -864,6 +864,7 @@ export interface ResearchContributorToolOptions {
    */
   healthDeclaration?: (accountKey: string, devAccount: boolean) => boolean;
   contextAndSellerTrial?: (accountKey: string, devAccount: boolean) => boolean;
+  contextAndSellerShort?: (accountKey: string, devAccount: boolean) => boolean;
 }
 
 export interface ResearchMapOptions {
@@ -1776,7 +1777,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first,
           extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true
             ? extra?.contextComparisonApplies : undefined,
-          extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true);
+          extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true,
+          extra?.surface !== "action" && options.contextAndSellerShort?.(accountKey, devAccount) === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3152,6 +3154,7 @@ async function planResearchAction(
   sourceFirst?: SourceFirst,
   contextComparisonApplies?: boolean,
   contextSellerTrial = false,
+  contextSellerShort = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3292,7 +3295,7 @@ async function planResearchAction(
   const resultWithHeld = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
     held?: AskRigorHolds): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied");
+      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied", contextSellerShort);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
@@ -3318,7 +3321,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: contextTask === undefined ? result : { ...result, context_task: contextTask },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied", contextSellerShort)}${step === undefined ? "" : ` ${step}`}` +
           (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry +
           (contextReminder === undefined ? "" : " " + contextReminder),
         ...(held === undefined ? {} : { askrigor_holds: held }),

@@ -2,6 +2,13 @@ import { z } from "zod";
 import { displayedProse, visibleText, NOT_PROSE } from "./displayed-prose.js";
 import { SIZEINCONTEXTOFALTERNATIVES, NAMEDSELLERRECORDCHECK } from "./context-and-seller-rules.js";
 
+// W177: these are the entire short arm. The AI decides applicability; the server never
+// infers a seller search or a meaningful comparison from the person's words.
+export const SHORT_SELLER_GUIDANCE =
+  "After checking official records for a named seller, brand or maker, say which records and what you found. If absence could look like proof of safety, explain why once: public records may omit inspection findings.";
+export const SHORT_CONTEXT_GUIDANCE =
+  "Give the relevant size if you can. If comparing causes or options matters and you found nothing on a common measure, say so once and leave it unranked.";
+
 export const CONTEXT_AND_SELLER_SECTION = "context_and_seller_trial";
 export const CONTEXT_AND_SELLER_REMINDER =
   'Before choosing research or giving health-product advice, load the additional context and named-seller instructions ' +
