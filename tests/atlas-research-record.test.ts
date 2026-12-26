@@ -31,10 +31,6 @@ function step(number: number): ResearchRecordStep {
     } }, cut: number === 3 };
 }
 
-function projectedFixtureRow(row: ResearchRecordStep): ResearchRecordStep {
-  return row.cut ? { ...row, arguments: {}, result: { omitted: "incomplete_full_call_payload" } } : row;
-}
-
 function deleteFields(body: string, action: string) {
   const form = body.split(`action="${action}"`)[1]?.split("</form>")[0] ?? "";
   const snapshot = form.match(/name="snapshot" value="([a-f0-9]{64})"/u)?.[1];
@@ -132,9 +128,9 @@ describe("the signed-in Atlas research record", () => {
     const { body } = await f.get("/atlas/account", f.cookie);
     expect(body.replace(/\s+/gu, " ")).toContain(
       "Save what your app sends to each AskRigor tool and what the tool returns, including private details. " +
-      "Results of YouTube tools are never kept, here or in the call log. In structured inputs, YouTube video and channel IDs, " +
-      "video addresses, page markers and YouTube receipts are replaced with fingerprints. Your AI’s search words and notes stay, " +
-      "even if they contain a video address or ID. You cannot use a fingerprint to make the same tool call again. AskRigor keeps your record until you delete it" +
+      "Results of YouTube tools are never kept, here or in the call log. When a step names a YouTube video, a channel or a page of results in a tool's fields, " +
+      "AskRigor keeps a code in its place that can't be turned back into the original. It does the same with tool receipts that can identify a video. " +
+      "Your AI’s search words and notes stay, even if they contain a video address or ID. You cannot pick up such a step again from the saved record. AskRigor keeps your record until you delete it" +
       (dev ? ". Revoking research access stops recording and keeps your saved steps."
         : " or revoke research access. Revoking research access deletes your saved steps."));
   });
@@ -223,7 +219,7 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("content-type")).toMatch(/^text\/plain; charset=utf-8$/u);
     const data = decodeResearchRecordAttachment(download.body);
     verifyResearchRecordDownload(data);
-    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped)!.map(projectedFixtureRow) });
+    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped)! });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 151");
   });
 
@@ -293,7 +289,7 @@ describe("the signed-in Atlas research record", () => {
     expect(next.body).not.toContain("East question?");
     const download = await f.get(`${path}/download`, f.cookie);
     const data = decodeResearchRecordAttachment(download.body);
-    expect(data.steps).toEqual(ungrouped.map(projectedFixtureRow));
+    expect(data.steps).toEqual(ungrouped);
     expect(data.stepCount).toBe(ungrouped.length);
     expect(data.registrationDividers).toEqual([
       { id: first.id, receivedAt: stamp, app: "chatgpt", question: "East question?", afterStepCount: 0 },
@@ -339,7 +335,7 @@ describe("the signed-in Atlas research record", () => {
       expect(response.headers.get("content-disposition")).toContain("attachment");
       const data = decodeResearchRecordAttachment(body);
       expect(data.steps.map((row) => row.id)).toEqual(["9", "1", "2", "3", "4", "5", "6", "7", "8", "11"]);
-      expect(data.steps[3]).toEqual(projectedFixtureRow(shared));
+      expect(data.steps[3]).toEqual(shared);
       expect(data).toMatchObject({ research: "all", stepCount: 10, notices: [
         { day: "2026-10-26", kind: "failed", count: 3 }, { day: "2026-10-25", kind: "cut", count: 1 },
       ] });
@@ -411,7 +407,7 @@ describe("the signed-in Atlas research record", () => {
     expect(Buffer.byteLength(machine)).toBe(Number(trailer![1]));
     const raw = JSON.parse(machine);
     verifyResearchRecordDownload(raw);
-    expect(raw.steps).toEqual(rows.map(projectedFixtureRow));
+    expect(raw.steps).toEqual(rows);
     expect(decodeResearchRecordAttachment(Buffer.from(body))).toEqual(raw);
   });
 
