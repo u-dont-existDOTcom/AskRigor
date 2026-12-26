@@ -136,6 +136,9 @@ describe("AskRigor public site", () => {
 
   it("shows current app availability, the account, public sharing and permissions before setup", async () => {
     const add = await pageHtml("site/add/index.html");
+    expect(add).toContain('<h2 id="first">The first time you use it</h2>\n' +
+      '      <p>You need an AskRigor account as well as your AI app\'s account. You\'ll sign in and choose how your research is used.</p>\n' +
+      '      <p>If you use AskRigor for free, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p>');
     const firstStep = add.indexOf('<section aria-labelledby="claude">');
     expect(firstStep).toBeGreaterThan(0);
     const opening = add.slice(add.indexOf('<main id="content"'), firstStep);
@@ -485,7 +488,8 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 24, 2026");
+    expect(privacy).toContain("Effective December 27, 2026");
+    expect(privacy).toContain("the page names that source instead of the warning. When a source confirms such a claim, AskRigor also keeps the source's link, the name, and privately the exact words that confirm it. It deletes those words and the name 90 days after that check is replaced or withdrawn.");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -522,7 +526,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 24, 2026");
+    expect(privacy).toContain("Effective December 27, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -531,7 +535,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 24, 2026",
+      "Effective December 27, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -700,7 +704,7 @@ describe("AskRigor public site", () => {
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 24, 2026",
+      "Effective December 27, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [

@@ -48,8 +48,6 @@ import {
   mcpHandshakeDiagnosticsAreEnabled,
   parseTrustedClientIpHeader,
   PRIVATE_ORCHESTRATION_CONCURRENCY_LIMIT,
-  ACCOUNT_MCP_CONCURRENCY_LIMIT,
-  ACCOUNT_RATE_LIMIT,
   BEARER_MCP_CONCURRENCY_LIMIT,
   PRIVATE_ORCHESTRATION_RATE_LIMIT,
   privateResearchOrchestrationApiKeyFromEnv,
@@ -94,13 +92,14 @@ import { createDefaultActionRoutes } from "./lessons/runtime.js";
 import {
   addressLimitKey,
   createConcurrencyLimiter,
-  createKeyedConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp,
   type ConcurrencyLimiter,
   type TokenBucketLimiter,
   type TrustedClientIpHeader
 } from "./rate-limit.js";
+import { createAccountKindCache, createAccountRequestLimiter, type AccountRequestLimiter,
+  type AccountKind, type LimitRefusal } from "./account-request-limit.js";
 import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
 import {
   type RunningVersions,
@@ -313,7 +312,7 @@ export interface AskRigorHttpServerOptions {
   trustedClientIpHeader?: TrustedClientIpHeader;
   rateLimiter?: TokenBucketLimiter;
   /** Counts the MCP requests of a signed-in account; `rateLimiter` counts the others by address. */
-  accountRateLimiter?: TokenBucketLimiter;
+  accountRequestLimiter?: AccountRequestLimiter;
   /** Slots for requests that carry a bearer token; `concurrencyLimiter` holds the others. */
   bearerConcurrencyLimiter?: ConcurrencyLimiter;
   concurrencyLimiter?: ConcurrencyLimiter;
@@ -470,12 +469,11 @@ export function createAskRigorHttpServer(
   const trustedClientIpHeader = options.trustedClientIpHeader ??
     parseTrustedClientIpHeader();
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
-  const accountRateLimiter = options.accountRateLimiter ?? createTokenBucketLimiter(ACCOUNT_RATE_LIMIT);
+  const accountRequestLimiter = options.accountRequestLimiter ?? createAccountRequestLimiter();
   const concurrencyLimiter = options.concurrencyLimiter ??
     createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
   const bearerConcurrencyLimiter = options.bearerConcurrencyLimiter ??
     createConcurrencyLimiter(BEARER_MCP_CONCURRENCY_LIMIT);
-  const accountConcurrencyLimiter = createKeyedConcurrencyLimiter(ACCOUNT_MCP_CONCURRENCY_LIMIT);
   const mcpHandshakeDiagnosticsEnabled =
     options.mcpHandshakeDiagnosticsEnabled ??
     mcpHandshakeDiagnosticsAreEnabled();
@@ -584,6 +582,21 @@ export function createAskRigorHttpServer(
           // owner's standing instruction of 6 November 2026; no other account does.
           ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
         }));
+  const accountKinds = createAccountKindCache({
+    // switch: account-request-limits
+    isDev: key => isDevAccount(key, devAccountKeysFromEnv()),
+    readPaid: key => researchContributorAccessService?.hasActivePaidPrivateAccess(key) ?? Promise.resolve(false),
+  });
+  const kindFor = (subject: string): { kind: AccountKind; confirmedFree: boolean } => {
+    try {
+      const key = researchContributorAccessService?.accountKeyForSubject(subject);
+      if (key !== undefined) {
+        const kind = accountKinds.kind(key);
+        return { kind, confirmedFree: kind === "free" && accountKinds.confirmedFree(key) };
+      }
+    } catch { /* The free allowance is the fallback, not a known entitlement. */ }
+    return { kind: "free", confirmedFree: false };
+  };
   // The answers the free-use notice takes at sign-in, each token once (owner answer 419a, migration 0044): AskRigor's
   // terms page and Gemini's sign-in keep them in the same table.
   const termsPageAnswers = options.termsPageAnswers ?? researchAccessStore?.termsPageAnswers();
@@ -922,15 +935,21 @@ export function createAskRigorHttpServer(
     // A request with a bearer token is counted after its sign-in is checked: by account when the sign-in is accepted,
     // by address when it isn't. Its slot is taken first, so checking tokens stays bounded too.
     const carriesBearer = request.headers.authorization !== undefined;
-    const withinAddressLimit = () => rateLimiter.consume(resolveClientIp(request, trustedClientIpHeader));
-    if (!carriesBearer && !withinAddressLimit()) {
-      writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
-      return;
+    const addressWait = () => {
+      const key = resolveClientIp(request, trustedClientIpHeader);
+      return rateLimiter.consumeWithRetry?.(key) ?? (rateLimiter.consume(key) ? 0 : 60);
+    };
+    if (!carriesBearer) {
+      const wait = addressWait();
+      if (wait > 0) {
+        writeMcpLimitRefusal(response, { reason: "rate", retryAfterSeconds: wait }, "address");
+        return;
+      }
     }
 
     let releasePermit = (carriesBearer ? bearerConcurrencyLimiter : concurrencyLimiter).tryAcquire();
     if (releasePermit === undefined) {
-      writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+      writeMcpLimitRefusal(response, { reason: "concurrency", retryAfterSeconds: 2 });
       return;
     }
 
@@ -950,29 +969,29 @@ export function createAskRigorHttpServer(
         const account = signIn?.state === "accepted"
           ? (request as IncomingMessage & { auth?: AuthInfo }).auth?.extra?.subject
           : undefined;
-        const allowed = typeof account === "string" && account.length > 0
-          ? accountRateLimiter.consume(account)
-          : withinAddressLimit();
-        if (!allowed) {
-          writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
-          return;
-        }
         if (typeof account !== "string" || account.length === 0) {
+          const wait = addressWait();
+          if (wait > 0) {
+            writeMcpLimitRefusal(response, { reason: "rate", retryAfterSeconds: wait }, "address");
+            return;
+          }
           // The bearer pool bounds authentication itself, not the anonymous work after a refusal.
           const publicPermit = concurrencyLimiter.tryAcquire();
           if (publicPermit === undefined) {
-            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            writeMcpLimitRefusal(response, { reason: "concurrency", retryAfterSeconds: 2 });
             return;
           }
           const releaseBearer = releasePermit;
           releasePermit = publicPermit;
           releaseBearer();
         } else {
-          releaseAccountPermit = accountConcurrencyLimiter.tryAcquire(account);
-          if (releaseAccountPermit === undefined) {
-            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+          const classification = kindFor(account);
+          const admission = accountRequestLimiter.admit(account, classification.kind);
+          if (!("release" in admission)) {
+            writeMcpLimitRefusal(response, admission, "account", classification.confirmedFree);
             return;
           }
+          releaseAccountPermit = admission.release;
         }
       }
 
@@ -1503,7 +1522,7 @@ function retainRequestErrorListenerUntilClose(request: IncomingMessage): void {
 
 function applyMcpCorsHeaders(response: ServerResponse, origin: string): void {
   response.setHeader("access-control-allow-origin", origin);
-  response.setHeader("access-control-expose-headers", "MCP-Session-Id");
+  response.setHeader("access-control-expose-headers", "MCP-Session-Id, Retry-After");
   response.setHeader("vary", "Origin");
 }
 
@@ -1522,6 +1541,31 @@ function writeMcpCorsPreflight(response: ServerResponse): void {
     "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
   );
   response.writeHead(204).end();
+}
+
+function writeMcpLimitRefusal(response: ServerResponse, refusal: LimitRefusal, scope?: "account" | "address",
+  confirmedFree = false): void {
+  const { reason, retryAfterSeconds } = refusal;
+  const seconds = retryAfterSeconds === 1 ? "1 second" : `${retryAfterSeconds} seconds`;
+  const beginning = reason === "concurrency" ? "Too many requests are running at once."
+    : reason === "day" ? "This account has reached its daily request limit."
+    : `Too many requests from this ${scope}.`;
+  const message = `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.` +
+    (scope === "account" && confirmedFree && reason !== "day"
+      ? " With free AskRigor use, one AskRigor chat can run at a time. If another is running, tell the person to let it finish first."
+      : "");
+  const busy = reason === "concurrency";
+  response.writeHead(busy ? 503 : 429, {
+    "content-type": "application/json",
+    connection: "close",
+    "retry-after": String(retryAfterSeconds),
+  });
+  response.end(JSON.stringify({
+    jsonrpc: "2.0",
+    error: { code: -32000, message: busy ? "concurrency_limit_exceeded" : "rate_limit_exceeded",
+      data: { message, retryAfterSeconds } },
+    id: null,
+  }));
 }
 
 function writeJsonRpcError(
