@@ -71,7 +71,7 @@ export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], n
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details.
-Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, what your AI asked and the time. AskRigor keeps your record
+Results of YouTube tools are never kept, here or in the call log. In structured inputs, YouTube video and channel IDs, video addresses, page markers and YouTube receipts are replaced with fingerprints. Your AI’s search words and notes stay, even if they contain a video address or ID. You cannot use a fingerprint to make the same tool call again. AskRigor keeps your record
 until you delete it${isDevAccount ? ". Revoking research access stops recording and keeps your saved steps."
       : " or revoke research access. Revoking research access deletes your saved steps."}
 Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>

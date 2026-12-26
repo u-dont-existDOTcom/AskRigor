@@ -1754,7 +1754,7 @@ ${view.failedSearches.enabled ? html`<option value="on" selected>On</option><opt
 ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/account/keep-full-call-log">
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
-<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
+<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. The same fingerprint rule as in My research record applies to the structured inputs. Search words stay. Turning this off deletes it.</p>
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
 ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`

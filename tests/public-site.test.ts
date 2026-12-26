@@ -461,11 +461,10 @@ describe("AskRigor public site", () => {
       "does not contain raw comment or reply text",
       "Apart from the full call log and the research record of an account that has them on, AskRigor’s application and " +
         "reverse proxy do not log YouTube queries, URLs, identifiers, comment text, request or response bodies, provider " +
-        "bodies, or credentials. Those two keep what the AI asked a YouTube tool, such as search words, a video’s address " +
-        "and a page marker, and never what YouTube returned. A receipt that AskRigor issued for what it read, when an AI " +
-        "sends it back in a later step, is kept with that step: it can hold video and channel IDs, counts and status codes " +
-        "and, for a product audit or survey, the product name the AI supplied, with no YouTube titles, channel names or " +
-        "comment text."
+        "bodies, or credentials. Those two keep the AI’s search words and notes, and never what YouTube returned to a YouTube tool. " +
+        "Where a structured input calls for a YouTube video or channel ID, video address, page marker or YouTube receipt, AskRigor keeps a fingerprint instead of the original value. " +
+        "The fingerprint is specific to the account and cannot be used to recover the original value or continue a search from that value. " +
+        "If the AI includes an address or ID in its search words or a note, that text stays. Earlier daily research-record copies can retain the original values for up to 14 days when daily copies succeed; a failed copy can extend that time."
     ]) expect(privacy).toContain(fragment);
 
     const terms = await pageHtml("site/terms/index.html");

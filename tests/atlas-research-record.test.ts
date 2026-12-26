@@ -128,8 +128,9 @@ describe("the signed-in Atlas research record", () => {
     const { body } = await f.get("/atlas/account", f.cookie);
     expect(body.replace(/\s+/gu, " ")).toContain(
       "Save what your app sends to each AskRigor tool and what the tool returns, including private details. " +
-      "Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, " +
-      "what your AI asked and the time. AskRigor keeps your record until you delete it" +
+      "Results of YouTube tools are never kept, here or in the call log. In structured inputs, YouTube video and channel IDs, " +
+      "video addresses, page markers and YouTube receipts are replaced with fingerprints. Your AI’s search words and notes stay, " +
+      "even if they contain a video address or ID. You cannot use a fingerprint to make the same tool call again. AskRigor keeps your record until you delete it" +
       (dev ? ". Revoking research access stops recording and keeps your saved steps."
         : " or revoke research access. Revoking research access deletes your saved steps."));
   });
