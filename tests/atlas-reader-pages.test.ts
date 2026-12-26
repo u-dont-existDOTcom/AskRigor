@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AtlasClaimSourceRecord, AtlasPersonReading, AtlasPersonRemoval } from "@askrigor/evidence-repository";
 
 import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
@@ -12,6 +12,7 @@ import {
   ATLAS_READER_TEXTS,
   atlasReaderText,
   readerFindingDigest,
+  readerEvidenceDigest,
   readerTextProblems,
   type AtlasReaderText,
 } from "../apps/research-mcp/src/atlas/reader-texts.js";
@@ -178,6 +179,12 @@ const markedRule: PersonRule = text => text === MARKED_SENTENCE
   ? "person|coi|-|-|-|n|n|n|-|Dr Invented Qevrano" : undefined;
 
 describe("withReaderTexts", () => {
+  // This is a test projection, not an authorization to bind a shipped text. The owner must run the offline
+  // rebind script against the exact corrected public projection; no production evidence digest is supplied by tests.
+  const boundText = ATLAS_READER_TEXTS["P-1251"]!;
+  const savedEvidence = boundText.evidenceDigest;
+  beforeAll(() => { boundText.evidenceDigest = readerEvidenceDigest(BOUND_READER); });
+  afterAll(() => { if (savedEvidence === undefined) delete boundText.evidenceDigest; else boundText.evidenceDigest = savedEvidence; });
   it("attaches a written text to each finding in a model, and nothing else changes", () => {
     const shown = BOUND_READER;
     const model = { finding: shown, siblings: [finding()], participation: null };
@@ -248,7 +255,7 @@ describe("withReaderTexts", () => {
       // Give this invented finding an otherwise eligible text. No shipped wording or binding is changed.
       const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
       expect(catalog[raw.publicationNumber]).toBeUndefined();
-      const bound = { ...READER, findingDigest: readerFindingDigest(raw) };
+      const bound = { ...READER, findingDigest: readerFindingDigest(raw), evidenceDigest: readerEvidenceDigest(raw) };
       catalog[raw.publicationNumber] = bound;
       try {
         expect(withReaderTexts({ finding: plainView(raw) }).finding.reader).toBe(bound);
@@ -269,7 +276,7 @@ describe("withReaderTexts", () => {
           verdict: "unverified", label: "organization", checkedByReviewers: true,
         });
         // Even if the binding matches the checked projection (including its decorated claim), the mark forbids attachment.
-        const matching = { ...bound, findingDigest: readerFindingDigest(shown) };
+        const matching = { ...bound, findingDigest: readerFindingDigest(shown), evidenceDigest: readerEvidenceDigest(shown) };
         catalog[raw.publicationNumber] = matching;
         expect(atlasReaderText(shown)).toBe(matching);
         expect(withReaderTexts({ finding: { ...shown, reader: matching } }).finding.reader).toBeUndefined();
@@ -311,7 +318,7 @@ describe("withReaderTexts", () => {
         .finding.reader).toBeUndefined();
     });
 
-  it("keeps the correction link, correction and retraction notices, and contested status with a plain reader text", () => {
+  it("withholds the summary over a retracted trial, preserving correction links and research notices", () => {
     const raw: ShownFinding = { ...BOUND_READER,
       status: { kind: "contested", atlasNumber: "F-1001", checkedOn: "2026-11-30" },
       research: [{ ...researchSource("Invented corrected trial", [quoteLine("One result was corrected.")]),
@@ -320,12 +327,49 @@ describe("withReaderTexts", () => {
     const shown = plainView(raw);
     const before = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
     const after = readerPage(shown);
-    expect(after).toContain(escaped(ATLAS_READER_TEXTS["P-1251"]!.title));
+    expect(after).not.toContain(escaped(ATLAS_READER_TEXTS["P-1251"]!.title));
     for (const text of ['class="person-dispute"', 'class="status status-contested"',
       "This paper has been corrected or updated since it was published.", "This paper has been retracted."]) {
       expect(before).toContain(text);
       expect(after).toContain(text);
     }
+  });
+
+  it("covers all recorded counts, groups, follow-up, direction and source identity, including a lost number", () => {
+    const n = { outcome: "Flares", better: "fewer" as const, option: "Invented medicine", optionEvents: 5,
+      optionTotal: 40, comparator: "Dummy", comparatorEvents: 12, comparatorTotal: 41, followUp: "Four weeks",
+      harmsNoneFound: false, source: BOUND_READER.sources[0]! };
+    const raw = { ...BOUND_READER, numbers: [n] };
+    const saved = boundText.evidenceDigest;
+    boundText.evidenceDigest = readerEvidenceDigest(raw);
+    try {
+      expect(atlasReaderText(raw)).toBe(boundText);
+      for (const changed of [{ ...raw, numbers: [] },
+        ...[{ optionEvents: 12, comparatorEvents: 5 }, { optionTotal: 41 }, { followUp: "Six weeks" },
+          { better: "more" as const }, { option: "Other medicine" }, { outcome: "Other outcome" },
+          { source: null }, { harmsNoneFound: true }].map(change => ({ ...raw, numbers: [{ ...n, ...change }] }))]) {
+        expect(readerFindingDigest(changed)).toBe(boundText.findingDigest);
+        expect(atlasReaderText(changed)).toBeUndefined();
+      }
+    } finally { if (saved === undefined) delete boundText.evidenceDigest; else boundText.evidenceDigest = saved; }
+  });
+
+  it.each(["corrected_or_updated", "expression_of_concern"] as const)("puts a %s notice under the title unless the text is newer", status => {
+    const source = BOUND_READER.sources[0]!;
+    const notice = status === "corrected_or_updated" ? "One of the papers behind this summary has been corrected or updated since. The summary hasn&#39;t been checked again."
+      : "The journal has raised concerns about one of the papers behind this summary.";
+    for (const day of [undefined, boundText.written, "2099-01-01", "2000-01-01"]) {
+      const raw = { ...BOUND_READER, sources: [{ ...source, retraction: status, retractionRecordedOn: day }, ...BOUND_READER.sources.slice(1)] };
+      const html = readerPage(raw);
+      expect(html).toContain(escaped(boundText.title));
+      if (day === "2000-01-01") expect(html).not.toContain(notice);
+      else {
+        expect(html).toContain(notice);
+        expect(html.indexOf(notice)).toBeGreaterThan(html.indexOf('<h1 class="takeaway">'));
+        expect(html.indexOf(notice)).toBeLessThan(html.indexOf('id="glance"'));
+      }
+    }
+    expect(atlasReaderText({ ...BOUND_READER, sources: [{ ...source, retraction: "retracted" }, ...BOUND_READER.sources.slice(1)] })).toBeUndefined();
   });
 
   it("removes a previously attached reader text when a changed finding is read again", () => {
@@ -345,6 +389,8 @@ describe("withReaderTexts", () => {
   it.each([
     ["claim", { claim: "The corrected claim is a different finding." }],
     ["certainty", { certainty: "low" }],
+    ["question", { question: "A different question?" }],
+    ["population", { appliesTo: "A different population." }],
     ["dropped source", { sources: BOUND_READER.sources.slice(1) }],
     ["added source", { sources: [...BOUND_READER.sources, ...finding().sources] }],
   ] as const)("falls back on the page and list after a changed %s, even on a previously attached model", (_name, change) => {
@@ -388,8 +434,12 @@ describe("withReaderTexts", () => {
     const shown = finding(record as Partial<ShownFinding>);
     const text = ATLAS_READER_TEXTS[record.publicationNumber]!;
     expect(text.findingDigest).toBe(readerFindingDigest(shown));
-    expect(readerPage(shown)).toContain(escaped(text.title));
-    expect(readerList(shown)).toContain(escaped(text.title));
+    const prior = text.evidenceDigest;
+    text.evidenceDigest = readerEvidenceDigest(shown);
+    try {
+      expect(readerPage(shown)).toContain(escaped(text.title));
+      expect(readerList(shown)).toContain(escaped(text.title));
+    } finally { if (prior === undefined) delete text.evidenceDigest; else text.evidenceDigest = prior; }
   });
 
   it("is off unless ASKRIGOR_ATLAS_READER_PAGES is enabled", () => {
@@ -853,7 +903,7 @@ describe("W76 point 3: optional certainty object", () => {
   it("never exposes the object from a stale or marked personal reading, including a re-walk", () => {
     const raw = finding({ publicationNumber: "P-971076", whyNotUsual: MARKED_SENTENCE });
     const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
-    const bound = { ...scoped, findingDigest: readerFindingDigest(raw) };
+    const bound = { ...scoped, findingDigest: readerFindingDigest(raw), evidenceDigest: readerEvidenceDigest(raw) };
     catalog[raw.publicationNumber] = bound;
     try {
       expect(readerPage(plainView(raw))).toContain(scope);

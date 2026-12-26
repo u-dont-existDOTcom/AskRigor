@@ -20,7 +20,7 @@ import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { loadAtlasFinding, loadAtlasFindings, loadAtlasSearchIndex, searchAtlasIndex, withReaderTexts } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
-import { ATLAS_READER_TEXTS, readerFindingDigest, readerSummaryKey, readerSummarySentences, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
+import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, readerSummaryKey, readerSummarySentences, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
 import { PERSON_LEFT_OUT, personContextKeys, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { AtlasPersonReadingWorker, createPersonReader, reconcileAtlasPersonRemovals } from "../apps/research-mcp/src/atlas/person-reading.js";
@@ -811,7 +811,7 @@ describe("W113 summary report", () => {
       log: () => undefined }).pass();
     const publicationNumber = numbers.plain!;
     const finding = (await loadAtlasFinding(source, publicationNumber))!.finding;
-    const summary: AtlasReaderText = { findingDigest: readerFindingDigest(finding), title: "A synthetic summary",
+    const summary: AtlasReaderText = { findingDigest: readerFindingDigest(finding), evidenceDigest: readerEvidenceDigest(finding), title: "A synthetic summary",
       question: "What happened?", howMuch: shared, howSureWhy: "A small study.", who: "Adults.",
       studied: "An invented study.", means: "Les résultats sont incertains.", wouldChange: "A better study.",
       numbersFrom: ["doi:10.5555/invented"], written: "2026-12-01", checkedBy: "A synthetic fixture." };

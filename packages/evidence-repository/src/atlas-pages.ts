@@ -155,6 +155,7 @@ export interface AtlasPageFindingSource {
   year: number | null;
   /** Owner answers 252a and 255a: the retraction status that check read; null when none is known. */
   retraction: string | null;
+  retractionRecordedOn?: string;
 }
 
 /** Another publication the pages show from the same card as a named one, by number only. */
@@ -392,7 +393,7 @@ export function atlasPageFindingsOf(
   state: AtlasState,
   atlasNumbers: readonly string[],
   dates: ReadonlyMap<string, { acceptedOn: string | null; recheckedOn: string | null }>,
-  checks: ReadonlyMap<string, { title: string | null; year: number | null; retraction?: string | null }> = new Map(),
+  checks: ReadonlyMap<string, { title: string | null; year: number | null; retraction?: string | null; retractionRecordedOn?: string }> = new Map(),
 ): AtlasPageFinding[] {
   const wanted = new Set(atlasNumbers);
   const seeds = state.findings.filter((finding) => wanted.has(finding.publicNumber) && finding.versions.length > 0);
@@ -413,7 +414,8 @@ export function atlasPageFindingsOf(
           left.value.localeCompare(right.value));
       const checked = checks.get(familyId);
       return identifiers.length === 0 ? []
-        : [{ identifiers, title: checked?.title ?? null, year: checked?.year ?? null, retraction: checked?.retraction ?? null }];
+        : [{ identifiers, title: checked?.title ?? null, year: checked?.year ?? null, retraction: checked?.retraction ?? null,
+          ...(checked?.retractionRecordedOn === undefined ? {} : { retractionRecordedOn: checked.retractionRecordedOn }) }];
     });
     const live = state.links.filter((link) => !link.withdrawn);
     const contradicts = live
@@ -508,7 +510,7 @@ function publicationsSql(order: "published" | "changed"): string {
 
 // The title and year each source family's newest public-record check read.
 const SOURCE_CHECKS_SQL = `SELECT DISTINCT ON (checked.source_family_id) checked.source_family_id, checked.title,
-       checked.published_year, checked.retraction_status
+       checked.published_year, checked.retraction_status, checked.checked_at
   FROM atlas_source_checks checked
  WHERE checked.source_family_id = ANY($1::uuid[])
  ORDER BY checked.source_family_id, checked.checked_at DESC, checked.inserted_at DESC`;
@@ -728,16 +730,18 @@ function postgresReads(client: PoolClient): AtlasPageReads {
         }));
         const familyIds = [...new Set(state.findings.flatMap(({ versions }) =>
           (versions.at(-1)?.bindings ?? []).map(({ familyId }) => familyId)))];
-        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null }>();
+        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; retractionRecordedOn?: string }>();
         if (familyIds.length > 0) {
           const checked = await client.query<{ source_family_id: string; title: string | null; published_year: number | null;
-            retraction_status: string | null }>(
+            retraction_status: string | null; checked_at: Date | string }>(
             SOURCE_CHECKS_SQL,
             [familyIds],
           );
           for (const row of checked.rows) {
             checks.set(row.source_family_id, { title: row.title, year: row.published_year === null ? null : Number(row.published_year),
-              retraction: row.retraction_status });
+              retraction: row.retraction_status,
+              ...(row.retraction_status !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(row.retraction_status)
+                ? { retractionRecordedOn: instant(row.checked_at).slice(0, 10) } : {}) });
           }
         }
         findings.push(...atlasPageFindingsOf(state, chunk, dates, checks));
@@ -1133,11 +1137,13 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           dates.set(number, dated);
         }
         // Each family's newest check, as the PostgreSQL read orders them.
-        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; at: number }>();
+        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; at: number; retractionRecordedOn?: string }>();
         for (const { familyId, check } of rows?.sourceChecks ?? []) {
           const at = Date.parse(check.checkedAt);
           if ((checks.get(familyId)?.at ?? -Infinity) <= at) {
-            checks.set(familyId, { title: check.title, year: check.publishedYear, retraction: check.retractionStatus, at });
+            checks.set(familyId, { title: check.title, year: check.publishedYear, retraction: check.retractionStatus, at,
+              ...(check.retractionStatus !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(check.retractionStatus)
+                ? { retractionRecordedOn: instant(check.checkedAt).slice(0, 10) } : {}) });
           }
         }
         return atlasPageFindingsOf(state, atlasNumbers, dates, checks);

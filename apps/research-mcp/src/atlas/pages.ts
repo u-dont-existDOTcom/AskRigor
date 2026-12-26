@@ -56,7 +56,7 @@ import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
 import { trackersForTopic } from "./trackers.js";
-import { readerTextNumbers, type AtlasReaderStudy, type AtlasReaderStudyResult, type AtlasReaderText } from "./reader-texts.js";
+import { readerSummaryNotices, readerTextNumbers, type AtlasReaderStudy, type AtlasReaderStudyResult, type AtlasReaderText } from "./reader-texts.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -2132,7 +2132,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
   const body = html`${wideContext(breadcrumbs)}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
-${wideContext(tags)}
+${text === undefined ? "" : readerSummaryNotices(finding, text).map(notice => html`<p class="error-line" role="note">${notice}</p>`)}${wideContext(tags)}
 ${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>

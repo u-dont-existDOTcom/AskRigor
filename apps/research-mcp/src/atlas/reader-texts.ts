@@ -27,6 +27,8 @@ import { pageGuardProblems, withoutFormatCharacters } from "./page-guard.js";
 export interface AtlasReaderText {
   /** SHA-256 of the shown finding this wording was checked against. Unbound texts are never shown. */
   findingDigest?: string;
+  /** V2 evidence binding; a legacy binding alone cannot publish a summary. */
+  evidenceDigest?: string;
   /** The takeaway as one true sentence in everyday words: what happens, which way, roughly how much, how sure. */
   title: string;
   /** The question the finding answers, as a person would ask it. */
@@ -239,6 +241,7 @@ function studiesProblems(text: AtlasReaderText, sentenceNumbers: ReadonlySet<str
 export function readerTextProblems(text: AtlasReaderText): string[] {
   const problems: string[] = [];
   if (text.findingDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.findingDigest)) problems.push("findingDigest: not SHA-256");
+  if (text.evidenceDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.evidenceDigest)) problems.push("evidenceDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
   const texts: Array<[keyof AtlasReaderText, string, number]> = [
     ["title", text.title, limits.title],
@@ -1603,7 +1606,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
 /** One hold per exact summary version, not per sentence. Domain separation leaves the research record alone.
  * A changed evidence binding alone is not a new summary. */
 export function readerSummaryKey(publicationNumber: string, text: AtlasReaderText): string {
-  const { findingDigest: _binding, ...words } = text;
+  const { findingDigest: _binding, evidenceDigest: _evidence, ...words } = text;
   return createHash("sha256").update(JSON.stringify(["atlas-reader-summary", publicationNumber, words])).digest("hex");
 }
 
@@ -1632,7 +1635,7 @@ export function readerTextNumbers(text: AtlasReaderText): ReadonlySet<string> {
     text.wouldChange].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
 }
 
-type ReaderFinding = Pick<ShownFinding, "publicationNumber" | "claim" | "certainty" | "sources">;
+export type ReaderFinding = Pick<ShownFinding, "publicationNumber" | "claim" | "certainty" | "sources" | "question" | "appliesTo" | "numbers" | "research">;
 
 /** Bind to the public projection, not the publication number or the database's pre-projection fields.
  * Source order (including the order of identifiers within a source) is not part of the finding's identity. */
@@ -1640,6 +1643,36 @@ export function readerFindingDigest(finding: Pick<ReaderFinding, "claim" | "cert
   const identifiers = finding.sources.flatMap(({ identifiers }) => identifiers.map(({ scheme, value }) =>
     `${scheme}:${value}`)).sort();
   return createHash("sha256").update(JSON.stringify([finding.claim, finding.certainty, identifiers]), "utf8").digest("hex");
+}
+
+/** Exact public projection the summary rests on; include each number's group identity, counts, follow-up,
+ * direction, harm flag and source identity. Preserve row order; source identifier order alone is immaterial. */
+export function readerEvidenceDigest(finding: ReaderFinding): string {
+  const numbers = finding.numbers.map(n => [n.outcome, n.option, n.optionEvents, n.optionTotal,
+    n.comparator, n.comparatorEvents, n.comparatorTotal, n.followUp, n.better, n.harmsNoneFound,
+    n.source === null ? null : n.source.identifiers.map(i => `${i.scheme}:${i.value}`).sort()]);
+  return createHash("sha256").update(JSON.stringify(["atlas-reader-evidence-v2", readerFindingDigest(finding),
+    finding.appliesTo, finding.question, numbers]), "utf8").digest("hex");
+}
+
+/** Check the recorded source lifecycle, including canonical sources without a retained quote or reading. */
+function readerSourceStatuses(finding: ReaderFinding): Array<{ status: string; day: string | null }> {
+  const statuses = finding.sources.flatMap(source => source.retraction == null ? [] :
+    [{ status: source.retraction, day: source.retractionRecordedOn ?? null }]);
+  return [...statuses, ...finding.research.flatMap(entry => {
+    if (entry.retraction === null) return [];
+    const matching = finding.sources.find(source => source.retraction === entry.retraction &&
+      source.identifiers.some(i => entry.source.identifiers.some(j => i.scheme === j.scheme && i.value === j.value)));
+    return matching === undefined ? [{ status: entry.retraction, day: entry.source.retractionRecordedOn ?? null }] : [];
+  })];
+}
+
+export function readerSummaryNotices(finding: ReaderFinding, text: AtlasReaderText): string[] {
+  const current = readerSourceStatuses(finding).filter(({ day }) => day === null || day >= text.written);
+  return [
+    ...(current.some(s => s.status === "corrected_or_updated") ? ["One of the papers behind this summary has been corrected or updated since. The summary hasn't been checked again."] : []),
+    ...(current.some(s => s.status === "expression_of_concern") ? ["The journal has raised concerns about one of the papers behind this summary."] : []),
+  ];
 }
 
 // Once per publication per server process, without the finding's or reader's text.
@@ -1650,12 +1683,13 @@ export function atlasReaderText(finding: ReaderFinding): AtlasReaderText | undef
   const { publicationNumber } = finding;
   const text = Object.hasOwn(ATLAS_READER_TEXTS, publicationNumber) ? ATLAS_READER_TEXTS[publicationNumber] : undefined;
   if (text === undefined) return undefined;
-  if (text.findingDigest === undefined || text.findingDigest !== readerFindingDigest(finding)) {
+  if (text.findingDigest === undefined || text.findingDigest !== readerFindingDigest(finding) ||
+      text.evidenceDigest === undefined || text.evidenceDigest !== readerEvidenceDigest(finding)) {
     if (!reportedUnbound.has(publicationNumber)) {
       reportedUnbound.add(publicationNumber);
       console.warn(`Atlas reader text unbound or changed: ${publicationNumber}`);
     }
     return undefined;
   }
-  return readerTextProblems(text).length > 0 ? undefined : text;
+  return readerTextProblems(text).length > 0 || readerSourceStatuses(finding).some(s => s.status === "retracted") ? undefined : text;
 }

@@ -116,6 +116,9 @@ export interface ShownSource {
   identifiers: AtlasPageSourceIdentifiers;
   title: string | null;
   year: number | null;
+  /** Status of the canonical source check; date only when it is actually recorded. */
+  retraction?: string | null;
+  retractionRecordedOn?: string | null;
 }
 
 /** One backing line of the research behind a finding: the paper's own words, found word for word (owner answer 252a). */
@@ -630,7 +633,8 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
     })),
     sources: published.sources.flatMap((source) => {
       const shown = shownSource(source);
-      return shown === null ? [] : [shown];
+      const retraction = published.source_details?.find(detail => detail.source === source)?.retraction;
+      return shown === null ? [] : [{ ...shown, ...(retraction === undefined ? {} : { retraction }) }];
     }),
     whyNotUsual: published.why_not_usual,
     whatWouldChangeIt: published.what_would_change_it,
