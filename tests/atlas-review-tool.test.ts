@@ -249,7 +249,18 @@ const RECORD = {
   claim: "The western reading room opened in spring.",
 };
 
-function recordFixture(changes: { readText?: string; rereadText?: string } = {}) {
+const RECORD_CARD = {
+  ...DOI_CARD,
+  usual_answer: "The opening season is not generally stated.",
+  public_value: {
+    scope: "public",
+    who_else: "Readers looking up the reading room opening",
+    what_it_changes: "Points to a passage recording the opening season.",
+  },
+  topic: { key: "cedar-reading-room", label: "Cedar reading room" },
+};
+
+function recordFixture(changes: { readText?: string; rereadText?: string; wholeCase?: boolean } = {}) {
   const reader = vi.fn(async (url: string): Promise<ForumPage> => ({
     url, access_state: "read", page_text: changes.rereadText ?? changes.readText ?? RECORD_TEXT, truncated: false,
   }));
@@ -259,9 +270,15 @@ function recordFixture(changes: { readText?: string; rereadText?: string } = {})
     tx: forumTextDigest(changes.readText ?? RECORD_TEXT),
   }, { secret: SECRET, now: h.clock });
   const save = (citation: Record<string, unknown> = {}) => h.save({
-    ...DOI_CARD,
+    ...(changes.wholeCase ? RECORD_CARD : DOI_CARD),
     question: "When did the Cedar reading room open?",
     findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+      ...(changes.wholeCase ? {
+        applies_to: "The western reading room of the Cedar institution",
+        why_not_usual: "The opening season is stated in this record.",
+        what_would_change_it: "An earlier dated record giving a different opening season.",
+        subject: "Cedar reading room access", subject_type: "practice",
+      } : {}),
       tags: [], kind: "correction", direction: "descriptive", numbers: [],
       record_citations: [{ ...RECORD, url: RECORD_PAGE, read_receipt: readReceipt, ...citation }],
     }],
@@ -277,14 +294,22 @@ describe("Atlas record citations through private save, owner review and promotio
     { kind: "book", found: true }, { kind: "book", found: false },
     { kind: "archival_record", found: true }, { kind: "archival_record", found: false },
   ])("W97 whole $kind citation, matched=$found", async ({ kind, found }) => {
-    const { h, save, inspect, accept } = recordFixture(found
-      ? {} : { readText: "Cedar Register Archive.\nThe reading room opens later than the eastern wing." });
-    await expect(save({ kind })).resolves.toMatchObject({ status: "saved" });
+    const identifier = kind === "official_report" ? "Cedar reading-room annual report"
+      : kind === "book" ? "Cedar reading-room history" : RECORD.identifier;
+    const readText = [identifier + ".", "Second edition.", found ? RECORD_PASSAGE
+      : "The reading room opens later than the eastern wing."].join("\n");
+    const { h, save, inspect, accept } = recordFixture({ readText, wholeCase: true });
+    await expect(save({ kind, identifier })).resolves.toMatchObject({ status: "saved" });
     const preview = await inspect();
     expect(preview.structured.checks).toMatchObject({ sourceStatus: "passed", wouldBecome: found ? "checked" : "lead" });
     const label = found ? "This checks whether the passage was present, not whether it supports the claim."
       : "AskRigor did not find a whole-line or whole-sentence match on the page it read.";
     expect(preview.text).toContain(label);
+    const match = { kind, identifier, match: found ? "found" : "not_found",
+      label: expect.stringContaining(label), identityLabel: "Issuer and record identity unverified." };
+    expect(preview.structured.checks.recordPassageChecks).toEqual([expect.objectContaining(match)]);
+    expect(preview.structured.card.items[0].recordPassageChecks).toEqual([expect.objectContaining(match)]);
+    expect(preview.structured.card.items[0].subject).toBe("Cedar reading room access");
     console.log("W97_WHOLE_REVIEW " + JSON.stringify({ kind, found, ...preview }));
     expect(await h.publications!.inspect({})).toEqual([]);
     await accept(preview.structured.card.cardSha256);
