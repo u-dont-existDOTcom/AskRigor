@@ -35,6 +35,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import {
+  PUBLIC_MCP_CONCURRENCY_LIMIT,
   PUBLIC_RATE_LIMIT,
   atlasPagesEnabledFromEnv,
   atlasReaderPagesEnabledFromEnv,
@@ -71,6 +72,7 @@ import {
 } from "./dossier-pages.js";
 import {
   addressLimitKey,
+  createConcurrencyLimiter,
   createTokenBucketLimiter,
   normalizeClientIp,
   type TokenBucketLimiter,
@@ -253,7 +255,6 @@ export const ATLAS_CLIENT_IP_HEADER = "x-askrigor-client-ip";
 /** The header that proves a request came through the apex site's Caddy: the shared secret the installer writes there. */
 export const ATLAS_PROXY_SECRET_HEADER = "x-askrigor-proxy-secret";
 
-/** Per address, as the evidence-gap page limits its routes: a burst of 60 pages, then one a second. */
 /** The most comment text, as escaped bytes, one page renders; older comments are a link away. */
 export const ATLAS_COMMENT_PAGE_BYTES = 64 * 1_024;
 
@@ -866,7 +867,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const readerLayout = <T extends object>(model: T): T & { readerLayout?: boolean } =>
     options.readerPages === true ? { ...withReaderTexts(model), readerLayout: true } : model;
   const researchRequests = options.researchRequests === true;
+  // Standalone handlers use the same anonymous policy, independently of connector admission.
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  const publicConcurrencyLimiter = createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
   const cache = new AtlasPageCache({ ...ATLAS_PAGE_CACHE_LIMITS, ...options.cache, now: options.now });
@@ -1241,7 +1244,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       form = await readForm(request);
     } catch (error) {
       if (!(error instanceof AtlasFormError)) throw error;
-      write(response, error.status, TEXT, error.status === 413 ? "Request too large\n" : "Bad request\n",
+      write(response, error.status, TEXT, error.status === 408 ? "Request timeout\n" : error.status === 413 ? "Request too large\n" : "Bad request\n",
         { connection: "close", "cache-control": PRIVATE });
       return;
     }
@@ -1592,7 +1595,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         form = await readForm(request);
       } catch (error) {
         if (!(error instanceof AtlasFormError)) throw error;
-        write(response, error.status, TEXT, error.status === 413 ? "Request too large\n" : "Bad request\n",
+        write(response, error.status, TEXT, error.status === 408 ? "Request timeout\n" : error.status === 413 ? "Request too large\n" : "Bad request\n",
           { connection: "close", "cache-control": PRIVATE });
         return;
       }
@@ -1663,7 +1666,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       form = await readForm(request);
     } catch (error) {
       if (!(error instanceof AtlasFormError)) throw error;
-      write(response, error.status, TEXT, error.status === 413 ? "Request too large\n" : "Bad request\n",
+      write(response, error.status, TEXT, error.status === 408 ? "Request timeout\n" : error.status === 413 ? "Request too large\n" : "Bad request\n",
         { connection: "close", "cache-control": PRIVATE });
       return;
     }
@@ -2085,8 +2088,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       try {
         if (shared === undefined) {
           // Standalone fixture handlers use the same anonymous table.
-          if (!rateLimiter.consume(addressKey)) {
-            plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
+          const wait = rateLimiter.consumeWithRetry?.(addressKey) ?? (rateLimiter.consume(addressKey) ? 0 : 60);
+          if (wait > 0) {
+            plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": String(wait) });
+            return true;
+          }
+          releaseRequest = publicConcurrencyLimiter.tryAcquire();
+          if (!releaseRequest) {
+            plainFailure(response, 503, renderAtlasTooManyRequests(), { "retry-after": "2" });
             return true;
           }
         } else {
@@ -2164,7 +2173,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             csrfToken(runtime.settings,session,"research-request-review"),!options.requestsReadOnly)});
           writeRenderedPage(response,page,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
         } catch (error) {
-          if (error instanceof AtlasFormError) write(response,error.status,TEXT,"Invalid form\n",{"cache-control":PRIVATE});
+          if (error instanceof AtlasFormError) write(response,error.status,TEXT,error.status === 408 ? "Request timeout\n" : "Invalid form\n",{"cache-control":PRIVATE,connection:"close"});
           else if (!response.headersSent) plainFailure(response,503,renderAtlasUnavailable(),{"cache-control":PRIVATE});
         }
         return true;
@@ -2245,7 +2254,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const page=checked({status:200,html:rendered});
           writeRenderedPage(response,page,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
         } catch(error) {
-          if(error instanceof AtlasFormError) write(response,error.status,TEXT,"Invalid form\n",{"cache-control":PRIVATE});
+          if(error instanceof AtlasFormError) write(response,error.status,TEXT,error.status === 408 ? "Request timeout\n" : "Invalid form\n",{"cache-control":PRIVATE,connection:"close"});
           else if(!response.headersSent) plainFailure(response,503,renderAtlasUnavailable());
         }
         return true;

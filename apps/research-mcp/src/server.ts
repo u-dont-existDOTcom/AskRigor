@@ -531,6 +531,9 @@ export function createAskRigorHttpServer(
   const trustedClientIpHeader = options.trustedClientIpHeader ??
     parseTrustedClientIpHeader();
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  // Signed-out Atlas readers have the same anonymous policy, but cannot spend the connector's count or slots.
+  const atlasPublicRateLimiter = createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  const atlasPublicConcurrencyLimiter = createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
   const accountRequestLimiter = options.accountRequestLimiter ?? createAccountRequestLimiter();
   const concurrencyLimiter = options.concurrencyLimiter ??
     createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
@@ -667,9 +670,9 @@ export function createAskRigorHttpServer(
       return { admission: accountRequestLimiter.admit(key, classification.kind), confirmedFree: classification.confirmedFree };
     },
     public: (key: string) => {
-      const wait = rateLimiter.consumeWithRetry?.(key) ?? (rateLimiter.consume(key) ? 0 : 60);
+      const wait = atlasPublicRateLimiter.consumeWithRetry!(key);
       if (wait > 0) return { reason: "rate" as const, retryAfterSeconds: wait };
-      const release = concurrencyLimiter.tryAcquire();
+      const release = atlasPublicConcurrencyLimiter.tryAcquire();
       return release === undefined ? { reason: "concurrency" as const, retryAfterSeconds: 2 } : { release };
     },
   };
