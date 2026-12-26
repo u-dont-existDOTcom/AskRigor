@@ -23,6 +23,25 @@ CREATE TRIGGER clear_conversation_learning
 BEFORE INSERT OR UPDATE OF status, mode, conversation_learning ON research_use_accounts
 FOR EACH ROW EXECUTE FUNCTION clear_conversation_learning();
 
+-- A form can outlive a round trip through the same choice. The revision is advanced even
+-- by an older image changing the account's eligibility, so an old form can never undo a later choice.
+ALTER TABLE research_use_accounts ADD COLUMN IF NOT EXISTS privacy_choice_revision bigint NOT NULL DEFAULT 0;
+CREATE OR REPLACE FUNCTION advance_privacy_choice_revision() RETURNS trigger
+LANGUAGE plpgsql SET search_path TO pg_catalog, pg_temp AS $body$
+BEGIN
+  IF ROW(OLD.research_privacy, OLD.conversation_learning, OLD.status, OLD.mode, OLD.notice_version)
+    IS DISTINCT FROM ROW(NEW.research_privacy, NEW.conversation_learning, NEW.status, NEW.mode, NEW.notice_version) THEN
+    NEW.privacy_choice_revision := OLD.privacy_choice_revision + 1;
+  END IF;
+  RETURN NEW;
+END
+$body$;
+REVOKE ALL ON FUNCTION advance_privacy_choice_revision() FROM PUBLIC;
+DROP TRIGGER IF EXISTS privacy_choice_revision ON research_use_accounts;
+-- Runs after clear_conversation_learning (alphabetical trigger order).
+CREATE TRIGGER privacy_choice_revision BEFORE UPDATE ON research_use_accounts
+FOR EACH ROW EXECUTE FUNCTION advance_privacy_choice_revision();
+
 -- At most 60 counters. There is no free text, timestamp, account key or link to a conversation.
 CREATE TABLE IF NOT EXISTS follow_up_signals (
   gap smallint NOT NULL CHECK (gap BETWEEN 1 AND 12),

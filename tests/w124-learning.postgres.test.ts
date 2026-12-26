@@ -25,6 +25,14 @@ describe.skipIf(!url)("W124 learning PostgreSQL", () => {
       await service.acceptFreeContributor(subject,agreement);
       expect(await service.storedResearchPrivacy(key)).toBe("minimal");
       expect(await store.record(key,signal)).toBe(false);
+      const initialRevision = await service.privacyChoiceRevision(key);
+      expect(initialRevision).toBeDefined();
+      expect(await service.setConversationLearning(key,true,false,initialRevision)).toBe(true);
+      expect(await service.setConversationLearning(key,false,true,await service.privacyChoiceRevision(key))).toBe(true);
+      expect(await service.setConversationLearning(key,true,false,initialRevision)).toBe(false);
+      expect(await service.setResearchPrivacy(key,"balanced","minimal",await service.privacyChoiceRevision(key))).toBe(true);
+      expect(await service.setResearchPrivacy(key,"minimal","balanced",await service.privacyChoiceRevision(key))).toBe(true);
+      expect(await service.setResearchPrivacy(key,"personalized","minimal",initialRevision)).toBe(false);
       expect(await service.setConversationLearning(key,true,false)).toBe(true);
       expect(await service.setResearchPrivacy(key,"balanced","minimal")).toBe(true);
       const delayed = async (sql:string) => {

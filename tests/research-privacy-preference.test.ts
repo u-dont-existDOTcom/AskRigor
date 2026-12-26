@@ -60,6 +60,20 @@ describe("account research privacy", () => {
     expect(await service.storedResearchPrivacy(key)).toBe("minimal");
   });
 
+  it("refuses stale forms even after returning to the same setting", async () => {
+    const { service, key } = fixture();
+    await service.acceptFreeContributor(subject, agreement);
+    const rev = await service.privacyChoiceRevision(key);
+    expect(rev).toBeDefined();
+    expect(await service.setResearchPrivacy(key,"balanced","minimal",rev)).toBe(true);
+    expect(await service.setResearchPrivacy(key,"minimal","balanced",await service.privacyChoiceRevision(key))).toBe(true);
+    expect(await service.setResearchPrivacy(key,"personalized","minimal",rev)).toBe(false);
+    const off = await service.privacyChoiceRevision(key);
+    expect(await service.setConversationLearning(key,true,false,off)).toBe(true);
+    expect(await service.setConversationLearning(key,false,true,await service.privacyChoiceRevision(key))).toBe(true);
+    expect(await service.setConversationLearning(key,true,false,off)).toBe(false);
+  });
+
   it("requires a current paid entitlement even when the account saved personalized", async () => {
     const { store, service, key, advance } = fixture();
     const expiresAt = "2026-11-21T00:00:00.000Z";
@@ -107,8 +121,8 @@ describe("account research privacy", () => {
     expect(await store.setResearchPrivacy(key, "personalized")).toBe(true);
     expect(calls).toEqual([
       ["SELECT research_privacy FROM living_evidence.research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE'", [key]],
-      ["UPDATE living_evidence.research_use_accounts SET research_privacy = $2 WHERE account_key = $1 AND status = 'ACTIVE' AND ($3::text IS NULL OR research_privacy = $3)",
-        [key, "personalized", null]],
+      ["UPDATE living_evidence.research_use_accounts SET research_privacy = $2 WHERE account_key = $1 AND status = 'ACTIVE' AND ($3::text IS NULL OR research_privacy = $3) AND ($4::bigint IS NULL OR privacy_choice_revision = $4)",
+        [key, "personalized", null, null]],
     ]);
     rows = [{ research_privacy: "unknown" }];
     expect(await store.storedResearchPrivacy(key)).toBeUndefined();

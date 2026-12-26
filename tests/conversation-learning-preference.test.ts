@@ -111,7 +111,7 @@ describe("the free account's conversation learning choice", () => {
       expect((query.mock.calls[3]![1] as unknown[]).slice(-3)).toEqual([null, true, false]);
       expect(await postgres.setConversationLearning(key, true)).toBe(false);
       expect(query.mock.calls[4]![0]).toContain("status = 'ACTIVE' AND mode = 'FREE_CONTRIBUTOR'");
-      expect(query.mock.calls[4]![1]).toEqual([key, true, expect.arrayContaining([RESEARCH_USE_NOTICE_VERSION]), null]);
+      expect(query.mock.calls[4]![1]).toEqual([key, true, expect.arrayContaining([RESEARCH_USE_NOTICE_VERSION]), null, null]);
     } finally {
       query.mockRestore();
       await postgres.close();

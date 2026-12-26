@@ -623,7 +623,8 @@ export interface AtlasParticipationRuntime {
       "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "activeAccountByKey">;
     enabled(accountKey:string):boolean;
   };
-  conversationLearning?: { available?(key: string): boolean; read(key: string): Promise<boolean | undefined>; write(key: string, enabled: boolean, expected?: boolean): Promise<boolean> };
+  privacyChoiceRevision?: (key: string) => Promise<string | undefined>;
+  conversationLearning?: { available?(key: string): boolean; read(key: string): Promise<boolean | undefined>; write(key: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean> };
   researchPrivacy?: {
     read: ResearchContributorAccessService["storedResearchPrivacy"];
     write: ResearchContributorAccessService["setResearchPrivacy"];
@@ -1318,6 +1319,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
+    // Read this first: if the row changes before its values are read, the save refuses.
+    const privacyRevision = typeof key === "string" ? await runtime.privacyChoiceRevision?.(key).catch(() => undefined) : undefined;
+    const revisionAvailable = !runtime.privacyChoiceRevision || privacyRevision !== undefined;
     const [preference, fullLog, privacy, learning, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
@@ -1378,10 +1382,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
       learningNotice: typeof key === "string" && runtime.conversationLearning?.available?.(key) === true,
-      conversationLearning: typeof learning === "boolean" ? { enabled: learning, csrf: token("conversation-learning") } : undefined,
-      researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(privacy, token,
+      conversationLearning: typeof learning === "boolean" && revisionAvailable ? { enabled: learning, csrf: token("conversation-learning"), revision: privacyRevision } : undefined,
+      researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(revisionAvailable ? privacy : null, token,
         features?.state === "shown" ? features.rows.find(row => row.id === "research-planner")?.on ?? undefined : undefined,
-        !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty"),
+        !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty", privacyRevision),
       ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
@@ -1860,23 +1864,29 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         case "conversation-learning": {
           const keep = form.get("keep"), previous = form.get("previous");
+          const revision = form.get("revision") ?? undefined;
+          if (runtime.privacyChoiceRevision && (form.getAll("revision").length !== 1 || !/^[0-9]{1,18}$/u.test(revision ?? "")))
+            return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
           if (form.getAll("keep").length !== 1 || form.getAll("previous").length !== 1 ||
               (keep !== "on" && keep !== "off") || (previous !== "on" && previous !== "off")) {
             return message(response, 400, "Preference not saved", "Choose on or off.", back);
           }
-          if (!session.accountKey || !await runtime.conversationLearning?.write(session.accountKey, keep === "on", previous === "on")) {
+          if (!session.accountKey || !await runtime.conversationLearning?.write(session.accountKey, keep === "on", previous === "on", revision)) {
             return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
           }
           return done("conversation-learning-saved", route.kind);
         }
         case "research-privacy": {
+          const revision = form.get("revision") ?? undefined;
+          if (runtime.privacyChoiceRevision && (form.getAll("revision").length !== 1 || !/^[0-9]{1,18}$/u.test(revision ?? "")))
+            return message(response, 409, "Privacy level not saved", "The setting changed or is unavailable. Reload and choose again.", back);
           const levels = form.getAll("level");
           const expected = RESEARCH_PRIVACY_LEVELS.find(level => level === form.get("previous"));
           const choice = RESEARCH_PRIVACY_LEVELS.find((_, index) => String(index + 1) === levels[0]);
           if (levels.length !== 1 || choice === undefined || !expected || form.getAll("previous").length !== 1) {
             return message(response, 400, "Privacy level not saved", "Choose one privacy level.", back);
           }
-          if (session.accountKey === null || !await runtime.researchPrivacy?.write(session.accountKey, choice, expected)) {
+          if (session.accountKey === null || !await runtime.researchPrivacy?.write(session.accountKey, choice, expected, revision)) {
             return message(response, 409, "Privacy level not saved", "The setting changed or is unavailable. Reload and choose again.", back);
           }
           return done("research-privacy-saved", route.kind);
@@ -2368,7 +2378,7 @@ export interface AtlasPagesSharedParts {
   researchAccess?: AtlasFeaturesRuntime["research"] &
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches" |
       "fullCallLogPreference" | "setKeepFullCallLog" | "readAnswerPreferences" | "saveAnswerPreferences" |
-      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "storedResearchPrivacy" | "setResearchPrivacy" | "conversationLearningPreference" | "setConversationLearning">>;
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "storedResearchPrivacy" | "setResearchPrivacy" | "conversationLearningPreference" | "setConversationLearning" | "privacyChoiceRevision">>;
   /** The research-access database's two aggregates for the public user count, on the connector's pool. */
   userCounts?: ResearchUserCountsSource;
   /** The subjects the connector's owner review admits (ASKRIGOR_OAUTH_ALLOWED_SUBJECT). */
@@ -2457,21 +2467,22 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
         },
       }),
       // switch: research-privacy
-      ...(env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" || research.storedResearchPrivacy === undefined || research.setResearchPrivacy === undefined ? {} : {
+      ...(env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" || research.storedResearchPrivacy === undefined || research.setResearchPrivacy === undefined || research.privacyChoiceRevision === undefined ? {} : {
+        privacyChoiceRevision: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.privacyChoiceRevision!(key) : Promise.resolve(undefined),
         researchPrivacy: {
           read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.storedResearchPrivacy!(key) : Promise.resolve(undefined),
-          write: (key: string, level, expected) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.setResearchPrivacy!(key, level, expected) : Promise.resolve(false),
+          write: (key: string, level, expected, revision) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.setResearchPrivacy!(key, level, expected, revision) : Promise.resolve(false),
         },
       }),
       // switch: conversation-learning, research-privacy
       ...(env.ASKRIGOR_CONVERSATION_LEARNING !== "dev" || env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" ||
-          research.conversationLearningPreference === undefined || research.setConversationLearning === undefined ? {} : {
+          research.conversationLearningPreference === undefined || research.setConversationLearning === undefined || research.privacyChoiceRevision === undefined ? {} : {
         conversationLearning: {
           available: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)),
           read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
             ? research.conversationLearningPreference!(key) : Promise.resolve(undefined),
-          write: (key: string, enabled: boolean, expected?: boolean) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
-            ? research.setConversationLearning!(key, enabled, expected) : Promise.resolve(false),
+          write: (key: string, enabled: boolean, expected?: boolean, revision?: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.setConversationLearning!(key, enabled, expected, revision) : Promise.resolve(false),
         },
       }),
       ...(research.fullCallLogPreference === undefined || research.setKeepFullCallLog === undefined ? {} : {

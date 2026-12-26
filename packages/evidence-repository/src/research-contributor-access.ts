@@ -461,12 +461,13 @@ export interface ResearchContributorAccessStore {
   /** Undefined preference takes the server's default. Null means there is no research account. */
   failedSearchPreference(accountKey: string): Promise<{ enabled?: boolean } | null>;
   setKeepFailedSearches(accountKey: string, enabled: boolean): Promise<boolean>;
-  setConversationLearning?(accountKey: string, enabled: boolean, expected?: boolean): Promise<boolean>;
+  privacyChoiceRevision?(accountKey: string): Promise<string | undefined>;
+  setConversationLearning?(accountKey: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean>;
   fullCallLogPreference?(accountKey: string): Promise<{ enabled?: boolean } | null>;
   setKeepFullCallLog?(accountKey: string, enabled: boolean): Promise<boolean>;
   /** The saved sharing choice for an active row only. An unavailable store never implies consent. */
   storedResearchPrivacy?(accountKey: string): Promise<ResearchPrivacy | undefined>;
-  setResearchPrivacy?(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy): Promise<boolean>;
+  setResearchPrivacy?(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy, revision?: string): Promise<boolean>;
   /**
    * Changes only the parts of the account's research style the change names, in one write, and returns the style as
    * stored after it; undefined when the account has no row (the review of 12 Nov 2026: two chats each changing one
@@ -964,13 +965,17 @@ export class ResearchContributorAccessService {
     return account.conversationLearning === true;
   }
 
+  async privacyChoiceRevision(accountKey: string): Promise<string | undefined> {
+    return this.store.privacyChoiceRevision?.(accountKeyChecked(accountKey));
+  }
+
   async conversationLearningEnabled(accountKey: string): Promise<boolean> {
     return await this.conversationLearningPreference(accountKey) === true;
   }
 
-  async setConversationLearning(accountKey: string, enabled: boolean, expected?: boolean): Promise<boolean> {
+  async setConversationLearning(accountKey: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean> {
     if (typeof enabled !== "boolean") return false;
-    return this.store.setConversationLearning?.(accountKeyChecked(accountKey), enabled, expected) ?? false;
+    return this.store.setConversationLearning?.(accountKeyChecked(accountKey), enabled, expected, revision) ?? false;
   }
 
 
@@ -989,10 +994,10 @@ export class ResearchContributorAccessService {
     return isResearchPrivacy(level) ? level : undefined;
   }
 
-  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy): Promise<boolean> {
+  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy, revision?: string): Promise<boolean> {
     if (!isResearchPrivacy(level)) return false;
     try { await this.activeAccountByKey(accountKey); } catch { return false; }
-    return this.store.setResearchPrivacy?.(accountKeyChecked(accountKey), level, expected) ?? false;
+    return this.store.setResearchPrivacy?.(accountKeyChecked(accountKey), level, expected, revision) ?? false;
   }
 
   async setFindingsSave(subject: string, enabled: boolean): Promise<boolean> {
@@ -1140,6 +1145,13 @@ export class ResearchContributorAccessService {
 export class InMemoryResearchContributorAccessStore
 implements ResearchContributorAccessStore {
   private readonly accounts = new Map<string, ResearchUseAccountRecord>();
+  private readonly privacyRevisions = new Map<string, bigint>();
+  private bumpPrivacyRevision(key: string) {
+    this.privacyRevisions.set(key, (this.privacyRevisions.get(key) ?? 0n) + 1n);
+  }
+  async privacyChoiceRevision(key: string): Promise<string | undefined> {
+    return this.accounts.get(key)?.status === "ACTIVE" ? (this.privacyRevisions.get(key) ?? 0n).toString() : undefined;
+  }
   private readonly preferences = new Map<string, SavedAnswerPreferences>();
 
   async readAnswerPreferences(key: string): Promise<SavedAnswerPreferences | null> {
@@ -1181,6 +1193,7 @@ implements ResearchContributorAccessStore {
     const saved = this.keepingSettings(record);
     if (options?.keepFailedSearches === true) saved.keepFailedSearches = true;
     this.accounts.set(record.accountKey, saved);
+    this.bumpPrivacyRevision(record.accountKey);
   }
 
   async saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord | null,
@@ -1194,6 +1207,7 @@ implements ResearchContributorAccessStore {
     if (options?.keepFailedSearches === true) saved.keepFailedSearches = true;
     if (options?.conversationLearning !== undefined) saved.conversationLearning = options.conversationLearning;
     this.accounts.set(record.accountKey, saved);
+    this.bumpPrivacyRevision(record.accountKey);
     return true;
   }
 
@@ -1211,12 +1225,14 @@ implements ResearchContributorAccessStore {
     return true;
   }
 
-  async setConversationLearning(accountKey: string, enabled: boolean, expected?: boolean): Promise<boolean> {
+  async setConversationLearning(accountKey: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean> {
     const account = this.accounts.get(accountKey);
     if (account?.status !== "ACTIVE" || account.mode !== "FREE_CONTRIBUTOR" ||
       (enabled && !researchUseNoticeCovered(account.noticeVersion))) return false;
     if (expected !== undefined && (account.conversationLearning === true) !== expected) return false;
+    if (revision !== undefined && (this.privacyRevisions.get(accountKey) ?? 0n).toString() !== revision) return false;
     this.accounts.set(accountKey, { ...account, conversationLearning: enabled });
+    this.bumpPrivacyRevision(accountKey);
     return true;
   }
 
@@ -1229,10 +1245,12 @@ implements ResearchContributorAccessStore {
     return this.researchPrivacy.get(accountKey) ?? "minimal";
   }
 
-  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy): Promise<boolean> {
+  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy, revision?: string): Promise<boolean> {
     if (!isResearchPrivacy(level) || this.accounts.get(accountKey)?.status !== "ACTIVE") return false;
     if (expected !== undefined && (this.researchPrivacy.get(accountKey) ?? "minimal") !== expected) return false;
+    if (revision !== undefined && (this.privacyRevisions.get(accountKey) ?? 0n).toString() !== revision) return false;
     this.researchPrivacy.set(accountKey, level);
+    this.bumpPrivacyRevision(accountKey);
     return true;
   }
 
@@ -1414,6 +1432,7 @@ implements ResearchContributorAccessStore {
     if (this.accounts.get(key)?.status === "ACTIVE" && accountRecord.status !== "ACTIVE" &&
       this.fullCallLogPreferences.get(key) === true) this.fullCallLogPreferences.delete(key);
     this.accounts.set(key, this.keepingSettings(accountRecord));
+    this.bumpPrivacyRevision(key);
     return withdrawn;
   }
 
@@ -1487,6 +1506,13 @@ implements ResearchContributorAccessStore {
     return new PostgresResearchFullCallLogStore(this.pool, this.schema);
   }
 
+  async privacyChoiceRevision(accountKey: string): Promise<string | undefined> {
+    const result = await this.reads.query<{ revision: string }>(
+      `SELECT privacy_choice_revision::text AS revision FROM ${this.schema}.research_use_accounts
+       WHERE account_key = $1 AND status = 'ACTIVE'`, [accountKey]);
+    return result.rows[0]?.revision;
+  }
+
   // Account saves and revocations leave this choice alone. A new row takes the default in migration 0063.
   async storedResearchPrivacy(accountKey: string): Promise<ResearchPrivacy | undefined> {
     const result = await this.reads.query<{ research_privacy: unknown }>(
@@ -1496,11 +1522,12 @@ implements ResearchContributorAccessStore {
     return isResearchPrivacy(level) ? level : undefined;
   }
 
-  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy): Promise<boolean> {
+  async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy, revision?: string): Promise<boolean> {
     if (!isResearchPrivacy(level)) return false;
     const result = await this.pool.query(
       `UPDATE ${this.schema}.research_use_accounts SET research_privacy = $2
-        WHERE account_key = $1 AND status = 'ACTIVE' AND ($3::text IS NULL OR research_privacy = $3)`, [accountKey, level, expected ?? null]);
+        WHERE account_key = $1 AND status = 'ACTIVE' AND ($3::text IS NULL OR research_privacy = $3)
+          AND ($4::bigint IS NULL OR privacy_choice_revision = $4)`, [accountKey, level, expected ?? null, revision ?? null]);
     return result.rowCount === 1;
   }
 
@@ -1600,7 +1627,7 @@ implements ResearchContributorAccessStore {
     return result.rowCount !== 0;
   }
 
-  async setConversationLearning(accountKey: string, enabled: boolean, expected?: boolean): Promise<boolean> {
+  async setConversationLearning(accountKey: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean> {
     // Recheck eligibility under the row lock. A change of mode or a revoke wins over a stale settings form.
     const covered = RESEARCH_USE_NOTICE_CHANGES.map(({ version }) => version)
       .filter((version) => researchUseNoticeCovered(version));
@@ -1608,7 +1635,8 @@ implements ResearchContributorAccessStore {
       `UPDATE ${this.schema}.research_use_accounts SET conversation_learning = $2
         WHERE account_key = $1 AND status = 'ACTIVE' AND mode = 'FREE_CONTRIBUTOR'
           AND ($2 IS FALSE OR notice_version = ANY($3::text[]))
-          AND ($4::boolean IS NULL OR COALESCE(conversation_learning,false) = $4)`, [accountKey, enabled, covered, expected ?? null],
+          AND ($4::boolean IS NULL OR COALESCE(conversation_learning,false) = $4)
+          AND ($5::bigint IS NULL OR privacy_choice_revision = $5)`, [accountKey, enabled, covered, expected ?? null, revision ?? null],
     );
     return result.rowCount === 1;
   }

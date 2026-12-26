@@ -1675,7 +1675,7 @@ export interface AtlasAccountView {
   preferences?: SafeHtml;
   readings?: SafeHtml;
   researchPrivacy?: SafeHtml;
-  conversationLearning?: { enabled: boolean; csrf: string };
+  conversationLearning?: { enabled: boolean; csrf: string; revision?: string };
   learningNotice?: boolean;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
@@ -1748,9 +1748,10 @@ using the form below.</p>${view.researchRequests?html`<p>The same form deletes y
 ${view.researchPrivacy}
 ${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
 <h2 id="conversation-learning">Learning from conversations</h2>
-<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send a short general check, a fictional example and when to skip it. AskRigor screens these sentences using a limited English word list and a private-text check; a private detail can still get through. The totals and lessons have no account link or set expiry and cannot be removed later by account. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send a short general check, a fictional example and when to skip it. AskRigor screens these sentences using a limited English word list and a private-text check; a private detail can still get through. For example, the check “Check how long each outcome was measured.” could be kept with “A fictional library counts loans for longer than it tracks returns.” and “Skip when only the number of loans is requested.” The totals and lessons have no account link or set expiry and cannot be removed later by account. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
 <form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
 <input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
+${view.conversationLearning.revision === undefined ? "" : html`<input type="hidden" name="revision" value="${view.conversationLearning.revision}">`}
 <p>Saved choice: <strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong></p>
 <button type="submit" name="keep" value="${view.conversationLearning.enabled ? "off" : "on"}">${view.conversationLearning.enabled ? "Turn off conversation learning" : "Turn on conversation learning"}</button>
 </form></section>`}

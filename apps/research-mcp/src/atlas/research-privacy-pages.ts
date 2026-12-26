@@ -14,7 +14,7 @@ const names: Record<ResearchPrivacy, string> = { minimal: "Minimal", balanced: "
 // A native range reports numbers as it moves. Keep the number-to-name key visible and read it on focus.
 // Without a script, a fixed aria-valuetext would announce the saved value even after the thumb moved.
 export function privacySection(level: ResearchPrivacy | undefined | null, token: (purpose: string) => string,
-  _planner: boolean | undefined, records: "available" | "empty" | "unavailable"): SafeHtml {
+  _planner: boolean | undefined, records: "available" | "empty" | "unavailable", revision?: string): SafeHtml {
   if (level == null) return html`<h2 id="research-privacy">Research privacy</h2>
 <p>${level === null ? "AskRigor couldn’t read your privacy level. Reload this page to try again."
     : "Research privacy settings are unavailable for this account."}</p>`;
@@ -23,6 +23,7 @@ export function privacySection(level: ResearchPrivacy | undefined | null, token:
 <form method="post" action="${PRIVACY_PATH}" autocomplete="off">
 ${hiddenFields(token("research-privacy"), ACCOUNT_PATH)}
 <input type="hidden" name="previous" value="${level}">
+${revision === undefined ? "" : html`<input type="hidden" name="revision" value="${revision}">`}
 <label for="privacy-level">Privacy level</label>
 <p>Saved level: <strong>${names[level]}</strong></p>
 <input type="range" id="privacy-level" name="level" min="1" max="3" step="1" value="${RESEARCH_PRIVACY_LEVELS.indexOf(level) + 1}"

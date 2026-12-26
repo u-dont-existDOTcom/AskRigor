@@ -18,7 +18,7 @@ const key = researchAccountKeyForSubject(bytes(11), SUBJECT);
 const otherKey = researchAccountKeyForSubject(bytes(11), OTHER_SUBJECT);
 const group = "a".repeat(64);
 
-async function setup() {
+async function setup(withRevision = false) {
   const saved = new Map([[key, `${first}\n${second}`], [otherKey, foreign]]);
   const levels = new Map<string, ResearchPrivacy>([[key, "personalized"], [otherKey, "personalized"]]);
   const steps = vi.fn(async (id: string, groupId: string): Promise<ResearchRecordStep[]> => {
@@ -38,8 +38,14 @@ async function setup() {
     steps, ungroupedTimelineIds: async () => [], exportIds: async () => [], stepsById: async () => [],
     deleteConfirmed: vi.fn(async () => false),
   };
-  const write = vi.fn(async (id: string, level: ResearchPrivacy, expected?: ResearchPrivacy) => { if (expected !== undefined && levels.get(id) !== expected) return false; levels.set(id, level); return true; });
-  const f = await fixture({ researchRecord: record, researchPrivacy: { read: async id => levels.get(id), write } });
+  const revisions = new Map([[key,0],[otherKey,0]]);
+  const write = vi.fn(async (id: string, level: ResearchPrivacy, expected?: ResearchPrivacy, revision?: string) => {
+    if (expected !== undefined && levels.get(id) !== expected) return false;
+    if (withRevision && revision !== String(revisions.get(id))) return false;
+    levels.set(id, level); revisions.set(id,(revisions.get(id) ?? 0)+1); return true;
+  });
+  const f = await fixture({ researchRecord: record, researchPrivacy: { read: async id => levels.get(id), write },
+    ...(withRevision ? { privacyChoiceRevision: async (id: string) => String(revisions.get(id)) } : {}) });
   const cookie = await f.signIn();
   const other = await f.signIn(OTHER_SUBJECT);
   const page = (await f.get(account, cookie)).body;
@@ -70,6 +76,18 @@ async function privateResponse(response: Response) {
 }
 
 describe("Personalized research on the private account page", () => {
+  it("refuses an old tab even after the privacy level goes away and comes back", async () => {
+    const f = await setup(true);
+    const { cookie } = f;
+    const fields = (page: string, previous: string, level: string) => ({
+      csrf: tokenFor(page, privacy), previous, level, revision: /name="revision" value="([0-9]+)"/u.exec(page)![1]!,
+    });
+    const stale = fields(f.page,"personalized","2");
+    expect((await f.post(privacy, {...stale,level:"1"}, {cookie})).status).toBe(303);
+    expect((await f.post(privacy, fields((await f.get(account,cookie)).body,"minimal","3"), {cookie})).status).toBe(303);
+    expect((await f.post(privacy, stale, {cookie})).status).toBe(409);
+    expect((await f.post(privacy, {...stale,revision:""}, {cookie})).status).toBe(409);
+  });
   it("reads no answer until a private POST, then offers only unchecked matches and prepares only selected server text", async () => {
     const f = await setup();
     const { cookie, other, fields } = f;
