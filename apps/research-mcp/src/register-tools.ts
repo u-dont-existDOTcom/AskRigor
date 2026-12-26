@@ -46,7 +46,7 @@ import { geminiResultEvidence } from "./gemini-result-evidence.js";
 import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
   isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
-import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
+import { devFeatureEnabled, ownAiPlannerTrial, researchTrialInputSchema, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
@@ -67,6 +67,7 @@ import { textualAbsenceNotes } from "./textual-absence.js";
 import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { EFFECT_MAGNITUDE_GUIDANCE, effectMagnitudeNotes } from "./effect-magnitude-review.js";
+import { CONTEXT_AND_SELLER_GUIDANCE, CONTEXT_AND_SELLER_REMINDER, CONTEXT_AND_SELLER_SECTION, splitContextAndSeller } from "./context-and-seller-trial.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -163,6 +164,7 @@ import {
   firstLookEnabledFromEnv,
   closingComparisonModeFromEnv,
   healthDeclarationModeFromEnv,
+  contextAndSellerModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
@@ -441,7 +443,7 @@ import {
   issueResearchReceipt,
   pageKey,
   plainAnswerAccountBinding,
-  receiptText,
+  receiptText, receiptIssueOrder,
   researchMapAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -1478,6 +1480,13 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
+        const contextAndSeller = protocol === "hrp" && await contextAndSellerForCall(options, extra);
+        if (contextAndSeller && section === CONTEXT_AND_SELLER_SECTION && (page === undefined || page === 1)) {
+          return successfulToolResult(CONTEXT_AND_SELLER_GUIDANCE, {
+            ok: true, protocol, context_and_seller_guidance: CONTEXT_AND_SELLER_GUIDANCE,
+          });
+        }
+        const contextCoreReminder = contextAndSeller && section === "core" ? CONTEXT_AND_SELLER_REMINDER : undefined;
         const relevantInstructions = options.relevantInstructions === true;
         const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
@@ -1538,7 +1547,8 @@ function defineResearchOperations(
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
               "commas load several in one call. Sections marked runtime: false are maintainer material." +
               (relevantInstructions ? " " + selectionGuide(protocol) : "") +
-              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
+              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : "") +
+              (contextAndSeller ? "\n" + CONTEXT_AND_SELLER_REMINDER : ""),
             {
               ok: true,
               protocol,
@@ -1553,7 +1563,8 @@ function defineResearchOperations(
                 summary
               })),
               ...(relevantInstructions ? { selection_guide: selectionGuide(protocol) } : {}),
-              core_sections: core
+              core_sections: core,
+              ...(contextAndSeller ? { context_and_seller_guidance: CONTEXT_AND_SELLER_REMINDER } : {}),
             }
           );
         }
@@ -1588,12 +1599,13 @@ function defineResearchOperations(
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
                 (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
-              (reminder ? " " + reminder : ""),
+              (reminder ? " " + reminder : "") + (contextCoreReminder ? " " + contextCoreReminder : ""),
             {
               ok: true,
               protocol,
               manifest,
               ...(reminder ? { selection_guide: reminder } : {}),
+              ...(contextCoreReminder ? { context_and_seller_guidance: contextCoreReminder } : {}),
               scope: "section",
               section,
               page: textPage.page,
@@ -2717,6 +2729,8 @@ function defineResearchOperations(
       // Owner answer 482c: the health-and-safety declaration, on an account that has it.
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
+      // switch: context-and-seller-trial
+      contextAndSellerTrial: (accountKey, devAccount) => options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
@@ -2739,12 +2753,18 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
-              ? { target, issuedAt: verified.issued_at,
+              ? { target, issuedAt: verified.issued_at, issueOrder: receiptIssueOrder(verified),
+                ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
+                  { originalOrder: Number(verified.claims.original_order) } : {}),
+                ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -3262,8 +3282,12 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
+      const { ordinary: senseInput, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
+      const contextSeller = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+        // switch: context-and-seller-trial
+        options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", researcher.accountKey, isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) ? splitContextAndSeller(senseInput) : undefined;
+      const input = contextSeller?.ordinary ?? senseInput;
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3397,6 +3421,7 @@ function defineResearchOperations(
         // switch: health-declaration
         ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
           ? { healthDeclaration: true } : {}),
+        ...(contextSeller === undefined ? {} : { contextAndSeller: contextSeller.declarations }),
         ...(checkCurrentCore
           ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey),
             digest: expectedCore === undefined ? "" : hrpCoreDigest(expectedCore) } }
@@ -4238,15 +4263,25 @@ function researchSwitchModes(): ResearchSwitchModes {
     sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv() };
+    ownAiPlanner: ownAiPlannerModeFromEnv(), contextAndSeller: contextAndSellerModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration
-  return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration, context-and-seller-trial
+  return ((name !== "sameDepth" && name !== "contextAndSeller") || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
+}
+
+/** Supplemental trial instructions are never delivered to an unauthenticated, inactive, Action or Gemini caller. */
+async function contextAndSellerForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): Promise<boolean> {
+  if (contextAndSellerModeFromEnv() !== "trial" || extra?.surface === "action" ||
+      options.mcpSurface === GEMINI_RUN_ROUTE) return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  // switch: context-and-seller-trial
+  if (accountKey === undefined || !switchHoldsFor(options, "contextAndSeller", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()))) return false;
+  return (await researchUseAccount(extra, options.researchContributorAccessService)) !== undefined;
 }
 
 /**
@@ -6172,10 +6207,26 @@ function collectResearchOperations(
           ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
         })
         : undefined;
-      const accountInputs: ResearchOperationHandler = ownAiInputs === undefined ? evolving.execute : (input, extra) => {
-        const accountKey = input.action === "register_plain_answer"
+      // The ordinary parser retains its exact earlier schema; the optional window control is admitted only for
+      // this trial, on the supported connector surfaces, for a signed-in active development account.
+      const trialInputs = name === "manage_research_access" ? withLaterInputs(name, config.inputSchema, execute, {
+        ...laterInputShape("manage_research_access"), researchTrial: researchTrialInputSchema.optional(),
+      }) : undefined;
+      const accountInputs: ResearchOperationHandler = trialInputs === undefined && ownAiInputs === undefined
+        ? evolving.execute : async (input, extra) => {
+        if (trialInputs !== undefined && input.action === "set_research_trial" &&
+            contextAndSellerModeFromEnv() === "trial" && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            options.mcpSurface !== GEMINI_RUN_ROUTE) {
+          const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+          // switch: context-and-seller-trial
+          if (accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()) &&
+              await researchUseAccount(extra, options.researchContributorAccessService) !== undefined) {
+            return trialInputs.execute(input, extra);
+          }
+        }
+        const accountKey = input.action === "register_plain_answer" && ownAiInputs !== undefined
           ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
-        return accountKey !== undefined && ownAiPlannerFor(options, accountKey)
+        return accountKey !== undefined && ownAiInputs !== undefined && ownAiPlannerFor(options, accountKey)
           ? ownAiInputs.execute(input, extra) : evolving.execute(input, extra);
       };
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
@@ -6188,6 +6239,7 @@ function collectResearchOperations(
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
           selection_guide: z.string().optional(),
+          context_and_seller_guidance: z.string().optional(),
         })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
@@ -6240,7 +6292,9 @@ function collectResearchOperations(
             return accountKey !== undefined &&
               // switch: claim-accounting
               switchHoldsFor(options, "claimAccounting", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
-          } })
+          },
+          contextAndSellerTrial: (extra) => contextAndSellerForCall(options, extra),
+        })
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
         : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
         : evolving.execute;

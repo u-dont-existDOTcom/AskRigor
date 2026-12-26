@@ -11,6 +11,8 @@ import {
 } from "@askrigor/evidence-repository";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { comparisonCall, RECEIPTS, SECRET, NOW } from "./helpers/closing-comparison-cases.js";
+import { CONTEXT_DECLARATION_LIMIT, CONTEXT_NONE_FOUND_LIMIT, CONTEXT_NOT_CHECKED_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
 import { CLAIMS_ON_THE_MENU } from "../apps/research-mcp/src/claim-accounting.js";
 import {
   claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv, sameDepthModeFromEnv
@@ -189,7 +191,10 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
     await handlers.get("manage_research_access")!(input, { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } }) as Result;
   const set = (researchTrial: unknown, subject?: string) => call({ action: "set_research_trial", later_inputs: { researchTrial } }, subject);
-  return { call, set, service, windows };
+  const invoke = (name: string, input: unknown, subject?: string) => handlers.get(name)!(input,
+    subject === undefined ? undefined : { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } });
+  return { call, set, service, windows, invoke };
 }
 const ON = { claimAccounting: true, hrpCore: true, indirectEvidence: true, fullProtocol: true, minutes: 30 };
 
@@ -385,5 +390,131 @@ describe("a switch in mode trial", () => {
     expect(await holds("off")).toEqual([false, false, false]);
     expect(await holds("dev")).toEqual([true, true, false]);
     expect(await holds("on")).toEqual([true, true, true]);
+  });
+});
+
+describe("context and seller instructions in an existing test window", () => {
+  it("delivers only to the active signed-in dev account, without changing the public manifest", async () => {
+    let clock = START;
+    const windows = createResearchTrialWindows(() => clock);
+    const { invoke, set, call } = await tool({}, windows);
+    const load = (section: string, subject?: string) => invoke("load_protocol", { protocol: "hrp", section }, subject);
+    const section = "context_and_seller_trial";
+    const dev = "auth0|dev";
+    const before = await invoke("get_protocol_manifest", { protocol: "hrp" }, dev);
+    const baselineIndex = await load("index", dev);
+    const baselineMissing = await load(section, dev);
+    const anonymousMissing = await load(section);
+    expect(baselineMissing.isError).toBe(true);
+    expect(words(baselineIndex)).not.toContain(section);
+    for (const value of ["enabled", "dev", "on", "off", ""]) {
+      vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", value);
+      expect((await set({ ...ON, contextAndSeller: true })).isError).toBe(true);
+      expect(await load(section, dev)).toEqual(baselineMissing);
+    }
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
+    expect((await set({ ...ON, contextAndSeller: true }, "auth0|person")).isError).toBe(true);
+    expect((await set({ ...ON, contextAndSeller: true })).structuredContent?.researchTrial).toMatchObject({ contextAndSeller: true });
+    expect((await call({ action: "inspect" })).structuredContent?.next_step).toContain(section);
+    expect(words(await load("index", dev))).toContain(section);
+    const delivered = await load(section, dev);
+    expect(delivered.isError).not.toBe(true);
+    expect(delivered.structuredContent?.manifest).toBeUndefined();
+    expect(delivered.structuredContent?.text).toBeUndefined();
+    expect(words(delivered)).toContain('name="SizeInContextOfAlternatives"');
+    expect(words(delivered)).toContain('name="NamedSellerRecordCheck"');
+    expect(await invoke("get_protocol_manifest", { protocol: "hrp" }, dev)).toEqual(before);
+    expect(await load("index", "auth0|dev2")).toEqual(baselineIndex);
+    expect(await load(section, "auth0|dev2")).toEqual(baselineMissing);
+    expect(await load(section, "auth0|person")).toEqual(baselineMissing);
+    expect(await load(section)).toEqual(anonymousMissing);
+    expect(anonymousMissing.isError).toBe(true);
+    clock += 30 * MINUTE;
+    expect(await load(section, dev)).toEqual(baselineMissing);
+    expect(await load("index", dev)).toEqual(baselineIndex);
+    expect((await set({ ...ON, contextAndSeller: true })).isError).not.toBe(true);
+    expect((await set({ ...ON, minutes: 0, contextAndSeller: true })).isError).not.toBe(true);
+    expect(await load(section, dev)).toEqual(baselineMissing);
+  });
+});
+
+describe("trial context search beside the numbered plan", () => {
+  it("uses an explicit boolean, keeps the menu intact, and does not schedule again on an approval or replan", async () => {
+    const { set, call } = await tool({});
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
+    await set({ ...ON, contextAndSeller: true });
+    const researchMenu = {
+      research_target: "How dangerous is night-shift work for sleep?",
+      steering_choice: "Which age group matters to you?",
+      tasks: [{ task: "Read the evidence relevant to the question", kind: "study_search", could_change: "conclusion" }],
+    };
+    const plan = (applies: unknown, menu = researchMenu) => call({ action: "plan_research",
+      later_inputs: { researchMenu: menu, context_applies: applies } });
+    const result = await plan(true);
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({
+      researchMenu: { next: "ask", tasks: [{ n: 1, task: researchMenu.tasks[0]!.task }],
+        context_task: expect.stringContaining("Once research goes ahead") },
+      you_decide_later_inputs: { context_applies: true },
+    });
+    const later = result.structuredContent!.you_decide_later_inputs as { researchMenu: Record<string, unknown> };
+    const approval = await call({ action: "plan_research", later_inputs: {
+      ...later, researchMenu: { ...later.researchMenu, person_answered: true },
+    } });
+    expect(approval.structuredContent?.researchMenu).toMatchObject({ next: "go_on" });
+    expect(approval.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    const again = await call({ action: "plan_research", later_inputs: {
+      ...later, researchMenu: { ...later.researchMenu, done: [1], steering_choice: "none", person_answered: true },
+    } });
+    expect(again.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    for (const applies of [false, null, "true"]) {
+      const no = await plan(applies);
+      expect(no.isError).not.toBe(true);
+      expect(no.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    }
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "off");
+    const disabled = await plan(true);
+    expect(words(disabled)).toContain("ignored later_inputs.context_applies");
+    expect(disabled.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+  });
+});
+
+describe("trial final check does not stop for context or sellers", () => {
+  it("adds only the honest limits, including when the ordinary result is blocked", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    const { set, invoke } = await tool({});
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
+    const finalCall = comparisonCall(["audited"], undefined, { receipts: [RECEIPTS.audited] });
+    const check = (input: Record<string, unknown>) => invoke("finalize_research", input, "auth0|dev");
+    const control = await check(finalCall);
+    await set({ ...ON, contextAndSeller: true });
+    const missing = await check(finalCall);
+    expect(missing.structuredContent?.limits).toEqual(expect.arrayContaining([CONTEXT_DECLARATION_LIMIT, SELLER_DECLARATION_LIMIT]));
+    expect(missing.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    expect(missing.structuredContent?.next_step_kinds).toEqual(control.structuredContent?.next_step_kinds);
+    expect(missing.structuredContent?.round).toEqual(control.structuredContent?.round);
+    const input = (declarations: Record<string, unknown>, base = finalCall) => ({ ...base,
+      later_inputs: { ...base.later_inputs as object, ...declarations },
+    });
+    const complete = await check(input({ context_comparison: { status: "not_applicable" }, seller_records: [] }));
+    expect(complete.structuredContent?.limits).toEqual(control.structuredContent?.limits);
+    const partial = await check(input({ context_comparison: { status: "none_found" }, seller_records: [{ seller: "Meadow" }] }));
+    expect(partial.structuredContent?.limits).toEqual(expect.arrayContaining([CONTEXT_NONE_FOUND_LIMIT, SELLER_UNCHECKED_LIMIT]));
+    expect(partial.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    const notChecked = await check(input({ context_comparison: { status: "not_checked" }, seller_records: [] }));
+    expect(notChecked.structuredContent?.limits).toContain(CONTEXT_NOT_CHECKED_LIMIT);
+    expect(notChecked.structuredContent?.limits).not.toContain(CONTEXT_NONE_FOUND_LIMIT);
+    expect(notChecked.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    expect(notChecked.structuredContent?.status).toEqual(partial.structuredContent?.status);
+    const blocked = { ...finalCall, receipts: ["synthetic-invalid-receipt"] };
+    const on = await check(input({ context_comparison: "given", seller_records: [{ unknown_field: true }] }, blocked));
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "off");
+    const off = await check(blocked);
+    expect(on.structuredContent?.status).toBe("not_ready");
+    expect(on.structuredContent?.next_steps).toEqual(off.structuredContent?.next_steps);
+    expect(on.structuredContent?.next_step_kinds).toEqual(off.structuredContent?.next_step_kinds);
+    expect(on.structuredContent?.round).toEqual(off.structuredContent?.round);
   });
 });

@@ -156,6 +156,7 @@ import {
   type ResearchReceiptRejection
 } from "./research-receipts.js";
 import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { contextAndSellerLimits, type ContextAndSellerDeclarations } from "./context-and-seller-trial.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -2070,6 +2071,8 @@ export interface FinalizeResearchOptions {
   closingComparison?: boolean;
   /** Development account display only (owner answer 525.6a). */
   sameDepth?: boolean;
+  /** Caller-only trial declarations; advisory, never part of the ordinary input or judge. */
+  contextAndSeller?: ContextAndSellerDeclarations;
   /**
    * Owner answer 482c (9 Dec 2026), while its switch holds for the account (ASKRIGOR_HEALTH_DECLARATION,
    * health-declaration.ts): later_inputs.health_question is read, and research declared outside health and safety is
@@ -2158,6 +2161,8 @@ export function finalizeResearch(
     { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
   const input = parsed.data;
+  const contextSellerLimits = options.contextAndSeller === undefined ? []
+    : contextAndSellerLimits(options.contextAndSeller, input.answer_draft ?? "");
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
@@ -2176,7 +2181,8 @@ export function finalizeResearch(
       ...(secondReading === undefined ? {} : { second_reading: secondReading }),
       ...(callerReads ? { ai_readings: callerReadings(input) } : {}),
       limits: [
-        "This AskRigor server cannot verify research receipts. The research steps still apply, and the answer says that research completion was not server-verified."
+        "This AskRigor server cannot verify research receipts. The research steps still apply, and the answer says that research completion was not server-verified.",
+        ...contextSellerLimits,
       ],
       caveats: [],
       must_report: input.community_findings === undefined
@@ -5374,7 +5380,7 @@ export function finalizeResearch(
     ? "stopped"
     : nextSteps.length > 0
       ? "not_ready"
-      : limits.length > 0 || balance.limits.length > 0
+      : limits.length > 0 || balance.limits.length > 0 || contextSellerLimits.length > 0
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
@@ -5775,7 +5781,8 @@ export function finalizeResearch(
         : { status: "note_off", claims: plainAnswer.claims.length, reason: plainAnswerReason("note_off", lastCheck) };
     // The account's setting removes the note only: the plain answer is still compared with the answer.
     if (passed && note && compared !== undefined) {
-      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true) +
+      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true,
+        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true) +
         researchTimeSentence(verified, options.now?.() ?? new Date());
     }
   }
@@ -6033,7 +6040,7 @@ export function finalizeResearch(
     });
   }
   // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.
-  parsedOutput.limits.push(...balance.limits);
+  parsedOutput.limits.push(...balance.limits, ...contextSellerLimits);
   if (balance.notes.length > 0) parsedOutput.notes = [...parsedOutput.notes ?? [], ...balance.notes];
   return parsedOutput;
 }
@@ -7215,7 +7222,7 @@ type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
   // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[] }
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[]; namedVideoOpenedFirst?: true }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -7236,15 +7243,24 @@ function registeredPlainAnswer(
   if (forTarget.length === 0) return { status: "other_target" };
   // Research began with the earliest receipt passed here, whatever it was made for: a plain answer written after it,
   // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
-  const began = Math.min(...verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
-    kind !== "protocol_core").map(receiptOrder));
-  const latest = forTarget.filter((receipt) => receiptOrder(receipt) < began)
+  const research = verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
+    kind !== "protocol_core");
+  // The named video is the person's source, not research elsewhere. Only these exact signed reading kinds
+  // qualify and only for the video IDs the candidate registration signed from the person's words.
+  const namedReading = (plain: VerifiedReceipt, receipt: VerifiedReceipt): boolean =>
+    (receipt.kind === "youtube_video_metadata" || receipt.kind === "youtube_video_claims" ||
+      receipt.kind === "youtube_video_pending" || receipt.kind === "youtube_video_unread") &&
+    typeof receipt.claims.video === "string" && list(plain.claims.vids).includes(receipt.claims.video);
+  const latest = forTarget.filter(plain => research.every(receipt =>
+    registrationOrder(plain) < receiptOrder(receipt) || namedReading(plain, receipt)))
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
     ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
+    ...(research.some(receipt => namedReading(latest, receipt) && receiptOrder(receipt) < registrationOrder(latest))
+      ? { namedVideoOpenedFirst: true as const } : {}),
+    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: registrationOrder(latest) }),
     ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
 
@@ -7426,7 +7442,7 @@ function quotations(claims: readonly string[]): string {
  * a text it fetched, which the note then shows ("In the study's abstract, AskRigor found: “Z.”"), and otherwise "The AI
  * says this research confirmed that"; and a note that shows a sentence ends by saying what finding one shows.
  */
-function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false): string {
+function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false): string {
   const numbers = extractUnsignedNumbers(displayedProse(draft).map(visibleText).join("\n"));
   // Array.prototype.sort is stable, so claims with one outcome keep the order registered.
   const checked = compared.filter(({ outcome }) => outcome !== "not_checked")
@@ -7434,8 +7450,10 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   const unchecked = compared.filter(({ outcome, saidChecked }) => outcome === "not_checked" && saidChecked !== true)
     .map(({ claim }) => claim);
   const unbacked = compared.filter(({ saidChecked }) => saidChecked === true).map(({ claim }) => claim);
+  const leadFirst = namedVideoFirst ? "After looking up the video you named, before the rest of the research, the quick answer" :
+    "Without AskRigor, a quick answer would have";
   const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence }, index) => {
-    const lead = index === 0 ? "Without AskRigor, a quick answer would have" : "It would also have";
+    const lead = index === 0 ? leadFirst : namedVideoFirst ? "It also" : "It would also have";
     // Each reaches a passing note only with its checked quote. A confirmed or qualified claim whose figures the
     // checked draft does not show says so, rather than seeming to confirm them (31 Oct).
     const figuresUnchecked = outcome !== "corrected" &&
@@ -7453,7 +7471,7 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
     return `${lead} said: ${quotation(claim)} ${comparisonVerb(outcome, onPaper, ownTextSentence(sentence))}${from}` +
       `${figuresUnchecked ? ", but not its figures" : ""}: ${quotation(quote!)}${shown}`;
   });
-  const opening = "Without AskRigor, a quick answer would have said:";
+  const opening = leadFirst + " said:";
   if (unchecked.length > 0) {
     lines.push(lines.length === 0
       ? `${opening} ${quotations(unchecked)} This research did not check ${unchecked.length === 1 ? "that" : "those points"}.`
@@ -9065,6 +9083,14 @@ interface VerifiedReceipt {
   claims: Record<string, string | string[]>;
   issuedAt: string;
   index: number;
+}
+
+// An accepted own-AI plan signs the order of the unchanged registration it answers.
+// Its own issue order still selects the latest receipt and the own-AI lane.
+function registrationOrder(receipt: VerifiedReceipt): number {
+  const original = text(receipt.claims.original_order);
+  const order = receiptOrder(receipt);
+  return /^\d{1,16}$/u.test(original) && Number(original) <= order ? Number(original) : order;
 }
 
 function receiptOrder(receipt: VerifiedReceipt): number {
