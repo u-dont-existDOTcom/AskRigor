@@ -1,5 +1,8 @@
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { readFile } from "node:fs/promises";
+import { EventEmitter } from "node:events";
+import { createServer } from "node:net";
+import { Pool, type Client } from "pg";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -1131,6 +1134,68 @@ describe("the findings actions' calls", () => {
       expect(log).toHaveBeenCalled();
       expect(JSON.stringify(log.mock.calls)).not.toContain(secret);
     } finally { log.mockRestore(); }
+  });
+
+  it.each([
+    ["timeout exceeded when trying to connect", "The Atlas review timed out."],
+    ["Connection terminated due to connection timeout", "The Atlas review timed out."],
+    ["timeout expired", "The Atlas review timed out."],
+    ["Query read timeout", "The Atlas review timed out."],
+    ["Connection terminated unexpectedly", "The Atlas review database could not be reached."],
+    ["Connection terminated", "The Atlas review database could not be reached."],
+    ["Client has encountered a connection error and is not queryable", "The Atlas review database could not be reached."],
+    ["Synthetic text says Query read timeout", "The Atlas review hit an unexpected fault."],
+    ["Connection terminated unexpectedly in synthetic text", "The Atlas review hit an unexpected fault."],
+  ])("classifies only the exact code-free pg error message (%s)", async (message, words) => {
+    const h = harness();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(new Error(message));
+      const result = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(result.text).toContain(words);
+      expect(result.text).not.toContain(message);
+      expect(JSON.stringify(log.mock.calls)).not.toContain(message);
+    } finally { log.mockRestore(); }
+  });
+
+  it("classifies real pg pool checkout timeout and refused loopback connection", async () => {
+    // Exercise pg-pool itself with a held client. No PostgreSQL server or external connection is needed.
+    class LocalClient extends EventEmitter {
+      _queryable = true;
+      connect(ready: () => void) { ready(); }
+      end(done: () => void) { done(); }
+    }
+    const heldPool = new Pool({ max: 1, connectionTimeoutMillis: 50, Client: LocalClient as unknown as typeof Client });
+    const held = await heldPool.connect();
+    const h = harness();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const timeout = await heldPool.connect().catch((error: unknown) => error);
+      expect(timeout).toBeInstanceOf(Error);
+      expect(timeout).toMatchObject({ message: "timeout exceeded when trying to connect" });
+      expect(timeout).not.toHaveProperty("code");
+      vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(timeout);
+      expect((await h.call({ action: "inspect_finding", atlasNumber: "F-1001" })).text).toContain("The Atlas review timed out.");
+
+      // Reserve an ephemeral port and close it before the real pg client tries to connect.
+      const server = createServer();
+      await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
+      const address = server.address();
+      if (address === null || typeof address === "string") throw new Error("Expected loopback TCP address");
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      const refusedPool = new Pool({ host: "127.0.0.1", port: address.port, user: "synthetic", password: "synthetic",
+        database: "synthetic", ssl: false, connectionTimeoutMillis: 1000 });
+      try {
+        const refused = await refusedPool.connect().catch((error: unknown) => error);
+        expect(refused).toMatchObject({ code: "ECONNREFUSED" });
+        vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(refused);
+        expect((await h.call({ action: "inspect_finding", atlasNumber: "F-1001" })).text).toContain("The Atlas review database could not be reached.");
+      } finally { await refusedPool.end(); }
+    } finally {
+      held.release();
+      await heldPool.end();
+      log.mockRestore();
+    }
   });
 
   it("logs real code positions and bounded diagnostic names, never multiline error or cause messages", async () => {

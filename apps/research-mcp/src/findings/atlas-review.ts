@@ -4864,10 +4864,16 @@ function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewRe
       : errorOf("review_service_unavailable", "The findings repository could not be reached with the App's token. " + recovery);
   }
   const code = error !== null && typeof error === "object" ? (error as {code?: unknown}).code : undefined;
-  const timeout = code === "ETIMEDOUT" || code === "ETIME" || (error instanceof Error && error.name === "TimeoutError");
+  // node-postgres also emits these exact messages without a code. A partial match is not a database diagnosis.
+  const message = error instanceof Error ? error.message : undefined;
+  const timeout = code === "ETIMEDOUT" || code === "ETIME" || (error instanceof Error && error.name === "TimeoutError") ||
+    message === "timeout exceeded when trying to connect" || message === "Connection terminated due to connection timeout" ||
+    message === "timeout expired" || message === "Query read timeout";
   const connection = typeof code === "string" && (/^08[0-9A-Z]{3}$/u.test(code) ||
     ["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "ENOTFOUND", "EAI_AGAIN",
-      "57P01", "57P02", "57P03"].includes(code));
+      "57P01", "57P02", "57P03"].includes(code)) ||
+    message === "Connection terminated unexpectedly" || message === "Connection terminated" ||
+    message === "Client has encountered a connection error and is not queryable";
   const store = error instanceof AtlasReviewError || error instanceof AtlasGlanceError ||
     error instanceof AtlasReportError || error instanceof AtlasPlacementError || error instanceof AtlasParticipationError ||
     error instanceof HeldYouTubeFindingsError || error instanceof ResearchDossierPublicationError;
