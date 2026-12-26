@@ -3997,7 +3997,7 @@ function defineResearchOperations(
             result.status === "not_ready" && result.next_steps.length > 0
             ? guidancePart("\nRequired next steps (fix these before checking again):\n") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
-          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} ${guidancePart("(For the panel; no further check.)")}`) +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
             `\n${guidancePart("Study funding limits for the panel. These need no further check:")} ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +

@@ -2159,8 +2159,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (options.callRecord === undefined ? "" : ` ${guidancePart(CALL_RECORD_SENTENCE)}`) +
             (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${guidancePart(SAFETY_LIMITS_INSPECT_SENTENCE)}` : "") +
             (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
-              `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); if the person asks to disconnect Gemini, ` +
-              guidancePart("call manage_research_access with action disconnect_gemini.")) +
+              `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); ` +
+              guidancePart("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.")) +
             (paidPrivateGuidance === undefined ? "" : ` ${guidancePart(paidPrivateGuidance)}`) +
             ` ${guidancePart(referenceGuidance)}`,
         }],
@@ -2242,8 +2242,8 @@ function listedCalls(calls: readonly ListedCall[], page: z.infer<typeof callsPag
     const where = more === 0 ? "" : shown === 0
       ? guidancePart(" This result shows none of them; call list_calls again with a smaller later_inputs.callsPage limit.")
       : ` This result shows the newest ${shown} of them; ${total === 500 ? "older ones are" : more === 1
-        ? "1 older one is" : `${more} older ones are`} not shown: for the next, call list_calls again with ` +
-        guidancePart(`later_inputs.callsPage {"before": "${nextBefore}"}.`);
+        ? "1 older one is" : `${more} older ones are`} not shown: ` +
+        guidancePart(`for the next, call list_calls again with later_inputs.callsPage {"before": "${nextBefore}"}.`);
     const text = [count + where + " Times are UTC. A call made without signing in isn't recorded. " +
       "This call itself appears from the next listing.", ...calls.slice(0, shown).map(line)].join("\n");
     return { content: [{ type: "text", text }], structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
