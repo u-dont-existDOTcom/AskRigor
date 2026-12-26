@@ -4,7 +4,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ATLAS_FORM_TIMEOUT_MS } from "../apps/research-mcp/src/atlas/participation.js";
 import { MCP_REQUEST_LIMITS } from "../apps/research-mcp/src/config.js";
 import { createTokenBucketLimiter } from "../apps/research-mcp/src/rate-limit.js";
-import { closeAtlasServers, fixture } from "./helpers/atlas-participation-fixture.js";
+import { createAccountRequestLimiter } from "../apps/research-mcp/src/account-request-limit.js";
+import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService } from "../packages/evidence-repository/src/index.js";
+import { bytes, closeAtlasServers, fixture } from "./helpers/atlas-participation-fixture.js";
+
+const BUSY = "AskRigor is busy right now. Wait a few seconds, then reload this page.";
+const FORM_NOT_SENT = "Nothing was sent. Go back in your browser; your text is usually still there.";
+const SIGNED_IN = "Your account has reached its limit for now. AskRigor chats on the same account count too. Wait 1 second, then reload this page.";
+const SIGNED_OUT = "Too many pages were opened from your connection in a short time. Wait 1 second, then reload this page.";
 
 afterEach(closeAtlasServers);
 
@@ -43,6 +50,11 @@ describe("signed-out Atlas admission is independent of the connector", () => {
       }
       expect(blocked.response.status).toBe(503);
       expect(blocked.response.headers.get("retry-after")).toBe("2");
+      expect(blocked.body).toContain(BUSY);
+      expect(blocked.body).not.toContain(FORM_NOT_SENT);
+      const formRefusal = await f.post("/atlas/findings/P-1001/comments", {csrf:"unfinished"});
+      expect(formRefusal.status).toBe(503);
+      expect(await formRefusal.text()).toContain(BUSY + " " + FORM_NOT_SENT);
       // No event-stream Accept header: 406 means this reached MCP rather than its admission refusal.
       const connector = await fetch(f.base + "/mcp", {signal: AbortSignal.timeout(2_000)});
       expect(connector.status).toBe(406);
@@ -77,5 +89,35 @@ describe("signed-out Atlas admission is independent of the connector", () => {
     for (let i = 0; page.response.status === 200 && i < 90; i++) page = await f.get("/atlas");
     expect(page.response.status).toBe(429);
     expect(page.response.headers.get("retry-after")).toBe("1");
+    expect(page.body).toContain(SIGNED_OUT);
+    expect(page.body).not.toContain(FORM_NOT_SENT);
   }, 20_000);
+
+  it("uses the separate person-facing refusal for signed-in rate limits, including a refused form", async () => {
+    const service = new ResearchContributorAccessService({store: new InMemoryResearchContributorAccessStore(), identitySecret: bytes(11)});
+    const accountRequestLimiter = createAccountRequestLimiter({now: () => 0, policies: {
+      ...MCP_REQUEST_LIMITS, free: {...MCP_REQUEST_LIMITS.free, capacity: 1},
+    }});
+    const f = await fixture({serverOptions: {publicServerEnabled: true, accountRequestLimiter, researchContributorAccessService: service}});
+    const cookie = await f.signIn();
+    expect((await f.get("/atlas/account", cookie)).response.status).toBe(200);
+    const blocked = await f.get("/atlas/account", cookie);
+    expect(blocked.response.status).toBe(429);
+    expect(blocked.response.headers.get("retry-after")).toBe("1");
+    expect(blocked.body).toContain(SIGNED_IN);
+    expect(blocked.body).not.toContain(FORM_NOT_SENT);
+    const form = await f.post("/atlas/findings/P-1001/comments", {csrf:"unfinished"}, {cookie});
+    expect(form.status).toBe(429);
+    expect(await form.text()).toContain(SIGNED_IN + " " + FORM_NOT_SENT);
+    expect((await f.get("/atlas")).response.status).toBe(200);
+  });
+
+  it("uses the signed-out page message and form note with the standalone address limiter", async () => {
+    const rateLimiter = createTokenBucketLimiter({capacity: 1, refillTokensPerMinute: 0, maxKeys: 10, idleTtlMs: 60_000});
+    const f = await fixture({rateLimiter});
+    expect((await f.get("/atlas")).response.status).toBe(200);
+    const refused = await f.post("/atlas/findings/P-1001/comments", {csrf:"unfinished"});
+    expect(refused.status).toBe(429);
+    expect(await refused.text()).toContain("Too many pages were opened from your connection in a short time. Wait 60 seconds, then reload this page. " + FORM_NOT_SENT);
+  });
 });

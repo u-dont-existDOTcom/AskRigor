@@ -47,7 +47,7 @@ import {
   researchContributorAccessConfigFromEnv,
   researchAccessPoolOptions,
 } from "../config.js";
-import { requestLimitMessage, type Admission, type LimitRefusal } from "../account-request-limit.js";
+import type { Admission, LimitRefusal } from "../account-request-limit.js";
 import { geminiFinalCheckForAccount } from "../research-trial.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 import {
@@ -161,6 +161,7 @@ import {
   renderAtlasNotFound,
   renderAtlasFindingUpdating,
   renderAtlasOwnComments,
+  ATLAS_FORM_NOT_SENT,
   renderAtlasTooManyRequests,
   renderAtlasTopic,
   renderAtlasUnavailable,
@@ -1264,7 +1265,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return;
     }
     if (!limits.comments.consume(key)) {
-      write(response, 429, HTML, renderAtlasTooManyRequests(), { "retry-after": "60", "cache-control": PRIVATE,
+      write(response, 429, HTML, renderAtlasTooManyRequests(undefined, undefined, true), { "retry-after": "60", "cache-control": PRIVATE,
         vary: "Cookie" }, clear);
       return;
     }
@@ -1694,7 +1695,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     };
     const tooMany = async () => write(response, 429, HTML,
       // A refused request costs nothing more: no database read for the header.
-      renderAtlasTooManyRequests(),
+      renderAtlasTooManyRequests(undefined, undefined, true),
       { "retry-after": "60", "cache-control": PRIVATE, vary: "Cookie" }, clear);
 
     if (route.kind === "report-comment") {
@@ -2085,25 +2086,30 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       const shared = options.rateLimiter === undefined ? dispatchOptions.requestLimits : undefined;
       let releaseRequest: (() => void) | undefined;
       let releaseAuthentication: (() => void) | undefined;
+      const refuse = (refusal: LimitRefusal, scope?: "account" | "address") => {
+        const seconds = refusal.retryAfterSeconds === 1 ? "1 second" : `${refusal.retryAfterSeconds} seconds`;
+        const message = refusal.reason === "concurrency" ? "AskRigor is busy right now. Wait a few seconds, then reload this page."
+          : scope === "account"
+            ? `Your account has reached its limit for now. AskRigor chats on the same account count too. Wait ${seconds}, then reload this page.`
+            : `Too many pages were opened from your connection in a short time. Wait ${seconds}, then reload this page.`;
+        plainFailure(response, refusal.reason === "concurrency" ? 503 : 429,
+          renderAtlasTooManyRequests(undefined, message, method === "POST"),
+          { "retry-after": String(refusal.retryAfterSeconds), ...(method === "POST" ? { connection: "close" } : {}) });
+      };
       try {
         if (shared === undefined) {
           // Standalone fixture handlers use the same anonymous table.
           const wait = rateLimiter.consumeWithRetry?.(addressKey) ?? (rateLimiter.consume(addressKey) ? 0 : 60);
           if (wait > 0) {
-            plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": String(wait) });
+            refuse({ reason: "rate", retryAfterSeconds: wait }, "address");
             return true;
           }
           releaseRequest = publicConcurrencyLimiter.tryAcquire();
           if (!releaseRequest) {
-            plainFailure(response, 503, renderAtlasTooManyRequests(), { "retry-after": "2" });
+            refuse({ reason: "concurrency", retryAfterSeconds: 2 });
             return true;
           }
         } else {
-          const refuse = (refusal: LimitRefusal, scope?: "account" | "address", confirmedFree = false) => {
-            plainFailure(response, refusal.reason === "concurrency" ? 503 : 429,
-              renderAtlasTooManyRequests(undefined, requestLimitMessage(refusal, scope, confirmedFree)),
-              { "retry-after": String(refusal.retryAfterSeconds) });
-          };
           let account: string | null | undefined;
           if (route?.kind !== "search" && participation !== undefined && openSession(participation.settings, readCookie(request, ATLAS_SESSION_COOKIE), clock()) !== undefined) {
             releaseAuthentication = shared.authentication();
@@ -2118,8 +2124,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             }
           }
           if (account) {
-            const {admission, confirmedFree} = shared.account(account);
-            if (!("release" in admission)) { refuse(admission, "account", confirmedFree); return true; }
+            const {admission} = shared.account(account);
+            if (!("release" in admission)) { refuse(admission, "account"); return true; }
             releaseRequest = admission.release;
           } else {
             releaseAuthentication?.(); releaseAuthentication = undefined;
@@ -2200,7 +2206,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               fail(503,"Discussion temporarily closed","Nothing changed.");return true;
             }
             if (!["withdraw","delete","unvote","delete_progress","moderate","moderate_progress"].includes(action??"") && !limits[action==="comment"||action==="progress"?"comments":action==="flag"||action==="flag_progress"?"reports":"votes"].consume(session.participantKey)) {
-              fail(429,"Too many requests","Try again later.");return true;
+              fail(429,"Too many requests","Try again later. " + ATLAS_FORM_NOT_SENT);return true;
             }
             const comment=form.get("comment");
             if (comment!==null && !/^[1-9][0-9]{0,18}$/u.test(comment)) {fail(400,"Invalid comment","Nothing changed.");return true;}

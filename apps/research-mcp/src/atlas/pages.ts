@@ -2561,7 +2561,10 @@ export function renderAtlasMessage(title: string, message: string, back: { href:
   });
 }
 
-export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "Please wait a minute before loading more Atlas pages."): string {
+export const ATLAS_FORM_NOT_SENT = "Nothing was sent. Go back in your browser; your text is usually still there.";
+
+export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "Please wait a minute before loading more Atlas pages.",
+  afterForm = false): string {
   return page({
     reader,
     path: null,
@@ -2569,7 +2572,7 @@ export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "
     title: "Too many requests | AskRigor Atlas",
     description: "Too many requests for Atlas pages.",
     body: html`<h1>Too many requests</h1>
-<p>${message}</p>`,
+<p>${message}${afterForm ? " " + ATLAS_FORM_NOT_SENT : ""}</p>`,
   });
 }
 
