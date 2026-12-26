@@ -9,7 +9,7 @@ export function renderAtlasTraditions(catalog: TraditionCatalog, reader?: AtlasP
   return page({path:traditionsPath(),title:"Traditions | AskRigor Atlas",current:"traditions",reader,
     description:"Traditional medicine findings and what modern research shows.",
     body:html`<h1>Traditions</h1>
-<p>What traditional medicine systems offer, what modern research corrects and what has not been tested the way the tradition uses it.</p>
+<p>What traditional medicine got right, what modern research corrects, and what nobody has tested the way the tradition uses it.</p>
 <ul class="category-list">${catalog.sections.map(({section,entries})=>html`<li><a href="${traditionsPath(section.key)}">${section.label}</a> <span class="meta">(${entries.length} findings)</span><p>${section.description}</p></li>`)}</ul>`});
 }
 const ordered = (entries: readonly TraditionEntry[]) => [...entries].sort((a,b)=>

@@ -4,9 +4,9 @@ export interface AtlasTraditionSection {
 }
 export const ATLAS_TRADITIONS: readonly AtlasTraditionSection[] = Object.freeze([
   { key: "tibetan-medicine", label: "Tibetan medicine (Sowa Rigpa)",
-    description: "Tibetan medicine, with each finding naming the practice or preparation tested." },
+    description: "The medical tradition of Tibet and the Himalayas, called Sowa Rigpa. Each finding names the practice or preparation that was tested." },
   { key: "ayurveda-and-siddha", label: "Ayurveda and Siddha",
-    description: "Ayurveda’s texts, regional and household practices and modern products. Siddha is a separate Tamil system." },
+    description: "Ayurveda is the main traditional medicine of India: its old texts, home use and today's products. Siddha is a separate Tamil system from southern India." },
   { key: "tcm", label: "TCM: standardized Chinese medicine", compare: true,
     description: "Chinese medicine standardized in China from the 1950s, including its modern products." },
   { key: "ccm", label: "CCM: classical Chinese medicine", compare: true,
