@@ -1,5 +1,5 @@
 import { rule } from "../apps/research-mcp/src/check-rules.js";
-import { COMPLETE_CHECKS_TIP } from "../apps/research-mcp/src/final-check-messages.js";
+import { COMPLETE_CHECKS_TIP, FIRST_PASS_OPEN_CHECKS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { createHmac } from "node:crypto";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -266,8 +266,8 @@ describe("approved full research after a limited passing check", () => {
         sign("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 }),
         sign("forum_thread_read", { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 300 })
       ]);
-      const call = (extras: Record<string, unknown>, roundToken?: string) => finalize!(withSourceReading({
-        ...joined, ...(roundToken === undefined ? {} : { round_token: roundToken }),
+      const call = (extras: Record<string, unknown>, roundToken?: string, depth = joined.research_depth) => finalize!(withSourceReading({
+        ...joined, research_depth: depth, ...(roundToken === undefined ? {} : { round_token: roundToken }),
         later_inputs: { ...joined.later_inputs, ...extras },
       }), { authInfo: { token: "synthetic", clientId: "synthetic", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } });
@@ -275,6 +275,7 @@ describe("approved full research after a limited passing check", () => {
       expect(provisional.structuredContent).toMatchObject({
         status: "ready_with_limits", next_steps: [], full_research_next: { work }, findings_card: { status: "absent" }
       });
+      expect(JSON.stringify(provisional)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
       expect(provisional.structuredContent).not.toHaveProperty("finalization_receipt");
       expect(provisional.structuredContent).not.toHaveProperty("research_dossier");
       expect(JSON.stringify(provisional.content)).not.toContain("Give findings_card with answer_draft");
@@ -282,6 +283,10 @@ describe("approved full research after a limited passing check", () => {
       expect(rejected.structuredContent).toMatchObject({ full_research_next: { work }, findings_card: { status: "rejected" } });
       const repeat = await call({ full_research_pending: undefined }, provisional.structuredContent!.round_token as string);
       expect(repeat.structuredContent).toMatchObject({ full_research_next: { work } });
+      expect(JSON.stringify(repeat)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      const downgrade = await call({ full_research_pending: undefined }, provisional.structuredContent!.round_token as string, "first_pass");
+      expect(downgrade.structuredContent).toHaveProperty("full_research_next");
+      expect(JSON.stringify(downgrade)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
       expect(review).not.toHaveBeenCalled();
       expect(findingsSave).not.toHaveBeenCalled();
       expect(findingsKeep).not.toHaveBeenCalled();

@@ -5,7 +5,7 @@ import {
   CORRECTION_REPORT_OFFER, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { COMPLETE_CHECKS_TIP, PASSING_LIMITS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
+import { COMPLETE_CHECKS_TIP, FIRST_PASS_OPEN_CHECKS_GUIDANCE, PASSING_LIMITS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
@@ -88,6 +88,34 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize caveats shown as writ
       expect(pending.text).toContain(`\nLimit to include in your own words: ${FIRST_PASS}`);
       expect(pending.text).not.toContain(PASSING_LIMITS_GUIDANCE);
       expect(pending.text).not.toContain(INCLUDE);
+    }
+  });
+
+  it("delivers first-pass advice only after an eligible first pass, in both result halves", async () => {
+    if (surface !== "MCP endpoint") return;
+    const ordinary = base({ not_relevant_basis: "no_real_world_outcome", question_about: "other", not_relevant_reason: REASON });
+    const leads = [
+      { direction: "studies" as const, topic: "Long-term results", why: "Could alter confidence." },
+      { direction: "community" as const, topic: "Independent accounts", why: "Could alter the balance." }
+    ];
+    for (const input of [ordinary, { ...ordinary, open_leads: leads },
+      { ...ordinary, open_leads: leads, another_pass_estimate: "About a quarter of an hour." }]) {
+      const { result, text } = await call(input);
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      expect(result.notes?.filter(note => note === FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toEqual([FIRST_PASS_OPEN_CHECKS_GUIDANCE]);
+      expect(text.split("\n")).toContain("- " + FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(result.limits).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(result.caveats).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      const again = await call({ ...input, round_token: result.round_token, carried_state: result.carry_forward });
+      expect(again.result.turn_already_passed).toBe(true);
+      expect(JSON.stringify(again.result)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(again.text).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    }
+    for (const input of [base(), { ...ordinary, research_depth: "deep" as const }, { ...ordinary, receipts: [] }]) {
+      const { result, text } = await call(input);
+      expect(JSON.stringify(result)).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(text).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
     }
   });
 
