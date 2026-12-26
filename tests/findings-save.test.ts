@@ -58,7 +58,7 @@ import {
 import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
 import { unsavedCardNote } from "../apps/research-mcp/src/findings/unsaved-card.js";
 import {
-  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, findingsCardReminder,
+  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, findingsCardReminder,
 } from "../apps/research-mcp/src/findings/card-reminder.js";
 import type { LessonAttemptLimiter } from "../apps/research-mcp/src/lessons/rate-limit.js";
 import {
@@ -1981,11 +1981,92 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(result.structuredContent).toMatchObject({
       status: "ready_with_limits",
       next_steps: [],
-      findings_card: { status: "rejected", problems: [expect.stringMatching(/^findings_card\.public_value is missing: /u)] },
+      findings_card: { status: "rejected", problems: [expect.stringMatching(/^findings_card\.public_value is missing: /u), FINDINGS_CARD_RETRY] },
     });
     expect(result.structuredContent).not.toHaveProperty("saved_line");
     expect(resultText(result)).toContain("\nFindings card: rejected: findings_card.public_value is missing: ");
     expect(resultText(result)).toContain("\nEnd the answer with this line, as written");
+    expect(calls).toEqual([]);
+  });
+
+  it("W171 B: one shape-only retry keeps the same passing answer, round and carried state", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const readAnswer = vi.fn(async () => ({ status: "ran" as const, findings: [] }));
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave, secondReader: { enabled: true, readAnswer } });
+    const { public_value: _declared, ...undeclared } = CHECKED_CARD;
+    const base = request({ findings_card: undeclared });
+    const first = await finalize(base, "auth0|free");
+    const one = first.structuredContent as unknown as FinalizeResearchOutput;
+    expect(one.status).toBe("ready_with_limits");
+    expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+    expect(one.round_token).toBeDefined();
+    expect(one.carry_forward).toBeDefined();
+    expect(readAnswer).toHaveBeenCalledTimes(1);
+    const second = await finalize({ ...base, findings_card: CHECKED_CARD,
+      round_token: one.round_token, carried_state: one.carry_forward }, "auth0|free");
+    const two = second.structuredContent as unknown as FinalizeResearchOutput;
+    expect(two).toMatchObject({ status: one.status, round: one.round, checked_answer: one.checked_answer,
+      turn_already_passed: true, next_steps: [], findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(two.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
+    expect(two.carry_forward).toBeDefined();
+    expect(two.carry_forward_note).toContain("valid AskRigor signature");
+    expect(readAnswer).toHaveBeenCalledTimes(1);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("W171 B: twice refused (and absent then refused) ends the card attempt; a private refusal never invites a correction", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const { public_value: _declared, ...undeclared } = CHECKED_CARD;
+    for (const firstCard of [undeclared, undefined]) {
+      const { findings_card: _card, ...rest } = request();
+      const base = { ...rest, ...(firstCard === undefined ? {} : { findings_card: firstCard }) };
+      const one = (await finalize(base, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+      expect(one.findings_card.problems).toContain(firstCard === undefined ? FINDINGS_CARD_REMINDER : FINDINGS_CARD_RETRY);
+      const result = await finalize({ ...base, findings_card: undeclared,
+        round_token: one.round_token, carried_state: one.carry_forward }, "auth0|free");
+      const two = result.structuredContent as unknown as FinalizeResearchOutput;
+      expect(two).toMatchObject({ status: one.status, turn_already_passed: true, findings_card: { status: "rejected" } });
+      expect(two.findings_card.problems).toContain(FINDINGS_CARD_RETRY_END);
+      expect(two.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
+      expect(resultText(result)).not.toContain(FINDINGS_CARD_RETRY);
+      const three = (await finalize({ ...base, findings_card: undeclared,
+        round_token: two.round_token, carried_state: two.carry_forward }, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+      expect(three.findings_card.problems).toContain(FINDINGS_CARD_RETRY_END);
+      expect(three.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
+    }
+    const privateCard = { ...CHECKED_CARD, open_leads: ["Contact synthetic@example.test for the private record."] };
+    const refused = await finalize(request({ findings_card: privateCard }), "auth0|free");
+    const result = refused.structuredContent as unknown as FinalizeResearchOutput;
+    expect(result.findings_card).toMatchObject({ status: "rejected" });
+    expect(result.findings_card.problems).toContain(FINDINGS_CARD_RETRY_END);
+    expect(result.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
+    expect(resultText(refused)).not.toMatch(/synthetic@example\.test|word that differently|rewrite it in general/u);
+    expect(calls).toEqual([]);
+  });
+
+  it("W171 B: a public page in sources or identifier gets the right field names, not a request to invent a citation", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const url = "https://example.org/invented-report";
+    const first = await finalize(request({ findings_card: { ...CHECKED_CARD,
+      findings: [{ ...CHECKED_CARD.findings[0], sources: [url] }] } }), "auth0|free");
+    expect(resultText(first)).toContain("findings_card.findings[0].sources[0] is not a verified source identifier");
+    expect(resultText(first)).toContain("record_citations (kind, identifier, edition_or_version");
+    expect(resultText(first)).toContain("url and exact read_receipt");
+    const record = { kind: "official_report", identifier: url, edition_or_version: "Web page as read 2026-12-26",
+      locator: "Opening", passage: "The invented register explains the opening.", claim: "The register describes an opening.",
+      url };
+    const wrongField = await finalize(request({ findings_card: { ...CHECKED_CARD,
+      findings: [{ ...CHECKED_CARD.findings[0], record_citations: [record] }] } }), "auth0|free");
+    expect(resultText(wrongField)).toContain("identifier takes the name or number the issuer gives the record");
+    expect(resultText(wrongField)).not.toContain("edition_or_version looks like");
     expect(calls).toEqual([]);
   });
 
@@ -2014,7 +2095,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const card = { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], record_citations: [record] }] };
     const result = await finalize({ ...request(), findings_card: card, later_inputs: { ai_readings: "caller" } }, "auth0|free");
     expect(result.structuredContent).toMatchObject({ findings_card: { status: "rejected" } });
-    expect(resultText(result)).toContain("Choose another exact excerpt");
+    expect(resultText(result)).toContain("Do not disguise or resubmit this material in this turn");
     expect(calls).toEqual([]);
     expect(kept).toEqual([]);
   });
@@ -2332,19 +2413,18 @@ describe("finalize_research, save_research_findings and the findings library", (
       status: "ready_with_limits",
       findings_card: {
         status: "rejected",
-        problems: [expect.stringMatching(/^findings_card\.public_value is missing: /u)],
+        problems: [expect.stringMatching(/^findings_card\.public_value is missing: /u), FINDINGS_CARD_RETRY],
         saved: { status: "not_saved", reason: "kept_for_review", card_id: "ARF-0077" },
       },
       saved_line: "A private copy of this research's findings card was kept for review as ARF-0077.",
     });
     const text = resultText(result);
-    expect(text).toContain("\nFindings card: rejected; not saved, and a private copy is kept for review: " +
+    expect(text).toContain("\nFindings card: rejected: " +
       "findings_card.public_value is missing: ");
-    expect(text).toContain(unsavedCardNote("ARF-0077", "refused", true));
+    expect(text).toContain(unsavedCardNote("ARF-0077", "refused", true, true));
     expect(text).toContain("The Atlas inspect_finding action cannot open it.");
-    expect(text).toContain("for a later answer");
-    expect(text).toContain("send no card again in this turn");
-    expect(text).not.toContain("run finalize_research again");
+    expect(text).toContain(FINDINGS_CARD_RETRY);
+    expect(text).not.toContain("Send no card again in this turn");
     expect(text).not.toContain("The findings-card receipt confirms the save.");
     expect(text).not.toContain("Saved to AskRigor's findings library as ARF-0077");
     expect(calls).toEqual([]);

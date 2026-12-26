@@ -1,4 +1,5 @@
-import { OFFICIAL_WARNINGS_REQUEST } from "./card.js";
+import { containsSecretLikeData } from "../lessons/privacy-screen.js";
+import { OFFICIAL_WARNINGS_REQUEST, screenFindingsCard, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
 
 /**
  * AskRigor#475 (the owner's report, 15 Nov 2026): a serious-adverse-event imbalance from a randomized trial and a forum
@@ -34,6 +35,48 @@ export const FINDINGS_CARD_REMINDER = "This check passed with no findings_card, 
   "certainty and reading depth. Send no card only when no finding qualifies, or when the person asked not to save " +
   "their findings. " + OFFICIAL_WARNINGS_REQUEST;
 
+export const FINDINGS_CARD_RETRY = "The answer passed, but the findings card did not. Before giving the answer, " +
+  "call finalize_research once more in this turn, with the same answer_draft, receipts and other inputs, the latest " +
+  "carried_state and round_token, and the corrected whole card in later_inputs.findings_card. This is a card-only retry, " +
+  "not a new answer-check round. Use the field-specific problems; never invent evidence, change the checked answer " +
+  "to fit the card, or disguise private material. If the card still fails, stop: do not call again for the card. " +
+  "These are internal library instructions, not words for the person's answer.";
+
+export const FINDINGS_CARD_RETRY_END = "No further findings-card retry in this turn. Give the checked answer; " +
+  "the card diagnostics are internal library housekeeping, not answer limits. If the person explicitly asked to save " +
+  "the findings, tell them truthfully if that save did not succeed.";
+
+/** A URL mistakenly placed in identifier is a field-location problem, not a license to file private links.
+ * The exact public read, URL and receipt still have to pass the record's ordinary checks. */
+export function recordIdentifierLinkProblem(card: FindingsCard, problem: FindingsPrivacyProblem): boolean {
+  if (problem.reasonCode !== "unsafe_url") return false;
+  const at = /^findings\[(\d+)\]\.record_citations\[(\d+)\]\.identifier$/u.exec(problem.field);
+  if (!at) return false;
+  const record = card.findings[Number(at[1])]?.record_citations?.[Number(at[2])];
+  return record !== undefined && publicPageShape(record.identifier);
+}
+
+function publicPageShape(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash &&
+      !containsSecretLikeData(value) && !/@/u.test(value);
+  } catch { return false; }
+}
+
+export function invalidSourceIsPrivate(value: string): boolean {
+  return !publicPageShape(value) && screenFindingsText(value) !== undefined;
+}
+
+export function cardHasPrivacyRefusal(card: FindingsCard): boolean {
+  return screenFindingsCard(card).some(problem => {
+    if (problem.reasonCode !== "not_a_source_identifier") return !recordIdentifierLinkProblem(card, problem);
+    const at = /^findings\[(\d+)\]\.sources\[(\d+)\]$/u.exec(problem.field);
+    const value = at && card.findings[Number(at[1])]?.sources[Number(at[2])];
+    return typeof value === "string" && invalidSourceIsPrivate(value);
+  });
+}
+
 export interface FindingsCardReminderInput {
   /** The final check's findings mode for the account: "save" for a free contributor whose library is open. */
   findings: "closed" | "private" | "save" | "offer";
@@ -44,11 +87,15 @@ export interface FindingsCardReminderInput {
   turnAlreadyPassed: boolean;
   /** The check asked for a card and none came (findingsCardRequested), whether or not its notes show the request. */
   cardRequested: boolean;
+  /** A rejected card with a private reason is terminal, not a shape retry. */
+  repairableRefusal?: boolean;
 }
 
 /** The reminder for a first pass that a free contributor's card should have come with, or undefined. */
 export function findingsCardReminder(input: FindingsCardReminderInput): string | undefined {
   const passed = input.status === "ready" || input.status === "ready_with_limits";
-  return input.findings === "save" && input.savingOn && passed && !input.turnAlreadyPassed &&
-    input.cardStatus === "absent" && input.cardRequested ? FINDINGS_CARD_REMINDER : undefined;
+  if (input.findings !== "save" || !input.savingOn || !passed || input.turnAlreadyPassed) return undefined;
+  if (input.cardStatus === "absent" && input.cardRequested) return FINDINGS_CARD_REMINDER;
+  if (input.cardStatus === "rejected" && input.repairableRefusal) return FINDINGS_CARD_RETRY;
+  return undefined;
 }

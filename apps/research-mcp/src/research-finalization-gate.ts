@@ -1,3 +1,4 @@
+import { invalidSourceIsPrivate, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { visualDepth } from "./actions/visual-audit.js";
@@ -129,6 +130,7 @@ import {
   FINDINGS_PRIVACY_PROBLEMS,
   heldByCardFields,
   isYouTubeVideoId,
+  isSourceIdentifier,
   namedVideoIdOf,
   PUBLIC_VALUE_SCOPES,
   screenFindingsCard,
@@ -2049,6 +2051,8 @@ export interface FinalizeResearchOptions {
   /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
   legacyMalformedInput?: boolean;
   /** C trial: every check counts toward the same turn limit; repeat passes may not authorize unchecked edits. */
+  /** Verified same-input card-only retry; it does not spend another panel answer round. */
+  cardOnlyRetry?: boolean;
   checkedDraftPanelAnswer?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -5554,7 +5558,7 @@ export function finalizeResearch(
   const transportOnly = new Set(["receipts", "answer_draft", "round_token", "carried_state", "findings_ledger"]);
   // The trial must not create unlimited passing rewrites. A subsequent check after round ten cannot present a new
   // checked answer, even if no ordinary rule would block it. The legacy round counting remains untouched.
-  if (options.checkedDraftPanelAnswer === true && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
+  if (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
     const stop = rule`The panel trial reached the check-round limit: this later draft is not checked.`;
     // At the round limit the tracker always stops, so this internal repair label is never returned.
     checkSteps.push({ kind: "answer_draft", text: ruleText(stop), rule: ruleParts(stop), repair: "correct_call_inputs" });
@@ -5580,7 +5584,7 @@ export function finalizeResearch(
       ...roundOptions,
       skipFollowUp: options.skipFollowUp,
       call: callRound,
-      countRound: options.checkedDraftPanelAnswer === true || checkSteps.length > 0,
+      countRound: (options.checkedDraftPanelAnswer === true && !options.cardOnlyRetry) || checkSteps.length > 0,
       ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
@@ -7472,9 +7476,18 @@ function findingsCardCheck(
     }
     const unverified = finding.sources.filter((source) => !context.verified(source));
     if (unverified.length > 0) {
-      problems.push(
-        joinRules(rule`${at}.sources lists ${unverified.join(", ")}, which this call did not verify: cite key sources validated or `, "read as leads here, by DOI, PMID or PMCID, and videos audited here, by video ID.")
+      const identifiers = unverified.filter(isSourceIdentifier);
+      if (identifiers.length > 0) problems.push(
+        joinRules(rule`${at}.sources lists ${identifiers.join(", ")}, which this call did not verify: cite key sources validated or `, "read as leads here, by DOI, PMID or PMCID, and videos audited here, by video ID.")
       );
+      finding.sources.forEach((source, place) => {
+        if (isSourceIdentifier(source)) return;
+        if (invalidSourceIsPrivate(source)) {
+          problems.push(rule`${at}.sources[${place}] failed the privacy screen. Do not disguise or resubmit private material.`);
+          return;
+        }
+        problems.push(rule`${at}.sources[${place}] is not a verified source identifier. For a public official report, book or archival record, use record_citations (kind, identifier, edition_or_version, issuer if known, locator, exact passage, claim; for a public page actually read here, url and exact read_receipt). The link goes in url, not sources or identifier. Never move private links or invent a citation.`);
+      });
     }
     if (finding.tags.includes("full_text_read") && !finding.sources.some(context.studyAudited)) {
       problems.push(rule`${at} is tagged full_text_read, but none of its sources was read with a full-text method audit here.`);
@@ -7512,19 +7525,19 @@ function findingsCardCheck(
   // Owner answer 252a: the backing lines, the figures' sources and the forum signals (findings/research-behind.ts).
   problems.push(...researchBehindProblems(card, context.researchBehind));
   // A source that is not an identifier is already unverified above.
-  for (const { field, reasonCode } of screenFindingsCard(card)) {
+  for (const problem of screenFindingsCard(card)) {
+    const { field, reasonCode } = problem;
     if (reasonCode === "not_a_source_identifier") continue;
-    if (field.includes(".record_citations[") && field.endsWith(".passage") && reasonCode !== "record_video_link") {
-      problems.push(rule`The privacy check flagged findings_card.${field}. Choose a safe exact excerpt that supports the claim. Do not rewrite the quotation. Resubmit the whole card for checking. If the answer passed, wait until a later answer to resubmit.`);
+    if (recordIdentifierLinkProblem(card, problem)) {
+      problems.push(rule`findings_card.${field} holds the record's page link: the link goes in url with its exact read_receipt; identifier takes the name or number the issuer gives the record. Do not invent an identifier or use a private link.`);
       continue;
     }
     if (reasonCode === "record_video_link") {
-      problems.push(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is on hold. Choose another exact excerpt that supports the claim without the link. Keep the quotation verbatim. Resubmit the whole card for checking. If the answer passed, wait until a later answer to resubmit.`);
+      problems.push(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is refused. Do not disguise or resubmit this material in this turn.`);
       continue;
     }
-    problems.push(
-      joinRules(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: rewrite it in general `, "terms. The check is automatic and reads English, so if a numeral or an abbreviation tripped it, word that "), "differently (for answer_quote, in the answer too).")
-    );
+    problems.push(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: the card is refused for privacy. `,
+      "Do not disguise or resubmit private material; no card correction is requested for this refusal."));
   }
   return problems.length === 0 ? { status: "checked", problems: [] } : { status: "rejected", problems: problems.map(ruleText) };
 }

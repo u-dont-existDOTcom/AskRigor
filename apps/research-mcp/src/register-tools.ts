@@ -14,7 +14,7 @@ import { leanPublication } from "./lean-tool-catalog.js";
 import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
-import { findingsCardReminder } from "./findings/card-reminder.js";
+import { cardHasPrivacyRefusal, findingsCardReminder, FINDINGS_CARD_RETRY_END } from "./findings/card-reminder.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
@@ -407,7 +407,7 @@ import {
 } from "./actions/open-full-text-route.js";
 import { TABLE_FACTS_OUTPUT_SHAPE } from "./actions/table-facts-delivery.js";
 import type { ReportedFiguresCheck } from "./actions/study-method-audit.js";
-import { CHECK_ROUND_LIMIT, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
+import { CHECK_ROUND_LIMIT, findingsCardRetryScope, markFindingsCardRetry, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
 import {
   COMMUNITY_SKIP_CAVEAT_START,
   HARM_NOT_CHECKED_CAVEAT_START,
@@ -3443,7 +3443,13 @@ function defineResearchOperations(
       // provenance value. Refuse only card/dossier saving (including private review copies and deferred saves).
       const callSavingOff = findingsSaveOff(input);
       const cardDossierSavingOff = callSavingOff || callerReadsByDefault;
-      const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
+      const priorCardRound = checkedInput !== undefined && secret !== undefined ? readCheckRound(checkedInput.round_token, {
+        secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+      }).previous : undefined;
+      const cardOnlyRetry = priorCardRound?.passed === true && priorCardRound.card_retry !== undefined &&
+        checkedInput?.carried_state !== undefined && researcher !== undefined && secret !== undefined &&
+        priorCardRound.card_retry === findingsCardRetryScope(rawInput, researcher.accountKey, checkedInput.carried_state, secret);
+      const reviewer = !cardOnlyRetry && !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
         // switch: research-reviewer
         draft.trim() !== "" && devResearcher
         ? configuredReviewer(options) : undefined;
@@ -3498,6 +3504,7 @@ function defineResearchOperations(
         fundingText: (options.sourceLineTexts ?? AskRigorSourceLineTexts).fullText,
         ...(panelTrialEnabled ? { checkedDraftPanelAnswer: true } : {}),
         secret,
+        ...(cardOnlyRetry ? { cardOnlyRetry: true } : {}),
         ...("candidate" in requestSplit ? { researchRequest: requestSplit.candidate } : {}),
         ...(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled !== true
           ? { legacyMalformedInput: true } : {}),
@@ -3698,7 +3705,7 @@ function defineResearchOperations(
         // Owner answer 310a: the caller makes the second reading; the result says the server left it to it.
         gateOptions = { ...gateOptions, secondReading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER } };
         result = finalizeResearch(input, gateOptions);
-      } else if (!researchPending && reader.enabled && checkedInput?.answer_draft !== undefined &&
+      } else if (!cardOnlyRetry && !researchPending && reader.enabled && checkedInput?.answer_draft !== undefined &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         const secondReading = await reader.readAnswer(checkedInput.answer_draft, {
           safety_claims: checkedInput.safety_claims ?? [],
@@ -3725,6 +3732,7 @@ function defineResearchOperations(
           result = finalizeResearch(input, { ...gateOptions, meaningJudgment: judgment });
         }
       }
+      // A changed card still runs its own meaning/YouTube and evidence checks above, even on a card-only retry.
       // The free Claude test of 5 Nov 2026: test runs and the owner's own research share one account and its one saving
       // switch, which the owner's research turned on mid-run, so test cases saved cards ARF-0297 and ARF-0300. A call
       // marked later_inputs.findings_save "off" saves no card and keeps no copy, whatever the switch says; the value can
@@ -3780,6 +3788,13 @@ function defineResearchOperations(
           { status: "unconfirmed" }
         );
       }
+      const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
+        savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
+        cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true || priorCardRound?.passed === true,
+        cardRequested: findingsCardRequested(result),
+        repairableRefusal: checkedInput?.findings_card !== undefined
+          ? !cardHasPrivacyRefusal(checkedInput.findings_card)
+          : parsed.droppedFindingsCard });
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
       const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
@@ -3801,8 +3816,19 @@ function defineResearchOperations(
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
           result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
-          addLateNote(unsavedCardNote(kept.card_id, unsaved, result.status === "ready" || result.status === "ready_with_limits"), { checker: "call", call: true });
+          addLateNote(unsavedCardNote(kept.card_id, unsaved, result.status === "ready" || result.status === "ready_with_limits", cardReminder !== undefined), { checker: "call", call: true });
         }
+      }
+      if (parsed.droppedFindingsCard && result.findings_card.status === "rejected") {
+        result.findings_card.problems.push(...parsed.notes.filter(note => note.startsWith("findings_card." ) ||
+          note.startsWith("findings_card[")));
+      }
+      // A shape retry is never offered after the signed turn has already passed; a privacy refusal gets none.
+      if (cardReminder === undefined && !researchPending && (result.status === "ready" || result.status === "ready_with_limits") &&
+          result.findings_card.status === "rejected") result.findings_card.problems.push(FINDINGS_CARD_RETRY_END);
+      if (cardReminder !== undefined) {
+        result.findings_card.problems = [...result.findings_card.problems, cardReminder,
+          ...(atlasReaderPagesEnabledFromEnv() ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])];
       }
       // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
       // reported as a publication. Only an actual save (including an idempotent save) supplies that ID.
@@ -3811,14 +3837,6 @@ function defineResearchOperations(
         ? savedCard.card_id : undefined;
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
-      const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
-        savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
-        cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
-        cardRequested: findingsCardRequested(result) });
-      if (cardReminder !== undefined) {
-        result.findings_card.problems = [...result.findings_card.problems, cardReminder,
-          ...(atlasReaderPagesEnabledFromEnv() ? [ATLAS_CLASSIFICATION_GUIDANCE] : [])];
-      }
       const atlasDeclarationNotes = [...classificationProblems(classification.entries),
         ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
       if (atlasDeclarationNotes.length) result.notes = [...(result.notes ?? []), ...atlasDeclarationNotes];
@@ -4032,6 +4050,13 @@ function defineResearchOperations(
         });
         if (followUpNote) result.notes = [...(result.notes ?? []), followUpNote];
       }
+      if (cardReminder !== undefined && result.round_token !== undefined && result.carry_forward !== undefined &&
+          checkedInput !== undefined && researcher !== undefined && secret !== undefined) {
+        result.round_token = markFindingsCardRetry(result.round_token,
+          findingsCardRetryScope(rawInput, researcher.accountKey, result.carry_forward, secret), {
+            secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+          });
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const reportedModel = checkedInput?.reported_model;
@@ -4206,7 +4231,9 @@ function defineResearchOperations(
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
-            `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_GUIDANCE) : guidancePart(FIRST_PASS_GUIDANCE)}`) +
+            `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_GUIDANCE) : guidancePart(cardReminder === undefined ? FIRST_PASS_GUIDANCE :
+              FIRST_PASS_GUIDANCE.replace("give the user the checked answer_draft now", "give the user the checked answer_draft after the single card-only call below")
+                .replace("study_map, findings_card, source_lines", "study_map, source_lines"))}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.
@@ -4227,7 +4254,8 @@ function defineResearchOperations(
           (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
             ? `\n${passing && !researchPending && cardReminder === undefined
               ? guidancePart("For a later answer, use these fields when preparing a findings card. ") : ""}${guidancePart(RECORD_CITATION_GUIDANCE)}` : "") +
-          (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
+          (researchPending ? "" : cardReminder !== undefined ? result.findings_card.status === "rejected"
+            ? `\nFindings card: rejected: ${card.problems.join(" ")}` : `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
             : `\nFindings card: ${card.status}` +
