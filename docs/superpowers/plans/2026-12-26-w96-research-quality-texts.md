@@ -289,7 +289,7 @@ later_inputs.evidence_match: dropped. Unknown later input "evidence_match" for f
 
 ### 1.5 Final-check coverage diagnostics
 
-These are actual `notes` and `limits` (also shown in the full content's notes and panel limits, respectively). Old result had no corresponding line unless explicitly shown. A passing status is not proof of a complete search.
+These are actual `notes` and `limits` (also shown in the full content's notes and panel limits, respectively). **Wording repair after the accepted join:** the coverage limits below replace the earlier print's “The plan still leaves … open” wording. The registered-tool regression asserts the revised lines for every source in both structured limits and text content, with no declaration, a declared incomplete search with reason, an unmatched declared search, and an identifiable but invalid search declaration. The original paired print predates this repair. Old result had no corresponding line unless explicitly shown. A passing status is not proof of a complete search.
 
 **final-missing-plan** (ready_with_limits → ready_with_limits):
 - `notes` old — no corresponding line.
@@ -312,10 +312,10 @@ plan_research issued a coverage plan. Pass it unchanged in later_inputs.research
   New:
 
 ```text
-The plan still leaves older names and terms open for leaf infusion.
-The plan still leaves primary books open for leaf infusion.
-The plan still leaves citation trails open for leaf infusion.
-The plan still leaves specialist studies open for leaf infusion.
+No completed search of older names and terms for leaf infusion was reported.
+No completed search of primary books for leaf infusion was reported.
+No completed search of citation trails for leaf infusion was reported.
+No completed search of specialist studies for leaf infusion was reported.
 ```
 
 **final-open-regional** (ready_with_limits → ready_with_limits):
@@ -323,11 +323,11 @@ The plan still leaves specialist studies open for leaf infusion.
   New:
 
 ```text
-The plan still leaves local names open for Synthetic product.
-The plan still leaves maker records open for Synthetic product.
-The plan still leaves study searches open for Synthetic product.
-The plan still leaves trial registrations open for Synthetic product.
-The plan still leaves official records open for Synthetic product.
+No completed search of local names for Synthetic product was reported.
+No completed search of the maker's records for Synthetic product was reported.
+No completed search of studies for Synthetic product was reported.
+No completed search of trial registrations for Synthetic product was reported.
+No completed search of official records for Synthetic product was reported.
 ```
 
 **final-open-community** (ready_with_limits → ready_with_limits):
@@ -335,7 +335,7 @@ The plan still leaves official records open for Synthetic product.
   New:
 
 ```text
-The plan still leaves the principal community open for Specialist Forum.
+No completed search of the principal community (Specialist Forum) was reported.
 ```
 
 **final-bad-coverage-entries** (ready_with_limits → ready_with_limits):
@@ -347,17 +347,17 @@ The search entry at research_coverage.results[0] is incomplete or invalid: task.
 The search for maker records does not match a source planned for task 2.
 Give one search entry for older names and terms in task 1.
 For older names and terms in task 1, give the matching search and the answer's own words on what it found.
-Give the reason the older names and terms search is still open in task 1.
+Give the reason the older names and terms search was reported as incomplete in task 1.
 ```
 
 - `limits` old — no corresponding line.
   New:
 
 ```text
-The plan still leaves older names and terms open for leaf infusion.
-The plan still leaves primary books open for leaf infusion. The archive was closed.
-The plan still leaves citation trails open for leaf infusion.
-The plan still leaves specialist studies open for leaf infusion.
+A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.
+No completed search of primary books for leaf infusion was reported. Reported reason: The archive was closed.
+No completed search of citation trails for leaf infusion was reported.
+No completed search of specialist studies for leaf infusion was reported.
 ```
 
 **final-wrong-community** (ready → ready_with_limits):
@@ -372,7 +372,7 @@ For the principal community (Specialist Forum) in task 1, give the matching sear
   New:
 
 ```text
-The plan still leaves the principal community open for Specialist Forum.
+A search of the principal community (Specialist Forum) was reported, but AskRigor could not match the required search declaration and answer quote.
 ```
 
 **final-wrong-coverage-proof** (ready_with_limits → ready_with_limits):
@@ -607,7 +607,7 @@ Both cases passed with no next steps. Identical entries do not repeat the feedba
 - Ordinary registration, including text-only and source-first: I see several existing planning requirements before the new field. I might read ‘coverage’ as yet another task to add for every question; the qualifying words say when it matters. Source-first remains source-first. On a tight response the optional coverage instruction can be absent.
 - The own-AI planner request, through the end of the rubric and reply schema: I might turn each named source into its own task. The unchanged ‘Never list as two tasks what will be done as one piece of work’ and the new scope object mean tag the relevant task; use null when none applies. The planner's step 1 is not new.
 - Complete plan, refusal, and ask: I might equate a signed plan or planned minutes with completed work, or think the receipt proves a specialist forum was read. The new first sentence says the opposite; do the already authorized tasks, carry the declaration, report actual work. A refusal plans nothing; an ask waits for a person.
-- Complete final result, including the closing checked line, carry state and round token: I might count every verified receipt as research. The reading sentence counts only actual study-reading receipts; planning proof is not research. The final check expressly covers six checks, not coverage or the truth of every claim. A panel limit is not to be copied word for word; the person needs the material limit in the answer. The original final-check instruction permits one last recheck if the draft omits a material limit or really is wrong. It does not require a new round just because a new declaration is absent.
+- Complete final result, including the closing checked line, carry state and round token: I might count every verified receipt as research. The reading sentence counts only actual study-reading receipts; planning proof is not research. The final check expressly covers six checks, not coverage or the truth of every claim. A coverage limit says only what was reported or could be matched, not whether a search actually happened; a supplied reason is explicitly attributed. A panel limit is not to be copied word for word; the person needs the material limit in the answer. The original final-check instruction permits one last recheck if the draft omits a material limit or really is wrong. It does not require a new round just because a new declaration is absent.
 - Complete review count result: I might conflate total ratings, written reviews shown and written reviews read, or sum overlapping samples. The target reports the distinct written review count only when the declaration supports it. The underlying selection process is still the caller's account, not a rate estimate. The first readback also rejected a zero target while saying it needed at least zero; the corrected print now says “needs at least 1 as its value,” matching the actual validation.
 - Complete enabled trial result: I originally read the declaration note below the existing ‘fix wrong draft and check once more’ instruction as another order to rewrite and recheck. The attack added the explicit feedback-only sentence quoted above. The ordinary source-reading rules and material corrections still stand, and the trial asks to reuse passages already present.
 - One other limit: a proof binds plan rows, question and account, not the fact or meaning of a search. An externally declared link and a matching answer quote cannot establish the search happened or was complete; a one-character quote may still match. Older valid plans are not required to be the newest, and absent plan receipt/declaration cannot retroactively reveal an unmarked task.

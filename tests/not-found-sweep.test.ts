@@ -134,32 +134,53 @@ describe("covering the source plan in the final check", () => {
     const declaration = { plan: menu.coverage_plan, results: [] };
     const carried = await finalize({ receipts }, { research_coverage: declaration });
     expect(reminders(carried)).toEqual([]);
-    expect(carried.limits).toContain("The plan still leaves primary books open for leaf infusion.");
+    expect(carried.limits).toContain("No completed search of primary books for leaf infusion was reported.");
     expect(reminders(await finalize({ receipts }, {}, "auth0|other"))).toEqual([]);
     expect(reminders(await finalize({ receipts, research_target: "Another question entirely" }))).toEqual([]);
     const copied = await finalize({ receipts }, { research_coverage: declaration }, "auth0|other");
     expect(copied.limits).toContain("The search coverage plan could not be matched to this research.");
   });
 
-  it("shows the historical, regional and specialist gaps in the complete registered-tool answer without another check round", async () => {
-    const { access, finalize } = await researchTools();
+  it("reports only what is known about every planned source, in both registered-tool outputs", async () => {
+    const { access, call } = await researchTools();
     const account = plainAnswerAccountBinding(SECRET, access.accountKeyForSubject("auth0|planner"));
     const cases = [
       { coverage: { kind: "historical_route", target: "leaf infusion" },
-        limit: "The plan still leaves primary books open for leaf infusion." },
+        sources: ["historical_terms", "primary_books", "citation_chains", "specialist_studies"],
+        names: ["older names and terms for leaf infusion", "primary books for leaf infusion",
+          "citation trails for leaf infusion", "specialist studies for leaf infusion"] },
       { coverage: { kind: "regional_product", target: "Synthetic product" },
-        limit: "The plan still leaves official records open for Synthetic product." },
+        sources: ["local_names", "maker", "studies", "trial_registrations", "official_records"],
+        names: ["local names for Synthetic product", "the maker's records for Synthetic product",
+          "studies for Synthetic product", "trial registrations for Synthetic product", "official records for Synthetic product"] },
       { coverage: { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
         exposure: "Rinse", route: "rinse", duration: "two weeks", outcome: "continued use" },
-        limit: "The plan still leaves the principal community open for Specialist Forum." },
+        sources: ["community"], names: ["the principal community (Specialist Forum)"] },
     ] as const;
-    for (const { coverage, limit } of cases) {
+    const reason = "The archive was closed.";
+    for (const { coverage, sources, names } of cases) {
       const plan = planResearchCoverage([{ coverage }], TARGET, account, SECRET)!;
-      const without = await finalize();
-      expect(without.limits).not.toContain(limit);
-      const returned = await finalize({}, { research_coverage: { plan, results: [] } }, undefined, coverage.kind);
-      expect(returned.limits).toContain(limit);
-      expect(returned.next_steps).toEqual(without.next_steps);
+      for (const state of ["absent", "limited", "searched", "invalid"] as const) {
+        const results = state === "absent" ? [] : sources.map((source) => ({
+          task: 1, source, state: state === "invalid" ? "searched" : state,
+          ...(state === "limited" ? { reason } : state === "invalid" ? { query: 123 } : {}),
+        }));
+        const returned = await call("finalize_research", input({}, {
+          ai_readings: "caller", research_coverage: { plan, results },
+        }));
+        const output = assertNextStepsContract(returned.structuredContent as FinalizeResearchOutput);
+        const content = returned.content.map((block) => block.type === "text" ? block.text : "").join("\n");
+        for (const name of names) {
+          const absent = `No completed search of ${name} was reported.`;
+          const unmatched = `A search of ${name} was reported, but AskRigor could not match the required search declaration and answer quote.`;
+          const reported = state === "searched" || state === "invalid";
+          const expected = reported ? unmatched : absent + (state === "limited" ? ` Reported reason: ${reason}` : "");
+          expect(output.limits).toContain(expected);
+          expect(content).toContain(expected);
+          expect(output.limits).not.toContain(reported ? absent : unmatched);
+        }
+        expect(output.next_steps).toEqual([]);
+      }
     }
   });
 
@@ -178,10 +199,10 @@ describe("covering the source plan in the final check", () => {
         { task: 2, source: "trial_registrations", state: "searched", query, answer_quote: reading },
       ],
     } });
-    expect(result.limits.join(" ")).not.toContain("older names and terms open");
-    expect(result.limits).toContain("The plan still leaves primary books open for 薬の近接投与. The archive copy was unavailable.");
-    expect(result.limits).toContain("The plan still leaves trial registrations open for 青鈴錠.");
-    expect(result.limits).toContain("The plan still leaves official records open for 青鈴錠.");
+    expect(result.limits.join(" ")).not.toContain("older names and terms");
+    expect(result.limits).toContain("No completed search of primary books for 薬の近接投与 was reported. Reported reason: The archive copy was unavailable.");
+    expect(result.limits).toContain("A search of trial registrations for 青鈴錠 was reported, but AskRigor could not match the required search declaration and answer quote.");
+    expect(result.limits).toContain("No completed search of official records for 青鈴錠 was reported.");
     expect(result.next_steps).toEqual([]);
   });
 
@@ -194,7 +215,7 @@ describe("covering the source plan in the final check", () => {
       answer_draft: `${input().answer_draft}\n\n${answer_quote}`, receipts: [...input().receipts, ...receipts],
     }, { research_coverage: { plan, results: [{ task: 1, source: "trial_registrations", state: "searched",
       query, answer_quote, ...(link === undefined ? {} : { link }) }] } });
-    const limit = "The plan still leaves trial registrations open for Synthetic product.";
+    const limit = "A search of trial registrations for Synthetic product was reported, but AskRigor could not match the required search declaration and answer quote.";
     expect(report([], "https://example.org/trials").limits).toContain(limit);
     expect(report([searched(query)], "https://example.org/trials").limits).toContain(limit);
     expect(report([searched("different query", "ctgov")]).limits).toContain(limit);
@@ -213,12 +234,12 @@ describe("covering the source plan in the final check", () => {
       { research_coverage: { plan, results } });
     const duplicate = "Give one search entry for older names and terms in task 1.";
     const mismatch = "For older names and terms in task 1, give the matching search and the answer's own words on what it found.";
-    const limit = "The plan still leaves older names and terms open for leaf infusion.";
+    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.";
     for (const results of [[...complete, complete[0]], [missing, ...complete]]) {
       const result = report(results);
       expect(advisoryNotes(result)).toContain(duplicate);
       expect(advisoryNotes(result)).not.toContain(mismatch);
-      expect(result.limits.filter((line) => line.includes("The plan still leaves"))).toEqual([]);
+      expect(result.limits.filter((line) => line.startsWith("No completed search of ") || line.startsWith("A search of "))).toEqual([]);
       expect(result.next_steps).toEqual([]);
     }
     const incomplete = report([missing, missing, ...complete.slice(1)]);
@@ -242,7 +263,7 @@ describe("covering the source plan in the final check", () => {
     const answer_quote = "The archive describes the older route.";
     const results = [{ task: 1, source: "historical_terms", state: "searched", query, answer_quote }];
     const base = { receipts: [...input().receipts, searched(query)] };
-    const limit = "The plan still leaves older names and terms open for leaf infusion.";
+    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.";
     expect(check(base, { research_coverage: { plan, results } }).limits).toContain(limit);
     expect(check({ ...base, answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
       { research_coverage: { plan, results } }).limits).not.toContain(limit);
@@ -275,12 +296,12 @@ describe("covering the source plan in the final check", () => {
     const entry = { task: 1, source: "historical_terms", state: "searched", query, answer_quote };
     const report = (results: unknown[]) => check({ answer_draft: `${input().answer_draft}\n\n${answer_quote}` },
       { research_coverage: { plan, results } });
-    const limit = "The plan still leaves older names and terms open for leaf infusion.";
+    const limit = "A search of older names and terms for leaf infusion was reported, but AskRigor could not match the required search declaration and answer quote.";
     expect(report([entry]).limits).toContain(limit);
     expect(report([{ ...entry, link: "https://example.org/archive" }]).limits).not.toContain(limit);
     const wrong = report([{ ...entry, source: "maker", link: "https://example.org/maker" }]);
     expect(advisoryNotes(wrong)).toContain("The search for maker records does not match a source planned for task 1.");
-    expect(wrong.limits).toContain(limit);
+    expect(wrong.limits).toContain("No completed search of older names and terms for leaf infusion was reported.");
   });
 
   it("requires the principal community's actual query and a read or declared empty search", () => {
@@ -297,7 +318,7 @@ describe("covering the source plan in the final check", () => {
         task: 1, source: "community", state: "searched", query, answer_quote, matching_reports,
       }] } });
     const threads = [{ url: "https://forum.example/thread" }];
-    const limit = "The plan still leaves the principal community open for Specialist Forum.";
+    const limit = "A search of the principal community (Specialist Forum) was reported, but AskRigor could not match the required search declaration and answer quote.";
     expect(report([query], threads, 1).limits).not.toContain(limit);
     expect(report(["another query"], threads, 1).limits).toContain(limit);
     expect(report([query], [], 0).limits).toContain(limit);
@@ -316,7 +337,7 @@ describe("covering the source plan in the final check", () => {
       queries: [query], threads_read: [{ url: "https://general.example/thread" }] }] }, { research_coverage: {
       plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
     } });
-    expect(result.limits).toContain("The plan still leaves the principal community open for 近接法の会.");
+    expect(result.limits).toContain("A search of the principal community (近接法の会) was reported, but AskRigor could not match the required search declaration and answer quote.");
     expect(result.next_steps).toEqual([]);
     const changed = check({}, { research_coverage: {
       plan: { ...plan, rows: [{ task: 1, coverage: { ...coverage, duration: "一週間" } }] }, results: [],
@@ -335,7 +356,7 @@ describe("covering the source plan in the final check", () => {
         threads_read: [{ url: "https://forum.example/thread" }] }] }, { research_coverage: {
       plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
     } });
-    expect(report("longevity forum").limits).not.toContain("The plan still leaves the principal community open for Longevity Forum.");
+    expect(report("longevity forum").limits).not.toContain("A search of the principal community (Longevity Forum) was reported, but AskRigor could not match the required search declaration and answer quote.");
     expect(advisoryNotes(report("General Forum"))).toContain(
       "For the principal community (Longevity Forum) in task 1, give the matching search and the answer's own words on what it found.");
   });

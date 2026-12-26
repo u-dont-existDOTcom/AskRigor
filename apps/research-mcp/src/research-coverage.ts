@@ -135,7 +135,14 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
   const limits: string[] = [];
   const byTask = new Map(plan.rows.map((row) => [row.task, row.coverage]));
   const bySource = new Map<string, CoverageResult[]>();
+  const reportedSearches = new Set<string>();
+  const searchIdentity = coverageResultSchema.pick({ task: true, source: true, state: true }).strip();
   for (const [index, value] of results.entries()) {
+    // Even an invalid entry can report a search if its task, source and state identify one.
+    const identity = searchIdentity.safeParse(value);
+    if (identity.success && identity.data.state === "searched") {
+      reportedSearches.add(`${identity.data.task}/${identity.data.source}`);
+    }
     const checked = coverageResultSchema.safeParse(value);
     if (!checked.success) {
       // Name the schema fields, never their submitted values or an arbitrary non-field key.
@@ -168,14 +175,21 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
       if (entries.some((candidate) => candidate.state === "searched" &&
           searchRecorded(candidate, coverage, context.receipts, context.forums, context.communityKey) &&
           candidate.answer_quote !== undefined && context.quoteShown(candidate.answer_quote))) continue;
-      if (entries.some((candidate) => candidate.state === "searched")) {
+      const reported = reportedSearches.has(`${task}/${source}`);
+      if (reported) {
         notes.push(`For ${name} in task ${task}, give the matching search and the answer's own words on what it found.`);
       }
       if (entries.some((candidate) => candidate.state !== "searched" && candidate.reason === undefined)) {
-        notes.push(`Give the reason the ${name} search is still open in task ${task}.`);
+        notes.push(`Give the reason the ${name} search was reported as incomplete in task ${task}.`);
       }
-      limits.push(`The plan still leaves ${sourceNames[source]} open for ${coverage.target}.` +
-        (entries.length === 1 && entry?.state !== "searched" && entry?.reason !== undefined ? ` ${entry.reason}` : ""));
+      const scope = source === "community" ? name :
+        `${source === "maker" ? "the maker's records" : source === "studies" ? "studies" : name} for ${coverage.target}`;
+      if (reported) {
+        limits.push(`A search of ${scope} was reported, but AskRigor could not match the required search declaration and answer quote.`);
+      } else {
+        limits.push(`No completed search of ${scope} was reported.` +
+          (entries.length === 1 && entry?.reason !== undefined ? ` Reported reason: ${entry.reason}` : ""));
+      }
     }
   }
   return { notes, limits };
