@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 
-import { auditableDocumentIndexSchema, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
+import { auditableDocumentIndexSchema, PDF_ARTICLE_BODY_SECTION, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
 import { articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
-import { extractAuditablePdf } from "./unpaywall-full-text.js";
+import { extractAuditablePdf, verifiedPdfParts } from "./unpaywall-full-text.js";
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
+import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
+import { workingPaperConflict } from "./working-paper-identity.js";
 
 export interface CandidateFullTextRuntime {
   fetchDocument?: typeof fetchCandidateDocument;
@@ -28,7 +30,8 @@ export async function acquireCandidateFullText(
   identity: FrozenArticleIdentity,
   runtime: CandidateFullTextRuntime = {},
   workingPaper?: SsrnWorkingPaperLookup,
-  printLookup?: PrintArticleLookup
+  printLookup?: PrintArticleLookup,
+  nberLookup?: NberLookup
 ): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
@@ -50,6 +53,7 @@ export async function acquireCandidateFullText(
         onIdentity: (verification) => { record.identity_verification = verification; },
         ...(workingPaper === undefined ? {} : { workingPaper }),
         ...(printLookup === undefined ? {} : { printLookup }),
+        ...(nberLookup === undefined ? {} : { nberLookup }),
         onIdentityLimit: (limitation) => { record.limitations = [...record.limitations ?? [], limitation]; }
       });
       if (index === undefined) {
@@ -57,9 +61,9 @@ export async function acquireCandidateFullText(
         return { candidate: record };
       }
       const admission = admitFullText(index.blocks);
-      record = { ...record, state: admission.state, sections_observed: admission.sections_observed,
-        completeness: admission.completeness, identity_verification: index.source.identity_verification === "pii_exact" ? "pii_exact" : index.source.identity_verification === "doi_exact" ? "doi_exact" : "title_match" };
-      return { candidate: record, ...(admission.state === "FULL_TEXT_READABLE"
+      record = { ...record, state: index.pdf_body_review === true ? "FULL_TEXT_READABLE" : admission.state, sections_observed: index.pdf_body_review === true ? record.sections_observed : admission.sections_observed,
+        completeness: index.pdf_body_review === true ? "full_text" : admission.completeness, identity_verification: index.source.identity_verification === "pii_exact" ? "pii_exact" : index.source.identity_verification === "doi_exact" ? "doi_exact" : "title_match" };
+      return { candidate: record, ...(record.state === "FULL_TEXT_READABLE"
         ? { index: { ...index, source: { ...index.source, provider: "direct_candidate" } } } : {}) };
     }
     const type = fetched.contentType?.split(";")[0]?.trim().toLowerCase();
@@ -94,7 +98,8 @@ export async function acquireSuppliedCandidateFullText(
   abstractText: string | undefined,
   runtime: Pick<CandidateFullTextRuntime, "now"> = {},
   workingPaper?: SsrnWorkingPaperLookup,
-  printLookup?: PrintArticleLookup
+  printLookup?: PrintArticleLookup,
+  nberLookup?: NberLookup
 ): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; abstractVerified?: boolean }> {
   const record: FullTextCandidate = {
     url: supplied.url, ...sourceClassification(supplied.url, undefined, identity.publisher_host),
@@ -114,10 +119,11 @@ export async function acquireSuppliedCandidateFullText(
   try {
     const hash = createHash("sha256").update(supplied.text, "utf8").digest("hex");
     checked = inspectCandidateText(record, identity, { text: supplied.text }, hash, "plain_text");
-    if (checked.candidate.state === "IDENTITY_MISMATCH" && workingPaper !== undefined) {
+    if (workingPaper !== undefined && (checked.candidate.state === "IDENTITY_MISMATCH" ||
+        "paper" in workingPaper && checked.candidate.identity_verification === "title_match")) {
       const matched = "limitation" in workingPaper ? workingPaper : matchSsrnWorkingPaper(workingPaper.paper, [supplied.text], true);
       if ("limitation" in matched) {
-        checked.candidate.limitations = [...checked.candidate.limitations ?? [], matched.limitation];
+        checked = { candidate: { ...record, limitations: [...checked.candidate.limitations ?? [], matched.limitation] } };
       } else if ("paper" in workingPaper) {
         checked = inspectCandidateText(record, { ...identity, title: workingPaper.paper.title }, { text: supplied.text }, hash,
           "plain_text", undefined, matched.version);
@@ -128,6 +134,33 @@ export async function acquireSuppliedCandidateFullText(
       if (match !== undefined) {
         if ("limitation" in match) checked.candidate.limitations = [...checked.candidate.limitations ?? [], match.limitation];
         else checked = inspectCandidateText(record, { ...identity, title: match.title }, { text: supplied.text }, hash, "plain_text", undefined, match.version);
+      }
+    }
+    if (checked.candidate.state === "PARTIAL_TEXT_READABLE" && nberLookup !== undefined && identity.doi !== undefined) {
+      const match = await matchNberWorkingPaper(identity.doi, supplied.text, undefined, nberLookup);
+      if ("limitation" in match) checked.candidate.limitations = [...checked.candidate.limitations ?? [], match.limitation];
+      else {
+        const parts = verifiedPdfParts([supplied.text]);
+        if (parts === undefined || parts.filter(({ section }) => section === PDF_ARTICLE_BODY_SECTION)
+          .reduce((length, part) => length + part.text.length, 0) < FULL_TEXT_BODY_MIN_CHARACTERS) {
+          checked.candidate.limitations = [...checked.candidate.limitations ?? [],
+            "NBER working-paper body check: the supplied text lacks an intact Article body and references under the existing body-review guard. Try the complete numbered copy."];
+        } else {
+          // Reuse exactly the PDF guard's body boundaries, without inventing any page marks.
+          const blocks = parts.flatMap((part) => textBlocks(part.text).map((block) => ({
+            ...block, section_path: [part.section!]
+          }))).map((block, i) => ({
+            ...block, block_id: "direct_" + String(i + 1).padStart(6, "0") + "_" + block.text_sha256.slice(0, 12)
+          }));
+          const index = auditableDocumentIndexSchema.parse({
+            source: { provider: "client_supplied", primary_identifier: identity.doi, doi: identity.doi,
+              canonical_url: record.url, title: match.title, version: match.version, format: "plain_text",
+              content_sha256: hash, document_completeness: "full_text_with_body", identity_verification: "title_match" },
+            blocks, section_paths: [...new Map(blocks.map((block) => [JSON.stringify(block.section_path), block.section_path])).values()],
+            pdf_body_review: true
+          });
+          checked = { candidate: { ...checked.candidate, state: "FULL_TEXT_READABLE", completeness: "full_text" }, index };
+        }
       }
     }
   } catch {
@@ -151,6 +184,8 @@ function inspectCandidateText(
   html?: string,
   matchedWorkingVersion?: string
 ): { candidate: FullTextCandidate; index?: AuditableDocumentIndex } {
+  const conflict = workingPaperConflict(identity.doi, extracted.text);
+  if (conflict !== undefined) return { candidate: { ...record, state: "IDENTITY_MISMATCH", limitations: [conflict] } };
   let declarationText = extracted.text;
   let citationDoi = extracted.doi;
   let verification = matchedWorkingVersion === undefined ? verifyArticleIdentity(identity, extracted.text, extracted.title,

@@ -1,4 +1,4 @@
-import { lookupSsrnWorkingPaper, printArticleLookup } from "./crossref.js";
+import { lookupSsrnWorkingPaper, printArticleLookup, nberWorkingPaperLookup } from "./crossref.js";
 import { createHash } from "node:crypto";
 
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
@@ -209,12 +209,13 @@ export async function acquireOpenFullText(
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
   const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
-  const printLookup = doi === undefined || workingPaper !== undefined ? undefined : printArticleLookup(doi);
+  const nberLookup = doi === undefined ? undefined : nberWorkingPaperLookup(doi);
+  const printLookup = doi === undefined || workingPaper !== undefined || nberLookup !== undefined ? undefined : printArticleLookup(doi);
   // W48: only with table facts asked for does the candidate route keep an admitted page's markup.
   const candidateRuntime = runtime.tableFacts === true ? { ...runtime.candidateRuntime, keepHtmlMarkup: true } : runtime.candidateRuntime;
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper, printLookup)),
-    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup))
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper, printLookup, nberLookup)),
+    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup, nberLookup))
   ]);
   for (const result of results) {
     candidates.push(result.candidate);
@@ -321,7 +322,9 @@ export async function acquireOpenFullText(
     : "";
   // The MCP text reads access_boundary; its structured candidate entries retain the same per-copy diagnostics.
   const candidateIdentityNotes = candidates.flatMap((candidate, index) => (candidate.limitations ?? [])
-    .filter((note) => note.startsWith("Identity checks in "))
+    .filter((note) => note.startsWith("Identity checks in ") || note.startsWith("Original-print identity check:") ||
+      note.startsWith("NBER working-paper ") || note.startsWith("Working-paper identity check:") ||
+      note.includes("SSRN") || note.includes("working-paper version"))
     .map((note) => `Candidate ${index + 1}: ${note}`));
   const boundary = (librarySearchRequired
     ? `The owner library requires a verified public basis for this account. ${discovery}${missing}`

@@ -703,8 +703,84 @@ describe("W144 baseline: paper identity and structural refusals", () => {
         { state: "PARTIAL_TEXT_READABLE", identity_verification: "title_match", sections_observed: ["discussion"], retrieval_provider: "client_search_index" },
       ]);
       expect(output.data.document_index).toBeUndefined();
+      expect(output.data.access_boundary).toContain("exact own NBER paper number is missing");
+      expect(output.data.candidates?.every((candidate) => candidate.limitations?.some((note) => note.includes("numbered public copy")))).toBe(true);
       expect(fetchRegistry).not.toHaveBeenCalled();
       console.log("W144_BASELINE NBER: direct + text=PARTIAL_TEXT_READABLE, title_match, sections=discussion, registry=0");
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("NBER numbered copy uses the existing body guard on direct PDF and supplied text; no invented page marks or journal claim", async () => {
+    const number = "9417803";
+    const identity = { doi: "10.3386/w" + number, title: "An invented economics paper about public transport", first_author: "Sample", year: "2006" };
+    const nberUrl = "https://www.nber.org/papers/w" + number;
+    const line = "NBER Working Paper No. " + number;
+    const header = identity.title + "\nAvery Sample\nRobin Fixture\n" + line + "\nAugust 2006";
+    const body = header + "\nAbstract\nSynthetic summary.\nKeywords: transport\n1. Introduction\n" + syntheticBody("intro") +
+      "\n" + line + "\n2. Observations\n" + syntheticBody("observations") +
+      "\n" + line + "\n3. Estimates and comparisons\n" + syntheticBody("estimates") +
+      "\n4. Conclusion\n" + syntheticBody("conclusion") + "\nReferences\nSynthetic reference.";
+    const work = { DOI: identity.doi, title: [identity.title], author: [{ family: "Sample", given: "Avery" }],
+      issued: { "date-parts": [[2006, 8]] }, resource: { primary: { URL: nberUrl } } };
+    const fetchRegistry = vi.fn(async () => Response.json({ status: "ok", "message-type": "work", message: work }));
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const rt = runtime(syntheticPdf(body), { identity, type: "application/pdf" });
+      const result = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+        candidate_texts: [suppliedText(body)] }, CONFIG, rt);
+      expect(result.data.candidates?.map((candidate) => candidate.state)).toEqual(["FULL_TEXT_READABLE", "FULL_TEXT_READABLE"]);
+      expect(result.data.document_index).toMatchObject({ source: { version: "NBER working paper (2006-08)" }, pdf_body_review: true });
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      fetchRegistry.mockClear();
+      const executor = createOpenFullTextExecutor({ acquire: (input) => acquireOpenFullText(input, CONFIG, rt), unpaywallConfig: CONFIG });
+      const output = await executor.acquire({ doi: identity.doi, candidate_texts: [suppliedText(body)] });
+      expect(output).toMatchObject({ status: "full_text_available", source: { provider: "client_supplied", format: "plain_text",
+        version: "NBER working paper (2006-08)" }, access_boundary: expect.stringContaining("client-supplied text") });
+      expect(output).toHaveProperty("coverage_receipt.document_handle");
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      for (const [changed, reason] of [
+        [body.replaceAll(line, "NBER Working Paper No. 9417804"), "NBER number"],
+        [body.replaceAll("\n" + line, "").replace("August 2006", line + "\nAugust 2006"), "not independently tied to the body"],
+        [body.replace("August 2006", "September 2006"), "registered date"],
+        [body.replace("Keywords: transport\n", ""), "intact Article body"],
+        [body.split("\nReferences\n")[0]!, "intact Article body"]
+      ] as const) {
+        fetchRegistry.mockClear();
+        const refused = await acquireOpenFullText({ doi: identity.doi, candidate_texts: [suppliedText(changed)] }, CONFIG, rt);
+        expect(refused.data.document_index).toBeUndefined();
+        expect(refused.data.candidates?.[0]?.limitations).toEqual(expect.arrayContaining([expect.stringContaining(reason)]));
+      }
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("new SSRN route preserves a title and byline in another script; no transliteration or fuzzy match", async () => {
+    const title = "試験資料";
+    const registry = { ...work, title: [title], author: [{ family: "山田" }, { family: "李" }] };
+    const fetchRegistry = vi.fn(async () => Response.json({ status: "ok", "message-type": "work", message: registry }));
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const rt = runtime("", { identity: { ...ssrn, title } });
+      rt.searchEuropePmc = noEuropePmc;
+      const front = title + "\n山田\n李\nJuly 31st, 2020\n" + footer;
+      const accepted = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(suppliedArticle(front))] }, CONFIG, rt);
+      expect(accepted.data.document_index?.source.title).toBe(title);
+      const rejected = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(suppliedArticle(front.replace("李", "利")))] }, CONFIG, rt);
+      expect(rejected.data.document_index).toBeUndefined();
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("journal with the same long title cannot silently accept an own SSRN working-paper record", async () => {
+    const identity = { doi: "10.1234/synthetic.journal", title: "A long invented title with the same authors", first_author: "Sample", year: "2020" };
+    const text = suppliedArticle(header.replace(ssrn.title, identity.title));
+    const rt = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+    const fetchRegistry = vi.fn(async () => { throw new Error("unexpected registry request"); });
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const rejected = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+        candidate_texts: [suppliedText(text)] }, CONFIG, rt);
+      expect(rejected.data.document_index).toBeUndefined();
+      expect(rejected.data.candidates?.map((candidate) => candidate.state)).toEqual(["IDENTITY_MISMATCH", "IDENTITY_MISMATCH"]);
+      expect(fetchRegistry).not.toHaveBeenCalled();
     } finally { vi.unstubAllGlobals(); }
   });
 

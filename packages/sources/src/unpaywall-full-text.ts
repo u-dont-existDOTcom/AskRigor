@@ -1,5 +1,7 @@
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
+import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
+import { workingPaperConflict } from "./working-paper-identity.js";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
@@ -32,7 +34,7 @@ import {
 } from "./unpaywall.js";
 
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { articleIdentityDiagnostic, admitFullText, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
+import { articleIdentityDiagnostic, admitFullText, FULL_TEXT_BODY_MIN_CHARACTERS, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
 const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
@@ -233,6 +235,7 @@ interface ExtractPdfInput {
   onIdentity?: (verification: "doi_exact" | "pii_exact" | "title_match") => void;
   workingPaper?: SsrnWorkingPaperLookup;
   printLookup?: PrintArticleLookup;
+  nberLookup?: NberLookup;
   onIdentityLimit?: (limitation: string) => void;
 }
 
@@ -274,15 +277,20 @@ export async function extractAuditablePdf(
       pageTexts.push(text);
     }
     const frontPages = pageTexts.slice(0, 2).join("\n");
+    const conflict = workingPaperConflict(input.doi ?? input.identity?.doi, frontPages);
+    if (conflict !== undefined) {
+      input.onIdentityLimit?.(conflict);
+      return undefined;
+    }
     let identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
     let version = input.version;
     let title = input.title;
     const workingPaper = input.workingPaper;
-    if (identity === undefined && workingPaper !== undefined) {
+    if (workingPaper !== undefined && (identity === undefined || "paper" in workingPaper && identity === "title_match")) {
       if ("limitation" in workingPaper) input.onIdentityLimit?.(workingPaper.limitation);
       else {
         const checked = matchSsrnWorkingPaper(workingPaper.paper, pageTexts);
-        if ("limitation" in checked) input.onIdentityLimit?.(checked.limitation);
+        if ("limitation" in checked) { input.onIdentityLimit?.(checked.limitation); identity = undefined; }
         else {
           identity = "title_match";
           version = checked.version;
@@ -313,10 +321,27 @@ export async function extractAuditablePdf(
     input.onInspection?.(admission);
     const bodyReview = admission.state !== "FULL_TEXT_READABLE";
     if (bodyReview) {
-      if (!input.allowVerifiedPdfBody || identity !== "doi_exact") return undefined;
-      const parts = verifiedPdfParts(pageTexts);
-      if (parts === undefined) return undefined;
-      indexed = indexPdfText(parts);
+      if (input.nberLookup !== undefined && input.doi !== undefined && admission.state === "PARTIAL_TEXT_READABLE") {
+        const match = await matchNberWorkingPaper(input.doi, pageTexts.join("\n"), input.canonicalUrl, input.nberLookup);
+        if ("limitation" in match) {
+          input.onIdentityLimit?.(match.limitation);
+          return undefined;
+        }
+        const parts = verifiedPdfParts(pageTexts);
+        if (parts === undefined || parts.filter(({ section }) => section === PDF_ARTICLE_BODY_SECTION)
+          .reduce((length, part) => length + part.text.length, 0) < FULL_TEXT_BODY_MIN_CHARACTERS) {
+          input.onIdentityLimit?.("NBER working-paper body check: the numbered copy lacks an intact Article body and references under the existing body-review guard. Try a complete copy with a recognizable introduction and references.");
+          return undefined;
+        }
+        version = match.version;
+        title = match.title;
+        indexed = indexPdfText(parts);
+      } else {
+        if (!input.allowVerifiedPdfBody || identity !== "doi_exact") return undefined;
+        const parts = verifiedPdfParts(pageTexts);
+        if (parts === undefined) return undefined;
+        indexed = indexPdfText(parts);
+      }
     }
     const index = auditableDocumentIndexSchema.parse({
       source: {
@@ -376,7 +401,7 @@ const PDF_ABSTRACT_END = /^(?:key ?words|index terms|mots[- ]cl[eé]s|palabras c
 const PDF_PREVIEWS = new Set(["article preview", "abstract only", "conference abstract"]);
 
 /** Bound the body of a verified PDF without assigning methods or results to its prose. */
-function verifiedPdfParts(pageTexts: readonly string[]): PdfTextPart[] | undefined {
+export function verifiedPdfParts(pageTexts: readonly string[]): PdfTextPart[] | undefined {
   if (pageTexts.some((text) => text.length === 0)) return undefined;
   const parts: PdfTextPart[] = [];
   let section = "Front matter";

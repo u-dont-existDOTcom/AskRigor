@@ -38,7 +38,7 @@ function printHeader(text: string): PrintHeader | undefined {
     return match === null ? [] : [{ journal: match[1]!, year: match[2]!, volume: match[3]!,
       ...(match[4] === undefined ? {} : { issue: match[4] }), first: match[5]!, last: match[6]!, lines: front.slice(i + 1) }];
   });
-  if (headers.length !== 1 || declaredArticleDoi(front.join("\n")) !== undefined) return undefined;
+  if (headers.length !== 1 || front.some((line) => declaredArticleDoi(line) !== undefined)) return undefined;
   return headers[0];
 }
 
@@ -93,6 +93,11 @@ export async function matchPrintArticle(
   if (documentPages.length !== count || documentPages.some((page) => page.trim().length === 0)) {
     return failure("the extracted pages do not cover the complete printed range.");
   }
+  if (pages !== undefined && documentPages.some((page, i) => {
+    const lines = page.trim().split(/\r?\n/u);
+    const printed = [lines[0], lines.at(-1)].filter((line) => line !== undefined && /^\d+$/u.test(line.trim()));
+    return printed.length > 0 && !printed.some((line) => line!.trim() === String(Number(header.first) + i));
+  })) return failure("the extracted printed page numbers do not follow the registered range.");
   if (pages === undefined && !documentPages.every((page, i) => {
     const lines = page.trim().split(/\r?\n/u);
     const number = String(Number(header.first) + i);

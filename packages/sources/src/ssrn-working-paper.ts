@@ -6,6 +6,7 @@ export interface SsrnWorkingPaper {
   title: string;
   authors: readonly string[];
   date: string;
+  abstract?: string;
 }
 
 export type SsrnWorkingPaperLookup = { paper: SsrnWorkingPaper } | { limitation: string };
@@ -102,6 +103,16 @@ export function matchSsrnWorkingPaper(
     return { limitation: "The date on the " + medium + " does not confirm the registered working-paper version: the page says " +
       (dates.length === 0 ? "no recognized full date" : dates.join("; ")) + ", the registry says " + paper.date +
       ". A different date can be a later revision; send a public copy of the registered version." };
+  }
+  if (suppliedText && paper.abstract !== undefined) {
+    const compact = (value: string) => value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+    const expected = compact(paper.abstract.replace(/<[^>]+>/gu, " "));
+    const start = beforeReferences.findIndex((line) => sectionKind(line) === "abstract");
+    const end = beforeReferences.findIndex((line, i) => i > start &&
+      (sectionKind(line) !== undefined || normalizedHeading(line) === "introduction"));
+    if (expected.length >= 80 && (start < 0 || !compact(beforeReferences.slice(start + 1, end < 0 ? undefined : end).join(" ")).includes(expected.slice(0, 300)))) {
+      return { limitation: "The supplied text's own abstract does not match the registered SSRN abstract." };
+    }
   }
   if (suppliedText) {
     // No page marks are required. Two isolated own-record lines must be inside
