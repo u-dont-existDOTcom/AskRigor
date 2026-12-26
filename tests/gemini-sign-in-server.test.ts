@@ -1,3 +1,4 @@
+import { checkDelivery } from "./helpers/w140-delivery.js";
 import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
@@ -214,13 +215,12 @@ function replaceOneWireText(wire: string, before: string, after: string): string
 }
 
 // Keep the raw parent digest comparison; the only removed JSON fragment is W140's
-// delivery-only array. Independently require all those words in the original text.
+// delivery-only array. Independently require complete directions and valid result field references.
 function canonicalWire(wire: string): string {
   const result = JSON.parse(wire).result;
   const added = result.structuredContent?.ai_guidance as string[] | undefined;
+  checkDelivery(result);
   if (!added) return wire;
-  for (const direction of added) expect(result.content.some((block: { type: string; text?: string }) =>
-    block.type === "text" && block.text?.includes(direction))).toBe(true);
   const fragment = ',"ai_guidance":' + JSON.stringify(added);
   expect(wire.split(fragment)).toHaveLength(2);
   return wire.replace(fragment, "");

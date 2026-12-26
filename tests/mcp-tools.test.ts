@@ -742,8 +742,14 @@ describe("AskRigor MCP tools", () => {
       // reads only text, its text, which then carries the structured content's JSON.
       const bytes = clientViewBytes(result);
       expect(bytes.chatGpt).toBeLessThanOrEqual(40_000);
-      expect(bytes.chatGpt).toBeGreaterThan(38_000);
       expect(bytes.textOnly).toBeLessThanOrEqual(40_000);
+      // This call used the non-ChatGPT budget: original text plus the actual
+      // structured payload, including delivery-only guidance. Reconstruct that
+      // budget from the text-only view (which deliberately has no second copy).
+      const canonicalBytes = Buffer.byteLength(JSON.stringify(withoutGuidanceField(result.structuredContent!)), "utf8");
+      const filledBudget = bytes.textOnly + bytes.structured - canonicalBytes;
+      expect(filledBudget).toBeGreaterThan(38_000);
+      expect(filledBudget).toBeLessThanOrEqual(40_000);
       // Claude Code shows the structured content alone, inline up to its limit; claude.ai takes the whole (the review of
       // 7 Nov, measured 8 Nov: tests/helpers/text-payload.ts).
       expect(bytes.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);

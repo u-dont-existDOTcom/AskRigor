@@ -17,6 +17,8 @@ import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/s
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-limits.js";
 import { CALL_RECORD_SENTENCE } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
+import { SWEEP_ARGUMENTS, sweepFetch } from "./helpers/w140-sweep.js";
+import { checkDelivery } from "./helpers/w140-delivery.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
 
@@ -35,7 +37,10 @@ function uncoveredLines(raw: CallToolResult, declared: readonly string[]): strin
   const values: string[] = [];
   function visit(value: unknown): void {
     if (typeof value === "string" && value.trim()) values.push(value.trim());
-    else if (value !== null && typeof value === "object") Object.values(value).forEach(visit);
+    else if (value !== null && typeof value === "object") {
+      values.push(JSON.stringify(value));
+      Object.values(value).forEach(visit);
+    }
   }
   visit(raw.structuredContent);
   const spans = [...new Set([...declared, ...values.filter(value => value.length >= 8)])]
@@ -71,23 +76,6 @@ afterAll(async () => {
   expect(missing, "Text in no structured value and not declared as guidance (review its actual words)").toEqual([]);
   for (const [line, reason] of Object.entries(exceptions)) expect(reason.trim(), line).not.toBe("");
 });
-
-function checkDelivery(result: CallToolResult) {
-  const directions = added(result) ?? [];
-  if (result.isError) expect.soft(directions).toEqual([]);
-  const old = withoutGuidanceField(result.structuredContent ?? {});
-  for (const direction of directions) {
-    expect.soft(direction, "direction must start with a capital or quote").toMatch(/^[\p{Lu}"'“‘]/u);
-    expect.soft(direction, "direction must not end with an empty colon").not.toMatch(/:\s*$/u);
-    for (const [, path] of direction.matchAll(/`([a-zA-Z_][a-zA-Z_0-9.]*)`/gu)) {
-      const value = path!.split(".").reduce<unknown>((parent, key) =>
-        parent !== null && typeof parent === "object" ? (parent as Record<string, unknown>)[key] : undefined, old);
-      expect.soft(value, `Missing field ${path} in direction: ${direction}`).toBeDefined();
-    }
-    expect.soft(JSON.stringify(old)).not.toContain(JSON.stringify(direction));
-  }
-  expect.soft(new Set(directions).size).toBe(directions.length);
-}
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
@@ -179,7 +167,10 @@ describe("W140 delivery invariants", () => {
   });
 
   it("measures every published tool on all four lists, with no outbound provider calls", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline fixture"); }));
+    vi.stubEnv("NCBI_TOOL", "askrigor-w140-fixture");
+    vi.stubEnv("NCBI_EMAIL", "test@example.test");
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+    vi.stubGlobal("fetch", vi.fn(sweepFetch));
     const report: Record<string, Record<string, number>> = {};
     for (const surface of FROZEN_FIXTURE_SURFACES) {
       const server = frozenSurfaceServer(surface);
@@ -191,12 +182,10 @@ describe("W140 delivery invariants", () => {
         const { tools } = await client.listTools();
         report[surface] = {};
         for (const tool of tools) {
-          const args = tool.name === "load_protocol" ? { protocol: "hrp", section: "index" }
-            : tool.name === "get_protocol_manifest" || tool.name === "verify_protocol_integrity" ? { protocol: "hrp" }
-            : tool.name === "manage_research_access" ? { action: "inspect" } : {};
-          // Empty requests are deliberate error-boundary probes, never paid or provider requests.
+          const args = SWEEP_ARGUMENTS[tool.name];
+          expect(args, `${tool.name} needs an offline sweep fixture`).toBeDefined();
           const result = await inventoried(surface + "/" + tool.name, async () =>
-            await client.callTool({ name: tool.name, arguments: args }) as CallToolResult);
+            await client.callTool({ name: tool.name, arguments: args! }) as CallToolResult);
           report[surface]![tool.name] = size(result);
         }
         expect(Object.keys(report[surface]!)).toHaveLength(tools.length);
@@ -284,6 +273,7 @@ describe("W140 delivery invariants", () => {
         expect(added(result)?.join(" ")).toContain("If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.");
         expect(added(result)?.some(line => line.includes("This person's saved AskRigor answer preferences."))).toBe(true);
         const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });
+        checkDelivery(ordinary);
         expect(added(ordinary)).toBeUndefined();
         expect(text(ordinary).filter(line => line.startsWith("This person's saved AskRigor answer preferences."))).toHaveLength(1);
       }
@@ -293,10 +283,9 @@ describe("W140 delivery invariants", () => {
     }, extra));
     expect(blocked.structuredContent?.status).toBe("not_ready");
 
-    const registered = await handlers.get("manage_research_access")!(calls[4]![1], extra);
     const ask = await inventoried("plan_ask", () => handlers.get("manage_research_access")!({
       action: "plan_research", later_inputs: { researchMenu: {
-        research_target: "Arithmetic example", plain_answer_receipt: registered.structuredContent?.research_receipt,
+        research_target: "Arithmetic example", plain_answer_receipt: receipts[0],
         steering_choice: "Which arithmetic convention do you mean?",
         tasks: [{ task: "Read a reference for the convention", kind: "full_text", could_change: "conclusion" }]
       } }
@@ -311,7 +300,7 @@ describe("W140 delivery invariants", () => {
       enabled: true, lane: async () => undefined,
       plan: async () => ({ cached: false, costUsd: 0, milliseconds: 1, planning: { status: "planned", plan: {
         about: "A fixture person's throat pain.", steering_choice: "none", tasks: [], lane: "first_look",
-        searches: 0, goOn: false, firstLook: { urgentNow: false, dangerSigns: [
+        searches: 1, goOn: false, firstLook: { urgentNow: false, dangerSigns: [
           { sign: "Unable to swallow saliva", how_soon: "now", where: "emergency services" }
         ], questions: [{ question: "When did the pain start?", would_change: "whether it is new" }], sources: [] }
       } } }),

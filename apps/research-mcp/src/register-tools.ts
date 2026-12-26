@@ -1377,8 +1377,8 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
   return (stopped === undefined ? "" :
     `\nThe final check stopped: ${stopped.reason === "limit"
       ? `this turn reached its limit of ${CHECK_ROUND_LIMIT} rounds`
-      : `the only steps left came back unchanged ${STUCK_AFTER_ROUNDS} rounds running`}. This is the turn's final ` +
-      "result: do not call finalize_research again in this turn, and give the answer now.") +
+      : `the only steps left came back unchanged ${STUCK_AFTER_ROUNDS} rounds running`}. ` +
+      guidancePart("This is the turn's final result: do not call finalize_research again in this turn, and give the answer now.")) +
     (result.check_report_token === undefined ? "" :
       guidancePart("\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
@@ -4018,10 +4018,10 @@ function defineResearchOperations(
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
           (passing
-            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidanceField(REPEAT_PASS_LIMITS_GUIDANCE, "limits")
-              : guidanceField(PASSING_LIMITS_GUIDANCE, "limits")}\n${referenceLimits.map((limit, index) =>
+            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_LIMITS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE + " entries in `limits` other than `caveats` and study funding limits.")
+              : guidancePart(PASSING_LIMITS_GUIDANCE, PASSING_LIMITS_GUIDANCE + " entries in `limits` other than `caveats` and study funding limits.")}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\n${guidanceField("Limit to include in your own words:", "limits")} ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\n${guidancePart("Limit to include in your own words:", "Limits to include in your own words: non-funding entries in `limits`.")} ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\n${guidanceField("Include as written, translated when the answer is not in English:", "caveats")} ${caveat}`).join("") +
@@ -4040,7 +4040,7 @@ function defineResearchOperations(
             result.reading_summary === undefined ? "" : `\n${guidancePart(STUDY_LINK_GUIDANCE)}`) +
           (result.reading_summary === undefined ? "" : guidanceField("\nGive this sentence in the answer, as written (translated when " +
             "the answer is not in English), so the reader sees how much AskRigor read: ", "reading_summary.sentence") + result.reading_summary.sentence +
-            guidancePart("\nIts counts are of every research receipt passed to this check, earlier research in this chat included.")) +
+            guidancePart("\nIts counts are of every research receipt passed to this check, earlier research in this chat included.", "The counts in `reading_summary.sentence` are of every research receipt passed to this check, earlier research in this chat included.")) +
           (result.reading_summary?.bylines === undefined ? "" : `\n${registryBylineGuidance(result.reading_summary.bylines)}`) +
           (result.source_lines?.some(sourceLineConfirmed) !== true ? "" :
             `\nBoth quotes were found for ${result.source_lines.filter(sourceLineConfirmed).map(({ label }) => label).join(", ")}: ` +
@@ -4076,7 +4076,7 @@ function defineResearchOperations(
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.")) +
           (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
           (result.saved_line === undefined ? "" : saveGuidance !== undefined
-            ? `\n${guidancePart("Before the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead.")} ${result.saved_line}`
+            ? `\n${guidancePart("Before the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead.", "Before the check line, report the receipt in `saved_line`. If the review or visibility has since changed, use its verified current status instead.")} ${result.saved_line}`
             : `\n${guidanceField("Just before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English):", "saved_line")} ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
@@ -4602,6 +4602,8 @@ const MCP_BOUNDED_SAMPLE_LIMITATION =
 export function commentsShownSentence(shown: number, retrieved: number): string {
   return `This result shows ${shown} of the ${retrieved} comment records retrieved, picked by an order that ignores ` +
     "what they say. " + guidancePart(`get_youtube_comments returns all ${retrieved} at once, a large result that can be more than some ` +
+    "apps take in, so call it for this video only when the comments not shown could change the answer.",
+    `The get_youtube_comments tool returns all ${retrieved} at once, a large result that can be more than some ` +
     "apps take in, so call it for this video only when the comments not shown could change the answer.");
 }
 // 11 Nov 2026: a ChatGPT run said it had read a video's transcript from get_youtube_video, then took it back. The

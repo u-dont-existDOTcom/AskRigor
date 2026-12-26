@@ -2438,8 +2438,8 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
     const reply = [
       // The question the menu named goes to the person as it is, whatever the reason for the ask; with none named,
       // an ask for the person's choices gets the general sentence, as before.
-      `Your reply opens with, in the person's language: ${askOpening(result)} ` +
-        guidancePart("Then at most two sentences on what the first look suggests, saying it is not yet checked", "Then give at most two sentences on what the first look suggests, saying it is not yet checked.") +
+      guidancePart(`Your reply opens with, in the person's language: ${askOpening(result)} ` +
+        "Then at most two sentences on what the first look suggests, saying it is not yet checked" +
         (result.steering_choice !== undefined
           ? `; then the question you named for them, in their language: ${JSON.stringify(result.steering_choice)}`
           : result.style !== "guided" && result.steering_could_help !== false
@@ -2447,6 +2447,12 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
               "use, or the outcome that matters most to them" : "") +
         "; then this menu, numbered as here, saying for each task whether it means a quick look, reading in full or a " +
         `method audit (the times are rough planning estimates${notOnPlan.length === 0 ? "" : `; ${CLAIM_WORDS_FOR_NUMBER}`}):`,
+        "Open your reply, in the person's language, with the opening in `next_step`. Then give at most two sentences on what the first look suggests, saying it is not yet checked" +
+        (result.steering_choice !== undefined ? "; then ask the question in `researchMenu.steering_choice` in their language"
+          : result.style !== "guided" && result.steering_could_help !== false
+            ? ", and one sentence on what their choices could change, such as their own situation, form or dose, or the outcome that matters most" : "") +
+        "; then show `researchMenu.tasks` numbered, saying for each task whether it means a quick look, reading in full or a method audit (the times are rough planning estimates" +
+        (notOnPlan.length === 0 ? "" : `; ${CLAIM_WORDS_FOR_NUMBER}`) + ")."),
       ...lines,
       result.recommended.length === 0 ? NOTHING_RECOMMENDED
         : `Recommended: ${chosen}, ${range(result.recommended_minutes)} in all; then about ${ANSWER_MINUTES[0]} to ` +
@@ -2487,10 +2493,12 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       // AskRigor#467: a person who already said to go ahead is not asked, on the research's first menu.
       ...(result.go_ahead_may_answer === true ? [plain ? GO_AHEAD_BEFORE_ASK_PLAIN : GO_AHEAD_BEFORE_ASK] : []),
       // W45: where ASKRIGOR_PLAIN_GUIDANCE holds, the ask's first line as the account's setting and the protocol's rule.
-      [plain ? plainAskLine(result, done) : askReason(result, done) + ASK_NOW, ...since].join(" "),
+      [plain ? guidancePart(plainAskLine(result, done)) : askReason(result, done) +
+        guidancePart(ASK_NOW, ASK_NOW.slice(2).replace("the message below", "the message described in `next_step` and `researchMenu`")), ...since].join(" "),
       reply.join("\n"),
-      rule,
-      ...(youDecide === undefined ? [] : [youDecideLine(youDecide)]),
+      guidancePart(rule, "When the person replies, follow `next_step`: use the same plain_answer_receipt and research_target word for word, `researchMenu.tasks` and `researchMenu.menu_digest`, and the allocation they gave or left to you. Send person_answered true only once they have replied in a message of their own. If the reply changes the research target, register the revised plain answer first. Follow the named-answer, claim and setting instructions in `next_step`."),
+      ...(youDecide === undefined ? [] : [guidancePart(youDecideLine(youDecide),
+        "Only once the person has replied and left the allocation to you in a later message, call manage_research_access action plan_research with `you_decide_later_inputs` as later_inputs, replacing the person_answered placeholder with true after their own reply. An allocation with false or without person_answered is not used; allocation goes inside researchMenu, never beside it.")]),
     ].join("\n");
   }
   const videoClaims = videoClaimsGoAhead(result);

@@ -2535,26 +2535,27 @@ async function registerPlainAnswer(
   // the receipts' signed order (#394's run: q136-weak-lead-given registered again after research began, and both results
   // said "registered before research").
   const summaryOf = (lane: PlannedMenu["lane"] | undefined): string =>
-    `Plain answer registered: ${count === 1 ? "1 claim" : `${count} claims`}, signed with the time. The ` +
-    "final check compares the answer with the latest plain answer this account registered for the research target " +
+    `Plain answer registered: ${count === 1 ? "1 claim" : `${count} claims`}, signed with the time. ` +
+    guidancePart("The final check compares the answer with the latest plain answer this account registered for the research target " +
     "before the research's first receipt, so one registered after research began is not compared; if one for this " +
-    "research target was registered before the research began, pass that receipt too. " +
-    (namedVideos.length === 0 ? "" : "A signed reading of a YouTube video the person named does not count as research elsewhere; " +
-      "other research receipts do. ") +
+    "research target was registered before the research began, pass that receipt too. ") +
+    (namedVideos.length === 0 ? "" : guidancePart("A signed reading of a YouTube video the person named does not count as research elsewhere; " +
+      "other research receipts do. ")) +
     // Owner answer 413a (the review of 24 Nov 2026, F3): AskRigor's own plan (lane) has accounted for the claims, and is to
     // be sent as it is; where there is none, the AI's menu does.
-    (accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
-      : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + "Pass " +
+    guidancePart(accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
+      : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + guidancePart("Pass " +
     "this research_receipt to finalize_research with the others; there, plain_answer_comparison gives each claim, " +
-    "copied exactly as listed here, with whether the research confirmed, corrected or qualified it, or did not check " +
+    "copied exactly as listed here, with whether the research confirmed, corrected or qualified it, or did not check it. ",
+    "Pass `research_receipt` to finalize_research with the others; there, plain_answer_comparison gives each claim, copied exactly from this registration's plainAnswer.claims, with whether the research confirmed, corrected or qualified it, or did not check it.") +
     // Owner answer 416a: what can back a point, and its paper's sentence, said before the research where the switch holds.
-    `it. ${closingComparison ? `${CLOSING_COMPARISON_REGISTERED} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
+    `${closingComparison ? `${guidancePart(CLOSING_COMPARISON_REGISTERED)} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
       `${index + (accounting ? 1 : 0)} ${JSON.stringify(claim)}`).join("; ") + ". " +
     // #434 (8 Nov 2026): a final check given the question in other words, after the person said "continue", found no
     // plain answer for it, and the answer ended without the comparison.
-    `Research target, as signed: ${JSON.stringify(plainAnswer.researchTarget)}. Give finalize_research this ` +
+    guidancePart(`Research target, as signed: ${JSON.stringify(plainAnswer.researchTarget)}. Give finalize_research this ` +
     "research_target word for word, in a later turn too (only case and spacing are ignored): a reworded one can't be " +
-    "matched to this plain answer, and the answer then ends without the comparison. " +
+    "matched to this plain answer, and the answer then ends without the comparison. ") +
     // Owner answer 482c: declared outside health and safety, the reason and what the final check will and will not
     // ask; a declaration that can't be used, said so.
     (health === null ? `${HEALTH_QUESTION_NOT_USED} ` : health?.touches_health_or_safety === false
@@ -2563,7 +2564,7 @@ async function registerPlainAnswer(
     (namedVideos.length === 0 ? "" : `The person's words link ${namedVideos.length === 1 ? "a YouTube video" :
       `${namedVideos.length} YouTube videos`}: at the final check, a finding about a video the person named may link ` +
       "it, with named_videos in later_inputs.findings_card, as the person gave its address. ") +
-    (account.note ? NOTE_ON : NOTE_OFF) + (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "");
+    guidancePart(account.note ? NOTE_ON : NOTE_OFF) + (fullResearch ? ` ${guidancePart(FULL_RESEARCH_PENDING_REQUEST)}` : "");
   // Owner answer 298b: AskRigor's own planning call, for a dev account, once the plain answer is signed. It never
   // stops the registration: without a plan, the result is the one every account gets, with one sentence on why.
   // What AskRigor already holds is read while the plan is made, so it adds no wait; it never fails a registration.

@@ -1,3 +1,4 @@
+import { checkDelivery } from "./helpers/w140-delivery.js";
 import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
@@ -1288,10 +1289,8 @@ describe("evidence explorer switch and text fallback", () => {
             .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
         // W140 permits only the delivery field to differ from the base.
-        // Each direction must already be in the text; compare everything else as before.
-        const added = result.structuredContent?.ai_guidance as string[] | undefined;
-        for (const direction of added ?? []) expect(result.content.some(block =>
-          block.type === "text" && block.text.includes(direction))).toBe(true);
+        // The delivered copy can name a field or complete a sentence; compare every original byte as before.
+        checkDelivery(result);
         let wire = JSON.stringify({ ...run, result: { ...result,
           structuredContent: withoutGuidanceField(result.structuredContent ?? {}), content } });
         if (run === off) wire = withBaseFundingWordings(wire);

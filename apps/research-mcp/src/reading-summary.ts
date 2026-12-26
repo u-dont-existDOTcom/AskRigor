@@ -74,7 +74,10 @@ export function registryBylineCue(source: string, name: string, receipts: readon
 export function registryBylineGuidance(cues: readonly RegistryBylineCue[]): string {
   return guidancePart("Registry byline cues for sources in your answer (the label is your own, not checked by the registry). " +
     "Use only the recorded values; do not guess missing ones. If a recorded value contradicts the draft, correct the citation " +
-    "under the existing answer-error rule; recheck only as that rule permits. This is not a new stopping check. ") + cues.map((cue) =>
+    "under the existing answer-error rule; recheck only as that rule permits. This is not a new stopping check. ",
+    "Registry byline cues for sources in your answer are in `reading_summary.bylines` (the label is your own, not checked by the registry). " +
+    "Use only the recorded values; do not guess missing ones. If a recorded value contradicts the draft, correct the citation " +
+    "under the existing answer-error rule; recheck only as that rule permits. This is not a new stopping check.") + cues.map((cue) =>
       `${cue.name}: ${[cue.group_author ? "group author" : cue.family === undefined ? undefined : `first author family: ${cue.family}`,
         cue.more_authors === undefined ? undefined : cue.more_authors ? "more authors listed" : "no more authors listed",
         cue.year === undefined ? undefined : `year: ${cue.year}`].filter(Boolean).join("; ")}.`).join(" ");

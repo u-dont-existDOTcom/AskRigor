@@ -114,8 +114,9 @@ it("leaves unrelated validation errors and each valid category's service respons
     expect(submit).not.toHaveBeenCalled();
     for (const category of categories) {
       const result = await client.callTool({ name: lesson, arguments: { ...candidate, category } });
-      expect(result.structuredContent).toEqual({ status: "privacy_rejected", retryable: false, reason_code: "unsafe_candidate",
-        ai_guidance: ["Not saved: the privacy check found personal or identifying details. Rewrite the lesson in general terms, show it to the user again and ask before resubmitting."] });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent).toEqual({ status: "privacy_rejected", retryable: false, reason_code: "unsafe_candidate" });
+      expect(textOnly(result)).toContain("Not saved: the privacy check found personal or identifying details. Rewrite the lesson in general terms, show it to the user again and ask before resubmitting.");
     }
     expect(submit).toHaveBeenCalledTimes(categories.length);
   });

@@ -567,7 +567,9 @@ describe("register_plain_answer in lane first_look (text B)", () => {
       expect(expected).toContain("don't call plan_research or finalize_research");
       expect(expected).not.toContain(FINALIZE_REMINDER);
       expect(expected).not.toContain(URGENT_FIRST);
-      expect(Object.keys(content).sort()).toEqual(["next_step", "ok", "plainAnswer", "research_plan", "research_receipt"]);
+      expect(Object.keys(withoutGuidanceField(content)).sort()).toEqual(["next_step", "ok", "plainAnswer", "research_plan", "research_receipt"]);
+      if (chatGpt) expect(content.ai_guidance).toBeUndefined();
+      else expect(content.ai_guidance).toEqual(expect.arrayContaining([expect.stringContaining("research_plan.questions")]));
       expect(content.next_step).toBe(TEXT_B_NEXT_STEP);
       expect(FIRST_LOOK_NEXT_STEP).toBe(TEXT_B_NEXT_STEP);
       expect(content.research_plan).toEqual({ source: "askrigor_planning_call", about: FIRST_LOOK_REPLY.about,
