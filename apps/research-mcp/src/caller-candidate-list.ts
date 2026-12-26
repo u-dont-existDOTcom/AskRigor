@@ -80,7 +80,7 @@ const candidateRowSchema = z.array(z.string().max(1_000)).length(12);
 const titleOnlyRowSchema = z.tuple([titleText, z.string().max(500), z.string().max(300)]);
 
 const entries = <T extends z.ZodType>(schema: T) => z.array(schema).max(CALLER_LIST_LIMITS.entries).optional();
-const listSchema = z.object({
+export const callerCandidateListSchema = z.object({
   research_target: optionalText(5_000),
   discovery_queries: z.array(queryObjectSchema).max(CALLER_LIST_LIMITS.queries).optional(),
   discovery_query_rows: z.array(queryRowSchema).max(CALLER_LIST_LIMITS.queries).optional(),
@@ -151,7 +151,7 @@ export function parseCallerCandidateList(value: unknown): CallerListParse {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, issues: [{ path: "candidate_list", message: "must be an object in Spark's packet form" }] };
   }
-  const parsed = listSchema.safeParse(raw);
+  const parsed = callerCandidateListSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, issues: parsed.error.issues.slice(0, 20).map((issue) => ({
       path: ["candidate_list", ...issue.path].map(String).join("."),

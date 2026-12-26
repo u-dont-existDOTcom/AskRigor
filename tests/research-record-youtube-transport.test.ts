@@ -92,7 +92,7 @@ async function accessFixture() {
 }
 
 const routes = { mcp: "/mcp", claude: "/mcp/claude", gemini: "/mcp/gemini" } as const;
-type Route = (typeof routes)[keyof typeof routes];
+type Route = (typeof routes)[keyof typeof routes] | "/mcp/lean";
 const matrix = Object.entries(routes).flatMap(([catalog, route]) => {
   const catalogFile = new URL("./fixtures/frozen-tool-lists/" + catalog + ".json", import.meta.url);
   const tools = JSON.parse(readFileSync(catalogFile, "utf8")) as Array<{ name: string; inputSchema: { properties: Record<string, unknown> } }>;
@@ -148,7 +148,7 @@ async function openTransport(route: Route, tool: string, handler: () => Promise<
   async function call(meta?: Record<string, unknown>, argumentsForCall: Record<string, unknown> = args) {
     const response = await fetch(url, { method: "POST", signal: controller.signal,
       headers: { authorization: "Bearer fake-test-token", "content-type": "application/json",
-        accept: "application/json, text/event-stream", "user-agent": route === "/mcp" ? "openai-mcp/synthetic" : "synthetic" },
+        accept: "application/json, text/event-stream", "user-agent": (route === "/mcp" || route === "/mcp/lean") ? "openai-mcp/synthetic" : "synthetic" },
       body: JSON.stringify({ jsonrpc: "2.0", id: "invented-request", method: "tools/call", params: { name: tool, arguments: argumentsForCall, _meta: meta } }),
     });
     expect(response.status).toBe(200);
@@ -505,4 +505,22 @@ it("imports a newly omitted call into the same account-bound ChatGPT conversatio
     expect(full[0]!.payload).not.toContain(note);
     await verifyHistoricalRows(rows[0]!, full[0]!, grouping);
   } finally { await close(); }
+});
+
+it.each(["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"] as const)("keeps typed YouTube video and page inputs off both private writers on %s", async route => {
+  vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", fixtureKey);
+  const f = await openTransport(route, "get_youtube_comments", async () => body);
+  const values = { video_id_or_url: "https://www.youtube.com/watch?v=" + video, cursor: "synthetic-private-cursor", include_replies: true };
+  try {
+    const { result } = await f.call(undefined, values);
+    expect(result.structuredContent?.data).toEqual(body.structuredContent?.data);
+    await vi.waitFor(() => expect(f.full).toHaveLength(1));
+    expect(f.received).toEqual([values]);
+    const fingerprint = researchInputFingerprint(identity, f.key);
+    const expected = { video_id_or_url: { fingerprint: fingerprint("video_address", values.video_id_or_url) },
+      cursor: { fingerprint: fingerprint("page_marker", values.cursor) }, include_replies: true };
+    expect(f.rows[0]?.arguments).toEqual(expected);
+    expect(JSON.parse(f.full[0]!.payload).arguments).toEqual(expected);
+  } finally { await f.close(); }
 });
