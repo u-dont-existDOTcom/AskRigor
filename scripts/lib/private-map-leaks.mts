@@ -1,3 +1,5 @@
+import { yearLineDigest, yearLineKey, yearLinePath, type YearLineCandidate } from "./private-map-year-lines.mts";
+
 // Exact comparison of what a push adds against the owner's private comment maps (owner answers 175, 208b and 212b:
 // per-video comment counts and IDs stay off public pages). The maps are read from the owner's private pages; this
 // file holds no value from them. Three times a map's numbers headed for the public repository and each time a person
@@ -7,7 +9,7 @@
 // What it refuses, per map:
 //   - a video ID in an added line, a changed file name or a commit message, unless the public branches already hold
 //     it (a mapped video's ID is a test fixture and a registry entry; only a new appearance is news);
-//   - a comment total of four digits or more as a number of its own;
+//   - a comment total of four digits or more as a number of its own (except a privately approved exact year line);
 //   - several of the map's counts within a few lines of each other, when they are most of the numbers there
 //     (a SQL parameter list or a table of run results holds many numbers and is not a map).
 // Small numbers alone (a sample of 400, twenty people) stay free: ordinary code and prose use them everywhere.
@@ -44,6 +46,8 @@ export interface ScanOptions {
   minValues: number;
   // ... when at least this share of the window's numbers of two digits or more are that map's counts.
   minPurity: number;
+  approvedYearLines?: ReadonlySet<string>;
+  collectYearLines?: boolean;
 }
 
 export const DEFAULT_SCAN_OPTIONS: ScanOptions = { windowLines: 8, minValues: 3, minPurity: 0.6 };
@@ -214,6 +218,8 @@ interface RecentLine {
 export interface ScanResult {
   findings: Finding[];
   commits: number;
+  yearLinesPassed: number;
+  yearLineCandidates: YearLineCandidate[];
 }
 
 // Reads `git log -p -U0` output whose format is "\x01<sha>", the message, "\x02", then the diff, and returns the
@@ -231,6 +237,11 @@ export async function scanDiff(
   let path: string | null = null;
   let state: "message" | "header" | "hunk" = "header";
   let counter = 0;
+  let pathCanBeApproved = false;
+  let yearLinesPassed = 0;
+  const yearLineCandidates: YearLineCandidate[] = [];
+  // Delay one added line so the git marker can distinguish a source LF from no final newline.
+  let pending: { text: string; line: number } | null = null;
   // The added lines with numbers of the last `windowLines` line numbers, and where each map's last finding ended.
   let recent: RecentLine[] = [];
   let reachedAt = new Map<number, number>();
@@ -275,15 +286,34 @@ export async function scanDiff(
     return best;
   };
 
-  const scanText = (text: string, line: number) => {
+  const scanText = (text: string, line: number, terminated = true) => {
     for (const [position, { id, map }] of index.videoIds.entries()) {
       if (text.includes(id)) report("video-id", map, line, line, position);
     }
     if (!/[0-9]|\p{Nd}/u.test(text)) return;
     const tokens = numbersIn(text, true);
+    // A line approval authenticates only bytes, not which of two occurrences meant a year.
+    // Never except a line with multiple year-shaped numbers or matched totals; keep all tokens for the other rules.
+    let excepted = false;
+    if (line > 0 && pathCanBeApproved && path !== null
+      && (options.collectYearLines || (options.approvedYearLines?.size ?? 0) > 0)) {
+      const matches = tokens.filter((token) => index.totals.has(token));
+      const yearLike = tokens.filter((token) => /^(?:19|20)\d{2}$/.test(token));
+      if (matches.length === 1 && yearLike.length === 1 && yearLike[0] === matches[0]
+        && [...asciiDigits(text).matchAll(NUMBER)].some(([run]) => run === matches[0])
+        && !index.videoIds.some(({ id }) => path!.includes(id))
+        && !numbersIn(path, true).some((token) => index.totals.has(token))) {
+        const sha256 = yearLineDigest(text, terminated);
+        if (sha256 !== null) {
+          excepted = options.approvedYearLines?.has(yearLineKey(path, sha256)) ?? false;
+          if (excepted) yearLinesPassed += 1;
+          else if (options.collectYearLines) yearLineCandidates.push({ path, sha256 });
+        }
+      }
+    }
     const mapsHit = new Set<number>();
     for (const token of tokens) {
-      for (const map of index.totals.get(token) ?? []) report("comment-total", map, line);
+      if (!excepted) for (const map of index.totals.get(token) ?? []) report("comment-total", map, line);
       for (const map of index.hits.get(token) ?? []) mapsHit.add(map);
     }
     if (line === 0) return;
@@ -300,15 +330,21 @@ export async function scanDiff(
   const endFile = () => {
     recent = [];
     reachedAt = new Map();
+    pathCanBeApproved = false;
   };
 
-  const scanPath = (name: string) => {
+  const scanPath = (name: string, quoted: boolean) => {
     path = name;
+    pathCanBeApproved = !quoted && yearLinePath(name);
     scanText(name, 0);
   };
 
   let messageLine = 0;
   for await (const text of lines) {
+    if (pending !== null) {
+      scanText(pending.text, pending.line, text !== "\\ No newline at end of file");
+      pending = null;
+    }
     if (text.startsWith("\x01")) {
       endFile();
       commit = text.slice(1).trim();
@@ -338,7 +374,7 @@ export async function scanDiff(
     if (state === "header") {
       if (text.startsWith("+++ ")) {
         const name = diffPath(text.slice(4));
-        if (name !== null) scanPath(name);
+        if (name !== null) scanPath(name, text.slice(4).startsWith('"'));
         continue;
       }
       if (!text.startsWith("@@")) continue;
@@ -347,11 +383,13 @@ export async function scanDiff(
     if (text.startsWith("@@")) {
       counter = Number(/\+(\d+)/.exec(text)?.[1] ?? 1);
     } else if (path !== null && text.startsWith("+")) {
-      scanText(text.slice(1), counter++);
+      pending = { text: text.slice(1), line: counter++ };
     } else if (text.startsWith(" ")) {
       counter += 1;
     }
   }
+
+  if (pending !== null) scanText(pending.text, pending.line);
 
   const kept: Finding[] = [];
   const known = new Map<string, boolean>();
@@ -364,7 +402,7 @@ export async function scanDiff(
     }
     kept.push(finding);
   }
-  return { findings: kept, commits };
+  return { findings: kept, commits, yearLinesPassed, yearLineCandidates };
 }
 
 // "b/dir/file.md", "b/dir/file name.md<TAB>" or a quoted path; null for a deleted file.
