@@ -89,6 +89,9 @@ describe("W140 delivery invariants", () => {
     expect(added(refusal)).toEqual(["Retry with the exact handle."]);
     expect(refusal.content).toEqual(error.content);
     expect(refusal.isError).toBe(true);
+    // Frozen tools with required success fields cannot deliver a new partial payload
+    // on an error. The original refusal must survive, not an SDK validation error.
+    expect(resultForClient("example", error, false, false)).toBe(error);
   });
 
   it("keeps request-local declarations apart across asynchronous calls", async () => {
