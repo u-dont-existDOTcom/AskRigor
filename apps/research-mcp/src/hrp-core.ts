@@ -116,7 +116,7 @@ export function hrpCoreText(core: HrpCore, chatGpt: boolean, plain = false): str
 /** The same in next_step, for an app that hands its model only the structured content. */
 export const HRP_CORE_NEXT_STEP = "Before your next call, read all of HRP's core rules in hrp_core.text of this result " +
   "and follow them; then, before your first search, load the further sections this question needs, chosen from " +
-  `hrp_core.further_sections, ${ONE_CALL}.` + STUDY_METHOD_ROUTE + " When this result says to ask the person first, ask first, and load them once ` +
+  `hrp_core.further_sections, ${ONE_CALL}.` + STUDY_METHOD_ROUTE + " When this result says to ask the person first, ask first, and load them once " +
   "they have answered. Do not load the core again in this conversation, unless hrp_core.text doesn't end with " +
   "hrp_core.ends_with.";
 /**
