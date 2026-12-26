@@ -19,6 +19,7 @@ export const evidenceMatchSchema = z.array(z.object({
 
 export const EVIDENCE_MATCH_GUIDE =
   "Use this in your existing review of whether the sources support the claims, not as a separate AI reading or another final-check round. " +
+  "Reuse passages that already give the required setting, comparison or limits for another check; do not repeat them just for this declaration. " +
   "Before summarizing a result that could change the answer, compare its setting, population, exposure, " +
   "comparison, outcome and follow-up with what the person asked. State the study setting and exact comparison beside " +
   "the result. Say which parts apply and which remain unanswered. Give animal and laboratory results their measured " +
@@ -35,7 +36,12 @@ export function evidenceMatchNotes(entries: z.output<typeof evidenceMatchSchema>
   keySource: (id: string) => boolean;
 }): string[] {
   const notes: string[] = [];
+  const seen = new Set<string>();
   for (const [index, entry] of entries.entries()) {
+    // Retransmitting the same declaration should not ask the writer to fix the same passage twice.
+    const key = JSON.stringify(entry);
+    if (seen.has(key)) continue;
+    seen.add(key);
     const row = `evidence_match[${index}]`;
     const claimBlocks = new Set(context.blocksWith(entry.claim_quote));
     const besideClaim = (text: string): boolean => context.blocksWith(text).some((block) => claimBlocks.has(block));
