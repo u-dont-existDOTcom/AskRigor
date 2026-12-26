@@ -8,6 +8,8 @@ export const TARGETED_WORDS_GUIDANCE =
 export const VIDEO_PEOPLE_GUIDANCE = "Count people, not comments; leave out promotion and jokes. One person's repeated reports count once within this video. A missing channel identity gives a separate key per comment, so different keys alone do not prove different people.";
 export const TARGETED_GUIDANCE =
   "This list was searched for on purpose. Use it for individual leads, never a share, direction, or how common an experience is. Count people, not comments; leave out promotion and jokes. Group by the author key within this video; without a channel identity, independence is unknown. An excerpt does not show the rest of that comment.";
+export const TARGET_NEXT_CALL_NOTE = " To continue, send the arguments in next_call with the continuation_token of this result.";
+export const TARGET_NEXT_CALL_FALLBACK_NOTE = " To continue, send the words in targeted_comments.words with the continuation_token of this result, and the same product_identity if you gave one.";
 export const TARGETED_MAX_BYTES = 8_000;
 export const TARGETED_MAX_ROWS = 12;
 export const targetCommentWordsSchema = z.array(z.string().trim().min(1).max(80))
@@ -164,8 +166,7 @@ export function addTargetedView<T extends {
     Math.min(TARGETED_MAX_BYTES, Math.floor(oldBlindBytes / 5));
   const desired = target.status === "searched_this_step" ? boundTargetedComments(target, allowance, candidate =>
     measure({ ...old, targeted_comments: candidate }) - measure(old)) : target;
-  // If even the required fixed fields cannot fit alongside a duplicate token,
-  // don't sacrifice the real continuation. The words still stand in the result.
+  // Reserve space for the compact next-call arguments, not a second token.
   const compose = (view: T, supplemental: TargetedCommentResult, nextCall: T["next_call"]): T => ({
     ...view, targeted_comments: supplemental, ...(nextCall === undefined ? {} : { next_call: nextCall })
   });
@@ -190,11 +191,11 @@ export function addTargetedView<T extends {
       if (selected !== undefined) return selected;
     }
   }
-  // Explicit fallback at the physical envelope limit: the ordinary token and
-  // repeated words remain available separately, not an uncopyable truncated token.
+  // At the physical envelope limit, the words and the one intact token still
+  // remain separately available; explain how to continue without next_call.
   const fallback = desired.status === "searched_this_step" && input.nextCall !== undefined ?
     boundTargetedComments({ ...desired,
-      note: desired.note + " The full next call did not fit: send the continuation_token with these same words."
+      note: desired.note.replace(TARGET_NEXT_CALL_NOTE, "") + TARGET_NEXT_CALL_FALLBACK_NOTE
     }, allowance, candidate => measure({ ...old, targeted_comments: candidate }) - measure(old)) : desired;
   selected = fit(fallback, undefined);
   if (fallback.status === "searched_this_step") {

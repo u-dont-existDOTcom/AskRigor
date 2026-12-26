@@ -233,7 +233,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       omit_result: [
-        "comment_reading_guidance", "next_call.continuation_token", "next_call.comment_search_words.*", "next_call.run",
+        "comment_reading_guidance", "next_call.comment_search_words.*", "next_call.run",
         "next_call.later_inputs.comment_search_words.*", "next_call.product_identity.names.*",
         "next_call.product_identity.maker_names.*", "next_call.product_identity.other_variant_names.*",
         "targeted_comments.status", "targeted_comments.readable_inspected", "targeted_comments.matched",

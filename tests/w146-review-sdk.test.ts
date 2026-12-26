@@ -48,6 +48,16 @@ describe("W146 review 1 — published output schemas are open unions, not exclus
         { status: "searched_this_step", matched: shape === "no matches" ? 0 : 1 });
       expect(result.structuredContent?.continuation_recommended).toBe(shape !== "last step");
       if (shape === "last step") expect(result.structuredContent?.sample).toBeDefined();
+      if (shape === "matches" || shape === "no matches") {
+        const next = result.structuredContent?.next_call;
+        expect(next).not.toHaveProperty("continuation_token");
+        const repeated = shape === "no matches" ? ["imagined-nonmatch"] : words;
+        expect(next).toMatchObject(surface.startsWith("gemini") ? { comment_search_words: repeated } :
+          { later_inputs: { comment_search_words: repeated } });
+        expect(result.structuredContent?.targeted_comments).toMatchObject({
+          note: expect.stringContaining("send the arguments in next_call with the continuation_token of this result")
+        });
+      }
     } finally { await client.close(); await server.close(); }
   }, 30_000);
 });

@@ -32,7 +32,7 @@ import {
   type YoutubeVideoAuditContinuationState
 } from "./youtube-audit-continuation.js";
 
-import { targetCommentWordsSchema, targetedCommentResultSchema, matchTargetedComments, unsearchedComments, VIDEO_PEOPLE_GUIDANCE } from "./youtube-targeted-comments.js";
+import { targetCommentWordsSchema, targetedCommentResultSchema, matchTargetedComments, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_NOTE } from "./youtube-targeted-comments.js";
 
 const TOKEN_LIFETIME_MS = 3_600_000;
 const MIN_SECRET_BYTES = 32;
@@ -138,10 +138,10 @@ export const youtubeVideoCommunityAuditOutputSchema = z.object({
   continuation_token: z.string().max(65_536).optional(),
   comment_reading_guidance: z.literal(VIDEO_PEOPLE_GUIDANCE).optional(),
   targeted_comments: targetedCommentResultSchema.optional(),
-  next_call: z.union([z.object({ continuation_token: z.string().max(65_536),
+  next_call: z.union([z.object({
     product_identity: productIdentitySchema.optional(),
     later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict()
-  }).strict(), z.object({ continuation_token: z.string().max(65_536),
+  }).strict(), z.object({
     product_identity: productIdentitySchema.optional(), comment_search_words: targetCommentWordsSchema,
     run: z.string().optional()
   }).strict()]).optional(),
@@ -588,9 +588,10 @@ export async function auditYoutubeVideoCommunity(
     continuation_recommended: canAutoContinue && continuationToken !== undefined,
     ...(continuationToken === undefined ? {} : { continuation_token: continuationToken }),
     comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE,
-    targeted_comments: targeted,
+    targeted_comments: continuationToken !== undefined && targeted.status === "searched_this_step"
+      ? { ...targeted, note: targeted.note + TARGET_NEXT_CALL_NOTE } : targeted,
     ...(continuationToken === undefined || words === undefined ? {} : { next_call: {
-      continuation_token: continuationToken, ...(identity === undefined ? {} : { product_identity: identity }),
+      ...(identity === undefined ? {} : { product_identity: identity }),
       later_inputs: { comment_search_words: words }
     } }),
     ...(sample === undefined ? {} : { sample }),

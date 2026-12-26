@@ -127,7 +127,7 @@ describe("W146 literal comment leads", () => {
     const view = compactYoutubeAuditForMcp(start, 40_000, "bounded");
     expect(view.sample).toBeUndefined();
     expect(view.records_returned_for_analysis).toBe(0);
-    expect(view.next_call).toEqual({ continuation_token: start.continuation_token, later_inputs: { comment_search_words: words } });
+    expect(view.next_call).toEqual({ later_inputs: { comment_search_words: words } });
     expect(view.targeted_comments).toMatchObject({ matched: 1, shown: 1, matches: [{ id: "earlier" }] });
     const next = await auditYoutubeVideoCommunity({ continuation_token: start.continuation_token, comment_search_words: words }, config, { now, dependencies: d });
     expect(next.targeted_comments).toMatchObject({ readable_inspected: 1, matched: 1, matches: [{ id: "later" }] });
@@ -147,14 +147,14 @@ describe("W146 literal comment leads", () => {
     expect(audit.extraction_coverage).not.toBe("api_visible_complete");
   });
 
-  it("keeps a huge continuation whole if the repeated next call cannot fit and never claims unseen comments were read", async () => {
+  it("keeps a huge continuation whole without a second copy and never claims unseen comments were read", async () => {
     const first = [row("long-token-hit", "brighter lantern")];
     const start = await auditYoutubeVideoCommunity({ video_id_or_url: video, comment_search_words: words }, config, { now, dependencies: deps(first, []) });
     const huge = "a".repeat(25_000);
     const clamped = compactYoutubeAuditForMcp({ ...start, continuation_token: huge,
-      next_call: { continuation_token: huge, later_inputs: { comment_search_words: words } } }, 40_000, "bounded");
+      next_call: { later_inputs: { comment_search_words: words } } }, 40_000, "bounded");
     expect(clamped.continuation_token).toBe(huge);
-    expect(clamped.next_call).toBeUndefined();
+    expect(clamped.next_call).toEqual({ later_inputs: { comment_search_words: words } });
     expect(clamped.targeted_comments).toMatchObject({ words, matched: 1 });
     expect(bytes(clamped)).toBeLessThanOrEqual(40_000);
     expect(communityReadingNotes([{ source: "video:"+video, receipt_index: 0, records_read: 1, reports_used: 1 }],
