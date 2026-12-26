@@ -95,7 +95,10 @@ const saving: Record<NonNullable<FindingsSaveResult["reason_code"]>, SaveCase> =
   card_not_in_receipt: { status: "card_not_checked", field: "findings_card", next: "finalize_research" },
   card_changed: { status: "card_not_checked", field: "card", next: "exactly as the last finalize_research call checked it" },
   public_value_missing: { status: "card_not_checked", field: "public_value", next: "check it again" },
-  unsafe_card: { status: "privacy_rejected", field: "card", next: "Rewrite it in general terms" },
+  // #587: personal details in the caller’s own words can be removed, but a record quotation must remain exact.
+  unsafe_card: { status: "privacy_rejected", field: "card", next: "Remove personal details from your own words. For a record " +
+    "quotation that cannot be kept, choose a safe exact excerpt without the link or private details. " +
+    "Check the whole card again with finalize_research and ask the user before saving." },
   hourly_limit: { status: "rate_limited", field: "findings library", next: "try again in about 120 seconds", retryable: true },
   daily_limit: { status: "rate_limited", field: "findings library", next: "try again in about 120 seconds", retryable: true },
   library_closed: { status: "queue_unavailable", field: "field: none", next: "do not retry" },
@@ -143,6 +146,7 @@ it("W74 refusal contract: every declared code has an explicit case; every save r
     const words = result.content.find(block => block.type === "text")?.text;
     expect(words, reason_code).toContain(field);
     expect(words, reason_code).toContain(next);
+    if (reason_code === "unsafe_card") expect(words).not.toContain("Rewrite it in general terms");
   }
   expect(Object.keys(status).sort()).toEqual([...findingsSaveResultSchema.shape.status.options].sort());
   for (const refusal of ["personal_only", "youtube_findings_only", "call_saving_off"] as const) {
