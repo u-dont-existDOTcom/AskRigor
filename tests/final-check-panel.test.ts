@@ -1777,6 +1777,14 @@ describe("rendered final check result", () => {
     expect(root.all("script")).toEqual([]);
   });
 
+  it("keeps Markdown links, images and dangerous raw HTML in AI notes as literal text", () => {
+    const note = '[safe](https://example.org/source) ![image](https://example.org/image.png) ' +
+      '[unsafe](javascript:fixture) <a href="javascript:fixture">unsafe</a> <img src=x> <script>fixture</script>';
+    const root = render({ status: "ready", notes: [note], checked_answer: note });
+    expect(fold(root, "Notes for the AI").all("li").map(({ textContent }) => textContent)).toEqual([note]);
+    for (const tag of ["a", "img", "script"]) expect(root.all(tag)).toEqual([]);
+  });
+
   // Owner, 30 Oct ("i got this massive askrigor check panel"): the notes are written for the AI, so they come last,
   // folded under one closed line, after a passing check's folds or after the steps of a stopped check.
   it("folds the notes for the AI under one closed line at the end, under every status", () => {

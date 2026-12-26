@@ -1,0 +1,30 @@
+name: W153 temporary hosted evidence
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: w153-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  samples:
+    if: github.event.pull_request.head.ref == 'gpt/f21-w153-library-updates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+      - name: Install without lifecycle scripts and build locally on runner
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Compare synthetic Markdown examples and security boundaries
+        env:
+          ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$ASKRIGOR_EXPLORER_BASE"
+          npm run test:run -- tests/w153-markdown-compat.test.ts tests/final-check-panel.test.ts tests/gemini-final-check.test.ts

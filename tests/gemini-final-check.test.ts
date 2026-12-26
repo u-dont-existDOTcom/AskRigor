@@ -110,6 +110,15 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
       relay: expect.stringContaining("Other links lacked AskRigor receipts") });
   });
 
+  it("does not turn image targets or non-web Markdown links into sources", async () => {
+    const run = session();
+    const receipt = run.sign("fetch_pubmed_record", abstract);
+    const result = await check(run.token, [receipt], {
+      answer_draft: draft + "\n\n![image](https://example.org/image.png) [bad](javascript:fixture) [encoded](java&#x73;cript:fixture)"
+    });
+    expect(result.structuredContent).toMatchObject({ status: "passed", matched_source_links: 1, unmatched_links: [] });
+  });
+
   it("blocks a full-read claim backed only by an abstract", async () => {
     const run = session();
     const wording = "I read the entire paper.";
