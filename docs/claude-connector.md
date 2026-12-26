@@ -43,7 +43,10 @@ instructions by their words. Source/provider content, user quotations, status/co
 are not declared as guidance. Deliberate exceptions to exact textual parity are location-specific directions
 (`PROTOCOL_PAGE_IN_TEXT`, `PROTOCOL_PAGE_IN_STRUCTURED_CONTENT`, and the HRP core's text-versus-structured locator)
 and renderings that already have a separate structured form (menu, correction examples, receipt and source fields).
-SDK input-validation errors before any tool handler and the ChatGPT Actions adapter are not rewritten. The test
+SDK input-validation errors before any tool handler and the ChatGPT Actions adapter are not rewritten. A refusal
+that previously had no structured payload cannot be given only the guidance field when the frozen published
+schema requires other fields: the SDK client would reject the refusal itself. It keeps its original text rather than
+inventing a success payload. Those errors remain a limitation for a structured-only reader. The test
 fixtures and the frozen lists are not a fresh test of any consumer application's model behavior.
 
 ## Auth0 (owner, once)
