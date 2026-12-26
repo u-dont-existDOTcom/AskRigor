@@ -27,6 +27,7 @@ const tasks = [
   { task: "Check the term used in the study", kind: "other", could_change: "detail", minutes: [1, 1] },
 ];
 const paths = ["a-plain", "b-ask", "c-unneeded-question", "d-refused", "e-repaired-check", "f-unrecorded"] as const;
+const captured = new Map<string, CallToolResult>();
 const words = (result: CallToolResult) => result.content.map(block => block.type === "text" ? block.text : "").join("\n");
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), "utf8");
 type Handler = (args: unknown, extra: unknown) => Promise<CallToolResult>;
@@ -92,6 +93,7 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
     });
     const visible = textOnly ? result.content : result;
     const id = [variant, path, name].join("/");
+    captured.set(id, result);
     if (PRINT) {
       console.log("W101-BEGIN " + (BASELINE ? "BASE" : "JOIN") + " " + id + "\n"
         + JSON.stringify(visible, null, 2) + "\nW101-END " + id);
@@ -203,3 +205,49 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
     expect((passed.structuredContent as FinalizeResearchOutput).plain_answer?.status).toBe("registered");
   }
 }, 30_000);
+
+if (!BASELINE) {
+  const matching = (suffix: string) => {
+    const results = [...captured].filter(([id]) => id.endsWith(suffix));
+    expect(results.length).toBeGreaterThan(0);
+    return results;
+  };
+  it("W101 repair: initial prose names the exact steering field", () => {
+    for (const [id, result] of matching("/a-plain/registration"))
+      expect(words(result), id).toContain("; steering_choice,");
+  });
+  it("W101 repair: person's balanced menu uses the same narrow rule", () => {
+    for (const [id, result] of matching("/b-ask/menu")) {
+      expect(words(result), id).toContain("I ask when I need your answer before research");
+      expect(words(result), id).not.toContain("I ask when your answer could change the research");
+    }
+  });
+  it("W101 repair: named ask reason says an answer is needed", () => {
+    for (const [id, result] of matching("/b-ask/menu"))
+      expect(words(result), id).toContain("their answer is needed before research");
+  });
+  it("W101 repair: use the recommendation after a real answer that leaves allocation to the AI", () => {
+    for (const [id, result] of matching("/b-ask/menu"))
+      expect(words(result), id).toContain("Only once the person has replied and left the allocation to you");
+  });
+  it("W101 repair: malformed final check puts its actual correction in the first text block", () => {
+    for (const [id, result] of matching("/d-refused/refused")) {
+      const step = (result.structuredContent as FinalizeResearchOutput).next_steps[0]!;
+      expect((result.content[0] as { text: string }).text, id).toContain(step);
+    }
+  });
+  it("W101 repair: failed check puts its actual reading correction in the first text block", () => {
+    for (const [id, result] of matching("/e-repaired-check/not-ready")) {
+      const step = (result.structuredContent as FinalizeResearchOutput).next_steps[0]!;
+      expect((result.content[0] as { text: string }).text, id).toContain(step);
+    }
+  });
+  it("W101 repair: byline discrepancy explicitly follows the existing draft-error rule", () => {
+    for (const [id, result] of matching("/f-unrecorded/unrecorded"))
+      expect((result.content[0] as { text: string }).text, id).toContain("If a recorded value contradicts the draft, correct the citation");
+  });
+  it("W101 repair: unsupported access claim explicitly follows the existing draft-error rule", () => {
+    for (const [id, result] of matching("/f-unrecorded/unrecorded"))
+      expect((result.content[0] as { text: string }).text, id).toContain("If the draft gives an unsupported access reason, fix that claim");
+  });
+}
