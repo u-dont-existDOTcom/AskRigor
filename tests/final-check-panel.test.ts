@@ -1158,6 +1158,8 @@ describe("evidence explorer switch and text fallback", () => {
     if (key === "not-reported") expect(limits.join(" ")).toContain("didn't say who paid");
     if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
     expect(text).toContain(FUNDING_INPUT_GUIDANCE);
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("including if who paid was not checked");
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
     console.log("W94 FULL RETURN " + key + "\n" + JSON.stringify(result, null, 2));
   });
 

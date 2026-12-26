@@ -25,3 +25,16 @@ The final check's list previously repeated the instruction to declare who paid d
 | account turned its note off); and each key source declares who paid. | account turned its note off); and key-study funding. |
 
 The sentence change is runtime guidance, not a change to the owner-approved XML. The exact funding field declaration immediately follows in both versions. The two baseline comparisons remove the same intentional clause and no other new output.
+
+## Attack of the result (code and text reading)
+
+A statement in the reader panel said the check confirmed “that each key source declares who paid,” even when the declaration was not_checked or the paper did not report a funder. That can sound like the check proved a payer or independence. The revised panel says the AI declared a funding status for each key study, including if who paid was not checked, and explicitly says that the check does not independently verify funding. This is panel wording for review, not a new HRP rule.
+
+A maker's own valid test is still evidence (471 1a); its favourable result is a lead, not a claim of ineffectiveness. A declaration of an adverse result for a valid test with a real stake is not subject to the independence caution; a tiny or poorly run null test does not earn more weight. Method and direction are the AI's judgments, not inferred from a payer's name. A fabricated no_stake_found after a full-reading receipt could still pass the structural declaration check; this is not independent verification. A missing or unchecked declaration is neither a finding of zero funding nor independence. Non-medical and French cases run via the synthetic connector, plus the exact nonhuman confirmation wording. Live AI interpretation of the cases is not established by deterministic tests.
+
+| Reader panel, before | Reader panel, proposed after |
+| --- | --- |
+| that each key source declares who paid | that the AI declared the funding status of each key study (including if who paid was not checked) |
+| It does not judge the reasoning or whether the conclusions are right. | It does not independently verify funding or judge the reasoning or whether the conclusions are right. |
+
+For the exact-target hosted parity evidence only, the existing CI source temporarily chooses the pinned target for draft 631's replay baseline instead of the PR's main base. No repository settings change. Restore the ordinary source after the proof. Compare both switch modes, including unchanged provider inputs and wire fields, with only the already documented intentional funding differences excluded. The reviewed draft adds no funding switch; a strictly identical result from active new funding guidance cannot be asserted.
