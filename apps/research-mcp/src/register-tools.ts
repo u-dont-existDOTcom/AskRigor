@@ -5348,7 +5348,7 @@ function registryPaperReceipt(kind: "pubmed_record" | "doi_resolution", claims: 
 // 5 Nov 2026: comments returned outside an audit raise leads for studies too, so their result asks for the loop
 // (community-leads.ts) when comments came back, as their receipt is signed.
 function commentLeadsGuidance(result: { error?: unknown; pagination: { returned: number } }): string {
-  return result.error === undefined && result.pagination.returned > 0 ? ` ${COMMUNITY_LEADS_GUIDANCE}` : "";
+  return result.error === undefined && result.pagination.returned > 0 ? ` ${guidancePart(COMMUNITY_LEADS_GUIDANCE)}` : "";
 }
 
 // Owner answer 219b: comments returned outside an audit leave a receipt too, so a findings card that says nothing about
