@@ -43,6 +43,7 @@ import {
   type OwnerDossierPublisher,
   type CanonicalIdentityReader,
   type ResearchAccessView,
+  type ResearchWithdrawal,
   type ResearchMenuChoice,
   type ResearchMenuChoiceInput,
   type ResearchSteering,
@@ -188,6 +189,7 @@ import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
 import {
   SHARED_ANSWER_KEPT,
+  SHARED_ANSWER_RETENTION_DAYS,
   SharedAnswersFullError,
   sharedAnswerProblems,
   type SharedAnswers,
@@ -407,6 +409,15 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     kept: z.string(),
   }).strict().optional(),
   sharedAnswerDeleted: z.boolean().optional(),
+  withdrawal: z.object({
+    phase: z.enum(["preview", "completed"]),
+    pending: z.number().int().nonnegative().nullable(),
+    accepted: z.number().int().nonnegative().nullable(),
+    record: z.object({ outcome: z.enum(["would_delete", "would_keep", "deleted", "kept", "none", "unknown"]),
+      steps: z.number().int().nonnegative().nullable() }).strict(),
+    sharedCopy: z.literal("unknown"),
+    lines: z.array(z.string()),
+  }).strict().optional(),
   // Owner answer 229a: the report sent to the Atlas, or taken down.
   atlasReport: atlasReportResultSchema.optional(),
   researchRequest: z.object({id:z.string(), page:z.string().nullable(), duplicate:z.boolean().optional()}).optional(),
@@ -1436,7 +1447,46 @@ function confirmRecordRevoke(accountKey: string, code: string | undefined): bool
   return true;
 }
 
-function recordRevokeWarning(accountKey: string): CallToolResult {
+function withdrawalReport(counts: ResearchWithdrawal, preview: boolean) {
+  const lines: string[] = [];
+  const { pending, accepted, record } = counts;
+  const amount = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  if (pending === null) lines.push("Pending contributions: AskRigor could not establish how many " +
+    (preview ? "would be withdrawn." : "were withdrawn."));
+  else if (!preview || pending > 0) lines.push(`${amount(pending, "pending contribution")} ${preview ? "would be withdrawn" : pending === 1 ? "was withdrawn" : "were withdrawn"}.`);
+  if (accepted === null) lines.push("Accepted contributions: AskRigor could not establish how many " +
+    (preview ? "would stay." : "remain."));
+  else if (!preview || accepted > 0) lines.push(`${amount(accepted, "accepted contribution")} ${preview ? "would stay" : accepted === 1 ? "remains" : "remain"}.`);
+  if (record.outcome === "unknown") lines.push("Research record: AskRigor could not establish " +
+    (preview ? "what would happen to it." : "what happened to it."));
+  else if (record.outcome === "none") {
+    if (!preview) lines.push("There was no saved research record to delete.");
+  } else {
+    const steps = record.steps === null ? "number of saved steps unknown" : amount(record.steps, "saved step");
+    lines.push(`Research record (${steps}): ${record.outcome === "deleted"
+      ? preview ? "would be deleted." : "was deleted."
+      : preview ? "would be kept." : "was kept."}`);
+    if (record.outcome === "deleted") lines.push("Older private backup copies normally age out within 14 days; " +
+      "if a daily backup fails, they stay until one succeeds.");
+    else lines.push("You can separately download or delete the record at https://askrigor.com/atlas/account/research-record.");
+  }
+  // Neither card IDs nor codes for a shared answer are linked to the account. Do not infer their existence.
+  lines.push("If you have findings cards in the public Atlas, revoking access does not remove them. " +
+    "You can request deletion with the card's ARF number; already accepted findings stay while valid. " +
+    "Private dossiers waiting for review are withdrawn on revocation; approved public copies stay until taken down in review.");
+  lines.push("AskRigor cannot tell whether you sent a copy of an answer: it keeps these copies apart from your account. " +
+    `Revoking access does not delete such a copy. It expires after ${SHARED_ANSWER_RETENTION_DAYS} days, or you can delete it sooner with its code ` +
+    "(manage_research_access, action delete_shared_answer, later_inputs.shareCode). A copy opened by the owner may remain in the owner's AI chat.");
+  lines.push(preview ? "After revocation, you would need to accept the current notice again or have verified paid-private access to use connected research tools." :
+    "Your research access has been revoked. You can still manage your agreement and delete a shared answer with its code; " +
+    "to use connected research tools again, accept the current notice or activate verified paid-private access.");
+  const outcome = preview && record.outcome === "deleted" ? "would_delete" :
+    preview && record.outcome === "kept" ? "would_keep" : record.outcome;
+  return { phase: preview ? "preview" as const : "completed" as const, pending, accepted,
+    record: { ...record, outcome }, sharedCopy: "unknown" as const, lines };
+}
+
+function recordRevokeWarning(accountKey: string, counts: ResearchWithdrawal): CallToolResult {
   let pending = pendingRecordRevokes.get(accountKey);
   if (!pending || pending.expires <= Date.now()) {
     pendingRecordRevokes.delete(accountKey);
@@ -1444,11 +1494,17 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     pending = { code: randomBytes(16).toString("hex"), expires: Date.now() + 15 * 60_000 };
     pendingRecordRevokes.set(accountKey, pending);
   }
-  return accessError("invalid_request", "Your research access is still active. Revoking it permanently deletes " +
-    `your research record. You can download your research first at ${recordDownloadUrl}. ` +
-    "Ask the person whether they want to revoke access and delete the record. Only if they confirm, call " +
+  const withdrawal = withdrawalReport(counts, true);
+  const message = ["No change has been made. Before revoking access:",
+    ...withdrawal.lines,
+    `You can download your research first at ${recordDownloadUrl}. `,
+    "Ask the person whether they want to revoke access with the consequences above. Only if they confirm, call " +
     `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
-    "This confirmation lasts 15 minutes.");
+    "This confirmation lasts 15 minutes."].join("\n");
+  return { content: [{ type: "text", text: message }], isError: true,
+    structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+      ok: false, error: { code: "invalid_request", message }, withdrawal,
+    }) };
 }
 
 // Only a digest of a verified registration and a delivery bit, never its text or account.
@@ -1993,6 +2049,18 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const accountKey = options.service.accountKeyForSubject(auth.subject);
       // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting, sense-check, research-record-dev, health-declaration
       const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
+      if (parsed.action === "revoke") {
+        if (!confirmRecordRevoke(accountKey, parsed.confirmRecordDeletion)) {
+          return recordRevokeWarning(accountKey, await options.service.previewWithdrawal(auth.subject, devAccount));
+        }
+        const { access, withdrawal: counts } = await options.service.revokeWithResult(auth.subject, {
+          developer: devAccount, confirmRecordDeletion: true,
+        });
+        const withdrawal = withdrawalReport(counts, false);
+        return { content: [{ type: "text", text: withdrawal.lines.join("\n") }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: true, access, withdrawal,
+            accountReference: researchAccountReference(accountKey) }) };
+      }
       const { outdatedNoticeVersion, ...access } = parsed.action === "inspect"
         ? await options.service.inspect(auth.subject)
         : parsed.action === "accept_free_contributor"
@@ -2002,12 +2070,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               "PERSON",
               parsed.keepFailedSearches === true ? { keepFailedSearches: true } : undefined,
             )
-          : parsed.action === "activate_paid_private"
-            ? await options.service.activatePaidPrivate(auth.subject)
-            : await options.service.revoke(auth.subject, {
-              developer: devAccount, confirmRecordDeletion: confirmRecordRevoke(accountKey, parsed.confirmRecordDeletion),
-            });
-      if (parsed.action === "revoke") pendingRecordRevokes.delete(accountKey);
+          : await options.service.activatePaidPrivate(auth.subject);
       // The account's reference, which the user can give the owner (for example to mark a dev account).
       const accountReference = researchAccountReference(accountKey);
       // An active account's settings, read once: every active account is asked for its plain answer
@@ -2212,9 +2275,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         }),
       };
     } catch (error) {
-      if (error instanceof ResearchAccessError && error.code === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
-        return recordRevokeWarning(options.service.accountKeyForSubject(auth.subject));
-      }
       if (input.action === "plan_research" && !(error instanceof ResearchAccessError)) {
         return accessError("invalid_request", "plan_research could not return a usable menu; field: none identified. " +
           "If the service is available, try again once with the same researchMenu and receipt. If it still refuses, " +

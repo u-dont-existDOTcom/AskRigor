@@ -1299,7 +1299,11 @@ describe("finalize_research, save_research_findings and the findings library", (
       await manage(call, subject);
       await manage(call, "auth0|paid", scopes);
       await manage({ ...call, action: "publish_own_dossier" }, subject, scopes);
-      await manage({ ...call, action: "revoke" }, subject, scopes);
+      const preview = await manage({ action: "revoke" }, subject, scopes);
+      const code = (preview.structuredContent?.error as { message: string }).message.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+      expect(code).toBeDefined();
+      const revoke = await manage({ action: "revoke", later_inputs: { confirmRecordDeletion: code } }, subject, scopes);
+      expect(revoke.structuredContent).toMatchObject({ ok: true, access: { status: "REVOKED" } });
       expect(inspectOwn).not.toHaveBeenCalled();
       await manage(call, subject, scopes);
       expect(inspectOwn).toHaveBeenCalledExactlyOnceWith(key, ownerDossier.number, 1);

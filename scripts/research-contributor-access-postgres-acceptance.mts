@@ -3,7 +3,13 @@ import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acce
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
 import { readMaintainerSnapshot } from "./read-research-error-log-maintainer.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
-import { rejects } from "node:assert/strict";
+import { rejects, deepStrictEqual, throws } from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createManageResearchAccessHandler, manageResearchAccessInputSchema, manageResearchAccessRuntimeOutputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { SharedAnswerVault } from "../apps/research-mcp/src/shared-answers.js";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -1074,6 +1080,7 @@ async function verify(
       "WITHDRAWAL_REVIEW_RACE_BROKE_ATOMICITY",
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
+    await verifyWithdrawalReceipt({ admin, store, service, reviewService, checks });
     await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
     await verifyResearchRecordSpeed(adminUrl, checks);
     await verifyLargeRecordDeletion(admin, accessUrl, SCHEMA, checks);
@@ -1110,6 +1117,153 @@ const STANDING = "OWNER_STANDING_INSTRUCTION_2026_11_06";
  * keys and the dev references, and of those, the accounts with an answered call from 7 days before the count up to the
  * start of its day. Synthetic rows only, removed afterwards.
  */
+// W169: the real PostgreSQL access role and the actual tool (both response halves).
+async function verifyWithdrawalReceipt({ admin, store, service, reviewService, checks }: {
+  admin: Pool; store: PostgresResearchContributorAccessStore; service: ResearchContributorAccessService;
+  reviewService: ResearchContributionReviewService; checks: string[];
+}): Promise<void> {
+  const root = mkdtempSync(join(tmpdir(), "askrigor-w169-"));
+  const vault = new SharedAnswerVault({ directory: join(root, "copies"), key: Buffer.alloc(32, 31) });
+  const handler = createManageResearchAccessHandler({ service,
+    sharedAnswers: { vault, allow: () => true, versions: async () => ({}) } });
+  const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+  const call = (subject: string, input: Record<string, unknown>) => execute(input, { authInfo: {
+    token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+    expiresAt: Math.floor(Date.now() / 1_000) + 300, extra: { subject },
+  } });
+  const key = (subject: string) => service.accountKeyForSubject(subject);
+  const subjects = ["all", "empty", "pending", "shared", "foreign", "failure", "race", "failure-notice"]
+    .map(name => "auth0|w169-" + name);
+  const [all, empty, pending, shared, foreign, failure, race, failureNotice] = subjects as
+    [string,string,string,string,string,string,string,string];
+  const records = store.researchRecordStore();
+  const proposal = async (subject: string, label: string, accepted = false) => {
+    const { record } = await service.submitProposal(subject, {
+      proposalKind: "RESEARCH_FRONTIER", privacyBoundary: PRIVACY_BOUNDARY,
+      payload: researchFrontierFixture("w169-" + label),
+    });
+    if (accepted) await reviewService.decide({ proposalId: record.proposalId, expectedPayloadSha256: record.payloadSha256,
+      decision: "ACCEPT", reason: "Synthetic W169 acceptance." });
+  };
+  const step = async (subject: string, n: number) => {
+    const stored = await records.append({
+      accountKey: key(subject), callId: deterministicUuid("w169-step-" + subject + n),
+      receivedAt: new Date(Date.now() + 1000 + n).toISOString(), route: "/mcp", app: "chatgpt",
+      tool: "search_pubmed", outcome: "answered", arguments: { query: "Synthetic W169" },
+      result: { content: [{ type: "text", text: "Synthetic result" }] },
+    }, false);
+    assert(stored, "W169_STEP_NOT_STORED");
+  };
+  const report = (result: Awaited<ReturnType<typeof call>>) => {
+    const parsed = manageResearchAccessRuntimeOutputSchema.parse(result.structuredContent);
+    assert(parsed.withdrawal !== undefined, "W169_REPORT_MISSING");
+    const text = result.content.flatMap(item => item.type === "text" ? [item.text] : []).join("\n");
+    for (const line of parsed.withdrawal.lines) assert(text.includes(line), "W169_HALVES_DIFFER");
+    return { report: parsed.withdrawal, text };
+  };
+  const preview = async (subject: string) => {
+    const result = await call(subject, { action: "revoke" });
+    assert(result.isError && (await service.inspect(subject)).status === "ACTIVE", "W169_PREVIEW_CHANGED_ACCESS");
+    const shown = report(result);
+    const code = shown.text.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    assert(code !== undefined && shown.report.phase === "preview", "W169_CONFIRMATION_MISSING");
+    return { ...shown, code };
+  };
+  const confirm = (subject: string, code: string) => call(subject, { action: "revoke",
+    later_inputs: { confirmRecordDeletion: code } });
+  const expectCounts = (actual: { pending: number | null; accepted: number | null; record: { outcome: string; steps: number | null } },
+    p: number, a: number, outcome: string, steps: number) => deepStrictEqual(
+      [actual.pending, actual.accepted, actual.record.outcome, actual.record.steps], [p, a, outcome, steps]);
+  try {
+    for (const subject of subjects) await service.acceptFreeContributor(subject, FREE_AGREEMENT);
+    await proposal(all, "all-pending-one"); await proposal(all, "all-pending-two");
+    await proposal(all, "all-accepted", true);
+    await proposal(pending, "pending-only");
+    await proposal(foreign, "foreign-one"); await proposal(foreign, "foreign-two"); await proposal(foreign, "foreign-three");
+    await proposal(foreign, "foreign-accepted", true);
+    await proposal(failure, "failure-pending"); await proposal(race, "race-pending");
+    for (const subject of [all, foreign, failure, race, failureNotice]) assert(
+      await records.setPreference(key(subject), true), "W169_RECORD_PREFERENCE");
+    await step(all, 1); await step(all, 2); await step(all, 3);
+    await step(foreign, 1); await step(failure, 1); await step(race, 1);
+    await records.noteFailure(key(failureNotice), false, new Date(Date.now() + 1000).toISOString(), "synthetic-w169-notice");
+    const copy = vault.share({ question: "What did the synthetic study find?", answer: "Synthetic result.", confirmed: true });
+
+    const allPreview = await preview(all);
+    expectCounts(allPreview.report, 2, 1, "would_delete", 3);
+    assert(allPreview.text.includes("2 pending contributions would be withdrawn") &&
+      allPreview.text.includes("1 accepted contribution would stay") &&
+      allPreview.text.includes("3 saved steps): would be deleted"), "W169_PREVIEW_WORDS");
+    expectCounts(await service.previewWithdrawal(all, false), 2, 1, "deleted", 3);
+    // Change the pending count between preview and confirmation. The result must use the transaction, not the preview.
+    await proposal(all, "arrived-after-preview");
+    const complete = report(await confirm(all, allPreview.code));
+    expectCounts(complete.report, 3, 1, "deleted", 3);
+    assert(complete.text.includes("3 pending contributions were withdrawn") && complete.text.includes("1 accepted contribution remains") &&
+      complete.text.includes("3 saved steps): was deleted") && complete.text.includes("14 days"), "W169_RESULT_WORDS");
+    assert((await service.inspect(all)).status === "REVOKED", "W169_CONFIRMATION_DID_NOT_REVOKE");
+    expectCounts(await service.previewWithdrawal(all, false), 0, 1, "none", 0);
+    expectCounts(await service.previewWithdrawal(foreign, false), 3, 1, "deleted", 1);
+    // Deliberately wrong receipts: cached preview count, accepted included in withdrawn,
+    // another account counted, and an inflated record count must each fail the same oracle.
+    for (const wrong of [
+      { ...complete.report, pending: allPreview.report.pending },
+      { ...complete.report, pending: 4 },
+      { ...complete.report, pending: 6, accepted: 2 },
+      { ...complete.report, accepted: 0 },
+      { ...complete.report, record: { outcome: "deleted", steps: 4 } },
+    ]) throws(() => expectCounts(wrong, 3, 1, "deleted", 3));
+    checks.push("w169_transaction_counts_preview_changes_foreign_account_and_deliberately_wrong_counts");
+
+    for (const [subject, n] of [[empty, 0], [pending, 1], [shared, 0]] as const) {
+      const before = await preview(subject);
+      expectCounts(before.report, n, 0, "none", 0);
+      assert(!before.text.includes("0 pending contributions") && !before.text.includes("0 accepted contributions") &&
+        !before.text.includes("no saved research record"), "W169_PREVIEW_LISTS_ABSENT_ITEMS");
+      const after = report(await confirm(subject, before.code));
+      expectCounts(after.report, n, 0, "none", 0);
+      assert(after.report.sharedCopy === "unknown" && after.text.includes("delete_shared_answer") &&
+        after.text.includes("90 days"), "W169_SHARED_COPY_NOT_ACCOUNT_LINKED");
+    }
+    assert(vault.list().length === 1, "W169_REVOKE_ERASED_SHARED_COPY");
+    const deleted = await call(shared, { action: "delete_shared_answer", later_inputs: { shareCode: copy.code } });
+    assert(deleted.structuredContent?.sharedAnswerDeleted === true && vault.list().length === 0, "W169_CODE_CANNOT_DELETE_AFTER_REVOKE");
+    checks.push("w169_empty_pending_only_shared_only_and_real_code_deletion_after_revoke");
+
+    const notice = await preview(failureNotice);
+    expectCounts(notice.report, 0, 0, "would_delete", 0);
+    expectCounts(report(await confirm(failureNotice, notice.code)).report, 0, 0, "deleted", 0);
+    checks.push("w169_failure_notice_without_steps_is_a_saved_record");
+
+    // An actual fault in PostgreSQL after the account update and record purge, before withdrawing its proposal.
+    const failedPreview = await preview(failure);
+    await admin.query(`CREATE FUNCTION ${SCHEMA}.w169_fail_withdrawal() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'synthetic W169 withdrawal failure'; END $$;
+      CREATE TRIGGER w169_fail_withdrawal BEFORE UPDATE OF status ON ${SCHEMA}.research_contribution_proposals
+      FOR EACH ROW WHEN (NEW.status = 'WITHDRAWN' AND NEW.account_key = '${key(failure)}')
+      EXECUTE FUNCTION ${SCHEMA}.w169_fail_withdrawal()`);
+    try {
+      const result = await confirm(failure, failedPreview.code);
+      assert(result.isError && !result.structuredContent?.withdrawal, "W169_FAILED_TRANSACTION_CLAIMED_SUCCESS");
+      assert((await service.inspect(failure)).status === "ACTIVE", "W169_FAILED_TRANSACTION_REVOKED");
+      expectCounts(await service.previewWithdrawal(failure, false), 1, 0, "deleted", 1);
+    } finally {
+      await admin.query(`DROP TRIGGER w169_fail_withdrawal ON ${SCHEMA}.research_contribution_proposals;
+        DROP FUNCTION ${SCHEMA}.w169_fail_withdrawal()`);
+    }
+    checks.push("w169_failed_database_withdrawal_rolls_back_account_record_proposals_and_claims_nothing");
+    const outcomes = await Promise.all([1, 2].map(() => service.revokeWithResult(race,
+      { developer: false, confirmRecordDeletion: true })));
+    const sorted = outcomes.map(result => result.withdrawal).sort((a, b) => a.pending! - b.pending!);
+    expectCounts(sorted[0]!, 0, 0, "none", 0);
+    expectCounts(sorted[1]!, 1, 0, "deleted", 1);
+    expectCounts(await service.previewWithdrawal(foreign, false), 3, 1, "deleted", 1);
+    checks.push("w169_two_database_withdrawals_count_each_pending_contribution_and_record_step_once");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 async function verifyUserCounts(context: { admin: Pool; restricted: Pool; checks: string[] }): Promise<void> {
   const { admin, restricted, checks } = context;
   const at = new Date("2026-11-21T00:30:00.000Z");

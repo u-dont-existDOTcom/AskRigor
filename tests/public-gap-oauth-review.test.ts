@@ -422,9 +422,12 @@ describe("public plugin with OAuth-scoped evidence-gap review", () => {
     });
     expect(permitted.isError).not.toBe(true);
 
+    const preview = await client.callTool({ name: "manage_research_access", arguments: { action: "revoke" } });
+    const code = (preview.structuredContent?.error as { message: string }).message.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    expect(code).toBeDefined();
     const revoked = await client.callTool({
       name: "manage_research_access",
-      arguments: { action: "revoke" },
+      arguments: { action: "revoke", later_inputs: { confirmRecordDeletion: code } },
     });
     expect(revoked.structuredContent).toMatchObject({
       ok: true,
