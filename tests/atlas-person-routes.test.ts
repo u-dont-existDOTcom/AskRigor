@@ -26,7 +26,8 @@ import { PERSON_LEFT_OUT, personContextKeys, personSentenceKey } from "../apps/r
 import { AtlasPersonReadingWorker, createPersonReader, reconcileAtlasPersonRemovals } from "../apps/research-mcp/src/atlas/person-reading.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
-import { recordOf } from "./helpers/atlas-participation-fixture.js";
+import { recordOf, fixture, closeAtlasServers, tokenFor, SUBJECT } from "./helpers/atlas-participation-fixture.js";
+import { participantKeyFor } from "../apps/research-mcp/src/atlas/participation.js";
 import { ruleReader, scriptedClient, type PersonRule } from "./helpers/atlas-person-fixtures.js";
 import { VELMOR_CARD, VELMOR_TOPIC } from "./helpers/atlas-scenario.js";
 
@@ -806,7 +807,7 @@ describe("W57 ordinary readings of tag lists", () => {
 describe("W113 summary report", () => {
   it("offers separate keys for the same record sentence, removes the summary, survives off/on and restores only its own hold", async () => {
     const shared = "The result was uncertain.";
-    const { person, source, numbers, now } = await scenario([["plain", 4603, shared, null]]);
+    const { publications, person, source, numbers, now } = await scenario([["plain", 4603, shared, null]]);
     await new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(() => undefined), capUsd: 1, now,
       log: () => undefined }).pass();
     const publicationNumber = numbers.plain!;
@@ -836,30 +837,43 @@ describe("W113 summary report", () => {
       if (!first.ok) throw new Error("record form");
       expect((await person.submitDispute(first.input)).outcome).toBe("queued");
       const opts = { enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person }, researchRequests: true };
-      await serve({ ...opts, readerPages: true }, async base => {
-        const page = await (await fetch(base + path)).text();
+      const signed = await fixture({ published: publications, readerPages: true,
+        personClaims: { since: MARK_SINCE, store: person }, requestPages: {researchRequests:true} });
+      try {
+        const cookie = await signed.signIn();
+        const participantKey = participantKeyFor(signed.settings, SUBJECT);
+        const page = (await signed.get(path,cookie)).body;
         expect(page).toContain(summary.title);
         expect(page).toContain('href="/atlas/research-requests">Proposed new studies');
-        expect(await (await fetch(base + "/atlas/findings")).text()).toContain(summary.title);
-        const form = await (await fetch(base + path + "/person")).text();
+        expect((await signed.get("/atlas/findings",cookie)).body).toContain(summary.title);
+        expect((await signed.post(path+"/vote",{csrf:tokenFor(page,path+"/vote"),vote:"agree"},{cookie})).status).toBe(303);
+        expect(await signed.store.inspectParticipant(participantKey)).not.toBeNull();
+        const form = (await signed.get(path+"/person",cookie)).body;
         expect(form).toContain('<p>The summary at the top</p>');
         expect(form).toContain('<p>The research record</p>');
         expect(form).toContain('type="radio" name="sentence"');
         expect(form).toContain(option.key);
         expect(form).toContain(personSentenceKey(shared));
         const token = /name="token" value="([A-Za-z0-9_-]+)"/u.exec(form)![1]!;
-        const posted = await fetch(base + path + "/person", { method: "POST",
-          headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://askrigor.com" },
-          body: report(token, option.key) });
+        const posted = await signed.post(path+"/person",{token,sentence:option.key,what:"Incorrect."},{cookie});
         expect(posted.status).toBe(200);
         expect(await posted.text()).toContain("Summary taken off the Atlas");
-        const after = await (await fetch(base + path)).text();
+        const waiting = await person.listQueue(10);
+        // The request that removed the summary was anonymous even with a signed-in cookie.
+        // Erasing the account's Atlas participation must not silently lift its pending public-safety hold.
+        const account = await signed.get("/atlas/account",cookie);
+        const forgotten = await signed.post("/atlas/account/delete",{csrf:tokenFor(account.body,"/atlas/account/delete"),
+          confirm:"yes",return:path},{cookie});
+        expect(forgotten.status).toBe(303);
+        expect(await signed.store.inspectParticipant(participantKey)).toBeNull();
+        expect(await person.listQueue(10)).toEqual(waiting);
+        const after = (await signed.get(path)).body;
         expect(after).not.toContain(summary.title);
         expect(after).toContain(shared);
-        expect(await (await fetch(base + "/atlas/findings")).text()).not.toContain(summary.title);
-        expect(await (await fetch(base + "/atlas/search?q=r%C3%A9sultats")).text()).not.toContain(summary.title);
+        expect((await signed.get("/atlas/findings")).body).not.toContain(summary.title);
+        expect((await signed.get("/atlas/search?q=r%C3%A9sultats")).body).not.toContain(summary.title);
         expect(JSON.stringify(await lookupAtlas({query:"résultats"}, {source, now, readerPages:true}))).not.toContain(summary.title);
-      });
+      } finally { await closeAtlasServers(); }
       expect(await search(true)).toBe(0);
       expect((await person.listQueue(10)).map(x => [x.sentenceKey, x.outcome])).toEqual([
         [personSentenceKey(shared), "queued"], [key, "taken_off"]]);

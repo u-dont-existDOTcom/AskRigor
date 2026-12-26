@@ -299,6 +299,18 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
     assert(oldHomes.length === 1, "ATLAS_0052_PREEXISTING_HOME");
     const oldColumns = await columns();
     const oldRows = await snapshot(oldColumns);
+    // W142: the new server with the preceding database and reader layout off. The reader's
+    // optional tag sidecar must not turn a previously readable safety record into a SQL error.
+    if (!live63) {
+      const oldSource = new PostgresAtlasPageSource({ connectionString: adminUrl, schema, personClaimsSince: "2026-12-26T00:00:00Z" });
+      try {
+        const read = await oldSource.read(async reads => reads.personClaims!.readReadings([publication]));
+        assert(read.length === 1 && read[0]?.tagReading === undefined && read[0]?.combinedAttemptDigest === undefined,
+          "W142_OLD_DB_PERSON_READING");
+        assert((await loadAtlasFinding(oldSource, item)) !== undefined, "W142_OLD_DB_DEFAULT_PAGE");
+        checks.push("w142_new_reader_reads_old_813_database_with_reader_pages_off");
+      } finally { await oldSource.close(); }
+    }
     await repository.migrate();
     const upgraded = await ledger();
     assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !lateIds.includes(migration_id)), before),
@@ -333,6 +345,54 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
       isDeepStrictEqual(await snapshot(upgradedColumns), upgradedRows) &&
       isDeepStrictEqual(await claimRecords(), oldClaim), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
     checks.push("atlas_0052_0079_0080_0081_apply_after_0083_0086_and_replay_preserves_claim_source_all_existing_rows_ledger_homes_and_definitions_" + (live63 ? "live63" : "813_64"));
+    if (!live63) {
+      // Replay the exact #813 SQL/ledger order, with synthetic rows in each new data family.
+      // The old installation calculates the exact same hashes and reruns installed SQL on start;
+      // no new migrations are removed and the later runner has to restore its own definitions.
+      const actor = "e".repeat(64), other = "f".repeat(64);
+      await client.query(`INSERT INTO ${schema}.account_preferences VALUES ($1,$2,$3::jsonb)`, [actor,
+        deterministicUuid("w142-rollback-preferences"), JSON.stringify({terms:"plain",length:"standard",layout:"automatic",subjects:{statistics:["median"]}})]);
+      const rr = (await client.query<{number:string}>(`INSERT INTO ${schema}.atlas_research_requests(author_key,title_key,proposal,created_at)
+        VALUES($1,$2,$3::jsonb,$4) RETURNING number`,[actor,atlasHex("w142-request"),JSON.stringify({question:"Synthetic request"}),at])).rows[0]!.number;
+      await client.query(`INSERT INTO ${schema}.atlas_research_request_votes VALUES ($1,$2)`,[rr,other]);
+      const comment = (await client.query<{number:string}>(`INSERT INTO ${schema}.atlas_research_request_comments(request_number,participant_key,body,created_at)
+        VALUES ($1,$2,'Synthetic comment',$3) RETURNING number`,[rr,actor,at])).rows[0]!.number;
+      await client.query(`INSERT INTO ${schema}.atlas_research_request_flags VALUES ($1,$2)`,[comment,other]);
+      const progress = (await client.query<{number:string}>(`INSERT INTO ${schema}.atlas_research_request_progress(request_number,participant_key,stage,body,updated_at)
+        VALUES($1,$2,'in_progress','Synthetic progress',$3) RETURNING number`,[rr,actor,at])).rows[0]!.number;
+      await client.query(`INSERT INTO ${schema}.atlas_research_request_progress_flags VALUES ($1,$2)`,[progress,other]);
+      await client.query(`INSERT INTO ${schema}.atlas_research_request_spent VALUES ($1,$2)`,[atlasHex("w142-spent"),at]);
+      await client.query(`INSERT INTO ${schema}.atlas_research_request_offers(actor_key,title_key,proposal_key,offered_at)
+        VALUES ($1,$2,$3,$4)`,[actor,atlasHex("w142-request"),atlasHex("w142-proposal"),at]);
+      await client.query(`INSERT INTO ${schema}.atlas_research_request_submissions VALUES ($1,$2)`,[actor,at]);
+      await client.query(`INSERT INTO ${schema}.follow_up_signals(gap,effect) VALUES (1,1)`);
+      await client.query(`INSERT INTO ${schema}.follow_up_rule_details(gap,effect,rule_name,reason) VALUES (1,1,'no_rule',1)`);
+      await client.query(`INSERT INTO ${schema}.atlas_classifications(card_number,card_sha256,finding_number,places,place_keys,topic_tags,problems,declared_at)
+        VALUES($1,$2,2,NULL,ARRAY['sleep'],'[]','[]',$3)`,[card,cardSha256,at]);
+      await client.query(`INSERT INTO ${schema}.atlas_placement_overrides VALUES ($1) ON CONFLICT DO NOTHING`,[item]);
+      await client.query(`INSERT INTO ${schema}.atlas_topic_tag_overrides VALUES ($1,'[]',$2)`,[item,at]);
+      const report = (await client.query<{report_public_id:string}>(`SELECT report_public_id FROM ${schema}.submit_atlas_report($1,'form',$2::jsonb,$3)`,
+        [actor,JSON.stringify({problem:"Synthetic symptom",tried:"An invented remedy",whatHappened:"It eased."}),at])).rows[0]!.report_public_id;
+      await client.query(`SELECT * FROM ${schema}.decide_atlas_report_with_reader_places($1,'publish_with_warning','Synthetic caution.',NULL,NULL,'health','gut-health',$2,'cancer','medicines')`, [report,at]);
+      const glance = (await client.query<{row_public_id:string}>(`SELECT row_public_id FROM ${schema}.propose_atlas_glance_row_with_reader_place($1::jsonb,$2,'cancer')`,
+        [JSON.stringify({category:"health",subcategory:"gut-health",rowClass:"lead",what:"An invented historical lead",result:"9 of 10 reported better",comparison:null,followUp:"1 year",limits:"Selected cases; no comparison.",sources:["PMID: 12345678"],namesAPerson:false}),at])).rows[0]!.row_public_id;
+      await client.query(`SELECT * FROM ${schema}.set_atlas_glance_row_state($1,'shown',$2)`,[glance,at]);
+      const populated = await columns(), populatedRows = await snapshot(populated);
+      await client.query("BEGIN");
+      for (const id of mainIds) {
+        const sql = await readFile(new URL(`../packages/evidence-repository/migrations/${id}.sql`,import.meta.url),"utf8");
+        const stored = upgraded.find(row => row.migration_id === id);
+        assert(stored?.migration_sha256 === createHash("sha256").update(sql).digest("hex"), "W142_ROLLBACK_813_DIGEST");
+        await client.query(sql.replaceAll("__SCHEMA__",schema));
+      }
+      await client.query("COMMIT");
+      assert(isDeepStrictEqual(await snapshot(populated),populatedRows) && isDeepStrictEqual(await ledger(),upgraded),
+        "W142_ROLLBACK_813_CHANGED_POPULATED_ROWS");
+      await repository.migrate();
+      assert(isDeepStrictEqual(await snapshot(populated),populatedRows) && isDeepStrictEqual(await ledger(),upgraded) &&
+        isDeepStrictEqual(await definitions(),layout), "W142_RETURN_FROM_813_CHANGED_POPULATED_ROWS");
+      checks.push("w142_813_64_sql_rollback_and_forward_keep_populated_preferences_requests_followups_atlas_sidecars_and_ledger");
+    }
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

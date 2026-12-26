@@ -1,4 +1,6 @@
-import {writeFileSync} from "node:fs";
+import {writeFileSync,readFileSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+import {atlasRouteOf} from "../apps/research-mcp/src/atlas/pages-http.js";
 import {createHash} from "node:crypto";
 import {expect,it,vi} from "vitest";
 import type {McpServer} from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -75,8 +77,14 @@ it.skipIf(!process.env.W142_PROBE_OUTPUT)("W142 first inspect, development separ
       expect(writes).not.toHaveBeenCalled();
       expect(records).not.toHaveBeenCalled();
     }
+    // The static site and pages server ship separately. The two versions are run with the same
+    // public-link extraction; compare exact route matches with all new features off.
+    const files=execFileSync("git",["ls-files","site"],{encoding:"utf8"}).trim().split("\n").filter(f=>f.endsWith(".html"));
+    const paths=[...new Set(files.flatMap(f=>[...readFileSync(f,"utf8").matchAll(/(?:href|src)="(\/atlas[^"#? ]*)"/gu)].map(x=>x[1]!)))].sort();
+    log.routes=Object.fromEntries(paths.map(path=>[path,atlasRouteOf(path,true)]));
+    for(const path of paths) expect(atlasRouteOf(path,true),path).toBeDefined();
     log.snapshots=Object.fromEntries(Object.entries(snapshots).map(([k,v])=>[k,{bytes:bytes(JSON.stringify(v)),sha256:hash(v)}]));
-    writeFileSync(process.env.W142_PROBE_OUTPUT!,JSON.stringify(log,null,2));
+    writeFileSync(process.env.W142_PROBE_OUTPUT!,JSON.stringify({...log,results:snapshots},null,2));
     console.log("W142_PROBE "+JSON.stringify(log));
   }finally{vi.useRealTimers();vi.unstubAllEnvs();}
 });

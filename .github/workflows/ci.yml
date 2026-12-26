@@ -109,7 +109,7 @@ jobs:
           npm ci
           npm run typecheck
           W142_PROBE_OUTPUT=/tmp/w142-base.json W142_BASE_ONLY=1 npx --no-install vitest run tests/w142-probe.test.ts
-          node -e 'const fs=require("node:fs"),a=JSON.parse(fs.readFileSync("/tmp/w142-base.json")),b=JSON.parse(fs.readFileSync("/tmp/w142-joined.json")); console.log("W142_COMPARE "+JSON.stringify({base:a.off,joined:b.off,compared:Object.keys(a.snapshots).length,different:Object.keys(a.snapshots).filter(k=>JSON.stringify(a.snapshots[k])!==JSON.stringify(b.snapshots[k]))}));'
+          node "$GITHUB_WORKSPACE/scripts/w142-compare.mjs"
       - name: Joint refused-result evidence against #850
         if: always()
         env:

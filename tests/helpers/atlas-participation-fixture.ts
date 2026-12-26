@@ -6,6 +6,7 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from
 
 import {
   InMemoryAtlasPageSource,
+  type InMemoryAtlasPersonClaims,
   InMemoryAtlasParticipation,
   InMemoryAtlasPlacements,
   InMemoryAtlasPublicationStore,
@@ -152,6 +153,8 @@ export interface Fixture {
 export async function fixture(options: {
   serverOptions?: AskRigorHttpServerOptions;
   readerPages?: boolean;
+  published?: InMemoryAtlasPublicationStore;
+  personClaims?: { since: string; store: InMemoryAtlasPersonClaims };
   requestPages?: Pick<CreateAtlasPagesHandlerOptions,"researchRequests"|"requestsPlugin"|"requestsReadOnly"|"requestStore"|"requestModeration">;
   limiters?: AtlasParticipationRuntime["limiters"];
   rateLimiter?: TokenBucketLimiter;
@@ -177,7 +180,7 @@ export async function fixture(options: {
   conversationLearning?: AtlasParticipationRuntime["conversationLearning"];
   privacyChoiceRevision?: AtlasParticipationRuntime["privacyChoiceRevision"];
 } = {}): Promise<Fixture> {
-  const published = await publications();
+  const published = options.published ?? await publications();
   const store = new InMemoryAtlasParticipation(published);
   const placements = new InMemoryAtlasPlacements();
   const reports = new InMemoryAtlasReports(placements);
@@ -191,10 +194,11 @@ export async function fixture(options: {
     return createAtlasPagesHandler({
       enabled: true,
       readerPages: options.readerPages,
+      personClaims: options.personClaims,
       ...options.requestPages,
       publicOrigin: origin,
       ...(options.noSource === true ? {} : { source: (options.wrapSource ?? ((inner) => inner))(
-        new InMemoryAtlasPageSource({ publications: published, participation: store, placements, reports })) }),
+        new InMemoryAtlasPageSource({ publications: published, participation: store, placements, reports, personClaims: options.personClaims })) }),
       signal,
       ...(options.now === undefined ? {} : { now: options.now }),
       ...(options.rateLimiter === undefined ? {} : { rateLimiter: options.rateLimiter }),

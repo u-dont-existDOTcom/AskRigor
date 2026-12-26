@@ -332,7 +332,9 @@ export function postgresPersonClaimReads(client: PoolClient, since: string): Atl
       const numbers = validNumbers(raw);
       if (numbers.length === 0) return [];
       return (await client.query(`SELECT subject_id, digest, sentences, read_at, model, attempt_digest, attempts, parked,
-        last_failure, topic_tag_reading, combined_attempt_digest FROM atlas_person_readings WHERE subject_kind IN ('publication', 'glance')
+        last_failure, to_jsonb(reading)->'topic_tag_reading' AS topic_tag_reading,
+        to_jsonb(reading)->>'combined_attempt_digest' AS combined_attempt_digest
+        FROM atlas_person_readings reading WHERE subject_kind IN ('publication', 'glance')
          AND subject_id = ANY($1::text[])`, [numbers])).rows
         .map(readingOf);
     },
