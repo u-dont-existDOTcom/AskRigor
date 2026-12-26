@@ -151,7 +151,8 @@ it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus
     const base=await run(baseRegister),joined=await run(registerTools);
     console.log("W119 exact base versus join ordinary off",JSON.stringify({base:base.sizes,joined:joined.sizes,
       delta:joined.sizes.wire-base.sizes.wire}));
-    for(const key of ["checked_answer","plain_answer_note","answer_check_line","limits","caveats"] as const) {
+    for(const key of ["checked_answer","plain_answer_note","check_line","limits","caveats"] as const) {
+      expect(base.r.structuredContent?.[key],key).toBeDefined();
       expect(joined.r.structuredContent?.[key],key).toEqual(base.r.structuredContent?.[key]);
     }
     expect(words(joined.r)).not.toContain("AskRigor answer preferences.");
