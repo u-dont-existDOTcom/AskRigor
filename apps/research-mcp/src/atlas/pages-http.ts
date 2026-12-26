@@ -136,7 +136,7 @@ import {
   PRIVACY_PATH, PREVIEW_PATH, SELECTION_PATH, TOPIC_LIMIT, previewSnapshot, privacySection, renderPreview, renderSelection,
 } from "./research-privacy-pages.js";
 import { researchRecordAttachment } from "./research-record-download.js";
-import { renderAtlasResearchRequests, renderResearchRequestDirectory, renderResearchRequestDetail, renderResearchRequestReview, researchRequestPath } from "./research-requests-page.js";
+import { renderAtlasResearchRequests, renderResearchRequestDirectory, renderResearchRequestDetail, renderResearchRequestReview, researchRequestPath, researchRequestReviewPath } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
   ATLAS_CSS, ATLAS_READER_CSS, atlasStylesheetAt,
@@ -2188,7 +2188,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }
 
       if (route.kind === "research-request-review") {
-        const back = RESEARCH_REQUESTS_PATH + "/review";
+        const query = queryOf(request);
+        const rawKind = query.get("kind");
+        const kindFilter = rawKind==="proposal" || rawKind==="comment" || rawKind==="progress" ? rawKind : undefined;
+        const rawOffset = Number(query.get("offset") ?? "0");
+        const reviewOffset = Number.isSafeInteger(rawOffset) && rawOffset>0
+          ? Math.floor(Math.min(rawOffset,2_147_483_600)/100)*100 : 0;
+        const back = researchRequestReviewPath(kindFilter, reviewOffset);
         try {
           const runtime = participation;
           const moderation = options.requestModeration;
@@ -2213,8 +2219,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             if (!ok) { fail(422,"Nothing changed","The text changed, was removed, or publication is paused. Reload and read the current copy."); return true; }
             redirect(response,303,back,clear); return true;
           }
-          const page = checked({status:200,html:renderResearchRequestReview(await moderation.pending(),reader,
-            csrfToken(runtime.settings,session,"research-request-review"),!options.requestsReadOnly)});
+          const page = checked({status:200,html:renderResearchRequestReview(await moderation.pending(kindFilter,reviewOffset),reader,
+            csrfToken(runtime.settings,session,"research-request-review"),!options.requestsReadOnly,kindFilter,reviewOffset)});
           writeRenderedPage(response,page,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
         } catch (error) {
           if (error instanceof AtlasFormError) write(response,error.status,TEXT,error.status === 408 ? "Request timeout\n" : "Invalid form\n",{"cache-control":PRIVATE,connection:"close"});
@@ -2261,7 +2267,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
                 fail(422,"Research update refused",problem??"Choose a status, use a public DOI, PMID, PMCID or NCT number if giving a reference, and agree to send the exact text for reading and publication.");
                 return true;
               }
-              ok=(await store.write(session.participantKey,"progress",id,{stage,body,reference})).ok;
+              const result=await store.write(session.participantKey,"progress",id,{stage,body,reference});
+              if (!result.ok && result.waitingKind==="progress" && typeof result.waiting==="number") {
+                fail(422,"Research update not sent",`You have ${result.waiting} progress reports waiting to be read. A place is free again once one has been read.`); return true;
+              }
+              ok=result.ok;
             } else if(action==="delete_progress") {
               ok=(await store.write(session.participantKey,"delete_progress",id)).ok;
             } else if(action==="flag_progress" && progress!==null) {
@@ -2278,7 +2288,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
                 const problem=commentProblem(body);
                 if(problem!==undefined || form.get("confirm")!=="yes") {fail(422,"Comment refused",problem??"Agree to send this exact comment for reading and publication.");return true;}
               }
-              ok=(await store.write(session.participantKey,action,id,{...(comment?{comment}:{}),...(action==="comment"?{body}:{})})).ok;
+              const result=await store.write(session.participantKey,action,id,{...(comment?{comment}:{}),...(action==="comment"?{body}:{})});
+              if (!result.ok && result.waitingKind==="comment" && typeof result.waiting==="number") {
+                fail(422,"Comment not sent",`You have ${result.waiting} comments waiting to be read. A place is free again once one has been read.`); return true;
+              }
+              ok=result.ok;
             }
             if(!ok) {fail(422,"Nothing changed","The proposal or requested action is unavailable.");return true;}
             redirect(response,303,action==="withdraw"||(action==="moderate"&&comment===null)?RESEARCH_REQUESTS_PATH:back,clear);

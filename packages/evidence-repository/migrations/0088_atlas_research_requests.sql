@@ -126,7 +126,7 @@ CREATE OR REPLACE FUNCTION write_atlas_research_request(actor text, operation te
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $fn$
-DECLARE n bigint; c bigint; existing bigint; published boolean;
+DECLARE n bigint; c bigint; existing bigint; published boolean; waiting bigint;
 BEGIN
   IF actor IS NULL OR actor !~ '^[0-9a-f]{64}$' THEN RETURN '{"ok":false}'::jsonb; END IF;
   -- Account confirmation needs only existence, including rows not visible in the public directory.
@@ -235,6 +235,14 @@ BEGIN
         OR (value->>'reference' IS NOT NULL AND (
           char_length(value->>'reference')>400 OR value->>'reference' !~ '^(10[.][0-9]{4,9}/[^[:space:]]{1,255}[^[:space:]]{0,45}|PMID:[1-9][0-9]{0,8}|PMC[1-9][0-9]{0,8}|NCT[0-9]{8})$'))
         THEN RETURN '{"ok":false}'::jsonb; END IF;
+      -- An edit to an already pending row uses its existing place; an exact unchanged
+      -- approved row is a no-op. All other new pending rows need a free place.
+      IF NOT EXISTS (SELECT 1 FROM atlas_research_request_progress WHERE request_number=n AND participant_key=actor
+          AND (reviewed_at IS NULL OR (stage,body,reference) IS NOT DISTINCT FROM
+            (value->>'stage',value->>'body',value->>'reference'))) THEN
+        SELECT count(*) INTO waiting FROM atlas_research_request_progress WHERE participant_key=actor AND reviewed_at IS NULL;
+        IF waiting >= 5 THEN RETURN jsonb_build_object('ok',false,'waiting',waiting,'waitingKind','progress'); END IF;
+      END IF;
       INSERT INTO atlas_research_request_progress AS current
         (request_number,participant_key,stage,body,reference)
       VALUES(n,actor,value->>'stage',value->>'body',value->>'reference')
@@ -244,6 +252,9 @@ BEGIN
           (excluded.stage,excluded.body,excluded.reference);
     ELSIF operation='comment' THEN
       IF coalesce(char_length(btrim(value->>'body')),0) NOT BETWEEN 1 AND 2000 THEN RETURN '{"ok":false}'::jsonb; END IF;
+      -- The actor advisory lock above covers the count and insertion, including different targets.
+      SELECT count(*) INTO waiting FROM atlas_research_request_comments WHERE participant_key=actor AND reviewed_at IS NULL;
+      IF waiting >= 5 THEN RETURN jsonb_build_object('ok',false,'waiting',waiting,'waitingKind','comment'); END IF;
       INSERT INTO atlas_research_request_comments(request_number,participant_key,body) VALUES(n,actor,value->>'body');
     ELSE RETURN '{"ok":false}'::jsonb; END IF;
   END IF;
@@ -280,7 +291,7 @@ END;
 $fn$;
 -- Only the review role sees unread text from other accounts. Approval binds the exact
 -- copy shown, including dates/identifiers and the progress revision. No provider involved.
-CREATE OR REPLACE FUNCTION pending_atlas_research_requests()
+CREATE OR REPLACE FUNCTION pending_atlas_research_requests(filter_kind text DEFAULT NULL, skip_rows integer DEFAULT 0)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $fn$
@@ -295,10 +306,16 @@ AS $fn$
     SELECT 'progress','RR-'||CASE WHEN request_number=1 THEN '0001' ELSE request_number::text END,number,
       jsonb_build_object('stage',stage,'body',body,'reference',reference,'updatedAt',updated_at), updated_at
       FROM atlas_research_request_progress WHERE reviewed_at IS NULL
+  ), filtered AS (
+    SELECT * FROM pending WHERE filter_kind IS NULL OR kind=filter_kind
   ), first_rows AS (
-    SELECT * FROM pending ORDER BY waiting_since,kind,id LIMIT 100
+    SELECT * FROM filtered ORDER BY waiting_since,kind,id LIMIT 100 OFFSET greatest(0,skip_rows)
   )
-  SELECT jsonb_build_object('total',(SELECT count(*) FROM pending),'rows',coalesce(
+  SELECT jsonb_build_object('total',(SELECT count(*) FROM pending),
+    'filteredTotal',(SELECT count(*) FROM filtered),
+    'counts',(SELECT jsonb_build_object('proposal',count(*) FILTER(WHERE kind='proposal'),
+      'comment',count(*) FILTER(WHERE kind='comment'),'progress',count(*) FILTER(WHERE kind='progress')) FROM pending),
+    'rows',coalesce(
     (SELECT jsonb_agg(jsonb_build_object('kind',kind,'request',request,'id',id::text,'copy',copy,
       'waitingSince',waiting_since,'token',encode(sha256(convert_to(copy::text,'UTF8')),'hex'))
       ORDER BY waiting_since,kind,id) FROM first_rows),'[]'::jsonb));
@@ -324,7 +341,7 @@ BEGIN
   RETURN FOUND;
 END;
 $fn$;
-REVOKE ALL ON FUNCTION pending_atlas_research_requests() FROM PUBLIC;
+REVOKE ALL ON FUNCTION pending_atlas_research_requests(text,integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION approve_atlas_research_request(text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION moderate_atlas_research_request_progress(text,text) FROM PUBLIC;
 
@@ -341,7 +358,7 @@ BEGIN
     GRANT EXECUTE ON FUNCTION read_atlas_research_requests(text,text,text,boolean,integer), write_atlas_research_request(text,text,text,jsonb) TO askrigor_research_access;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_review') THEN
-    GRANT EXECUTE ON FUNCTION moderate_atlas_research_request(text,text), moderate_atlas_research_request_progress(text,text), pending_atlas_research_requests(), approve_atlas_research_request(text,text,text) TO askrigor_research_review;
+    GRANT EXECUTE ON FUNCTION moderate_atlas_research_request(text,text), moderate_atlas_research_request_progress(text,text), pending_atlas_research_requests(text,integer), approve_atlas_research_request(text,text,text) TO askrigor_research_review;
   END IF;
 END;
 $grant$;

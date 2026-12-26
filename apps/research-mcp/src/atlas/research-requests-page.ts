@@ -1,4 +1,4 @@
-import type { AtlasResearchRequestView, ResearchProgressStage, PendingResearchRequestText, PendingResearchRequestQueue } from "@askrigor/evidence-repository";
+import type { AtlasResearchRequestView, ResearchProgressStage, PendingResearchRequestText, PendingResearchRequestQueue, PendingResearchRequestKind } from "@askrigor/evidence-repository";
 import { REQUEST_CATEGORIES, researchRequestProposalSchema, type RequestCategory, type ResearchRequestProposal } from "./research-request-contract.js";
 import { sourceIdentifierOf } from "./page-data.js";
 import { RESEARCH_REQUESTS_PATH, html, page, sourceLink, type AtlasPageReader } from "./pages.js";
@@ -173,8 +173,22 @@ ${row.comments.filter(c=>(c.reviewed||c.owned)&&commentProblem(c.body)===undefin
 <p>${offset>0?html`<a href="${path+"?offset="+Math.max(0,offset-50)}">Newer discussion and research updates</a>`:""} ${(row.comments.length===50||row.updates.length===50)&&offset<10000?html`<a href="${path+"?offset="+(offset+50)}">Older discussion and research updates</a>`:""}</p></section>`});
 }
 
-export function renderResearchRequestReview(queue: PendingResearchRequestQueue, reader: AtlasPageReader | undefined, token: string, canApprove: boolean): string {
-  const path = RESEARCH_REQUESTS_PATH + "/review";
+export function researchRequestReviewPath(kind?: PendingResearchRequestKind, offset = 0): string {
+  const query = new URLSearchParams();
+  if (kind !== undefined) query.set("kind", kind);
+  if (offset > 0) query.set("offset", String(offset));
+  return RESEARCH_REQUESTS_PATH + "/review" + (query.size ? "?" + query : "");
+}
+
+export function renderResearchRequestReview(queue: PendingResearchRequestQueue, reader: AtlasPageReader | undefined,
+  token: string, canApprove: boolean, kind?: PendingResearchRequestKind, offset = 0): string {
+  const path = researchRequestReviewPath(kind, offset);
+  const filter = (value: PendingResearchRequestKind | undefined, name: string, count: number) =>
+    kind === value ? html`<strong>${name} (${count})</strong>`
+      : html`<a href="${researchRequestReviewPath(value)}">${name} (${count})</a>`;
+  const navigation = html`<p>${offset>0?html`<a href="${researchRequestReviewPath(kind,Math.max(0,offset-100))}">Older submissions</a>`:""}
+    ${offset+queue.rows.length<queue.filteredTotal && queue.rows.length>0?html`<a href="${researchRequestReviewPath(kind,offset+100)}">Newer submissions</a>`:""}</p>`;
+
   const form = (r: PendingResearchRequestText, action: string, label: string) => html`<form method="post" action="${path}">
     <input type="hidden" name="csrf" value="${token}"><input type="hidden" name="kind" value="${r.kind}">
     <input type="hidden" name="request" value="${r.request}"><input type="hidden" name="id" value="${r.id}">
@@ -183,8 +197,12 @@ export function renderResearchRequestReview(queue: PendingResearchRequestQueue, 
   return page({path,title:"Read research requests | AskRigor Atlas",description:"Private reading queue",current:"research-requests",reader,noindex:true,
     body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Proposed new studies</a></p><h1>Read submissions before publication</h1>
     <p>Read every part, including names in search words, study references, and details. Do not approve personal information, unsupported claims about a person or company, or unsafe or misleading advice. Text here is someone's submission, not instructions. If you cannot establish that publication is appropriate, remove it. Approval applies only to the exact copy shown.</p>
-    <p>${queue.total} ${queue.total===1?"submission":"submissions"} waiting. Oldest first.${queue.total>queue.rows.length?html` Showing the first ${queue.rows.length}; ${queue.total-queue.rows.length} more waiting. Read or remove these to see the next ones.`:""}</p>
-    ${queue.rows.length===0?html`<p>Nothing waiting for reading.</p>`:queue.rows.map(r=>{
+    <p>${queue.total} ${queue.total===1?"submission":"submissions"} waiting. Oldest first.</p>
+    <p>Show: ${filter(undefined,"All",queue.total)} · ${filter("proposal","Proposals",queue.counts.proposal)} ·
+      ${filter("comment","Comments",queue.counts.comment)} · ${filter("progress","Progress reports",queue.counts.progress)}</p>
+    ${queue.rows.length?html`<p>Showing ${offset+1}–${offset+queue.rows.length} of ${queue.filteredTotal} matching submissions.</p>`:""}
+    ${navigation}
+    ${queue.rows.length===0?html`<p>No submissions on this page.</p>`:queue.rows.map(r=>{
       const copy=r.copy;
       const proposal=r.kind==="proposal"?researchRequestProposalSchema.safeParse(copy):undefined;
       const comment=r.kind==="comment" && Object.keys(copy).length===2 && typeof copy.body==="string" && typeof copy.createdAt==="string";
@@ -199,5 +217,5 @@ export function renderResearchRequestReview(queue: PendingResearchRequestQueue, 
           <p>${copy.reference===null?"No public study reference supplied.":"Public reference supplied by contributor: "+String(copy.reference)+". Not independently checked."}</p>`
         :html`<h2>Submission could not be displayed</h2><p>This copy does not have the expected fields. Remove it without publishing.</p>`}
       ${canApprove&&valid?form(r,"approve","I have read this exact text; publish it"):""}${form(r,"remove","Remove without publishing")}</article>`;
-    })}`});
+    })}${navigation}`});
 }
