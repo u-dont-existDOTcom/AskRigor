@@ -422,6 +422,13 @@ describe("covering the source plan in the final check", () => {
       "evidence_match[0] needs the result's exact words from the draft.",
       "evidence_match[0] cites a source outside key_sources. Give this result's key source identifiers.",
     ]);
+    const duplicated = checkEvidence({}, { evidence_match: [
+      { ...evidence, source_ids: ["10.1000/other-paper"] },
+      { ...evidence, source_ids: ["10.1000/other-paper"] },
+    ] });
+    expect(advisoryNotes(duplicated).filter((note) => note.startsWith("evidence_match")))
+      .toEqual(advisoryNotes(absentAndWrongSource).filter((note) => note.startsWith("evidence_match")));
+    expect(duplicated.next_steps).toEqual(absentAndWrongSource.next_steps);
     const bad = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${claim}\n\n${scope}` }, { evidence_match: [{
       ...evidence, chance: { state: "matched", quote: claim, source_ids: ["10.1000/other-paper"] },
     }] });
