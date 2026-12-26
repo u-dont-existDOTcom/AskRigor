@@ -1,3 +1,4 @@
+import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -416,11 +417,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With register_plain_answer, when inspect asks for it: the person's own words about this question, " +
         "word for word and in order: their question, and after it any answer they gave to a question of yours " +
         "about it; as one text, or as a list with one message each."),
-    answerPreferences: z.object({
-      terms: z.enum(["plain","more"]).optional(),
-      length: z.enum(["concise","standard","detailed"]).optional(),
-      layout: z.enum(["automatic","paragraphs","bullets"]).optional(),
-    }).strict().refine(patch=>Object.keys(patch).length>0,"Choose at least one presentation setting.").optional(),
+    answerPreferences: answerPreferencesPatchSchema.optional(),
     preferencesConfirmation: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     researchSteering: researchSteeringInputSchema.optional()
       .describe("With set_research_steering, when the person asks: style, checkBackMinutes and adjustmentDetail, any " +

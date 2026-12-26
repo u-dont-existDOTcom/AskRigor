@@ -217,6 +217,15 @@ async function verify(
     assert(saved !== null, "W109_PREFS_SAVE_FAILED");
     assert(isDeepStrictEqual(await service.readAnswerPreferences(prefKey),saved), "W109_PREFS_READBACK_FAILED");
     assert(await service.readAnswerPreferences(prefOther) === null, "W109_PREFS_CROSS_ACCOUNT");
+    for (const choices of [{...defaults,subjects:{statistics:"median"}},{...defaults,subjects:{statistics:["private words"]}},
+      {...defaults,privateText:"forbidden"},{...defaults,terms:null}]) {
+      let refused=false;
+      try {
+        await restricted.query(`INSERT INTO ${SCHEMA}.account_preferences (account_key,revision,choices) VALUES($1,$2,$3::jsonb)`,
+          [prefOther,"11111111-1111-4111-8111-111111111111",JSON.stringify(choices)]);
+      } catch (error) { refused=(error as {code?:string}).code==="23514"; }
+      assert(refused,"W109_PREFS_DB_VALIDATION");
+    }
     assert(await service.saveAnswerPreferences(prefKey,null,defaults) === null, "W109_PREFS_STALE_INSERT");
     assert((await service.inspectByAccountKey(prefKey)).status === "UNENROLLED", "W109_PREFS_ENROLLED_ACCOUNT");
     await expectPermissionDenied(() => reviewRestricted.query(`SELECT * FROM ${SCHEMA}.account_preferences`));

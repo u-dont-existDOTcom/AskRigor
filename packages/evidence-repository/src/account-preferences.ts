@@ -18,6 +18,9 @@ const storedShape = z.object({
   layout: z.enum(["automatic","paragraphs","bullets"]),
   subjects: z.record(z.string(), z.array(z.string()).max(40)),
 }).strict();
+/** Chat edits share the page's exact fixed choices; subjects and revisions are not editable in this patch. */
+export const answerPreferencesPatchSchema=storedShape.pick({terms:true,length:true,layout:true}).partial()
+  .refine(patch=>Object.keys(patch).length>0,"Choose at least one presentation setting.");
 export type AnswerPreferences = z.infer<typeof storedShape>;
 export interface SavedAnswerPreferences { revision: string; choices: AnswerPreferences }
 export const DEFAULT_ANSWER_PREFERENCES: AnswerPreferences = {

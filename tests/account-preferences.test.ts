@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ANSWER_PREFERENCES, InMemoryResearchContributorAccessStore, ResearchContributorAccessService,
-  answerPreferencesSchema, normalizeAnswerPreferences } from "../packages/evidence-repository/src/index.js";
-import { answerPreferencesText } from "../apps/research-mcp/src/account-preferences.js";
+  PREFERENCE_SUBJECTS, answerPreferencesSchema, normalizeAnswerPreferences } from "../packages/evidence-repository/src/index.js";
+import { answerPreferencesText, withAnswerPreferencesBlock } from "../apps/research-mcp/src/account-preferences.js";
 
 const defaults = DEFAULT_ANSWER_PREFERENCES;
+import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 const stats = ["median", "confidence-interval", "odds-ratio", "hazard-ratio", "i-squared"];
 describe("account answer preferences", () => {
   it("returns no block for absent or fully default choices", () => {
@@ -22,6 +24,22 @@ describe("account answer preferences", () => {
     expect(all).toContain("explain only rarer terms");
     expect(all).toContain("limits, harms, money and safety");
     expect(answerPreferencesText({...defaults, subjects:{statistics:[]}})).toContain("doesn't know median");
+    expect(answerPreferencesText({...defaults, subjects:{statistics:[]}})).not.toContain("skip what is easier");
+    expect(answerPreferencesText({...defaults,subjects:{statistics:["i-squared"]}})).toContain("Where those levels overlap, trust the named ticks");
+  });
+  it("keeps the optional block within the real client's result budget, without modifying research content",()=>{
+    const largest = answerPreferencesText({...defaults,terms:"more",length:"detailed",layout:"paragraphs",
+      subjects:Object.fromEntries(PREFERENCE_SUBJECTS.map(s=>[s.id,s.terms.slice(0,1).map(t=>t[0])]))},true)!;
+    expect(largest).toContain("money and safety");
+    const base = {content:[{type:"text" as const,text:"ordinary result"}],structuredContent:{ok:true}};
+    expect(withAnswerPreferencesBlock(base,undefined)).toBe(base);
+    const full = {...base,content:[{type:"text" as const,text:"x".repeat(MCP_RESULT_MAX_BYTES-32)}]};
+    expect(withAnswerPreferencesBlock(full,largest)).toBe(full);
+    const near={...base,content:[{type:"text" as const,text:"x".repeat(MCP_RESULT_MAX_BYTES-100)}]};
+    const fallback=withAnswerPreferencesBlock(near,largest);
+    expect(fallback.content.slice(0,-1)).toEqual(near.content);
+    expect(fallback.content.at(-1)).toMatchObject({type:"text",text:"AskRigor could not include your preferences in this result."});
+    expect(clientResultBytes(fallback)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
   });
   it("rejects foreign terms, free text, duplicate ticks and extra fields", () => {
     for (const subjects of [{statistics:["placebo"]}, {private:["median"]}, {statistics:["median","median"]}]) {

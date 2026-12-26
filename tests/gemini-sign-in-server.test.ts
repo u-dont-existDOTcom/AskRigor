@@ -946,11 +946,16 @@ describe("W109 Gemini opening preferences", () => {
   it("returns preferences in the successful active account index only, without changing its payload", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK","off");
     vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
-    const {base,fixture,service} = await start({gemini:true,notice:true});
+    const {base,fixture,service,signAuth0} = await start({gemini:true,notice:true});
     const key = service.accountKeyForSubject(PERSON);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key);
     const token = await geminiToken(fixture,"accept");
     const gemini = await connect(base,"/mcp/gemini",token);
+    const standard=await connect(base,"/mcp",await signAuth0({}));
+    const claude=await connect(base,"/mcp/claude",await signAuth0({aud:claudeResource.href,client_id:"claude-client"}));
+    // Compare the same running server's three tool lists, not stored digests.
+    const lists=async()=>Promise.all([standard,claude,gemini].map(c=>c.listTools()));
+    const listBefore=await lists();
     const index = () => gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"index"}});
     const baseline = await index();
     vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
@@ -965,9 +970,37 @@ describe("W109 Gemini opening preferences", () => {
     expect(pref).toHaveLength(1);
     expect(pref[0]!.text).toContain("doesn't know odds ratio, hazard ratio, I-squared");
     expect(blocks.filter(b=>!pref.includes(b))).toEqual(baseline.content);
+    expect(await lists()).toEqual(listBefore);
     const nonIndex = await gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"core"}});
     expect(JSON.stringify(nonIndex)).not.toContain("AskRigor answer preferences.");
     await service.clearAnswerPreferences(key,saved!.revision);
     expect(await index()).toEqual(baseline);
+    // Full blocking structured result from the same code under all four profiles.
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET","synthetic-W109-final-check-signing-key");
+    const check=async()=> (await standard.callTool({name:"finalize_research",arguments:{
+      receipts:["rr1~study_audit~doi=10.1000%2Fforged~1790000000~AAAAAAAAAAAAAAAAAAAAAA"],
+      community_evidence:"researched",treatment_choice:"not_compared",research_target:"Synthetic comparison",
+      answer_draft:"Synthetic answer awaiting receipt verification.",
+      intervention_identity:{status:"not_applicable",reason:"The fixture is not a coded or multi-ingredient product."},
+      key_sources:[{read_depth:"partial_text",answer_marker:"Study",id:"10.1000/forged",status:"validated"}],
+    }})).structuredContent!;
+    const finalLists=await lists();
+    const before=await check(), again=await check();
+    expect(before.status).toBe("not_ready");
+    expect(Array.isArray(before.next_steps) && before.next_steps.length>0).toBe(true);
+    const varying=Object.keys(before).filter(k=>JSON.stringify(before[k])!==JSON.stringify(again[k]));
+    expect(varying.filter(k=>!["round","round_token","carried","carry_forward","finalization_receipt"].includes(k))).toEqual([]);
+    const stable=(r:Record<string,unknown>)=>Object.fromEntries(Object.entries(r).filter(([k])=>!varying.includes(k)));
+    let rev:string|null=null;
+    for(const choices of [
+      {...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median","confidence-interval"]}},
+      {...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median","confidence-interval","odds-ratio","hazard-ratio","i-squared"]}},
+      {...DEFAULT_ANSWER_PREFERENCES,length:"concise" as const},
+    ]){
+      const profile=await service.saveAnswerPreferences(key,rev,choices);
+      expect(profile).not.toBeNull(); rev=profile!.revision;
+      expect(stable(await check())).toEqual(stable(before));
+      expect(await lists()).toEqual(finalLists);
+    }
   });
 });

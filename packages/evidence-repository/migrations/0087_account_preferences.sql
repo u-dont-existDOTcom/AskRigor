@@ -13,6 +13,14 @@ CREATE TABLE IF NOT EXISTS account_preferences (
     AND choices->>'length' IN ('concise','standard','detailed')
     AND choices->>'layout' IN ('automatic','paragraphs','bullets')
     AND jsonb_typeof(choices->'subjects')='object'
+    AND (NOT (choices->'subjects' ? 'health') OR jsonb_typeof(choices->'subjects'->'health')='array')
+    AND (NOT (choices->'subjects' ? 'statistics') OR jsonb_typeof(choices->'subjects'->'statistics')='array')
+    AND (NOT (choices->'subjects' ? 'methods') OR jsonb_typeof(choices->'subjects'->'methods')='array')
+    AND (NOT (choices->'subjects' ? 'computing') OR jsonb_typeof(choices->'subjects'->'computing')='array')
+    AND (NOT (choices->'subjects' ? 'economics') OR jsonb_typeof(choices->'subjects'->'economics')='array')
+    AND (NOT (choices->'subjects' ? 'law') OR jsonb_typeof(choices->'subjects'->'law')='array')
+    AND (NOT (choices->'subjects' ? 'engineering') OR jsonb_typeof(choices->'subjects'->'engineering')='array')
+    AND (NOT (choices->'subjects' ? 'society') OR jsonb_typeof(choices->'subjects'->'society')='array')
     AND choices->'subjects' <@ '{
       "health":["placebo","contraindication","half-life","bioavailability","therapeutic-index"],
       "statistics":["median","confidence-interval","odds-ratio","hazard-ratio","i-squared"],

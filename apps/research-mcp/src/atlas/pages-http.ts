@@ -1308,13 +1308,18 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         .catch(() => readerTrial(key) ? html`<p>Reader unavailable. Reload this page to check again.</p>` : undefined),
     ]);
     let preferences;
+    const preferenceNotice=queryOf(request).get("done");
+    let preferencesReadback=false;
     if (typeof key === "string" && runtime.preferences) {
       const prefs=runtime.preferences;
       const enabled=prefs.enabled(key);
       try {
         const saved=await prefs.service.readAnswerPreferences(key);
+        preferencesReadback=preferenceNotice==="preferences-cleared"?saved===null:
+          preferenceNotice==="preferences-saved"?saved!==null:false;
         if (enabled || saved) {
           const minutes=enabled?(await prefs.service.activeAccountByKey(key).catch(()=>undefined))?.steering.checkBackMinutes:undefined;
+          if (preferenceNotice==="preferences-time-saved") preferencesReadback=minutes!==undefined;
           preferences=renderPreferences({enabled,saved,...(minutes===undefined?{}:{minutes}),
             confirmClear:queryOf(request).get("clear-preferences")==="1",
             tokens:{save:token("preferences-save"),clear:token("preferences-clear"),time:token("preferences-time")}});
@@ -1327,7 +1332,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const rendered = renderAtlasAccount({
       ...(preferences===undefined?{}:{preferences}),
       readings,
-      reader,
+      // Never announce a preference save/clear if the reload cannot read the corresponding state.
+      reader: preferenceNotice?.startsWith("preferences-") && !preferencesReadback ? {...reader,notice:null} : reader,
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
         signOutEverywhere: token("sign-out-everywhere"), forget: token("forget") },
       features,
