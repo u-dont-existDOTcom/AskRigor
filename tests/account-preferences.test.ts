@@ -42,7 +42,7 @@ describe("account answer preferences", () => {
     for (const chatGpt of [false,true]) {
       const packed = resultForClient("manage_research_access",result,chatGpt);
       expect(packed.content.filter(b=>b.type==="text" && b.text.startsWith(prefix))).toEqual([{type:"text",text:expected}]);
-      expect(packed.structuredContent).toEqual(base.structuredContent);
+      expect(packed.structuredContent).toEqual(chatGpt ? base.structuredContent : { ...base.structuredContent, ai_guidance: [expected] });
     }
   });
   it("keeps the named ticks exception after the common instruction, including with an all-known subject", () => {

@@ -13,7 +13,7 @@ import { protocolSections } from "../packages/protocol/src/index.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  isChatGptCall, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT, PROTOCOL_PAGE_IN_TEXT, resultForClient,
+  isChatGptCall, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT, PROTOCOL_PAGE_IN_TEXT, resultForClient, withoutGuidanceField,
 } from "../apps/research-mcp/src/tool-result.js";
 import { FROZEN_TOOL_LIST_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
 import {
@@ -70,7 +70,7 @@ describe("a client that reads only content text (lesson #59)", () => {
     expect(page.summary).toMatch(/^Loaded AskRigor\.com universal saved instructions priority, .+ \(exact canonical bytes of each, in this order, a blank line between two\)\./u);
     expect(page.summary.endsWith(PROTOCOL_PAGE_IN_TEXT)).toBe(true);
     // The JSON block is the structured content without the page's text, which comes once, raw.
-    const { text: _text, ...fields } = result.structuredContent as Record<string, unknown>;
+    const { text: _text, ...fields } = withoutGuidanceField(result.structuredContent as Record<string, unknown>);
     expect(textOnly(result).at(-2)).toBe(JSON.stringify(fields));
   });
 
@@ -146,7 +146,7 @@ describe("a client that reads only content text (lesson #59)", () => {
     const joined = textOnly(result).join("\n");
     expect(joined).toContain(JSON.stringify(record.title));
     expect(joined).toContain(JSON.stringify(record.abstract));
-    expect(JSON.parse(textOnly(result).at(-1)!)).toEqual(result.structuredContent);
+    expect(JSON.parse(textOnly(result).at(-1)!)).toEqual(withoutGuidanceField(result.structuredContent as Record<string, unknown>));
   });
 });
 
@@ -163,7 +163,7 @@ describe("ChatGPT keeps the compact text", () => {
     const plain = await client.callTool({ name: "fetch_pubmed_record", arguments: { pmid: "40123456" } });
     const chatGpt = await client.callTool({ name: "fetch_pubmed_record", arguments: { pmid: "40123456" }, _meta: CHATGPT_META });
     expect(chatGpt.content).toEqual(builtContent(plain));
-    expect(JSON.stringify(chatGpt.structuredContent)).toBe(JSON.stringify(plain.structuredContent));
+    expect(JSON.stringify(chatGpt.structuredContent)).toBe(JSON.stringify(withoutGuidanceField(plain.structuredContent as Record<string, unknown>)));
   });
 
   it("says where a protocol page's bytes are, and both forms carry the same structuredContent as the tool built", async () => {
@@ -177,7 +177,7 @@ describe("ChatGPT keeps the compact text", () => {
     const built = await operation.execute(args);
     expect(built.content).toEqual([summary]);
     for (const result of [plain, chatGpt]) {
-      expect(JSON.stringify(result.structuredContent)).toBe(JSON.stringify(built.structuredContent));
+      expect(JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>))).toBe(JSON.stringify(built.structuredContent));
     }
   });
 

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ProtocolName } from "@askrigor/protocol";
 import type {
@@ -149,6 +150,12 @@ export function isChatGptCall(extra: unknown): boolean {
  * string matching against user/provider content to decide what is guidance. A declaration
  * may cover a whole block or only the exact directions in a mixed summary. */
 const declaredGuidance = new WeakMap<object, readonly string[]>();
+// A request-local declaration for authored directions composed into mixed text.
+const guidanceScope = new AsyncLocalStorage<Set<string>>();
+export function guidancePart<T extends string | undefined>(value: T): T {
+  if (value?.trim()) guidanceScope.getStore()?.add(value.trim());
+  return value;
+}
 export const DELIVERY_GUIDANCE_FIELD = "ai_guidance";
 
 export function guidanceText(text: string, ...directions: (string | undefined)[]): { type: "text"; text: string } {
@@ -163,7 +170,7 @@ export function withGuidance(result: CallToolResult, ...directions: (string | un
     if (block.type !== "text") return block;
     const found = directions.filter((value): value is string => !!value && block.text.includes(value.trim()));
     if (!found.length) return block;
-    return guidanceText(block.text, ...declaredGuidance.get(block) ?? [], ...found);
+    return guidanceText(block.text, ...(declaredGuidance.get(block) ?? []), ...found);
   });
   return { ...result, content };
 }
@@ -181,7 +188,7 @@ function missingGuidance(result: CallToolResult): string[] {
   const missing: string[] = [];
   for (const block of result.content) {
     if (block.type !== "text") continue;
-    for (const declared of declaredGuidance.get(block) ?? []) {
+    for (const declared of new Set([...(declaredGuidance.get(block) ?? []), ...(guidanceScope.getStore() ?? [])])) {
       const text = declared.trim();
       // A decorator can remove or replace a block. Only deliver a direction that
       // actually stands in the text, not one from an earlier state of the result.
@@ -305,7 +312,8 @@ export function forTextClients<Input, Extra>(
   recording?: CallRecordingOptions,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
-  return async (input, extra) => resultForClient(tool, await recorded(input, extra), isChatGptCall(extra));
+  return async (input, extra) => guidanceScope.run(new Set(), async () =>
+    resultForClient(tool, await recorded(input, extra), isChatGptCall(extra)));
 }
 
 export function successfulToolResult(
@@ -314,7 +322,7 @@ export function successfulToolResult(
   ...guidance: (string | undefined)[]
 ): CallToolResult {
   return {
-    content: [guidanceText(text, ...guidance.length ? guidance : [undefined])],
+    content: [guidanceText(text, ...(guidance.length ? guidance : [undefined]))],
     structuredContent
   };
 }

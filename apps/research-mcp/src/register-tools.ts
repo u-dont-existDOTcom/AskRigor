@@ -233,7 +233,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
-  withCallRecord, guidanceText, withGuidance,
+  withCallRecord, guidanceText, guidancePart,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -1380,13 +1380,13 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
       : `the only steps left came back unchanged ${STUCK_AFTER_ROUNDS} rounds running`}. This is the turn's final ` +
       "result: do not call finalize_research again in this turn, and give the answer now.") +
     (result.check_report_token === undefined ? "" :
-      "\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
+      guidancePart("\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
-      "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM) +
-    "\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
-    "that a step still open could change, " +
+      "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM)) +
+    guidancePart("\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
+    "that a step still open could change, ") +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +
-    "and ends with this line, as written (in the answer's language when the answer is not in English): " +
+    guidancePart("and ends with this line, as written (in the answer's language when the answer is not in English): ") +
     result.unchecked_line;
 }
 
@@ -1551,7 +1551,7 @@ function defineResearchOperations(
           });
           return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
             "Request applicable names separated by commas. An empty list means use the section itself if needed.",
-            { ok: true, protocol, manifest, index });
+            { ok: true, protocol, manifest, index }, "Request applicable names separated by commas. An empty list means use the section itself if needed.");
         }
         if (section === PROTOCOL_INDEX_SECTION) {
           if (page !== undefined && page !== 1) {
@@ -1567,11 +1567,11 @@ function defineResearchOperations(
           });
           return successfulToolResult(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
-              `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
-              "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material." +
+              guidancePart(`Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call.`) + " " +
+              guidancePart("Then load each runtime section your question needs before the step that uses it; names separated by " +
+              "commas load several in one call. Sections marked runtime: false are maintainer material.") +
               (relevantInstructions ? " " + selectionGuide(protocol) : "") +
-              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
+              (protocol === "hrp" ? "\n" + guidancePart(EFFECT_MAGNITUDE_GUIDANCE) : ""),
             {
               ok: true,
               protocol,
@@ -1616,11 +1616,11 @@ function defineResearchOperations(
           return withHrpCoreReceipt(successfulToolResult(
             (plainPage
               ? protocolPageSentence(manifest.name, manifest.version, labels, textPage.page, textPage.page_count, true) +
-                (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
-                (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
+                (protocol === "universal" ? ` ${guidancePart(UNIVERSAL_VOICE)}` : "") +
+                (textPage.complete ? "" : ` ${guidancePart(protocolNextPageSentence(textPage.page + 1, true))}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+                (textPage.complete ? "" : ` ${guidancePart(`Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)}`)) +
               (reminder ? " " + reminder : ""),
             {
               ok: true,
@@ -1697,10 +1697,10 @@ function defineResearchOperations(
         return successfulToolResult(
           (plainGuidanceForCall(options, extra)
             ? protocolPageSentence(manifest.name, manifest.version, plainLabel, textPage.page, textPage.page_count,
-              false) + (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
-              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
+              false) + (protocol === "universal" ? ` ${guidancePart(UNIVERSAL_VOICE)}` : "") +
+              (textPage.complete ? "" : ` ${guidancePart(protocolNextPageSentence(textPage.page + 1, span !== undefined))}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
-              (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+              (textPage.complete ? "" : ` ${guidancePart(`Call load_protocol again with page ${textPage.page + 1} to continue.`)}`)) +
             (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
@@ -2104,8 +2104,8 @@ function defineResearchOperations(
         // signed limit keeps discovery open until it is rerun.
         return withResearchReceipt(youtubeToolResult(
           `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
-            (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : "") +
-            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${geminiOwnYoutubeSearch}` : "") +
+            (discovery ? ` ${guidancePart(COMMUNITY_DISCOVERY_SEARCH_NOTE)}` : "") +
+            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${guidancePart(geminiOwnYoutubeSearch)}` : "") +
             (videos.length > 0 ? videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search") : ""),
           result
         ), researchReceipt("youtube_search", {
@@ -2394,7 +2394,7 @@ function defineResearchOperations(
         result = youtubeCommunityAuditFailure(input);
         failed = true;
       }
-      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${communityResearchReminder}`}`;
+      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${guidancePart(communityResearchReminder)}`}`;
       // The Custom GPT Action bounds the full audit itself.
       if (isActionCall(extra)) return youtubeToolResult(summary, result);
       // An incomplete audit still signs what it found and the searches a limit
@@ -2478,8 +2478,8 @@ function defineResearchOperations(
       // signed too: its limits keep discovery open. Only a failed call signs nothing.
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
-          (failed ? "" : ` ${communityResearchReminder}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`) +
-          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${geminiOwnYoutubeSearch}`) +
+          (failed ? "" : ` ${guidancePart(communityResearchReminder)}`) + (failed || !discovery ? "" : ` ${guidancePart(COMMUNITY_DISCOVERY_SEARCH_NOTE)}`) +
+          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${guidancePart(geminiOwnYoutubeSearch)}`) +
           (failed || result.candidates.length === 0 ? ""
             : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         result
@@ -2542,7 +2542,7 @@ function defineResearchOperations(
       }
       // The reminders come once the audit's comments can be used, not on its continuation pages or a failure.
       const usable = result.receipt.completion_state !== "incomplete" && result.receipt.synthesis_lock === "pass";
-      const reminders = !usable ? "" : ` ${communityResearchReminder}` +
+      const reminders = !usable ? "" : ` ${guidancePart(communityResearchReminder)}` +
         (result.records_retrieved_cumulative > 0 ? ` ${VIDEO_COMMENT_MAP_REMINDER}` : "");
       const retrievedLine = `YouTube video audit retrieved ${result.records_retrieved_cumulative} record(s) cumulatively; this video's comments lock ${result.receipt.synthesis_lock} (this video only).`;
       const summary = `${retrievedLine}${reminders}`;
@@ -2901,11 +2901,8 @@ function defineResearchOperations(
       const secret = researchReceiptSecretFromEnv();
       if (secret === undefined) {
         return {
-          content: [{
-            type: "text",
-            text: "This AskRigor server cannot verify research receipts, so it cannot check treatment coverage; " +
-              "say that the treatment comparison was not server-checked."
-          }],
+          content: [guidanceText("This AskRigor server cannot verify research receipts, so it cannot check treatment coverage; " +
+              "say that the treatment comparison was not server-checked.")],
           isError: true
         };
       }
@@ -2917,8 +2914,8 @@ function defineResearchOperations(
           `${result.materially_distinct_programs_fully_audited} distinct programs; answer boundary ${result.answer_boundary}.` +
           (result.synthesis_lock === "pass"
             ? ""
-            : " Fix the record problems first: selection_blockers not in breadth_gaps, and depth_blockers. " +
-              "In a first pass, breadth_gaps become the answer's open leads once first_pass_complete is true."),
+            : guidancePart(" Fix the record problems first: selection_blockers not in breadth_gaps, and depth_blockers. " +
+              "In a first pass, breadth_gaps become the answer's open leads once first_pass_complete is true.")),
         result as unknown as Record<string, unknown>
       ), researchReceipt("treatment_coverage", {
         boundary: result.answer_boundary,
@@ -3095,8 +3092,8 @@ function defineResearchOperations(
         const heldBy = execution.controller_progress.held_by;
         return successfulToolResult(
           heldBy === undefined
-            ? "Gemini scout is still searching. Call scout_gemini_youtube_candidates again with only this " +
-              `continuation_token in about ${MCP_SCOUT_RETRY_AFTER_SECONDS} seconds.`
+            ? guidancePart("Gemini scout is still searching. Call scout_gemini_youtube_candidates again with only this " +
+              `continuation_token in about ${MCP_SCOUT_RETRY_AFTER_SECONDS} seconds.`)
             : `Gemini scout is on hold (${heldBy}); its stored search is kept until a later call can ` +
               (heldBy === "research_target_not_population_level" ? "delete it" : "resume or delete it") +
               ". Continue discovery with survey_youtube_community, and call scout_gemini_youtube_candidates again " +
@@ -3188,7 +3185,7 @@ function defineResearchOperations(
             : ` ${unresolvedTitles.length} named video(s) could not be identified by exact title ` +
               "(title_lookup.unresolved, with YouTube's closest results): audit one of those if it is the video, or " +
               "search a promising title with search_youtube (100 quota units each).") +
-          ` ${COMMUNITY_RESEARCH_REMINDER}` +
+          ` ${guidancePart(COMMUNITY_RESEARCH_REMINDER)}` +
           (videos.length === 0 ? "" : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         output
       ), researchReceipt("youtube_scout", {
@@ -4017,18 +4014,18 @@ function defineResearchOperations(
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
           (result.notes === undefined ? "" : `\n${!passing ? "Notes about the call:" : result.turn_already_passed === true
-            ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
+            ? guidancePart(REPEAT_PASS_NOTES_HEADING) : guidancePart(PASSING_NOTES_HEADING)}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
           (passing
-            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
-              : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
+            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_LIMITS_GUIDANCE)
+              : guidancePart(PASSING_LIMITS_GUIDANCE)}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
             : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
-            .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
-          result.must_report.map((lane) => `\nThe answer must report: ${lane}`).join("") +
+            .map((caveat) => `\n${guidancePart("Include as written, translated when the answer is not in English:")} ${caveat}`).join("") +
+          result.must_report.map((lane) => `\n${guidancePart("The answer must report:")} ${lane}`).join("") +
           // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
           onceBracketForm(
             // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
@@ -4038,9 +4035,9 @@ function defineResearchOperations(
             (result.linked_reading === undefined ? "" :
               `\n${linkedReadingGuidance(result.linked_reading, result.source_reading !== undefined)}`) +
             (result.source_reading === undefined && result.linked_reading === undefined ? "" :
-              `\n${STUDY_READING_DISCLOSURE}`)) +
+              `\n${guidancePart(STUDY_READING_DISCLOSURE)}`)) +
           (result.source_reading === undefined && result.linked_reading === undefined &&
-            result.reading_summary === undefined ? "" : `\n${STUDY_LINK_GUIDANCE}`) +
+            result.reading_summary === undefined ? "" : `\n${guidancePart(STUDY_LINK_GUIDANCE)}`) +
           (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
             `the answer is not in English), so the reader sees how much AskRigor read: ${result.reading_summary.sentence}` +
             "\nIts counts are of every research receipt passed to this check, earlier research in this chat included.") +
@@ -4051,13 +4048,13 @@ function defineResearchOperations(
               "when the answer is not in English.") +
           // Owner answer 249a: the study map's shape, only with a passing check of an answer combining studies.
           (!passing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
-            checkedInput.key_sources.length < 2 ? "" : `\n${STUDY_MAP_GUIDANCE}`) +
+            checkedInput.key_sources.length < 2 ? "" : `\n${guidancePart(STUDY_MAP_GUIDANCE)}`) +
           // The owner's comparison of 6 Nov 2026: the questions whose answers would most change the answer, under every
           // status. 13 Nov 2026 (Greptile's review of 12 Nov): but for a pass after a pass in the same turn, the turn's
           // last check, whose own sentence says to add no closing questions the checked draft doesn't have.
           // Owner answer 483a (9 Dec 2026): with it, the line for a step, note or rule that does not fit the question.
           (result.turn_already_passed === true || result.full_research_next !== undefined
-            ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}\n${CHECK_FIT_GUIDANCE}`) +
+            ? "" : `\n${guidancePart(CLOSING_QUESTIONS_GUIDANCE)}\n${guidancePart(CHECK_FIT_GUIDANCE)}`) +
           (result.plain_answer_note === undefined ? "" :
             `\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
@@ -4069,8 +4066,8 @@ function defineResearchOperations(
           (provenance === undefined ? "" : `${provenance} ` +
             "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
             "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
-          "For a later answer, send the published reported_model at the top level and use " +
-          "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
+          guidancePart("For a later answer, send the published reported_model at the top level and use " +
+          "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.") +
           (provenance === undefined || result.plain_answer_note === undefined
             ? "" : " Keep these details with the saved comparison too.") +
           (savedCardId === undefined ? "" :
@@ -4079,16 +4076,16 @@ function defineResearchOperations(
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
           (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
           (result.saved_line === undefined ? "" : saveGuidance !== undefined
-            ? `\nBefore the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead. ${result.saved_line}`
-            : `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
+            ? `\n${guidancePart("Before the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead.")} ${result.saved_line}`
+            : `\n${guidancePart("Just before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English):")} ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
             : result.check_line === undefined ? "" :
-            `\nEnd the answer with this line, as written (in the answer's language when the answer is not in English): ${result.check_line}` +
+            `\n${guidancePart("End the answer with this line, as written (in the answer's language when the answer is not in English):")} ${result.check_line}` +
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
-            `\n${result.turn_already_passed === true ? REPEAT_PASS_GUIDANCE : FIRST_PASS_GUIDANCE}`) +
+            `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_GUIDANCE) : guidancePart(FIRST_PASS_GUIDANCE)}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.
@@ -4102,7 +4099,7 @@ function defineResearchOperations(
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
           (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
             ? `\n${passing && !researchPending && cardReminder === undefined
-              ? "For a later answer, use these fields when preparing a findings card. " : ""}${RECORD_CITATION_GUIDANCE}` : "") +
+              ? "For a later answer, use these fields when preparing a findings card. " : ""}${guidancePart(RECORD_CITATION_GUIDANCE)}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -4162,7 +4159,7 @@ function defineResearchOperations(
           // 2026: after a pass that followed a pass in this turn no other call is due, so the token is given only for a
           // call made despite that; it is what tells such a call that the turn had already passed.
           (result.round_token === undefined ? "" : result.round === undefined
-            ? "\nOn a retry this turn, use this round_token to keep follow-up learning off: " + result.round_token :
+            ? guidancePart("\nOn a retry this turn, use this round_token to keep follow-up learning off: ") + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
@@ -4688,8 +4685,8 @@ function discoverySearchInputs(args: unknown): { discovery: boolean; sort: Searc
 /** What a search's text adds for its order and its discovery mark: an order the source can't give, then the mark. */
 function discoverySearchText(source: string, asked: SearchSort | undefined, applied: SearchSort | undefined,
   discovery: boolean): string {
-  return (asked !== undefined && applied === undefined ? sortNotAvailableNote(source, asked) : "") +
-    (discovery ? ` ${DISCOVERY_SEARCH_NOTE}` : "");
+  return (asked !== undefined && applied === undefined ? guidancePart(sortNotAvailableNote(source, asked)) : "") +
+    (discovery ? ` ${guidancePart(DISCOVERY_SEARCH_NOTE)}` : "");
 }
 
 // Owner rule (geosmin report, 2026-09-30): before anything is called not
@@ -4732,11 +4729,11 @@ async function readSmallSearchWhole<Page extends { error?: unknown; pagination: 
 // (absence-searches.ts).
 const SPARSE_SEARCH_RECORDS = 10;
 function sparseSearchNote(total: number | undefined): string {
-  return total === undefined || total > SPARSE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE;
+  return total === undefined || total > SPARSE_SEARCH_RECORDS ? "" : guidancePart(SPARSE_SEARCH_NOTE);
 }
 // The free Claude test of 5 Nov 2026: a small search is one read whole (WHOLE_SEARCH_RECORDS, 50 or fewer records).
 function smallLiteratureSearchNote(total: number | undefined): string {
-  return total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SMALL_LITERATURE_SEARCH_NOTE;
+  return total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : guidancePart(SMALL_LITERATURE_SEARCH_NOTE);
 }
 
 // The owner regression run of 5 Nov 2026: from 03:49 UTC NCBI's PubMed search failed for everyone (HTTP 500 at
@@ -4767,7 +4764,7 @@ export function literatureOutageNote(
   provider: "pubmed" | "europe_pmc",
   error: { code: string; http_status?: number } | undefined
 ): string {
-  return !literatureOutage(provider, error) ? "" : provider === "pubmed" ? PUBMED_OUTAGE_NOTE : EUROPE_PMC_OUTAGE_NOTE;
+  return !literatureOutage(provider, error) ? "" : provider === "pubmed" ? guidancePart(PUBMED_OUTAGE_NOTE) : guidancePart(EUROPE_PMC_OUTAGE_NOTE);
 }
 
 /*
@@ -4879,7 +4876,7 @@ function europePmcFromPubmed(
   finalCheck = true
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
-  const note = PUBMED_INSTEAD_NOTE + (result.pagination.next_cursor === undefined ? "" : PUBMED_INSTEAD_NEXT_PAGE);
+  const note = guidancePart(PUBMED_INSTEAD_NOTE) + (result.pagination.next_cursor === undefined ? "" : guidancePart(PUBMED_INSTEAD_NEXT_PAGE));
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
       `${note} ${pubmedSearchText(result, total, surface)}${searchReadingNote(result.pagination.returned, finalCheck)}`,
@@ -4949,8 +4946,8 @@ async function searchAllJournals(
       (start === 0 ? "" : `, from record ${start + 1} of the whole search on, as next_cursor asked`) +
       `; access status ${result.access_status}.` +
       (capped ? ` Its pages hold at most ${OPENALEX_MAX_PAGE_SIZE} records here.` : "") +
-      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) +
-      searchReadingNote(result.pagination.returned, finalCheck) + note +
+      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : guidancePart(SPARSE_SEARCH_NOTE)) +
+      searchReadingNote(result.pagination.returned, finalCheck) + guidancePart(note) +
       discoverySearchText("OpenAlex", sort, sort, discovery);
     // Greptile's review of 12 Nov 2026: a small search is read whole, so a smaller page_size read it whole again and was
     // cut to the same first records; its continuation now goes on from the first record not shown.
@@ -5175,7 +5172,7 @@ const SCOUT_TARGET_GUIDANCE =
 function scoutError(code: string, retryable: boolean, guidance?: string): CallToolResult {
   return textOnlyToolFailure(code,
     `scout gemini youtube candidates could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-    (guidance === undefined ? "" : ` ${guidance}`));
+    (guidance === undefined ? "" : ` ${guidancePart(guidance)}`));
 }
 
 /** Searches whose results continue on a page nobody has read yet. */
@@ -5641,7 +5638,7 @@ function registerOpenFullTextMcpTools(
       const enabled = requested && tableFactsModeFromEnv() === "dev" &&
         tableFactsFor(options, extra as ResearchOperationExtra | undefined);
       if (requested && !enabled) return { isError: true, content: [
-        { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
+        guidanceText("Study checks are unavailable for this account. Continue reading without study_checks.")
       ] };
       return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
         options.mcpSurface === "/mcp/gemini");
@@ -5850,17 +5847,16 @@ export async function invokeOpenFullTextMcp(
         const correction = acquire
           ? "Call acquire_open_full_text with a real doi, pmcid or pmid and only valid public candidate declarations."
           : "Call continue_open_full_text with the exact document_handle returned by a successful acquisition.";
-        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${correction}` }],
+        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${guidancePart(correction)}` }],
           _meta: { "askrigor/errorCode": code } };
       }
       if (code === "open_full_text_handle_invalid_or_expired") {
-        return { isError: true, content: [{ type: "text", text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle." }],
+        return { isError: true, content: [guidanceText("open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle.")],
           _meta: { "askrigor/errorCode": code } };
       }
     }
     if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
-      return { isError: true, content: [{ type: "text",
-        text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
+      return { isError: true, content: [guidanceText("Finish the remaining text pages without study_checks, then use the same handle to request the comparison.")],
         _meta: { "askrigor/errorCode": code } };
     }
     return {
@@ -6192,7 +6188,7 @@ function withGeminiOpeningPreferences(execute: ResearchOperationHandler, options
     const active = await researchUseAccount(extra, service);
     if (active?.accountKey !== key) return result;
     const saved = await service.readAnswerPreferences(key).catch(() => null);
-    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null));
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null), false);
   };
 }
 
