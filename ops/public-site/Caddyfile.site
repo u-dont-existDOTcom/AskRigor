@@ -24,8 +24,6 @@ askrigor.com {
 	}
 
 	handle /privacy {
-		# Same two feature switches as the research server. Render no learning text unless both are on.
-		templates
 		rewrite * /privacy/index.html
 		file_server
 	}

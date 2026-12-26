@@ -251,13 +251,6 @@ const prohibitedPatterns = [
   [/(?:api[_-]?key|secret|token)\s*[:=]\s*["'][^"']{8,}/i, "must not contain embedded credentials"]
 ] as const;
 
-/** Permit exactly the fixed double-switch conditional around one plain paragraph on the privacy route.
- * All other markers, including any inside the paragraph or on other routes, remain prohibited. */
-export function withoutPrivacyLearningTemplate(path: string, html: string): string {
-  if (path !== "privacy/index.html" || html.split('{{if and (eq (env "ASKRIGOR_CONVERSATION_LEARNING") "dev") (eq (env "ASKRIGOR_RESEARCH_PRIVACY") "dev")}}').length !== 2) return html;
-  return html.replace(/^(\s*)\{\{if and \(eq \(env "ASKRIGOR_CONVERSATION_LEARNING"\) "dev"\) \(eq \(env "ASKRIGOR_RESEARCH_PRIVACY"\) "dev"\)\}\}(<p>[^<\r\n]*<\/p>)\{\{end\}\}$/mu, "$1$2");
-}
-
 function countMatches(value: string, expression: RegExp): number {
   return [...value.matchAll(expression)].length;
 }
@@ -340,7 +333,7 @@ function validateHtml(path: string, html: string, requirement: (typeof pageRequi
     : html;
   if (/<script\b/i.test(withoutAllowedScript)) add("contains an unexpected script");
   for (const [pattern, message] of prohibitedPatterns) {
-    if (pattern.test(message === "must not contain template markers" ? withoutPrivacyLearningTemplate(requirement.path, html) : html)) add(message);
+    if (pattern.test(html)) add(message);
   }
 
   const internalLinks = [...html.matchAll(/<a\b[^>]*\shref="(\/[^"\s]*)"/gi)]

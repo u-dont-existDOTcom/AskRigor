@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
-import { validatePublicSite, validateRobots, validateWhatsNew, withoutPrivacyLearningTemplate } from "../scripts/validate-public-site.mts";
+import { validatePublicSite, validateRobots, validateWhatsNew } from "../scripts/validate-public-site.mts";
 
 const rootFile = (file: string) =>
   pathToFileURL(resolve(fileURLToPath(new URL("../", import.meta.url)), file));
@@ -405,21 +405,18 @@ describe("AskRigor public site", () => {
     expect(html).not.toContain("http://");
     expect(html).not.toMatch(/https?:\/\/[^\s"']+\.(?:css|woff2?|ttf|png|jpe?g|gif|svg|webp)/i);
     expect(html).not.toMatch(/\b(?:TBD|TODO)\b/);
-    expect(withoutPrivacyLearningTemplate(file.replace(/^site\//u,""),html)).not.toMatch(/\{\{[^}]+\}\}|<%[^%]+%>/);
+    expect(html).not.toMatch(/\{\{[^}]+\}\}|<%[^%]+%>/);
     expect(html).not.toMatch(/(?:google-analytics|gtag\(|segment\.io|mixpanel|tracking pixel)/i);
     expect(html).not.toMatch(/(?:api[_-]?key|secret|token)\s*[:=]\s*["'][^"']{8,}/i);
   });
 
-  it("allows only the fixed two-switch privacy conditional, not general template code", async () => {
+  it("discloses the optional development trial on a plain static privacy page", async () => {
     const html = await pageHtml("site/privacy/index.html");
     const caddy = await pageHtml("ops/public-site/Caddyfile.site");
-    expect(caddy).toMatch(/handle \/privacy \{[^}]*\btemplates\b[^}]*rewrite \* \/privacy\/index\.html/u);
-    const permitted = withoutPrivacyLearningTemplate("privacy/index.html",html);
-    expect(permitted).not.toMatch(/\{\{[^}]+\}\}/u);
-    expect(permitted).toContain("If you let AskRigor learn from what you say later in a chat");
-    expect(withoutPrivacyLearningTemplate("support/index.html",html)).toBe(html);
-    expect(withoutPrivacyLearningTemplate("privacy/index.html",html.replace('{{end}}','{{env "SECRET"}}'))).toContain('{{env "SECRET"}}');
-    expect(withoutPrivacyLearningTemplate("privacy/index.html",html + '{{env "SECRET"}}')).toContain('{{env "SECRET"}}');
+    expect(caddy).toMatch(/handle \/privacy \{\s*rewrite \* \/privacy\/index\.html/u);
+    expect(html).not.toMatch(/\{\{[^}]+\}\}/u);
+    expect(html).toContain("In a trial limited to AskRigor's development accounts, when conversation learning is available and you turn it on");
+    expect(html).toContain("fixed choices, not words from your chat");
   });
 
   it("discloses the complete privacy processing boundary", async () => {
