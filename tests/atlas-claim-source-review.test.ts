@@ -9,6 +9,9 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { clientViewBytes } from "./helpers/text-payload.js";
 import { z } from "zod";
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
+import { CLAIM_SOURCE_GUIDANCE } from "../apps/research-mcp/src/atlas/claim-source-review.js";
+import { checkDelivery } from "./helpers/w140-delivery.js";
 
 const sentence = "Invented Velmor Example sells its product.";
 const publicationNumber = "P-972001";
@@ -110,7 +113,11 @@ describe("bounded claim-source review through the registered tool", () => {
   type Output = z.infer<typeof researchContributionReviewRuntimeOutputSchema>;
   function read(response: CallToolResult, chatGpt:boolean) {
     expect(response.isError).not.toBe(true);
-    const result = researchContributionReviewRuntimeOutputSchema.parse(response.structuredContent);
+    checkDelivery(response);
+    const result = researchContributionReviewRuntimeOutputSchema.parse(withoutGuidanceField(response.structuredContent!));
+    if (!chatGpt && response.content.some(block => block.type === "text" && block.text.includes(CLAIM_SOURCE_GUIDANCE))) {
+      expect((response.structuredContent?.ai_guidance as string[] ?? []).join(" ")).toContain(CLAIM_SOURCE_GUIDANCE);
+    }
     if (chatGpt) expect(Buffer.byteLength(JSON.stringify(response))).toBeLessThanOrEqual(38_976);
     else {
       const views=clientViewBytes(response,"review_research_contribution");

@@ -31,6 +31,12 @@ it("keeps exact pinned release-build bytes with reader pages off, except the app
         .replace(/No number needed to treat or harm is shown, because the range runs from [^<]+? out of 100 and so includes no difference\./gu,
           "<strong>No clear difference</strong>: the range includes no difference, so there is no number needed to treat or harm.");
     }
+    // #849 replaces exactly this account notice. Reverse that approved change, not the page digest.
+    if (path === "signed-in /atlas/account") {
+      const notice = "Results of YouTube tools are never kept, here or in the call log. When a step names a YouTube video, a channel or a page of results in a tool's fields, AskRigor keeps a code in its place that can't be turned back into the original. It does the same with tool receipts that can identify a video. Your AI’s search words and notes stay, even if they contain a video address or ID. You cannot pick up such a step again from the saved record.";
+      expect(body.split(notice)).toHaveLength(2);
+      body = body.replace(notice, "Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, what your AI asked and the time.");
+    }
     return [path, { ...result, body, bytes: Buffer.byteLength(body), sha256: createHash("sha256").update(body).digest("hex") }];
   }));
   // Owner review 8086074345 expressly repairs the report form in BOTH layouts. Keep the pinned release

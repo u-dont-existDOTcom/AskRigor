@@ -2,7 +2,7 @@ import { PREFERENCE_SUBJECTS, hasAnswerPreferences, researchAccountReference, ty
 
 import { devAccountKeysFromEnv, MCP_RESULT_MAX_BYTES } from "./config.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { clientResultBytes } from "./tool-result.js";
+import { clientResultBytes, guidanceText } from "./tool-result.js";
 
 export function accountPreferencesEnabled(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
   return env.ASKRIGOR_ACCOUNT_PREFERENCES?.trim()==="dev" &&
@@ -11,7 +11,7 @@ export function accountPreferencesEnabled(accountKey: string, env: NodeJS.Proces
 
 export function answerPreferencesText(value: AnswerPreferences | null, chatEdits = false): string | undefined {
   if (!value || !hasAnswerPreferences(value)) return undefined;
-  const parts=["AskRigor answer preferences. Follow the current request and its language."];
+  const parts=["This person's saved AskRigor answer preferences. Follow the current request and its language."];
   if (value.terms==="more") parts.push("Give more explanation and a brief example when useful.");
   if (value.length==="concise") parts.push("Concise answers.");
   if (value.length==="detailed") parts.push("Detailed answers.");
@@ -41,11 +41,11 @@ export function answerPreferencesText(value: AnswerPreferences | null, chatEdits
 }
 
 /** Optional presentation text only; do not alter the canonical fields, receipts, or baseline result. */
-export function withAnswerPreferencesBlock(result: CallToolResult, block: string | undefined): CallToolResult {
+export function withAnswerPreferencesBlock(result: CallToolResult, block: string | undefined, chatGpt = true): CallToolResult {
   if (block === undefined || result.isError === true) return result;
-  const candidate = { ...result, content: [...result.content, { type: "text" as const, text: block }] };
-  if (clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES) return candidate;
-  const fallback = { ...result, content: [...result.content, { type: "text" as const,
-    text: "AskRigor could not include your preferences in this result." }] };
-  return clientResultBytes(fallback) <= MCP_RESULT_MAX_BYTES ? fallback : result;
+  const candidate = { ...result, content: [...result.content, guidanceText(block)] };
+  const bytes = (value: CallToolResult) => clientResultBytes(value, chatGpt);
+  if (bytes(candidate) <= MCP_RESULT_MAX_BYTES) return candidate;
+  const fallback = { ...result, content: [...result.content, guidanceText("AskRigor could not include your preferences in this result.")] };
+  return bytes(fallback) <= MCP_RESULT_MAX_BYTES ? fallback : result;
 }

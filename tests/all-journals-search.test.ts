@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -171,7 +172,7 @@ describe("search_europe_pmc with later_inputs.index all_journals", () => {
     // content alone gets less.
     expect((result.content as Array<{ text: string }>).reduce((sum, { text }) => sum + Buffer.byteLength(text, "utf8"), 0))
       .toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-    expect((result.content as Array<{ text: string }>).at(-1)!.text).toBe(JSON.stringify(result.structuredContent));
+    expect((result.content as Array<{ text: string }>).at(-1)!.text).toBe(JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>)));
     const output = result.structuredContent as { data: Array<{ id: string }>; records_shown: { shown: number; of: number };
       pagination: Record<string, unknown>; research_receipt: string };
     const shown = output.data.length;

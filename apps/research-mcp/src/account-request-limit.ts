@@ -8,7 +8,7 @@ type Policies = Record<AccountKind, Policy>;
 export type LimitRefusal = { reason: "rate" | "day" | "concurrency"; retryAfterSeconds: number };
 export type Admission = LimitRefusal | { release: () => void };
 
-/** The same refusal words on the connector and the account pages. */
+/** The connector’s AI-directed refusal words. Atlas pages have person-facing copy of their own. */
 export function requestLimitMessage(refusal: LimitRefusal, scope?: "account" | "address", confirmedFree = false): string {
   const {reason, retryAfterSeconds} = refusal;
   const seconds = retryAfterSeconds === 1 ? "1 second" : `${retryAfterSeconds} seconds`;

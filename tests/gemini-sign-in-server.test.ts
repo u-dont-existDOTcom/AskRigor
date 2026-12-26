@@ -1,3 +1,5 @@
+import { checkDelivery } from "./helpers/w140-delivery.js";
+import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -212,7 +214,19 @@ function replaceOneWireText(wire: string, before: string, after: string): string
   return wire.replace(fragment, () => encoded(after));
 }
 
+// Keep the raw parent digest comparison; the only removed JSON fragment is W140's
+// delivery-only array. Independently require complete directions and valid result field references.
+function canonicalWire(wire: string): string {
+  const result = JSON.parse(wire).result;
+  const added = result.structuredContent?.ai_guidance as string[] | undefined;
+  checkDelivery(result);
+  if (!added) return wire;
+  const fragment = ',"ai_guidance":' + JSON.stringify(added);
+  expect(wire.split(fragment)).toHaveLength(2);
+  return wire.replace(fragment, "");
+}
 function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
+  wire = canonicalWire(wire);
   wire = replaceOneWireText(wire, R9_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
   let mainWire = replaceOneWireText(wire, "Only seven checks can return", "Only six checks can return");
   mainWire = replaceOneWireText(mainWire, "the seven blocking checks", "the six blocking checks");
@@ -357,7 +371,7 @@ describe("Gemini's sign-in on the HTTP server", () => {
 
       const accepted = await report(await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept")));
       expect(accepted.isError).not.toBe(true);
-      expect(accepted.structuredContent).toEqual(receipt);
+      expect(withoutGuidanceField(accepted.structuredContent as Record<string, unknown>)).toEqual(receipt);
       expect(text(accepted)).toContain("Lesson saved for review");
       expect(submit).toHaveBeenCalledExactlyOnceWith(candidate, { detailedReports: false });
     } finally {
@@ -462,16 +476,18 @@ describe("the full-protocol line on /mcp/gemini", () => {
     for (const [index, request] of successful.entries()) {
       const result = await gemini.callTool(request);
       expect(result.content, request.name).toBeInstanceOf(Array);
-      const blocks = result.content as unknown[];
-      expect(blocks.at(-1)).toEqual({ type: "text", text: FULL_PROTOCOL_GEMINI });
-      expect(JSON.stringify({ ...result, content: blocks.slice(0, -1) })).toBe(JSON.stringify(baseline[index]));
+      const blocks = result.content as { type: string; text?: string }[];
+      expect(blocks.filter(block => block.type === "text" && block.text === FULL_PROTOCOL_GEMINI)).toHaveLength(1);
+      expect((result.structuredContent as { ai_guidance?: string[] }).ai_guidance?.join(" ")).toContain(FULL_PROTOCOL_GEMINI);
+      expect(withoutDeliveryGuidance({ ...result, content: blocks.filter(block => block.text !== FULL_PROTOCOL_GEMINI) }))
+        .toEqual(withoutDeliveryGuidance(baseline[index]));
     }
     for (const [index, [client, request]] of untouched.entries()) {
       expect(JSON.stringify(await client.callTool(request)), request.name).toBe(JSON.stringify(before[index]));
     }
 
     const geminiLine = { type: "text", text: FULL_PROTOCOL_GEMINI };
-    const manifestLast = async () => ((await gemini.callTool(manifest)).content as unknown[]).at(-1);
+    const manifestLast = async () => ((await gemini.callTool(manifest)).content as { type: string; text?: string }[]).find(block => block.text === FULL_PROTOCOL_GEMINI);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
     expect(await manifestLast()).toEqual(geminiLine);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
@@ -527,9 +543,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
     // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
     // in these bytes changed (it was 3f520e14…464777d).
-    expect(createHash("sha256").update(baselineResearch).digest("hex"))
+    expect(createHash("sha256").update(canonicalWire(baselineResearch)).digest("hex"))
       .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
-    expect(createHash("sha256").update(baselineWithRun).digest("hex"))
+    expect(createHash("sha256").update(canonicalWire(baselineWithRun)).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "dev");
@@ -672,7 +688,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(wire, mode).toContain(current);
       expect(wire, mode).not.toContain(previous);
       // Preserve both parent wire results except for their independently specified guidance additions.
-      expectLegacyFundingWire(wire.replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
+      expectLegacyFundingWire(canonicalWire(wire).replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
         "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", mode);
     }
   });
@@ -704,13 +720,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching",
       round_token: "last_valid_this_turn_if_any",
     });
-    const original = JSON.stringify(reply.structuredContent);
+    const original = JSON.stringify(withoutGuidanceField(reply.structuredContent));
     delete reply.structuredContent.repair_plan;
     expect(reply.content[0].text).toContain("\n" + plan.guidance);
     reply.content[0].text = reply.content[0].text.replace("\n" + plan.guidance, "")
       .replace("to continue from the actual blocker", 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."');
     for (const block of reply.content.slice(1)) {
-      if (block.text === original) block.text = JSON.stringify(reply.structuredContent);
+      if (block.text === original) block.text = JSON.stringify(withoutGuidanceField(reply.structuredContent));
     }
     // Preserve both parent wire results except for their independently specified guidance additions.
     expectLegacyFundingWire(JSON.stringify(message), "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
@@ -735,7 +751,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(result.isError, text(result)).not.toBe(true);
       const bytes = clientViewBytes(result);
       expect(bytes.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-      expect(bytes.textOnly).toBeGreaterThan(37_000);
+      expect(bytes.structured).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      const canonicalBytes = Buffer.byteLength(JSON.stringify(withoutGuidanceField(result.structuredContent!)), "utf8");
+      const budgetedBytes = bytes.textOnly + bytes.structured - canonicalBytes;
+      expect(budgetedBytes).toBeGreaterThan(37_000);
+      expect(budgetedBytes).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
       const token = (result.structuredContent as Record<string, string>).gemini_receipt!;
       expect(token).toMatch(/^ar-ge1\./u);
       return verifyGeminiResult(binding, scope, token, Date.now())!;
@@ -1070,14 +1090,15 @@ describe("W109 Gemini opening preferences", () => {
       subjects:{statistics:["median","confidence-interval"]}});
     expect(saved).not.toBeNull();
     const result = await index();
-    expect(result.structuredContent).toEqual(baseline.structuredContent);
+    expect(withoutGuidanceField(result.structuredContent as Record<string, unknown>)).toEqual(withoutGuidanceField(baseline.structuredContent as Record<string, unknown>));
     const blocks = (result.content as {type:string;text?:string}[]);
-    const pref = blocks.filter(b=>b.text?.startsWith("AskRigor answer preferences."));
+    const pref = blocks.filter(b=>b.text?.startsWith("This person's saved AskRigor answer preferences."));
     expect(pref).toHaveLength(1);
+    expect((result.structuredContent as Record<string, unknown>).ai_guidance).toContain(pref[0]!.text);
     expect(pref[0]!.text).toContain("doesn't know odds ratio, hazard ratio, I-squared");
     expect(blocks.filter(b=>!pref.includes(b))).toEqual(baseline.content);
     const nonIndex = await gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"core"}});
-    expect(JSON.stringify(nonIndex)).not.toContain("AskRigor answer preferences.");
+    expect(JSON.stringify(nonIndex)).not.toContain("This person's saved AskRigor answer preferences.");
     await service.clearAnswerPreferences(key,saved!.revision);
     expect(await index()).toEqual(baseline);
   });

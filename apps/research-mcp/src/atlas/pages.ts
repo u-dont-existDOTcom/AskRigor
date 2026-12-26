@@ -1,3 +1,5 @@
+import { atlasTraditionsContext } from "./traditions-data.js";
+import { traditionsPath, traditionSectionOf } from "./traditions-tree.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 
@@ -327,7 +329,7 @@ export interface PageFrame {
   noindex?: boolean;
   title: string;
   description: string;
-  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
+  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests" | "traditions";
   reader?: AtlasPageReader;
   readerLayout?: boolean;
   readerFinding?: boolean;
@@ -347,7 +349,8 @@ export function page(frame: PageFrame): string {
 <li><a href="${CANONICAL_ORIGIN}/add">Add AskRigor to your AI</a></li>
 <li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
 <li><a href="/atlas/health"${current("health")}>Health</a></li>
-<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
+${atlasTraditionsContext.getStore()?.catalog?.sections.length ? html`<li><a href="${traditionsPath()}"${current("traditions")}>Traditions</a></li>
+` : ""}<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
 <li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
 <li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
 ${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Proposed new studies</a></li>
@@ -573,7 +576,7 @@ function listCertainty(finding: ShownFinding): SafeHtml | "" {
     : html`How sure that ${finding.reader.sureOf}: ${CERTAINTY_WORDS[finding.certainty]}`;
 }
 
-function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml {
+export function findingItem(finding: ShownFinding, extra: SafeHtml | "" = "", tradition?: {tradition:string;harm:boolean}): SafeHtml {
   const facts: SafeHtml[] = [];
   if (finding.fundingFlag !== undefined) facts.push(html`${FUNDING_LABELS[finding.fundingFlag]}`);
   const rating = listCertainty(finding);
@@ -587,12 +590,13 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
   }
   // ASKRIGOR_ATLAS_READER_PAGES: a finding with a reader text is listed by its takeaway (the owner's direction 350a), with
   // its how-much line and the fixed word for how sure beside it.
-  const howMuchLine = finding.reader?.howMuchLine;
-  return html`<li class="finding">
+  const howMuchLine = finding.reader?.howMuchLine ?? (tradition === undefined ? undefined : finding.reader?.howMuch);
+  return html`<li class="finding${tradition?.harm ? " error-line" : ""}">
 ${badge(finding)}
 ${questionLine(finding)}
 <p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.reader?.title ?? finding.claim}</a></p>
-${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${finding.reader?.sureOf === undefined ? certaintyCue(finding.certainty) : ""}${howMuchLine}</p>
+${tradition===undefined ? "" : html`<p>${tradition.tradition}</p>
+`}${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${finding.reader?.sureOf === undefined ? certaintyCue(finding.certainty) : ""}${howMuchLine}</p>
 `}${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
@@ -1118,12 +1122,14 @@ ${topic.findings.map((entry) => {
  * at once, one the test showed with another verdict, and one whose route isn't recorded say nothing of the test,
  * whatever the settings are now (Codex's review of 17 Nov 2026, finding 4, its re-review and its third review).
  */
+export function quickAnswerMisses(finding: ShownFinding): boolean {
+  return !finding.kept && (finding.challenge!==null ? finding.challenge.verdict==="pass" :
+    finding.shownBy==="quick_answer_test" && finding.shownTestVerdict==="pass");
+}
 function quickAnswerWords(finding: ShownFinding): string {
   if (finding.kept) return "";
-  if (finding.challenge !== null) {
-    return finding.challenge.verdict === "pass" ? `${QUICK_ANSWER_MISSES_IT} ` : `${SHOWN_AS_A_CHALLENGE} `;
-  }
-  return finding.shownBy === "quick_answer_test" && finding.shownTestVerdict === "pass" ? `${QUICK_ANSWER_MISSES_IT} ` : "";
+  if (quickAnswerMisses(finding)) return `${QUICK_ANSWER_MISSES_IT} `;
+  return finding.challenge !== null ? `${SHOWN_AS_A_CHALLENGE} ` : "";
 }
 
 /** The usual view a finding challenges, with its source's link, as a sentence. */
@@ -2176,7 +2182,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${text === undefined ? "" : readerSummaryNotices(finding, text).map(notice => html`<p class="error-line" role="note">${notice}</p>`)}${wideContext(tags)}
-${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).map(label=>html`<p><a href="${traditionsPath(label.section)}">${traditionSectionOf(label.section)?.label ?? label.section}</a>: ${label.tradition}</p>`)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>
@@ -2438,7 +2444,7 @@ ${view.failedSearches.enabled ? html`<option value="on" selected>On</option><opt
 ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/account/keep-full-call-log">
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
-<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
+<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. The full call log treats YouTube videos, channels, pages of results and tool receipts the same way as My research record. Search words stay. Turning this off deletes it.</p>
 ${view.learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this log. This covers the separate follow-up contribution, not ordinary questions or answers sent to other tool fields.</p>` : ""}
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
@@ -2561,7 +2567,10 @@ export function renderAtlasMessage(title: string, message: string, back: { href:
   });
 }
 
-export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "Please wait a minute before loading more Atlas pages."): string {
+export const ATLAS_FORM_NOT_SENT = "Nothing was sent. Go back in your browser; your text is usually still there.";
+
+export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "Please wait a minute before loading more Atlas pages.",
+  afterForm = false): string {
   return page({
     reader,
     path: null,
@@ -2569,7 +2578,7 @@ export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "
     title: "Too many requests | AskRigor Atlas",
     description: "Too many requests for Atlas pages.",
     body: html`<h1>Too many requests</h1>
-<p>${message}</p>`,
+<p>${message}${afterForm ? " " + ATLAS_FORM_NOT_SENT : ""}</p>`,
   });
 }
 

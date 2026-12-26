@@ -52,8 +52,10 @@ const DAY_MS = 86_400_000;
 const ENVELOPE_VERSION = "askrigor_shared_answer_v1";
 
 /** What the person is told before they confirm, and again in the result. */
-export const SHARED_ANSWER_KEPT = `AskRigor keeps this copy apart from your account, never public, only to make test ` +
-  `cases and fixes, for ${SHARED_ANSWER_RETENTION_DAYS} days; the code it gives you deletes it sooner.`;
+export const SHARED_ANSWER_KEPT = `AskRigor keeps this copy apart from your account for ${SHARED_ANSWER_RETENTION_DAYS} days; ` +
+  "the code it gives you deletes it sooner. It is never published. Only AskRigor's owner can open it, to make test " +
+  "cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, " +
+  "and what was opened can stay in that chat after AskRigor deletes its copy.";
 
 /** The final check's offer (runtime only; the published tool list stays fixed, owner answer 189a). */
 export const SHARE_OFFER = Object.freeze({

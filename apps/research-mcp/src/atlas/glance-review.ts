@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import {
   ATLAS_GLANCE_CLASSES,
   ATLAS_GLANCE_LIMITS,
@@ -120,7 +121,7 @@ export class AtlasGlanceReview {
         const rows = await this.deps.glance.inspect(request.glanceState ?? "proposed", undefined, 50,this.deps.readerPages === true);
         return { ok: true, outcome: "glance_rows_listed", text: (rows.length === 0 ? `No ${request.glanceState ?? "proposed"} rows.`
           : rows.map((row) => `${row.publicId} (${row.rowClass}, ${row.subcategoryKey}${row.namesAPerson ? ", names a person" : ""}): ` +
-            `${row.what}`).join("\n")) + (this.deps.readerPages ? "\n"+readerPlaceInstruction : ""), glance: { rows: rows.map(viewOf), changed: null } };
+            `${row.what}`).join("\n")) + (this.deps.readerPages ? "\n"+guidancePart(readerPlaceInstruction) : ""), glance: { rows: rows.map(viewOf), changed: null } };
       }
       case "show_glance_row":
       case "withdraw_glance_row": return await this.change(request);

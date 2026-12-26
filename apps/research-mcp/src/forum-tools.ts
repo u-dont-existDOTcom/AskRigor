@@ -196,7 +196,7 @@ export function registerForumTools(
       : "page_text" in data ? `Public page reading returned ${data.page_text?.length ?? 0} character(s)`
         : threadSummary(data as z.output<typeof readDataRuntime>);
     return successfulToolResult(`${summary}; access status ${data.access_state}.${reading}` +
-      (note ? ` ${note}` : "") + (signed === undefined ? "" : `\nresearch_receipt: ${signed}`) + `\n${guidance}`, content);
+      (note ? ` ${note}` : "") + (signed === undefined ? "" : `\nresearch_receipt: ${signed}`) + `\n${guidance}`, content, guidance, reading);
   };
   registrar.registerTool("read_forum_thread", {
     description: "First choice for reading a forum thread: one public forum page, or a Reddit thread with its comments and replies, with explicit access and continuation states. Sites that refuse stay refused; usernames are left out of Reddit results, and person marks one commenter in a thread.",

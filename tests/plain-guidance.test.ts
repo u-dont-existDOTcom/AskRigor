@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
 // word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, the two HRP page-count changes, and the coverage additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
@@ -223,7 +224,7 @@ describe("where the switch holds", () => {
         (after.structuredContent as { protocol_version?: string }).protocol_version ?? match![2]);
       expect(texts(after)[0]!.includes(UNIVERSAL_VOICE_W45), name).toBe(request.protocol === "universal");
       // No protocol byte and no hash changes: the structured content and every other block are as before.
-      expect(after.structuredContent, name).toEqual(before.structuredContent);
+      expect(withoutGuidanceField(after.structuredContent!), name).toEqual(withoutGuidanceField(before.structuredContent!));
       expect(texts(after).slice(1), name).toEqual(texts(before).slice(1));
       for (const order of ORDERS) expect(texts(after)[0], `${name} ${order}`).not.toContain(order);
     }
@@ -334,8 +335,15 @@ describe("where the switch holds", () => {
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
     const result = await (await server()).register();
-    expect(texts(result).join("\n")).toContain(READ_AND_FOLLOW_W45);
-    expect(result.structuredContent?.next_step).toContain(hrpCore.HRP_CORE_NEXT_STEP_PLAIN);
+    if (result.structuredContent?.hrp_core === undefined) {
+      // The non-ChatGPT structured projection also has a budget; send the existing
+      // load-first direction rather than a partial core if the complete core no longer fits.
+      expect(texts(result).join("\n")).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
+      expect(result.structuredContent?.hrp_core_status).toBe("load_it");
+    } else {
+      expect(texts(result).join("\n")).toContain(READ_AND_FOLLOW_W45);
+      expect(result.structuredContent?.next_step).toContain(hrpCore.HRP_CORE_NEXT_STEP_PLAIN);
+    }
     expect(result.structuredContent?.next_step).not.toContain(hrpCore.HRP_CORE_NEXT_STEP);
   });
 

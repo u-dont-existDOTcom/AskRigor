@@ -1,3 +1,4 @@
+import { guidancePart, guidanceField } from "./tool-result.js";
 import { FUNDING_INPUT_GUIDANCE, FUNDING_READING_POINTER } from "./study-funding.js";
 import { z } from "zod";
 
@@ -377,12 +378,12 @@ export function readingResultNote(when: string, reading: AnswerReading, finalChe
   // W55 point 4: the reading's bracket words (bracketWords), and the bracket's form.
   const say = `${when}, say "${bracketWords(reading)}" beside it in the answer, in the answer's language`;
   // Gemini's catalog has no finalize_research (11 Nov 2026, the review), so its sentence stops at the answer's words.
-  return !finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}, and give ` +
+  return guidancePart(!finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}, and give ` +
     "finalize_research, from its first call, an entry in later_inputs.source_reading as {source, reading, quote}: " +
     `source this study's id as key_sources gives it, reading ${reading}, and quote those words as answer_draft has ` +
     "them. The final check holds back an answer that cites this study as a key source without saying how it was " +
     `read. ${BRACKET_FORM} ` + (when === READING_RESULT_WHEN.fullText || when === READING_RESULT_WHEN.audit
-      ? FUNDING_INPUT_GUIDANCE : FUNDING_READING_POINTER);
+      ? FUNDING_INPUT_GUIDANCE : FUNDING_READING_POINTER));
 }
 
 /**
@@ -407,7 +408,7 @@ export const SOURCE_RESULT_WHEN = {
 
 /** The sentence of a result about a source that is not a key source: the words its bracket says, beside it. */
 export function sourceResultNote(when: string, words: string): string {
-  return `${when}, say "${words}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`;
+  return guidancePart(`${when}, say "${words}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
 }
 
 /**
@@ -745,15 +746,16 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
   const unrecorded = readings.filter(({ reading }) => reading === "not_looked_up");
   const each = unrecorded.length === 1 ? "it" : "each";
   return [
-    ...(read.length === 0 ? [] : [(afterKeySources ? "The answer also links studies that aren't key sources: say " +
+    ...(read.length === 0 ? [] : [guidancePart(afterKeySources ? "The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: "
       : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
-        "sources need no source_reading entry: ") +
+        "sources need no source_reading entry: ",
+      "For each study in `linked_reading` whose reading is recorded (excluding not_looked_up), say beside it how it was read, in the answer's language. These recorded non-key studies need no source_reading entry.") +
       read.map(({ name, reading }) => `${name}, "${bracketWords(reading as AnswerReading)}"`).join("; ") + "."]),
     ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
-      `say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
+      guidancePart(`say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
       `{source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ` +
-      `${OWN_READING_LIST}.`])
+      `${OWN_READING_LIST}.`, `For each study marked not_looked_up in ` + "`linked_reading`" + `, say beside it how you read it, marked "${OWN_ACCOUNT_WORDS}", and give it a later_inputs.source_reading entry {source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ${OWN_READING_LIST}.`)])
   ].join(" ") + ` ${BRACKET_FORM}`;
 }
 
@@ -782,9 +784,9 @@ export const STUDY_LINK_GUIDANCE = "Link each study by its doi.org or PubMed add
  * the reading's name for source_reading, and, for a reading AskRigor's receipts don't show, what they do show.
  */
 export function sourceReadingGuidance(readings: readonly SourceReadingCheck[]): string {
-  return "Say beside each study how it was read, in the answer's language, and give each in " +
+  return guidanceField("Say beside each study how it was read, in the answer's language, and give each in " +
     "later_inputs.source_reading as {source, reading, quote}: source its id as key_sources gives it, reading as named " +
-    "here, and quote those words, copied from answer_draft: " +
+    "here, and quote those words, copied from answer_draft: ", "source_reading") +
     readings.map(({ name, reading, shown, receipts, tool_read: toolRead }) =>
       `${name}, "${sourceReadingWords(reading, toolRead)}${shown || reading === "other_tool" ? "" : `, ${OWN_ACCOUNT_WORDS}`}" (${reading})` +
       (shown || reading === "other_tool" ? ""
