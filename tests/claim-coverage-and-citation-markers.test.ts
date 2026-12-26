@@ -109,6 +109,21 @@ function fixture(overrides: Partial<FinalizeResearchInput> & { later_inputs?: Re
 }
 
 describe("finalize_research (AskRigor#431)", () => {
+  it("notes a declared advisory-to-sponsorship mismatch without adding a blocking check", () => {
+    const sentence = "Cette vidéo est sponsorisée.";
+    const original = fixture({ answer_draft: fixture().answer_draft + "\n\n" + sentence + " [Source](https://example.org/team)" });
+    const control = finalizeResearch(original, { secret: SECRET, findings: "closed" });
+    const checked = finalizeResearch({ ...original, later_inputs: {
+      documentary_evidence: [{ source_relation: "creator_product_advisory", source_scope: "creator_other_business",
+        source_url: "https://example.org/team", source_quote: "Je conseille cette entreprise.",
+        answer_quote: sentence, answer_word: "sponsorisée", answer_relation: "outside_paid_placement",
+        answer_scope: "this_content" }],
+    } } as never, { secret: SECRET, findings: "closed" });
+    expect(checked.notes?.join("\n")).toContain("does not match a known source kind and scope");
+    expect(checked.next_steps.join("\n")).not.toContain("documentary_evidence");
+    expect(checked.status).toBe(control.status);
+  });
+
   it("keeps the newest list in each domain and requires distinct statuses even for the same video", () => {
     const original = fixture();
     const receipts = [...original.receipts, issueResearchReceipt("youtube_video_claims",

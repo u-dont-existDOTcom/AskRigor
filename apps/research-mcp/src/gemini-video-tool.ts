@@ -181,9 +181,11 @@ const SOURCE_NOTE =
   "Gemini's transcription and description of the video, not checked by AskRigor: Gemini can mishear words and " +
   "misplace times, so give each quote with its link for the person to check. Nothing here is evidence for or " +
   "against a claim. Gemini read the video only: read its description with get_youtube_video for affiliate links " +
-  "and products the creator sells. Commercial relationships stay distinct: own offerings are not outside " +
-  "sponsorships, and declined offers do not show payment. Older reports may lack relationship types or caveats; " +
-  "missing fields do not establish their absence.";
+  "and products the creator sells. Commercial relationships stay distinct: own offerings, advisory roles and study " +
+  "conflicts do not establish outside video sponsorship, and declined offers do not show payment. Older reports may " +
+  "lack relationship types, scopes, quotes or caveats; missing fields do not establish their absence. " +
+  "For an affirmative financial relationship claim, give finalize_research later_inputs.documentary_evidence: " +
+  "the source words and kind and scope, plus the exact answer quote and its relationship word, kind and scope.";
 const SPEND_GUIDANCE =
   "The zero-spend policy allows Gemini only with a key that has no billing (ASKRIGOR_GEMINI_BILLING=none). Check " +
   "the claims the person reports from the video with the other tools, and say the video itself was not read.";
