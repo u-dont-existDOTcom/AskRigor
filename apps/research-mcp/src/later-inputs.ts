@@ -524,7 +524,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // Atlas Release B (Fable's recheck): the owner's notice to acknowledge.
     claimSource: claimSourceInputSchema.optional().describe("record_claim_source: P-number, exact sentence and 1–4 sources " +
       "with fixed name, HTTPS link, place, confirming words and exact part; remove_claim_source: P-number and sentenceKey. " +
-      CLAIM_SOURCE_GUIDANCE + " list_claim_sources takes no claimSource."),
+      CLAIM_SOURCE_GUIDANCE + " list_claim_sources: omit claimSource for short rows; give publicationNumber for private detail, or copy the returned claimSourcePage.nextCall."),
     personNotice: personNoticeNumberSchema.optional()
       .describe("With ack_person_notice, which needs it: the notice's number, as list_person_notices gives it."),
   },
