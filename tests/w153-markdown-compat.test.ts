@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import MarkdownIt from "markdown-it";
-import footnote from "markdown-it-footnote";
 import { sourceLinkProse } from "../apps/research-mcp/src/source-link-prose.js";
 import { draftLinks } from "../apps/research-mcp/src/own-account-readings.js";
 import { visibleText } from "../apps/research-mcp/src/displayed-prose.js";
@@ -19,19 +17,32 @@ const samples: Record<string, string> = {
   imageAndRaw: "![https://example.org/alt](https://example.org/image.png) <img src=\"https://example.org/raw.png\" alt=\"https://example.org/raw-alt\"> <a href=\"https://example.org/raw-link\">Raw link</a>",
   scheme: "[bad](javascript:fixture) [encoded](java&#x73;cript:fixture) <a href=\"jav&#x61;script:fixture\">Bad raw link</a> [safe](https://example.org/safe)",
 };
-const render = new MarkdownIt({ html: true }).use(footnote);
-const gemini = new MarkdownIt({ linkify: true });
+// The old/new diagnostic strings are recorded in the W153 hosted evidence runs.
+const expectedLinks: Record<string, string[]> = {
+  ordinary: ["https://example.org/paper", "https://example.org/second"],
+  reference: ["https://example.org/paper"],
+  footnote: ["https://example.org/footnote"],
+  nestedFootnote: ["https://example.org/outer", "https://example.org/inner"],
+  nestedDefinition: ["https://example.org/nested"],
+  referenceContinuation: ["https://example.org/paper"],
+  malformedInline: ["https://example.org/paper"],
+  escapedDestination: ["https://example.org/a\\z", "https://example.org/a(b)"],
+  blockquoteContinuation: ["https://example.org/paper"],
+  unclosedHtml: ["https://example.org/paper"],
+  imageAndRaw: ["https://example.org/raw-link"],
+  scheme: ["https://example.org/safe"],
+};
 
 describe("W153 Markdown dependency comparison", () => {
-  it.each(Object.entries(samples))("records the same synthetic sample %s on each version", (name, sample) => {
+  it.each(Object.entries(samples))("preserves the actual source URLs for synthetic sample %s", (name, sample) => {
     const lines = sourceLinkProse(sample);
-    // HTML is a diagnostic string, never delivered as HTML or executed by this test.
-    const geminiTokens = gemini.parse(sample, {}).flatMap(token =>
-      (token.children ?? []).map(child => [child.type, child.content, child.attrGet("href"), child.attrGet("src")]));
-    console.info("W153_MARKDOWN " + JSON.stringify({
-      name, checkedLines: lines.map(visibleText), links: draftLinks(lines), parserHtml: render.render(sample), geminiTokens
-    }));
-    expect(Array.isArray(lines)).toBe(true);
+    expect(draftLinks(lines)).toEqual(expectedLinks[name]);
+    const prose = lines.map(visibleText);
+    if (name === "nestedDefinition") {
+      expect(prose).toContain("Before.");
+      expect(prose).toContain("After[2]. ↩︎");
+    }
+    if (name === "blockquoteContinuation") expect(prose).toContain("quote\n> literal source");
   });
 
   it("counts only actual web source links and not image attributes, hidden prose, script, or javascript targets", () => {

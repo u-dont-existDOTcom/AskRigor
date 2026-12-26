@@ -87,12 +87,9 @@ it("records byte-exact bodies from four SDK paths and the separate second reader
       "09f5962015593491955391fde5d7d55c6e9cfbad8e1d6d6bc6e958cb7e948910",
       "1f92938d1ef193305f31e80ddc115c2f9dc062c243cf8039b078fb8566f13171",
     ]);
-    for (const [i, name] of ["planner", "reviewer", "meaning", "person", "second"].entries()) {
-      const { body, path, workspace, beta } = requests[i]!;
-      expect(body).not.toContain(KEY);
-      console.info("W153_WIRE " + JSON.stringify({ name, path, workspace, beta, bytes: Buffer.byteLength(body),
-        sha256: createHash("sha256").update(body).digest("hex") }));
-    }
+    for (const { body } of requests) expect(body).not.toContain(KEY);
+    expect(requests.slice(0, 2).map(r => r.beta)).toEqual(Array(2).fill("server-side-fallback-2026-07-01"));
+    expect(requests.slice(2).map(r => r.beta)).toEqual([undefined, undefined, undefined]);
   } finally {
     vi.unstubAllGlobals();
     server.closeAllConnections();
