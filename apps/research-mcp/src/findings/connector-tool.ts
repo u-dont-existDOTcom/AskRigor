@@ -32,6 +32,13 @@ const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {
   invalid_request: "the request is not a findings card with its receipt",
 };
 
+const NOT_CHECKED_RECOVERY: Partial<Record<FindingsSaveReason, string>> = {
+  receipts_unavailable: "field: none; this server cannot verify receipts. Keep the answer without saving; do not retry until verification is available.",
+  receipt_invalid: "finalization_receipt is invalid. Use the valid receipt from the check of this exact card, or call finalize_research again with the card; save only the newly checked card and its receipt.",
+  card_not_in_receipt: "findings_card was not checked by that receipt. Call finalize_research with findings_card and save only the checked card with its finalization_receipt.",
+  invalid_request: "findings_card or finalization_receipt is invalid. Use the exact card and receipt from finalize_research and the person's consent; if that call still refuses, stop rather than repeating it.",
+};
+
 /** What the model and the user see after a save. */
 export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult {
   const parsed = findingsSaveResultSchema.safeParse(raw);
@@ -59,13 +66,16 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
         result,
         true,
       );
-    case "card_not_checked":
+    case "card_not_checked": {
+      const recovery = NOT_CHECKED_RECOVERY[result.reason_code ?? "invalid_request"];
+      if (recovery !== undefined) return receipt("Not saved: " + recovery, result, true);
       return receipt(
         `Not saved: ${NOT_CHECKED[result.reason_code ?? "invalid_request"] ?? NOT_CHECKED.invalid_request}. Save the ` +
           "card exactly as the last finalize_research call checked it, with the finalization_receipt it returned.",
         result,
         true,
       );
+    }
     // Owner answers 170 and 173: a card whose findings all rest on YouTube comments is not saved as a card; its
     // findings are held for the owner's review.
     case "youtube_findings_only":
@@ -94,10 +104,12 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
     default:
       return receipt(
         result.reason_code === "library_closed"
-          ? "Not saved: AskRigor's findings library is not open yet."
+          ? "Not saved: AskRigor's findings library is not open yet. field: none; keep the answer; do not retry until it opens."
           : result.reason_code === "research_account_required"
-            ? "Not saved: findings are saved only from a connected AskRigor research account."
-            : "Not saved: the findings library is unavailable right now.",
+            ? "Not saved: findings are saved only from a connected AskRigor research account. field: none; connect AskRigor and call manage_research_access with action inspect; follow its account instructions before saving."
+            : result.retryable
+              ? "Not saved: field: none; the findings library is temporarily unavailable. Retry later with the same checked findings_card and finalization_receipt; if expired, check again."
+              : "Not saved: field: none; the findings library is unavailable here. Keep the answer; do not retry until its service is available.",
         result,
         true,
       );

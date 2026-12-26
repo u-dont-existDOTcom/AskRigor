@@ -1,4 +1,4 @@
-import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
+import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -85,7 +85,7 @@ import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLA
 import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
-import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
+import { askedText, BALANCE_FORM, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
 import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP,
   FIRST_LOOK_URGENT_NEXT_STEP, firstLookGuidance, firstLookUrgentGuidance, type FirstLookDraft } from "./first-look.js";
@@ -891,7 +891,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
+    registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceFirstId?: string; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -1713,7 +1713,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt });
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
@@ -2049,6 +2049,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (error instanceof ResearchAccessError && error.code === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
         return recordRevokeWarning(options.service.accountKeyForSubject(auth.subject));
       }
+      if (input.action === "plan_research" && !(error instanceof ResearchAccessError)) {
+        return accessError("invalid_request", "plan_research could not return a usable menu; field: none identified. " +
+          "If the service is available, try again once with the same researchMenu and receipt. If it still refuses, " +
+          "stop repeating the call and tell the person that the research plan is unavailable.");
+      }
       return mappedAccessError(error);
     }
   };
@@ -2200,7 +2205,7 @@ async function plainAnswerAccount(
  * and a binding to the account, with the receipt's issue time and order. The receipt holds no text of the plain answer,
  * goes back to the client and is never stored; the text and its claims are not kept.
  */
-const BALANCED_READING = "Apply when a person, in any language, is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it. Not for lookups or mechanism questions, or when the person limits the answer, though a serious known harm is still named in one line; urgent action comes first. Before searching, list the outcomes that would matter to that person, wanted and unwanted, soon and years later, including death, serious illness and daily function from any cause: a study's main endpoint does not set the list. Give the unwanted outcomes their own searches, read at least to the same depth (key sources on each side read at the same level, full text or abstract, not the same number of sources) and with the same rigor as the wanted ones, using the designs that can detect them, and search the main other options, doing nothing or usual care included, by name, for both their benefits and their harms (DoseRouteFormContextComparator, OtherOptionsAreNotEvidenceAgainst). Look for harms where they are recorded, since journal reports of trials often leave them out: registry result tables, regulators' reviews and labels, longer and observational studies, and people's reports; say which you reached. For each side say how it was measured, in how many people, for how long and against what, and what the evidence could not have detected (UnknownIsNotZero). Set benefit beside harm as absolute numbers, each with its severity, and net them only for the same group and period; if the evidence has them only for different groups or periods, label each and do not net them (NNTAndNNH). Say which side rests on thinner evidence and whether it was studied less or searched less here. Equal depth is not equal weight: each side keeps the weight its evidence earns (UncertaintyIsNotSymmetry, HarmWarningCalibration). This orders the evidence; it adds no recommendation.\n\nWith finalize_research, declare later_inputs.balance.";
+const BALANCED_READING = "Apply when a person, in any language, is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it. Not for lookups or mechanism questions, or when the person limits the answer, though a serious known harm is still named in one line; urgent action comes first. Before searching, list the outcomes that would matter to that person, wanted and unwanted, soon and years later, including death, serious illness and daily function from any cause: a study's main endpoint does not set the list. Give the unwanted outcomes their own searches, read at least to the same depth (key sources on each side read at the same level, full text or abstract, not the same number of sources) and with the same rigor as the wanted ones, using the designs that can detect them, and search the main other options, doing nothing or usual care included, by name, for both their benefits and their harms (DoseRouteFormContextComparator, OtherOptionsAreNotEvidenceAgainst). Look for harms where they are recorded, since journal reports of trials often leave them out: registry result tables, regulators' reviews and labels, longer and observational studies, and people's reports; say which you reached. For each side say how it was measured, in how many people, for how long and against what, and what the evidence could not have detected (UnknownIsNotZero). Set benefit beside harm as absolute numbers, each with its severity, and net them only for the same group and period; if the evidence has them only for different groups or periods, label each and do not net them (NNTAndNNH). Say which side rests on thinner evidence and whether it was studied less or searched less here. Equal depth is not equal weight: each side keeps the weight its evidence earns (UncertaintyIsNotSymmetry, HarmWarningCalibration). This orders the evidence; it adds no recommendation.\n\nWith finalize_research, declare " + BALANCE_FORM;
 
 async function registerPlainAnswer(
   service: ResearchContributorAccessService,
@@ -2243,7 +2248,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
-  source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined },
+  source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined; id?: string | undefined },
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2344,6 +2349,8 @@ async function registerPlainAnswer(
   // Owner answer 412a: HRP's core, and whether the AI says this conversation holds it, before the receipts below.
   const core = hrp === undefined ? undefined : await Promise.resolve().then(hrp.read).catch(() => undefined);
   const coreHeld = core !== undefined && holdsHrpCore(hrp!.held, core);
+  const sourceFirstId = before !== "supplied" ? undefined : submission !== undefined ? prior?.sourceFirstId
+    : source?.declaration === "supplied" ? sourceFirstIdDigest(source.id) : previous?.sourceFirstId;
   const claimsSigned: ResearchReceiptClaims = {
     claims: plainAnswer.claims.map(plainAnswerClaimDigest),
     text: createHash("sha256").update(plainAnswer.text, "utf8").digest("hex"),
@@ -2353,6 +2360,7 @@ async function registerPlainAnswer(
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(before === undefined ? {} : { source_before: before }),
+    ...(sourceFirstId === undefined ? {} : { source_first_id: sourceFirstId }),
     ...(sourceResult === undefined ? {} : { source_result: sourceResult }),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),

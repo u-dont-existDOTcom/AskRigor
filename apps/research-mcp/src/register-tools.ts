@@ -2739,7 +2739,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result, source_first_id } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2748,6 +2748,8 @@ function defineResearchOperations(
                 ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
                   { originalOrder: Number(verified.claims.original_order) } : {}),
                 ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_before === "supplied" && typeof source_first_id === "string" && /^[a-f0-9]{64}$/u.test(source_first_id)
+                  ? { sourceFirstId: source_first_id } : {}),
                 ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
                   source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
                 ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
@@ -3369,6 +3371,8 @@ function defineResearchOperations(
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
+        ...(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled !== true
+          ? { legacyMalformedInput: true } : {}),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
@@ -5657,7 +5661,7 @@ function decisionMapForCall(options: RegisterToolsOptions, extra: ResearchOperat
   return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
-async function invokeOpenFullTextMcp(
+export async function invokeOpenFullTextMcp(
   operationId: string,
   body: unknown,
   runtime?: AcquireOpenFullTextRuntime,
@@ -5730,6 +5734,23 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") {
+      const acquire = operationId === "acquire_open_full_text";
+      if (code === "action_input_invalid") {
+        const parsed = (acquire ? acquireOpenFullTextActionInputSchema : continueOpenFullTextActionInputSchema).safeParse(body);
+        const fields = parsed.success ? "request" : [...new Set(parsed.error.issues.map(({ path }) =>
+          path.length === 0 ? "request" : path.map(String).join(".")))].slice(0, 5).join(", ");
+        const correction = acquire
+          ? "Call acquire_open_full_text with a real doi, pmcid or pmid and only valid public candidate declarations."
+          : "Call continue_open_full_text with the exact document_handle returned by a successful acquisition.";
+        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${correction}` }],
+          _meta: { "askrigor/errorCode": code } };
+      }
+      if (code === "open_full_text_handle_invalid_or_expired") {
+        return { isError: true, content: [{ type: "text", text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle." }],
+          _meta: { "askrigor/errorCode": code } };
+      }
+    }
     if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
       return { isError: true, content: [{ type: "text",
         text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],

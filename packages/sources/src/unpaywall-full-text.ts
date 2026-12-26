@@ -31,7 +31,7 @@ import {
 } from "./unpaywall.js";
 
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { admitFullText, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
+import { articleIdentityDiagnostic, admitFullText, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
 const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
@@ -65,6 +65,7 @@ export interface UnpaywallFullTextData {
   }>;
   document_index?: AuditableDocumentIndex;
   access_boundary?: string;
+  identity_diagnostics?: string[];
   acquisition_state?: AcquisitionState;
   identity?: FrozenArticleIdentity;
 }
@@ -129,6 +130,7 @@ export async function acquireUnpaywallFullText(
 
   const attempts: UnpaywallFullTextData["attempted_locations"] = [];
   let observedState: AcquisitionState = "IDENTITY_MISMATCH";
+  const identityDiagnostics: string[] = [];
   for (const location of locations.slice(0, 5)) {
     const url = location.pdf_url ?? location.candidate_full_text_url!;
     let fetched: FetchedDiscoveredDocument;
@@ -149,6 +151,7 @@ export async function acquireUnpaywallFullText(
         title: identity.title,
         identity,
         onInspection: (admission) => { inspection = admission; },
+        onIdentityLimit: (note) => { identityDiagnostics.push(note); },
         version: location.version,
         canonicalUrl: fetched.finalUrl,
         bytes: fetched.bytes
@@ -205,13 +208,15 @@ export async function acquireUnpaywallFullText(
     }
   }
 
-  return unavailable(
+  const result = unavailable(
     doi,
     resolution.access_status,
     attempts,
     "Open copies were discovered, but none passed bounded retrieval, PDF extraction, identity and full-text admission. Their unseen contents were not treated as evidence.",
     attempts.some(({ result }) => result === "fetch_failed" || result === "extraction_failed" || result === "not_pdf") ? "PROVIDER_UNAVAILABLE" : observedState, identity, publicBasis
   );
+  if (identityDiagnostics.length > 0) result.data.identity_diagnostics = identityDiagnostics;
+  return result;
 }
 
 interface ExtractPdfInput {
@@ -283,7 +288,11 @@ export async function extractAuditablePdf(
         }
       }
     }
-    if (identity === undefined) return undefined;
+    if (identity === undefined) {
+      input.onIdentityLimit?.(articleIdentityDiagnostic(input.identity ?? { doi: input.doi, title: input.title },
+        frontPages, undefined, { pdf: true }));
+      return undefined;
+    }
     input.onIdentity?.(identity);
     let indexed = indexPdfText(pageTexts.map((text, i) => ({ text, pageNumber: i + 1 })));
     if (indexed.blocks.length === 0) return undefined;

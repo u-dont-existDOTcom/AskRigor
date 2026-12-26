@@ -672,6 +672,27 @@ describe("the findings actions' calls", () => {
       finding: 1, cardSha256: shown.structured.card.cardSha256, reviewerRole: "primary" }).success).toBe(false);
   });
 
+  it("W74 reports an uncertain Atlas write and inspects the actual decision before any repeat", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save(DOI_CARD);
+    const decide = h.review.decide.bind(h.review);
+    const spy = vi.spyOn(h.review, "decide").mockImplementationOnce(async (request) => {
+      await decide(request);
+      throw new Error("synthetic response lost after write");
+    });
+    const result = await h.call({ action: "reject_finding", card: "ARF-0042", finding: 1, reason: "Synthetic rejection." });
+    console.log("W74 Atlas uncertain bytes", Buffer.byteLength(JSON.stringify(result)));
+    expect(result.structured.error.code).toBe("review_service_unavailable");
+    expect(result.text).toContain("unknown whether a change was recorded");
+    expect(result.text).toContain("inspect_finding");
+    expect(result.text).not.toContain("nothing was recorded");
+    const next = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
+    expect(next.structured.ok).toBe(true);
+    expect(JSON.stringify(next)).toContain("rejected");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
     const closed = harness({ enabled: false });
     const unconfigured = harness({ configured: false });
