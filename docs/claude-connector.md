@@ -38,12 +38,14 @@ JSON mirror does not repeat that array; canonical protocol bytes still come last
 as before. Saved preferences and the size-limit fallback are directions too. The array is for delivery, not a signed
 claim or a second stored copy in the research record or full call log.
 
-The W140 source inventory is a change-review guard, paired with hosted deterministic probes: it does not infer
-instructions by their words. Source/provider content, user quotations, status/count summaries and signed record fields
+The W140 inventory checks actual successful tool text on all four catalogs, a fixture research sequence,
+a blocked check, a menu that asks first and a first look. Any line not represented in a structured value or declared
+as guidance must be listed by its words with a reason; a forgotten direction fails by its words, not a file hash. Source/provider content, user quotations, status/count summaries and signed record fields
 are not declared as guidance. Deliberate exceptions to exact textual parity are location-specific directions
 (`PROTOCOL_PAGE_IN_TEXT`, `PROTOCOL_PAGE_IN_STRUCTURED_CONTENT`, and the HRP core's text-versus-structured locator)
 and renderings that already have a separate structured form (menu, correction examples, receipt and source fields).
-SDK input-validation errors before any tool handler and the ChatGPT Actions adapter are not rewritten. Error results never carry the delivery array: the coordinator verified that Claude Code 2.1.358 gives the model the text half of errors, including the existing JSON mirror when present. The test
+SDK input-validation errors before any tool handler and the ChatGPT Actions adapter are not rewritten. Error results
+never carry the delivery array: the coordinator verified that Claude Code 2.1.358 gives the model the text half of errors, including the existing JSON mirror when present. The test
 fixtures and the frozen lists are not a fresh test of any consumer application's model behavior.
 
 ## Auth0 (owner, once)

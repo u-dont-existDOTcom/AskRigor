@@ -180,6 +180,19 @@ export function withGuidance(result: CallToolResult, ...directions: (string | un
   return { ...result, content };
 }
 
+/** Observe the original result and matching source declarations at the real delivery boundary.
+ * Used by the deterministic inventory test; no observation or extra allocation on normal calls. */
+type GuidanceInventoryObserver = (tool: string, result: CallToolResult, declared: readonly string[]) => void;
+const inventoryObserver = new AsyncLocalStorage<GuidanceInventoryObserver>();
+export function withGuidanceInventory<T>(observe: GuidanceInventoryObserver, call: () => T): T {
+  return inventoryObserver.run(observe, call);
+}
+function matchingDeclarations(result: CallToolResult): string[] {
+  return result.content.flatMap(block => block.type !== "text" ? [] :
+    [...new Set([...(declaredGuidance.get(block) ?? []), ...(guidanceScope.getStore()?.parts.keys() ?? [])])]
+      .map(value => value.trim()).filter(value => value && block.text.includes(value)));
+}
+
 /** The only comparison is exact presence of a declared sentence in the actual result.
  * Never segment arbitrary source or user text. */
 const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
@@ -325,8 +338,12 @@ export function forTextClients<Input, Extra>(
   recording?: CallRecordingOptions,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
-  return async (input, extra) => guidanceScope.run({ parts: new Map(), chatGpt: isChatGptCall(extra) }, async () =>
-    resultForClient(tool, await recorded(input, extra), isChatGptCall(extra)));
+  return async (input, extra) => guidanceScope.run({ parts: new Map(), chatGpt: isChatGptCall(extra) }, async () => {
+    const raw = await recorded(input, extra);
+    const observe = inventoryObserver.getStore();
+    if (observe !== undefined) observe(tool, raw, matchingDeclarations(raw));
+    return resultForClient(tool, raw, isChatGptCall(extra));
+  });
 }
 
 export function successfulToolResult(

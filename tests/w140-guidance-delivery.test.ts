@@ -4,14 +4,14 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   InMemoryResearchCallRecordStore, InMemoryResearchContributorAccessStore,
   ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION, DEFAULT_ANSWER_PREFERENCES
 } from "@askrigor/evidence-repository";
 import {
   guidancePart, guidanceField, guidanceText, forTextClients, withoutGuidanceField, withoutDeliveryGuidance,
-  resultForClient, PROTOCOL_PAGE_IN_TEXT, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT
+  resultForClient, withGuidanceInventory, PROTOCOL_PAGE_IN_TEXT, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT
 } from "../apps/research-mcp/src/tool-result.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-limits.js";
@@ -27,21 +27,66 @@ const added = (result: CallToolResult) => result.structuredContent?.ai_guidance 
 const size = (result: CallToolResult) => bytes(result) - bytes(withoutDeliveryGuidance(result));
 const chatGpt = { _meta: { "openai/locale": "en-US" } };
 
+// The exception list contains exact observed residual words with numbers normalized, and a reason for each.
+const uncovered = new Map<string, Set<string>>();
+const inventorySentences = new Intl.Segmenter("en", { granularity: "sentence" });
+function uncoveredLines(raw: CallToolResult, declared: readonly string[]): string[] {
+  if (raw.isError) return []; // Claude Code gives errors' original text to its model.
+  const values: string[] = [];
+  function visit(value: unknown): void {
+    if (typeof value === "string" && value.trim()) values.push(value.trim());
+    else if (value !== null && typeof value === "object") Object.values(value).forEach(visit);
+  }
+  visit(raw.structuredContent);
+  const spans = [...new Set([...declared, ...values.filter(value => value.length >= 8)])]
+    .sort((a, b) => b.length - a.length);
+  return text(raw).flatMap(block => {
+    // Keep boundaries: adjoining undeclared words must not become a fabricated sentence.
+    const residual = spans.reduce((rest, span) => rest.replaceAll(span, "\n"), block);
+    return residual.split("\n").flatMap(line => [...inventorySentences.segment(line)].map(({ segment }) => segment.trim()))
+      .filter(line => line && !values.some(value => value.includes(line)))
+      .map(line => line.replace(/\d+(?:[.,:/-]\d+)*/gu, "#").replace(/\s+/gu, " ").replace(/^[\s;,.:()[\]-]+|[\s;,.:()[\]-]+$/gu, ""))
+      .filter(line => /\p{L}/u.test(line));
+  });
+}
+async function inventoried(label: string, call: () => Promise<CallToolResult>): Promise<CallToolResult> {
+  let observed = false;
+  const result = await withGuidanceInventory((tool, raw, declared) => {
+    observed = true;
+    for (const line of uncoveredLines(raw, declared)) {
+      if (!uncovered.has(line)) uncovered.set(line, new Set());
+      uncovered.get(line)!.add(label + "/" + tool);
+    }
+  }, call);
+  // SDK input validation may refuse before entering a result producer, but not a successful call.
+  if (!result.isError) expect(observed, `No inventory observation for ${label}`).toBe(true);
+  checkDelivery(result);
+  return result;
+}
+afterAll(async () => {
+  const exceptions = JSON.parse(await readFile(new URL("fixtures/w140-guidance-inventory.json", import.meta.url), "utf8")) as Record<string, string>;
+  const missing = [...uncovered].filter(([line]) => !Object.hasOwn(exceptions, line))
+    .map(([line, tools]) => ({ line, tools: [...tools] }));
+  console.log("W140_UNCOVERED " + JSON.stringify(missing));
+  expect(missing, "Text in no structured value and not declared as guidance (review its actual words)").toEqual([]);
+  for (const [line, reason] of Object.entries(exceptions)) expect(reason.trim(), line).not.toBe("");
+});
+
 function checkDelivery(result: CallToolResult) {
   const directions = added(result) ?? [];
-  if (result.isError) expect(directions).toEqual([]);
+  if (result.isError) expect.soft(directions).toEqual([]);
   const old = withoutGuidanceField(result.structuredContent ?? {});
   for (const direction of directions) {
-    expect(direction, "direction must start with a capital or quote").toMatch(/^[\p{Lu}"'“‘]/u);
-    expect(direction, "direction must not end with an empty colon").not.toMatch(/:\s*$/u);
+    expect.soft(direction, "direction must start with a capital or quote").toMatch(/^[\p{Lu}"'“‘]/u);
+    expect.soft(direction, "direction must not end with an empty colon").not.toMatch(/:\s*$/u);
     for (const [, path] of direction.matchAll(/`([a-zA-Z_][a-zA-Z_0-9.]*)`/gu)) {
       const value = path!.split(".").reduce<unknown>((parent, key) =>
         parent !== null && typeof parent === "object" ? (parent as Record<string, unknown>)[key] : undefined, old);
-      expect(value, `Missing field ${path} in direction: ${direction}`).toBeDefined();
+      expect.soft(value, `Missing field ${path} in direction: ${direction}`).toBeDefined();
     }
-    expect(JSON.stringify(old)).not.toContain(JSON.stringify(direction));
+    expect.soft(JSON.stringify(old)).not.toContain(JSON.stringify(direction));
   }
-  expect(new Set(directions).size).toBe(directions.length);
+  expect.soft(new Set(directions).size).toBe(directions.length);
 }
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -150,8 +195,8 @@ describe("W140 delivery invariants", () => {
             : tool.name === "get_protocol_manifest" || tool.name === "verify_protocol_integrity" ? { protocol: "hrp" }
             : tool.name === "manage_research_access" ? { action: "inspect" } : {};
           // Empty requests are deliberate error-boundary probes, never paid or provider requests.
-          const result = await client.callTool({ name: tool.name, arguments: args }) as CallToolResult;
-          checkDelivery(result);
+          const result = await inventoried(surface + "/" + tool.name, async () =>
+            await client.callTool({ name: tool.name, arguments: args }) as CallToolResult);
           report[surface]![tool.name] = size(result);
         }
         expect(Object.keys(report[surface]!)).toHaveLength(tools.length);
@@ -223,13 +268,13 @@ describe("W140 delivery invariants", () => {
     const receipts: string[] = [];
     let finalStatus: unknown;
     for (const [tool, args] of calls) {
-      const result = await handlers.get(tool)!(tool === "finalize_research" ? { ...args, receipts } : args, extra);
+      const result = await inventoried("sequence/" + tool, () =>
+        handlers.get(tool)!(tool === "finalize_research" ? { ...args, receipts } : args, extra));
       if (typeof result.structuredContent?.research_receipt === "string") receipts.push(result.structuredContent.research_receipt);
       if (tool === "finalize_research") {
         finalStatus = result.structuredContent?.status;
         expect(added(result)?.join(" ")).toMatch(/HRP [^,]+, Universal [^,]+, server build /u);
       }
-      checkDelivery(result);
       report.push({ tool, bytes: size(result), guidance: added(result) ?? [] });
       if (tool === "manage_research_access" && args.action === "inspect") {
         expect(result.isError).not.toBe(true);
@@ -243,6 +288,41 @@ describe("W140 delivery invariants", () => {
         expect(text(ordinary).filter(line => line.startsWith("AskRigor answer preferences."))).toHaveLength(1);
       }
     }
+    const blocked = await inventoried("not_ready", () => handlers.get("finalize_research")!({
+      ...calls.at(-1)![1], receipts, answer_draft: undefined
+    }, extra));
+    expect(blocked.structuredContent?.status).toBe("not_ready");
+
+    const registered = await handlers.get("manage_research_access")!(calls[4]![1], extra);
+    const ask = await inventoried("plan_ask", () => handlers.get("manage_research_access")!({
+      action: "plan_research", later_inputs: { researchMenu: {
+        research_target: "Arithmetic example", plain_answer_receipt: registered.structuredContent?.research_receipt,
+        steering_choice: "Which arithmetic convention do you mean?",
+        tasks: [{ task: "Read a reference for the convention", kind: "full_text", could_change: "conclusion" }]
+      } }
+    }, extra));
+    expect(ask.structuredContent?.researchMenu).toMatchObject({ next: "ask" });
+
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "off");
+    registerTools({ registerTool: (name: string, _config: unknown, execute: (input: Record<string, unknown>, extra?: unknown) => Promise<CallToolResult>) => {
+      handlers.set(name, execute);
+    } } as unknown as McpServer, { ...options, researchPlanner: {
+      enabled: true, lane: async () => undefined,
+      plan: async () => ({ cached: false, costUsd: 0, milliseconds: 1, planning: { status: "planned", plan: {
+        about: "A fixture person's throat pain.", steering_choice: "none", tasks: [], lane: "first_look",
+        searches: 0, goOn: false, firstLook: { urgentNow: false, dangerSigns: [
+          { sign: "Unable to swallow saliva", how_soon: "now", where: "emergency services" }
+        ], questions: [{ question: "When did the pain start?", would_change: "whether it is new" }], sources: [] }
+      } } }),
+    } });
+    const look = await inventoried("first_look", () => handlers.get("manage_research_access")!({
+      action: "register_plain_answer", plainAnswer: {
+        researchTarget: "Causes of a sore throat", text: "The cause is unclear.", claims: ["The cause is unclear."]
+      }, later_inputs: { asked: "My throat hurts. What could be happening?" }
+    }, extra));
+    expect(look.structuredContent?.research_plan).toMatchObject({ lane: "first_look" });
+
     console.log("W140_FIXTURE_SEQUENCE " + JSON.stringify({ total: report.reduce((sum, row) => sum + row.bytes, 0),
       finalStatus, receipts: receipts.length, calls: report.map(({ tool, bytes: growth }) => ({ tool, bytes: growth })) }));
     expect(receipts.length, "the registration and research fixture must produce signed receipts").toBeGreaterThanOrEqual(2);
@@ -250,27 +330,8 @@ describe("W140 delivery invariants", () => {
   }, 60_000);
 });
 
-// Every source constructing a text result, and the named helpers that construct its directions, is part of
-// the review inventory. A new or changed source fails even when its new direction forgot its declaration.
-// This is deliberately not a language/keyword classifier: a human reviews the exact changed source.
-// The runtime assertions above independently test representative actual directions and serialization.
-it("requires an explicit inventory review of any changed or new result producer", async () => {
-  const { readdir } = await import("node:fs/promises");
-  const root = new URL("../apps/research-mcp/src/", import.meta.url);
-  const inventory = JSON.parse(await readFile(new URL("fixtures/w140-guidance-inventory.json", import.meta.url), "utf8")) as Record<string, string>;
-  const matched: Record<string, string> = {};
-  async function visit(directory: URL, prefix = "") {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const name = prefix + entry.name;
-      if (entry.isDirectory()) await visit(new URL(entry.name + "/", directory), name + "/");
-      else if (entry.name.endsWith(".ts")) {
-        const content = await readFile(new URL(entry.name, directory), "utf8");
-        if (Object.hasOwn(inventory, name) || /type:\s*"text"|successfulToolResult\(|guidanceText\(|guidancePart\(/u.test(content)) {
-          matched[name] = sha256(content);
-        }
-      }
-    }
-  }
-  await visit(root);
-  expect(matched, "A result producer changed: audit its authored directions and update the reviewed inventory.").toEqual(inventory);
+it("reports a forgotten sentence by its words, including when appended to a declared one", () => {
+  const raw = { content: [{ type: "text" as const, text: "Use the saved field. A forgotten sentence tells the AI to wait." }],
+    structuredContent: { field: "Use the saved field." } };
+  expect(uncoveredLines(raw, ["Use the saved field."])).toEqual(["A forgotten sentence tells the AI to wait"]);
 });
