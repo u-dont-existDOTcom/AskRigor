@@ -1,4 +1,4 @@
-import { continuationMarker, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { continuationMarker, hasStoredResearchInputMarker, type ResearchRecordStep } from "@askrigor/evidence-repository";
 import { CONTINUATION_TOKEN_LINE, readableResearchStep, YOUTUBE_RECORD_RESULT_LINE } from "./research-record-result-view.js";
 import { researchRecordNote } from "../research-record-note.js";
 
@@ -78,6 +78,7 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
   return {
     searches, source, question, researchId, notePreviewEnd: previewEnd,
     ...(continuationMarker(step.tool, args) ? { tokenNotice: CONTINUATION_TOKEN_LINE } : {}),
+    ...(hasStoredResearchInputMarker(args) ? { inputNotice: "Fingerprints in saved inputs cannot be used to repeat the original tool call." } : {}),
     ...(omitted ? { resultNotice: YOUTUBE_RECORD_RESULT_LINE, errorCode: view.errorCode } : {}),
     note: note === undefined ? null : { ...stamp, text: note },
     draft: draft === null ? null : { ...stamp, text: draft },
@@ -136,6 +137,7 @@ export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: numb
   if (report.resultNotice !== undefined) {
     if (step.cut) lines.push("Only part of this call was saved.");
     if (report.tokenNotice) lines.push(report.tokenNotice);
+    if (report.inputNotice) lines.push(report.inputNotice);
     lines.push(report.resultNotice);
     if (report.errorCode !== undefined) lines.push(quoted("Error code", report.errorCode));
   } else if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
