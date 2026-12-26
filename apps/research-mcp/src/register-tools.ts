@@ -2548,6 +2548,12 @@ function defineResearchOperations(
       } finally {
         releaseLongSlot?.();
       }
+      if (options.mcpSurface === "/mcp/gemini" && result.next_call !== undefined && "later_inputs" in result.next_call) {
+        const { later_inputs, ...next } = result.next_call;
+        const run = (extra as ResearchOperationExtra | undefined)?.geminiRunForNextCall;
+        result = { ...result, next_call: { ...next, comment_search_words: later_inputs.comment_search_words,
+          ...(run === undefined ? {} : { run }) } };
+      }
       // The reminders come once the audit's comments can be used, not on its continuation pages or a failure.
       const usable = result.receipt.completion_state !== "incomplete" && result.receipt.synthesis_lock === "pass";
       const reminders = !usable ? "" : ` ${communityResearchReminder}` +
@@ -6258,7 +6264,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
     });
     const result = await execute(args, tool === "load_protocol"
       ? { ...extra, geminiProtocolPage: (page) => { protocol = page; } }
-      : { ...extra, geminiResultBytes: (candidate) => {
+      : { ...extra, ...(typeof token === "string" ? { geminiRunForNextCall: token } : {}), geminiResultBytes: (candidate) => {
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
         const reminderBytes = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
@@ -6922,8 +6928,8 @@ const TARGET_CONTINUATION_FALLBACK_NOTE = " The full next call did not fit: send
 function targetedCommentText(result: { targeted_comments?: YoutubeVideoCommunityAuditOutput["targeted_comments"] }): string {
   const target = result.targeted_comments;
   if (target === undefined) return "";
-  if (target.status === "not_searched") return " " + target.note + " " + TARGETED_WORDS_GUIDANCE;
-  return ` ${target.note} ${target.matched} matched; ${target.shown} shown in targeted_comments. ${TARGETED_GUIDANCE}`;
+  if (target.status === "not_searched") return " " + target.note + " " + target.guidance;
+  return ` ${target.note} ${target.readable_inspected} readable records inspected; ${target.matched} matched; ${target.shown} shown in targeted_comments. ${TARGETED_GUIDANCE}`;
 }
 
 function youtubeVideoCommunityAuditFailure(
@@ -6967,7 +6973,7 @@ function youtubeVideoCommunityAuditFailure(
   return youtubeVideoCommunityAuditOutputSchema.parse({
     provider: "youtube",
     record_type: "youtube_video_community_audit",
-    targeted_comments: parsed.comment_search_words === undefined ? unsearchedComments() : { status: "not_searched", note: "This step failed before its comments could be searched." },
+    targeted_comments: parsed.comment_search_words === undefined ? unsearchedComments() : { status: "not_searched", note: "This step failed before its comments could be searched.", guidance: TARGETED_WORDS_GUIDANCE },
     retrieved_at: new Date().toISOString(),
     video_id: videoId,
     canonical_url: `https://www.youtube.com/watch?v=${videoId}`,

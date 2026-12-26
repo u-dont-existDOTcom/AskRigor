@@ -4,8 +4,8 @@ import { z } from "zod";
 import { rankYoutubeCommentIdentifier } from "./youtube-audit-continuation.js";
 
 export const TARGETED_WORDS_GUIDANCE =
-  "When a particular experience matters, give a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.";
-export const VIDEO_PEOPLE_GUIDANCE = "Count people, not comments; leave out promotion and jokes. One person's repeated reports count once within this video. Where author identity is unavailable, do not assume the comments came from different people.";
+  "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.";
+export const VIDEO_PEOPLE_GUIDANCE = "Count people, not comments; leave out promotion and jokes. One person's repeated reports count once within this video. A missing channel identity gives a separate key per comment, so different keys alone do not prove different people.";
 export const TARGETED_GUIDANCE =
   "This list was searched for on purpose. Use it for individual leads, never a share, direction, or how common an experience is. Count people, not comments; leave out promotion and jokes. Group by the author key within this video; without a channel identity, independence is unknown. An excerpt does not show the rest of that comment.";
 export const TARGETED_MAX_BYTES = 8_000;
@@ -26,7 +26,7 @@ const searchedSchema = z.object({
   matches: z.array(targetRowSchema).max(TARGETED_MAX_ROWS)
 }).strict();
 export const targetedCommentResultSchema = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("not_searched"), note: z.enum(["The comments of this step were not searched for any words.", "This step failed before its comments could be searched."]) }).strict(),
+  z.object({ status: z.literal("not_searched"), note: z.enum(["The comments of this step were not searched for any words.", "This step failed before its comments could be searched."]), guidance: z.literal(TARGETED_WORDS_GUIDANCE) }).strict(),
   searchedSchema
 ]);
 export type TargetedCommentResult = z.output<typeof targetedCommentResultSchema>;
@@ -34,7 +34,7 @@ type Searched = z.output<typeof searchedSchema>;
 type Row = z.output<typeof targetRowSchema>;
 
 export const unsearchedComments = (): TargetedCommentResult => ({
-  status: "not_searched", note: "The comments of this step were not searched for any words."
+  status: "not_searched", note: "The comments of this step were not searched for any words.", guidance: TARGETED_WORDS_GUIDANCE
 });
 
 const normalize = (text: string) => text.normalize("NFC").toLowerCase();

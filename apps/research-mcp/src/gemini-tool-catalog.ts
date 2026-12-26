@@ -108,6 +108,7 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   const fullTools = operations.map(({ name, description, publishedInputSchema, annotations }) => {
     const inputSchema = withoutInputs(geminiCompatibleInputSchema(name, publishedInputSchema, finalCheck), [
       ...(FINALIZATION_ONLY_INPUTS[name] ?? []), ...(finalCheck ? ["later_inputs"] : []),
+      ...(name === "audit_youtube_video_community" ? ["comment_search_words"] : []),
     ]);
     if (finalCheck && isGeminiRunTool(name)) {
       inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), run: { type: "string" } };

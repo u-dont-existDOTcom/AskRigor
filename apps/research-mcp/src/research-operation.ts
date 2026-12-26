@@ -12,6 +12,8 @@ export interface ResearchOperationExtra {
   geminiProtocolPage?: (page: ProtocolEvidence) => void;
   /** Size of a candidate client result including its run receipt. */
   geminiResultBytes?: (result: CallToolResult) => number;
+  /** Request-local run to repeat on a prepared Gemini continuation, never saved by this tool. */
+  geminiRunForNextCall?: string;
   /**
    * Set by the Custom GPT Action adapter. Views shaped for MCP clients (such
    * as the compact audit sample) are skipped for it.

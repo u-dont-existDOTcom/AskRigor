@@ -138,10 +138,13 @@ export const youtubeVideoCommunityAuditOutputSchema = z.object({
   continuation_token: z.string().max(65_536).optional(),
   comment_reading_guidance: z.literal(VIDEO_PEOPLE_GUIDANCE).optional(),
   targeted_comments: targetedCommentResultSchema.optional(),
-  next_call: z.object({ continuation_token: z.string().max(65_536),
+  next_call: z.union([z.object({ continuation_token: z.string().max(65_536),
     product_identity: productIdentitySchema.optional(),
     later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict()
-  }).strict().optional(),
+  }).strict(), z.object({ continuation_token: z.string().max(65_536),
+    product_identity: productIdentitySchema.optional(), comment_search_words: targetCommentWordsSchema,
+    run: z.string().optional()
+  }).strict()]).optional(),
   sample: z.object({
     mode: z.enum(["all", "deterministic_hash_chronological"]),
     corpus_count: z.number().int().nonnegative(),

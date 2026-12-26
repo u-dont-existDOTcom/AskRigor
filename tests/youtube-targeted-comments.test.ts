@@ -133,7 +133,7 @@ describe("W146 literal comment leads", () => {
     expect(next.targeted_comments).toMatchObject({ readable_inspected: 1, matched: 1, matches: [{ id: "later" }] });
     expect(next.records_retrieved_this_call).toBe(1);
     const forgotten = await auditYoutubeVideoCommunity({ continuation_token: plain.continuation_token }, config, { now, dependencies: baseline });
-    expect(forgotten.targeted_comments).toEqual({ status: "not_searched", note: "The comments of this step were not searched for any words." });
+    expect(forgotten.targeted_comments).toMatchObject({ status: "not_searched", note: "The comments of this step were not searched for any words." });
     expect(next.receipt).toEqual(forgotten.receipt);
     expect(vi.mocked(d.get_comments_by_ids).mock.calls).toEqual(vi.mocked(baseline.get_comments_by_ids).mock.calls);
   });
