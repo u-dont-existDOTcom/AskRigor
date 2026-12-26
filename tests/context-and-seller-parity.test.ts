@@ -27,7 +27,7 @@ vi.mock("../apps/research-mcp/src/askrigor-holds.js", async (importOriginal) => 
 const FIXTURE = new URL("./fixtures/context-and-seller-current-line-off.json", import.meta.url);
 const SURFACES = ["/mcp", "/mcp/claude"] as const;
 // The process singleton captures Date.now at import time, before fake time is installed. Supply its own fixed clock.
-const fixedWindows = createResearchTrialWindows(() => NOW);
+const fixedWindows = createResearchTrialWindows(() => NOW.getTime());
 const DEV = "test|trial-dev";
 const OTHER = "test|trial-other";
 const QUESTION = "How much does night-shift work contribute to insomnia?";
@@ -138,6 +138,10 @@ describe("the context and seller trial", () => {
       const calls: Record<string, string> = {};
       for (const [label, name, input] of BASELINE_CALLS) {
         const result = await call(name, input);
+        if (label === "old window") {
+          expect(result.isError).not.toBe(true);
+          expect(result.structuredContent?.researchTrial).toMatchObject({ hrpCore: true, until: new Date(NOW.getTime() + 600_000).toISOString() });
+        }
         calls[label] = createHash("sha256").update(JSON.stringify(result)).digest("hex");
       }
       const awaiting = await call("manage_research_access", plan(QUESTION, undefined, "Which age group matters?"));
