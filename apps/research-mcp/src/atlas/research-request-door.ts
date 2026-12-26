@@ -65,3 +65,16 @@ export async function reserveResearchRequestOffer(door: AtlasResearchRequestDoor
     return (await door.store.write(door.participantKeyFor(subject), "offer", null, { titleKey: researchRequestTitleKey(proposal.question), proposalKey: researchRequestDigest(proposal) })).ok;
   } catch { return false; }
 }
+
+/** A sharing offer added by the connector also takes priority, before any reservation. */
+export async function settleResearchRequestOffer(
+  door: AtlasResearchRequestDoor | undefined,
+  subject: string | undefined,
+  result: { research_request_offer?: { proposal: ResearchRequestProposal }; finalization_receipt?: string; share_offer?: unknown },
+): Promise<void> {
+  if (!result.research_request_offer) return;
+  if (result.share_offer !== undefined || !door || !subject || !result.finalization_receipt ||
+      !await reserveResearchRequestOffer(door, subject, result.research_request_offer.proposal)) {
+    delete result.research_request_offer;
+  }
+}

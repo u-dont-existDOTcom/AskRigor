@@ -1,4 +1,4 @@
-import { atlasResearchRequestDoorFromEnv, reserveResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { atlasResearchRequestDoorFromEnv, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
@@ -4101,11 +4101,9 @@ function defineResearchOperations(
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
-      if (result.research_request_offer && atlasResearchRequests && result.finalization_receipt) {
+      if (result.research_request_offer) {
         const auth = authorizedSubject(extra, undefined);
-        if ("error" in auth || !await reserveResearchRequestOffer(atlasResearchRequests, auth.subject, result.research_request_offer.proposal)) {
-          delete result.research_request_offer;
-        }
+        await settleResearchRequestOffer(atlasResearchRequests, "error" in auth ? undefined : auth.subject, result);
       }
       const proposalSummary = summary + (result.research_request_offer ? "\n" + result.research_request_offer.instructions : "") +
         (result.research_request_problems?.length ? "\nResearch request not eligible: " + result.research_request_problems.join(" ") : "");

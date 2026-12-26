@@ -5920,9 +5920,11 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   let requestDigest: string | undefined;
-  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined) {
+  // Owner review of W114: the established paid-private findings/map save offer takes priority.
+  // Do not even sign a proposal offer that this answer will not show.
+  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined && saveOfferCaveat === undefined) {
     const candidate = researchRequestCandidateSchema.safeParse(options.researchRequest);
-    if (!candidate.success) output.research_request_problems = ["Research request not eligible: the proposal is incomplete."];
+    if (!candidate.success) output.research_request_problems = ["The proposal is incomplete."];
     else {
       const request = checkResearchRequest(candidate.data, {
         receipts: verified,
@@ -5940,6 +5942,8 @@ export function finalizeResearch(
         output.research_request_offer = { proposal: request.proposal, instructions: RESEARCH_REQUEST_CONSENT };
       } else output.research_request_problems = request.problems;
     }
+    if (output.research_request_problems) output.research_request_problems.push(
+      "The checked answer stands; no further check is needed for this research request. Do not offer it.");
   }
   if (passed && !fullResearchPending) {
     output.finalization_receipt = issueResearchReceipt("finalization", {
