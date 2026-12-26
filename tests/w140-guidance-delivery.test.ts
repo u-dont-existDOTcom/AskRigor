@@ -17,6 +17,7 @@ import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/s
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-limits.js";
 import { CALL_RECORD_SENTENCE } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
+import { withCommunitySkip } from "./helpers/community-skip.js";
 import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
 
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value ?? null));
@@ -183,13 +184,18 @@ describe("W140 delivery invariants", () => {
         researchTarget: "Arithmetic example", text: "Two plus two is four.", claims: ["Two plus two is four."] } }],
       ["search_pubmed", { query: "synthetic example", page_size: 2 }],
       ["fetch_pubmed_record", { pmid: "40123456" }],
-      ["finalize_research", { receipts: [], community_evidence: "not_relevant", question_about: "other",
+      ["finalize_research", withCommunitySkip({ receipts: [], community_evidence: "not_relevant", question_about: "other",
         not_relevant_basis: "no_real_world_outcome", not_relevant_reason: "Synthetic arithmetic fixture.",
-        treatment_choice: "not_compared", research_target: "Arithmetic example", answer_draft: "Two plus two is four.",
-        plain_answer_comparison: [{ claim: "Two plus two is four.", outcome: "confirmed", answer_quote: "Two plus two is four." }],
+        treatment_choice: "not_compared", research_target: "Arithmetic example", research_depth: "deep",
+        answer_draft: "Two plus two is four.",
+        // The synthetic literature fixtures do not check arithmetic; do not claim that they do.
+        plain_answer_comparison: [{ claim: "Two plus two is four.", outcome: "not_checked" }],
+        commercial_review_applicability: { status: "not_applicable", reason: "Synthetic arithmetic fixture." },
         intervention_identity: { status: "not_applicable", reason: "Synthetic arithmetic fixture." },
+        lab_preparation: { status: "not_applicable", reason: "Synthetic arithmetic fixture." },
+        full_text_search: { status: "not_needed", reason: "Synthetic arithmetic fixture." },
         key_sources: [], absence_claims: [], scale_results: [], binary_results: [], user_observations: [],
-        proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [] }],
+        proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [] })],
     ];
     const report: Array<{ tool: string; bytes: number; guidance: string[] }> = [];
     const receipts: string[] = [];
@@ -213,6 +219,8 @@ describe("W140 delivery invariants", () => {
     }
     console.log("W140_FIXTURE_SEQUENCE " + JSON.stringify({ total: report.reduce((sum, row) => sum + row.bytes, 0),
       finalStatus, receipts: receipts.length, calls: report.map(({ tool, bytes: growth }) => ({ tool, bytes: growth })) }));
+    expect(receipts.length, "the registration and research fixture must produce signed receipts").toBeGreaterThanOrEqual(2);
+    expect(["ready", "ready_with_limits", "not_ready"]).toContain(finalStatus);
   }, 60_000);
 });
 
