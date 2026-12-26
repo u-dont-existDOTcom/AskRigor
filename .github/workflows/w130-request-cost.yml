@@ -23,6 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run build
       - name: Profile synthetic HTTP requests with isolated PostgreSQL
         shell: bash
         run: |
