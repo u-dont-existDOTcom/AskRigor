@@ -892,6 +892,75 @@ describe("W113 summary report", () => {
       if (original === undefined) delete texts[publicationNumber]; else texts[publicationNumber] = original;
     }
   });
+  it("W143 reports a fold-only sentence or label as part of the whole summary, and never exports fold words to lookup", async () => {
+    const { publications, person, numbers, now } = await scenario([["plain", 4643, "The invented record was uncertain.", null]]);
+    const publicationNumber = numbers.plain!;
+    const tags = [{ name: "Invented independent tag", other_names: ["Independentfoldalias"] }];
+    const source = new InMemoryAtlasPageSource({ publications, personClaims: { since: MARK_SINCE, store: person },
+      topicTags: () => [{ itemNumber: publicationNumber, topicTags: tags }] });
+    const base = ruleReader(() => undefined);
+    const reader = { ...base, async read(finding: Parameters<typeof base.read>[0], bundle: Parameters<typeof base.read>[1]) {
+      return { ...await base.read(finding, bundle), tagReading: bundle.topic_tags ? { tags: bundle.topic_tags, label: "none" as const } : null };
+    } };
+    await new AtlasPersonReadingWorker({ source, store: person, reader, readerPages: true, capUsd: 1, now, log: () => undefined }).pass();
+    const finding = (await loadAtlasFinding(source, publicationNumber))!.finding;
+    const under = "Fictional Dr Foldperson";
+    const words = "The fictional author reported a financial tie.";
+    const summary: AtlasReaderText = { title: "A synthetic summary", question: "What happened?", howMuch: "It was uncertain.",
+      howSureWhy: "A small study.", who: "Adults.", studied: "An invented study.", means: "A result.", wouldChange: "A better study.",
+      more: [{ under, text: words }], numbersFrom: ["doi:10.5555/invented"], written: "2026-12-01", checkedBy: "Synthetic fixture.",
+      findingDigest: readerFindingDigest(finding) };
+    summary.evidenceDigest = readerEvidenceDigest(finding, summary);
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const original = catalog[publicationNumber];
+    catalog[publicationNumber] = summary;
+    const path = "/atlas/findings/" + publicationNumber;
+    const search = async (query: string, includeReader = true, includeTags = true) => searchAtlasIndex(
+      await loadAtlasSearchIndex(source, false, includeTags, includeReader), { search: atlasSearchQuery(query).query! });
+    const report = (token: string, sentence: string) => new URLSearchParams({ token, sentence, what: "Synthetic report." });
+    try {
+      const options = readerSummarySentences(publicationNumber, summary);
+      const label = options.find(s => s.text === under)!;
+      const sentence = options.find(s => s.text === words)!;
+      expect(label.key).not.toBe(sentence.key);
+      expect((await search("Foldperson")).results[0]).toMatchObject({ foundIn: ["research"] });
+      expect((await search("financial tie")).total).toBe(1);
+      expect((await search("Foldperson", false)).total).toBe(0);
+      expect((await search("Independentfoldalias")).results[0]?.alsoCalled).toEqual(["Independentfoldalias"]);
+      expect((await search("Independentfoldalias", true, false)).total).toBe(0);
+      const lookup = await lookupAtlas({ query: "Independentfoldalias" }, { source, readerPages: true, now });
+      expect(lookup.findings).toEqual([expect.objectContaining({ publication_number: publicationNumber, also_called: ["Independentfoldalias"] })]);
+      expect(JSON.stringify(lookup)).not.toMatch(/Foldperson|financial tie|A synthetic summary/u);
+      expect((await lookupAtlas({ query: "Foldperson" }, { source, readerPages: true, now })).findings).toEqual([]);
+      const key = readerSummaryKey(publicationNumber, summary);
+      const labelReport = personDisputeOf(report("fold-label-report-0001", label.key), withReaderTexts({ finding }).finding, "addr", now());
+      expect(labelReport).toMatchObject({ ok: true, input: { sentenceKey: key, contentDigest: key, wanted: "taken_off", sentence: under } });
+      await serve({ enabled: true, source, signal: new AtlasChangeSignal(), readerPages: true, personClaims: { store: person } }, async root => {
+        const page = await (await fetch(root + path)).text();
+        expect(page).toContain(words);
+        const form = await (await fetch(root + path + "/person")).text();
+        expect(form).toContain(label.key);
+        expect(form).toContain(sentence.key);
+        const token = /name="token" value="([A-Za-z0-9_-]+)"/u.exec(form)![1]!;
+        const posted = await fetch(root + path + "/person", { method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://askrigor.com" }, body: report(token, sentence.key) });
+        expect(posted.status).toBe(200);
+        expect(await posted.text()).toContain("Summary taken off the Atlas");
+        const after = await (await fetch(root + path)).text();
+        expect(after).not.toMatch(/Foldperson|financial tie|A synthetic summary/u);
+        expect(after).toContain("The invented record was uncertain.");
+      });
+      expect((await search("Foldperson")).total).toBe(0);
+      expect((await person.listQueue(10)).some(row => row.sentenceKey === key && row.outcome === "taken_off")).toBe(true);
+      const changed = { ...summary, more: [{ under, text: "A revised invented statement." }] };
+      changed.evidenceDigest = readerEvidenceDigest(finding, changed);
+      catalog[publicationNumber] = changed;
+      const restored = withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding;
+      expect(restored.reader?.more).toEqual(changed.more);
+      expect(personDisputeOf(report("fold-stale-report-0001", sentence.key), restored, "addr", now())).toEqual({ ok: false, problem: "sentence" });
+    } finally { if (original === undefined) delete catalog[publicationNumber]; else catalog[publicationNumber] = original; }
+  });
+
   it("shares the twenty automatic removals in a day with original reports", async () => {
     const store = new InMemoryAtlasPersonClaims();
     const at = "2026-12-26T10:00:00.000Z";
