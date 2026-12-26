@@ -80,7 +80,8 @@ import {
   type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
-  CLOSING_QUESTIONS_GUIDANCE, FIRST_PASS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_NOTES_HEADING,
+  CALLER_READINGS_DEV_NOTE, CLOSING_QUESTIONS_GUIDANCE, FIRST_PASS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE,
+  REPEAT_PASS_NOTES_HEADING,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
 import { FakeGitHub } from "./helpers/fake-github-findings.js";
@@ -948,7 +949,8 @@ describe("finalize_research, save_research_findings and the findings library", (
     const passed = first.structuredContent as unknown as FinalizeResearchOutput;
     expect(passed).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran", notes: 1 } });
     expect(passed).not.toHaveProperty("turn_already_passed");
-    expect(passed.notes).toEqual([RESEARCH_BEHIND_NOTE, `${doubt("It leans on this research")} and check the answer again.`]);
+    expect(passed.notes).toEqual([RESEARCH_BEHIND_NOTE.replace("Then check the answer again.", "That is for a later answer."),
+      `${doubt("It leans on this research")}. That is for a later answer.`]);
     expect(text(first)).toContain(`\n${PASSING_NOTES_HEADING}\n${passed.notes!.map((note) => `- ${note}`).join("\n")}\n`);
     expect(text(first)).toContain(`\n${CLOSING_QUESTIONS_GUIDANCE}\n`);
     expect(text(first)).toContain(` ${restore} For a later question, register its plain answer before researching it.\n`);
@@ -1275,6 +1277,10 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(output).not.toHaveProperty("turn_already_passed");
     expect((first.content as Array<{ text: string }>)[0]!.text).toContain(`\nFindings card: ${FINDINGS_CARD_REMINDER}`);
     expect(FINDINGS_CARD_REMINDER).toContain("Harms and safety signals the research found count, even outside the question");
+    const materialReminder = "keep the answer's decision-changing primary result as well as distinct " +
+      "secondary results, including uncertain unintended effects, with their actual comparator, certainty and reading depth";
+    expect(output.findings_card.problems[0]).toContain(materialReminder);
+    expect((first.content as Array<{ text: string }>)[0]!.text).toContain(materialReminder);
     expect(calls).toEqual([]);
     // The call it asks for: the same draft, with the card, in this turn. The repeat pass still signs its receipt, so the
     // card is checked and saved, and the reminder is not given again.
@@ -1594,6 +1600,48 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(paidMap.structuredContent).toMatchObject({ research_map: { status: "offered" } });
   });
 
+  it("refuses a cross-field inconsistent partial map and accepts only the exact corrected filing receipt", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { findingsSave } = recorder();
+    const options = { researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave };
+    const finalize = connectorTool("finalize_research", options);
+    const submit = connectorTool("submit_research_contribution", options);
+    const research = request().receipts;
+    const first = await finalize(request({ receipts: research }), "auth0|free");
+    expect(first.structuredContent).toMatchObject({ research_map: { status: "not_filed" } });
+
+    const payload = structuredClone(CONTRIBUTION_EXAMPLES.RESEARCH_FRONTIER) as Record<string, any>;
+    const pass = payload.frontier.passes[0];
+    // Partial research cannot claim exhaustion or silently lose its continuation.
+    pass.status = "partial";
+    pass.exhausted = true;
+    const base = { proposalKind: "RESEARCH_FRONTIER", privacyBoundary: CONTRIBUTION_PRIVACY_BOUNDARY_EXAMPLE };
+    const refused = await submit({ ...base, payload }, "auth0|free");
+    expect(refused.structuredContent).toMatchObject({ ok: false, problems: expect.arrayContaining([
+      expect.objectContaining({ path: "payload.frontier.passes[0]", rule: "cross_field",
+        expected: "a partial pass must remain unexhausted with one next capability" }),
+    ]) });
+    expect(refused.structuredContent?.research_receipt).toBeUndefined();
+    expect(refused.structuredContent?.next_step).toBeUndefined();
+
+    // Repair only the two inconsistent fields; retain the selected candidate, query, and open trail.
+    pass.exhausted = false;
+    pass.nextCapability = "continue the same search";
+    const filed = await submit({ ...base, payload }, "auth0|free");
+    expect(filed.structuredContent).toMatchObject({ ok: true });
+    const token = (filed.structuredContent as { research_receipt: string }).research_receipt;
+    expect(token).toMatch(/^rr1~research_map~/u);
+    expect(filed.structuredContent?.next_step).toContain("filed");
+    // Deliberately modify a signed character, not a final base64 padding bit.
+    const pos = token.length - 2;
+    const forged = token.slice(0, pos) + (token[pos] === "A" ? "B" : "A") + token.slice(pos + 1);
+    const rejected = await finalize(request({ receipts: [...research, forged] }), "auth0|free");
+    expect(rejected.structuredContent).not.toMatchObject({ research_map: { status: "filed" } });
+    const accepted = await finalize(request({ receipts: [...research, token] }), "auth0|free");
+    expect(accepted.structuredContent).toMatchObject({ research_map: { status: "filed" } });
+    expect(accepted.structuredContent?.saved_line).toContain("leads left open");
+  });
+
   it("offers no paid-private save when no finding rests on work a quick answer can't do, and still saves on request", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const service = await accessService();
@@ -1846,6 +1894,61 @@ describe("finalize_research, save_research_findings and the findings library", (
       { secret: SECRET }).claims).not.toHaveProperty("ar");
     expect(bundles).toHaveLength(1);
     expect(calls).toHaveLength(3);
+  });
+
+  // W55: no reading declaration means no new card, including a later explicit save using the receipt.
+  it("passes the unmarked dev check, but saves no card or private copy and signs the existing save refusal", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const service = await accessService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free") + "," + service.accountKeyForSubject("auth0|paid"));
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+    const judge = vi.fn<MeaningJudge["judge"]>().mockResolvedValue({
+      cached: false, costUsd: 0, milliseconds: 0, judgment: { status: "ran", youtube: [], comparison: [],
+        sourceLines: [], limits: [], standalone: [] },
+    });
+    const { calls, findingsSave } = recorder();
+    const { kept, findingsKeep } = keeper();
+    const opts = { researchContributorAccessService: service, findingsLibrary: true,
+      findingsSave, findingsKeep, meaningJudge: { enabled: true, judge } };
+    const finalize = connectorTool("finalize_research", opts);
+    const save = connectorTool("save_research_findings", opts);
+    for (const subject of ["auth0|free", "auth0|paid"]) {
+      const result = await finalize(request(), subject);
+      const output = result.structuredContent as FinalizeResearchOutput;
+      expect(output).toMatchObject({ status: "ready_with_limits", next_steps: [],
+        findings_card: { status: "checked", saved: { status: "not_saved", reason: "call_saving_off" } } });
+      expect(output).not.toHaveProperty("ai_readings");
+      expect(output).not.toHaveProperty("meaning_judge");
+      expect(output).not.toHaveProperty("saved_line");
+      expect(output.caveats.join(" ")).not.toContain("save its findings");
+      expect(output.notes).toContain(CALLER_READINGS_DEV_NOTE);
+      expect(resultText(result)).not.toContain("this call turned card saving off");
+      const signed = verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET });
+      expect(signed.claims).toMatchObject({ fs: "off" });
+      expect(signed.claims).not.toHaveProperty("ar");
+      expect((await save({ findings_card: CHECKED_CARD, finalization_receipt: output.finalization_receipt,
+        user_consent: "yes_to_this_save" }, subject)).structuredContent).toEqual({ status: "call_saving_off", retryable: false });
+    }
+    // Invalid cards used to be kept as private copies; no additional card is kept on an unmarked dev call.
+    const malformed = { ...CHECKED_CARD, findings: [{}] };
+    const invalid = await finalize(request({ findings_card: malformed, later_inputs: {} }), "auth0|free");
+    expect(invalid.structuredContent).toMatchObject({ findings_card: { status: "rejected" } });
+    expect(invalid.structuredContent).not.toHaveProperty("saved_line");
+    expect(judge).not.toHaveBeenCalled();
+    expect(calls).toEqual([]);
+    expect(kept).toEqual([]);
+    // The declared caller can save normally, and the receipt signs only the caller's real declaration.
+    const marked = (await finalize(request({ later_inputs: { ai_readings: "caller" } }), "auth0|free")).structuredContent as FinalizeResearchOutput;
+    expect(marked.findings_card.saved).toMatchObject({ status: "saved" });
+    expect(calls).toHaveLength(1);
+    const signed = verifyResearchReceipt(marked.finalization_receipt!, { secret: SECRET });
+    expect(signed.claims).toMatchObject({ ar: "caller" });
+    expect(signed.claims).not.toHaveProperty("fs");
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "trial");
+    const trial = await finalize(request(), "auth0|free");
+    expect(trial.structuredContent).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran" },
+      findings_card: { saved: { status: "saved" } } });
+    expect(judge).toHaveBeenCalledOnce();
   });
 
   // Owner answer 311a (15 Nov 2026): a call that leaves the AI readings to its caller is asked for its card, has a

@@ -650,8 +650,9 @@ export function checkStudyMap(
   map: CheckedStudyMap,
   lookup: StudyMapLookup,
   context: StudyMapContext
-): { check: StudyMapCheck; notes: string[]; parts: StudyMapPart[] } {
+): { check: StudyMapCheck; notes: string[]; inputNotes: string[]; parts: StudyMapPart[] } {
   const notes: string[] = [];
+  const inputNotes: string[] = [];
   const sourceOf = (id: string): string => map.studies.find((study) => study.id === id)?.source ?? id;
   const claimParts: StudyMapPart[] = map.claims.map(({ quote, studies, passages }) => ({ about: ["claim", quote,
     studies.map(sourceOf).join("\u0001"),
@@ -662,6 +663,10 @@ export function checkStudyMap(
   const about = (note: string, ...parts: readonly StudyMapPart[]): void => {
     notes.push(note);
     for (const part of parts) part.notes.push(note);
+  };
+  const inputAbout = (note: string, ...parts: readonly StudyMapPart[]): void => {
+    inputNotes.push(note);
+    about(note, ...parts);
   };
   const ids = map.studies.map(({ id }) => id);
   const at = new Map(ids.map((id, index) => [id, index]));
@@ -737,7 +742,7 @@ export function checkStudyMap(
   }
   const unfoundLinks = map.links.filter((_, index) => lookup.links[index] === "not_found");
   if (unfoundLinks.length > 0) {
-    about(`The ${unfoundLinks.length === 1 ? "passage" : "passages"} given in ` +
+    inputAbout(`The ${unfoundLinks.length === 1 ? "passage" : "passages"} given in ` +
       `${names(unfoundLinks.map(({ place }) => `study_map.links[${place}]`))} ${unfoundLinks.length === 1 ? "isn't" : "aren't"} ` +
       `in the text of either study AskRigor looked in. ${exactly}`,
     ...linkParts.filter((_, index) => lookup.links[index] === "not_found"));
@@ -759,7 +764,7 @@ export function checkStudyMap(
     const unfound = claim.passages.flatMap(({ study, place }, passage) => lookup.claims[index]?.[passage] === "not_found"
       ? [`${name}.passages[${place}] (from ${study}, in ${textName(ids.indexOf(study))})`] : []);
     if (unfound.length > 0) {
-      about(`The ${unfound.length === 1 ? "passage" : "passages"} given in ${names(unfound)} ` +
+      inputAbout(`The ${unfound.length === 1 ? "passage" : "passages"} given in ${names(unfound)} ` +
         `${unfound.length === 1 ? "isn't" : "aren't"} in the text AskRigor looked in. ${exactly}`, part);
     }
   }
@@ -956,6 +961,7 @@ export function checkStudyMap(
       claims
     },
     notes,
+    inputNotes,
     parts: [...claimParts, ...linkParts]
   };
 }

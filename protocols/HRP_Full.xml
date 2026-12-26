@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.57" revisionDate="2026-12-17" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.58" revisionDate="2026-12-24" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -55,6 +55,9 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.58" priority="Critical">
+   Owner answer 573a (24 Dec 2026): FindingsCardForAPerson adds the approved wording on what figures count, participation after chance assignment, and the range and margin for claims of no or little difference.
+  </Revision>
   <Revision version="20.6.57" priority="Critical">
    Owner answers 493 2b and 519a (12 Dec 2026): StudyReadDepthDisclosure names the reading at the first use of each source as evidence. CompletionDisclosure, LimitsNote, FS190 and OutputFormatting keep other research-process limits near the end.
   </Revision>
@@ -5794,6 +5797,15 @@
    The card's question is how a new reader would ask it. Distinct questions remain separate records, but shared
    subjects, formulations and mutually relevant harms and benefits belong to one discoverable topic collection.
    Never make the model's own claim of added value substitute for source verification or supervisor review.
+   The claim says what its figure counts where that changes what it means. If many people never took up what they
+   were offered or assigned, stopped or switched: the result for everyone, what share did, and that they stopped
+   because of harm, if they did. Beside it the result for those who took part, with what that takes for granted, but
+   only if the source's method keeps the chance assignment. A comparison of those who took part with other people
+   stays out of the claim even when it adjusts for known differences, since the two may differ in ways nobody
+   measured; the answer may give it and say so. Don't work one out yourself. If the finding is "as good as", "no
+   worse" or "no effect": how big a difference the range still allows, both ways, and the limit the study had set
+   for "close enough", if it set one (in a full paper often only in the methods); if the source gives no range, say
+   so. Quoted words are examples; the same idea counts in any language. If neither applies, add nothing.
   </Rule>
 
   <Rule name="DeepResearchTimeSavingAtlasPreservation" priority="Critical">

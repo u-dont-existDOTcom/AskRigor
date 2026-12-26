@@ -192,7 +192,7 @@ async function tool(mode: string, options: Partial<RegisterToolsOptions> = {}) {
   for (const subject of ["auth0|dev", "auth0|person"]) await access.acceptFreeContributor(subject, AGREEMENT);
   vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject("auth0|dev"));
   const sources: ResearchPlannerSource[] = [];
-  const researchPlanner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, lane: async () => undefined,
+  const researchPlanner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, lane: async () => undefined,
     plan: async (source) => {
       sources.push(source);
       return { planning: { status: "planned", plan: researchPlanOf(REPLY, 1, KEY, false, true,
