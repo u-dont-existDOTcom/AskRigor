@@ -265,7 +265,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     review_reading_targets: z.array(z.object({
       community: z.string().trim().min(1).max(120),
       product: z.string().trim().min(1).max(200),
-      target: z.number().int().positive(),
+      target: z.number().int().min(1),
       shortfall: z.string().trim().min(1).max(400).optional(),
     }).strict()).max(12).optional()
       .describe("When rare experiences matter, give a written-review reading target for each relevant site and exact " +

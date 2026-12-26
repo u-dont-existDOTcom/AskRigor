@@ -135,6 +135,14 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     } finally { vi.unstubAllEnvs(); }
   });
 
+  it("rejects zero written-review targets while naming the actual minimum", () => {
+    const result = check({ source_reading: [READING], review_reading_targets: [
+      { community: "Synthetic Reviews", product: "Synthetic tea", target: 0 },
+    ] });
+    expect(result.notes).toContain("review_reading_targets[0].target: dropped: needs at least 1 as its value.");
+    expect(result.next_steps).toEqual([]);
+  });
+
   it("drops only a misspelt key, naming it, and uses the rest", () => {
     const result = check({ source_reading: [READING], name_form: [{ form: "Samplia", query: "Samplia toxicity" }] });
     expect(result.status).toBe("ready_with_limits");
