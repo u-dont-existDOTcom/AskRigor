@@ -4,7 +4,7 @@ import { discoveryQueryDigest,issueResearchReceipt,plainAnswerAccountBinding,ver
 import { answerPreferencesText } from "../apps/research-mcp/src/account-preferences.js";
 import { DEFAULT_ANSWER_PREFERENCES } from "@askrigor/evidence-repository";
 import { findingsSaveOffer } from "../apps/research-mcp/src/findings/card.js";
-import { finalizeResearch,plainAnswerClaimDigest } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { CORRECTION_REPORT_OFFER,finalizeResearch,plainAnswerClaimDigest } from "../apps/research-mcp/src/research-finalization-gate.js";
 const now=new Date("2026-12-02T12:00:00Z"),secret="test-secret-research-request-fixtures-only",account="a".repeat(64);
 const searches=[{database:"pubmed" as const,query:"visual signal detection masked stimulus",screened:0},{database:"openalex" as const,query:"perceptual awareness covert stimulus",screened:0},{database:"ctgov" as const,query:"masked stimulus awareness",screened:0}];
 const quote="I did not locate a study testing the specified comparison in these searches.";
@@ -137,6 +137,57 @@ it("W119 concise non-English answer retains the one proposal offer and exact Eng
   expect(offer.instructions).toContain("show a translation in their language beside the exact text; send the English copy, unchanged.");
   expect(offer.instructions).toContain("Only after the person gives a clear yes");
   expect(result.share_offer).toBeUndefined();
+});
+
+
+const userCorrection={retracted:"The earlier assertion was wrong.",change:"The assertion is corrected.",by_user:true,
+  report:"The assertion is corrected.",preventing_rule:"no_rule",missing_rule:"Check source identity."};
+
+function expectNoSignedProposal(result: ReturnType<typeof finalizeResearch>) {
+  expect(result.status).toMatch(/^ready/);
+  expect(result.research_request_offer).toBeUndefined();
+  expect(result.research_request_problems).toBeUndefined();
+  const receipt=verifyResearchReceipt(result.finalization_receipt!,{secret,now:()=>now});
+  expect(receipt.ok).toBe(true);
+  expect(receipt.ok&&receipt.claims.rqd).toBeUndefined();
+  expect(receipt.ok&&receipt.claims.rqa).toBeUndefined();
+}
+
+it("W136 gives the actual correction question priority over an eligible research proposal, before signing",()=>{
+  const {input,options}=gateFixture();
+  const corrected={...input,answer_draft:input.answer_draft+" "+userCorrection.change,corrections:[userCorrection]};
+  const result=finalizeResearch(corrected,options);
+  expect(result.caveats).toContain(CORRECTION_REPORT_OFFER);
+  expectNoSignedProposal(result);
+  const control=finalizeResearch(input,options);
+  expect(control.research_request_offer).toBeDefined();
+  expect(control.research_request_offer?.instructions).toContain("Leave it out if the answer already asks about a report.");
+  // The ordinary correction answer is unchanged with the feature off.
+  const off=finalizeResearch(corrected,{...options,researchRequest:undefined});
+  expect(off.caveats).toEqual(result.caveats);
+  expect(off.next_steps).toEqual(result.next_steps);
+});
+
+it("W136 never offers a research request in a declared pre-triage emergency, before signing",()=>{
+  const {input,options}=gateFixture();
+  const sameWords={...input,answer_draft:"Urgent warning. "+input.answer_draft};
+  const result=finalizeResearch({...sameWords,not_relevant_basis:"emergency_before_triage",
+    not_relevant_reason:"Synthetic pre-triage warning only."},options);
+  expectNoSignedProposal(result);
+  // Identical draft words, but an ordinary declaration: no word-based emergency matcher.
+  expect(finalizeResearch(sameWords,options).research_request_offer).toBeDefined();
+});
+
+it("W136 suppresses even the ineligibility note beside a correction or in an emergency, not on ordinary answers",()=>{
+  const {input,options}=gateFixture();
+  const invalid={...options,researchRequest:{...candidate,searches:[]}};
+  const control=finalizeResearch(input,invalid);
+  expect(control.research_request_problems).toContain("The proposal is incomplete.");
+  expect(control.research_request_problems?.at(-1)).toBe("The checked answer stands; no further check is needed for this research request. Do not offer it.");
+  expectNoSignedProposal(finalizeResearch({...input,answer_draft:input.answer_draft+" "+userCorrection.change,
+    corrections:[userCorrection]},invalid));
+  expectNoSignedProposal(finalizeResearch({...input,not_relevant_basis:"emergency_before_triage",
+    not_relevant_reason:"Synthetic pre-triage warning only.",answer_draft:"Urgent warning. "+input.answer_draft},invalid));
 });
 
 it("an ineligible proposal is a note only; a passing answer stands with no extra check",()=>{

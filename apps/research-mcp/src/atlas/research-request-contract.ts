@@ -67,7 +67,7 @@ export const RESEARCH_REQUEST_GUIDANCE = "Research requests: only where complete
 
 export const RESEARCH_REQUEST_OFFER_SENTENCE = "Would you like to propose this unanswered question for researchers to take up?";
 export const RESEARCH_REQUEST_CONSENT = "Only at the end of the finished answer, once, ask in the person's language: " +
-  RESEARCH_REQUEST_OFFER_SENTENCE + " This is the only optional closing offer. Do not show the proposal or submit it unless they express interest. " +
+  RESEARCH_REQUEST_OFFER_SENTENCE + " This is the only optional closing offer. Leave it out if the answer already asks about a report. Do not show the proposal or submit it unless they express interest. " +
   "If interested, show the exact English proposal including its search scope. If the person writes in another language, show a translation in their language beside the exact text; send the English copy, unchanged. Explain that the operator reads it privately first; if approved, it is public without their name, with votes and comments. No message will be sent; the proposal’s own page shows whether it has been published. " +
   "Ask: May AskRigor send this exact proposal for review and, if approved, publish it without your name? " +
   "Only after the person gives a clear yes to that exact copy, call manage_research_access action submit_research_request with " +

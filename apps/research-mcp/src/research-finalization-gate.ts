@@ -6006,9 +6006,11 @@ export function finalizeResearch(
   const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.hasAgainstInterest) : [];
   let requestDigest: string | undefined;
-  // Owner review of W114: the established paid-private findings/map save offer takes priority.
-  // Do not even sign a proposal offer that this answer will not show.
-  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined && saveOfferCaveat === undefined) {
+  // Owner review of W136: no research-request offer or ineligibility note in a declared
+  // pre-triage emergency or beside the correction question. The existing save priority
+  // remains; the connector checks sharing before reservation. Do not sign a suppressed offer.
+  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined &&
+      !emergency && !output.caveats.includes(CORRECTION_REPORT_OFFER) && saveOfferCaveat === undefined) {
     const candidate = researchRequestCandidateSchema.safeParse(options.researchRequest);
     if (!candidate.success) output.research_request_problems = ["The proposal is incomplete."];
     else {
