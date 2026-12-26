@@ -1194,6 +1194,21 @@ it("W76 point 4: list, map and history use the same page-review label only with 
   }
 });
 
+it("uses the same review-event wording for a checked page and an accepted lead in reader history", () => {
+  for (const labelAfter of ["checked", "lead"] as const) {
+    const shown = finding({ status: { kind: labelAfter, atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
+    const draw = () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
+      finding: shown, labelBefore: null, labelAfter, note: null }] });
+    const on = atlasReaderLayout.run(true, draw);
+    expect(on).toContain('20 Nov 2026</time> · Page checked</p>');
+    expect(on).not.toContain("Reviewed by supervisors and kept as a lead");
+    if (labelAfter === "lead") {
+      expect(on).toContain('<p class="badge badge-lead">Lead</p>');
+      expect(atlasReaderLayout.run(false, draw)).toContain("Reviewed by supervisors and kept as a lead");
+    }
+  }
+});
+
 it("W85: Page checked uses the reader-only neutral badge and meets text contrast in both themes", () => {
   expect(ATLAS_READER_CSS).toContain(".badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }");
   expect(ATLAS_CSS).not.toContain(".badge-page-checked");

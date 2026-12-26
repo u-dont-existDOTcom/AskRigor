@@ -2253,7 +2253,8 @@ function changeWords(entry: AtlasChangeEntry): SafeHtml {
     case "published":
       return html`Published`;
     case "accepted":
-      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
+      return entry.labelAfter === "lead" && atlasReaderLayout.getStore() !== true
+        ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
     case "edited":
       return html`Wording edited by supervisors`;
     case "corrected":
