@@ -1,3 +1,4 @@
+import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
@@ -1862,6 +1863,8 @@ const finalizeResearchRetainedOutputSchema = z.object({
 }).strict();
 
 export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema.extend({
+  research_request_offer: researchRequestOfferSchema.optional(),
+  research_request_problems: z.array(z.string()).optional(),
   audit_limit_reasons: auditLimitReasonsSchema.optional(),
   full_research_next: fullResearchNextSchema.optional(),
   check_delta: checkDeltaSchema.extend({ summary: z.string() }).optional(),
@@ -1992,6 +1995,7 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  researchRequest?: unknown;
   secret: string | undefined;
   /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
   legacyMalformedInput?: boolean;
@@ -4560,6 +4564,7 @@ export function finalizeResearch(
     addStep("declaration", rule`later_inputs.key_name is not in the answer: give the key name exactly as the answer writes it, copied from answer_draft.`);
   }
   let nameFormsSearched = 0;
+  const verifiedNameFormQueries: string[] = [];
   // Forms searched here that wait only for the key name the answer shows (the recheck of 5 Nov 2026: ask just for it).
   let formsAwaitingKeyName = 0;
   for (const [index, entry] of (input.name_forms ?? []).entries()) {
@@ -4573,6 +4578,7 @@ export function finalizeResearch(
       addStep("declaration", rule`name_forms[${index}].form is the key name as the answer writes it: give the other spellings, older names and synonyms searched.`);
     } else if (keyNameShown) {
       nameFormsSearched += 1;
+      verifiedNameFormQueries.push(entry.query);
     } else {
       formsAwaitingKeyName += 1;
     }
@@ -5913,8 +5919,35 @@ export function finalizeResearch(
   // read's receipt signed it (`l`): the save publishes no other page's link.
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
+  let requestDigest: string | undefined;
+  // Owner review of W114: the established paid-private findings/map save offer takes priority.
+  // Do not even sign a proposal offer that this answer will not show.
+  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined && saveOfferCaveat === undefined) {
+    const candidate = researchRequestCandidateSchema.safeParse(options.researchRequest);
+    if (!candidate.success) output.research_request_problems = ["The proposal is incomplete."];
+    else {
+      const request = checkResearchRequest(candidate.data, {
+        receipts: verified,
+        gapQuotes: absenceClaims.filter((claim, index) => claim.state === "support_not_located" && acceptedAbsences.has(index)).map(claim => claim.quote),
+        draft: draft ?? "",
+        registered: plainAnswer?.status === "registered",
+        rejected: output.receipts_rejected.length,
+        nameFormsSearched,
+        nameFormQueries: verifiedNameFormQueries,
+        audited: auditedStudy,
+        now: options.now?.() ?? new Date(),
+      });
+      if (request.ok) {
+        requestDigest = researchRequestDigest(request.proposal);
+        output.research_request_offer = { proposal: request.proposal, instructions: RESEARCH_REQUEST_CONSENT };
+      } else output.research_request_problems = request.problems;
+    }
+    if (output.research_request_problems) output.research_request_problems.push(
+      "The checked answer stands; no further check is needed for this research request. Do not offer it.");
+  }
   if (passed && !fullResearchPending) {
     output.finalization_receipt = issueResearchReceipt("finalization", {
+      ...(requestDigest === undefined ? {} : { rqd: requestDigest, rqa: options.plainAnswer!.account }),
       status,
       community: input.community_evidence,
       // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.

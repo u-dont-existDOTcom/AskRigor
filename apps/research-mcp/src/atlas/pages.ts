@@ -1633,6 +1633,7 @@ export const FULL_CALL_LOG_DELETION_NOTICE = "Deleting a step also deletes its m
   "Turning off the full call log deletes that log.";
 
 export interface AtlasAccountView {
+  researchRequests?: boolean;
   reader: AtlasPageReader;
   tokens: null | { name: string; signOut: string; signOutEverywhere: string; forget: string };
   /** The signed-in reader's AskRigor features, or why they are not shown; null or absent shows no section. */
@@ -1705,7 +1706,7 @@ ${viewer.owner === true ? html`<p><a href="${PRIVATE_PAGES_PATH}">Your private p
 from your account, never your email address. Votes are shown only as totals; comments are public. It keeps no record
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
-using the form below.</p>
+using the form below.</p>${view.researchRequests?html`<p>The same form deletes your research proposals and their discussions, your priority votes, comments and research updates. Your private research record is a separate choice.</p>`:""}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
 <h2 id="keep-failed-searches">Research privacy</h2>
@@ -1742,7 +1743,7 @@ ${hiddenFields(tokens.signOutEverywhere, ACCOUNT_PATH)}
 <form method="post" action="/atlas/account/delete" class="forget-form">
 ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 <p><input type="checkbox" id="forget-confirm" name="confirm" value="yes" required>
-<label for="forget-confirm">Delete my votes, my comments and my reports</label></p>
+<label for="forget-confirm">${view.researchRequests?"Delete my votes, comments, reports and research requests":"Delete my votes, my comments and my reports"}</label></p>
 ${view.forgetRecord ? html`<input type="hidden" name="recordSnapshot" value="${view.forgetRecord.snapshot}">
 <input type="hidden" name="recordCsrf" value="${view.forgetRecord.csrf}">
 <p><input type="checkbox" id="forget-record" name="includeResearchRecord" value="yes">

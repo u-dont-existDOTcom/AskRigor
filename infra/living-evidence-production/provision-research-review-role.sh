@@ -228,6 +228,11 @@ GRANT EXECUTE ON FUNCTION living_evidence.purge_atlas_person_disputes(timestampt
 GRANT EXECUTE ON FUNCTION living_evidence.record_atlas_claim_source(text,text,text,text,text,text[],text,jsonb,jsonb,timestamptz) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.remove_atlas_claim_source(text,text,timestamptz) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.list_atlas_claim_sources() TO askrigor_research_review;
+-- W114: research request functions, never direct table access.
+GRANT EXECUTE ON FUNCTION living_evidence.moderate_atlas_research_request(text,text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.moderate_atlas_research_request_progress(text,text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.pending_atlas_research_requests() TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.approve_atlas_research_request(text,text,text) TO askrigor_research_review;
 ALTER ROLE askrigor_research_review SET statement_timeout = '5s';
 ALTER ROLE askrigor_research_review SET idle_in_transaction_session_timeout = '5s';
 ALTER ROLE askrigor_research_review SET search_path = living_evidence, pg_catalog;

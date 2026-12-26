@@ -1,7 +1,7 @@
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { ASKED_REQUEST, MENU_PLACEHOLDERS, ORDINARY_STEERING_WORDING, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
-import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { withLaterInputs, laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
@@ -941,4 +941,73 @@ describe("source-fit trial leaves the actual research menu unchanged", () => {
       expect(off.content.length).toBe(base.content.length + Number(correction) + Number(notice));
     }
   });
+});
+
+import { issueResearchReceipt, plainAnswerAccountBinding } from "../apps/research-mcp/src/research-receipts.js";
+import { researchRequestProposalSchema, researchRequestDigest, requestAccountLaterInputs } from "../apps/research-mcp/src/atlas/research-request-contract.js";
+import type { AtlasResearchRequestStore } from "@askrigor/evidence-repository";
+it("submits and withdraws a checked research request through the real account operation", async () => {
+  const { service } = fixture();
+  await service.acceptFreeContributor(SUBJECT, agreement());
+  const account = service.accountKeyForSubject(SUBJECT);
+  const key = "a".repeat(64);
+  const secret = "fixture-research-request-signing-secret-only";
+  const proposal = researchRequestProposalSchema.parse({
+    question:"Could a matched stimulus alter perception?",category:"methods",importance:"Distinguish two mechanisms.",
+    gap:"The exact comparison was not located.",design:"Compare matched conditions.",limitations:"The searches could miss studies.",
+    closest:[],humanTrial:false,registryReason:"Not a human trial.",
+    searches:[{database:"pubmed",query:"matched stimulus",screened:0,returned:0,searchedOn:"2026-09-01"},
+      {database:"openalex",query:"matched perception",screened:0,returned:0,searchedOn:"2026-09-01"}],checkedOn:"2026-09-01",
+  });
+  const finalizationReceipt = issueResearchReceipt("finalization",
+    {status:"ready",rqa:plainAnswerAccountBinding(secret,account),rqd:researchRequestDigest(proposal)},{secret});
+  const store:AtlasResearchRequestStore={
+    read:vi.fn(async()=>[]),
+    write:vi.fn(async(_actor,operation)=>operation==="submit"?{ok:true,id:"RR-1001"}:{ok:true}),
+  };
+  const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{
+    enabled:true,store,secret,participantKeyFor:()=>key,publicOrigin:"https://example.test"
+  }});
+  const {execute}=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,handler,
+    {...laterInputShape("manage_research_access"),...requestAccountLaterInputs},{handler:"validates"});
+  const call=(input:Record<string,unknown>)=>execute(input,{authInfo:{token:"fixture-token",clientId:"fixture-client",
+    scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+  const submit={action:"submit_research_request",later_inputs:{atlasResearchRequest:{proposal,finalizationReceipt,confirmed:true}}};
+  expect((await call({...submit,later_inputs:{atlasResearchRequest:{proposal,finalizationReceipt,confirmed:false}}})).isError).toBe(true);
+  expect((await call({...submit,later_inputs:{atlasResearchRequest:{proposal:{...proposal,design:"Changed"},finalizationReceipt,confirmed:true}}})).isError).toBe(true);
+  expect(store.write).not.toHaveBeenCalled();
+  const result=await call(submit);
+  expect(result.structuredContent).toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:"https://example.test/atlas/research-requests/RR-1001"}});
+  expect(store.write).toHaveBeenCalledWith(key,"submit",null,expect.objectContaining({proposal}));
+  expect((await call({action:"withdraw_research_request",later_inputs:{researchRequestNumber:"RR-1001"}})).structuredContent)
+    .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
+  expect(store.write).toHaveBeenLastCalledWith(key,"withdraw","RR-1001");
+});
+
+it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W114 measures the first ordinary inspect byte cost for %s",async mode=>{
+  const run=async(enabled:boolean)=>{
+    const {store,service}=fixture();
+    if(mode==="FREE_CONTRIBUTOR") await service.acceptFreeContributor(SUBJECT,agreement());
+    else {
+      store.grantPrivateEntitlement({entitlementId:"88888888-8888-4888-a888-888888888888",
+        accountKey:service.accountKeyForSubject(SUBJECT),status:"ACTIVE",source:"OWNER_GRANTED",
+        externalReferenceSha256:null,grantedAt:"2026-08-31T00:00:00.000Z",expiresAt:null,revokedAt:null});
+      await service.activatePaidPrivate(SUBJECT);
+    }
+    const write=vi.fn(async()=>({ok:true}));
+    const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{enabled,
+      store:{read:vi.fn(async()=>[]),write},participantKeyFor:()=>"a".repeat(64),publicOrigin:"https://example.test"}});
+    const result=await handler({action:"inspect"},{authInfo:{token:"fixture-token",clientId:"fixture-client",
+      scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+    expect(result.structuredContent).toMatchObject({ok:true});
+    expect(write).not.toHaveBeenCalled();
+    return {text:result.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
+      structured:Buffer.byteLength(JSON.stringify(result.structuredContent),"utf8"),total:clientResultBytes(result)};
+  };
+  const off=await run(false), on=await run(true);
+  const delta={text:on.text-off.text,structured:on.structured-off.structured,total:on.total-off.total};
+  expect(delta.total).toBe(delta.text+delta.structured);
+  expect(delta.text).toBeGreaterThan(0);
+  expect(delta.structured).toBeGreaterThan(0);
+  console.log("W114 first inspect bytes",mode,JSON.stringify({off,on,delta}));
 });
