@@ -4,7 +4,7 @@ Status: draft for an owner-run comparison. No model comparison has been run; no 
 
 - [x] Point 1: one ordinary merge, 96abe7fdf562434b92a9d1c7582f5f79dfaff4b0, parents a5275e18f72c0d9f2f29dede51fe06a12e43df27 and 10039caae14dfddfbc9192dded61a5ffdabede93.
 - [x] Point 2: whole results from registered handlers on three surfaces, plain variant and compact Gemini.
-- [ ] Point 3: no-new-gate review against current line.
+- [x] Point 3: no-new-gate review against current line.
 - [ ] Point 4: freeze and deliver paired comparison, cases, keys and pass lines.
 - [x] Point 5 (before building): hostile review in draft conversation; revisit before DONE.
 
@@ -24,6 +24,10 @@ The open arithmetic failure has an actual fix: from 30/100 versus 10/100 the dif
 Findings from the actual readback: the old plain-guidance opening said the check runs again until it passes; the old round-token sentence presumed a next call; a stopped result still permitted the carried-state token in this turn, and Gemini appended an imperative to call load_protocol now even after a stopped check. The new text makes open-check rechecks conditional, says that the stopped result is final and its state is for a later turn, and makes the appended Gemini research instructions apply before the final result. The main address alone retains the draft's extra repair paragraph. Claude and full Gemini have the shared full-protocol guidance and conditional token lines, not an extra main-address paragraph. The compact Gemini result has its own existing source/depth check and cannot stop at a round limit; its existing blocked instruction now has the same evidence and stop-if-stuck advice, without changing that check or creating a counter. Plain guidance states the same policy descriptively.
 
 The source acquisition note still says to continue a full-text read until exhausted **if a text is available**, not to keep calling a failed final check; it is not proof the invented text can be found. The stopped note heading specifically says to repair the answer where possible without another check; optional future declarations, prior-state and ledger transport, a requested bug report requiring consent, and later research do not authorize a new check this turn. Retain the six-check scope, the incomplete-answer/unchecked line, material limits and distinct passing instructions. No sentence in these captured results directs repeating a final check until it passes. The owner comparison, not this deterministic replay, must establish whether the softer wording changes behavior.
+
+## No new gate (point 3)
+
+Against 813 at 10039caae, the runtime diff is confined to four files: register-tools.ts (result text and existing-state conditions for which text is displayed), full-protocol.ts (guidance), gemini-final-check.ts (blocked-result instruction), and findings-ledger.ts (guidance). The existing check decisions, attempt counters, statuses, receipt verification, server configuration, protocols and frozen tool lists are unchanged. No answer word list or extra blocking condition is introduced. Test assertions concern returned guidance and real existing outcomes, not an answer judge. The offline focused run passed 51 tests across five files; the hosted checks will verify the final head.
 
 ## Whole results, as returned by the code
 
