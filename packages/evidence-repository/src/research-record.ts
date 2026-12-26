@@ -1,4 +1,4 @@
-import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload } from "./research-full-call-log.js";
+import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment } from "./research-full-call-log.js";
 import { researchInputFingerprint } from "./research-input-fingerprint.js";
 import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
 import type { Pool } from "pg";
@@ -126,7 +126,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, entry.accountKey);
     const values = [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool,
       entry.outcome, JSON.stringify(storedResearchArguments(entry.tool, entry.arguments, undefined, fingerprint) ?? null),
-      JSON.stringify(storedResearchResult(entry.tool, entry.result, undefined, fingerprint) ?? null), storedResearchRecordGrouping(entry.grouping)];
+      JSON.stringify(storedResearchResult(entry.tool, entry.result, undefined, fingerprint, entry.arguments) ?? null), storedResearchRecordGrouping(entry.grouping)];
     for (let attempt = 0; ; attempt++) {
       try {
         const { rows } = await this.pool.query<{ saved: boolean }>(sql, values);
@@ -189,12 +189,12 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, accountKey);
     return rows.map(({ arguments_text, result_text, disconnected, ...step }) => {
       const result = JSON.parse(result_text);
-      const cut = step.cut && typeof result === "string" && result.endsWith(FULL_CALL_LOG_TRUNCATED)
+      const cut = step.cut && typeof result === "string" && result.endsWith(FULL_CALL_LOG_TRUNCATED) && !safeOrdinaryFullCallFragment(step.tool, result)
         ? readYoutubeFullCallPayload(step.tool, result, fingerprint) : undefined;
       return {
         ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}),
         arguments: storedResearchArguments(step.tool, cut ? cut.arguments : JSON.parse(arguments_text), undefined, fingerprint),
-        result: storedResearchResult(step.tool, cut ? cut.result ?? { omitted: "incomplete_full_call_payload" } : result, undefined, fingerprint),
+        result: storedResearchResult(step.tool, cut ? cut.result ?? { omitted: "incomplete_full_call_payload" } : result, undefined, fingerprint, cut ? cut.arguments : JSON.parse(arguments_text)),
       };
     });
   }

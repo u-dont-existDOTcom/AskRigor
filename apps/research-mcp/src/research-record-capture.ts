@@ -298,7 +298,7 @@ export class ResearchRecordCapture {
       clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
         args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)), fingerprint);
       clean.result = JSON.parse(scrubResearchJson(storedResearchResult(call.tool,
-        attempt?.replyState === "disconnected" ? null : call.result, attempt?.errorCode, fingerprint), scrub));
+        attempt?.replyState === "disconnected" ? null : call.result, attempt?.errorCode, fingerprint, call.arguments), scrub));
       if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
       }

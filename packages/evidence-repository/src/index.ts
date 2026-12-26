@@ -756,6 +756,7 @@ export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignIn
   type ResearchLogRoute } from "./research-error-log.js";
 export * from "./research-full-call-log.js";
 export * from "./research-stored-result.js";
+export * from "./research-source-identifier.js";
 export * from "./research-input-fingerprint.js";
 export * from "./research-record.js";
 

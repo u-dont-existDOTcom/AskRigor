@@ -213,7 +213,7 @@ async function verifyInterruptedImport(admin: Pool, adminUrl: string, schema: st
       assert.deepEqual(row.result, { content: [{ type: "text", text: JSON.stringify(structuredContent) }], structuredContent });
     }
     assert.ok(restored.at(-1)?.cut);
-    assert.deepEqual(restored.at(-1)?.result, { omitted: "incomplete_full_call_payload" });
+    assert.deepEqual(restored.at(-1)?.result, fragment);
     assert.equal((await admin.query(`SELECT FROM ${schema}.research_record_import_progress`)).rowCount, 0);
     assert.equal((await admin.query(`SELECT FROM ${schema}.schema_migrations WHERE migration_id='0055_research_record'`)).rowCount, 1);
     await store.deleteAll(dev);
@@ -303,7 +303,7 @@ async function verifyBackfill({ adminUrl, checks }: Context, scenario: "empty" |
       assert.equal(printed.length, 2);
       const imported = printed.map((line) => JSON.parse(line));
       assert.ok(imported.some((step) => step.result?.content?.[0]?.text === JSON.stringify(structuredContent)));
-      assert.ok(imported.some((step) => step.cut === true && step.result?.omitted === "incomplete_full_call_payload"));
+      assert.ok(imported.some((step) => step.cut === true && step.result === fragment));
       assert.deepEqual(await store.steps(ordinary, "all"), []);
       const rights = await reader.query(`SELECT has_table_privilege(current_user, $1, 'INSERT,UPDATE,DELETE') AS mutate`,
         [schema + ".research_record_steps"]);

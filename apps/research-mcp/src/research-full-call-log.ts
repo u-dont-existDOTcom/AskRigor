@@ -1,5 +1,5 @@
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchInputFingerprint, type ResearchRecordGrouping,
+  capProjectedFullCallPayload, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchInputFingerprint, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -70,12 +70,8 @@ export function fullCallLogPayload(args: unknown, result: unknown, scrub: readon
       index === lastTextIndex ? { ...last, text: "[same as structuredContent]" } : block) };
   }
   const text = scrubResearchJson({ arguments: storedResearchArguments(call.tool, args, undefined, call.fingerprint) ?? null,
-    result: storedResearchResult(call.tool, result, call.errorCode, call.fingerprint) ?? null }, scrub);
-  const bytes = Buffer.from(text);
-  if (bytes.length <= FULL_CALL_LOG_PAYLOAD_BYTES) return text;
-  let end = FULL_CALL_LOG_PAYLOAD_BYTES - Buffer.byteLength(FULL_CALL_LOG_TRUNCATED);
-  while ((bytes[end]! & 0xc0) === 0x80) end--;
-  return bytes.subarray(0, end).toString("utf8") + FULL_CALL_LOG_TRUNCATED;
+    result: storedResearchResult(call.tool, result, call.errorCode, call.fingerprint, args) ?? null }, scrub);
+  return capProjectedFullCallPayload(text);
 }
 
 export async function recordFullResearchCall(service: ResearchContributorAccessService, store: ResearchFullCallLogStore,

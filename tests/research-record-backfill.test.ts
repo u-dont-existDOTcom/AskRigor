@@ -17,9 +17,11 @@ describe("W33 research record backfill", () => {
     }, cut: false });
   });
 
-  it("omits an incomplete member when the old log cut within an argument", () => {
+  it("preserves an ordinary old fragment but omits an incomplete protected member", () => {
     const fragment = '{"arguments":{"title":"synthetic' + FULL_CALL_LOG_TRUNCATED;
-    expect(recoverFullCallPayload(fragment)).toEqual({ arguments: {}, result: { omitted: "incomplete_full_call_payload" }, cut: true });
+    expect(recoverFullCallPayload(fragment)).toEqual({ arguments: null, result: fragment, cut: true });
+    const protectedCut = '{"arguments":{"query":"words","video_id":"part' + FULL_CALL_LOG_TRUNCATED;
+    expect(recoverFullCallPayload(protectedCut, "get_youtube_video")).toEqual({ arguments: { query: "words" }, result: { omitted: "incomplete_full_call_payload" }, cut: true });
   });
 
   it("rejects unexpected incomplete records without echoing any private content in an error", () => {
@@ -98,7 +100,7 @@ describe("W33 research record backfill", () => {
     expect(query.mock.calls[5][1]).toEqual([key, true, "log:10", row.received_at, row.route, row.app, row.tool,
       row.outcome, '{"id":"a"}', 'null', { receipts: ["b".repeat(64)], targetDigest: "c".repeat(12), question: "Paper ��" }, false]);
     expect(query.mock.calls[6][1]).toEqual([key, true, cut.call_id, row.received_at, row.route, row.app, row.tool,
-      row.outcome, "null", JSON.stringify({ omitted: "incomplete_full_call_payload" }), {}, true]);
+      row.outcome, "null", JSON.stringify(cut.payload), {}, true]);
   });
 
   it.each([true, false])("checks whether a declined import is still eligible before advancing its cursor (%s)", async eligible => {

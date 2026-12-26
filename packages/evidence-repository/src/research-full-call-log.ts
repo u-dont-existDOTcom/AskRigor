@@ -1,5 +1,5 @@
 import { continuationMarker, isOmittedYoutubeResult, isYoutubeResearchTool, storedArgumentFragment, storedResearchArguments,
-  storedResearchResult } from "./research-stored-result.js";
+  storedResearchResult, protectedStorageKeys, protectedReceiptPrefixes } from "./research-stored-result.js";
 import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
 import type { ResearchRecordGrouping } from "./research-record.js";
 import type { Pool } from "pg";
@@ -9,6 +9,32 @@ export const FULL_CALL_LOG_PAYLOAD_BYTES = 256 * 1024;
 export const FULL_CALL_LOG_OPT_IN_DAILY_CALLS = 200;
 export const FULL_CALL_LOG_DEV_DAILY_CALLS = 2_000;
 export const FULL_CALL_LOG_TRUNCATED = "\n[AskRigor full call log: payload cut at the 256 KiB limit]";
+// This literal LF suffix cannot be introduced by a caller's JSON string. Only
+// the writer appends it, AFTER typed projection and auth scrubbing.
+export const PROJECTED_FULL_CALL_LOG_TRUNCATED = "\n[AskRigor storage projection v1]" + FULL_CALL_LOG_TRUNCATED;
+
+/** Preserve the cap exactly, without splitting a UTF-8 code point. */
+export function capProjectedFullCallPayload(text: string): string {
+  const bytes = Buffer.from(text);
+  if (bytes.length <= FULL_CALL_LOG_PAYLOAD_BYTES) return text;
+  let end = FULL_CALL_LOG_PAYLOAD_BYTES - Buffer.byteLength(PROJECTED_FULL_CALL_LOG_TRUNCATED);
+  while ((bytes[end]! & 0xc0) === 0x80) end--;
+  return bytes.subarray(0, end).toString("utf8") + PROJECTED_FULL_CALL_LOG_TRUNCATED;
+}
+
+/** Old mixed fragments have no provenance. Keep only those with no exact
+ * protected JSON key (including an escaped mirror), receipt prefix, or host.
+ * This is a conservative cut decision, not filtering free text in whole calls. */
+export function safeOrdinaryFullCallFragment(tool: string, text: string): boolean {
+  if (isYoutubeResearchTool(tool) || !text.endsWith(FULL_CALL_LOG_TRUNCATED)) return false;
+  if (text.endsWith(PROJECTED_FULL_CALL_LOG_TRUNCATED)) return true;
+  if (protectedReceiptPrefixes.some(prefix => text.includes(prefix)) || /youtube\.com|youtu\.be/iu.test(text)) return false;
+  for (const key of protectedStorageKeys) {
+    // JSON.stringify writes these ASCII keys literally; nested JSON mirrors escape quotes.
+    if (new RegExp('(?:\\\\)?"' + key.replace(/[.*+?^$(){}|[\]\\]/gu, "\\$&") + '(?:\\\\)?"\\s*:', "u").test(text)) return false;
+  }
+  return true;
+}
 
 type LogDigests = Pick<ResearchRecordGrouping, "registration" | "targetDigest" | "receipts" | "conversationDigest">;
 type YoutubeLogFields = {
@@ -109,15 +135,16 @@ export function youtubeFullCallPayload(tool: string, fields: YoutubeLogFields, e
 
 /** Re-project direct appends and historical records before writing. An incomplete old member is never kept. */
 export function storedFullCallPayload(tool: string, text: string, errorCode?: string, fingerprint?: ResearchInputFingerprint): string {
+  if (safeOrdinaryFullCallFragment(tool, text)) return text;
   const parsed = readYoutubeFullCallPayload(tool, text, fingerprint);
   if (isYoutubeResearchTool(tool)) return youtubeFullCallPayload(tool, parsed, errorCode, fingerprint);
   const args = storedResearchArguments(tool, parsed.arguments, undefined, fingerprint);
   const result = parsed.cut && parsed.result === null
-    ? { omitted: "incomplete_full_call_payload" } : storedResearchResult(tool, parsed.result, errorCode, fingerprint);
+    ? { omitted: "incomplete_full_call_payload" } : storedResearchResult(tool, parsed.result, errorCode, fingerprint, parsed.arguments);
   const stored = JSON.stringify({ arguments: args, result });
   if (Buffer.byteLength(stored) + (parsed.cut ? Buffer.byteLength(FULL_CALL_LOG_TRUNCATED) : 0) <= FULL_CALL_LOG_PAYLOAD_BYTES)
     return stored + (parsed.cut ? FULL_CALL_LOG_TRUNCATED : "");
-  return JSON.stringify({ arguments: null, result: { omitted: "projected_payload_exceeds_limit" } }) + FULL_CALL_LOG_TRUNCATED;
+  return capProjectedFullCallPayload(stored + (parsed.cut ? FULL_CALL_LOG_TRUNCATED : ""));
 }
 
 export interface ResearchFullCallLogEntry {

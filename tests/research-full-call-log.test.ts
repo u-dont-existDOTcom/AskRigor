@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import type { Pool } from "pg";
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, PROJECTED_FULL_CALL_LOG_TRUNCATED, storedFullCallPayload, safeOrdinaryFullCallFragment, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
   InMemoryAtlasParticipation, InMemoryAtlasReviewStore, InMemoryAtlasCanonicalStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
@@ -745,4 +745,29 @@ it("also omits a raw classified reply passed directly to the PostgreSQL full-log
   expect(JSON.stringify(query.mock.calls)).not.toContain("synthetic-iris-private");
   expect(JSON.parse(query.mock.calls[0]![1][10])).toMatchObject({ result: { omitted: "youtube_result" },
     arguments: { query: "synthetic iris" } });
+});
+
+it("keeps the whole diagnostic budget for a new projected ordinary call and for an old safe fragment", async () => {
+  const result = { content: [{ type: "text", text: "synthetic ordinary result ".repeat(30_000) }] };
+  const payload = fullCallLogPayload({ query: "invented search" }, result, [], { tool: "search_pubmed" });
+  expect(Buffer.byteLength(payload)).toBe(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(payload.endsWith(PROJECTED_FULL_CALL_LOG_TRUNCATED)).toBe(true);
+  expect(storedFullCallPayload("search_pubmed", payload)).toBe(payload);
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  await store.record({ account_key: "a".repeat(64), received_at: "2026-12-08T00:00:00Z", duration_ms: 0,
+    route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload }, false);
+  expect(query.mock.calls[0]![1][10]).toBe(payload);
+  const whole = JSON.stringify({ arguments: { query: "invented search" }, result });
+  const old = whole.slice(0, FULL_CALL_LOG_PAYLOAD_BYTES - FULL_CALL_LOG_TRUNCATED.length) + FULL_CALL_LOG_TRUNCATED;
+  expect(Buffer.byteLength(old)).toBe(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(storedFullCallPayload("search_pubmed", old)).toBe(old);
+  for (const tail of ['"video_id":"half', '"receipts":["rr1~finalization~half', '"url":"https://youtube.com/half']) {
+    const unsafe = '{"arguments":{"query":"invented search"},"result":{' + tail + FULL_CALL_LOG_TRUNCATED;
+    expect(safeOrdinaryFullCallFragment("search_pubmed", unsafe)).toBe(false);
+    const clean = storedFullCallPayload("search_pubmed", unsafe);
+    expect(clean).not.toContain("half");
+    expect(clean).toContain("invented search");
+    expect(clean).toContain("incomplete_full_call_payload");
+  }
 });

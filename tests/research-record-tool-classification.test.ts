@@ -5,13 +5,18 @@ import { expect, it } from "vitest";
 import { z } from "zod";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
+import { carriedStateSchema } from "../apps/research-mcp/src/carried-state.js";
+import { finalizeResearchRuntimeInputSchema, CLOSING_COMPARISON_LATER_INPUTS } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { RESEARCH_RECEIPT_KINDS, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { GEMINI_RUN_TOOLS } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { researchStorageInventory, receiptStorageDecisions, geminiReceiptStorageDecisions } from "../packages/evidence-repository/src/research-storage-inventory.js";
 import { callerCandidateListSchema } from "../apps/research-mcp/src/caller-candidate-list.js";
 import { researchInputFingerprint } from "../packages/evidence-repository/src/research-input-fingerprint.js";
 import { EXTRACT_YOUTUBE_VIDEO_CLAIMS } from "../apps/research-mcp/src/gemini-video-tool.js";
 import { createResearchActionRoutes } from "../apps/research-mcp/src/actions/research-routes.js";
 import { createActionOnlyResearchRoutes } from "../apps/research-mcp/src/actions/youtube-transcript-route.js";
 import {
-  isOmittedYoutubeResult, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeArgumentPaths,
+  isOmittedYoutubeResult, isYoutubeResearchTool, storedResearchArguments, storedResearchResult,
 } from "../packages/evidence-repository/src/research-stored-result.js";
 
 // Inspect call expressions, not mentions in descriptions or guidance. A new neutral-named
@@ -118,57 +123,69 @@ it("omits the whole result and carries a sanitized error code through repeated w
   expect(storedResearchResult("read_forum_thread", provider)).toBe(provider);
 });
 
-// Explicit reasons, no wildcard that silently classifies a new field.
-const kept: Readonly<Record<string, string>> = {
-  "product_identity.names.*": "product words", "product_identity.maker_names.*": "maker words",
-  "product_identity.other_variant_names.*": "variant words", query: "search words", page_size: "count",
-  research_target: "question words", research_question: "question words", "searches.*.direction": "search purpose",
-  "searches.*.query": "search words", max_videos: "count", sample_comments_per_video: "count",
-  results_per_search: "count", include_replies: "selection", analysis_limit: "count", diagnosis_status: "classification",
-  language: "language", "rediscovery_leads.*": "search words", model_trial: "trial selection", at: "time selection",
-  run: "Gemini run binding, not a YouTube receipt", later_inputs: "envelope, checked separately",
-  research_note: "AI-authored prose", research_id: "record-group binding", discovery: "search purpose", claim_domain: "selection",
-  "later_inputs.discovery": "search purpose", "later_inputs.claim_domain": "selection",
-  "later_inputs.research_note": "AI-authored prose", "later_inputs.research_id": "record-group binding",
-  candidate_list: "envelope, checked separately", "later_inputs.candidate_list": "envelope, checked separately",
-  "candidate_list.research_target": "question words", "candidate_list.candidates.*.title": "caller title",
-  "candidate_list.candidates.*.channel": "caller channel words", "candidate_list.candidates.*.why_surfaced": "caller reason",
-  "candidate_list.title_only_candidates.*.title": "caller title", "candidate_list.title_only_candidates.*.channel": "caller channel words",
-  "candidate_list.title_only_candidates.*.why_surfaced": "caller reason",
-  "candidate_list.discovery_queries.*": "search words", "candidate_list.discovery_queries.*.purpose": "search purpose",
-  "candidate_list.discovery_queries.*.query": "search words", "candidate_list.discovery_query_rows.*.*": "purpose and query",
-  "candidate_list.candidate_rows.*.*": "fixed row: first two values are protected and the remaining ten caller text fields",
-  "candidate_list.title_only_rows.*.*": "title, channel words, reason",
-};
+// Inventory is checked against the actual runtime and four published catalogs.
+ // A schema change must add a deliberate path decision; it cannot default to keep.
 function leaves(schema: unknown, prefix = ""): string[] {
   if (!schema || typeof schema !== "object") return [prefix];
-  const node = schema as { properties?: Record<string, unknown>; items?: unknown; anyOf?: unknown[]; oneOf?: unknown[]; prefixItems?: unknown[] };
-  if (node.properties) return Object.entries(node.properties).flatMap(([k, v]) => leaves(v, prefix ? prefix + "." + k : k));
-  if (node.anyOf || node.oneOf) return (node.anyOf ?? node.oneOf)!.flatMap(v => leaves(v, prefix));
-  if (node.prefixItems) return node.prefixItems.flatMap(v => leaves(v, prefix + ".*"));
-  if (node.items && typeof node.items === "object") return leaves(node.items, prefix + ".*");
-  return [prefix];
+  const node = schema as { properties?: Record<string, unknown>; additionalProperties?: unknown;
+    items?: unknown; anyOf?: unknown[]; oneOf?: unknown[]; allOf?: unknown[]; prefixItems?: unknown[]; $ref?: string };
+  expect(node.$ref, "resolve schema refs before classifying leaves").toBeUndefined();
+  const paths = Object.entries(node.properties ?? {}).flatMap(([k, v]) => leaves(v, prefix ? prefix + "." + k : k));
+  if (node.additionalProperties && typeof node.additionalProperties === "object") paths.push(...leaves(node.additionalProperties, prefix + ".{key}"));
+  for (const variant of [...node.anyOf ?? [], ...node.oneOf ?? [], ...node.allOf ?? []]) paths.push(...leaves(variant, prefix));
+  if (Array.isArray(node.items)) paths.push(...node.items.flatMap((v, i) => leaves(v, prefix + "." + i)));
+  else if (node.items && typeof node.items === "object") paths.push(...leaves(node.items, prefix + ".*"));
+  paths.push(...(node.prefixItems ?? []).flatMap((v, i) => leaves(v, prefix + "." + i)));
+  return paths.length ? paths : [prefix];
 }
-function covered(tool: string, schema: unknown, prefix = "") {
-  const paths = youtubeArgumentPaths[tool];
-  expect(paths, tool).toBeDefined();
-  for (const path of leaves(schema, prefix)) {
-    const alias = path.startsWith("later_inputs.") ? path.slice("later_inputs.".length) : "later_inputs." + path;
-    expect(paths!.includes(path) || paths!.includes(alias) || Object.hasOwn(kept, path) || Object.hasOwn(kept, alias),
-      tool + ": " + path).toBe(true);
+
+it("requires one storage decision for every declared input/output leaf in all four lists and runtime variants", () => {
+  const actual = new Map<string, Set<string>>();
+  function add(tool: string, direction: "input" | "output", schema: unknown, prefix = "") {
+    const key = tool + ":" + direction;
+    const paths = actual.get(key) ?? new Set<string>();
+    for (const path of leaves(schema, prefix)) paths.add(path);
+    actual.set(key, paths);
   }
-}
-it("requires a storage decision for every leaf in all four frozen YouTube lists and accepted later fields", () => {
+  function later(tool: string, schema: unknown) {
+    add(tool, "input", schema);
+    add(tool, "input", schema, "later_inputs");
+  }
+  const json = (schema: z.ZodType) => z.toJSONSchema(schema, { unrepresentable: "any" });
   for (const catalog of ["mcp", "lean", "claude", "gemini"]) {
     const tools = JSON.parse(readFileSync(new URL("./fixtures/frozen-tool-lists/" + catalog + ".json", import.meta.url), "utf8"));
-    for (const tool of tools.filter((t: { name: string }) => isYoutubeResearchTool(t.name))) covered(tool.name, tool.inputSchema);
+    for (const tool of tools) {
+      add(tool.name, "input", tool.inputSchema);
+      if (tool.outputSchema) add(tool.name, "output", tool.outputSchema);
+    }
   }
-  for (const op of RESEARCH_OPERATIONS.filter(({ name }) => isYoutubeResearchTool(name))) {
-    covered(op.name, z.toJSONSchema(op.runtimeInputSchema, { unrepresentable: "any" }));
+  for (const op of RESEARCH_OPERATIONS) {
+    add(op.name, "input", json(op.runtimeInputSchema));
+    add(op.name, "output", json(op.runtimeOutputSchema));
     const late = laterInputShape(op.name);
-    if (Object.keys(late).length) covered(op.name, z.toJSONSchema(z.object(late), { unrepresentable: "any" }), "later_inputs");
+    if (Object.keys(late).length) later(op.name, json(z.object(late)));
   }
-  covered("search_youtube", z.toJSONSchema(callerCandidateListSchema, { unrepresentable: "any" }), "candidate_list");
+  add("search_youtube", "input", json(callerCandidateListSchema), "candidate_list");
+  add("search_youtube", "input", json(callerCandidateListSchema), "later_inputs.candidate_list");
+  add("finalize_research", "input", json(finalizeResearchRuntimeInputSchema({ findingsLedger: true, closingComparison: true, evidenceMatch: true })));
+  later("finalize_research", json(z.object(CLOSING_COMPARISON_LATER_INPUTS)));
+  add("$carried_state", "input", json(carriedStateSchema));
+  // Inventory covers the strict decoded carried_state itself; it has no receipt or protected typed field.
+  expect(Object.keys(researchStorageInventory.$carried_state!.input)).toEqual(["keep"]);
+  const errors: string[] = [];
+  for (const [key, leaves] of actual) {
+    const [tool, direction] = key.split(":") as [string, "input" | "output"];
+    const declared = researchStorageInventory[tool]?.[direction] ?? {};
+    const paths = Object.values(declared).flat();
+    if (new Set(paths).size !== paths.length) errors.push(key + ": duplicated decisions");
+    for (const path of leaves) if (!paths.includes(path)) errors.push(key + ": no decision for " + path);
+    for (const path of paths) if (!leaves.has(path)) errors.push(key + ": stale decision for " + path);
+    if (direction === "output" && isYoutubeResearchTool(tool)) expect(Object.keys(declared)).toEqual(["omit_result"]);
+  }
+  for (const tool of Object.keys(researchStorageInventory)) expect(actual.has(tool + ":input"), tool).toBe(true);
+  expect(errors).toEqual([]);
+  expect(Object.keys(receiptStorageDecisions).sort()).toEqual([...RESEARCH_RECEIPT_KINDS].sort());
+  expect(Object.keys(geminiReceiptStorageDecisions).sort()).toEqual([...GEMINI_RUN_TOOLS].sort());
 });
 
 it("projects structured aliases, ordinary and Gemini YouTube receipts and result echoes, not free text", () => {
@@ -188,7 +205,7 @@ it("projects structured aliases, ordinary and Gemini YouTube receipts and result
   expect(raw.cursor).toBe("synthetic-page");
 
   const ordinary = "rr1~youtube_search~video=" + id + "~123~" + "a".repeat(22);
-  const literature = "rr1~pubmed_search~q=synthetic~123~" + "a".repeat(22);
+  const literature = "rr1~literature_search~q=synthetic~123~" + "a".repeat(22);
   const gemini = "ar-ge1." + Buffer.from(JSON.stringify({ tool: "get_youtube_video", video: id })).toString("base64url") + "." + "a".repeat(43);
   const inputs = { receipts: [ordinary, gemini, literature, "rr1~youtube_search~partial"], named_target: { video_id: id }, answer_draft: query };
   const expected = { ...inputs, receipts: [{ fingerprint: fp("youtube_receipt", ordinary) }, { fingerprint: fp("youtube_receipt", gemini) },
@@ -199,4 +216,45 @@ it("projects structured aliases, ordinary and Gemini YouTube receipts and result
   const safe = storedResearchResult("finalize_research", result, undefined, fp);
   expect(safe).toEqual({ structuredContent: { arguments: expected }, content: [{ type: "text", text: JSON.stringify({ arguments: expected }) }] });
   expect(storedResearchResult("finalize_research", safe, undefined, fp)).toEqual(safe);
+});
+
+it("projects cross-tool typed sources, finalization outputs and signed receipts while retaining exact authored text", () => {
+  const fp = researchInputFingerprint(Buffer.alloc(32, 19), "b".repeat(64));
+  const id = "FakeVid1234", other = "OtherVid123", paper = "PMC12345678";
+  const url = "https://www.youtube.com/watch?v=" + id;
+  const prose = "I mentioned " + id + " and " + url + " in the answer.";
+  const opts = { secret: "synthetic signing secret for the inventory test", now: () => new Date(123000) };
+  const final = issueResearchReceipt("finalization", { nv: ["1." + other] }, opts);
+  const plain = issueResearchReceipt("plain_answer", { source_first_id: url }, opts);
+  const args = { answer_draft: prose, later_inputs: { findings_card: { findings: [{ sources: [id, paper], named_videos: [url], answer_quote: prose }] },
+      plain_answer_comparison: [{ claim: prose, sources: [id, paper], source_sentence: prose }],
+      community_leads: [{ from: ["video:" + id, "https://example.invalid/forum"] }] }, receipts: [plain] };
+  const safeArgs = storedResearchArguments("finalize_research", args, undefined, fp) as any;
+  expect(safeArgs.answer_draft).toBe(prose);
+  expect(safeArgs.later_inputs.findings_card.findings[0].sources).toEqual([{ fingerprint: fp("video_id", id) }, paper]);
+  expect(safeArgs.later_inputs.plain_answer_comparison[0].sources).toEqual([{ fingerprint: fp("video_id", id) }, paper]);
+  expect(safeArgs.later_inputs.plain_answer_comparison[0].source_sentence).toBe(prose);
+  expect(safeArgs.later_inputs.community_leads[0].from[0]).toEqual({ fingerprint: fp("video_id", id) });
+  expect(safeArgs.receipts).toEqual([{ fingerprint: fp("youtube_receipt", plain) }]);
+  const saved = storedResearchArguments("save_research_findings", { findings_card: args.later_inputs.findings_card, finalization_receipt: final }, undefined, fp) as any;
+  expect(saved.findings_card.findings[0].sources[1]).toBe(paper);
+  expect(saved.finalization_receipt).toEqual({ fingerprint: fp("youtube_receipt", final) });
+  const structuredContent = { community: { audited_videos: [id], material_videos: [id] },
+    unwatched_videos: [{ video_id: id }], finalization_receipt: final,
+    next_steps: ["Read " + other + " before checking " + id, prose, "Quoted: " + JSON.stringify(prose)] };
+  const result = { structuredContent, content: [
+    { type: "text", text: "Read " + other + " and " + id + "; " + prose },
+    { type: "text", text: JSON.stringify(structuredContent) },
+  ] };
+  const projected = storedResearchResult("finalize_research", result, undefined, fp, args) as any;
+  expect(projected.structuredContent.community.audited_videos).toEqual([{ fingerprint: fp("video_id", id) }]);
+  expect(projected.structuredContent.unwatched_videos[0].video_id).toEqual({ fingerprint: fp("video_id", id) });
+  expect(projected.structuredContent.finalization_receipt).toEqual({ fingerprint: fp("youtube_receipt", final) });
+  expect(projected.structuredContent.next_steps[0]).toBe("Read " + fp("video_id", other) + " before checking " + fp("video_id", id));
+  expect(projected.structuredContent.next_steps[1]).toBe(prose);
+  expect(projected.structuredContent.next_steps[2]).toBe("Quoted: " + JSON.stringify(prose));
+  expect(projected.content[0].text).toBe("Read " + fp("video_id", other) + " and " + fp("video_id", id) + "; " + prose);
+  expect(projected.content[1].text).toBe(JSON.stringify(projected.structuredContent));
+  expect(storedResearchResult("finalize_research", projected, undefined, fp, args)).toEqual(projected);
+  expect(result.structuredContent.community.audited_videos).toEqual([id]);
 });

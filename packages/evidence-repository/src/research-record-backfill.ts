@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
 import { sha256 } from "./hash.js";
 import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
-import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload } from "./research-full-call-log.js";
+import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment } from "./research-full-call-log.js";
 import { storedResearchRecordGrouping, type ResearchRecordEntry, type ResearchRecordGrouping } from "./research-record.js";
 
 type HistoricalCall = Pick<ResearchRecordEntry, "accountKey" | "tool" | "app" | "receivedAt" | "arguments" | "result">;
@@ -21,6 +21,7 @@ function object(value: unknown): value is Record<string, unknown> {
 export function recoverFullCallPayload(text: string, tool?: string, fingerprint?: ResearchInputFingerprint): { arguments: unknown; result: unknown; cut: boolean } {
   // A historical cut can fall inside a protected value or result. Recover complete arguments only.
   if (text.endsWith(FULL_CALL_LOG_TRUNCATED)) {
+    if (safeOrdinaryFullCallFragment(tool ?? "", text)) return { arguments: null, result: text, cut: true };
     const recovered = readYoutubeFullCallPayload(tool ?? "", text, fingerprint);
     return { arguments: recovered.arguments, result: recovered.result ?? { omitted: "incomplete_full_call_payload" }, cut: true };
   }
@@ -110,7 +111,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
         "SELECT append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) AS saved",
         [row.account_key, row.dev_default, row.call_id ?? "log:" + row.id, row.received_at, row.route, row.app, row.tool,
           row.outcome, JSON.stringify(storedResearchArguments(row.tool, payload.arguments, undefined, fingerprint)),
-          JSON.stringify(storedResearchResult(row.tool, payload.result, row.error_code ?? undefined, fingerprint)),
+          JSON.stringify(storedResearchResult(row.tool, payload.result, row.error_code ?? undefined, fingerprint, payload.arguments)),
           storedResearchRecordGrouping({ ...grouping, ...omitted?.grouping }), payload.cut]);
       if (!appended[0]?.saved) {
         // The append locked this account. A pause, erasure or revocation since the page read can disqualify the row.

@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { researchInputFingerprint } from "./research-input-fingerprint.js";
 import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
-import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, storedFullCallPayload } from "./research-full-call-log.js";
+import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload, safeOrdinaryFullCallFragment, storedFullCallPayload } from "./research-full-call-log.js";
 
 export type CleanupCounts = { examined: number; steps_changed: number; logs_changed: number; results_removed: number; cut: number; disappeared: number };
 
@@ -35,14 +35,14 @@ export async function cleanStoredResearchInputs(pool: Pool, schema: string, secr
             let args = JSON.parse(row.arguments_text), result = JSON.parse(row.result_text);
             if (row.cut) {
               counts.cut++;
-              if (typeof result === "string" && result.endsWith(FULL_CALL_LOG_TRUNCATED)) {
+              if (typeof result === "string" && result.endsWith(FULL_CALL_LOG_TRUNCATED) && !safeOrdinaryFullCallFragment(row.tool, result)) {
                 const recovered = readYoutubeFullCallPayload(row.tool, result, fingerprint);
                 args = recovered.arguments;
                 result = recovered.result ?? { omitted: "incomplete_full_call_payload" };
               }
             }
             const argsText = JSON.stringify(storedResearchArguments(row.tool, args, undefined, fingerprint));
-            const resultText = JSON.stringify(storedResearchResult(row.tool, result, undefined, fingerprint));
+            const resultText = JSON.stringify(storedResearchResult(row.tool, result, undefined, fingerprint, args));
             if (argsText !== row.arguments_text || resultText !== row.result_text) {
               await client.query(`INSERT INTO ${schema}.research_record_results(account_key,result_hash,result_text)
                 VALUES($1,sha256(convert_to($2,'UTF8')),$2) ON CONFLICT DO NOTHING`, [target.account_key, resultText]);
