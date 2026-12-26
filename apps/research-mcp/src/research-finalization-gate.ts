@@ -8491,9 +8491,33 @@ function productIdentityDeclarations(
     }
   }
   const reviewSearches = (input.community_searches ?? []).filter(({ platform }) => platform === "review_site");
+  const reviewKey = (community: string, product: string) =>
+    JSON.stringify([communityKey(community, "review_site"), normalizeProductName(product)]);
+  const readingTargets = new Map<string, NonNullable<FinalizeResearchInput["review_reading_targets"]>>();
+  for (const entry of input.review_reading_targets ?? []) {
+    const key = reviewKey(entry.community, entry.product);
+    const group = readingTargets.get(key) ?? [];
+    group.push(entry);
+    readingTargets.set(key, group);
+  }
+  const matchingCounts = new Map<string, ReviewCorpus[]>();
+  for (const search of reviewSearches) {
+    if (search.threads_read.length === 0) continue;
+    for (const corpus of search.review_corpora ?? []) {
+      if (!writtenReviewCountFits(corpus)) continue;
+      const key = reviewKey(search.community, corpus.product);
+      const group = matchingCounts.get(key) ?? [];
+      group.push(corpus);
+      matchingCounts.set(key, group);
+    }
+  }
   for (const search of reviewSearches) {
     for (const corpus of search.review_corpora ?? []) {
       if (!writtenReviewCountFits(corpus)) continue;
+      const key = reviewKey(search.community, corpus.product);
+      // A declared reading target with no read entry or several possible counts cannot support
+      // a distinct written-review count in the answer instructions. The target check below names the gap.
+      if (readingTargets.has(key) && (search.threads_read.length === 0 || (matchingCounts.get(key)?.length ?? 0) > 1)) continue;
       const counts = corpus.item_identity;
       if (counts === undefined) {
         out.requireDeclaration(rule`Give item_identity for ${corpus.product} in ${search.community}: exact_product, variant_unresolved and other_variant_excluded counts, adding up to reviews_read.`);
@@ -8535,14 +8559,7 @@ function productIdentityDeclarations(
           : `outcome-search directions: ${outcomeSearch.directions.join(", ")}.`));
     }
   }
-  const readingTargets = new Map<string, NonNullable<FinalizeResearchInput["review_reading_targets"]>>();
-  for (const entry of input.review_reading_targets ?? []) {
-    const key = JSON.stringify([communityKey(entry.community, "review_site"), normalizeProductName(entry.product)]);
-    const group = readingTargets.get(key) ?? [];
-    group.push(entry);
-    readingTargets.set(key, group);
-  }
-  for (const group of readingTargets.values()) {
+  for (const [key, group] of readingTargets) {
     const { community, product, target, shortfall } = group[0]!;
     if (group.some((entry) => entry.target !== target || entry.shortfall !== shortfall)) {
       out.addStep("declaration", rule`Give one written-review reading target and shortfall for ${product} in ${community}.`);
@@ -8550,11 +8567,7 @@ function productIdentityDeclarations(
       out.requireLimit(rule`${limit}`, limit);
       continue;
     }
-    const key = communityKey(community, "review_site");
-    const matching = reviewSearches.filter((search) => search.threads_read.length > 0 &&
-      communityKey(search.community, "review_site") === key)
-      .flatMap((search) => (search.review_corpora ?? []).filter((corpus) =>
-        writtenReviewCountFits(corpus) && normalizeProductName(corpus.product) === normalizeProductName(product)));
+    const matching = matchingCounts.get(key) ?? [];
     if (matching.length > 1) {
       out.addStep("declaration", rule`Give one combined written-review count for ${product} in ${community} so a review is counted once.`);
       const limit = `The research aimed to read ${target} written reviews of ${product} in ${community}, but the distinct number reached is unconfirmed.`;

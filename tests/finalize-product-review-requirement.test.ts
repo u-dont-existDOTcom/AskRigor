@@ -160,7 +160,22 @@ describe("finalize_research product review requirement", () => {
     expect(advisoryNotes(result)).toContain(
       `Give one combined written-review count for ${target.product} in ${target.community} so a review is counted once.`);
     expect(result.limits.join(" ")).not.toContain("24 were reported read");
+    expect(result.must_report.join(" ")).not.toContain("12 reviews read");
+    expect(result.must_report.join(" ")).not.toContain("12 exact-product review(s)");
     expect(result.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community}, but the distinct number reached is unconfirmed.`);
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("does not instruct the answer to report a targeted count without a read entry", () => {
+    const corpus = REVIEWS.review_corpora![0]!;
+    const result = checked(packageFor({
+      ...withReviews({ threads_read: [], url: "https://reviews.example/products/egcg/reviews/",
+        access_boundary: "blocked", review_corpora: [corpus] }),
+      review_reading_targets: [{ community: REVIEW_SITE.name, product: corpus.product, target: 20 }],
+    }));
+    expect(result.limits.join(" ")).toContain("the number reached is unconfirmed");
+    expect(result.must_report.join(" ")).not.toContain("12 reviews read");
+    expect(result.must_report.join(" ")).not.toContain("12 exact-product review(s)");
     expect(result.next_steps).toEqual([]);
   });
 
