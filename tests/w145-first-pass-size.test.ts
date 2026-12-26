@@ -55,6 +55,9 @@ it.each([true, false])("W145 passing first-pass wire, ChatGPT=%s", async chatGpt
   expect(structured.finalization_receipt).toBeDefined();
   expect(structured.limits).toContain(BASELINE ? OLD : NEW);
   expect(JSON.stringify(structured).includes(ADVICE_START)).toBe(!BASELINE);
+  expect((structured.notes as string[] | undefined ?? []).filter(note => note.startsWith(ADVICE_START)))
+    .toHaveLength(BASELINE ? 0 : 1);
+  expect(JSON.stringify(structured.ai_guidance ?? [])).not.toContain(ADVICE_START);
   expect(summary.type === "text" && summary.text.includes(ADVICE_START)).toBe(!BASELINE);
   expect(fetch).not.toHaveBeenCalled();
   console.log("W145_WIRE " + JSON.stringify({
