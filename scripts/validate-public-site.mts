@@ -91,9 +91,11 @@ const pageRequirements = [
     fragments: [
       // Claude's connector signs in through its own route; ChatGPT's is /mcp (the review of 12 Nov 2026).
       "paste this address: <code>https://mcp.askrigor.com/mcp/claude</code>",
-      "and enter <code>https://mcp.askrigor.com/mcp</code>",
+      "paste <code>https://mcp.askrigor.com/mcp</code>",
       '<a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>',
       "<b>Add custom MCP server</b>",
+      "<b>I understand and want to continue</b>",
+      '<h3 id="chatgpt-risk">',
       "<b>OAuth</b>",
       "Start a new chat.",
       "<code>https://mcp.askrigor.com/mcp/gemini</code>",

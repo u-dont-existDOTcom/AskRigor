@@ -68,10 +68,11 @@
       <p>We've added AskRigor on free ChatGPT (26 December 2026). The directory listing will make adding it easier. See <a href="/compare/free-chatgpt">our comparison</a>.</p>
       <ol class="steps">
         <li>On the web, go to <a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>.</li>
-        <li>Select the plus button, then <b>Add custom MCP server</b>.</li>
-        <li>Name it <b>AskRigor</b> and enter <code>https://mcp.askrigor.com/mcp</code> under <b>Connection</b>.</li>
-        <li>Choose <b>OAuth</b> for authentication.</li>
-        <li>Read the risk warning, tick the box to continue, then choose <b>Create as a plugin</b>.</li>
+        <li>Select the <b>Add</b> button, then <b>Add custom MCP server</b>.</li>
+        <li>Under <b>Name</b>, enter <b>AskRigor</b>. Under <b>Connection</b>, paste <code>https://mcp.askrigor.com/mcp</code>.</li>
+        <li>Leave <b>Authentication</b> on <b>OAuth</b>.</li>
+        <li>At the bottom, below the warning about risks, tick <b>I understand and want to continue</b>. <a href="#chatgpt-risk">What the warning means</a>.</li>
+        <li>Choose <b>Create as a plugin</b>.</li>
         <li>Review the tools, install the plugin and sign in to AskRigor when asked.</li>
         <li>Start a new chat.</li>
       </ol>
@@ -81,6 +82,14 @@
       <p><code>follow every step of AskRigor protocol exactly and fix all problems it indicates</code></p>
       <p>Give it extra time to go back and fix the problems AskRigor finds.</p>
       <p><b>On free ChatGPT, choose Thinking</b> for research. It takes longer and carries the research further than Instant.</p>
+      <h3 id="chatgpt-risk">What ChatGPT's risk warning means</h3>
+      <p>ChatGPT shows this warning for every app you add by its address. A server you can't trust could read or steal what ChatGPT sends it, or trick ChatGPT into misusing its tools, for example to change or delete data.</p>
+      <p>For AskRigor, that means:</p>
+      <ul>
+        <li><b>What it receives.</b> AskRigor gets your sign-in and what ChatGPT sends to its tools, such as the research question, search words and the answer to check. It can't open your other chats, files or apps. The <a href="/privacy">Privacy Notice</a> says what it keeps.</li>
+        <li><b>What it can change.</b> Its tools can save, send, share or delete some things in AskRigor. They are listed <a href="#chatgpt-permissions">below</a>.</li>
+        <li><b>What stays a risk.</b> AskRigor brings ChatGPT text that other people wrote, from studies, forums and videos. Someone could hide instructions for an AI in such a text. If you've also connected apps such as email, let ChatGPT ask you before it sends or changes anything there.</li>
+      </ul>
       <h3 id="chatgpt-permissions">Approval prompts in ChatGPT</h3>
       <p>Open <b>Settings → Apps</b> (or <b>Plugins</b>), choose <b>AskRigor</b> and open <b>Permissions</b>. <b>Allow all tools</b>, if offered, may reduce prompts during research, including when opening papers and PDFs. Choose it only if you're comfortable with the actions below. With <b>Allow read-only tools</b>, where available, ChatGPT can still ask before actions it treats as changes.</p>
       <p>With <b>Allow all tools</b>, ChatGPT can also call the following tools without a separate ChatGPT approval.</p>

@@ -172,12 +172,19 @@ describe("AskRigor public site", () => {
     expect(add).toContain('content="How to add AskRigor to Claude and ChatGPT (free accounts too), and Gemini."');
     expect(setup).toContain("We've added AskRigor on free ChatGPT (26 December 2026).");
     expect(setup).toContain("The directory listing will make adding it easier.");
-    const steps = ['href="https://chatgpt.com/plugins"', "plus button", "Add custom MCP server", "https://mcp.askrigor.com/mcp", "<b>Connection</b>", "<b>OAuth</b>", "risk warning", "<b>Create as a plugin</b>", "install the plugin", "sign in to AskRigor", "Start a new chat."];
+    const steps = ['href="https://chatgpt.com/plugins"', "<b>Add</b> button", "Add custom MCP server", "<b>Name</b>", "<b>Connection</b>", "https://mcp.askrigor.com/mcp", "<b>OAuth</b>", "<b>I understand and want to continue</b>", "<b>Create as a plugin</b>", "install the plugin", "sign in to AskRigor", "Start a new chat."];
     for (let i = 0; i < steps.length; i++) {
       expect(setup.indexOf(steps[i])).toBeGreaterThanOrEqual(0);
       if (i > 0) expect(setup.indexOf(steps[i])).toBeGreaterThan(setup.indexOf(steps[i - 1]));
     }
     expect(setup).toContain("describes business plans; access may vary by account.");
+    expect(setup).not.toContain("plus button");
+    // The owner asked for the warning to be explained (26 Dec 2026): what it means, and what stays a risk with AskRigor.
+    const risk = add.slice(add.indexOf('id="chatgpt-risk"'), add.indexOf('id="chatgpt-permissions"'));
+    for (const fragment of ["for every app you add by its address", "It can't open your other chats, files or apps.",
+      'href="/privacy"', 'href="#chatgpt-permissions"', "Someone could hide instructions for an AI in such a text."]) {
+      expect(risk).toContain(fragment);
+    }
     expect(await pageHtml("site/roadmap/index.html")).toContain("Free ChatGPT can add it now.");
     expect(await pageHtml("docs/design-decisions/site.md")).toContain("*Correction, 26 Dec 2026:* The earlier free ChatGPT access claim was wrong.");
     for (const path of ["site/add/index.html", "site/compare/free-chatgpt/index.html", "site/roadmap/index.html", "README.md"]) {

@@ -263,7 +263,7 @@ evidence or a health conclusion.
 
 ## ChatGPT custom MCP server connection
 
-On the web, go to [Plugins](https://chatgpt.com/plugins), select the plus button,
+On the web, go to [Plugins](https://chatgpt.com/plugins), select **Add**,
 then **Add custom MCP server**. Use the production endpoint
 `https://mcp.askrigor.com/mcp`. We've added AskRigor on free ChatGPT
 (26 December 2026); OpenAI's help page describes business plans, not a guarantee

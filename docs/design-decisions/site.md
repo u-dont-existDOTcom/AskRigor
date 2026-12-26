@@ -24,7 +24,7 @@ Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
 Why: free ChatGPT can't add an app by its address while Claude's free plan can add one custom connector, and one piece of research makes dozens of tool calls.\
 Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 
-*Correction, 26 Dec 2026:* The earlier free ChatGPT access claim was wrong. AskRigor has been added in a free account by address via Plugins → plus button → Add custom MCP server. OpenAI's help page describes the setup for Business and Enterprise/Edu; this free-account observation is not a promise for all accounts. The directory listing will make adding it easier, not unlock free access. The Claude and “Always allow” decisions stand.
+*Correction, 26 Dec 2026:* The earlier free ChatGPT access claim was wrong. AskRigor has been added in a free account by address via Plugins → Add → Add custom MCP server (the owner corrected the button's name the same day; the form's labels and its risk warning were then read in ChatGPT itself). The page explains that warning, as the owner asked: what it means, what AskRigor receives, and what stays a risk. OpenAI's help page describes the setup for Business and Enterprise/Edu; this free-account observation is not a promise for all accounts. The directory listing will make adding it easier, not unlock free access. The Claude and “Always allow” decisions stand.
 
 <a id="gemini-connection-guide"></a>
 
