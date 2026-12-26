@@ -1,3 +1,4 @@
+import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -1270,7 +1271,15 @@ export function createManageResearchAccessHandler(
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
     const plain = options.plainGuidance?.(extra) === true;
-    return withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    const result = withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    if (input.action !== "inspect" || result.isError === true || result.structuredContent?.steering === undefined) return result;
+    const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
+    if ("error" in auth) return result;
+    const key = options.service.accountKeyForSubject(auth.subject);
+    // switch: account-preferences
+    if (!accountPreferencesEnabled(key)) return result;
+    const saved = await options.service.readAnswerPreferences(key).catch(() => null);
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null));
   };
 }
 

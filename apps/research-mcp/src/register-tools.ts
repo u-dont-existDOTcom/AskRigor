@@ -1,3 +1,4 @@
+import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -6036,7 +6037,9 @@ export function registerTools(
         inspectReminderEnabled(options.mcpSurface));
     const handler = geminiCheck && isGeminiRunTool(operation.name)
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
-    const execute = forTextClients(operation.name, handler, recording);
+    const opening = options.mcpSurface === "/mcp/gemini" && operation.name === "load_protocol"
+      ? withGeminiOpeningPreferences(handler, options) : handler;
+    const execute = forTextClients(operation.name, opening, recording);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
       const lean = leanPublication(operation, execute);
       register(operation.name, lean.config, withObservedToolResult(lean.withReference));
@@ -6046,6 +6049,24 @@ export function registerTools(
       ? withGeminiFullProtocol(execute, options)
       : execute));
   }
+}
+
+/** Gemini has no manage_research_access tool. Its successful first index is the opening instead. */
+function withGeminiOpeningPreferences(execute: ResearchOperationHandler, options: RegisterToolsOptions): ResearchOperationHandler {
+  return async (input, extra) => {
+    const result = await execute(input, extra);
+    if (input.protocol !== "hrp" || input.section !== "index" || input.run !== undefined ||
+        (input.page !== undefined && input.page !== 1) || result.isError === true ||
+        result.structuredContent?.ok !== true || !Array.isArray(result.structuredContent?.index)) return result;
+    const service = options.researchContributorAccessService;
+    const key = callAccountKey(extra, service);
+    // switch: account-preferences
+    if (key === undefined || service === undefined || !accountPreferencesEnabled(key)) return result;
+    const active = await researchUseAccount(extra, service);
+    if (active?.accountKey !== key) return result;
+    const saved = await service.readAnswerPreferences(key).catch(() => null);
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null));
+  };
 }
 
 const GEMINI_RUN_GUIDANCE = "Pass run with subsequent research and protocol calls. Collect their gemini_receipt values, " +

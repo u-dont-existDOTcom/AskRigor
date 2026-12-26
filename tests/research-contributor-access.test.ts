@@ -14,6 +14,7 @@ import {
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
   DEFAULT_RESEARCH_STEERING,
+  DEFAULT_ANSWER_PREFERENCES,
   ResearchAccessError,
   ResearchContributorAccessService,
   PAID_PRIVATE_MAP_ONLY,
@@ -936,5 +937,37 @@ describe("source-fit trial leaves the actual research menu unchanged", () => {
       expect(off.structuredContent?.source_fit_advisory).toBeUndefined();
       expect(off.content.length).toBe(base.content.length + Number(correction) + Number(notice));
     }
+  });
+});
+
+
+describe("W109 opening preferences", () => {
+  it("adds one block only for a signed-in active development account with effective choices; old result is identical", async () => {
+    const {service} = fixture();
+    const key = service.accountKeyForSubject(SUBJECT);
+    const handler = createManageResearchAccessHandler({service});
+    const extra = {authInfo:{token:"synthetic",clientId:"synthetic",scopes:["research:use"],
+      expiresAt:Date.now()/1000+600,extra:{subject:SUBJECT}}};
+    const call = () => handler({action:"inspect"},extra);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key);
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    try {
+      const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,length:"concise"});
+      expect(JSON.stringify(await call())).not.toContain("AskRigor answer preferences.");
+      await service.acceptFreeContributor(SUBJECT,agreement());
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","");
+      const before = await call();
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+      const after = await call();
+      expect(after.structuredContent).toEqual(before.structuredContent);
+      expect(after.content.slice(0,-1)).toEqual(before.content);
+      expect(after.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("Concise answers.")});
+      expect(await call()).toEqual(after);
+      const reset = await service.saveAnswerPreferences(key,saved!.revision,DEFAULT_ANSWER_PREFERENCES);
+      expect(reset).not.toBeNull();
+      expect(await call()).toEqual(before);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS","");
+      expect(await call()).toEqual(before);
+    } finally { vi.unstubAllEnvs(); }
   });
 });

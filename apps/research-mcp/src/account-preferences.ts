@@ -1,6 +1,8 @@
 import { PREFERENCE_SUBJECTS, hasAnswerPreferences, researchAccountReference, type AnswerPreferences } from "@askrigor/evidence-repository";
 
-import { devAccountKeysFromEnv } from "./config.js";
+import { devAccountKeysFromEnv, MCP_RESULT_MAX_BYTES } from "./config.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { clientResultBytes } from "./tool-result.js";
 
 export function accountPreferencesEnabled(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
   return env.ASKRIGOR_ACCOUNT_PREFERENCES?.trim()==="dev" &&
@@ -9,12 +11,12 @@ export function accountPreferencesEnabled(accountKey: string, env: NodeJS.Proces
 
 export function answerPreferencesText(value: AnswerPreferences | null): string | undefined {
   if (!value || !hasAnswerPreferences(value)) return undefined;
-  const parts=["AskRigor answer preferences."];
+  const parts=["AskRigor answer preferences. Follow the style and language requested for this answer. Answer first."];
   if (value.terms==="more") parts.push("Give more explanation and a brief example when useful.");
   if (value.length==="concise") parts.push("Concise answers.");
   if (value.length==="detailed") parts.push("Detailed answers.");
-  if (value.layout==="paragraphs") parts.push("Prefer paragraphs.");
-  if (value.layout==="bullets") parts.push("Prefer bullets.");
+  if (value.layout==="paragraphs") parts.push("Prefer paragraphs; use tables when needed.");
+  if (value.layout==="bullets") parts.push("Prefer bullets; use tables when needed.");
   for (const subject of PREFERENCE_SUBJECTS) {
     const ticks=value.subjects[subject.id];
     if (ticks===undefined) continue;
@@ -26,4 +28,14 @@ export function answerPreferencesText(value: AnswerPreferences | null): string |
   if (Object.keys(value.subjects).length) parts.push("Give a few words for a term the decision hangs on unless the person ticked it; follow the rules on important numbers.");
   parts.push("These choices change how the answer is written, never what is checked or what has to be said about limits, harms, money and safety.");
   return parts.join(" ");
+}
+
+/** Optional presentation text only; do not alter the canonical fields, receipts, or baseline result. */
+export function withAnswerPreferencesBlock(result: CallToolResult, block: string | undefined): CallToolResult {
+  if (block === undefined || result.isError === true) return result;
+  const candidate = { ...result, content: [...result.content, { type: "text" as const, text: block }] };
+  if (clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES) return candidate;
+  const fallback = { ...result, content: [...result.content, { type: "text" as const,
+    text: "AskRigor could not include your preferences in this result." }] };
+  return clientResultBytes(fallback) <= MCP_RESULT_MAX_BYTES ? fallback : result;
 }
