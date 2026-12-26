@@ -353,12 +353,12 @@ it("passes the event UUID to the linked full-log append and preserves the earlie
   const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
   const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
   const entry: ResearchFullCallLogEntry = { account_key: "a".repeat(64), received_at: "2026-12-09T04:00:00Z",
-    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: "{}" };
+    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: '{"arguments":null,"result":null}' };
   const id = "18535281-9ba3-4ced-9df3-b3c41cf86183";
   await store.record({ ...entry, call_id: id }, true);
   await store.record(entry, true);
   const args = [entry.account_key, true, entry.received_at, 4, "/mcp", "chatgpt", "search_pubmed",
-    "answered", null, null, "{}", 2000];
+    "answered", null, null, entry.payload, 2000];
   expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining("$12,$13::uuid)"), [...args, id]);
   expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("$11,$12)"), args);
 });

@@ -17,9 +17,9 @@ describe("W33 research record backfill", () => {
     }, cut: false });
   });
 
-  it("preserves the exact available fragment when the old log cut within an argument", () => {
+  it("omits an incomplete member when the old log cut within an argument", () => {
     const fragment = '{"arguments":{"title":"synthetic' + FULL_CALL_LOG_TRUNCATED;
-    expect(recoverFullCallPayload(fragment)).toEqual({ arguments: null, result: fragment, cut: true });
+    expect(recoverFullCallPayload(fragment)).toEqual({ arguments: {}, result: { omitted: "incomplete_full_call_payload" }, cut: true });
   });
 
   it("rejects unexpected incomplete records without echoing any private content in an error", () => {
@@ -98,7 +98,7 @@ describe("W33 research record backfill", () => {
     expect(query.mock.calls[5][1]).toEqual([key, true, "log:10", row.received_at, row.route, row.app, row.tool,
       row.outcome, '{"id":"a"}', 'null', { receipts: ["b".repeat(64)], targetDigest: "c".repeat(12), question: "Paper ��" }, false]);
     expect(query.mock.calls[6][1]).toEqual([key, true, cut.call_id, row.received_at, row.route, row.app, row.tool,
-      row.outcome, "null", JSON.stringify(cut.payload), {}, true]);
+      row.outcome, "null", JSON.stringify({ omitted: "incomplete_full_call_payload" }), {}, true]);
   });
 
   it.each([true, false])("checks whether a declined import is still eligible before advancing its cursor (%s)", async eligible => {
@@ -147,7 +147,7 @@ it("keeps the receipt fingerprints of a newly omitted result through a full-log 
   expect(writes).toHaveLength(3);
   expect(JSON.stringify(writes)).not.toContain("synthetic-private-plum");
   for (const write of writes) expect(JSON.parse(write[9] as string)).toEqual({ omitted: "youtube_result", error_code: "synthetic_error" });
-  expect(writes.map(write => JSON.parse(write[8] as string))).toEqual([args, null, legacyArgs]);
+  expect(writes.map(write => JSON.parse(write[8] as string))).toEqual([args, {}, legacyArgs]);
   expect(writes.map(write => write[10])).toEqual([{ receipts }, { receipts }, {}]);
 });
 
