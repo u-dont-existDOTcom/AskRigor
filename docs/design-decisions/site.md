@@ -31,6 +31,8 @@ Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
 
+*Addition, 26 Dec 2026 (port of #629):* The Add page and Gemini's sign-in explain that its tool set is smaller than ChatGPT's or Claude's, so research may be less thorough. This is supported by the current catalog and frozen tool lists. The sign-in guidance precedes, and does not change, the shared free-use notice. Historical limits and comparative search performance are not asserted without current evidence.
+
 <a id="chatgpt-guide-permissions"></a>
 
 **The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
