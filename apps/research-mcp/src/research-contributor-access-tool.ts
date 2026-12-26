@@ -2014,8 +2014,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
       // switch: conversation-learning
+      const canOfferLearning = options.followUpSignals && devAccount && extra?.surface !== "action";
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (options.followUpSignals && devAccount && extra?.surface !== "action"
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (canOfferLearning
           ? " Tell the person that automatic follow-up learning stays off when joining in chat. " +
             "They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.

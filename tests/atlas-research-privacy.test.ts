@@ -49,7 +49,9 @@ async function setup(withRevision = false, learning?: boolean) {
     ...(learning === undefined ? {} : {conversationLearning: {read: async () => learning, write: async () => false}}) });
   const cookie = await f.signIn();
   const other = await f.signIn(OTHER_SUBJECT);
-  const page = (await f.get(account, cookie)).body;
+  const initialPage = await f.get(account, cookie);
+  expect(initialPage.response.status,initialPage.body.slice(0,240)).toBe(200);
+  const page = initialPage.body;
   const fields = { csrf: tokenFor(page, preview), topic };
   return { ...f, page, fields, cookie, other, record, steps, write, saved };
 }

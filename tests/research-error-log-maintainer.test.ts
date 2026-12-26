@@ -328,6 +328,8 @@ it("renders only the maintainer grants and passes the new password separately to
       `GRANT CONNECT ON DATABASE ${database} TO ${maintainer};`,
       "GRANT USAGE ON SCHEMA living_evidence TO askrigor_error_log_reader;",
       "GRANT SELECT ON TABLE living_evidence.research_error_log TO askrigor_error_log_reader;",
+      "GRANT SELECT ON TABLE living_evidence.follow_up_signals TO askrigor_error_log_reader;",
+      "GRANT SELECT ON TABLE living_evidence.follow_up_lessons TO askrigor_error_log_reader;",
       "GRANT SELECT ON TABLE living_evidence.research_full_call_log TO askrigor_error_log_reader;",
       "GRANT EXECUTE ON FUNCTION living_evidence.resolve_research_record_account(text) TO askrigor_error_log_reader;",
       "GRANT EXECUTE ON FUNCTION living_evidence.list_research_record(text) TO askrigor_error_log_reader;",

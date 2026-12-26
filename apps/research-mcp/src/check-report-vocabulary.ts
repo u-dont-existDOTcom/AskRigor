@@ -2772,6 +2772,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "submitted",
   "substantial",
   "successful",
+  "suggestions",
   "sum",
   "superseded",
   "superseded_proposal",

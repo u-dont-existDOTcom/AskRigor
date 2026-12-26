@@ -115,7 +115,7 @@ describe("account research privacy", () => {
       },
     };
     const store: PostgresResearchContributorAccessStore = Object.assign(
-      Object.create(PostgresResearchContributorAccessStore.prototype), { schema: "living_evidence", pool, reads: pool },
+      Object.create(PostgresResearchContributorAccessStore.prototype), { schema: "living_evidence", pool },
     );
     expect(await store.storedResearchPrivacy(key)).toBe("minimal");
     expect(await store.setResearchPrivacy(key, "personalized")).toBe(true);

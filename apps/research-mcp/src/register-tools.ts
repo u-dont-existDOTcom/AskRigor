@@ -6325,6 +6325,7 @@ function collectResearchOperations(
       const accountInputs: ResearchOperationHandler = (input, extra) => {
         if (learningInputs && input.action === "inspect" && !isActionCall(extra)) {
           const key = callAccountKey(extra, options.researchContributorAccessService);
+          // switch: conversation-learning
           if (key && isDevAccount(key, devAccountKeysFromEnv())) return learningInputs.execute(input, extra);
         }
         if (requestInputs && (input.action === "submit_research_request" || input.action === "withdraw_research_request" ||
