@@ -89,26 +89,29 @@ jobs:
         run: npm ci && npm run typecheck
       - name: Audit privacy preservation and catalogs
         run: node scripts/w142-privacy-proof.mjs
-      - name: Synthetic phone pictures
-        run: |
-          node --import tsx scripts/w142-render.mts /tmp/w142-html
-          node scripts/w142-capture.mjs /tmp/w142-html /tmp/w142-pictures
       - name: Targeted cross-parent checks
         env:
           W142_PROBE_OUTPUT: /tmp/w142-joined.json
           ASKRIGOR_EXPLORER_BASE: ""
         run: |
           npx --no-install vitest run tests/w142-probe.test.ts tests/atlas-account-preferences.test.ts tests/account-rate-limit.test.ts tests/atlas-pages.test.ts tests/atlas-reader-refresh.test.ts tests/atlas-release-a-reach.test.ts tests/living-evidence-production-deployment.test.ts tests/release-packet.test.ts tests/w122-privacy-preservation.test.ts tests/atlas-claim-sources.test.ts tests/atlas-reader-pages.test.ts tests/atlas-person-routes.test.ts tests/atlas-review-tool.test.ts tests/finalization-repairs.test.ts
+      - name: Capture the established W101 caller paths on the joined build
+        if: always()
+        run: |
+          ASKRIGOR_W101_PRINT=1 npx --no-install vitest run tests/w101-conversations.test.ts > /tmp/w142-w101-joined.log 2>&1 || { tail -n 50 /tmp/w142-w101-joined.log; exit 1; }
+          grep '^W101-BYTES ' /tmp/w142-w101-joined.log
       - name: Compare identical provider-free fixtures against exact #813
         if: always()
         run: |
           base=c62f8bf445625141f11847d9550945a5efaff126
           git worktree add --detach "$RUNNER_TEMP/w142-base" "$base"
-          cp tests/w142-probe.test.ts "$RUNNER_TEMP/w142-base/tests/"
+          cp tests/w142-probe.test.ts tests/w101-conversations.test.ts "$RUNNER_TEMP/w142-base/tests/"
           cd "$RUNNER_TEMP/w142-base"
           npm ci
           npm run typecheck
           W142_PROBE_OUTPUT=/tmp/w142-base.json W142_BASE_ONLY=1 npx --no-install vitest run tests/w142-probe.test.ts
+          ASKRIGOR_W101_BASELINE=1 ASKRIGOR_W101_PRINT=1 npx --no-install vitest run tests/w101-conversations.test.ts > /tmp/w142-w101-base.log 2>&1 || { tail -n 50 /tmp/w142-w101-base.log; exit 1; }
+          grep '^W101-BYTES ' /tmp/w142-w101-base.log
           node "$GITHUB_WORKSPACE/scripts/w142-compare.mjs"
       - name: Joint refused-result evidence against #850
         if: always()

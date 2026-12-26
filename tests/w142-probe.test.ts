@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {expect,it,vi} from "vitest";
 import type {McpServer} from "@modelcontextprotocol/sdk/server/mcp.js";
 import type {CallToolResult} from "@modelcontextprotocol/sdk/types.js";
-import {InMemoryResearchContributorAccessStore,ResearchContributorAccessService,RESEARCH_USE_NOTICE_VERSION} from "@askrigor/evidence-repository";
+import {InMemoryAtlasPageSource,InMemoryAtlasPublicationStore,InMemoryResearchContributorAccessStore,ResearchContributorAccessService,RESEARCH_USE_NOTICE_VERSION} from "@askrigor/evidence-repository";
 import {registerTools} from "../apps/research-mcp/src/register-tools.js";
 const agreement={noticeVersion:RESEARCH_USE_NOTICE_VERSION,eligibleDeidentifiedResearchContributionRequired:true,prohibitedPrivateAndRawContentExcluded:true,proposalReviewAndNoAuthorityAcknowledged:true,paidPrivateAlternativeAcknowledged:true} as const;
 const bytes=(x:string)=>Buffer.byteLength(x,"utf8");
@@ -16,6 +16,8 @@ const onBase=process.env.W142_BASE_ONLY==="1";
 const log:Record<string,unknown>={};
 it.skipIf(!process.env.W142_PROBE_OUTPUT)("W142 first inspect, development separation and provider-free exact byte samples",async()=>{
   vi.useFakeTimers({toFake:["Date"]}); vi.setSystemTime(current);
+  const provider = vi.fn(async()=>{throw Error("No provider in W142 probe");});
+  vi.stubGlobal("fetch",provider);
   try {
     const store=new InMemoryResearchContributorAccessStore();
     const service=new ResearchContributorAccessService({store,identitySecret:new Uint8Array(32).fill(41),now:()=>current.toISOString()});
@@ -39,7 +41,8 @@ it.skipIf(!process.env.W142_PROBE_OUTPUT)("W142 first inspect, development separ
       const handlers=new Map<string,(input:unknown,extra:unknown)=>Promise<CallToolResult>>();
       registerTools({registerTool:(name:string,_config:unknown,handler:any)=>handlers.set(name,handler)} as unknown as McpServer,{
         researchContributorAccessService:service,researchAccessRequired:true,mcpSurface:"/mcp",findingsLibrary:false,
-        runningVersions:build,secondReader:{enabled:false,readAnswer:async()=>({status:"skipped",reason:"fixture"})},
+        runningVersions:build,atlasLookupSource:new InMemoryAtlasPageSource({publications:new InMemoryAtlasPublicationStore()}),
+        secondReader:{enabled:false,readAnswer:async()=>({status:"skipped",reason:"fixture"})},
         meaningJudge:{enabled:false,judge:async()=>{throw Error("no provider");}},
         atlasResearchRequests:{enabled,store:{read:vi.fn(async()=>[]),write:writes},participantKeyFor:(subject:string)=>service.accountKeyForSubject(subject),publicOrigin:"https://example.test"},
         ...(enabled?{followUpSignals:{record:records},plainReferenceCatalog:true}:{})
@@ -73,6 +76,27 @@ it.skipIf(!process.env.W142_PROBE_OUTPUT)("W142 first inspect, development separ
         // not the deliberately random turn-token bytes. The full CI replay separately covers signed results.
         for(const args of [{answer_draft:"A synthetic garden answer.",research_target:"Synthetic garden",receipts:[],key_sources:[]},{answer_draft:null,research_target:"Synthetic garden",receipts:[],key_sources:[]}])
           snapshots["finalize:"+JSON.stringify(args)]=await call(subjects.free,"finalize_research",args);
+        for(const [name,input] of [
+          ["get_research_frontier",{topic_key:"synthetic-garden",include_history:false}],
+          ["search_research_frontiers",{query:"Synthetic garden",research_target:"Synthetic garden",limit:10}],
+          ["search_research_frontiers",{topic_key:"synthetic-garden",limit:10}]
+        ] as [string,unknown][]) snapshots[name+":"+JSON.stringify(input)]=await call(subjects.free,name,input);
+        const fresh="auth0|w142-fresh";
+        for(const [label,subject,input] of [
+          ["unenrolled",fresh,{action:"inspect"}],
+          ["denied-paid",fresh,{action:"activate_paid_private"}],
+          ["accept",fresh,{action:"accept_free_contributor",agreement}],
+          ["plain-note",fresh,{action:"set_plain_answer_note",plainAnswerNote:false}],
+          ["detailed-lessons",fresh,{action:"set_detailed_lesson_reports",detailedLessonReports:true}],
+          ["checkback",fresh,{action:"set_research_steering",later_inputs:{researchSteering:{checkBackMinutes:10}}}],
+          ["call-record",fresh,{action:"list_calls"}],
+          ["missing-owner-pointer",fresh,{action:"owner_pointer",later_inputs:{ownerPointer:"invented"}}],
+          ["findings-off",subjects.dev,{action:"set_findings_save",findingsSave:false}],
+          ["revoke",fresh,{action:"revoke"}],
+          ["after-revoke",fresh,{action:"inspect"}]
+        ] as [string,string,unknown][]) {
+          snapshots["manage:"+label]=await call(subject,"manage_research_access",input);
+        }
       }
       expect(writes).not.toHaveBeenCalled();
       expect(records).not.toHaveBeenCalled();
@@ -86,5 +110,6 @@ it.skipIf(!process.env.W142_PROBE_OUTPUT)("W142 first inspect, development separ
     log.snapshots=Object.fromEntries(Object.entries(snapshots).map(([k,v])=>[k,{bytes:bytes(JSON.stringify(v)),sha256:hash(v)}]));
     writeFileSync(process.env.W142_PROBE_OUTPUT!,JSON.stringify({...log,results:snapshots},null,2));
     console.log("W142_PROBE "+JSON.stringify(log));
-  }finally{vi.useRealTimers();vi.unstubAllEnvs();}
+    expect(provider).not.toHaveBeenCalled();
+  }finally{vi.useRealTimers();vi.unstubAllEnvs();vi.unstubAllGlobals();}
 });

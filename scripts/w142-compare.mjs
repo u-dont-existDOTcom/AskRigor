@@ -26,3 +26,47 @@ for(const name of changed){
   const rows=[];diff(a.results[name],b.results[name],'',rows);
   for(const row of rows) console.log('W142_RESULT_DIFFERENCE '+JSON.stringify({name,...row}));
 }
+
+// The established whole-caller fixture is the same file on each build; actual bytes, call order,
+// and the deliberately differing corrective paths are preserved. Strip synthetic signing tokens
+// from the *word* comparison only (never from byte counts).
+function caller(file) {
+  const log=readFileSync(file,"utf8");
+  const sizes={},calls={};
+  for(const line of log.split("\n")) if(line.startsWith("W101-BYTES ")) {
+    const row=JSON.parse(line.slice(11));sizes[row.id]=row;
+  }
+  const re=/W101-BEGIN (?:JOIN|BASE) ([^\n]+)\n([\s\S]*?)\nW101-END [^\n]+/g;
+  for(const match of log.matchAll(re)) calls[match[1]]=JSON.parse(match[2]);
+  return {sizes,calls};
+}
+const c=caller('/tmp/w142-w101-base.log'),d=caller('/tmp/w142-w101-joined.log');
+const common=Object.keys(c.calls).filter(id=>Object.hasOwn(d.calls,id));
+const onlyBase=Object.keys(c.calls).filter(id=>!Object.hasOwn(d.calls,id));
+const onlyJoined=Object.keys(d.calls).filter(id=>!Object.hasOwn(c.calls,id));
+if(common.length<80)throw Error('W142_WHOLE_CALLER_CAPTURE_INCOMPLETE');
+console.log('W142_CALLER_COMPARE '+JSON.stringify({base:Object.keys(c.calls).length,joined:Object.keys(d.calls).length,paired:common.length,onlyBase,onlyJoined}));
+for(const id of common) console.log('W142_CALLER_BYTES '+JSON.stringify({id,base:c.sizes[id],joined:d.sizes[id]}));
+
+const seen=new Set();
+const normalize=value=>{
+  if(typeof value==='string')return value
+    .replace(/\b(?:[A-Za-z0-9_-]{60,}(?:[.][A-Za-z0-9_-]+)*|[a-f0-9]{64})\b/g,'[synthetic signature or digest]')
+    .replace(/20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z/g,'[synthetic time]');
+  if(Array.isArray(value)) return value.map(normalize);
+  if(value!==null&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,normalize(v)]));
+  return value;
+};
+let unique=0,all=0;
+for(const id of common){
+  const rows=[];
+  diff(normalize(c.calls[id]),normalize(d.calls[id]),'',rows);
+  for(const row of rows){
+    all++;
+    const key=JSON.stringify(row);
+    if(seen.has(key))continue;
+    seen.add(key);unique++;
+    console.log('W142_CALLER_DIFFERENCE '+JSON.stringify({id,...row}));
+  }
+}
+console.log('W142_CALLER_DIFF_TOTAL '+JSON.stringify({all,unique,normalization:'Only opaque signatures/digests and synthetic timestamps masked in word comparison; byte counts exact.'}));
