@@ -3352,13 +3352,13 @@ export function finalizeResearch(
         if (typeof value === "string" && value.length > 0) readIds.add(normalizeIdentifier(value));
       }
     }
-    if ((kind === "study_audit" || kind === "review_audit") && !historical.has(receipt)) {
+    if (kind === "study_audit" || kind === "review_audit") {
       if (claims.retrieval_provider === "client_search_index" && typeof claims.host === "string") {
         const study = typeof claims.doi === "string" ? claims.doi : text(claims.id);
         const caveat = rule`The full text of ${study} came from the AI's search-index copy of ${claims.host}; AskRigor did not fetch it.`;
         searchCopyCaveats.set(caveat.text, caveat);
       }
-      for (const key of ["id", "doi", "pmid", "pmcid"]) {
+      if (!historical.has(receipt)) for (const key of ["id", "doi", "pmid", "pmcid"]) {
         const value = claims[key];
         if (typeof value === "string" && value.length > 0) validatedIds.add(normalizeIdentifier(value));
       }
@@ -3528,7 +3528,7 @@ export function finalizeResearch(
         (source.status === "validated" || source.read_depth === "full_text_audited");
     if (needsCurrentAudit) {
       pendingVisualReadings.add(index);
-      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Match source_reading and the answer’s reading words to the resulting receipt.`);
+      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Say how it was read beside its link in the answer’s language, and copy those exact words into later_inputs.source_reading for the resulting reading.`);
     }
     if (paperReceipts(keyLinks[index]!, true).length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).

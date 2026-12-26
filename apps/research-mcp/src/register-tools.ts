@@ -4286,10 +4286,7 @@ function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: R
   };
 }
 
-/**
- * W48 6.2: whether acquire_open_full_text reads the tables of this call's paper: the table-facts switch holds for the
- * caller's account (a dev account; in trial, while its test window has the facts on). A call with no account gets none.
- */
+/** Held draft: no account gets visual evidence unless the development-only switch is set. */
 function materialVisualEvidenceFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
   if (materialVisualEvidenceModeFromEnv() === "off") return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
@@ -4298,6 +4295,7 @@ function materialVisualEvidenceFor(options: RegisterToolsOptions, extra: Researc
     isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
+/** W48 6.2: table facts for a dev account or an account in its trial window; none without an account. */
 function tableFactsFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
   if (tableFactsModeFromEnv() === "off") return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
@@ -5800,7 +5798,8 @@ async function invokeOpenFullTextMcp(
   if (visualEvidence && operationId === STUDY_AUDIT_TOOL &&
       (result.body as {status?:string}).status === "source_linked_study_audit_validated") {
     const handle = (body as {document_handle:string}).document_handle;
-    const doc = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle);
+    let doc;
+    try { doc = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle); } catch { /* An expired handle cannot be inspected. */ }
     if (!doc) return {isError:true,content:[{type:"text",text:"Reacquire the expired study handle."}]};
     if (doc.source.format === "jats_xml" && !doc.visual_indexed) return { isError: true, content: [{ type: "text", text: "Reacquire the study with visual evidence enabled before auditing its figures." }] };
     const checked = await checkVisualAudit(handle,doc,visualInput,acquirePanel);

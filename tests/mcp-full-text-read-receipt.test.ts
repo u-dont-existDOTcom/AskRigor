@@ -323,6 +323,16 @@ function studyAudit(index: AuditableDocumentIndex): StudyMethodAuditSubmission {
   };
 }
 
+it("does not turn on visual audits for an unidentified caller even with the dev setting", async () => {
+  vi.stubEnv("ASKRIGOR_MATERIAL_VISUAL_EVIDENCE","dev");
+  const index = documentIndex("Methods and results. Figure 1. Group means.");
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const acquired = await call("acquire_open_full_text",{doi:DOI});
+  expect(acquired).not.toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
+  const done = await call("validate_study_method_audit",{document_handle:acquired.coverage_receipt.document_handle,audit:studyAudit(index)});
+  expect(verifyResearchReceipt(done.research_receipt!,{secret:SECRET})).toMatchObject({ok:true,kind:"study_audit"});
+});
+
 async function connectVisual() {
   await client.close(); await server.close();
   const subject = "auth0|visual-fixture";

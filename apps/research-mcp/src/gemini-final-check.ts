@@ -337,8 +337,9 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     refused_receipts: refused, unmatched_links: unmatched,
     notes: { ...(visualLimits.length ? {visual_limits:visualLimits} : {}), sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
       failed_routes: failed, externally_supplied_full_text: receipts.some(({ fullText }) => fullText?.external === true) },
-    instruction: passed ? "Send the checked draft and relay the check line. Disclose material limits in the answer." +
-      (visualLimits.length ? " Apply notes.visual_limits beside each affected conclusion and withhold contradicted claims. These limits alone require no new check. If you change the answer, do not represent the changed text as the checked draft." : "")
+    instruction: passed ? (visualLimits.length
+      ? "Relay the check line and disclose material limits beside each affected conclusion. Apply notes.visual_limits and withhold contradicted claims. Send the checked draft if it already does this; otherwise revise it and say that the changed text was not checked. These visual limits alone require no new check."
+      : "Send the checked draft and relay the check line. Disclose material limits in the answer.")
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
 }

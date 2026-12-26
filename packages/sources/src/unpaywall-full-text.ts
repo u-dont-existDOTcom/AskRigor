@@ -250,7 +250,7 @@ export async function extractAuditablePdf(
       const right = page.view?.[2] ?? 0;
       let previous: { n:number; y:number; edge:number } | undefined;
       let reverse = 0;
-      for (const [index,item] of content.items.entries()) {
+      if (input.visualEvidence === true) for (const [index,item] of content.items.entries()) {
         if (!("str" in item) || !/^\d{1,5}$/u.test(item.str.trim()) || !item.transform) continue;
         const x = Number(item.transform[4]);
         const y = Number(item.transform[5]);

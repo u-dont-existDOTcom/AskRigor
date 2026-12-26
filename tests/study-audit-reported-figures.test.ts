@@ -289,7 +289,7 @@ describe("finalize_research reads each key study's figures check", () => {
     const b = sign({id:B,url,vis:"discrepant",vlim:"5/A discrepant"});
     const shared = check([old,b]);
     expect(shared.next_steps).toEqual([
-      `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Match source_reading and the answer’s reading words to the resulting receipt.`
+      `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Say how it was read beside its link in the answer’s language, and copy those exact words into later_inputs.source_reading for the resulting reading.`
     ]);
     expect(shared.limits.filter(s=>s.includes("Figure 5, panel A"))).toHaveLength(1);
     expect(shared.limits.join(" ")).toContain(`Study "Paper 2018" (${B}): The graph and text disagreed in Figure 5, panel A.`);

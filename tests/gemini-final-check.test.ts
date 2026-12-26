@@ -202,7 +202,7 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
     }
     expect((await validate([terminal, first, middle, audit], audited)).structuredContent).toMatchObject({
       status:"passed", notes:{visual_limits:[{limit:expect.stringContaining(`Study "the study" (${doi}): The graph and text disagreed in Figure 3, panel B.`)}]},
-      instruction:expect.stringContaining("Send the checked draft and relay the check line. Disclose material limits in the answer.")
+      instruction:expect.stringContaining("These visual limits alone require no new check.")
     });
   });
 
