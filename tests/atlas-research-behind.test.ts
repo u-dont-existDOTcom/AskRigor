@@ -1,3 +1,6 @@
+import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
+import { recordOf, FREE } from "./helpers/atlas-participation-fixture.js";
+import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,6 +12,7 @@ import {
   InMemoryAtlasPublicationStore,
   RESEARCH_USE_NOTICE_VERSION,
   atlasPublishedFindingSchema,
+  atlasResearchSchema,
   sha256,
   type AtlasPageFinding,
   type AtlasPagePublication,
@@ -19,7 +23,7 @@ import {
 
 import { loadAtlasFinding, loadAtlasSearch } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
-import { atlasPageProblems, escapeHtml, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { ATLAS_CSS, atlasPageProblems, escapeHtml, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 
 import {
   callerMadeAiReadings,
@@ -1521,4 +1525,132 @@ describe("who made the final check's AI readings (owner answer 311a)", () => {
       canonical({ research: canonicalResearchOf(STORED_QUOTED, []) }))).not.toContain("Who checked it");
     expect(await pageOf(accepted(published([STORED_QUOTED], false)[0]!), canonical({}))).not.toContain("Who checked it");
   });
+});
+
+it("W72 carries a warning from the signed card through its saved record and public/canonical JSON without claiming checked evidence", async () => {
+  const official_warnings = { entries: [{ status: "read" as const, agency: "Example Medicines Office", country: "Exampleland",
+    product: "Example A", form: "tablet", route: "oral", use: "Adults", source_type: "label" as const,
+    printed_date: "2024-03", opened_on: "2026-11-04", url: "https://medicines.example/label-a",
+    warnings: [{ warning: "The label describes a possible interaction.", basis: "reports_unknown_rate" as const, evidence: "Rate unknown." }] }] };
+  const { backing: _b, forum_signal: _s, ...plain } = card().findings[0]!;
+  const given = { ...card(), findings: [{ ...plain, official_warnings }] };
+  const h = saveHarness();
+  await expect(h.save(given, { bases: ["full_text_audit"] })).resolves.toMatchObject({ status: "saved" });
+  const body = h.github.issue(42).body;
+  const parsed = parseFindingsRecordBody(body, "card");
+  expect(parsed).toMatchObject({record:{card:{findings:[{official_warnings}]}}});
+  expect(parseFindingsRecordBody(body.replaceAll("possible interaction", "invented other interaction"), "card")).toBe("tampered");
+  const saved = (storedRecordOf(body) as FindingsRecord).card.findings[0]!;
+  const published = publishedFindingOf(record([saved]), 1)!;
+  expect(published.official_warnings).toEqual(official_warnings);
+  const canonical = canonicalResearchOf(saved, [])!;
+  expect(canonical.official_warnings).toEqual(official_warnings);
+  expect(researchKeeping(canonical, () => false)?.official_warnings).toEqual(official_warnings);
+  expect(published.verified_bases).toEqual(["full_text_audit"]);
+});
+
+it("W72 displays a short attributed section with reports and animal evidence without changing old or not-applicable pages", async () => {
+  const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
+    form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "no date printed",
+    opened_on: "2026-11-04", url: "https://medicines.example/label-a", language: "français",
+    warnings: [{warning: "The label reports an interaction and a warning about stopping.", basis: "reports_unknown_rate" as const, evidence: "Reports; rate unknown."}] };
+  const plain = await (await publishedPages([STORED_QUOTED]))("P-1001");
+  expect(await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[{status:"not_applicable",reason:"Wastewater, not medicinal use."}]}}]))("P-1001")).toBe(plain);
+  const page = await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[read,{...read,status:"read_other",country:"Otherland",route:"injection",mismatch:"Different route and group.",source_type:"notice", warnings:[{warning:"An animal signal was described.",basis:"animals",evidence:"Not a human rate."}],withdrawal:{year:2019,reason:"Invented reason.",after:"Different form returned in 2020."}}]}}]))("P-1001");
+  if (process.env.W72_PREVIEW_HTML) {
+    const previewStore = new InMemoryAtlasPublicationStore();
+    const previewRecord = recordOf(VELMOR_CARD);
+    const previewDraft = planCardPublication({record:previewRecord,setAside:false,route:{route:"save",account:FREE}}).drafts[0]!;
+    await previewStore.publish({cardNumber:4242,cardSha256:previewRecord.card_sha256,findings:[{...previewDraft,
+      published:{...previewDraft.published,official_warnings:{entries:[{...read,product:"Zentarine 20 mg"},
+        {...read,status:"read_other",product:"Zentarine 20 mg",country:"Otherland",route:"injection",mismatch:"Different route and group.",
+          source_type:"notice", warnings:[{warning:"An animal signal was described.",basis:"animals",evidence:"Not a human rate."}],
+          withdrawal:{year:2019,reason:"Invented reason.",after:"Different form returned in 2020."}}]}}}],
+      publishedAt:"2026-11-05T12:00:00.000Z",revive:false});
+    const preview=renderAtlasFinding((await loadAtlasFinding(new InMemoryAtlasPageSource({publications:previewStore}),"P-1001"))!);
+    writeFileSync(process.env.W72_PREVIEW_HTML, preview.replace('<link rel="stylesheet" href="/atlas/atlas.css">', "<style>"+ATLAS_CSS+"</style>"));
+  }
+  expect(atlasPageProblems(page)).toEqual([]);
+  for(const word of ["Official warnings", "The AI that wrote this finding", "Exampleland", "Otherland", "Different route and group.", "no date printed", "français", "Reports; rate unknown.", "Not a human rate.", "Different form returned in 2020.", "The label lists more.", "AskRigor didn&#39;t check them.", "https://medicines.example/label-a"]) expect(page).toContain(word);
+  expect(page.indexOf("From the Exampleland label, according to the AI that wrote this finding:")).toBeLessThan(page.indexOf("The label reports an interaction"));
+  expect(page.indexOf("The label reports an interaction")).toBeLessThan(page.indexOf("The AI that wrote this finding says it read the label"));
+  expect(page.indexOf("Different form returned in 2020.")).toBeLessThan(page.indexOf("The AI that wrote this finding says it read the safety notice"));
+  expect(page.indexOf('id="official-warnings"')).toBeGreaterThan(page.indexOf('id="numbers"'));
+  expect(page.indexOf('id="official-warnings"')).toBeLessThan(page.indexOf('id="research"'));
+  for (const [entry, expected] of [[{status:"not_looked_for"},"didn&#39;t look for official warnings"],[{status:"none_found",where:"Example office"},"found none"],[{status:"could_not_open",where:"Example office"},"could not open it"]] as const) {
+    const p = await (await publishedPages([{...STORED_QUOTED, official_warnings:{entries:[entry]}} as never]))("P-1001");
+    expect(p).toContain(expected);
+    expect(p).not.toContain("The label lists more.");
+  }
+});
+
+it("W72 shows blood levels, unstated basis and a stated human denominator without conflating another product", async () => {
+  const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
+    form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "2024",
+    opened_on: "2026-11-04", url: "https://medicines.example/label-a",
+    warnings: [
+      { warning: "The label describes a blood-level change.", basis: "blood_levels" as const, evidence: "No human harm rate is given." },
+      { warning: "The label describes a further signal.", basis: "not_stated" as const, evidence: "The basis is not described." },
+      { warning: "The label describes an event in a study.", basis: "human_rate" as const, evidence: "Adults in the invented study.",
+        rate: { events: 1, denominator: 50 } },
+    ] };
+  const page = await (await publishedPages([{...STORED_QUOTED, official_warnings: { entries: [read, {
+    ...read, status: "read_other", country: "Otherland", product: "Example A plus B",
+    route: "injection", mismatch: "Combination product and different route.", source_type: "notice",
+    warnings: [{ warning: "The other product had a different signal.", basis: "animals", evidence: "Animal evidence only." }],
+    withdrawal: { year: 2019, reason: "Invented reason.", after: "Unknown." },
+  }] }}]))("P-1001");
+  expect(atlasPageProblems(page)).toEqual([]);
+  expect(page).toContain("Evidence: Blood levels. No human harm rate is given.");
+  expect(page).toContain("Evidence: Basis not stated. The basis is not described.");
+  expect(page).toContain("Evidence: Rate in people; 1 of 50. Adults in the invented study.");
+  expect(page).toContain("Example A plus B");
+  expect(page.indexOf("Combination product and different route.")).toBeLessThan(page.indexOf("The other product had a different signal."));
+  expect(page).toContain("Afterwards: Unknown.");
+});
+
+it("W72 reads a historically saved declaration that the current screens refuse, without losing or exposing the finding", async () => {
+  const read = { status: "read" as const, agency: "Example Medicines Office", country: "Exampleland", product: "Example A",
+    form: "tablet", route: "oral", use: "Adults", source_type: "label" as const, printed_date: "2024",
+    opened_on: "2026-11-04", url: "https://medicines.example/label-a",
+    warnings: [{ warning: "Original harmless wording.", basis: "reports_unknown_rate" as const, evidence: "Unknown rate." }] };
+  const { backing: _b, forum_signal: _s, ...plain } = card().findings[0]!;
+  const given = { ...card(), findings: [{ ...plain, official_warnings: {entries: [read]} }] };
+  const h = saveHarness();
+  await expect(h.save(given, { bases: ["full_text_audit"] })).resolves.toMatchObject({ status: "saved" });
+  const body = h.github.issue(42).body;
+  for (const unsafe of [
+    { ...read, warnings: [{ ...read.warnings[0]!, warning: "Contact sample@example.invalid for details." }] },
+    { ...read, agency: "The agency <sample>" },
+    { ...read, warnings: [{ ...read.warnings[0]!, warning: "My doctor diagnosed me with an invented condition." }] },
+    { ...read, printed_date: "2024-02-30" },
+    { ...read, url: "javascript:alert(1)" },
+  ]) {
+    const declaration = { entries: [unsafe] };
+    const original = storedRecordOf(body) as FindingsRecord;
+    original.card.findings[0]!.official_warnings = declaration;
+    original.card_sha256 = findingsCardDigest({ ...given, findings: [{ ...plain, official_warnings: declaration }] });
+    const historicBody = body.replace(/(`{3,}json\n)[\s\S]*?(\n`{3,}\n\n<!--)/u, (_, open, close) => open + JSON.stringify(original, null, 2) + close);
+    const parsed = parseFindingsRecordBody(historicBody, "card");
+    expect(parsed).toMatchObject({ record: { card: { findings: [{official_warnings: declaration}] } } });
+    if (typeof parsed !== "object") throw new Error("historical record did not read");
+    const saved = parsed.record.card.findings[0]!;
+    expect(publishedFindingOf(parsed.record, 1)?.official_warnings).toBeUndefined();
+    const clean = await (await publishedPages([saved]))("P-1001");
+    expect(clean).toContain(escapeHtml(saved.claim));
+    expect(clean).not.toContain('id="official-warnings"');
+
+    // Already published/versioned data must read as it was stored, too. The page rechecks the declaration independently.
+    const store = new InMemoryAtlasPublicationStore();
+    const r = record([STORED_QUOTED]);
+    const draft = planCardPublication({record:r,setAside:false,route:ROUTE}).drafts[0]!;
+    const oldPublished = { ...draft.published, official_warnings: declaration };
+    expect(atlasPublishedFindingSchema.parse(oldPublished).official_warnings).toEqual(declaration);
+    expect(atlasResearchSchema.parse({official_warnings: declaration}).official_warnings).toEqual(declaration);
+    await store.publish({cardNumber:42,cardSha256:r.card_sha256,findings:[{...draft,published:oldPublished}],
+      publishedAt:"2026-11-05T12:00:00.000Z",revive:false});
+    const page = renderAtlasFinding((await loadAtlasFinding(new InMemoryAtlasPageSource({publications:store}),"P-1001"))!);
+    expect(page).toContain(escapeHtml(STORED_QUOTED.claim));
+    expect(page).not.toContain('id="official-warnings"');
+  }
 });

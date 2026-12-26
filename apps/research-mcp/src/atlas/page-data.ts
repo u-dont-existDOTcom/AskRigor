@@ -31,6 +31,7 @@ import {
   ATLAS_NAMED_VIDEO_LINK,
   ATLAS_NAMED_VIDEOS_PER_FINDING, ATLAS_OWN_COMMENTS_PER_PAGE, ATLAS_OWN_VOTES_PER_PAGE } from "@askrigor/evidence-repository";
 
+import { shownOfficialWarnings, type ShownOfficialWarningBlock } from "./official-warning-display.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import { opensYouTube, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { claimStrength, type ClaimStrength } from "./strength.js";
@@ -202,6 +203,9 @@ export interface ShownFinding {
    * publication. The Atlas holds nothing else of a video.
    */
   namedVideos: string[];
+  /** A declared official warning, separately attributed; not checked evidence. */
+  officialWarnings?: ShownOfficialWarningBlock[];
+  officialWarningsWithheld?: true;
   /**
    * Owner answer 311a: "caller" when the app that sent the checking call made the final check's AI readings, as the
    * finalization receipt signed it and the card's stamp kept it: the page then says who did what. Null when AskRigor's
@@ -490,6 +494,7 @@ function shownNamedVideos(links: readonly string[] | undefined): string[] {
 }
 
 function fromPublished(publication: AtlasPagePublication, published: AtlasPublishedFinding): ShownFinding {
+  const warnings = shownOfficialWarnings(published.official_warnings);
   const details = new Map((published.source_details ?? []).map(({ source, title, year }) => [source, { title, year }]));
   const shownSource = (source: string): ShownSource | null => {
     const identifier = sourceIdentifierOf(source);
@@ -547,6 +552,7 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
     shownBy: publication.shownBy,
     shownTestVerdict: publication.shownTestVerdict,
     namedVideos: shownNamedVideos(published.named_videos),
+    ...(warnings === undefined ? {} : { officialWarnings: warnings }),
     ...researchBehind(published, shownSource),
     aiReadings: published.ai_readings ?? null,
   };
@@ -722,6 +728,7 @@ function fromCanonical(
     shownBy: publication.shownBy,
     shownTestVerdict: publication.shownTestVerdict,
     namedVideos: shownNamedVideos(content.research?.named_videos ?? publication.published?.named_videos),
+    ...(() => { const warnings = shownOfficialWarnings(content.research?.official_warnings); return warnings === undefined ? {} : { officialWarnings: warnings }; })(),
     // Owner answers 252a and 255a: an accepted or edited finding shows the research behind it from its own version, or
     // from its publication's fields; both are erased with its F number's wording.
     ...canonicalResearch(content, publication, sources, finding.sources),

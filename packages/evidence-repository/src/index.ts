@@ -752,3 +752,5 @@ export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignIn
 export * from "./research-full-call-log.js";
 export * from "./research-stored-result.js";
 export * from "./research-record.js";
+
+export { officialWarningsSchema, reviewerOfficialWarningsSchema, storedOfficialWarningsSchema, storedOfficialWarningsCardSchema, checkedStoredOfficialWarningsSchema, officialWarningTexts, officialWarningLinks, type OfficialWarnings } from "./atlas-official-warnings.js";

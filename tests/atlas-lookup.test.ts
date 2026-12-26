@@ -349,3 +349,25 @@ describe("passing final check carries Atlas reuse into the saved-card receipt", 
     expect(result.limits.some((s) => s.includes("P-1001"))).toBe(true);
   });
 });
+
+it("W72 identifies the returned read-label page, not its warning text or non-read declarations", async () => {
+  const store = new InMemoryAtlasPublicationStore();
+  const original = await publications();
+  const rows = await new InMemoryAtlasPageSource({publications:original}).read(reads=>reads.listPublications({limit:10}));
+  // Use the same published fixture shape, changing only the optional declaration.
+  const templates = rows.filter(row=>row.published !== null);
+  expect(templates.length).toBeGreaterThan(1);
+  const read = { status: "read" as const, agency:"Example Medicines Office", country:"Exampleland", product:"Example A",
+    form:"tablet", route:"oral", use:"Adults", source_type:"label" as const, printed_date:"2026",
+    opened_on:"2026-11-04", url:"https://example.org/label", warnings:[{warning:"Invented warning not for lookup.",
+      basis:"reports_unknown_rate" as const, evidence:"No rate known."}] };
+  const drafts = templates.map((row,index)=>({ findingNumber:index+1, state:"unreviewed" as const, heldBecause:null, atlasNumber:null,
+    published:{...row.published!, official_warnings:{entries:index===0?[read]:[{status:"not_looked_for" as const}]}} }));
+  await store.publish({cardNumber:7777, cardSha256:"a".repeat(64), findings:drafts, publishedAt:"2026-11-04T09:00:00Z", revive:false});
+  const result=await lookupAtlas({topic_key:"velmor-syndrome"}, {source:new InMemoryAtlasPageSource({publications:store}), reader, now});
+  expect(result.findings.length).toBeGreaterThan(1);
+  expect(result.limitations.join(" ")).toContain("P-1001: This page also lists official warnings; open it before you use this finding for a decision about the medicine.");
+  expect(result.limitations.join(" ")).not.toContain("P-1002:");
+  expect(JSON.stringify(result)).not.toContain("Invented warning not for lookup");
+  expect(JSON.stringify(result)).not.toContain("https://example.org/label");
+});

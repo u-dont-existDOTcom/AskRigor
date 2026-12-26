@@ -21,6 +21,7 @@ import {
   ATLAS_SEARCH_KIND,
   hasStoredAtlasSearchScope,
   atlasRevisionConflict,
+  reviewerOfficialWarningsSchema, storedOfficialWarningsSchema,
   ATLAS_SOURCE_KINDS,
   ATLAS_SOURCE_PROVIDERS,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -93,7 +94,7 @@ import {
   type AtlasPublicationRequest,
   type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
-import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
+import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping, safeOfficialWarnings } from "../atlas/publication.js";
 import {
   ATLAS_PARTICIPATION_ACTIONS,
   ATLAS_PARTICIPATION_ERROR_CODES,
@@ -477,6 +478,7 @@ export interface AtlasReviewRequest {
   confirm?: boolean;
   /** Explicit claim-specific publication-integrity judgments, from later_inputs. */
   integrityReviews?: PublicationIntegrityAssessment[];
+  official_warnings?: z.output<typeof reviewerOfficialWarningsSchema> | null;
   relation?: AtlasLinkRelation | "unlink";
   to?: string;
   disagreement?: AtlasDisagreement;
@@ -642,6 +644,10 @@ export function refineAtlasReviewInput(
   const has = (field: AtlasFieldName) => value[field] !== undefined;
   const action = value.action;
   const after = action === "edit_finding" && has("version");
+  const warningsEdit = (value as { official_warnings?: unknown }).official_warnings !== undefined;
+  if (warningsEdit && (!after || has("lead"))) {
+    issue("Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.", "official_warnings");
+  }
   const allowed = new Set<AtlasFieldName>(FIELDS_BY_ACTION[after ? "edit_after" : action]);
   for (const field of [...ATLAS_FIELD_NAMES, "reason", "proposalId", "expectedPayloadSha256"] as AtlasFieldName[]) {
     if (has(field) && !allowed.has(field)) {
@@ -673,7 +679,7 @@ export function refineAtlasReviewInput(
     case "edit_finding":
       if (after) {
         findingOrCard();
-        const newText = CHANGE_FIELDS.some((field) => has(field)) || ((value as { integrityReviews?: PublicationIntegrityAssessment[] }).integrityReviews?.length ?? 0) > 0;
+        const newText = warningsEdit || CHANGE_FIELDS.some((field) => has(field)) || ((value as { integrityReviews?: PublicationIntegrityAssessment[] }).integrityReviews?.length ?? 0) > 0;
         if (!newText && value.eraseWording === true) {
           // Decision 7 alone: the earlier versions' wording is erased and the latest stays as it is.
           for (const field of ["note", "correction", "confirm"] as const) {
@@ -686,7 +692,7 @@ export function refineAtlasReviewInput(
         }
         if (!newText) {
           issue("edit_finding after acceptance needs a new wording, appliesTo, whyNotUsual, whatWouldChangeIt, " +
-            "sources, numbers, kind, subject, subjectType or direction, integrityReviews, or eraseWording", "wording");
+            "sources, numbers, kind, subject, subjectType or direction, integrityReviews, official_warnings, or eraseWording", "wording");
         }
         if (value.correction !== false && !has("note")) {
           issue("a correction needs its public note; set correction to false for a wording fix", "note");
@@ -935,6 +941,7 @@ export type AtlasCardView = z.infer<typeof atlasCardViewSchema>;
 /** An accepted finding: its number, kind, label and version, and the intents that write it. */
 export const atlasStatusSchema = z.object({
   earlierSearchRule: z.literal(true).optional(),
+  officialWarnings: storedOfficialWarningsSchema.optional(),
   atlasNumber: publicNumberSchema,
   entryKind: z.enum(["finding", "lead"]).nullable(),
   label: z.enum(ATLAS_LABELS).nullable(),
@@ -1285,6 +1292,9 @@ export class AtlasReview {
   /** Runs one findings action; it never throws, and never writes canonical evidence. */
   async run(request: AtlasReviewRequest, providers: AtlasProviderConfig): Promise<AtlasReviewResult> {
     try {
+      if (request.official_warnings !== undefined && (request.action !== "edit_finding" || request.version === undefined || request.lead !== undefined)) {
+        return errorOf("invalid_request", "Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.");
+      }
       switch (request.action) {
         case "list_findings": return await this.list(request);
         case "inspect_finding":
@@ -1978,6 +1988,7 @@ export class AtlasReview {
         version: null,
         topic: payload.topic.label === null ? null : { key: payload.topic.key, label: payload.topic.label, isNew: true },
         wording: payload.content.wording,
+        ...(payload.content.research?.official_warnings === undefined ? {} : { officialWarnings: payload.content.research.official_warnings }),
         ...fieldsView(definedFields(payload.content)),
         wordingRemoved: [],
         researchCheckedOn: payload.researchCheckedOn,
@@ -1999,6 +2010,7 @@ export class AtlasReview {
       version: latest.versionNumber,
       topic: topic === undefined ? null : { key: topic.canonicalKey, label: topic.label, isNew: false },
       wording: latest.content.wording,
+      ...(latest.content.research?.official_warnings === undefined ? {} : { officialWarnings: latest.content.research.official_warnings }),
       ...fieldsView(definedFields(latest.content)),
       wordingRemoved: finding.versions.filter(({ erased }) => erased).map(({ versionNumber }) => versionNumber),
       researchCheckedOn: latest.researchCheckedOn,
@@ -2347,7 +2359,7 @@ export class AtlasReview {
       return withdrawnConflict(resolved, erase ? " To erase its wording, use withdraw_finding with eraseWording." : "");
     }
     if (request.version !== latest.versionNumber) return versionStale(resolved, latest.versionNumber);
-    if (erase && !CHANGE_FIELDS.some((field) => request[field] !== undefined)) {
+    if (erase && request.official_warnings === undefined && !CHANGE_FIELDS.some((field) => request[field] !== undefined)) {
       return this.eraseOnly(resolved, context, "earlier_versions", request);
     }
     const accept = intents.find((intent) => intent.intentKind === "accept" && intent.publicNumber === resolved &&
@@ -2359,6 +2371,9 @@ export class AtlasReview {
     const question = accept.payload.question;
     const problems: Array<{ code: CheckProblemCode; message: string }> = [];
     const openLead = finding.leadOrigin === "open_lead";
+    if (request.official_warnings !== undefined && (openLead || finding.entryKind !== "finding")) {
+      return errorOf("invalid_request", "Official warnings can be edited only on an accepted finding; review the finding first, then add the warnings.");
+    }
     if (openLead) {
       for (const field of ["whyNotUsual", "whatWouldChangeIt", "sources", ...CARD_FIELDS] as const) {
         if (request[field] !== undefined) {
@@ -2417,7 +2432,7 @@ export class AtlasReview {
       return parsed !== undefined && keptFamilies.some(({ identifiers }) =>
         identifiers.some(({ scheme, value }) => scheme === parsed.kind && value === parsed.id));
     };
-    const content: AtlasVersionContent = revisedResearch({
+    let content: AtlasVersionContent = revisedResearch({
       ...withoutDeclaredFields(latest.content),
       wording: request.wording ?? latest.content.wording,
       appliesTo: request.appliesTo ?? latest.content.appliesTo,
@@ -2426,6 +2441,20 @@ export class AtlasReview {
       numbers: request.numbers ?? latest.content.numbers,
       ...storedFields,
     }, latest.content, keepsSource);
+    if (request.official_warnings !== undefined) {
+      const { official_warnings: _old, ...research } = content.research ?? {};
+      if (request.official_warnings !== null) {
+        const parsed = reviewerOfficialWarningsSchema.safeParse(request.official_warnings);
+        if (!parsed.success) return errorOf("invalid_request", "The official warnings declaration is invalid.");
+        const { entries, read_by, chosen_by } = parsed.data;
+        const warnings = safeOfficialWarnings({ entries, reviewer: { read_by, chosen_by } });
+        if (warnings === undefined) return errorOf("invalid_request", "The official warnings declaration did not pass the privacy or size checks.");
+        content = { ...content, research: { ...research, official_warnings: warnings } };
+      } else {
+        const { research: _removed, ...rest } = content;
+        content = Object.keys(research).length === 0 ? rest : { ...rest, research };
+      }
+    }
     const conflict = atlasRevisionConflict(finding, content, keptFamilies.length);
     if (conflict === "kind") {
       problems.push({ code: "card_fields_contradict", message: `The accepted kind of ${resolved} cannot change to or ` +

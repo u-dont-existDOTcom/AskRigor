@@ -211,6 +211,14 @@ function slotsOf(finding: ShownFinding): Slot[] {
   // it like any other text (Codex's second review of B).
   (finding.ownerTexts ?? []).forEach((owner, index) => add(`owner.${owner.path}`, owner.text,
     (target, text) => { target.ownerTexts![index]!.text = text; }));
+  const originalCount = slots.length;
+  (finding.officialWarnings ?? []).forEach((block, index) => block.lines.forEach((line, lineIndex) =>
+    add(`officialWarnings.${index}.lines.${lineIndex}`, line,
+      (target, text) => { target.officialWarnings![index]!.lines[lineIndex] = text; })));
+  // Keep the original sentence set intact. If the additional declaration would exceed the
+  // reader's limit, leave the entire declaration outside the reading and hide it on the page.
+  if (slots.length > originalCount && new Set(slots.flatMap(slot => piecesOf(slot.text).map(piece => piece.key).filter(Boolean))).size > PERSON_MAX_SENTENCES)
+    return slots.slice(0, originalCount);
   return slots;
 }
 
@@ -275,7 +283,10 @@ export function personEvidenceKey(finding: ShownFinding): string {
 export function personDigestOf(finding: ShownFinding, removals: readonly number[] = []): string {
   const sentences = personSentencesOf(finding);
   return sha256(`atlas-person-digest\n${JSON.stringify({ sentences: sentences.map(({ key, paths }) => [key, paths]),
-    evidence: personEvidenceKey(finding), ...(removals.length === 0 ? {} : { removals: [...removals].sort((a, b) => a - b) }) })}`);
+    evidence: personEvidenceKey(finding),
+    ...(sentences.some(sentence => sentence.paths.some(path => path.startsWith("officialWarnings.")))
+      ? { warningLinks: finding.officialWarnings?.map(block => block.link) } : {}),
+    ...(removals.length === 0 ? {} : { removals: [...removals].sort((a, b) => a - b) }) })}`);
 }
 
 /**
@@ -605,6 +616,7 @@ const QUOTE_PATH = /^research\.\d+\.lines\.\d+\.(?:sentence|conclusion)$/u;
 const TITLE_PATH = /^(?:sources\.\d+\.title|research\.\d+\.title|numbers\.\d+\.source\.title)$/u;
 const STYLED_PATHS = new Set(["claim", "question", "usualAnswer", "appliesTo", "subject", "whyNotUsual",
   "whatWouldChangeIt"]);
+const warningPath = (path: string) => path.startsWith("officialWarnings.");
 const CHECKED_PERSON_MACHINE = "Left out here: a claim about a named person. AskRigor's reviewers, AI included, " +
   "checked it against a source; the finding's page names it.";
 const CHECKED_PERSON_DESCRIPTION = "A finding in the AskRigor Atlas with a claim about a named person, shown on the " +
@@ -972,8 +984,37 @@ export function applyPersonClaims(finding: ShownFinding, context: PersonClaimCon
     if (slot.path === "claim" && hasChecked) metadataClaim = metadata;
     slot.set(shown, page);
     if (machineText !== page) machine[slot.path] = machineText;
-    if (STYLED_PATHS.has(slot.path)) segments[slot.path] = parts;
+    if (STYLED_PATHS.has(slot.path) || warningPath(slot.path)) segments[slot.path] = parts;
   }
+  // The link is not checked evidence. Never expose it or a dependent line if any
+  // context in that source block was withheld. Unread declarations do not show.
+  const hiddenWarningPaths = new Set<string>();
+  if (shown.officialWarnings !== undefined) {
+    const admitted = sentences.some(sentence => sentence.paths.some(warningPath));
+    if (!admitted || unread) {
+      delete shown.officialWarnings;
+      shown.officialWarningsWithheld = true;
+      for (const sentence of sentences) sentence.paths.filter(warningPath).forEach(path => hiddenWarningPaths.add(path));
+    } else {
+      shown.officialWarnings.forEach((block, index) => {
+        const paths = block.lines.map((_, li) => `officialWarnings.${index}.lines.${li}`);
+        const blocked = sentences.some(sentence => sentence.paths.some(path => paths.includes(path)) &&
+          ["taken_off", "left_out", "waiting"].includes(verdicts.get(sentence.key)!.kind));
+        if (blocked) {
+          paths.forEach(path => hiddenWarningPaths.add(path));
+          block.lines = [];
+          block.withheld = true;
+          block.readLabel = false;
+          block.link = null;
+        } else if (paths.some(path => segments[path]?.some(segment => segment.type !== "text"))) {
+          block.link = null;
+        }
+      });
+    }
+  }
+  hiddenWarningPaths.forEach(path => { delete segments[path]; delete machine[path]; });
+  const visibleViewSentences = hiddenWarningPaths.size === 0 ? viewSentences : viewSentences.filter((_, index) =>
+    sentences[index]!.paths.some(path => !hiddenWarningPaths.has(path)));
   if (!topicShows) shown.topic = null;
   const banner = unread ? PERSON_UNREAD_BANNER : null;
   const noindex = unread || waiting || unverifiedPerson;
@@ -987,7 +1028,7 @@ export function applyPersonClaims(finding: ShownFinding, context: PersonClaimCon
       : noindex ? personNeutralTitle(shown, unread || (waiting && !unverifiedPerson)) : null,
     neutralDescription: allChecked ? CHECKED_PERSON_DESCRIPTION : noindex ? unread || (waiting && !unverifiedPerson) ? PERSON_UNREAD_DESCRIPTION
       : PERSON_NEUTRAL_DESCRIPTION : null,
-    segments, machine, sentences: viewSentences,
+    segments, machine, sentences: visibleViewSentences,
     ...(context.inspectClaimSources === true ? { claimSourceReview: review } : {}),
     ...(metadataClaim === undefined ? {} : { metadataClaim }),
   };
@@ -1003,6 +1044,10 @@ export function machineFinding(finding: ShownFinding): ShownFinding {
     const text = view.machine[slot.path];
     if (text !== undefined) slot.set(copy, text);
   }
+  copy.officialWarnings?.forEach((block, bi) => block.lines.forEach((_, li) => {
+    const text = view.machine[`officialWarnings.${bi}.lines.${li}`];
+    if (text !== undefined) block.lines[li] = text;
+  }));
   return copy;
 }
 

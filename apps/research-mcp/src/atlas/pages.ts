@@ -1406,8 +1406,11 @@ function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml 
  */
 function personText(finding: ShownFinding, path: "claim" | "question" | "usualAnswer" | "appliesTo" | "subject" |
   "whyNotUsual" | "whatWouldChangeIt"): SafeHtml | string {
+  return personSegmentsText(finding, path, finding[path] ?? "");
+}
+function personSegmentsText(finding: ShownFinding, path: string, fallback: string): SafeHtml | string {
   const segments: PersonSegment[] | undefined = finding.personClaims?.segments[path];
-  if (segments === undefined) return finding[path] ?? "";
+  if (segments === undefined) return fallback;
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
       : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
@@ -1425,6 +1428,21 @@ function personBanner(finding: ShownFinding): SafeHtml | "" {
 /** Every finding carries the correction link while the mark is on (design 4.6). */
 function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
   return finding.personClaims === undefined ? "" : html`<p class="person-dispute"><a href="${findingPath(finding.publicationNumber)}/person" rel="nofollow">${PERSON_DISPUTE_LINK}</a></p>
+`;
+}
+
+/** Shared section, independent of the reader layout. */
+export function renderOfficialWarningsSection(finding: ShownFinding): SafeHtml | "" {
+  if (finding.officialWarnings === undefined && !finding.officialWarningsWithheld) return "";
+  return html`<section class="official-warnings" aria-labelledby="official-warnings">
+<h2 id="official-warnings">Official warnings</h2>
+${finding.officialWarningsWithheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
+${(finding.officialWarnings ?? []).map((block, bi) => html`<div class="warning-source">
+${block.withheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
+${block.lines.map((line, li) => html`<p>${personSegmentsText(finding, `officialWarnings.${bi}.lines.${li}`, line)}</p>`)}
+${block.link === null ? "" : html`<p><a href="${block.link}" rel="noopener nofollow">${block.linkText}</a></p>`}
+</div>`)}
+</section>
 `;
 }
 
@@ -1490,7 +1508,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(figure)}</section>
-`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+`}${renderOfficialWarningsSection(finding)}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
 <h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
@@ -2044,6 +2062,9 @@ p, li, dd { max-width: 72ch; }
 }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; }
+.official-warnings { overflow-wrap: anywhere; }
+.official-warnings .warning-source + .warning-source { margin-top: 1rem; }
+.official-warnings p { margin: 0.6rem 0; }
 
 .figure {
   margin: 1.25rem 0;
