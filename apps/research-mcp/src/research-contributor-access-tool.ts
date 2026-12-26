@@ -1,4 +1,6 @@
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
+import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -338,6 +340,11 @@ const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.s
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
 });
+const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
+  // Only used inside the exact action branch below; keep these new action names out of ordinary debug masking.
+  action: z.string(),
+  ...requestAccountLaterInputs,
+});
 
 /**
  * An active free account's yes, as inspect returns it at runtime (the owner, 6 November 2026; owner answer 189a keeps the
@@ -394,6 +401,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   sharedAnswerDeleted: z.boolean().optional(),
   // Owner answer 229a: the report sent to the Atlas, or taken down.
   atlasReport: atlasReportResultSchema.optional(),
+  researchRequest: z.object({id:z.string(), page:z.string().nullable(), duplicate:z.boolean().optional()}).optional(),
   // The owner's report of 6 Nov 2026 (runtime only, owner answer 189a): inspect's next step for an account whose research
   // waits on the free-use notice; since 11 Nov, register_plain_answer's and plan_research's too, for an app that hands its
   // model only the structured content.
@@ -794,6 +802,7 @@ export interface ResearchContributorToolOptions {
   sharedAnswers?: SharedAnswers & { versions: () => Promise<SharedAnswerVersions> };
   /** People's reports to the Atlas (owner answer 229a); undefined while the Atlas takes none. */
   atlasReports?: AtlasReportDoor;
+  atlasResearchRequests?: AtlasResearchRequestDoor;
   /** The secret plan_research keys its menu digest with (the review of 12 Nov 2026); undefined: no digest. */
   menuDigestSecret?: () => string | undefined;
   /** AskRigor's own planning call (owner answer 298b), for dev accounts; undefined or not enabled: every account plans as before. */
@@ -1457,6 +1466,34 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         Object.keys(input).some(k=>!["action","answerPreferences","preferencesConfirmation","tool_list_version"].includes(k))) {
       return accessError("invalid_request","Give only the proposed preference choices or the confirmation for this action.");
     }
+    const requests = options.atlasResearchRequests;
+    if (requests && (requests.enabled || requests.readOnly)) {
+      const submitting = input.action === "submit_research_request";
+      const withdrawing = input.action === "withdraw_research_request";
+      if (submitting || withdrawing || input.atlasResearchRequest !== undefined || input.researchRequestNumber !== undefined) {
+        const parsed = manageResearchAccessWithRequests.safeParse(input);
+        if (!parsed.success || submitting !== (input.atlasResearchRequest !== undefined) ||
+            withdrawing !== (input.researchRequestNumber !== undefined) ||
+            Object.keys(input).some(k => !["action","atlasResearchRequest","researchRequestNumber","tool_list_version"].includes(k))) {
+          return accessError("invalid_request", "Send the exact research proposal only after the person agrees, or name your own request to withdraw.");
+        }
+        if (!options.service || (submitting && !requests.enabled)) return accessError("sharing_unavailable", "Research requests are closed. Nothing was sent.");
+        try {
+          if (submitting) await options.service.activeAccount(auth.subject);
+          const result = submitting
+            ? await submitResearchRequest(requests, auth.subject, options.service.accountKeyForSubject(auth.subject), parsed.data.atlasResearchRequest!)
+            : await requests.store.write(requests.participantKeyFor(auth.subject), "withdraw", parsed.data.researchRequestNumber!);
+          if (!result.ok) return accessError("share_refused", "Nothing changed. A proposal needs a current checked question, the exact copy and the person's clear yes. Only your own request can be withdrawn.");
+          const id = submitting ? result.id! : parsed.data.researchRequestNumber!;
+          const page = submitting ? requests.publicOrigin + "/atlas/research-requests/" + id : null;
+          return { content: [{ type: "text", text: submitting
+            ? (result.duplicate ? "This question is already listed or waiting for review: " : "Sent privately for reading before publication: ") + page +
+                ". It is an idea for independent researchers, not research funded or carried out by AskRigor. You can withdraw your own proposal on its page."
+            : id + " was withdrawn." }],
+            structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ok:true,researchRequest:{id,page,duplicate:result.duplicate}}) };
+        } catch { return accessError("share_refused", "Research requests are unavailable. Nothing was sent or withdrawn."); }
+      }
+    }
     // Owner answer 482c: the health-and-safety declaration goes with the registration alone, whatever the switch says.
     if (input.health_question !== undefined && input.action !== "register_plain_answer") {
       return accessError("invalid_request", HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
@@ -2025,7 +2062,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
-        correctionReportStep, notShared].filter(Boolean).join(" ");
+        correctionReportStep, notShared, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
@@ -2070,6 +2107,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
+            (parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? " " + RESEARCH_REQUEST_GUIDANCE : "") +
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +

@@ -27,6 +27,7 @@ import {
   ATLAS_PAGE_HEADERS,
   createAtlasPagesHandler,
   type AtlasPagesDispatchOptions,
+  type CreateAtlasPagesHandlerOptions,
   type AtlasPagesHandler,
   type AtlasParticipationRuntime,
 } from "../../apps/research-mcp/src/atlas/pages-http.js";
@@ -149,6 +150,7 @@ export interface Fixture {
 }
 
 export async function fixture(options: {
+  requestPages?: Pick<CreateAtlasPagesHandlerOptions,"researchRequests"|"requestsPlugin"|"requestsReadOnly"|"requestStore"|"requestModeration">;
   limiters?: AtlasParticipationRuntime["limiters"];
   rateLimiter?: TokenBucketLimiter;
   participation?: boolean;
@@ -183,6 +185,7 @@ export async function fixture(options: {
     settings.publicOrigin = origin;
     return createAtlasPagesHandler({
       enabled: true,
+      ...options.requestPages,
       publicOrigin: origin,
       ...(options.noSource === true ? {} : { source: (options.wrapSource ?? ((inner) => inner))(
         new InMemoryAtlasPageSource({ publications: published, participation: store, placements, reports })) }),

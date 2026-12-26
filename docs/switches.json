@@ -945,6 +945,21 @@
       ]
     },
     {
+      "id": "atlas-research-requests-plugin",
+      "setting": "ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN",
+      "modes": ["enabled", "read-only"],
+      "who": "everyone_by_setting",
+      "gates": "Checked AI proposals and anonymous Atlas discussion; read-only allows removal and withdrawal, no new contributions. Off retains the existing page and account erasure.",
+      "owner_answer": "Owner answer 465 part 1a (3 Dec 2026); W114 (26 Dec 2026), disabled by default (docs/design-decisions/requests.md#checked-request-directory-w114).",
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": null,
+      "next_step_due": null,
+      "note": "Before enabling: migrate 0088, provision exact access and review grants, publish approved privacy text, and confirm operator reading is available. No provider calls for request review.",
+      "code": ["apps/research-mcp/src/atlas/research-request-door.ts#ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN"]
+    },
+    {
       "id": "atlas-show-saved-findings",
       "setting": "ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS",
       "modes": [
