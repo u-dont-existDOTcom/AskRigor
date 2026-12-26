@@ -99,7 +99,7 @@ import {
   type TrustedClientIpHeader
 } from "./rate-limit.js";
 import { createAccountKindCache, createAccountRequestLimiter, type AccountRequestLimiter,
-  type LimitRefusal } from "./account-request-limit.js";
+  type AccountKind, type LimitRefusal } from "./account-request-limit.js";
 import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
 import {
   type RunningVersions,
@@ -587,13 +587,15 @@ export function createAskRigorHttpServer(
     isDev: key => isDevAccount(key, devAccountKeysFromEnv()),
     readPaid: key => researchContributorAccessService?.hasActivePaidPrivateAccess(key) ?? Promise.resolve(false),
   });
-  const kindFor = (subject: string) => {
+  const kindFor = (subject: string): { kind: AccountKind; confirmedFree: boolean } => {
     try {
       const key = researchContributorAccessService?.accountKeyForSubject(subject);
-      return key === undefined ? "free" : accountKinds.kind(key);
-    } catch {
-      return "free";
-    }
+      if (key !== undefined) {
+        const kind = accountKinds.kind(key);
+        return { kind, confirmedFree: kind === "free" && accountKinds.confirmedFree(key) };
+      }
+    } catch { /* The free allowance is the fallback, not a known entitlement. */ }
+    return { kind: "free", confirmedFree: false };
   };
   // The answers the free-use notice takes at sign-in, each token once (owner answer 419a, migration 0044): AskRigor's
   // terms page and Gemini's sign-in keep them in the same table.
@@ -983,9 +985,10 @@ export function createAskRigorHttpServer(
           releasePermit = publicPermit;
           releaseBearer();
         } else {
-          const admission = accountRequestLimiter.admit(account, kindFor(account));
+          const classification = kindFor(account);
+          const admission = accountRequestLimiter.admit(account, classification.kind);
           if (!("release" in admission)) {
-            writeMcpLimitRefusal(response, admission, "account");
+            writeMcpLimitRefusal(response, admission, "account", classification.confirmedFree);
             return;
           }
           releaseAccountPermit = admission.release;
@@ -1540,13 +1543,17 @@ function writeMcpCorsPreflight(response: ServerResponse): void {
   response.writeHead(204).end();
 }
 
-function writeMcpLimitRefusal(response: ServerResponse, refusal: LimitRefusal, scope?: "account" | "address"): void {
+function writeMcpLimitRefusal(response: ServerResponse, refusal: LimitRefusal, scope?: "account" | "address",
+  confirmedFree = false): void {
   const { reason, retryAfterSeconds } = refusal;
   const seconds = retryAfterSeconds === 1 ? "1 second" : `${retryAfterSeconds} seconds`;
   const beginning = reason === "concurrency" ? "Too many requests are running at once."
     : reason === "day" ? "This account has reached its daily request limit."
     : `Too many requests from this ${scope}.`;
-  const message = `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.`;
+  const message = `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.` +
+    (scope === "account" && confirmedFree && reason !== "day"
+      ? " A free account can run one AskRigor chat at a time. If another is running, tell the person to let it finish first."
+      : "");
   const busy = reason === "concurrency";
   response.writeHead(busy ? 503 : 429, {
     "content-type": "application/json",

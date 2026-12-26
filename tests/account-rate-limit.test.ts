@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   MCP_REQUEST_LIMITS,
@@ -13,6 +13,7 @@ import {
   createJwtOAuthResourceServer,
   type AskRigorOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, researchAccountReference } from "../packages/evidence-repository/src/index.js";
 import { createAccountRequestLimiter } from "../apps/research-mcp/src/account-request-limit.js";
 import { createConcurrencyLimiter, createTokenBucketLimiter } from "../apps/research-mcp/src/rate-limit.js";
 import {
@@ -29,6 +30,9 @@ const refusal = (code: string, message: string, retryAfterSeconds: number) =>
     data: { message, retryAfterSeconds } }, id: null });
 const LIMITED = refusal("rate_limit_exceeded", "Too many requests from this address. Wait 60 seconds, then repeat this step. Nothing is lost.", 60);
 const ACCOUNT_LIMITED = refusal("rate_limit_exceeded", "Too many requests from this account. Wait 1 second, then repeat this step. Nothing is lost.", 1);
+const FREE_ADVICE = " A free account can run one AskRigor chat at a time. If another is running, tell the person to let it finish first.";
+const FREE_LIMITED = refusal("rate_limit_exceeded", "Too many requests from this account. Wait 1 second, then repeat this step. Nothing is lost." + FREE_ADVICE, 1);
+const FREE_FULL = refusal("concurrency_limit_exceeded", "Too many requests are running at once. Wait 2 seconds, then repeat this step. Nothing is lost." + FREE_ADVICE, 2);
 const FULL = refusal("concurrency_limit_exceeded", "Too many requests are running at once. Wait 2 seconds, then repeat this step. Nothing is lost.", 2);
 
 let resourceServer: (resourceUrl: URL) => AskRigorOAuthResourceServer;
@@ -83,11 +87,11 @@ const fixedAccountLimiter = (capacity: number) => createAccountRequestLimiter({
 const closedLimiter = { size: 0, consume: () => false };
 
 describe("signed-in requests are counted by account", () => {
-  it("lets one person run many chats through one address with the live limits", async () => {
+  it("lets one account make 100 requests through one address", async () => {
     const send = await start();
     const bearer = "Bearer " + await tokenFor("person");
     const statuses: number[] = [];
-    // Ten chats at a time, 100 requests in all: an address may send 60 at once without signing in.
+    // Ten requests at a time, 100 requests in all; these are requests, not chats.
     for (let round = 0; round < 10; round += 1) {
       const responses = await Promise.all(Array.from({ length: 10 }, () => send(bearer)));
       for (const response of responses) {
@@ -122,7 +126,11 @@ describe("signed-in requests are counted by account", () => {
   it("sends the exact retry wait for both account buckets and admits at that time", async () => {
     let now = 0;
     const policy = { ...MCP_REQUEST_LIMITS.free, capacity: 1, refillTokensPerMinute: 60, dailyCapacity: 2 };
-    const send = await start({ accountRequestLimiter: createAccountRequestLimiter({
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(),
+      identitySecret: new TextEncoder().encode("synthetic-request-test-secret-at-least-32-bytes"),
+    });
+    const send = await start({ researchContributorAccessService: service, accountRequestLimiter: createAccountRequestLimiter({
       now: () => now, policies: { ...MCP_REQUEST_LIMITS, free: policy },
     }) });
     const token = "Bearer " + await tokenFor("wait");
@@ -130,7 +138,7 @@ describe("signed-in requests are counted by account", () => {
     const short = await send(token);
     expect(short.status).toBe(429);
     expect(short.headers.get("retry-after")).toBe("1");
-    expect(await short.text()).toBe(ACCOUNT_LIMITED);
+    expect(await short.text()).toBe(FREE_LIMITED);
     now = 1000;
     expect((await send(token)).status).toBe(406);
     const daily = await send(token);
@@ -140,6 +148,54 @@ describe("signed-in requests are counted by account", () => {
       "This account has reached its daily request limit. Wait 43199 seconds, then repeat this step. Nothing is lost.", 43199));
     now += 43_199_000;
     expect((await send(token)).status).toBe(406);
+  });
+
+  it("adds one-chat advice only to confirmed free short or account-slot refusals", async () => {
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(),
+      identitySecret: new TextEncoder().encode("synthetic-request-test-secret-at-least-32-bytes"),
+    });
+    let resolveCold!: (paid: boolean) => void;
+    const cold = new Promise<boolean>(resolve => { resolveCold = resolve; });
+    const read = vi.spyOn(service, "hasActivePaidPrivateAccess").mockImplementation(async key => {
+      if (key === service.accountKeyForSubject("paid")) return true;
+      if (key === service.accountKeyForSubject("unreadable")) throw new Error("synthetic unavailable lookup");
+      if (key === service.accountKeyForSubject("coldPaid")) return cold;
+      return false;
+    });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", researchAccountReference(service.accountKeyForSubject("dev")));
+    const policy = { capacity: 2, refillTokensPerMinute: 60, concurrency: 1, dailyCapacity: 10 };
+    const limiter = createAccountRequestLimiter({ now: () => 0, policies: {
+      free: policy, paid: policy, dev: { ...policy, dailyCapacity: null },
+    } });
+    try {
+      const send = await start({ researchContributorAccessService: service, accountRequestLimiter: limiter });
+      for (const subject of ["free", "paid", "dev", "unreadable", "coldPaid"]) {
+        const token = "Bearer " + await tokenFor(subject);
+        const held = limiter.admit(subject, "free");
+        if (!("release" in held)) throw new Error("synthetic hold refused");
+        try {
+          const initial = await send(token);
+          expect(initial.status).toBe(503);
+          expect(await initial.text()).toBe(FULL);
+          await new Promise<void>(resolve => setImmediate(resolve));
+          const busy = await send(token);
+          expect(busy.status).toBe(503);
+          expect(busy.headers.get("retry-after")).toBe("2");
+          expect(await busy.text()).toBe(subject === "free" ? FREE_FULL : FULL);
+        } finally { held.release(); }
+        expect((await send(token)).status).toBe(406);
+        const short = await send(token);
+        expect(short.status).toBe(429);
+        expect(short.headers.get("retry-after")).toBe("1");
+        expect(await short.text()).toBe(subject === "free" ? FREE_LIMITED : ACCOUNT_LIMITED);
+      }
+      expect(read).not.toHaveBeenCalledWith(service.accountKeyForSubject("dev"));
+    } finally {
+      resolveCold(true);
+      read.mockRestore();
+      vi.unstubAllEnvs();
+    }
   });
 
   it("counts one account once across the ChatGPT and Claude addresses", async () => {
@@ -305,7 +361,7 @@ describe("requests that carry a token have their own slots", () => {
     expect(PUBLIC_RATE_LIMIT).toMatchObject({ capacity: 60, refillTokensPerMinute: 60 });
     expect(MCP_REQUEST_LIMITS).toEqual({
       anonymous: { capacity: 60, refillTokensPerMinute: 60, concurrency: 16, dailyCapacity: null },
-      free: { capacity: 240, refillTokensPerMinute: 120, concurrency: 12, dailyCapacity: 5_000 },
+      free: { capacity: 120, refillTokensPerMinute: 60, concurrency: 12, dailyCapacity: 5_000 },
       paid: { capacity: 480, refillTokensPerMinute: 240, concurrency: 24, dailyCapacity: 20_000 },
       dev: { capacity: 600, refillTokensPerMinute: 600, concurrency: 24, dailyCapacity: null },
     });

@@ -63,6 +63,37 @@ function fixture() {
 }
 
 describe("research contributor access", () => {
+  it("gives the exact one-chat inspect guidance only for an active non-dev free account", async () => {
+    const { service, store } = fixture();
+    const key = service.accountKeyForSubject(SUBJECT);
+    let dev = false;
+    const handler = createManageResearchAccessHandler({ service,
+      devAccountKeys: () => new Set(dev ? [researchAccountReference(key)] : []),
+    });
+    const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+    const call = async (input: Record<string, unknown>) => {
+      const result = await execute(input, { authInfo: {
+        token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT },
+      } });
+      return result.content.map(block => block.type === "text" ? block.text : "").join(" ");
+    };
+    const guidance = "This is a free account: it can run one AskRigor chat at a time. If a step is refused for too many requests, tell the person so.";
+    expect(await call({ action: "inspect" })).not.toContain(guidance);
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    expect(await call({ action: "inspect" })).toContain(guidance);
+    dev = true;
+    expect(await call({ action: "inspect" })).not.toContain(guidance);
+    dev = false;
+    store.grantPrivateEntitlement({
+      entitlementId: "88888888-8888-4888-a888-888888888888", accountKey: key, status: "ACTIVE",
+      source: "OWNER_GRANTED", externalReferenceSha256: null, grantedAt: "2026-08-31T00:00:00.000Z",
+      expiresAt: "2026-09-02T00:00:00.000Z", revokedAt: null,
+    });
+    await service.activatePaidPrivate(SUBJECT);
+    expect(await call({ action: "inspect" })).not.toContain(guidance);
+  });
+
   it("reads an account by the key derived from its subject, as the Atlas account page does", async () => {
     const { store, service } = fixture();
     const accountKey = service.accountKeyForSubject(SUBJECT);

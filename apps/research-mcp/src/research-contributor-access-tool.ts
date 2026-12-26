@@ -1945,6 +1945,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           "after it. The final check, its caveats and the answer stay the same."
         : undefined;
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
+      const freeAccountGuidance = parsed.action === "inspect" && access.status === "ACTIVE" &&
+        access.mode === "FREE_CONTRIBUTOR" && settings?.mode === "FREE_CONTRIBUTOR" &&
+        // switch: account-request-limits
+        !devAccount
+        ? "This is a free account: it can run one AskRigor chat at a time. If a step is refused for too many requests, tell the person so."
+        : undefined;
       const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
         ? "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only " +
           "when the user accepts that for that answer."
@@ -1993,7 +1999,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference, transferDisclosure].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, freeAccountGuidance, senseReference, transferDisclosure].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +

@@ -79,12 +79,12 @@ describe("per-kind MCP request debt", () => {
   it("keeps outstanding debt on upgrade, downgrade and backward clock", () => {
     let now = 1000;
     const limiter = createAccountRequestLimiter({ now: () => now });
-    for (let i = 0; i < 240; i++) admit(limiter, "free")();
-    for (let i = 0; i < 240; i++) admit(limiter, "paid")();
+    for (let i = 0; i < 120; i++) admit(limiter, "free")();
+    for (let i = 0; i < 360; i++) admit(limiter, "paid")();
     expect(limiter.admit("a", "paid")).toEqual({ reason: "rate", retryAfterSeconds: 1 });
     now = 0;
-    expect(limiter.admit("a", "free")).toEqual({ reason: "rate", retryAfterSeconds: 121 });
-    now = 121_999;
+    expect(limiter.admit("a", "free")).toEqual({ reason: "rate", retryAfterSeconds: 361 });
+    now = 362_000;
     admit(limiter, "free")();
   });
 
@@ -132,10 +132,12 @@ describe("kind lookup neither awaits nor authorizes research", () => {
     });
     const settle = () => new Promise<void>(resolve => setImmediate(resolve));
     expect(cache.kind("dev")).toBe("dev");
+    expect(cache.confirmedFree("dev")).toBe(false);
     expect(cache.kind("a")).toBe("free");
     expect(cache.kind("a")).toBe("free");
     await settle();
     expect(reads).toEqual(["a"]);
+    expect(cache.confirmedFree("a")).toBe(false);
     expect(cache.kind("a")).toBe("paid");
     state = new Error("unreadable"); now += 60_000;
     expect(cache.kind("a")).toBe("paid");
@@ -143,10 +145,17 @@ describe("kind lookup neither awaits nor authorizes research", () => {
     await settle();
     expect(cache.kind("a")).toBe("paid");
     expect(cache.kind("new")).toBe("free");
+    expect(cache.confirmedFree("new")).toBe(false);
     state = false; now += 60_000;
     expect(cache.kind("a")).toBe("paid");
     await settle();
     expect(cache.kind("a")).toBe("free");
+    expect(cache.confirmedFree("a")).toBe(true);
+    now += 60_000; state = new Error("unreadable again");
+    expect(cache.kind("a")).toBe("free");
+    expect(cache.confirmedFree("a")).toBe(false);
+    await settle();
+    expect(cache.confirmedFree("a")).toBe(false);
   });
 
   it("bounds stuck reads and cached keys without refusing or waiting", async () => {
@@ -166,34 +175,49 @@ describe("kind lookup neither awaits nor authorizes research", () => {
   });
 });
 
-it("admits two invented 70-step, nine-minute traces on one free account", () => {
-  // Each step is three requests. Busy minute: 52 starts, with eight simultaneously at the start.
-  // The ninth starts 250ms later; each request lasts 200ms. Remaining steps spread over nine minutes.
-  const starts = [...Array<number>(8).fill(0), 250];
-  for (let step = 3; step < 17; step++) starts.push(...Array<number>(3).fill(step * 3500));
-  starts.push(59_900, 60_100, 60_100);
-  for (let step = 18; step < 70; step++) {
-    starts.push(...Array<number>(3).fill(70_000 + Math.round((step - 18) * 469_800 / 51)));
-  }
+it("admits one invented 70-step trace; two can collide but each refused request can be retried", () => {
+  // Three requests per step, four busy minutes at 51 starts/minute.
+  // Each request lasts 200ms, the ninth starts 250ms after the first eight.
+  const minute = [...Array<number>(8).fill(0), 250];
+  for (let step = 3; step < 17; step++) minute.push(...Array<number>(3).fill(step * 3500));
+  const starts = [0, 60_000, 120_000, 180_000].flatMap(offset => minute.map(t => t + offset));
+  starts.push(300_000, 300_000, 300_000, 539_800, 539_800, 539_800);
   expect(starts).toHaveLength(210);
   expect(starts.at(-1)! + 200).toBe(540_000);
-  expect(Math.max(...starts.map(t => starts.filter(s => s >= t && s < t + 60_000).length))).toBe(52);
+  expect(Math.max(...starts.map(t => starts.filter(s => s >= t && s < t + 60_000).length))).toBe(51);
   expect(Math.max(...starts.map(t => starts.filter(s => s <= t && s + 200 > t).length))).toBe(8);
-  let now = 0;
-  const limiter = createAccountRequestLimiter({ now: () => now });
-  const events = [...starts, ...starts.map(t => t + 250)].sort((a, b) => a - b);
-  let active: { end: number; release: () => void }[] = [];
-  let maxActive = 0;
-  const counts = [];
-  for (const time of events) {
-    now = time;
-    active = active.filter(r => { if (r.end > now) return true; r.release(); return false; });
-    active.push({ end: now + 200, release: admit(limiter, "free") });
-    maxActive = Math.max(maxActive, active.length);
-    counts.push(now);
+  function replay(events: number[]) {
+    let now = 0;
+    const limiter = createAccountRequestLimiter({ now: () => now });
+    let active: { end: number; release: () => void }[] = [];
+    const reasons: string[] = [];
+    const finish = () => { active = active.filter(r => {
+      if (r.end > now) return true;
+      r.release(); return false;
+    }); };
+    let admitted = 0;
+    for (const time of events) {
+      now = Math.max(now, time);
+      finish();
+      let result = limiter.admit("a", "free");
+      if (!("release" in result)) {
+        reasons.push(result.reason);
+        // A cooperative retry: finish in-flight work, hold other starts, and retry this very request.
+        now += result.retryAfterSeconds * 1000;
+        finish();
+        result = limiter.admit("a", "free");
+      }
+      if (!("release" in result)) throw new Error(JSON.stringify(result));
+      active.push({ end: now + 200, release: result.release });
+      admitted++;
+    }
+    active.forEach(r => r.release());
+    return { reasons, admitted };
   }
-  active.forEach(r => r.release());
-  expect(counts).toHaveLength(420);
-  expect(maxActive).toBe(9);
-  expect(Math.max(...counts.map(t => counts.filter(s => s >= t && s < t + 60_000).length))).toBeLessThanOrEqual(104);
+  expect(replay(starts)).toEqual({ reasons: [], admitted: 210 });
+  const pair = replay([...starts, ...starts].sort((a, b) => a - b));
+  expect(pair.admitted).toBe(420);
+  expect(pair.reasons).toContain("concurrency");
+  expect(pair.reasons).toContain("rate");
+  expect(pair.reasons).not.toContain("day");
 });

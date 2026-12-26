@@ -90,7 +90,7 @@ export function createAccountKindCache({
   readPaid: (key: string) => Promise<boolean>;
   now?: () => number; ttlMs?: number; maxPending?: number; maxKeys?: number;
 }) {
-  const entries = new Map<string, { kind: "free" | "paid"; refreshAt: number }>();
+  const entries = new Map<string, { kind: "free" | "paid"; refreshAt: number; confirmedUntil: number }>();
   const pending = new Set<string>();
   let lastTime = -Infinity;
   const time = () => lastTime = Math.max(lastTime, Math.floor(now()));
@@ -98,6 +98,11 @@ export function createAccountKindCache({
   return {
     get size() { return entries.size; },
     get pending() { return pending.size; },
+    // A fallback can enforce the free allowance, but must not tell an unknown or stale account it is free.
+    confirmedFree(key: string): boolean {
+      const entry = entries.get(key);
+      return entry?.kind === "free" && !pending.has(key) && time() < entry.confirmedUntil;
+    },
     kind(key: string): AccountKind {
       if (isDev(key)) return "dev";
       const at = time();
@@ -105,7 +110,7 @@ export function createAccountKindCache({
       if (entry !== undefined) entries.delete(key);
       else {
         if (entries.size >= maxKeys) entries.delete(entries.keys().next().value!);
-        entry = { kind: "free", refreshAt: at };
+        entry = { kind: "free", refreshAt: at, confirmedUntil: -Infinity };
       }
       entries.set(key, entry);
       if (at >= entry.refreshAt && pending.size < maxPending && !pending.has(key)) {
@@ -114,6 +119,7 @@ export function createAccountKindCache({
         // Do not await or let synchronous failures escape. If evicted, do not resurrect the cache entry.
         void Promise.resolve().then(() => readPaid(key)).then(paid => {
           current.kind = paid ? "paid" : "free";
+          current.confirmedUntil = time() + ttlMs;
         }).catch(() => { /* Keep last known kind. */ }).finally(() => {
           current.refreshAt = time() + ttlMs;
           pending.delete(key);

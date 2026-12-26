@@ -19,13 +19,13 @@ export const PROTOCOL_ACTION_TEXT_MAX_BYTES = 48_000;
 // structured content, and says exactly how much it shows of how much (the review of 12 Nov 2026).
 export const MCP_RESULT_MAX_BYTES = 40_000;
 /**
- * Proposed account limits (owner question 586, 26 Dec 2026). These protect processor time per account;
+ * Account limits (owner answer 586 1c 2a, 26 Dec 2026). These protect processor time per account;
  * the global bearer and public slots still bound concurrent work, not aggregate requests per minute.
  * All MCP surfaces share each verified account's counts. Unaccepted sign-ins stay in the address pool.
  */
 export const MCP_REQUEST_LIMITS = {
   anonymous: { capacity: 60, refillTokensPerMinute: 60, concurrency: 16, dailyCapacity: null },
-  free: { capacity: 240, refillTokensPerMinute: 120, concurrency: 12, dailyCapacity: 5_000 },
+  free: { capacity: 120, refillTokensPerMinute: 60, concurrency: 12, dailyCapacity: 5_000 },
   paid: { capacity: 480, refillTokensPerMinute: 240, concurrency: 24, dailyCapacity: 20_000 },
   dev: { capacity: 600, refillTokensPerMinute: 600, concurrency: 24, dailyCapacity: null },
 } as const;
