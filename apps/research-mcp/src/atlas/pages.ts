@@ -1193,7 +1193,7 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
 </div>`;
 }
 
-function figure(entry: ShownNumber): SafeHtml {
+function figure(entry: ShownNumber, firm = true): SafeHtml {
   const counts = {
     option: entry.option,
     option_events: entry.optionEvents,
@@ -1220,7 +1220,7 @@ function figure(entry: ShownNumber): SafeHtml {
     // The option did better when a larger share had an outcome more people should have, or a smaller share one fewer
     // should (atlasNumbersProblems reads it the same way).
     const optionBetter = contrast.optionHigher === (entry.better === "more");
-    needed = html`<strong>Number needed to ${optionBetter ? "treat" : "harm"}: ${contrast.roundedUp}</strong>. About 1 in ${contrast.roundedUp} ${contrast.optionHigher ? "more" : "fewer"} people had this outcome with ${option.name} than with ${comparator.name}.`;
+    needed = html`${firm ? html`<strong>Number needed to ${optionBetter ? "treat" : "harm"}: ${contrast.roundedUp}</strong>. ` : ""}About 1 in ${contrast.roundedUp} ${contrast.optionHigher ? "more" : "fewer"} people had this outcome with ${option.name} than with ${comparator.name}.`;
   }
   return html`<figure class="figure">
 <figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)} (${entry.better === "more" ? "more" : "fewer"} is better)</figcaption>
@@ -1568,7 +1568,7 @@ ${joined(facts, "\n")}
 ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
-${finding.numbers.map(figure)}</section>
+${finding.numbers.map(entry => figure(entry))}</section>
 `}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
 <h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
@@ -1728,9 +1728,11 @@ function numbersFromLine(groups: ReaderSourceGroup[]): SafeHtml | "" {
  * or high, since a picture is remembered longer than its caption; only when the figure's counts are ones the reader text
  * also gives (countsAgreeWithText); and not when both groups round to nobody.
  */
+const firmGrade = (certainty: ShownFinding["certainty"]) => certainty === "moderate" || certainty === "high";
+
 function peoplePicture(finding: ShownFinding): SafeHtml | "" {
   const entry = finding.numbers[0];
-  if (entry === undefined || (finding.certainty !== "moderate" && finding.certainty !== "high")) return "";
+  if (entry === undefined || !firmGrade(finding.certainty)) return "";
   if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader)) return "";
   const [option, comparator] = binaryGroups({
     option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
@@ -1975,14 +1977,14 @@ ${row.results.map((result) => html`<li><span class="result-words">${result.group
  * works it out, and only when the range leaves out no difference (owner answer 225a); whether that is a benefit or a
  * harm follows from which way is better.
  */
-function nntLine(entry: ShownNumber, option: string, comparator: string, clear: boolean): SafeHtml | "" {
+function nntLine(entry: ShownNumber, option: string, comparator: string, clear: boolean, firm: boolean): SafeHtml | "" {
   const contrast = binaryContrast({
     option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
     comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
   });
   if (!clear || contrast === undefined) return "";
   const better = contrast.optionHigher === (entry.better === "more");
-  return html`<p class="nnt-line"><span class="nnt-kind nnt-${better ? "benefit" : "harm"}">${better ? "Benefit" : "Harm"}</span> <strong>1 in ${contrast.roundedUp}</strong> ${contrast.optionHigher ? "more" : "fewer"} people had ${withoutEndPunctuation(entry.outcome)} with ${option} than with ${comparator}.</p>
+  return html`<p class="nnt-line">${firm ? html`<span class="nnt-kind nnt-${better ? "benefit" : "harm"}">${better ? "Benefit" : "Harm"}</span> ` : ""}<strong>1 in ${contrast.roundedUp}</strong> ${contrast.optionHigher ? "more" : "fewer"} people had ${withoutEndPunctuation(entry.outcome)} with ${option} than with ${comparator}.</p>
 `;
 }
 
@@ -2008,7 +2010,7 @@ function shareBar(share: number): SafeHtml {
  * group as a bar out of 100, and the difference as a dot with its 95% range on one scale shared by the finding's figures,
  * with the dashed line at no difference. Words beside each give the numbers; the counts and the method follow, folded.
  */
-function countsCharts(numbers: readonly ShownNumber[]): SafeHtml | "" {
+function countsCharts(numbers: readonly ShownNumber[], certainty: ShownFinding["certainty"]): SafeHtml | "" {
   if (numbers.length === 0) return "";
   const drawn = numbers.map((entry) => {
     const counts = {
@@ -2024,7 +2026,7 @@ function countsCharts(numbers: readonly ShownNumber[]): SafeHtml | "" {
 <figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)}: people out of 100 in each group</figcaption>
 ${[option, comparator].map(({ name, events, total }) => html`<div class="bar-row"><span class="bar-name">${name}</span>${shareBar(events / total)}<span class="bar-value">${outOf100(events / total)} in 100</span></div>
 `)}<div class="bar-row diff-row"><span class="bar-name">Difference</span><svg class="diff-mark" viewBox="0 0 320 16" aria-hidden="true" focusable="false"><line class="mark-zero" x1="160" y1="0" x2="160" y2="16"/><line class="mark-range" x1="${coordinate(at(range.lower))}" y1="8" x2="${coordinate(at(range.upper))}" y2="8"/><circle class="mark mark-randomized" cx="${coordinate(at(range.difference))}" cy="8" r="4.5"/></svg><span class="bar-value">${differenceInWords(range.difference, option.name)} (range ${differenceWords(range.lower)} to ${differenceWords(range.upper)})</span></div>
-${nntLine(entry, option.name, comparator.name, range.clear)}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
+${nntLine(entry, option.name, comparator.name, range.clear, firmGrade(certainty))}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
 </figure>
 `)}`;
 }
@@ -2112,14 +2114,14 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
   if (finding.numbers.length > 0) parts.push(["numbers", "The numbers"]);
   if (sources.length > 0) parts.push(["sources", "Sources"]);
   const method = html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
-${finding.numbers.map(figure)}`;
+${finding.numbers.map(entry => figure(entry, firmGrade(finding.certainty)))}`;
   const numbersPart = finding.numbers.length === 0 ? ""
     : text === undefined || countsAgreeWithText(finding.numbers, text) ? html`<section aria-labelledby="numbers">
 <h2 id="numbers">The numbers</h2>
-${countsCharts(finding.numbers)}${folded("numbers-detail", "The counts, and how the range is worked out", method, 3)}</section>
+${countsCharts(finding.numbers, finding.certainty)}${folded("numbers-detail", "The counts, and how the range is worked out", method, 3)}</section>
 `
       : folded("numbers", "The counts the research recorded", html`<p>These are worked out from the counts the research recorded, which the summary at the top doesn’t give. Where they differ, the summary’s figures are the paper’s own (for example, risks over a set time), checked against it.</p>
-${countsCharts(finding.numbers)}${method}`);
+${countsCharts(finding.numbers, finding.certainty)}${method}`);
   const research = finding.research.length === 0 ? "" : folded("research", "The research behind it", html`<p>Each source this finding rests on, with how AskRigor read it. Words in quotation blocks are the paper’s own, which AskRigor found word for word in a text it fetched itself; the strongest thing against the finding is in AskRigor’s words.</p>
 ${finding.research.map(researchSource)}`);
 

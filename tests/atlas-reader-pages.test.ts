@@ -807,10 +807,16 @@ describe("pictures of people and the 1-in-N line", () => {
   });
 
   it("gives 1 in N, as a benefit or a harm, only when the range leaves out no difference", () => {
-    const harm = page(finding({ numbers: figureOf(60, 20) }));
+    const harm = page(finding({ certainty: "high", numbers: figureOf(60, 20) }));
     expect(harm).toContain('<span class="nnt-kind nnt-harm">Harm</span> <strong>1 in 5</strong> more people had Velmor flare with zentarine than with no zentarine.');
-    const benefit = page(finding({ numbers: figureOf(60, 20, "more") }));
+    const benefit = page(finding({ certainty: "moderate", numbers: figureOf(60, 20, "more") }));
     expect(benefit).toContain('<span class="nnt-kind nnt-benefit">Benefit</span> <strong>1 in 5</strong>');
+    for (const certainty of ["low", "very_low", null] as const) {
+      const weak = page(finding({ certainty, numbers: figureOf(60, 20) }));
+      expect(weak).not.toContain('class="nnt-kind');
+      expect(weak).toContain("<strong>1 in 5</strong> more people had Velmor flare");
+      expect(weak).not.toContain("<strong>Number needed to harm:");
+    }
     expect(page(finding({ numbers: figureOf(6, 4) }))).not.toContain("nnt-line");
   });
 });
