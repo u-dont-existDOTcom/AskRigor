@@ -122,7 +122,7 @@ it("an unavailable short value stops before any audit or provider work and names
   try {
     await server.connect(b); await caller.connect(a); await caller.listTools();
     const result = await caller.callTool({ name: "audit_youtube_video_community", arguments: {
-      continuation_token: "ayh1_" + "A".repeat(32), video_id_or_url: video
+      continuation_token: "ayh1_" + "A".repeat(32)
     } }) as CallToolResult;
     const message = new YoutubeAuditHandleUnavailableError().message;
     expect(result.isError).toBe(true);
@@ -130,7 +130,7 @@ it("an unavailable short value stops before any audit or provider work and names
       code: "youtube_video_audit_continuation_unavailable", message
     });
     expect(JSON.stringify(result.content)).toContain(message);
-    expect(result.structuredContent?.receipt).toMatchObject({ synthesis_lock: "block", completion_state: "incomplete" });
+    expect(result.structuredContent?.receipt).toMatchObject({ video_comments_lock: "block", comment_retrieval_state: "incomplete" });
     expect(result.structuredContent?.continuation_token).toBeUndefined();
     expect(audit.auditYoutubeVideoCommunity).not.toHaveBeenCalled();
     expect(fixture.get_video).not.toHaveBeenCalled();
