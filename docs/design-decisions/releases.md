@@ -118,3 +118,8 @@ provider call or full-release decision accompanies it. See [W116](../superpowers
 <a id="request-limits-by-account-kind"></a>
 
 **Limit request traffic according to account kind, not the old 600 a minute for every signed-in account.** On 26 December 2026 the owner said: “i don't think just anyone should be able to slam the server like that. dev accounts yes. paid accounts can get higher limits we can brainstorm what makes sense.” This replaces decision 579b's uniform signed-in allowance. Free/no-mode accounts receive a lower burst, refill and concurrency ceiling; active paid-private access receives more; the development list retains the former rate. On 26 December at 08:22 UTC the owner answered “586 1c 2a” and added “make sure they are aware they can not run 2 askrigor chats side by side then on free level”. The decided numerical values are together in `MCP_REQUEST_LIMITS` in `apps/research-mcp/src/config.ts`. Classification is server-only, background, bounded and read-only; the development list wins. No persistent quota, new setting, purchase proposal or release authorization follows from this decision. Refused tokens retain the address count of #809. A signed-in limit refusal adds no short or daily debt.
+
+
+## W142 fifth join — draft, not a release
+
+RELEASE-DAY MARKER: before releasing this build, set the Privacy Notice effective date to the actual release day of the fifth join. The 24 December draft date is not a release decision, and the 27 December date belongs to #813, not this build. No date is asserted here.

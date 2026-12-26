@@ -1808,6 +1808,7 @@ ${scopedRating}<p>${text.howMuch}</p>`;
     rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
       : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating)</span></dd>`);
   }
+  if (finding.fundingFlag !== undefined) rows.push(html`<dt>Study funding</dt><dd>${FUNDING_LABELS[finding.fundingFlag]}</dd>`);
   if (text !== undefined) rows.push(html`<dt>Who it applies to</dt><dd>${text.who}</dd>`);
   else if (finding.appliesTo !== null) rows.push(html`<dt>Who it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
   if (text !== undefined) rows.push(html`<dt>What was studied</dt><dd>${text.studied}</dd>`);
@@ -2560,7 +2561,7 @@ export function renderAtlasMessage(title: string, message: string, back: { href:
   });
 }
 
-export function renderAtlasTooManyRequests(reader?: AtlasPageReader): string {
+export function renderAtlasTooManyRequests(reader?: AtlasPageReader, message = "Please wait a minute before loading more Atlas pages."): string {
   return page({
     reader,
     path: null,
@@ -2568,7 +2569,7 @@ export function renderAtlasTooManyRequests(reader?: AtlasPageReader): string {
     title: "Too many requests | AskRigor Atlas",
     description: "Too many requests for Atlas pages.",
     body: html`<h1>Too many requests</h1>
-<p>Please wait a minute before loading more Atlas pages.</p>`,
+<p>${message}</p>`,
   });
 }
 

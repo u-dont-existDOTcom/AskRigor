@@ -158,7 +158,7 @@ async function main(): Promise<void> {
 
 /** Install the exact 588205b5850055bfd03238acc7736fb09412add3 migration list, including 0083 and 0086,
  * in a disposable schema with existing findings. Run the real candidate migrator twice. */
-export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: string[]): Promise<void> {
+export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, checks: string[], live63 = false): Promise<void> {
   const schema = `atlas_reader_upgrade_${process.pid}`;
   const mainIds = [
     "0001_living_evidence", "0002_research_frontier", "0003_community_forum_synthetic_lab",
@@ -183,7 +183,11 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
     "0068_owner_dossier_publication", "0071_dossier_privacy_marks", "0072_zero_record_search",
     "0078_dossier_reader", "0082_research_record_deletion_speed", "0083_atlas_claim_sources", "0086_atlas_queue_dependencies",
   ];
-  const lateIds = ["0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
+  if (live63) mainIds.splice(mainIds.indexOf("0083_atlas_claim_sources"), 1);
+  assert(mainIds.length === (live63 ? 63 : 64), "W142_BASE_LEDGER_COUNT");
+  const lateIds = [...(live63 ? ["0083_atlas_claim_sources"] : []), "0087_account_preferences",
+    "0088_atlas_research_requests", "0063_research_privacy", "0069_conversation_learning",
+    "0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
     "0081_atlas_report_glance_reader_places"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
@@ -276,13 +280,15 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
       [publication, digest, JSON.stringify([reading]), at]);
     const sources = [{ name: "the company's own page", link: "https://example.test/invented-declaration" }];
     const details = [{ place: "Invented declaration", words: findings[1]!, part: findings[1]! }];
-    const record = await client.query<{ outcome: string }>(
-      `SELECT ${schema}.record_atlas_claim_source($1,$2,$3,$4,$5,$6::text[],$7,$8::jsonb,$9::jsonb,$10) AS outcome`,
-      [publication, key, digest, "organization", "other", names, evidence, JSON.stringify(sources), JSON.stringify(details), at]);
-    assert(record.rows[0]?.outcome === "recorded", "ATLAS_READER_BASE_CLAIM_SOURCE_NOT_RECORDED");
     const claimRecords = async () => (await client.query(`SELECT * FROM ${schema}.list_atlas_claim_sources()`)).rows;
-    const oldClaim = await claimRecords();
-    assert(oldClaim.length === 1 && oldClaim[0]?.ended_at === null &&
+    if (!live63) {
+      const record = await client.query<{ outcome: string }>(
+        `SELECT ${schema}.record_atlas_claim_source($1,$2,$3,$4,$5,$6::text[],$7,$8::jsonb,$9::jsonb,$10) AS outcome`,
+        [publication, key, digest, "organization", "other", names, evidence, JSON.stringify(sources), JSON.stringify(details), at]);
+      assert(record.rows[0]?.outcome === "recorded", "ATLAS_READER_BASE_CLAIM_SOURCE_NOT_RECORDED");
+    }
+    const oldClaim = live63 ? [] : await claimRecords();
+    if (!live63) assert(oldClaim.length === 1 && oldClaim[0]?.ended_at === null &&
       isDeepStrictEqual(oldClaim[0]?.sources, sources) && isDeepStrictEqual(oldClaim[0]?.details, details),
       "ATLAS_READER_BASE_CLAIM_SOURCE_MISSING");
     // An existing, invented home saved by the old image must remain unchanged during the upgrade.
@@ -298,8 +304,10 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
     assert(isDeepStrictEqual(upgraded.filter(({ migration_id }) => !lateIds.includes(migration_id)), before),
       "ATLAS_READER_0086_BASE_LEDGER_CHANGED");
     const added = upgraded.filter(({ migration_id }) => !mainIds.includes(migration_id));
-    assert(isDeepStrictEqual(added.map(({ migration_id }) => migration_id), lateIds),
+    assert(isDeepStrictEqual(added.map(({ migration_id }) => migration_id), [...lateIds].sort()),
       "ATLAS_READER_LATE_LEDGER_MISMATCH");
+    const appliedOrder = (await client.query<{migration_id: string}>(`SELECT migration_id FROM ${schema}.schema_migrations ORDER BY applied_at, migration_id`)).rows.map(({migration_id}) => migration_id);
+    assert(isDeepStrictEqual(appliedOrder, [...mainIds, ...lateIds]), "W142_ACCEPTED_MIGRATION_ORDER");
     for (const row of added) {
       const sql = await readFile(new URL(`../packages/evidence-repository/migrations/${row.migration_id}.sql`, import.meta.url), "utf8");
       assert(row.migration_sha256 === createHash("sha256").update(sql).digest("hex"), "ATLAS_READER_LATE_LEDGER_DIGEST");
@@ -324,7 +332,7 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
       isDeepStrictEqual(await homes(), oldHomes) && isDeepStrictEqual(await definitions(), layout) &&
       isDeepStrictEqual(await snapshot(upgradedColumns), upgradedRows) &&
       isDeepStrictEqual(await claimRecords(), oldClaim), "ATLAS_0052_SECOND_RUN_CHANGED_STATE");
-    checks.push("atlas_0052_0079_0080_0081_apply_after_0083_0086_and_replay_preserves_claim_source_all_existing_rows_ledger_homes_and_definitions");
+    checks.push("atlas_0052_0079_0080_0081_apply_after_0083_0086_and_replay_preserves_claim_source_all_existing_rows_ledger_homes_and_definitions_" + (live63 ? "live63" : "813_64"));
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -399,6 +407,7 @@ async function verify(
     assert(migrationRows.rowCount === 1, "MIGRATION_0009_NOT_APPLIED");
     checks.push("migration_0009_applied");
     await verifyLateAtlasMigrations(adminUrl, admin, checks);
+    await verifyLateAtlasMigrations(adminUrl, admin, checks, true);
 
     // A newly signed-in account need not have a research-use row to save preferences.
     const prefKey = service.accountKeyForSubject("auth0|synthetic-W109-pre-enrollment");

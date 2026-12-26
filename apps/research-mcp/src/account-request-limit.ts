@@ -6,7 +6,20 @@ export type AccountKind = Exclude<keyof typeof MCP_REQUEST_LIMITS, "anonymous">;
 type Policy = { capacity: number; refillTokensPerMinute: number; concurrency: number; dailyCapacity: number | null };
 type Policies = Record<AccountKind, Policy>;
 export type LimitRefusal = { reason: "rate" | "day" | "concurrency"; retryAfterSeconds: number };
-type Admission = LimitRefusal | { release: () => void };
+export type Admission = LimitRefusal | { release: () => void };
+
+/** The same refusal words on the connector and the account pages. */
+export function requestLimitMessage(refusal: LimitRefusal, scope?: "account" | "address", confirmedFree = false): string {
+  const {reason, retryAfterSeconds} = refusal;
+  const seconds = retryAfterSeconds === 1 ? "1 second" : `${retryAfterSeconds} seconds`;
+  const beginning = reason === "concurrency" ? "Too many requests are running at once."
+    : reason === "day" ? "This account has reached its daily request limit."
+    : `Too many requests from this ${scope}.`;
+  return `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.` +
+    (scope === "account" && confirmedFree && reason !== "day"
+      ? " With free AskRigor use, one AskRigor chat can run at a time. If another is running, tell the person to let it finish first."
+      : "");
+}
 
 const minute = 60_000;
 const day = 86_400_000;

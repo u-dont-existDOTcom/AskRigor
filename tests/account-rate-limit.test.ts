@@ -172,7 +172,7 @@ describe("signed-in requests are counted by account", () => {
       const send = await start({ researchContributorAccessService: service, accountRequestLimiter: limiter });
       for (const subject of ["free", "paid", "dev", "unreadable", "coldPaid"]) {
         const token = "Bearer " + await tokenFor(subject);
-        const held = limiter.admit(subject, "free");
+        const held = limiter.admit(service.accountKeyForSubject(subject), "free");
         if (!("release" in held)) throw new Error("synthetic hold refused");
         try {
           const initial = await send(token);

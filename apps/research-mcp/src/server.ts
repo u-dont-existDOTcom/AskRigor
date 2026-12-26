@@ -101,7 +101,7 @@ import {
   type TokenBucketLimiter,
   type TrustedClientIpHeader
 } from "./rate-limit.js";
-import { createAccountKindCache, createAccountRequestLimiter, type AccountRequestLimiter,
+import { createAccountKindCache, createAccountRequestLimiter, requestLimitMessage, type AccountRequestLimiter,
   type AccountKind, type LimitRefusal } from "./account-request-limit.js";
 import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
 import {
@@ -649,15 +649,29 @@ export function createAskRigorHttpServer(
     isDev: key => isDevAccount(key, devAccountKeysFromEnv()),
     readPaid: key => researchContributorAccessService?.hasActivePaidPrivateAccess(key) ?? Promise.resolve(false),
   });
-  const kindFor = (subject: string): { kind: AccountKind; confirmedFree: boolean } => {
-    try {
-      const key = researchContributorAccessService?.accountKeyForSubject(subject);
-      if (key !== undefined) {
-        const kind = accountKinds.kind(key);
-        return { kind, confirmedFree: kind === "free" && accountKinds.confirmedFree(key) };
-      }
-    } catch { /* The free allowance is the fallback, not a known entitlement. */ }
+  const keyForSubject = (subject: string): string | undefined => {
+    try { return researchContributorAccessService?.accountKeyForSubject(subject); }
+    catch { return undefined; }
+  };
+  const kindFor = (key: string | undefined): { kind: AccountKind; confirmedFree: boolean } => {
+    if (key !== undefined) {
+      const kind = accountKinds.kind(key);
+      return { kind, confirmedFree: kind === "free" && accountKinds.confirmedFree(key) };
+    }
     return { kind: "free", confirmedFree: false };
+  };
+  const atlasRequestLimits = {
+    authentication: () => bearerConcurrencyLimiter.tryAcquire(),
+    account: (key: string) => {
+      const classification = kindFor(key);
+      return { admission: accountRequestLimiter.admit(key, classification.kind), confirmedFree: classification.confirmedFree };
+    },
+    public: (key: string) => {
+      const wait = rateLimiter.consumeWithRetry?.(key) ?? (rateLimiter.consume(key) ? 0 : 60);
+      if (wait > 0) return { reason: "rate" as const, retryAfterSeconds: wait };
+      const release = concurrencyLimiter.tryAcquire();
+      return release === undefined ? { reason: "concurrency" as const, retryAfterSeconds: 2 } : { release };
+    },
   };
   // The answers the free-use notice takes at sign-in, each token once (owner answer 419a, migration 0044): AskRigor's
   // terms page and Gemini's sign-in keep them in the same table.
@@ -868,7 +882,7 @@ export function createAskRigorHttpServer(
 
     if (
       await atlasPagesHandler.dispatch(request, response, {
-        pathname,
+        pathname, requestLimits: atlasRequestLimits,
         clientIp: resolveClientIp(request, trustedClientIpHeader),
       })
     ) {
@@ -1016,7 +1030,7 @@ export function createAskRigorHttpServer(
     // by address when it isn't. Its slot is taken first, so checking tokens stays bounded too.
     const carriesBearer = request.headers.authorization !== undefined;
     const addressWait = () => {
-      const key = resolveClientIp(request, trustedClientIpHeader);
+      const key = addressLimitKey(resolveClientIp(request, trustedClientIpHeader));
       return rateLimiter.consumeWithRetry?.(key) ?? (rateLimiter.consume(key) ? 0 : 60);
     };
     if (!carriesBearer) {
@@ -1065,8 +1079,9 @@ export function createAskRigorHttpServer(
           releasePermit = publicPermit;
           releaseBearer();
         } else {
-          const classification = kindFor(account);
-          const admission = accountRequestLimiter.admit(account, classification.kind);
+          const key = keyForSubject(account);
+          const classification = kindFor(key);
+          const admission = accountRequestLimiter.admit(key ?? account, classification.kind);
           if (!("release" in admission)) {
             writeMcpLimitRefusal(response, admission, "account", classification.confirmedFree);
             return;
@@ -1628,14 +1643,7 @@ function writeMcpCorsPreflight(response: ServerResponse): void {
 function writeMcpLimitRefusal(response: ServerResponse, refusal: LimitRefusal, scope?: "account" | "address",
   confirmedFree = false): void {
   const { reason, retryAfterSeconds } = refusal;
-  const seconds = retryAfterSeconds === 1 ? "1 second" : `${retryAfterSeconds} seconds`;
-  const beginning = reason === "concurrency" ? "Too many requests are running at once."
-    : reason === "day" ? "This account has reached its daily request limit."
-    : `Too many requests from this ${scope}.`;
-  const message = `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.` +
-    (scope === "account" && confirmedFree && reason !== "day"
-      ? " With free AskRigor use, one AskRigor chat can run at a time. If another is running, tell the person to let it finish first."
-      : "");
+  const message = requestLimitMessage(refusal, scope, confirmedFree);
   const busy = reason === "concurrency";
   response.writeHead(busy ? 503 : 429, {
     "content-type": "application/json",

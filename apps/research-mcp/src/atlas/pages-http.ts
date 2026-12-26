@@ -35,6 +35,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import {
+  PUBLIC_RATE_LIMIT,
   atlasPagesEnabledFromEnv,
   atlasReaderPagesEnabledFromEnv,
   devAccountKeysFromEnv,
@@ -45,6 +46,7 @@ import {
   researchContributorAccessConfigFromEnv,
   researchAccessPoolOptions,
 } from "../config.js";
+import { requestLimitMessage, type Admission, type LimitRefusal } from "../account-request-limit.js";
 import { geminiFinalCheckForAccount } from "../research-trial.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 import {
@@ -252,13 +254,6 @@ export const ATLAS_CLIENT_IP_HEADER = "x-askrigor-client-ip";
 export const ATLAS_PROXY_SECRET_HEADER = "x-askrigor-proxy-secret";
 
 /** Per address, as the evidence-gap page limits its routes: a burst of 60 pages, then one a second. */
-export const ATLAS_PAGES_RATE_LIMIT = {
-  capacity: 60,
-  refillTokensPerMinute: 60,
-  maxKeys: 10_000,
-  idleTtlMs: 15 * 60_000,
-} as const;
-
 /** The most comment text, as escaped bytes, one page renders; older comments are a link away. */
 export const ATLAS_COMMENT_PAGE_BYTES = 64 * 1_024;
 
@@ -595,6 +590,11 @@ export class AtlasPageCache {
 export interface AtlasPagesDispatchOptions {
   pathname: string;
   clientIp: string;
+  requestLimits?: {
+    authentication(): (() => void) | undefined;
+    account(key: string): { admission: Admission; confirmedFree: boolean };
+    public(key: string): Admission;
+  };
 }
 
 export interface AtlasPagesHandler {
@@ -866,7 +866,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const readerLayout = <T extends object>(model: T): T & { readerLayout?: boolean } =>
     options.readerPages === true ? { ...withReaderTexts(model), readerLayout: true } : model;
   const researchRequests = options.researchRequests === true;
-  const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
+  const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
   const cache = new AtlasPageCache({ ...ATLAS_PAGE_CACHE_LIMITS, ...options.cache, now: options.now });
@@ -1144,8 +1144,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
    * When the store cannot say, a page is read as by a reader who is not signed in (no forms, the cookie kept), and a
    * form fails safe: the error reaches the dispatcher, which answers 503 having changed nothing.
    */
+  // A request authenticated for the account limiter uses that same verified session for routing.
+  const admittedSessions = new WeakMap<IncomingMessage, { session: AtlasSession | undefined; clear: string[] }>();
   const currentSession = async (request: IncomingMessage, runtime: AtlasParticipationRuntime, now: Date,
     unknown: "read-as-signed-out" | "fail" = "fail"): Promise<{ session: AtlasSession | undefined; clear: string[] }> => {
+    const admitted = admittedSessions.get(request);
+    if (admitted !== undefined) return admitted;
     const cookie = readCookie(request, ATLAS_SESSION_COOKIE);
     const opened = openSession(runtime.settings, cookie, now);
     let current = false;
@@ -2075,11 +2079,46 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return true;
       }
       const addressKey = addressLimitKey(atlasReaderAddress(request, publicHost, dispatchOptions.clientIp, proxySecret));
-      if (!rateLimiter.consume(addressKey)) {
-        // Over the limit or unavailable: the plain header, with no session or database read.
-        plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
-        return true;
-      }
+      const shared = dispatchOptions.requestLimits;
+      let releaseRequest: (() => void) | undefined;
+      let releaseAuthentication: (() => void) | undefined;
+      try {
+        if (shared === undefined) {
+          // Standalone fixture handlers use the same anonymous table.
+          if (!rateLimiter.consume(addressKey)) {
+            plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
+            return true;
+          }
+        } else {
+          const refuse = (refusal: LimitRefusal, scope?: "account" | "address", confirmedFree = false) => {
+            plainFailure(response, refusal.reason === "concurrency" ? 503 : 429,
+              renderAtlasTooManyRequests(undefined, requestLimitMessage(refusal, scope, confirmedFree)),
+              { "retry-after": String(refusal.retryAfterSeconds) });
+          };
+          let account: string | null | undefined;
+          if (route?.kind !== "search" && participation !== undefined && openSession(participation.settings, readCookie(request, ATLAS_SESSION_COOKIE), clock()) !== undefined) {
+            releaseAuthentication = shared.authentication();
+            if (releaseAuthentication === undefined) { refuse({reason: "concurrency", retryAfterSeconds: 2}); return true; }
+            try {
+              const current = await currentSession(request, participation, clock(), method === "POST" ? "fail" : "read-as-signed-out");
+              admittedSessions.set(request, current);
+              account = current.session?.accountKey;
+            } catch {
+              plainFailure(response, 503, renderAtlasUnavailable());
+              return true;
+            }
+          }
+          if (account) {
+            const {admission, confirmedFree} = shared.account(account);
+            if (!("release" in admission)) { refuse(admission, "account", confirmedFree); return true; }
+            releaseRequest = admission.release;
+          } else {
+            releaseAuthentication?.(); releaseAuthentication = undefined;
+            const admission = shared.public(addressKey);
+            if (!("release" in admission)) { refuse(admission, "address"); return true; }
+            releaseRequest = admission.release;
+          }
+        }
       if (route === undefined) {
         await failurePage(request, response, 404, renderAtlasNotFound);
         return true;
@@ -2393,6 +2432,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         if (!response.headersSent) unavailable();
       }
       return true;
+      } finally { releaseRequest?.(); releaseAuthentication?.(); admittedSessions.delete(request); }
     },
   };
   return Object.freeze({
