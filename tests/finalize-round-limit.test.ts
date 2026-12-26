@@ -301,6 +301,19 @@ describe("repeated final check diagnosis", () => {
     expect(duplicate.check_delta?.summary).not.toContain("Use an available alternative");
   });
 
+  it("does not count a coverage plan receipt as newly recorded research on a retry", () => {
+    const call = fixture();
+    const first = check(call);
+    const plan = issueResearchReceipt("research_coverage", {
+      acct: "synthetic-binding", target: researchTargetDigest(call.research_target), rows: "a".repeat(64),
+    }, { secret: SECRET, now: at(0) });
+    const repeat = check({ ...call, receipts: [...call.receipts, plan], round_token: first.round_token,
+      carried_state: first.carry_forward });
+    expect(repeat.receipts_verified).toBe(first.receipts_verified + 1);
+    expect(repeat.check_delta?.inputs_changed).toEqual([]);
+    expect(repeat.check_delta?.summary).toContain("This draft needs no further check");
+  });
+
   it("distinguishes identical retries, changed inputs and a recorded access boundary", () => {
     const call = fixture({ binary_results: [repeating(1)] });
     const first = check(call);

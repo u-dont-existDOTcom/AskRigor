@@ -5361,7 +5361,9 @@ export function finalizeResearch(
     options.findingsLedger === undefined ? undefined : (step, reason) => observedSteps.push({ kind: "second_reading",
       text: ruleText(step), rule: step, disputed: reason }));
 
-  const evidenceReceipts = verified.filter(({ kind }) => kind !== "finalization" && kind !== "research_map");
+  // A coverage receipt records intended searches, not a change in the research records.
+  const evidenceReceipts = verified.filter(({ kind }) => kind !== "finalization" && kind !== "research_map" &&
+    kind !== "research_coverage");
   const receiptValue = ({ kind, claims }: VerifiedReceipt): string => JSON.stringify([kind,
     Object.fromEntries(Object.entries(claims).filter(([field]) => field !== "t" && field !== "handle"))]);
   const accessRecords = evidenceReceipts.filter(({ kind, claims }) =>

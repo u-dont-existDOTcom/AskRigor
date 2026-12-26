@@ -457,7 +457,8 @@ and none establishes the truth of a claim.
   Any valid issued plan for that question and account is accepted: the final check does not compare its rows with a
   newer coverage receipt or require the latest plan. A matching coverage receipt without a declaration prompts a note.
   The proof has no expiry or binding to a particular menu, and passing neither the plan nor its receipt leaves no
-  coverage trace in the final check.
+  coverage trace in the final check. The receipt is a plan record, excluded from the research-record comparison
+  between final-check rounds as well as the signed research receipt count. It does not attest to work done.
   For each planned source, give a `results` entry with `task`, `source` and `state` (searched, limited or pending).
   A searched entry needs its actual `query` and `answer_quote` found in the displayed draft. A single-character
   `answer_quote` can satisfy the presence check if it occurs in the draft; this is not proof that the quote describes

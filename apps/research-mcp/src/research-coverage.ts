@@ -98,7 +98,7 @@ target: the specialist community, why, exposure: the dose or exposure, route, du
 Say why the community matters and keep other exposures separate.`;
 
 export const RESEARCH_COVERAGE_RESULT_GUIDE =
-  "Pass researchMenu.coverage_receipt unchanged with your other receipts in finalize_research. " +
+  "This plan records intended searches, not searches already done. Pass researchMenu.coverage_receipt unchanged with your other receipts in finalize_research. " +
   "Carry researchMenu.coverage_plan unchanged as later_inputs.research_coverage.plan. Give " +
   "research_coverage.results with task (the task number), source, state searched, limited or pending, and the actual query " +
   "and answer_quote for searched work. For an external search give link (the AI's declared source, not verified by AskRigor); " +
