@@ -2317,6 +2317,21 @@ it("adds, replaces and removes official warnings only by accepted version, with 
   expect(ordinary.structured.outcome, ordinary.text).toBe("finding_queued");
   expect((await h.promote()).result.status).toBe("promoted");
   expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: replacement.entries, reviewer: { read_by: "person", chosen_by: "ai" } });
+  // Simulate a historical declaration that still satisfies the stored shape but fails today's display validation.
+  const reader = h.canonical.readAtlasState.bind(h.canonical);
+  const spy = vi.spyOn(h.canonical, "readAtlasState").mockImplementation(async query => {
+    const state = await reader(query);
+    return {...state, findings: state.findings.map(f => ({...f, versions: f.versions.map(v => ({
+      ...v, content: {...v.content, research: {...v.content.research,
+        official_warnings: {entries: [{status: "none_found" as const, where: "Contact example@medicine.example"}]}}},
+    }))}))};
+  });
+  try {
+    const hidden = await inspect();
+    expect(hidden.text).toContain("F-1001: saved official warnings are not displayed");
+    expect(hidden.text).toContain("contact-details check");
+    expect(hidden.text).not.toContain("example@medicine.example");
+  } finally { spy.mockRestore(); }
   const removed = await edit(4, null);
   expect(removed.structured.outcome, removed.text).toBe("finding_queued");
   expect((await h.promote()).result.status).toBe("promoted");

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { renderOfficialWarningsSection } from "../apps/research-mcp/src/atlas/pages.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
-import { shownOfficialWarnings } from "../apps/research-mcp/src/atlas/official-warning-display.js";
+import { officialWarningDisplayFailures, shownOfficialWarnings } from "../apps/research-mcp/src/atlas/official-warning-display.js";
 
 describe("W72 declared search results", () => {
   const cases = [
@@ -102,4 +102,15 @@ describe("W72 words for a newcomer and complete rendered sections", () => {
       if (process.env.W72_SHOW_SECTION_TEXT === "1") console.log("W72_SECTIONS", JSON.stringify({reader,sections}));
     });
   }
+});
+
+it("names the exact failed display checks without returning warning text; absence is not failure", () => {
+  const badShape = {entries: [{...exampleRead, printed_date: "2024-02-30"}]};
+  const badText = {entries: [{status: "none_found", where: "Contact example@medicine.example"}]};
+  expect(officialWarningDisplayFailures(badShape)).toEqual(["declaration validation"]);
+  expect(officialWarningDisplayFailures(badText)).toContain("contact-details check");
+  expect(shownOfficialWarnings(badShape)).toBeUndefined();
+  expect(shownOfficialWarnings(badText)).toBeUndefined();
+  expect(officialWarningDisplayFailures({entries: [{status: "not_applicable", reason: "Not medicinal."}]})).toEqual([]);
+  expect(officialWarningDisplayFailures(undefined)).toEqual([]);
 });

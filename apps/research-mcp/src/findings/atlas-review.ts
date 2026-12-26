@@ -1,3 +1,4 @@
+import { officialWarningDisplayFailures } from "../atlas/official-warning-display.js";
 import { AtlasTraditionReview, ATLAS_TRADITION_ACTIONS, ATLAS_TRADITION_OUTCOMES, type AtlasTraditionRequest, type atlasTraditionsSchema } from "../atlas/traditions-review.js";
 import type { AtlasTraditionStore, AtlasPageSource } from "@askrigor/evidence-repository";
 import type { AtlasClassificationStore } from "@askrigor/evidence-repository";
@@ -1910,6 +1911,7 @@ export class AtlasReview {
                 item.decision.failureCode !== null ? `. The Atlas writer refused the accept with ${item.decision.failureCode}: ` +
                   `${ATLAS_FAILURE_EXPLANATIONS[item.decision.failureCode]}. Accept its card item again to retry under the same number.`
                 : ""}`).join("\n") +
+          findingItems.map(item => warningDisplayNotice(item.name, item.finding?.official_warnings)).join("") +
           heldLines(held) +
           (loaded.synced ? "" : "\nGitHub is not up to date with the decisions yet; the next inspect posts them."),
       };
@@ -1922,7 +1924,9 @@ export class AtlasReview {
         card,
         ...(status === undefined ? {} : { atlas: status }),
         text: `${focus.name} is decided: ${decisionWords(decision.decision, decision.publicNumber)}, ` +
-          `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
+          `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}` +
+          warningDisplayNotice(focus.name, focus.finding?.official_warnings) +
+          (status === undefined ? "" : warningDisplayNotice(status.atlasNumber, status.officialWarnings)),
       };
     }
     const match = recheckMatch(state, focus);
@@ -1987,6 +1991,7 @@ export class AtlasReview {
         (privacy.length === 0 ? "" : `\nPrivacy: ${privacy.map(({ field, reasonCode }) => `${field} (${reasonCode})`).join(", ")}.`) +
         (problems.length === 0 ? "" : `\n${problems.map(({ message }) => message).join("\n")}`) +
         (flagged.length === 0 ? "" : `\nNeeds the owner's confirmation: ${flagged.join("; ")}.`) +
+        warningDisplayNotice(focus.name, focus.finding?.official_warnings) +
         `\nNext: ${next}.`,
     };
   }
@@ -2004,7 +2009,7 @@ export class AtlasReview {
     // An erased finding's original wording may still be on the cards it was decided from (decision 7).
     const holding = status.wordingRemoved.length === 0 ? [] :
       holdingSentences(await this.cardsHoldingWording(publicNumber, new Set()));
-    return { ok: true, outcome: "finding_inspected", atlas: status, text: [statusSentence(status), ...holding].join(" ") };
+    return { ok: true, outcome: "finding_inspected", atlas: status, text: [statusSentence(status), ...holding].join(" ") + warningDisplayNotice(status.atlasNumber, status.officialWarnings) };
   }
 
   /** A finding's stored state, or what its intents say while it is not stored yet; undefined when there is none. */
@@ -4314,6 +4319,12 @@ function intentView(intent: AtlasIntentView): z.infer<typeof intentViewSchema> {
 
 function outcomeOf(status: "PENDING" | "COMPLETED" | "FAILED"): AtlasReviewOutcome {
   return status === "COMPLETED" ? "finding_written" : status === "FAILED" ? "finding_write_failed" : "finding_queued";
+}
+
+function warningDisplayNotice(finding: string, warnings: unknown): string {
+  const failures = officialWarningDisplayFailures(warnings);
+  return failures.length === 0 ? "" : "\n" + finding + ": saved official warnings are not displayed; failed " +
+    failures.join(", ") + ". Inspect and correct or remove the declaration before relying on it.";
 }
 
 function statusSentence(status: AtlasStatus): string {

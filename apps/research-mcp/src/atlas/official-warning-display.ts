@@ -1,4 +1,4 @@
-import { checkedStoredOfficialWarningsSchema, officialWarningTexts, officialWarningLinks } from "@askrigor/evidence-repository";
+import { checkedStoredOfficialWarningsSchema, officialWarningTexts, officialWarningLinks, type OfficialWarnings } from "@askrigor/evidence-repository";
 import { passesPageGuard, opensYouTube } from "./page-guard.js";
 import { contactDetailKinds } from "./contact-check.js";
 import { screenFindingsText } from "../findings/text-screen.js";
@@ -12,13 +12,34 @@ export interface ShownOfficialWarningBlock {
   withheld?: true;
 }
 
+/** The same gates for the public projection and the owner's diagnostic. Never return the rejected text. */
+function checkOfficialWarningDisplay(data: unknown): { validated?: OfficialWarnings; failures: string[] } {
+  if (data === undefined) return { failures: [] };
+  const parsed = checkedStoredOfficialWarningsSchema.safeParse(data);
+  if (!parsed.success) return { failures: ["declaration validation"] };
+  const d = parsed.data;
+  const texts = officialWarningTexts(d);
+  const links = officialWarningLinks(d);
+  const values = [...texts, ...links];
+  const failures = [
+    ...(!values.every(passesPageGuard) ? ["public-page guard"] : []),
+    ...(!values.every(t => contactDetailKinds(t).length === 0) ? ["contact-details check"] : []),
+    ...(!values.every(t => !containsSecretLikeData(t)) ? ["secret-data check"] : []),
+    ...(!texts.every(t => screenFindingsText(t) === undefined) ? ["findings-text privacy check"] : []),
+    ...(!links.every(t => !opensYouTube(t)) ? ["YouTube destination check"] : []),
+  ];
+  return failures.length === 0 ? { validated: d, failures } : { failures };
+}
+
+/** Fixed check names, for owner inspection only. A valid not-applicable declaration is not a failure. */
+export function officialWarningDisplayFailures(data: unknown): string[] {
+  return checkOfficialWarningDisplay(data).failures;
+}
+
 /** One plain projection used by both layouts, the person check and disputes. No raw declaration reaches HTML. */
 export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[] | undefined {
-  const parsed = checkedStoredOfficialWarningsSchema.safeParse(data);
-  if (!parsed.success) return undefined;
-  const d = parsed.data;
-  const safe = (value: string) => passesPageGuard(value) && contactDetailKinds(value).length === 0 && !containsSecretLikeData(value);
-  if (!officialWarningTexts(d).every(t => safe(t) && screenFindingsText(t) === undefined) || !officialWarningLinks(d).every(value => safe(value) && !opensYouTube(value))) return undefined;
+  const { validated: d } = checkOfficialWarningDisplay(data);
+  if (d === undefined) return undefined;
   const speaker = d.reviewer === undefined ? "The AI that wrote this finding says it"
     : d.reviewer.read_by === "ai" ? "AskRigor's reviewer says an AI" : "AskRigor's reviewer says they";
   const blocks = d.entries.flatMap((e): ShownOfficialWarningBlock[] => {
