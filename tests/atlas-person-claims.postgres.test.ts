@@ -229,7 +229,7 @@ describe.skipIf(URL === undefined)("Atlas source-status history in PostgreSQL", 
       const id = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
       const put = (n: number, day: string, status: string, title: string) => db.query(
         "INSERT INTO atlas_source_checks VALUES ($1, $2, $3, 2025, $4, $5, clock_timestamp())",
-        [id, \`aaaaaaaa-aaaa-4aaa-aaaa-\${String(n).padStart(12,"0")}\`, title, status, day]);
+        [id, `aaaaaaaa-aaaa-4aaa-aaaa-${String(n).padStart(12,"0")}`, title, status, day]);
       await put(1, "2027-01-04T12:00:00Z", "corrected_or_updated", "Newest title");
       await put(2, "2026-10-03T12:00:00Z", "corrected_or_updated", "Old title");
       const summary = { ...ATLAS_READER_TEXTS["P-1251"]!, written: "2026-12-01" };
