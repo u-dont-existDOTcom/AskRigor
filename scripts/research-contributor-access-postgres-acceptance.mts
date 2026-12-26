@@ -222,7 +222,7 @@ async function verify(
     await expectPermissionDenied(() => reviewRestricted.query(`SELECT * FROM ${SCHEMA}.account_preferences`));
     for (const role of ["public","askrigor_reader","askrigor_research_review"]) {
       assert((await admin.query("SELECT has_table_privilege($1,$2,'SELECT') AS allowed",[role,`${SCHEMA}.account_preferences`])).rows[0]?.allowed === false,
-        "W109_PREFS_ROLE_LEAK");
+        "W109_PREFS_ROLE_LEAK:"+role);
     }
     assert(!await service.clearAnswerPreferences(prefKey,"11111111-1111-4111-8111-111111111111"), "W109_PREFS_STALE_CLEAR");
     assert(await service.clearAnswerPreferences(prefKey,saved!.revision), "W109_PREFS_CLEAR_FAILED");

@@ -28,6 +28,13 @@ CREATE TABLE IF NOT EXISTS account_preferences (
 REVOKE ALL ON TABLE account_preferences FROM PUBLIC;
 DO $$
 BEGIN
+  -- The migrator's default privileges grant the canonical reader new tables.
+  IF EXISTS(SELECT FROM pg_roles WHERE rolname='askrigor_reader') THEN
+    REVOKE ALL ON TABLE account_preferences FROM askrigor_reader;
+  END IF;
+  IF EXISTS(SELECT FROM pg_roles WHERE rolname='askrigor_research_review') THEN
+    REVOKE ALL ON TABLE account_preferences FROM askrigor_research_review;
+  END IF;
   IF EXISTS(SELECT FROM pg_roles WHERE rolname='askrigor_research_access') THEN
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE account_preferences TO askrigor_research_access;
   END IF;
