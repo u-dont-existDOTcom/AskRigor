@@ -37,6 +37,8 @@ import {
   type CheckedAtlasRecordCitation,
   AtlasPublicationError,
   AtlasReviewError,
+  AtlasGlanceError, AtlasReportError, AtlasPlacementError, AtlasParticipationError,
+  HeldYouTubeFindingsError, ResearchDossierPublicationError,
   HELD_YOUTUBE_FINDING_BASES,
   HELD_YOUTUBE_FINDING_TAGS,
   atlasLabelOf,
@@ -4827,7 +4829,27 @@ function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewRe
       ? tryAgainLater("github_unavailable", "The findings repository could not be reached just now. " + recovery)
       : errorOf("review_service_unavailable", "The findings repository could not be reached with the App's token. " + recovery);
   }
-  return errorOf("review_service_unavailable", "The Atlas review failed closed. " + recovery);
+  const code = error !== null && typeof error === "object" ? (error as {code?: unknown}).code : undefined;
+  const timeout = code === "ETIMEDOUT" || code === "ETIME" || (error instanceof Error && error.name === "TimeoutError");
+  const connection = typeof code === "string" && (/^08[0-9A-Z]{3}$/u.test(code) ||
+    ["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "ENOTFOUND", "EAI_AGAIN",
+      "57P01", "57P02", "57P03"].includes(code));
+  const store = error instanceof AtlasReviewError || error instanceof AtlasGlanceError ||
+    error instanceof AtlasReportError || error instanceof AtlasPlacementError || error instanceof AtlasParticipationError ||
+    error instanceof HeldYouTubeFindingsError || error instanceof ResearchDossierPublicationError;
+  const category = timeout ? "timeout" : connection ? "database_unreachable" : code === "57014" ? "query_cancelled" :
+    store ? "store_refusal" : "unexpected_fault";
+  const words = {
+    timeout: "The Atlas review timed out.",
+    database_unreachable: "The Atlas review database could not be reached.",
+    query_cancelled: "The Atlas review database query was cancelled or timed out.",
+    store_refusal: "An Atlas store refused the review in an unrecognized way.",
+    unexpected_fault: "The Atlas review hit an unexpected fault.",
+  }[category];
+  // An operator can locate the action and fixed failure category in the server error log.
+  // Do not log error.message, stack, request fields, or arbitrary error codes.
+  console.error("Atlas review error:", request.action, category);
+  return errorOf("review_service_unavailable", words + " The server error log holds the diagnostic details. " + recovery);
 }
 
 // Text and paging -------------------------------------------------------------------------------------------------------

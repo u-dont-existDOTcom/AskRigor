@@ -1113,6 +1113,26 @@ describe("the findings actions' calls", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["ECONNREFUSED", "The Atlas review database could not be reached."],
+    ["ETIMEDOUT", "The Atlas review timed out."],
+    ["XX000", "The Atlas review hit an unexpected fault."],
+  ])("describes unexpected review faults without leaking error text (%s)", async (code, words) => {
+    const h = harness();
+    const secret = "synthetic raw diagnostic text";
+    vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(Object.assign(new Error(secret), {code}));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const result = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(result.structured.error.code).toBe("review_service_unavailable");
+      expect(result.text).toContain(words);
+      expect(result.text).toContain("error log");
+      expect(result.text).not.toContain(secret);
+      expect(log).toHaveBeenCalled();
+      expect(JSON.stringify(log.mock.calls)).not.toContain(secret);
+    } finally { log.mockRestore(); }
+  });
+
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
     const closed = harness({ enabled: false });
     const unconfigured = harness({ configured: false });
