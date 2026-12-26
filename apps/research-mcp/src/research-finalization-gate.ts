@@ -8535,7 +8535,21 @@ function productIdentityDeclarations(
           : `outcome-search directions: ${outcomeSearch.directions.join(", ")}.`));
     }
   }
-  for (const { community, product, target, shortfall } of input.review_reading_targets ?? []) {
+  const readingTargets = new Map<string, NonNullable<FinalizeResearchInput["review_reading_targets"]>>();
+  for (const entry of input.review_reading_targets ?? []) {
+    const key = JSON.stringify([communityKey(entry.community, "review_site"), normalizeProductName(entry.product)]);
+    const group = readingTargets.get(key) ?? [];
+    group.push(entry);
+    readingTargets.set(key, group);
+  }
+  for (const group of readingTargets.values()) {
+    const { community, product, target, shortfall } = group[0]!;
+    if (group.some((entry) => entry.target !== target || entry.shortfall !== shortfall)) {
+      out.addStep("declaration", rule`Give one written-review reading target and shortfall for ${product} in ${community}.`);
+      const limit = `The declared written-review reading targets or shortfall reasons for ${product} in ${community} disagree; intended coverage is unconfirmed.`;
+      out.requireLimit(rule`${limit}`, limit);
+      continue;
+    }
     const key = communityKey(community, "review_site");
     const matching = reviewSearches.filter((search) => search.threads_read.length > 0 &&
       communityKey(search.community, "review_site") === key)
@@ -8543,6 +8557,8 @@ function productIdentityDeclarations(
         writtenReviewCountFits(corpus) && normalizeProductName(corpus.product) === normalizeProductName(product)));
     if (matching.length > 1) {
       out.addStep("declaration", rule`Give one combined written-review count for ${product} in ${community} so a review is counted once.`);
+      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community}, but the distinct number reached is unconfirmed.`;
+      out.requireLimit(rule`${limit}`, limit);
       continue;
     }
     const read = matching[0]?.reviews_read;

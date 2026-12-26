@@ -474,8 +474,9 @@ and none establishes the truth of a claim.
 - `review_reading_targets`: when rare experiences matter, give one `community`, exact `product`, positive
   written-review `target` and `shortfall` reason if applicable. The check compares the target with the matching
   declared written reviews read in `community_searches.review_corpora` (not star ratings). A shortfall or unconfirmed
-  count is a limit; a missing explanation or multiple matching counts gives a note. A reached target is reported,
-  not treated as verified coverage or as a frequency estimate.
+  count is a limit; a missing explanation or multiple matching counts gives a note. Identical targets are counted
+  once; conflicting target declarations or multiple counts leave intended coverage or the distinct count unconfirmed.
+  A reached target is reported, not treated as verified coverage or as a frequency estimate.
 - `evidence_match` (development account and enabled experiment or active trial window only): one declaration per
   material result, containing `claim_quote`, `scope_quote`, cited `source_ids` when applicable, `fit`
   (direct, indirect or unknown) with `fit_quote` for limited fit, and evidence `layer` (human, animal, laboratory

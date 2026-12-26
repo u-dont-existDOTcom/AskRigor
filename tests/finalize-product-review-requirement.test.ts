@@ -160,7 +160,21 @@ describe("finalize_research product review requirement", () => {
     expect(advisoryNotes(result)).toContain(
       `Give one combined written-review count for ${target.product} in ${target.community} so a review is counted once.`);
     expect(result.limits.join(" ")).not.toContain("24 were reported read");
+    expect(result.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community}, but the distinct number reached is unconfirmed.`);
     expect(result.next_steps).toEqual([]);
+  });
+
+  it("does not report contradictory targets for the same written-review corpus", () => {
+    const corpus = REVIEWS.review_corpora![0]!;
+    const target = { community: REVIEW_SITE.name, product: corpus.product, target: 20 };
+    const repeated = checked(packageFor({ ...withReviews(), review_reading_targets: [target, target] }));
+    expect(repeated.limits.filter((line) => line.includes("aimed to read 20 written reviews"))).toHaveLength(1);
+    const conflict = checked(packageFor({ ...withReviews(), review_reading_targets: [target, { ...target, target: 10 }] }));
+    expect(advisoryNotes(conflict)).toContain(`Give one written-review reading target and shortfall for ${target.product} in ${target.community}.`);
+    expect(conflict.limits).toContain(`The declared written-review reading targets or shortfall reasons for ${target.product} in ${target.community} disagree; intended coverage is unconfirmed.`);
+    expect(conflict.must_report.join(" ")).not.toContain("aimed to read");
+    expect(conflict.limits.join(" ")).not.toContain("aimed to read");
+    expect(conflict.next_steps).toEqual([]);
   });
 
   it("blocks the EGCG regression when Reddit and forums omit buyer reviews", () => {
