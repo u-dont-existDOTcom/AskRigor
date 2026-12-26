@@ -134,6 +134,7 @@ import {
   readResearchMenu,
   researchMenuSchema,
   steeringChoiceLeftOut,
+  CALLER_STEERING_CHOICE,
   steeringChoiceRefusalText,
   steeringChoiceUnclearDecides,
   steeringChoiceUnclearText,
@@ -148,7 +149,7 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
-import { OWN_READING_PLAN } from "./source-reading.js";
+import { OWN_READING_PLAN, RELEVANT_FIRST_FINAL_CHECK } from "./source-reading.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
@@ -954,10 +955,11 @@ export function planBuildingLine(planned: boolean): string {
     "then you will show it and say whether you are waiting for their choice or starting, and how they can change it.";
 }
 
-function registrationMenuOutline(target: string, receipt: string, devAccount: boolean, accounting: boolean) {
+function registrationMenuOutline(target: string, receipt: string, devAccount: boolean, accounting: boolean,
+  explicitChoice = false) {
   // Supply only the registered target and opaque receipt, never the quick answer, claims or person's words.
   const outline = correctedMenu({ research_target: target.length <= 300 ? target : undefined,
-    plain_answer_receipt: receipt });
+    plain_answer_receipt: receipt }, explicitChoice);
   // switch: named-question
   if (!devAccount) {
     // Reuse the ordinary menu's exact instruction, not a new steering rule or a default judgment.
@@ -1624,7 +1626,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health);
+          // switch: relevant-instructions
+          health, devAccount && options.relevantInstructions === true);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1666,7 +1669,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount));
+          () => additionsWindowOpen(options, accountKey, devAccount), options.relevantInstructions === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1831,7 +1834,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : undefined;
       const relevantOnlyLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
         options.relevantInstructions === true && fullProtocolLine === undefined
-        ? 'For any protocol loads use section "index", then "core" if not held, and "select" to plan the applicable individual rules. Never omit section or load a parent by default.' : undefined;
+        ? 'For research load HRP’s index and the applicable cores if not held; the index already gives the joint selector guide. ' +
+          'Use one "select,@need,..." plan for both protocols once needs are known, then load every applicable returned rule/page; ' +
+          'consult rule directories or section "select" only if further selection guidance is needed. The loads return canonical manifests: ' +
+          'do not call get_protocol_manifest just to repeat their version/hash. Never omit section or load a parent by default.' : undefined;
       const senseGuidance = parsed.action === "inspect" && access.status === "ACTIVE" &&
         options.senseCheckFor?.(accountKey, devAccount) === true ? senseCheckGuidance() : undefined;
       const chatgptReminder = fullProtocolLine !== undefined && chatgpt ? FULL_PROTOCOL_CHATGPT : undefined;
@@ -2137,6 +2143,8 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
+  // Bounded caller-menu trial under the signed development relevant-instructions switch.
+  explicitChoice = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2321,13 +2329,16 @@ async function registerPlainAnswer(
       ? plannerTrial : { source: "caller", status: "accepted", ...additionMeasurements(review.call),
         additions: additionsReport(review.call, added !== undefined, callerPlan!.tasks.length, review.sizeFallback === true) },
   };
-  const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
+  const outline = outlined && request === undefined
+    ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting, explicitChoice) : undefined;
+  const outlineGuide = outline === undefined ? "" : "Fill in menu_outline for your plan_research call." +
+    (explicitChoice ? ` Set steering_choice to ${CALLER_STEERING_CHOICE}. Follow the menu's returned next step.` : "");
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
-    : framingGuidance(account.steering, framing, accounting, plain);
+    : framingGuidance(account.steering, framing, accounting, plain, explicitChoice && outline !== undefined);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2373,7 +2384,7 @@ async function registerPlainAnswer(
       ...(isFallback ? [{ type: "text" as const, text: OWN_AI_FALLBACK }] : []),
       ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
       ...(fallbackLine === undefined ? [] : [{ type: "text" as const, text: fallbackLine }]),
-      ...(outline === undefined ? [] : [{ type: "text" as const, text: "Fill in menu_outline for your plan_research call." }]),
+      ...(outline === undefined ? [] : [{ type: "text" as const, text: outlineGuide }]),
       ...(coreSaid === undefined ? [] : [{ type: "text" as const, text: coreSaid }]),
       { type: "text", text: summaryOf(made?.lane) },
       { type: "text", text: `research_receipt: ${given}` },
@@ -2397,7 +2408,7 @@ async function registerPlainAnswer(
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
-        (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
+        (outline === undefined ? "" : ` ${outlineGuide}`) +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
         (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "") +
         (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : ""),
@@ -2939,6 +2950,7 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  relevantInstructions = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3058,7 +3070,7 @@ async function planResearchAction(
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
-        { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
+        { type: "text" as const, text: firstMenu ? (relevantInstructions ? RELEVANT_FIRST_FINAL_CHECK : OWN_READING_PLAN) : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []

@@ -229,7 +229,12 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const section of ["index", "select"]) {
       const guide = await call("load_protocol", { protocol: "hrp", section });
       expect(guide.structuredContent!.selection_guide).toBe(selectionGuide("hrp"));
+      expect(guide.structuredContent!.selection_guide).toContain("This guide also comes with the index; do not fetch it twice");
     }
+    const startup = selectionStartupGuide();
+    expect(startup).toContain("Load HRP index and Universal core if not held");
+    expect(startup).toContain('The index gives the selector guide; section "select" alone is for a missing guide');
+    expect(startup).toContain("Use the manifests returned with loads rather than redundant version/hash calls");
     const mixed = await plan("@absence,@counts,@counts");
     expect(mixed).toEqual(await plan("@absence,@counts", "universal"));
     expect(mixed).toEqual(await plan("@safe,@counts", "universal"));

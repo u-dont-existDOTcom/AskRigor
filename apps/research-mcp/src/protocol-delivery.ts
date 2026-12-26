@@ -320,7 +320,8 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
 }
 
 export const SELECTION_GUIDE = 'Use load_protocol with either protocol and section "select,@need,..." once for both. ' +
-  'For example, "select,@health,@counts". Follow every returned load, including later pages, before the relevant step. ' +
+  'For example, "select,@health,@counts". This guide also comes with the index; do not fetch it twice, or get_protocol_manifest ' +
+  'just to repeat a manifest already held. Follow every returned load, including later pages, before the relevant step. ' +
   "A plan supplies no rules. " + TASK_GUIDE + " Recheck on a change of question or scope. A held core covers only initial rules. " +
   'Section "rules" or "rules,SectionName" lists individual names. Direct broad parent requests are refused except the whole HRP health screening lists (CoreHierarchy and SafetyAndScopeGate); choose other individual Parent/Rule names. Use "whole,SectionName" only for a fully triggered mandatory workflow. Omitted section does not load instructions. Use "view,full" only for explicit complete-protocol inspection, not routine research.';
 
@@ -335,8 +336,9 @@ export function selectionGuide(protocol: ProtocolName): string {
 // Keep the full task guide at the index/selector, not copied into each handoff.
 export function selectionStartupGuide(): string {
   return 'Identify the primary task: evidence, practical decision, or both. Give urgent action first. ' +
-    'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
-    'Read all returned loads and pages before the relevant step; reassess on scope changes. ' +
+    'Load HRP index and Universal core if not held. The index gives the selector guide; section "select" alone is for a missing guide. ' +
+    'Use "select,@need,..." once for both protocols. Use the manifests returned with loads rather than redundant version/hash calls. ' +
+    'Read every returned load/page before its step; reassess on scope changes. ' +
     '@health, @clinical, @decision, @precaution and @counts (CountsNeedTheirGroupSizes) are scoped needs; ' +
     'choose individual rules from the directory, not parent sections. Always name the section; never omit it. Plans alone confer no rule coverage.';
 }

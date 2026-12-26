@@ -1061,12 +1061,20 @@ export const ORDINARY_STEERING_WORDING = "true when a choice the " +
   "as it usually can, even when the question is clearly worded; false only when the question already fixes all of " +
   "that, such as one result of one named study";
 
+// Development-only caller-menu trial: declare the existing steering decision without the
+// question-first priming reversed by owner answer 298b. Neither choice is a default.
+export const CALLER_STEERING_CHOICE = "the exact word none when no unresolved choice requiring the person's input " +
+  "could materially redirect the research; otherwise one question in their language whose answer would materially " +
+  "change what the research checks. Do not invent a question or write none to avoid a necessary one. A detail " +
+  "the research itself can settle does not require asking the person";
+
 /** The shape, with the plain answer's claims accounted for (owner answer 413a) or without. */
-export const researchMenuShape = (accounting: boolean): string =>
+export const researchMenuShape = (accounting: boolean, explicitChoice = false): string =>
   "later_inputs.researchMenu in exactly this shape: research_target, the research target " +
   "word for word as register_plain_answer's result quoted it; plain_answer_receipt, that call's research_receipt; " +
-  "provisional_answer, what the screen suggests, in a few sentences; steering_could_help, " +
-  ORDINARY_STEERING_WORDING + "; and tasks, the next tasks the screen found, in " +
+  "provisional_answer, what the screen suggests, in a few sentences; " +
+  (explicitChoice ? "steering_choice, " + CALLER_STEERING_CHOICE
+    : "steering_could_help, " + ORDINARY_STEERING_WORDING) + "; and tasks, the next tasks the screen found, in " +
   "order, each {task, what it does in the person's language; kind, one of study_search, abstract_screen, full_text, " +
   "method_audit, forum_thread, video_comments, video_claims, trial_registry or other; could_change, one of conclusion, " +
   "confidence or detail; sources, how many searches, abstracts, papers, threads, videos or records it covers; loop, " +
@@ -1087,14 +1095,14 @@ export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
  * to 9 calls, and none of the 21 turns ended with the question AskRigor said to ask, so the screen says how short it is
  * and that an ask ends the turn, before the model starts it.
  */
-const screenFirst = (accounting: boolean, plain = false): string =>
+const screenFirst = (accounting: boolean, plain = false, explicitChoice = false): string =>
   "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
   "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
   (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
   WORDS_ARE_NOT_SIZES + " Then call " +
-  "manage_research_access with action plan_research and " + researchMenuShape(accounting) + " AskRigor gives each task a time " +
+  "manage_research_access with action plan_research and " + researchMenuShape(accounting, explicitChoice) + " AskRigor gives each task a time " +
   (plain
     // W45 (plain-guidance.ts): whose setting decides the ask, and what the reply then is.
     ? "range and says whether this account's research style puts the menu to the person first; where it does, the reply " +
@@ -1122,7 +1130,7 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  * ends there, as HRP's preflight-only response allows when steering is required.
  */
 export function framingGuidance(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
-  plain = false): string {
+  plain = false, explicitChoice = false): string {
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, urgent action first is said as HRP's safety rule, the
   // ask as the account's setting and the protocol's rule (plainAsk), and the guided confirm in its own words, which send
   // a changed target through register_plain_answer; every other part is as before.
@@ -1131,7 +1139,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
       "likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
       "redirecting_questions, up to three questions whose answers could change what to research. " + FORM_PEOPLE_USE +
-      " " + screenFirst(accounting, plain);
+      " " + screenFirst(accounting, plain, explicitChoice);
   }
   const doubts = framing.premise_doubts ?? [];
   const questions = framing.redirecting_questions ?? [];
@@ -1188,7 +1196,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
         `keep these questions for your first check-back: ${asked} Ask now only if one could reverse the answer.`
       : "No question could redirect the research, so go on without asking.");
   }
-  parts.push(screenFirst(accounting, plain));
+  parts.push(screenFirst(accounting, plain, explicitChoice));
   return parts.join(" ");
 }
 

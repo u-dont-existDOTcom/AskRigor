@@ -4,7 +4,8 @@ export function relevantFullProtocolInspect(withCore: boolean, plain: boolean): 
   const startup = withCore
     ? 'read HRP’s core as register_plain_answer directs, and load HRP’s index (section "index") if not held. '
     : 'load HRP’s index and core (section "index", then "core") if not held. ';
-  const selection = 'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
+  const selection = 'Load Universal core if not held. The HRP index gives the selection guide; use section "select" alone only when the guide is missing. ' +
+    'Use "select,@need,..." once for both protocols, and the manifests already returned by loads rather than redundant version/hash calls. ' +
     'Load every planned entry and page before the relevant step. Select individual rules, not parent sections; use "whole,SectionName" only when a mandatory workflow requires every rule. ' +
     'Never omit section; parent names identify scope, not a direction to load a whole module. ';
   const execution = "Do every applicable step AskRigor's results name, in order, skipping or shortening none. ";
@@ -90,7 +91,8 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
 
 export const RELEVANT_PROTOCOL_GEMINI = "AskRigor: follow every applicable protocol step precisely; give urgent action first. " +
-  'Load the signed-in HRP index (section "index") and narrow cores if not held. Use section "select" and then "select,@need,..." for both protocols. ' +
+  'Load the signed-in HRP index (section "index") and narrow cores if not held. The index gives the guide: use "select" alone only if it is missing, then "select,@need,..." once for both protocols. ' +
+  'Use the manifests returned by loads rather than redundant version/hash calls. ' +
   'Load each returned individual rule and continuation before its step. Never omit section or load parent sections by default; use "whole,SectionName" only for a fully triggered mandatory workflow. ' +
   RESEARCH_DEPTH_GUIDANCE;
 

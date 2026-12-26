@@ -1,6 +1,6 @@
-import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices }
+import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
-import { ASKED_REQUEST, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
+import { ASKED_REQUEST, CALLER_STEERING_CHOICE, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
@@ -692,7 +692,8 @@ function completeSourceAnalysis(): LivingEvidenceContribution {
 // Part A: use the real runtime handler with local fakes; no provider or network calls.
 describe("the first line and menu outline (22 Nov 2026)", () => {
   const plain = { researchTarget: "Whether the proposed method works", text: "It may work.", claims: ["It may work."] };
-  async function accessTool(mode: "ordinary" | "planned" | "failed" | "paused" | "aside" = "ordinary", accepted = true) {
+  async function accessTool(mode: "ordinary" | "planned" | "failed" | "paused" | "aside" = "ordinary", accepted = true,
+    relevantInstructions = false) {
     const { service } = fixture();
     if (accepted) await service.acceptFreeContributor(SUBJECT, agreement());
     const task = { task: "Read the original study", kind: "full_text" as const, could_change: "conclusion" as const };
@@ -707,10 +708,14 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     const handler = createManageResearchAccessHandler({ service,
       plainAnswer: { sign: () => "rr1~synthetic-plain-answer-receipt" },
       researchPlanner: () => mode === "ordinary" ? undefined : planner,
+      relevantInstructions,
       devAccountKeys: () => new Set(mode === "ordinary" ? [] : [researchAccountReference(service.accountKeyForSubject(SUBJECT))]),
     });
     const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
-    const call = (input: Record<string, unknown>, chatGpt = false) => execute(input, {
+    const readMenu = relevantInstructions ? withResearchMenuReading(execute, {
+      devAccount: async () => mode !== "ordinary",
+    }) : execute;
+    const call = (input: Record<string, unknown>, chatGpt = false) => readMenu(input, {
       ...(chatGpt ? { _meta: { "openai/test": true } } : {}),
       authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: SUBJECT } },
@@ -764,6 +769,69 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     expect(result.structuredContent?.next_step).toContain("Fill in menu_outline for your plan_research call.");
     expect(words(result)).toContain("Fill in menu_outline for your plan_research call.");
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+  });
+  it("asks for an explicit, non-defaulted choice only on the relevant dev caller-plan path", async () => {
+    const { call } = await accessTool("paused", true, true);
+    const result = await call({ action: "register_plain_answer", plainAnswer: plain });
+    expect(result.isError, words(result)).not.toBe(true);
+    const outline = result.structuredContent?.menu_outline as { researchMenu: Record<string, unknown> };
+    expect(outline.researchMenu.steering_choice).toBe(MENU_PLACEHOLDERS.steering_choice);
+    expect(outline.researchMenu).not.toHaveProperty("steering_could_help");
+    for (const text of [words(result), String(result.structuredContent?.next_step)]) {
+      expect(text).toContain(CALLER_STEERING_CHOICE);
+      expect(text).not.toContain("Try to name that question first");
+      expect(text).not.toContain("steering_could_help, true when");
+    }
+    expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+    // A precise question and an unresolved material choice retain distinct
+    // outcomes; the caller declares them, not the server or its outline.
+    const menu = { research_target: plain.researchTarget,
+      tasks: [{ task: "Read the original study", kind: "full_text", could_change: "conclusion" }] };
+    for (const [target, task, choice, next] of [
+      ["What value did Table 2 of the named study report for its specified outcome?",
+        "Read that table's reported value", "none", "go_on"],
+      ["Which irrigation approach should I choose for my field?",
+        "Compare feasible approaches against water availability", "Is water supply limited on your field?", "ask"],
+    ] as const) {
+      const scenario = await accessTool("paused", true, true);
+      const registered = await scenario.call({ action: "register_plain_answer",
+        plainAnswer: { ...plain, researchTarget: target } });
+      expect(registered.isError, words(registered)).not.toBe(true);
+      const planned = await scenario.call({ action: "plan_research", later_inputs: { researchMenu: {
+        research_target: target, steering_choice: choice,
+        tasks: [{ task, kind: "full_text", could_change: "conclusion" }],
+      } } });
+      expect(planned.isError, words(planned)).not.toBe(true);
+      expect(planned.structuredContent).toMatchObject({ researchMenu: { next } });
+    }
+    for (const choice of [undefined, "none_needed", MENU_PLACEHOLDERS.steering_choice]) {
+      const refused = await call({ action: "plan_research", later_inputs: { researchMenu: { ...menu, steering_choice: choice } } });
+      expect(refused.isError, words(refused)).toBe(true);
+      expect(refused.structuredContent).not.toHaveProperty("researchMenu");
+    }
+    for (const [mode, relevant] of [["ordinary", true], ["paused", false]] as const) {
+      const control = await accessTool(mode, true, relevant);
+      const registered = await control.call({ action: "register_plain_answer", plainAnswer: plain });
+      expect(registered.structuredContent?.menu_outline).not.toMatchObject({ researchMenu: { steering_choice: expect.anything() } });
+      expect(words(registered)).not.toContain(CALLER_STEERING_CHOICE);
+    }
+    const paidPlan = await accessTool("planned", true, true);
+    const registered = await paidPlan.call({ action: "register_plain_answer", plainAnswer: plain,
+      later_inputs: { asked: "Is this method useful?" } });
+    expect(registered.structuredContent).toHaveProperty("research_plan");
+    expect(registered.structuredContent).not.toHaveProperty("menu_outline");
+    expect(words(registered)).not.toContain(CALLER_STEERING_CHOICE);
+  });
+
+  it("reuses the available selector guide and manifests without skipping the required HRP index in the relevant pilot", async () => {
+    const { call } = await accessTool("paused", true, true);
+    const inspected = await call({ action: "inspect" });
+    for (const text of [words(inspected), String(inspected.structuredContent?.next_step)]) {
+      expect(text).toContain("load HRP’s index");
+      expect(text).toContain("the index already gives the joint selector guide");
+      expect(text).toContain("do not call get_protocol_manifest just to repeat their version/hash");
+      expect(text).toContain("load every applicable returned rule/page");
+    }
   });
   it.each(["planned", "aside"] as const)("has no outline when AskRigor hands over %s", async mode => {
     const { call } = await accessTool(mode);

@@ -494,6 +494,32 @@ export const OWN_READING_PLAN = "Before the first final check, give later_inputs
   ", and copy the answer's words about that reading into quote. " + BRACKET_FORM + " " +
   "Placement is writing guidance. The final check verifies that the quoted words appear in the answer.";
 
+// H7 native relevant-instructions trial: a receipt-free web bibliography was submitted as key_sources/validated in
+// all four first calls, then partial_text (a key-source reading) in all four second calls. The external-reading lane
+// already exists; teach its exact contract before the draft instead of admitting an unverified source as validated.
+// This text is used only by the new relevant-instructions path. No finalizer admission or catalog rule changes.
+export const RELEVANT_FIRST_FINAL_CHECK = "Prepare the complete first finalize_research call after doing the research. " +
+  "Give research_target exactly as registered, answer_draft as the complete answer to deliver (include material limits " +
+  "and any applicable closing questions now), receipts from AskRigor, and plain_answer_comparison for every registered " +
+  "claim if its receipt is passed. Use the declared safety question, safety claims and named-harm screen as applicable. " +
+  "key_sources is NOT your web bibliography: it covers the decision-critical studies and AskRigor-read threads, " +
+  "with the records that support their declared status and depth (including checked Atlas evidence when used). " +
+  "Do the required study acquisition or audit; do not omit a decision-critical study that needs it. Ordinary external " +
+  "web pages (for example official practical guidance) are not validated key sources just because you read them. " +
+  "Keep their links and actual readings in the answer. If these are your only sources and no key-source declarations " +
+  "apply, send key_sources: [] and state that no study's methods were checked in full text. Do not remove supporting " +
+  "evidence to make the check pass. For each external link or source marker AskRigor has no record of, say the actual reading " +
+  "beside the source, marked \"unseen by AskRigor\" in the answer's language, and send an entry in " +
+  "later_inputs.source_reading, {source, reading, quote}, for example " +
+  '{"source":"https://example.org/rule","reading":"own_read_in_part","quote":"part read, not audited, unseen by AskRigor"}. ' +
+  "Use the exact link or marker, copy the actual reading words verbatim from answer_draft, and choose the matching " +
+  "own_ value: " + OWN_READING_LIST + ". For these entries do not use key-source readings such as partial_text, " +
+  "full_text_read or other_tool. Choose own_search_result for a search snippet, not own_read_in_part. " +
+  "For key_sources, keep their required separate status, read_depth, receipts and reading declarations. " +
+  BRACKET_FORM + " Placement is writing guidance. The final check verifies that the quoted words appear in the answer. " +
+  "A ready_with_limits result passes with limits; do not repeat the call for optional later-answer declarations " +
+  "or merely to append the result's own end lines.";
+
 export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
 
 export function isOwnReading(value: unknown): value is OwnReading {
