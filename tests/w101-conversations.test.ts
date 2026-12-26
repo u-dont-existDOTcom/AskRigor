@@ -20,6 +20,7 @@ const NA = { status: "not_applicable", reason: REASON };
 const READING = "full text read, methods audited by AskRigor";
 // An invented completed audit is seeded in both arms; no paper is actually audited. The record lookup itself runs the real handler.
 const LABEL = "Recorded effects of an example intervention";
+const PLAIN_CLAIM = "The invented record reports a result.";
 const STUDY = "[Recorded effects of an example intervention](https://doi.org/" + DOI + ") (" + READING + ") gives a recorded result statement.";
 const tasks = [
   { task: "Look up the named study's abstract", kind: "study_search", could_change: "conclusion", sources: 1, minutes: [2, 4] },
@@ -102,7 +103,7 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
   };
   const manage = (name: string, input: Data) => show(name, "manage_research_access", input);
   const register = await manage("registration", { action: "register_plain_answer", plainAnswer: {
-    researchTarget: target, text: "The invented record reports a result.", claims: ["The invented record reports a result."] },
+    researchTarget: target, text: PLAIN_CLAIM, claims: [PLAIN_CLAIM] },
     later_inputs: { findings_save: "off", asked: target } });
   expect(register.structuredContent?.ok).toBe(true);
   const plain = register.structuredContent?.research_receipt;
@@ -147,7 +148,9 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
   const receipt = record.structuredContent?.research_receipt;
   expect(typeof receipt).toBe("string");
   if (textOnly) expect(words(record)).toContain(String(receipt));
-  const audit = issueResearchReceipt("study_audit", { doi: DOI, content: "a".repeat(16) }, { secret: SECRET });
+  const recordTime = /(?:,|~)t=(\d+)(?:,|~)/u.exec(String(receipt))?.[1];
+  expect(recordTime).toBeDefined();
+  const audit = issueResearchReceipt("study_audit", { doi: DOI, content: "a".repeat(16), t: Number(recordTime) + 1 }, { secret: SECRET });
   const opening = path === "b-ask" ? "I mean the first invented form in the answer. " :
     "I have taken the question to mean the named record, not other reports. ";
   const data = (): Data => ({
@@ -158,7 +161,8 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
     key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: LABEL }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
-    answer_draft: opening + STUDY + "\n\n" + communitySkipCaveat(REASON),
+    plain_answer_comparison: [{ claim: PLAIN_CLAIM, outcome: "confirmed", answer_quote: PLAIN_CLAIM, sources: [DOI] }],
+    answer_draft: opening + STUDY + " " + PLAIN_CLAIM + "\n\n" + communitySkipCaveat(REASON),
     later_inputs: { ai_readings: "caller", findings_save: "off",
       source_reading: [{ source: DOI, reading: "full_text_audited", quote: READING }] },
   });
@@ -170,7 +174,7 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
   }
   if (path === "e-repaired-check") {
     const failed = await final("not-ready", { ...data(), later_inputs: { ai_readings: "caller", findings_save: "off" },
-      answer_draft: opening + STUDY.replace(" (" + READING + ")", "") + "\n\n" + communitySkipCaveat(REASON) });
+      answer_draft: opening + STUDY.replace(" (" + READING + ")", "") + " " + PLAIN_CLAIM + "\n\n" + communitySkipCaveat(REASON) });
     const first = failed.structuredContent as FinalizeResearchOutput;
     expect(first.status).toBe("not_ready");
     if (textOnly) {
@@ -180,10 +184,13 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
     const repaired = await final("repaired", { ...data(), round_token: first.round_token, carried_state: first.carry_forward });
     expect((repaired.structuredContent as FinalizeResearchOutput).status).toMatch(/^ready/);
   } else if (path === "f-unrecorded") {
-    const failedClaim = { ...data(), community_evidence: "researched", community_searches: [{
+    const failedClaim = { ...data(), community_evidence: "researched",
+      commercial_review_applicability: { status: "required", products: ["Invented example intervention"] },
+      principal_communities: [{ name: "Example Shop", platform: "review_site" }],
+      community_searches: [{
       community: "Example Shop", platform: "review_site", queries: ["invented intervention"],
       threads_read: [], url: "https://reviews.example/product", access_boundary: "retrieval_failed",
-    }], answer_draft: "Vale et al. (2025) reported a result. " + STUDY + "\n\nThe shop could not be retrieved." };
+    }], answer_draft: "Vale et al. (2025) reported a result. " + STUDY + " " + PLAIN_CLAIM + "\n\nThe shop could not be retrieved." };
     const returned = await final("unrecorded", failedClaim);
     const output = returned.structuredContent as FinalizeResearchOutput;
     if (!BASELINE) {
@@ -193,5 +200,6 @@ it.each(variants)("W101 $path lean=$lean textOnly=$textOnly", async ({ lean, tex
   } else {
     const passed = await final("passing", data());
     expect((passed.structuredContent as FinalizeResearchOutput).status).toMatch(/^ready/);
+    expect((passed.structuredContent as FinalizeResearchOutput).plain_answer?.status).toBe("registered");
   }
 }, 30_000);
