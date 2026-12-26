@@ -56,10 +56,12 @@ jobs:
           baseline="$(mktemp -d)"
           git worktree add --detach "$baseline" 588205b5850055bfd03238acc7736fb09412add3
           cp tests/w92-visual-parity.test.ts "$baseline/tests/"
+          npm run typecheck
           W92_PARITY_OUTPUT=/tmp/w92-candidate.json npx vitest run tests/w92-visual-parity.test.ts
           (
             cd "$baseline"
             npm ci
+            npm run typecheck
             W92_PARITY_OUTPUT=/tmp/w92-line.json npx vitest run tests/w92-visual-parity.test.ts
           )
           cmp /tmp/w92-line.json /tmp/w92-candidate.json
