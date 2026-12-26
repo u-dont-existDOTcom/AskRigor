@@ -2594,7 +2594,7 @@ function defineResearchOperations(
           result.receipt.replies_reconciled && !result.continuation_recommended;
         const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)}` +
           videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
-          : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
+          : result.records_retrieved_cumulative > 0 ? `${summary} ${guidancePart(MCP_VIDEO_COMMENTS_NOT_SHOWN)}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
           shown,
           ret: view.records_returned_for_analysis,
@@ -4575,7 +4575,10 @@ const MCP_YOUTUBE_AUDIT_MAX_BYTES = MCP_RESULT_MAX_BYTES;
 function reservedResultBytes(text: string, receipt: string | undefined): number {
   const receiptBytes = receipt === undefined ? 0 : Buffer.byteLength(receipt, "utf8");
   const reminderBytes = receipt === undefined ? 0 : Buffer.byteLength(FINALIZE_REMINDER, "utf8") + 32;
-  return Buffer.byteLength(text, "utf8") + 2 * receiptBytes + reminderBytes + 200;
+  const directions = { content: [{ type: "text" as const, text },
+    ...(receipt === undefined ? [] : [guidanceText(FINALIZE_REMINDER)])], structuredContent: {} };
+  const deliveryBytes = clientResultBytes(directions) - clientResultBytes(directions, true);
+  return Buffer.byteLength(text, "utf8") + 2 * receiptBytes + reminderBytes + 200 + deliveryBytes;
 }
 // A pass lock says the comments were retrieved, not that they reached the answer.
 // 5 Nov 2026: the loop from people's reports to studies is asked for where the comments are read (community-leads.ts).
@@ -4598,8 +4601,8 @@ const MCP_BOUNDED_SAMPLE_LIMITATION =
  */
 export function commentsShownSentence(shown: number, retrieved: number): string {
   return `This result shows ${shown} of the ${retrieved} comment records retrieved, picked by an order that ignores ` +
-    `what they say. get_youtube_comments returns all ${retrieved} at once, a large result that can be more than some ` +
-    "apps take in, so call it for this video only when the comments not shown could change the answer.";
+    "what they say. " + guidancePart(`get_youtube_comments returns all ${retrieved} at once, a large result that can be more than some ` +
+    "apps take in, so call it for this video only when the comments not shown could change the answer.");
 }
 // 11 Nov 2026: a ChatGPT run said it had read a video's transcript from get_youtube_video, then took it back. The
 // result holds YouTube's details of the video, not its words; extract_youtube_video_claims, which reads the video
@@ -5002,7 +5005,7 @@ function fromRecord<Page extends { data: unknown[]; pagination: { returned: numb
 /** The line an all-journals result gives when it shows only some of the records OpenAlex returned. */
 export function allJournalsShownSentence(shown: number, returned: number, continued = false): string {
   return ` This result shows ${shown} of the ${returned} records OpenAlex returned, the first ${shown} in its order: ` +
-    "with their abstracts, more would not fit in one result. " + (continued
+    "with their abstracts, more would not fit in one result. " + guidancePart(continued
       ? "To read the others, search again with the same query, later_inputs.index all_journals and cursor set to this " +
         "result's next_cursor, page by page."
       : `To read the others, search again with page_size ${Math.max(1, shown)} and follow next_cursor page by page; ` +
@@ -6236,9 +6239,9 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
       : { ...extra, geminiResultBytes: (candidate) => {
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
-        const reminderBytes = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
-          ? Buffer.byteLength(FULL_PROTOCOL_GEMINI, "utf8") : 0;
-        return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
+        const counted = withGeminiReceipt(candidate, placeholder);
+        return clientResultBytes(candidate.isError !== true && geminiFullProtocolApplies(extra, options)
+          ? { ...counted, content: [...counted.content, guidanceText(FULL_PROTOCOL_GEMINI)] } : counted);
       } });
     const body = result.structuredContent;
     // An input correction names the query limits before any discovery route runs. It proves no search attempt.
