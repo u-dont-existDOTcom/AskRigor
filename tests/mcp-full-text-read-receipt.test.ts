@@ -1,3 +1,4 @@
+import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService } from "@askrigor/evidence-repository";
 import { VISUAL_INPUT } from "../apps/research-mcp/src/actions/visual-audit.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { STUDY_METHOD_AUDIT_DOMAINS, type StudyMethodAuditSubmission } from "../apps/research-mcp/src/actions/study-method-audit.js";
@@ -223,7 +224,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
     expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);
-    expect(whole).toHaveProperty("structuredContent.full_text_guidance", sentence+" "+VISUAL_INPUT);
+    expect(whole).toHaveProperty("structuredContent.full_text_guidance", sentence);
     const index = documentIndex("Synthetic method-rich source paragraph. ".repeat(4_000));
     acquire.mockResolvedValueOnce(acquisition(index));
     const first = await call("acquire_open_full_text", { doi: DOI });
@@ -235,7 +236,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       const response = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: handle } });
       last = (response.content as Array<{ text: string }>)[0]!.text;
       if ((response.structuredContent as { coverage_receipt: { exhausted: boolean } }).coverage_receipt.exhausted) {
-        expect(response).toHaveProperty("structuredContent.full_text_guidance", sentence+" "+VISUAL_INPUT);
+        expect(response).toHaveProperty("structuredContent.full_text_guidance", sentence);
         break;
       }
       expect(response).toHaveProperty("structuredContent.full_text_guidance", readingResultNote(SOURCE_RESULT_WHEN.partial, "partial_text"));
@@ -322,7 +323,23 @@ function studyAudit(index: AuditableDocumentIndex): StudyMethodAuditSubmission {
   };
 }
 
+async function connectVisual() {
+  await client.close(); await server.close();
+  const subject = "auth0|visual-fixture";
+  const service = new ResearchContributorAccessService({store:new InMemoryResearchContributorAccessStore(),identitySecret:Buffer.alloc(32,9)});
+  await service.acceptFreeContributor(subject,{noticeVersion:RESEARCH_USE_NOTICE_VERSION,eligibleDeidentifiedResearchContributionRequired:true,prohibitedPrivateAndRawContentExcluded:true,proposalReviewAndNoAuthorityAcknowledged:true,paidPrivateAlternativeAcknowledged:true});
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",service.accountKeyForSubject(subject));
+  vi.stubEnv("ASKRIGOR_MATERIAL_VISUAL_EVIDENCE","dev");
+  server=createAskRigorServer("standard",{researchContributorAccessService:service});
+  client=new Client({name:"visual-fixture",version:"1"});
+  const [a,b]=InMemoryTransport.createLinkedPair();
+  const send=a.send.bind(a);
+  a.send=(message,options)=>send(message,{...options,authInfo:{token:"synthetic-token",clientId:"synthetic-client",scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+600,extra:{subject}}});
+  await server.connect(b); await client.connect(a);
+}
+
 it("delivers graph pixels over MCP and signs visual depth only after the reader returns findings", async () => {
+  await connectVisual();
   const index = documentIndex("Methods and results. Figure 1. Group means.");
   const html = '<figure><figcaption>Figure 1. Means</figcaption><img src="/trial.png"></figure>';
   index.source.format = "html_text";
@@ -338,7 +355,9 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
     return {bytes,finalUrl,contentLength:bytes.length,redirects:[]};
   }));
   acquire.mockResolvedValueOnce(acquisition(index));
-  const {coverage_receipt:{document_handle}} = await call("acquire_open_full_text",{doi:DOI});
+  const acquired = await call("acquire_open_full_text",{doi:DOI});
+  expect(acquired).toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
+  const {coverage_receipt:{document_handle}} = acquired;
   const audit = studyAudit(index);
   const panel = {id:"whole",claim:"The bars have equal heights."};
   const figure = {id:"1",extracted_numbers:false,panels:[panel]};
@@ -349,6 +368,7 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
   expect(first.structuredContent).toMatchObject({status:"visual_inspection_required",coverage_receipt:{audit_validated:false,synthesis_use:"visual_inspection_required"}});
   expect(first.structuredContent?.audit_receipt).toBeUndefined();
   expect(first.structuredContent?.research_receipt).toBeUndefined();
+  console.log("W92 ON pending",JSON.stringify(first.content.filter(b=>b.type==="text")));
   const blocks = first.content as Array<{type:string;text?:string;data?:string}>;
   const receipt = blocks.find(b=>b.type==="text")!.text!.split("receipt=")[1]!.split(/\s/u)[0]!;
   const image = await loadImage(Buffer.from(blocks.find(b=>b.type==="image")!.data!,"base64"));
@@ -365,6 +385,7 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
     synthesis:"Do not claim equality."};
   const done = await submit({...figure,receipt,panels:[{...panel,observation}]});
   expect(done.isError).not.toBe(true);
+  console.log("W92 ON complete",JSON.stringify(done.content.filter(b=>b.type==="text")));
   expect(verifyResearchReceipt(String(done.structuredContent?.research_receipt),{secret:SECRET}))
     .toMatchObject({ok:true,kind:"study_audit",claims:{vis:"discrepant,aggregates only",doi:DOI}});
 });

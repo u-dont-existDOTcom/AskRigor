@@ -48,6 +48,23 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: W92 pinned-line off-switch byte comparison
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 747
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin 588205b5850055bfd03238acc7736fb09412add3
+          baseline="$(mktemp -d)"
+          git worktree add --detach "$baseline" 588205b5850055bfd03238acc7736fb09412add3
+          cp tests/w92-visual-parity.test.ts "$baseline/tests/"
+          W92_PARITY_OUTPUT=/tmp/w92-candidate.json npx vitest run tests/w92-visual-parity.test.ts
+          (
+            cd "$baseline"
+            npm ci
+            W92_PARITY_OUTPUT=/tmp/w92-line.json npx vitest run tests/w92-visual-parity.test.ts
+          )
+          cmp /tmp/w92-line.json /tmp/w92-candidate.json
+          sha256sum /tmp/w92-line.json /tmp/w92-candidate.json
+
       - name: Run deterministic verification
         run: npm run verify
 

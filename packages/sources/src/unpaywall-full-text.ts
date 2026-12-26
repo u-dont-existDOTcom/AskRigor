@@ -211,6 +211,7 @@ export async function acquireUnpaywallFullText(
 }
 
 interface ExtractPdfInput {
+  visualEvidence?: boolean;
   doi?: string;
   title?: string;
   version?: string;
@@ -266,7 +267,7 @@ export async function extractAuditablePdf(
         gutter.add(index);
         previous = {n,y,edge};
       }
-      const numbered = gutter.size >= 8 && reverse >= 3;
+      const numbered = input.visualEvidence === true && gutter.size >= 8 && reverse >= 3;
       const text = normalizeText(content.items.map((item,index) =>
         numbered && gutter.has(index) ? ("hasEOL" in item && item.hasEOL ? "\n" : "") :
         typeof item === "object" && item !== null && "str" in item &&

@@ -203,7 +203,6 @@ describe("fixture I, the real tool chain", () => {
         adherence: "measured as described in the source", co_interventions: [], care_stage: "nonsurgical" });
       const validated = await client.callTool({ name: "validate_study_method_audit", arguments: {
         document_handle: first.coverage_receipt.document_handle,
-        later_inputs:{visual_audit:{figures:[],none_reason:"Synthetic table-only article."}},
         audit: {
           source_primary_identifier: first.source.primary_identifier,
           source_content_sha256: first.coverage_receipt.source_content_sha256,

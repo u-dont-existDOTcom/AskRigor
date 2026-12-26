@@ -175,6 +175,7 @@ import {
   fullProtocolModeFromEnv,
   geminiFinalCheckModeFromEnv,
   tableFactsModeFromEnv,
+  materialVisualEvidenceModeFromEnv,
   hrpCoreModeFromEnv,
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
@@ -3371,6 +3372,7 @@ function defineResearchOperations(
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
+        visualEvidence: materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
@@ -4288,6 +4290,14 @@ function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: R
  * W48 6.2: whether acquire_open_full_text reads the tables of this call's paper: the table-facts switch holds for the
  * caller's account (a dev account; in trial, while its test window has the facts on). A call with no account gets none.
  */
+function materialVisualEvidenceFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  if (materialVisualEvidenceModeFromEnv() === "off") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  return accountKey !== undefined &&
+    // switch: material-visual-evidence
+    isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
 function tableFactsFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
   if (tableFactsModeFromEnv() === "off") return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
@@ -5531,7 +5541,9 @@ function registerOpenFullTextMcpTools(
       let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined);
       // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
-      return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini");
+      const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
+      if (visualEvidence) runtime = { ...runtime, visualEvidence: true };
+      return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
     }
   );
   registrar.registerTool(
@@ -5550,7 +5562,7 @@ function registerOpenFullTextMcpTools(
         { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
       ] };
       return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
-        options.mcpSurface === "/mcp/gemini");
+        options.mcpSurface === "/mcp/gemini", false, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined));
     }
   );
   registrar.registerTool(
@@ -5574,7 +5586,7 @@ function registerOpenFullTextMcpTools(
           ? async () => (await library.fetchPdf(source.doi!)).bytes : undefined,panels);
       };
       return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
-        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), visual_audit, acquirePanel),
+        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined), visual_audit, acquirePanel),
         extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
@@ -5690,6 +5702,7 @@ async function invokeOpenFullTextMcp(
   // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
   gemini = false,
   decisionMap = false,
+  visualEvidence = false,
   visualInput?: z.output<typeof visualAuditSchema>,
   acquirePanel: Parameters<typeof checkVisualAudit>[3] = (source,id,copies,panels) =>
     acquireStudyVisual(source,id,copies,undefined,undefined,panels)
@@ -5784,11 +5797,12 @@ async function invokeOpenFullTextMcp(
     canSignFullTextLead(result.body as Parameters<typeof canSignFullTextLead>[0]);
   // Both fresh and reused audits reach this point after the ordinary source checks, before signing or staging.
   let visual: VisualSummary | undefined;
-  if (operationId === STUDY_AUDIT_TOOL &&
+  if (visualEvidence && operationId === STUDY_AUDIT_TOOL &&
       (result.body as {status?:string}).status === "source_linked_study_audit_validated") {
     const handle = (body as {document_handle:string}).document_handle;
     const doc = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle);
     if (!doc) return {isError:true,content:[{type:"text",text:"Reacquire the expired study handle."}]};
+    if (doc.source.format === "jats_xml" && !doc.visual_indexed) return { isError: true, content: [{ type: "text", text: "Reacquire the study with visual evidence enabled before auditing its figures." }] };
     const checked = await checkVisualAudit(handle,doc,visualInput,acquirePanel);
     if ("pending" in checked) return checked.pending;
     visual = checked.summary;
@@ -5836,7 +5850,7 @@ async function invokeOpenFullTextMcp(
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
     openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
-    (visual ? (visual.vis === "none" ? "" : " " + visual.note) : (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
+    (visual ? (visual.vis === "none" ? "" : " " + visual.note) : visualEvidence && (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") && (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
@@ -6068,7 +6082,7 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true);
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined));
       })));
       continue;
     }
@@ -6119,7 +6133,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
 
     let protocol: ProtocolEvidence | undefined;
     const evidenceFor = (result: CallToolResult, issued: number, startedAt = started): RunReceipt => ({
-      ...geminiResultEvidence(tool, args, result.structuredContent ?? {}, result.isError === true),
+      ...geminiResultEvidence(tool, args, result.structuredContent ?? {}, result.isError === true, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined)),
       ...(protocol === undefined ? {} : { protocol }), tool, started: startedAt, issued,
     });
     const result = await execute(args, tool === "load_protocol"

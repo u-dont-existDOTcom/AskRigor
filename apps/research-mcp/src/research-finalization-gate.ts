@@ -1983,6 +1983,7 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  visualEvidence?: boolean;
   secret: string | undefined;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -3327,7 +3328,8 @@ export function finalizeResearch(
   const numericOnly = (receipt: VerifiedReceipt) => receipt.kind === "study_audit" &&
     (receipt.claims.fig !== undefined || receipt.claims.numbers !== undefined || receipt.claims.vis !== undefined) &&
     visualDepth([receipt]).missing;
-  const historical = new Set(verified.filter(numericOnly));
+  const historical = new Set(options.visualEvidence ? verified.filter(numericOnly) : []);
+  const pendingVisualReadings = new Set<number>();
   for (const receipt of verified) {
     const { kind, claims, issuedAt } = receipt;
     if (PAPER_TIE_KINDS.has(kind)) {
@@ -3392,7 +3394,7 @@ export function finalizeResearch(
   const attributed = linkedPapers.attributedReceipts(verified);
   const receiptsFor = (id: string) => attributed.get(auditKey(id)) ?? [];
   const restrictVisuals = (id: string, marker: string | CheckRule) => {
-    const depth = visualDepth(receiptsFor(id));
+    const depth = visualDepth(options.visualEvidence ? receiptsFor(id) : []);
     for (const restriction of depth.restrictions) {
       const limit = rule`Study ${marker}: ${restriction}`;
       requireLimit(limit,limit.text);
@@ -3404,7 +3406,7 @@ export function finalizeResearch(
     const { claims } = receipt;
     const order = receiptOrder(receipt);
     studyAuditLimits.add(claims, order);
-    const numbers = claims.numbers ?? claims.fig; // Before visual audits, fig meant arithmetic only.
+    const numbers = options.visualEvidence ? claims.numbers ?? claims.fig : claims.fig; // Before visual audits, fig meant arithmetic only.
     if (typeof numbers === "string") {
       const figures = {
         status: numbers,
@@ -3487,6 +3489,7 @@ export function finalizeResearch(
         .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
   };
   const paperReceipts = (links: Parameters<typeof quoteCandidates>[0], provenanceOnly = false): VerifiedReceipt[] => {
+    if (!options.visualEvidence) return quoteCandidates(links);
     const exact = new Set(receiptsFor(links.linkIds[0] ?? ""));
     return quoteCandidates(links).filter(receipt => !SOURCE_TEXT_KINDS.has(receipt.kind) ||
       (exact.has(receipt) && (provenanceOnly || !historical.has(receipt))));
@@ -3521,10 +3524,11 @@ export function finalizeResearch(
     const depth = restrictVisuals(id,keySourceName(source));
     // An old signed audit proves provenance, not current visual-audit depth.
     const historicalOnly = depth.missing && receiptsFor(id).some(r => historical.has(r));
-    const needsCurrentAudit = historicalOnly &&
+    const needsCurrentAudit = historicalOnly && !sourceReceipts.some(r => r.kind === "review_audit") &&
         (source.status === "validated" || source.read_depth === "full_text_audited");
     if (needsCurrentAudit) {
-      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read.`);
+      pendingVisualReadings.add(index);
+      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Match source_reading and the answer’s reading words to the resulting receipt.`);
     }
     if (paperReceipts(keyLinks[index]!, true).length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
@@ -3760,7 +3764,7 @@ export function finalizeResearch(
         sourceReadings.push({ source: source.id, name: keySourceName(source).text, reading, shown,
           ...(receipts === undefined ? {} : { receipts }), ...(toolRead === undefined ? {} : { tool_read: toolRead }) });
       }
-      if (!citedSources.has(index)) continue;
+      if (!citedSources.has(index) || pendingVisualReadings.has(index)) continue;
       const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead, shown)})`;
       const given = entries.get(key) ?? [];
       // What each entry's reading is held to: the reading the check verifies, or with none, what the receipts show.
@@ -5855,7 +5859,7 @@ export function finalizeResearch(
     const receipts = paperReceipts(links);
     const audits = receipts.filter(({ kind }) => kind === "study_audit" || kind === "review_audit");
     const figures = audits.flatMap(({ kind, claims }) => {
-      const numbers = claims.numbers ?? claims.fig;
+      const numbers = options.visualEvidence ? claims.numbers ?? claims.fig : claims.fig;
       return kind === "study_audit" && (numbers === "consistent" || numbers === "internally_inconsistent")
         ? [numbers as SourceFigures] : [];
     });

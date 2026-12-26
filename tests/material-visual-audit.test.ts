@@ -165,7 +165,7 @@ describe("visual read depth",()=>{
       '<fig id="f0005"><label>Figure 1</label><caption><p>First result</p></caption><graphic/></fig>'+
       '<fig id="f0010"><label>Figure 2</label><caption><p>Second result</p></caption><graphic/></fig></sec></body></article>';
     const index = toAuditableDocumentIndex(indexJatsStudyDocument({xml,pmcid:"PMC1234567",format:"jats_xml",
-      document_completeness:"full_text_with_body",content_sha256:hash(Buffer.from(xml)),content_bytes:Buffer.byteLength(xml)}));
+      document_completeness:"full_text_with_body",content_sha256:hash(Buffer.from(xml)),content_bytes:Buffer.byteLength(xml)}, true), true);
     const caps = index.blocks.filter(b=>b.kind==="figure_caption");
     expect(caps.map(b=>b.figure_label)).toEqual(["Figure 1","Figure 2"]);
     expect(index.unread_visual_components?.figures).toEqual(["f0005","f0010"]);
@@ -223,7 +223,7 @@ describe("visual read depth",()=>{
       Array.from({length:10},(_,i)=>'<fig id="part'+i+'"><label>'+String.fromCharCode(65+i)+'</label><graphic/></fig>').join("")+
       '</sec></body></article>';
     const index = toAuditableDocumentIndex(indexJatsStudyDocument({xml,pmcid:"PMC1234567",format:"jats_xml",
-      document_completeness:"full_text_with_body",content_sha256:hash(Buffer.from(xml)),content_bytes:Buffer.byteLength(xml)}));
+      document_completeness:"full_text_with_body",content_sha256:hash(Buffer.from(xml)),content_bytes:Buffer.byteLength(xml)}, true), true);
     const known = index.unread_visual_components!;
     expect(known.figures).toHaveLength(8);
     expect(known.more_figures).toBe(2);

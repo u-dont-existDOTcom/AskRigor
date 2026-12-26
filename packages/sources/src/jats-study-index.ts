@@ -74,7 +74,7 @@ export type JatsStudyIndex = z.output<typeof jatsStudyIndexSchema>;
  * This indexes inspectable content; it does not interpret study quality.
  */
 export function indexJatsStudyDocument(
-  article: EuropePmcFullTextArticle
+  article: EuropePmcFullTextArticle, visualEvidence = false
 ): JatsStudyIndex {
   const actualHash = sha256(article.xml);
   if (actualHash !== article.content_sha256) {
@@ -169,7 +169,8 @@ export function indexJatsStudyDocument(
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
 
-  const unread = unreadVisualComponents(articleNode, blocks);
+  if (!visualEvidence) for (const block of blocks) delete block.figure_label;
+  const unread = unreadVisualComponents(articleNode, blocks, visualEvidence);
   const index = {
     source: {
       pmcid: article.pmcid,
@@ -193,7 +194,7 @@ export function indexJatsStudyDocument(
 /** The structural markup can identify material outside the extraction, even when the captions were returned. */
 function unreadVisualComponents(
   nodes: OrderedNode[],
-  blocks: readonly JatsStudyBlock[],
+  blocks: readonly JatsStudyBlock[], visualEvidence: boolean,
 ): JatsStudyIndex["unread_visual_components"] {
   const sampleLimit = 8;
   const figures: string[] = [];
@@ -216,7 +217,7 @@ function unreadVisualComponents(
         figure += 1;
         if (["graphic", "inline-graphic"].some((tag) => findNamedDescendants(fig, tag).length > 0)) {
           let id = reference(node, `figure ${figure}`);
-          if (seenFigureReferences.has(id)) id = `figure ${figure}`;
+          if (visualEvidence && seenFigureReferences.has(id)) id = `figure ${figure}`;
           seenFigureReferences.add(id);
           const text = directNamedText(fig, "label");
           const label = text && text.length <= 120 ? text : null;
@@ -251,8 +252,8 @@ function unreadVisualComponents(
   visit(nodes);
   return figures.length === 0 && tables.length === 0 ? undefined
     : { figures, tables, more_figures: moreFigures, more_tables: moreTables,
-      ...(figureLabels.some(label=>label!==null) ? {figure_labels:figureLabels} : {}),
-      ...(additionalFigureReferences.length ? {additional_figure_references:additionalFigureReferences} : {}) };
+      ...(visualEvidence && figureLabels.some(label=>label!==null) ? {figure_labels:figureLabels} : {}),
+      ...(visualEvidence && additionalFigureReferences.length ? {additional_figure_references:additionalFigureReferences} : {}) };
 }
 
 type AuxiliaryCoverage = { omittedOversizedBlock: boolean; articleMetadataBlockIds: Set<string> };

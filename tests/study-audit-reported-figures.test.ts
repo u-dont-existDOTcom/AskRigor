@@ -268,7 +268,7 @@ describe("finalize_research reads each key study's figures check", () => {
   // The answer states the community search its no_real_world_outcome declaration skipped (owner question 125); it
   // is the first caveat.
   const SKIP = communitySkipCaveat("Synthetic fixture isolates structural checks.");
-  const check = (receipts: string[], draft = LINKS, readOnly = false) => assertNextStepsContract(finalizeResearch({
+  const check = (receipts: string[], draft = LINKS, readOnly = false, visualEvidence = true) => assertNextStepsContract(finalizeResearch({
     receipts, research_target: "Synthetic reported-figure checks", research_depth: "deep", treatment_choice: "not_compared",
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates structural checks.",
@@ -279,7 +279,7 @@ describe("finalize_research reads each key study's figures check", () => {
       { id: B, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2018" }
     ],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [], answer_draft: `${draft}\n\n${SKIP}`
-  } satisfies FinalizeResearchInput, { secret: SECRET }));
+  } satisfies FinalizeResearchInput, { secret: SECRET, visualEvidence }));
   const IDENTICAL = "Two studies that report identical results: Paper 2017; Paper 2018. They are counted once, not as " +
     "independent replication.";
 
@@ -289,7 +289,7 @@ describe("finalize_research reads each key study's figures check", () => {
     const b = sign({id:B,url,vis:"discrepant",vlim:"5/A discrepant"});
     const shared = check([old,b]);
     expect(shared.next_steps).toEqual([
-      `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read.`
+      `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Match source_reading and the answer’s reading words to the resulting receipt.`
     ]);
     expect(shared.limits.filter(s=>s.includes("Figure 5, panel A"))).toHaveLength(1);
     expect(shared.limits.join(" ")).toContain(`Study "Paper 2018" (${B}): The graph and text disagreed in Figure 5, panel A.`);
@@ -319,6 +319,7 @@ describe("finalize_research reads each key study's figures check", () => {
     const legacy = issueResearchReceipt("study_audit",{id:A,fig:"consistent"},{secret:SECRET});
     const b = sign({id:B,fig:"consistent"});
     expect(check([legacy,b]).next_steps.join(" ")).toContain("visual_audit");
+    expect(check([legacy,b],LINKS,false,false).next_steps.join(" ")).not.toContain("visual_audit");
     const limited = check([sign({id:A,fig:"consistent",vis:"inaccessible",vlim:"1/A inaccessible"}),b]);
     expect(limited.status).toBe("ready_with_limits");
     expect(limited.limits.join(" ")).toContain("Visual evidence was unavailable for Figure 1, panel A");

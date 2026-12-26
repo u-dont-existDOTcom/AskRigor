@@ -307,7 +307,7 @@ describe("PDF identity extraction", () => {
       const stream = lines.map((line,i) =>
         `BT /F1 12 Tf 72 ${720-i*25} Td (${line}) Tj ET BT /F1 12 Tf ${x} ${720-i*25} Td (${i+1}) Tj ET`).join("\n");
       const identity = vi.fn();
-      await extractAuditablePdf({doi:DOI, identity:{doi:DOI,title,first_author:author},
+      await extractAuditablePdf({visualEvidence:true,doi:DOI, identity:{doi:DOI,title,first_author:author},
         canonicalUrl:"https://repository.example.org/open-study.pdf", bytes:pdfStream(stream),onIdentity:identity});
       return identity.mock.calls;
     };

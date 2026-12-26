@@ -50,6 +50,7 @@ export const auditableDocumentIndexSchema = z.object({
   section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
   blocks: z.array(auditableDocumentBlockSchema).min(1).max(100_000),
   unread_visual_components: jatsStudyIndexSchema.shape.unread_visual_components,
+  visual_indexed: z.literal(true).optional(),
   pdf_body_review: z.literal(true).optional()
 }).strict();
 
@@ -68,7 +69,7 @@ export function documentDeclaredDoi(index: AuditableDocumentIndex): string | und
 }
 
 export function toAuditableDocumentIndex(
-  rawIndex: JatsStudyIndex
+  rawIndex: JatsStudyIndex, visualEvidence = false
 ): AuditableDocumentIndex {
   const index = jatsStudyIndexSchema.parse(rawIndex);
   if (index.source.document_completeness !== "full_text_with_body") {
@@ -88,7 +89,7 @@ export function toAuditableDocumentIndex(
       document_completeness: "full_text_with_body",
       identity_verification: "pmcid_exact"
     },
-    ...(index.unread_visual_components ? { unread_visual_components:index.unread_visual_components } : {}),
+    ...(visualEvidence ? { visual_indexed: true, ...(index.unread_visual_components ? { unread_visual_components: index.unread_visual_components } : {}) } : {}),
     section_paths: index.section_paths,
     blocks: index.blocks
   });

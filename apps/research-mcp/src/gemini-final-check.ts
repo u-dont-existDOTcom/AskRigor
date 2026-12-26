@@ -86,7 +86,7 @@ function covers(range: ByteRange, received: ByteRange[]): boolean {
   return false;
 }
 
-function completedFullText(receipts: RunReceipt[]) {
+function completedFullText(receipts: RunReceipt[], visualEvidence: boolean) {
   const evidence: Array<SourceEvidence & { restrictions:string[] }> = [];
   const documents = new Map<string, RunReceipt[]>();
   for (const receipt of receipts) {
@@ -102,10 +102,11 @@ function completedFullText(receipts: RunReceipt[]) {
     const pages = related.flatMap(({ fullText }) => fullText?.range === undefined ? [] : [fullText.range]);
     if (terminal === undefined || end === undefined || !covers([0, end], pages)) continue;
     const audits = related.filter(({fullText,started}) => fullText?.audited && started >= terminal.issued);
-    const studies = audits.flatMap(({tool,fullText}) => tool === "validate_study_method_audit" && fullText?.visual
+    const studies = (visualEvidence ? audits : []).flatMap(({tool,fullText}) => tool === "validate_study_method_audit" && fullText?.visual
       ? [{kind:"study_audit",claims:fullText.visual}] : []);
     const depth = visualDepth(studies);
-    const audited = audits.some(r=>r.tool === "validate_review_method_audit") || (studies.length > 0 && !depth.missing);
+    const audited = visualEvidence ? audits.some(r=>r.tool === "validate_review_method_audit") || (studies.length > 0 && !depth.missing)
+      : audits.length > 0;
     for (const source of terminal.sources ?? []) {
       evidence.push({ ...source, depth: audited ? "audited" : "full", restrictions:depth.restrictions });
     }
@@ -260,7 +261,7 @@ export function geminiCheckUnavailable(code: string, line: string): CallToolResu
   return { ...successfulToolResult(line, { status: "unavailable", code, relay: line }), isError: true };
 }
 
-export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false): Promise<CallToolResult> {
+export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false, visualEvidence = false): Promise<CallToolResult> {
   const run = openGeminiRun(binding, input.run, now);
   if (run === undefined) return geminiCheckUnavailable("invalid_run", "AskRigor could not check this answer. Start a new run with the signed-in HRP index.");
   const receipts: RunReceipt[] = [];
@@ -272,7 +273,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     else receipts.push(receipt);
     seen.add(token);
   }
-  const fullText = completedFullText(receipts);
+  const fullText = completedFullText(receipts, visualEvidence);
   const sources = [...receipts.flatMap(({ sources }) => sources ?? []), ...fullText];
   const byIdentity = new Map<string, SourceEvidence[]>();
   for (const source of sources) {
@@ -337,7 +338,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     notes: { ...(visualLimits.length ? {visual_limits:visualLimits} : {}), sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
       failed_routes: failed, externally_supplied_full_text: receipts.some(({ fullText }) => fullText?.external === true) },
     instruction: passed ? "Send the checked draft and relay the check line. Disclose material limits in the answer." +
-      (visualLimits.length ? " Apply notes.visual_limits beside each affected conclusion and withhold contradicted claims. If this changes the checked draft, check the revised draft before sending." : "")
+      (visualLimits.length ? " Apply notes.visual_limits beside each affected conclusion and withhold contradicted claims. These limits alone require no new check. If you change the answer, do not represent the changed text as the checked draft." : "")
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
 }

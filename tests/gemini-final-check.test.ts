@@ -31,10 +31,10 @@ function session(identity = binding, at = now) {
 }
 
 describe.each([false, true])("Gemini's two read-only final checks (relevant instructions: %s)", (relevantInstructions) => {
-  function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000) {
+  function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000, visualEvidence = false) {
     return finalizeGeminiResearch({
       answer_draft: draft, run, receipts, key_sources: [{ id: `PMID:${pmid}`, url, depth: "abstract", quote }], sections: [], ...input,
-    }, binding, at, relevantInstructions);
+    }, binding, at, relevantInstructions, visualEvidence);
   }
   it("credits metadata only for community audit videos whose metadata was returned", () => {
     const available = "A1B2C3D4E5F";
@@ -181,13 +181,13 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
       research_receipt: issueResearchReceipt("study_audit",{id:doi,handle,vis:"discrepant",vlim:"3/B discrepant",vref:"c".repeat(64)},binding),
       status: "source_linked_study_audit_validated",
       coverage_receipt: { ...firstArgs.coverage_receipt, audit_validated: true, full_text_read_to_exhaustion: true },
-    }, false);
+    }, false, true);
     const audit = run.sign("validate_study_method_audit",evidence("test-doc"),200);
     const wrong = run.sign("validate_study_method_audit",evidence("other-doc"),200);
     vi.unstubAllEnvs();
     const full = { key_sources: [{ id: doi, url, depth: "full", quote }] } as const;
     const audited = { key_sources: [{ id: doi, url, depth: "audited", quote }] } as const;
-    const validate = (tokens: string[], declaration: typeof full | typeof audited) => check(run.token, tokens, { key_sources: [...declaration.key_sources] });
+    const validate = (tokens: string[], declaration: typeof full | typeof audited) => check(run.token, tokens, { key_sources: [...declaration.key_sources] }, now + 1_000, true);
     for (const tokens of [[terminal], [first, terminal], [first, terminal, audit], [audit]]) {
       expect((await validate(tokens, full)).structuredContent).toMatchObject({ status: "blocked", problems: expect.arrayContaining([
         { source: 1, check: 2, code: "reading_depth_unsupported" },
@@ -196,6 +196,7 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
     expect((await validate([terminal, first, middle], full)).structuredContent).toMatchObject({ status: "passed" });
     expect((await validate([terminal, first, middle], audited)).structuredContent).toMatchObject({ status: "blocked" });
     const old = run.sign("validate_study_method_audit",{fullText:{document:page(3,true).fullText!.document,audited:true}},200);
+    expect((await check(run.token,[terminal,first,middle,old],{key_sources:[...audited.key_sources]})).structuredContent).toMatchObject({status:"passed"});
     for (const invalid of [wrong,old]) {
       expect((await validate([terminal,first,middle,invalid],audited)).structuredContent).toMatchObject({status:"blocked"});
     }

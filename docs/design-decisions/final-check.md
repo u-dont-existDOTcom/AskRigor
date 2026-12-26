@@ -171,4 +171,5 @@ pixels needs a further call with the whole audit and inventory, plus an image re
 same paper. The available record of the isolated three-source rehearsal reports 11 figures and 32 panels/diagrams, but no
 measured calls, returned bytes or elapsed seconds per study. No production/app acceptance or cost measurement is claimed.
 The owner decides whether first release is limited to development accounts and when actual app vision
-delivery is proven; no settings are changed here.
+delivery is proven; no settings are changed here. W92 adds the off-by-default ASKRIGOR_MATERIAL_VISUAL_EVIDENCE
+setting (dev enables the draft only for verified development accounts); this is a test boundary, not a release decision.
