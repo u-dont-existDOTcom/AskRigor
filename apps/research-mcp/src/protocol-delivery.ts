@@ -107,6 +107,12 @@ export const PRACTICAL_INTENT_GUIDANCE = "Identify the primary purpose before ch
   "Neither assume worst-case risk from possibility alone nor dismiss material danger. Do not invent risks, reassurance or decision thresholds. " +
   "For mixed questions give the requested practical and evidence components. Search for unresolved facts that materially change the conclusion; apply every mandatory module its trigger requires.";
 
+export const METHOD_SECTION_GUIDE = "For a study-dependent question, choose the applicable study rules: " +
+  "StudyDesignCapabilityMatrix for earlier detection/screening, test-negative samples and natural assignment; " +
+  "EvidenceQualityBiasAndCOI for study trustworthiness; QuantitativeRiskAndResearchAudit for treatment choice, recalled exposure and missing outcomes; " +
+  "StatisticalAndClinicalInterpretation for unmeasured causes and adjustment; Universal point_of_generation_checks for a study conclusion. " +
+  "Select only the relevant sections or exact names; a simple factual lookup does not require a methods audit. ";
+
 export const TASK_GUIDE = "Choose all needs by meaning for this step, in any language. " +
   // The longer decision-map wording remains a separate research experiment.
   "Identify the primary purpose: evidence, a choice or action, or both. Give urgent action first; apply every mandatory module its trigger requires. " +
@@ -121,7 +127,7 @@ export const TASK_GUIDE = "Choose all needs by meaning for this step, in any lan
   "A short follow-up alone does not imply a denominator problem. " +
   "@calculate for computation, including unit conversion, or a numerical consistency check. @ai to evaluate AI performance. " +
   "@validation for leakage, reuse of test data or independent confirmation. " +
-  "Add any relevant exact names from the index or rule directory. Use @none alone only if no needs or names apply.";
+  METHOD_SECTION_GUIDE + "Add any relevant exact names from the index or rule directory. Use @none alone only if no needs or names apply.";
 
 export function jointNames(request: string[]) {
   const names = new Set(request.map((name) => canonicalNeed(name.trim())));

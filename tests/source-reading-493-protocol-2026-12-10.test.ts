@@ -6,6 +6,7 @@ import {
   loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage
 } from "@askrigor/protocol";
 
+import { undoW100Universal } from "./helpers/undo-w100-ten-methods.js";
 import { undoCardWords573aHrp } from "./helpers/undo-card-words-573a.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
@@ -36,11 +37,12 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     const { hrp, universal } = await recorded();
     const currentHrp = await loadProtocol("hrp");
     const runningHrp = undoCardWords573aHrp(currentHrp);
-    const runningUniversal = await loadProtocol("universal");
+    const currentUniversal = await loadProtocol("universal");
+    const runningUniversal = undoW100Universal(currentUniversal);
     expect(XMLValidator.validate(runningHrp)).toBe(true);
     expect(XMLValidator.validate(runningUniversal)).toBe(true);
     await expectCurrentProtocol("hrp", currentHrp);
-    await expectCurrentProtocol("universal", runningUniversal);
+    await expectCurrentProtocol("universal", currentUniversal);
     expect(hrp.to.sha256).toBe(hash(runningHrp));
     expect(universal.to.sha256).toBe(hash(runningUniversal));
     // The bytes before: HRP 20.6.56 after #700/#708 and Universal 20.5.49 from main.
@@ -79,7 +81,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
       "(StudyReadDepthDisclosure). This note does not repeat it source by source; it still names any gap in what was read that could change the answer.");
     expect(flat(element(hrp, "FS190")[0]!)).toContain("near the end, except how each source was read, which goes beside the source (StudyReadDepthDisclosure); give every audited video a linked title.");
     expect(hrp).toContain("how each source was read beside the source, and other research-process limits in one short note near the end.");
-    const universal = await loadProtocol("universal");
+    const universal = undoW100Universal(await loadProtocol("universal"));
     const style = flat(element(universal, "output_style")[0] ?? universal.slice(universal.indexOf("<output_style>"),
       universal.indexOf("</output_style>")));
     expect(style).toContain("counts of what was read, caveats about the whole answer and offers of more research go " +
@@ -91,7 +93,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
 
   it("adds one revision entry to each, naming owner answer 493 2b and the sentences it changed", async () => {
     const hrp = undoCardWords573aHrp(await loadProtocol("hrp"));
-    const universal = await loadProtocol("universal");
+    const universal = undoW100Universal(await loadProtocol("universal"));
     const hrpEntry = flat(hrp.slice(hrp.indexOf('<Revision version="20.6.57"'), hrp.indexOf('<Revision version="20.6.56"')));
     for (const words of ["Owner answers 493 2b and 519a (12 Dec 2026)", "StudyReadDepthDisclosure", "CompletionDisclosure",
       "LimitsNote, FS190 and OutputFormatting"]) expect(hrpEntry).toContain(words);
@@ -105,7 +107,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     const hrp = undoCardWords573aHrp(await loadProtocol("hrp"));
     expect(coreServed("hrp", hrp)).toBe(coreServed("hrp", undoSourceReading493Hrp(hrp)));
     expect(Buffer.byteLength(coreServed("hrp", hrp))).toBe(39_995);
-    const universal = await loadProtocol("universal");
+    const universal = undoW100Universal(await loadProtocol("universal"));
     const before = Buffer.byteLength(coreServed("universal", undoSourceReading493Universal(universal)));
     const after = Buffer.byteLength(coreServed("universal", universal));
     expect([before, after]).toEqual([28_696, 29_883]);
