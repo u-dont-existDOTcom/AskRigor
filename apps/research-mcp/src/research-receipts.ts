@@ -285,7 +285,7 @@ export function issueResearchReceipt(
   let payload = encodedClaims;
   // The full-text issuer first retries without the optional page URL, as it does for every audit.
   // Pack only the claims that still have to fit after that retry.
-  if (payload.length > budget && kind === "study_audit" && claims.url === undefined && claims.lim !== undefined &&
+  if (payload.length > budget && kind === "study_audit" && claims.url === undefined && (claims.lim !== undefined || claims.vref !== undefined) &&
       payload.length <= MAX_EXPANDED_AUDIT_CLAIMS) {
     payload = "!" + deflateRawSync(payload).toString("base64url");
   }

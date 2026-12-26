@@ -6,12 +6,14 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { ATLAS_READER_CSS, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { ATLAS_READER_CSS, atlasReaderLayout, atlasResearchRequests, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { readerTextProblems, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
-import { personFinding } from "./helpers/atlas-person-fixtures.js";
+import { personFinding, ruleReply } from "./helpers/atlas-person-fixtures.js";
+import { applyPersonClaims, parsePersonReply, personBundleOf, personDigestOf } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { renderResearchRequestDetail } from "../apps/research-mcp/src/atlas/research-requests-page.js";
 
 // Hosted Ubuntu's existing Chrome, actual rendered HTML and CSS, file only. Every finding and figure is fictional.
-// Capture the six one-off review pictures in the W143 job log, not in the product or every future CI run.
+// Capture the one-off review pictures in the W143 job log, not in the product or every future CI run.
 it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, prints and toggles at phone and desktop widths", async () => {
   const dir = await mkdtemp(join(tmpdir(), "atlas-fold-browser-"));
   const chrome = spawn("google-chrome", ["--headless", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
@@ -66,12 +68,26 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
     await call("Runtime.enable");
     await call("Network.enable");
     await call("Network.setBlockedURLs", { urls: ["http://*", "https://*"] });
-    const render = (text: AtlasReaderText) => renderAtlasFinding({ finding: personFinding({ publicationNumber: "P-971043",
-      reader: text, status: { kind: "checked", atlasNumber: "F-971043", checkedOn: "2026-12-24" }, numbers: [],
-      certainty: "low", officialWarnings: [{ lines: ["The invented regulator reports an interaction."],
-        link: "https://example.org/invented-label", linkText: "Read the label", readLabel: true }], sources: [{ title: "Invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.1" }] },
-        { title: "Second invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.2" }] }] }),
-      siblings: [], participation: null, readerLayout: true, traditionLabels: [{ section: "tcm", tradition: "Invented traditional label." }] });
+    const markedWarning = "Invented Medicines Company hid reports.";
+    const render = (text: AtlasReaderText) => {
+      const finding = personFinding({ publicationNumber: "P-971043", reader: text,
+        status: { kind: "checked", atlasNumber: "F-971043", checkedOn: "2026-12-24" }, numbers: [], certainty: "low",
+        officialWarnings: [{ lines: ["The invented regulator reports an interaction.", markedWarning],
+          link: "https://example.org/invented-label", linkText: "Read the label", readLabel: true }],
+        sources: [{ title: "Invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.1" }] },
+          { title: "Second invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.2" }] }] });
+      const bundle = personBundleOf(finding, []);
+      const parsed = parsePersonReply(ruleReply(bundle, sentence => sentence === markedWarning
+        ? "organization|coi|-|-|-|n|n|n|-|Invented Medicines Company" : undefined), finding, bundle);
+      if (!parsed.ok) throw Error("W150 fixture person reading: " + parsed.problem);
+      const now = new Date("2026-12-26T12:00:00Z");
+      const guarded = applyPersonClaims(finding, { since:"2026-11-19T10:00:00Z", now, removals:[], removedNames:[],
+        reading:{publicationNumber:finding.publicationNumber,digest:personDigestOf(finding),sentences:parsed.sentences,
+          readAt:now.toISOString(),model:"synthetic fixture",attemptDigest:null,attempts:0,parked:false} });
+      if (guarded?.reader === undefined) throw Error("W150 fixture lost the unrelated reader text");
+      return atlasResearchRequests.run(true, () => renderAtlasFinding({finding:guarded,
+        siblings:[],participation:null,readerLayout:true,traditionLabels:[{section:"tcm",tradition:"Invented traditional label."}]}));
+    };
     const extra = "The first invented study followed 200 adults and found 8% fewer flares, with a range from 20% fewer to 5% more. The second followed 160 adults and found 15% fewer, with a range from 28% to 2% fewer.";
     const phrase = "The fictional study did not measure sleep or daily activities.";
     const text: AtlasReaderText = { title: "Two small invented studies suggest fewer Velmor flares",
@@ -94,8 +110,13 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
     const noFold = { ...text, more: undefined, means: `${text.means} ${extra} ${phrase}` };
     expect(readerTextProblems(text)).toEqual([]);
     expect(readerTextProblems(noFold)).toEqual([]);
-    const files = { fold: join(dir, "fold.html"), plain: join(dir, "plain.html") };
-    for (const [name, body] of [["fold", render(text)], ["plain", render(noFold)]] as const) {
+    const files = { fold: join(dir, "fold.html"), plain: join(dir, "plain.html"), request: join(dir, "request.html") };
+    const request = atlasReaderLayout.run(true, () => atlasResearchRequests.run(true, () => renderResearchRequestDetail({
+      id:"RR-1001",proposal:{legacy:true,question:"Synthetic methods question",category:"methods",importance:"Test importance",
+        gap:"Test gap",design:"Test design",limitations:"Test limits"},createdAt:"2026-12-26T12:00:00Z",reviewed:true,
+      votes:0,voted:false,owned:false,progress:{inProgress:0,completed:0,paused:0},ownProgress:null,updates:[],comments:[]
+    },0)));
+    for (const [name, body] of [["fold", render(text)], ["plain", render(noFold)], ["request",request]] as const) {
       expect(body).not.toContain("<script");
       await writeFile(files[name], body.replace(/<link rel="stylesheet" href="[^"]+">/u, () => `<style>${ATLAS_READER_CSS}</style>`));
     }
@@ -135,7 +156,20 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
         const fold = document.querySelector('details.reader-more');
         return [warning.length, warning[0].getBoundingClientRect().bottom <= fold.getBoundingClientRect().top,
           document.body.innerText.split('Invented traditional label.').length - 1,
-          document.body.innerText.includes('Invented study')]; })()`)).toEqual([1, true, 1, true]);
+          document.body.innerText.includes('Invented study'),
+          warning[0].innerText.split('It might be false.').length - 1,
+          warning[0].innerText.split('Invented Medicines Company hid reports.').length - 1,
+          document.querySelectorAll('header a[href="/atlas/research-requests"]').length]; })()`)).toEqual([1, true, 1, true, 1, 1, 2]);
+      // The existing responsive header has two mutually exclusive navigation copies.
+      // Open its mobile menu to show exactly one request link at either width.
+      expect(await evaluate(`(() => {
+        const menu = document.querySelector('details.phone-menu');
+        menu.open = innerWidth === 375;
+        const links = Array.from(document.querySelectorAll('header a[href="/atlas/research-requests"]'));
+        const visible = links.filter(a => a.getClientRects().length > 0).length;
+        menu.open = false;
+        return visible;
+      })()`)).toBe(1);
       const closed = await axNodes();
       expect(closed.some((n: any) => n.name?.value === "More from the studies" && n.properties?.some((p: any) => p.name === "expanded" && p.value?.value === false))).toBe(true);
       expect(closed.some((n: any) => n.name?.value?.includes(phrase))).toBe(false);
@@ -162,6 +196,12 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
       await open(files.plain);
       expect(await evaluate("!document.querySelector('details.reader-more') && !!document.querySelector('#change') && document.documentElement.scrollWidth <= innerWidth")).toBe(true);
       await picture(`${width}-no-fold`, width);
+      await open(files.request);
+      expect(await evaluate(`(() => [document.documentElement.scrollWidth <= innerWidth,
+        document.querySelector('h1').textContent, document.body.innerText.includes('Research progress'),
+        document.body.innerText.includes('A vote expresses interest, not evidence of an effect.')])()`))
+        .toEqual([true,"Synthetic methods question",true,true]);
+      await picture(`${width}-request`,width);
       console.log(`W143 browser ${width}: closed/open/no-fold fit; native keyboard and accessibility, find=${found}, opened by window.find=${openedByFind}`);
     }
     // Closed details must not silently lose study text in the printed copy.
