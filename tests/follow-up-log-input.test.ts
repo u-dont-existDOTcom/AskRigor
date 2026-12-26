@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { AddressInfo } from "node:net";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { followUpForLogs } from "../apps/research-mcp/src/follow-up-log-input.js";
 import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -183,4 +184,28 @@ describe("private follow-up projection through HTTP", () => {
       await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     }
   });
+});
+
+it("omits an oversized reply copy, keeps ordinary arguments, and never manufactures a reply", () => {
+  const args = { query: "ordinary query", follow_up: { candidate: "Z".repeat(65 * 1024) } };
+  const projection = followUpForLogs(args);
+  expect(projection.args).toEqual({ query: args.query });
+  expect(projection.replyForLog(undefined)).toBeUndefined();
+  expect(projection.replyForLog({ content: [{ type: "text", text: args.follow_up.candidate }] }))
+    .toEqual({ omitted: "[private follow-up material omitted]" });
+});
+
+it("does not retain exact echoed private sentences including escaped text and malformed keys", () => {
+  const phrase = 'An invented sentence with "quotation marks".';
+  const key = "An invented private field name.";
+  const args = { query: "ordinary query", later_inputs: { follow_up: { [key]: phrase },
+    reading: { follow_up: "six weeks" } } };
+  const projection = followUpForLogs(args);
+  expect(projection.args).toEqual({ query: args.query, later_inputs: { reading: { follow_up: "six weeks" } } });
+  const result = { text: JSON.stringify({ [key]: phrase }), structuredContent: { [key]: phrase, ordinary: "public text" } };
+  const saved = projection.replyForLog(result);
+  expect(JSON.stringify(saved)).not.toContain(key);
+  expect(JSON.stringify(saved)).not.toContain("An invented sentence");
+  expect(saved).toMatchObject({ structuredContent: { ordinary: "public text" } });
+  expect(result.structuredContent[key]).toBe(phrase);
 });

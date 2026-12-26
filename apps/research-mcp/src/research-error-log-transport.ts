@@ -265,8 +265,6 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     let saved: Promise<ResearchRecordReply | undefined> | undefined;
     try {
       const projection = followUpForLogs(params.arguments);
-      const savedResult = projection.replyForLog(result);
-      const savedRpcError = projection.replyForLog(rpcError);
       const response = recordObject(result);
       const structured = recordObject(response.structuredContent);
       const resultCode = recordObject(structured.error).code ?? structured.code ?? recordObject(response._meta)["askrigor/errorCode"];
@@ -280,6 +278,8 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       const facts = signInFacts(this.identity, signInRefused, challenge, toolRefusal);
       const durationMs = performance.now() - started;
       if (fullAccountKey !== undefined && (this.researchRecord !== undefined || (fullLog !== undefined && service !== undefined))) {
+        const savedResult = projection.replyForLog(result);
+        const savedRpcError = projection.replyForLog(rpcError);
         let err = challenge ?? resultCode ?? recordObject(rpcError).code;
         if (err === undefined && isYoutubeResearchTool(tool)) {
           const failure = diagnostics.textOnlyFailure;
@@ -319,7 +319,8 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       if (errorLog === undefined || !signInRefused && (schema === undefined || geminiDraft)) return saved;
       const entry = buildResearchErrorLogEntry({ receivedAt, durationMs, tool: geminiDraft ? "auth_gate" : tool,
         input: geminiDraft ? undefined : projection.args, schema: geminiDraft ? emptyInputSchema : schema ?? emptyInputSchema,
-        app, result: geminiDraft ? undefined : savedResult, rpcKind: signInRefused ? "auth_refused" : rpcKind,
+        // The diagnostic builder stores only fixed classes and identifiers verified against the projected ordinary input.
+        app, result: geminiDraft ? undefined : result, rpcKind: signInRefused ? "auth_refused" : rpcKind,
         keepWords: accountKey !== undefined && !geminiDraft, ...diagnostics });
       if (entry === undefined) return saved;
       entry.route = this.route;

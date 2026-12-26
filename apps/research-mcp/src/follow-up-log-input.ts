@@ -16,7 +16,11 @@ export function followUpForLogs(value: unknown) {
           fragments.add(text);
         }
       } else if (item && typeof item === "object") {
-        for (const child of Object.values(item)) pending.push(child);
+        for (const [key, child] of Object.entries(item)) {
+          // A free-form sentence can itself be a malformed field name.
+          if (/\s/u.test(key)) pending.push(key);
+          pending.push(child);
+        }
       }
     }
   }
@@ -53,8 +57,9 @@ export function followUpForLogs(value: unknown) {
   const marker = "[private follow-up material omitted]";
   const needles = [...fragments].sort((a, b) => b.length - a.length);
   function replyForLog(reply: unknown): unknown {
+    if (reply == null) return reply;
     if (overflow) return { omitted: marker };
-    if (!needles.length || reply == null) return reply;
+    if (!needles.length) return reply;
     // A validator or handler can echo rejected input. Remove such exact echoes
     // from the saved copy, including JSON text, not from the client's reply.
     const clean = (text: string) => needles.reduce((current, needle) => needle.length < 8
