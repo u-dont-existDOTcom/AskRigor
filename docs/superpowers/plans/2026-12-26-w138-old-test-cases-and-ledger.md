@@ -28,5 +28,5 @@ Base #813: `c62f8bf445625141f11847d9550945a5efaff126`. Review comparisons: main 
 
 - [x] Port the exact already-accepted ledger patch from #841, preserving its tests and no ledger-row edits.
 - [x] Add four known fictional fixtures and separate grading instructions; exact model-facing inputs, no #667 logic, no live scoring.
-- [ ] Add both owner-regression entries, separating prompts from criteria and preserving the negative/transfer controls. No unrelated owner cases touched.
+- [x] Add both owner-regression entries, separating prompts from criteria and preserving the negative/transfer controls. No unrelated owner cases touched.
 - [ ] Hosted deterministic and PostgreSQL checks at the exact final head, final scope/diff review and DONE on this draft; remove only this task's clean finished HDD worktree after publication.
