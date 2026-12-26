@@ -2007,7 +2007,7 @@ function studiesSection(text: AtlasReaderText): SafeHtml | "" {
   const largest = Math.max(...studies.rows.map((row) => row.people ?? 0));
   const scale = drawn ? studyScale(studies.rows) : undefined;
   const intro = drawn
-    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is the study’s estimate; the line shows values compatible with the study data and its assumptions. A wider range leaves more uncertainty about the size of the effect. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
+    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is the study’s estimate; the line shows the range of effect sizes that fit the data, allowing for chance and assuming the study’s statistical method is right. A wider range leaves more uncertainty about the size of the effect. The line cannot tell you whether the study was biased. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
     : html`Each study the summary names, with its results in words. The results are ${studies.scale}. They aren’t drawn on a scale, because this page doesn’t hold a number for every one of them, and marks for only some would make the others look absent.`;
   return html`<section class="studies" aria-labelledby="studies">
 <h2 id="studies">The studies, side by side</h2>
@@ -2253,7 +2253,8 @@ function changeWords(entry: AtlasChangeEntry): SafeHtml {
     case "published":
       return html`Published`;
     case "accepted":
-      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
+      return entry.labelAfter === "lead" && atlasReaderLayout.getStore() !== true
+        ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
     case "edited":
       return html`Wording edited by supervisors`;
     case "corrected":
@@ -2444,7 +2445,7 @@ using the form below.</p>${view.researchRequests?html`<p>The same form deletes y
 ${view.researchPrivacy}
 ${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
 <h2 id="conversation-learning">Learning from conversations</h2>
-<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send the name of an existing protocol rule (or no rule) and why the rule did not prevent the gap: no rule, not selected, selected but not received, received but not followed, or unknown. The contribution uses fixed choices only, not words from your chat. The totals have no account link or set expiry and cannot be removed later by account. A new general lesson is separate: your AI shows you the exact words and asks before sending them for private review. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send the name of an existing protocol rule (or no rule) and why the rule did not prevent the gap: no rule, not selected, selected but not received, received but not followed, or unknown. The contribution uses fixed choices only, not words from your chat. The totals do not say which account contributed and have no set expiry, so AskRigor cannot subtract your contributions when you delete your own votes, comments or reports. A new general lesson is separate: your AI shows you the exact words and asks before sending them for private review. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
 <form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
 <input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
 ${view.conversationLearning.revision === undefined ? "" : html`<input type="hidden" name="revision" value="${view.conversationLearning.revision}">`}
