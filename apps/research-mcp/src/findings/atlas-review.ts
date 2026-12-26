@@ -26,11 +26,16 @@ import {
   ATLAS_SUBJECT_MAX_CHARACTERS,
   ATLAS_SUBJECT_TYPES,
   ATLAS_VERIFIED_BASES,
+  atlasRecordEvidenceLabel,
+  atlasRecordLocatorLabel,
+  hasReadAtlasRecord,
+  type CheckedAtlasRecordCitation,
   AtlasPublicationError,
   AtlasReviewError,
   HELD_YOUTUBE_FINDING_BASES,
   HELD_YOUTUBE_FINDING_TAGS,
   atlasLabelOf,
+  hasAtlasBasis,
   atlasNumbersSchema,
   atlasQuestionUse,
   atlasSearchWithoutQuery,
@@ -75,6 +80,8 @@ import {
   type PreparedAtlasFindingIntent,
   withoutFormatCharacters,
 } from "@askrigor/evidence-repository";
+import { ATLAS_CLAIM_SOURCE_ACTIONS, reviewClaimSource, type ClaimSourceInput, type ClaimSourceHistory,
+  type ClaimSourceReviewDependencies } from "../atlas/claim-source-review.js";
 import type { CrossrefConfig, PubmedConfig } from "@askrigor/sources";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, type PublicationIntegrityAssessment } from "@askrigor/contracts";
@@ -174,7 +181,7 @@ import {
   type AtlasLinkState,
 } from "./acceptance-checks.js";
 import { forgetCard, type CardForgetReport } from "./atlas-forget.js";
-import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, topicKeyText, type StoredFinding } from "./card.js";
+import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, recordTextsForScreen, topicKeyText, type StoredFinding } from "./card.js";
 import {
   decisionDate,
   findingsCardNumber,
@@ -256,6 +263,7 @@ export const ATLAS_REVIEW_ACTIONS = [
   ...ATLAS_DOSSIER_ACTIONS,
   // Atlas Release B (Fable's recheck): the owner's notices on claims about named people.
   ...ATLAS_PERSON_NOTICE_ACTIONS,
+  ...ATLAS_CLAIM_SOURCE_ACTIONS,
 ] as const;
 export type AtlasReviewAction = typeof ATLAS_REVIEW_ACTIONS[number];
 
@@ -522,6 +530,7 @@ export interface AtlasReviewRequest {
   dossierOverrideConflicts?: string[];
   /** Atlas Release B: the owner's notice to acknowledge, from later_inputs.personNotice. */
   personNotice?: number;
+  claimSource?: ClaimSourceInput;
   /** mark_challenge (the owner, 6 Nov 2026): the usual view, its source and the quick-answer verdict, from later_inputs. */
   usual_view?: AtlasChallengeRequest["usual_view"];
   usual_view_source_url?: AtlasChallengeRequest["usual_view_source_url"];
@@ -620,6 +629,9 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   // Atlas Release B: the notice to acknowledge comes in later_inputs.personNotice.
   list_person_notices: [],
   ack_person_notice: [],
+  record_claim_source: [],
+  remove_claim_source: [],
+  list_claim_sources: [],
 };
 
 /**
@@ -1116,6 +1128,7 @@ export interface AtlasReviewResult {
   dossiers?: AtlasDossiers;
   /** Atlas Release B: the owner's open notices on claims about named people, or the one acknowledged. */
   personNotices?: AtlasPersonNotices;
+  claimSources?: ClaimSourceHistory;
 }
 
 // Dependencies ----------------------------------------------------------------------------------------------------------
@@ -1168,6 +1181,7 @@ export interface AtlasReviewDependencies {
   glance?: AtlasGlanceStore;
   /** Atlas Release B: the owner's notices on claims about named people, through the review role's notice functions. */
   personNotices?: AtlasPersonNoticeStore;
+  claimSources?: ClaimSourceReviewDependencies;
   /**
    * The titles and years publish_cards publishes with a card's sources (plan
    * docs/superpowers/plans/2026-11-02-atlas-finding-pages-in-context.md), with the call's provider settings: production
@@ -1340,6 +1354,12 @@ export class AtlasReview {
         case "state_dossier_living_person":
         case "read_dossier_privacy":
           return await this.dossierAction(request.action, request);
+        case "record_claim_source":
+        case "remove_claim_source":
+        case "list_claim_sources":
+          if (request.reviewerRole !== "primary") return errorOf("invalid_request","The main reviewer login is required.");
+          if (this.deps.claimSources === undefined) return errorOf("review_service_unavailable","Claim source review is not configured.");
+          return await reviewClaimSource(this.deps.claimSources,request.action,request.claimSource,this.now());
         case "list_person_notices":
         case "ack_person_notice":
           return await this.personNoticeAction(request.action, request);
@@ -1799,9 +1819,10 @@ export class AtlasReview {
 
     // A dry run of every exact check on an undecided item; the card alone needs no provider.
     const kept = focus?.sources ?? [];
-    const sourceChecks = focus === undefined || decision !== undefined || kept.length === 0
+    const records = focus?.finding?.record_citations;
+    const sourceChecks = focus === undefined || decision !== undefined || (kept.length === 0 && records === undefined)
       ? undefined
-      : await this.checkSources(kept, providers);
+      : await this.checkSources(kept, providers, records);
     const [state, held] = await Promise.all([
       this.deps.reader.readAtlasState({
         wordingKeys: findingItems.map(({ cardWordingKey }) => cardWordingKey),
@@ -1884,8 +1905,9 @@ export class AtlasReview {
       card,
       checks,
       text: `${focus.name} (cardSha256 ${loaded.cardSha256}) would be ${wouldBecomeWords(checks.wouldBecome!, recheckOf ?? null, state)}` +
-        ` (${focus.save === "card" ? "the card's own save" : "a later save"}; bases: ` +
-        `${focus.bases.length === 0 ? "none" : focus.bases.join(", ")}).` +
+        ` (${focus.save === "card" ? "the card's own save" : "a later save"}; ` +
+        `${records?.length ? "receipt bases" : "bases"}: ${focus.bases.length > 0 ? focus.bases.join(", ") : "none"}` +
+        `${records?.length ? hasReadAtlasRecord(records) ? "; matched record passage" : "; no matched record passage" : ""}).` +
         (focus.finding === null ? "" : declared.kind === undefined
           ? "\nDeclared: nothing, as a card saved before the Atlas fields."
           : `\nDeclared: ${fieldsWords(declared, focus.bases)}; numbers: ${focus.finding.numbers?.length ?? 0} two-group ` +
@@ -1893,7 +1915,8 @@ export class AtlasReview {
             `${declared.searchScope === undefined ? "" : `; searches: ${declared.searchScope.map(({ database, query,
               dateRange }) => `${database} "${query}"${dateRange === undefined ? ""
               : ` (${dateRange.start} to ${dateRange.end})`}`).join(", ")}`}.`) +
-        `\n${sourcesSentence(plan)}` +
+        (plan.views.length === 0 && sourceChecks?.recordCitations?.length ? "" : `\n${sourcesSentence(plan)}`) +
+        recordCitationReview(sourceChecks?.recordCitations) +
         // Owner answer 311a: who made the final check's AI readings, before the owner decides.
         (focus.finding !== null && callerMadeAiReadings(focus.record)
           ? "\nAI readings: the app that ran this research made the final check's AI readings; AskRigor's server " +
@@ -2067,9 +2090,10 @@ export class AtlasReview {
     const topicKey = request.topicKey ?? cardTopic?.key;
     const community = item.finding === null ? undefined : communityState({ ...item.finding, sources: kept });
     if (community?.refused === true) problems.push(evidenceProblem(item.name, community));
-    const sourceChecks = item.leadOrigin === "open_lead" || kept.length === 0
+    const records = item.finding?.record_citations;
+    const sourceChecks = item.leadOrigin === "open_lead" || (kept.length === 0 && records === undefined)
       ? undefined
-      : await this.checkSources(kept, providers);
+      : await this.checkSources(kept, providers, records);
     const [state, intents] = await Promise.all([
       this.deps.reader.readAtlasState({
         wordingKeys: [item.cardWordingKey],
@@ -2168,6 +2192,7 @@ export class AtlasReview {
           kind: "recheck",
           publicNumber: recheckOf,
           cardWordingKey: item.cardWordingKey,
+          ...(records === undefined ? {} : { recordCitations: records }),
           // recheckMatch confirmed the stored searches and any existing zero proof.
           verifiedBases: item.bases,
           sources: plan.sources,
@@ -3317,17 +3342,28 @@ export class AtlasReview {
     };
   }
 
-  private checkSources(sources: readonly string[], providers: AtlasProviderConfig): Promise<AtlasSourceChecks> {
+  private checkSources(sources: readonly string[], providers: AtlasProviderConfig,
+    recordCitations?: readonly CheckedAtlasRecordCitation[]): Promise<AtlasSourceChecks> {
     return checkAtlasSources(sources, {
       crossref: providers.crossref,
       pubmed: providers.pubmed,
       now: this.now,
+      ...(recordCitations === undefined ? {} : { recordCitations }),
       ...(this.deps.sourceCheckCache === undefined ? {} : { cache: this.deps.sourceCheckCache }),
     });
   }
 }
 
 // Card items ------------------------------------------------------------------------------------------------------------
+
+function recordCitationReview(records: readonly CheckedAtlasRecordCitation[] | undefined): string {
+  return (records ?? []).map((record) =>
+    `\nRecord ${record.identifier}, ${record.edition_or_version}, ${record.locator}. ` +
+    (record.issuer === undefined ? "" : `Issuer given by the researcher: ${record.issuer}. `) +
+    `${atlasRecordEvidenceLabel(record)} ` +
+    `${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.\nPassage: ${record.passage}\n` +
+    `Claim it is cited for: ${record.claim}`).join("");
+}
 
 function itemRefOf(request: AtlasReviewRequest): ItemRef | undefined {
   if (request.finding !== undefined) return { itemKind: "finding", itemNumber: request.finding };
@@ -3513,6 +3549,9 @@ function contentTexts(content: AtlasVersionContent, extra: Record<string, string
     texts[`numbers[${index}].follow_up`] = entry.follow_up;
   });
   // Atlas phase 3: the subject and each search's query are stored texts too, screened like the rest.
+  content.research?.record_citations?.forEach((record, index) => {
+    Object.assign(texts, Object.fromEntries(recordTextsForScreen(record, `record_citations[${index}]`)));
+  });
   texts.subject = content.subject;
   content.searchScope?.forEach((search, index) => {
     texts[`searchScope[${index}].query`] = search.query;
@@ -3670,6 +3709,9 @@ function intentTexts(payload: unknown): Record<string, string | undefined> {
     case "link":
       return { rationale: intent.rationale };
     case "recheck":
+      intent.recordCitations?.forEach((record, index) => {
+        Object.assign(integrityTexts, Object.fromEntries(recordTextsForScreen(record, `record_citations[${index}]`)));
+      });
       return integrityTexts;
     case "erase":
       return {};
@@ -3706,7 +3748,7 @@ function evidenceProblem(name: string, check: AtlasCommunityCheck) {
   if (check.state === "zero_record_proof_missing") {
     return { code: check.state,
       message: `${name} lacks proof that all declared searches returned zero records. ` +
-        "A new acceptance without a study source requires that proof from the final check." };
+        "A new source-free search finding requires that proof from the final check." };
   }
   return {
     code: "community_only" as const,
@@ -3716,7 +3758,7 @@ function evidenceProblem(name: string, check: AtlasCommunityCheck) {
 }
 
 function communityConfirmation(): string {
-  return "the finding also rested on audited comments, which the Atlas does not store, so only its study sources are " +
+  return "the finding also rested on audited comments, which the Atlas does not store, so only its other eligible sources are " +
     "kept (4a)";
 }
 
@@ -4090,6 +4132,7 @@ function labelsWith(
       findingId: finding.findingId,
       latestStatus: change.invalidate === finding.findingId ? "invalidated" : finding.versions.at(-1)!.status,
       verifiedBases: [...(change.bases?.[finding.findingId] ?? finding.versions.at(-1)!.content.verifiedBases)],
+      recordRead: hasReadAtlasRecord(finding.versions.at(-1)!.content.research?.record_citations),
     })),
     links: [
       ...state.links.map((link) => ({
@@ -4127,7 +4170,7 @@ function linkStateOf(state: AtlasState): AtlasLinkState {
       const latest = finding.versions.at(-1)!;
       return {
         number: finding.publicNumber,
-        entryKind: latest.content.verifiedBases.length === 0 ? "lead" as const : "finding" as const,
+        entryKind: hasAtlasBasis(latest.content) ? "finding" as const : "lead" as const,
         withdrawn: latest.status === "invalidated",
       };
     }),

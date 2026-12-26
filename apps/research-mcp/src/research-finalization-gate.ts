@@ -1267,6 +1267,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
+  droppedCarriedState?: true;
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
@@ -1347,6 +1348,8 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   if (readingShape !== undefined) notes.push(readingShape);
   const parsed = runtime.safeParse(salvaged);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+    ...(parsed.success && normalized.carried_state !== undefined && parsed.data.carried_state === undefined
+      ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
@@ -1563,10 +1566,9 @@ function checkCarriedState(input: FinalizeResearchInput, secret: string, turn: s
   if (input.carried_state !== undefined) {
     const verified = verifyCarriedState(input.carried_state, { secret });
     if (verified.ok) carried = verified.state;
-    else {
-      invalid = true;
-      nextSteps.push(joinRules("carried_state does not verify: pass exactly the carry_forward value from the last final check ", "in this conversation that gave one, or leave carried_state out if none has."));
-    }
+    // The result gives one continuity note below; the answer's advisory notes must not
+    // tell the caller to choose a different token or repeat that instruction.
+    else invalid = true;
   }
   const rejected = new Set((input.rejected_options ?? []).map(optionKey));
   const reopened = new Set((input.reopened ?? []).map(optionKey));
@@ -2145,6 +2147,23 @@ interface VideoAudit {
   // Comments and replies retrieved; zero when comments were disabled or
   // inaccessible, so there is nothing to report.
   records: number;
+}
+
+// Both the structured note and the rendered result give the same choice of state.
+export function carryForwardGuidance(mode: "omitted" | "supplied" | "no_replacement"): string {
+  const provenance = "An AI in the same signed-in chat uses the state returned in this chat, never from another. " +
+    "A client carrying state between requests must verify the signed-in account and conversation match. " +
+    "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified.";
+  if (mode === "omitted") return "If an earlier final check in this conversation returned " +
+    "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+    "finalize_research call, in this turn or a later one. " + provenance +
+    " If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.";
+  if (mode === "supplied") return provenance +
+    " If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state " +
+    "in this conversation's next permitted finalize_research call, in this turn or a later one.";
+  return provenance +
+    " No replacement state was returned. On the next permitted finalize_research call, pass the last verified state " +
+    "from this conversation if there is one; otherwise omit carried_state.";
 }
 
 export function finalizeResearch(
@@ -5775,7 +5794,8 @@ export function finalizeResearch(
         : { status: "note_off", claims: plainAnswer.claims.length, reason: plainAnswerReason("note_off", lastCheck) };
     // The account's setting removes the note only: the plain answer is still compared with the answer.
     if (passed && note && compared !== undefined) {
-      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true) +
+      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true,
+        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true) +
         researchTimeSentence(verified, options.now?.() ?? new Date());
     }
   }
@@ -5928,14 +5948,27 @@ export function finalizeResearch(
   }
   // A carried state that does not verify gets no replacement: the model passes the last good one again.
   // A stopped check is carried as one that did not pass, with every kind it left open, asked for or not.
-  const carry = carriedInvalid ? undefined : buildCarriedState(input, carried, options, {
+  const carry = carriedInvalid || parsed.droppedCarriedState ? undefined : buildCarriedState(input, carried, options, {
     status: status === "stopped" ? "not_ready" : status,
     open: checkRound === undefined ? [...new Set(stepKinds)] : [...new Set(openSteps.map(({ kind }) => kind))],
     caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: givenNotes,
     ...(previousOpen === undefined ? {} : { previousOpen })
   });
-  if (carry === "too_large") output.carry_forward_note = CARRIED_STATE_TOO_LARGE;
-  else if (carry !== undefined) Object.assign(output, carry);
+  // A signature proves the state was issued by AskRigor, not its conversation provenance.
+  const stateInputNote = carriedInvalid || parsed.droppedCarriedState
+    ? "The supplied state did not verify."
+    : input.carried_state !== undefined ? "The supplied state has a valid AskRigor signature."
+    : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
+  const hasReplacement = carry !== undefined && carry !== "too_large";
+  if (stateInputNote !== undefined || carry === "too_large") {
+    output.carry_forward_note = [
+      stateInputNote,
+      carry === "too_large" ? CARRIED_STATE_TOO_LARGE : undefined,
+      carryForwardGuidance(hasReplacement ? (input.carried_state === undefined ? "omitted" : "supplied") : "no_replacement"),
+      "An answer check and a continuation check each report their own result.",
+    ].filter(Boolean).join(" ");
+  }
+  if (hasReplacement) Object.assign(output, carry);
   // Codex's re-review of 17 Nov 2026, finding 7: the ledger's notes, given once every note of the call is, are given
   // once in a turn as the check's own are. settleFindingsLedger leaves out one an earlier check of this turn gave, and
   // gives the carried state again with the ledger's notes among those this turn has given.
@@ -7182,6 +7215,14 @@ function findingsCardCheck(
   // A source that is not an identifier is already unverified above.
   for (const { field, reasonCode } of screenFindingsCard(card)) {
     if (reasonCode === "not_a_source_identifier") continue;
+    if (field.includes(".record_citations[") && field.endsWith(".passage") && reasonCode !== "record_video_link") {
+      problems.push(rule`The privacy check flagged findings_card.${field}. Choose a safe exact excerpt that supports the claim. Do not rewrite the quotation. Resubmit the whole card for checking. If the answer passed, wait until a later answer to resubmit.`);
+      continue;
+    }
+    if (reasonCode === "record_video_link") {
+      problems.push(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is on hold. Choose another exact excerpt that supports the claim without the link. Keep the quotation verbatim. Resubmit the whole card for checking. If the answer passed, wait until a later answer to resubmit.`);
+      continue;
+    }
     problems.push(
       joinRules(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: rewrite it in general `, "terms. The check is automatic and reads English, so if a numeral or an abbreviation tripped it, word that "), "differently (for answer_quote, in the answer too).")
     );
@@ -7215,7 +7256,7 @@ type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
   // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[] }
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[]; namedVideoOpenedFirst?: true }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -7236,15 +7277,24 @@ function registeredPlainAnswer(
   if (forTarget.length === 0) return { status: "other_target" };
   // Research began with the earliest receipt passed here, whatever it was made for: a plain answer written after it,
   // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
-  const began = Math.min(...verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
-    kind !== "protocol_core").map(receiptOrder));
-  const latest = forTarget.filter((receipt) => receiptOrder(receipt) < began)
+  const research = verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
+    kind !== "protocol_core");
+  // The named video is the person's source, not research elsewhere. Only these exact signed reading kinds
+  // qualify and only for the video IDs the candidate registration signed from the person's words.
+  const namedReading = (plain: VerifiedReceipt, receipt: VerifiedReceipt): boolean =>
+    (receipt.kind === "youtube_video_metadata" || receipt.kind === "youtube_video_claims" ||
+      receipt.kind === "youtube_video_pending" || receipt.kind === "youtube_video_unread") &&
+    typeof receipt.claims.video === "string" && list(plain.claims.vids).includes(receipt.claims.video);
+  const latest = forTarget.filter(plain => research.every(receipt =>
+    registrationOrder(plain) < receiptOrder(receipt) || namedReading(plain, receipt)))
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
     ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
+    ...(research.some(receipt => namedReading(latest, receipt) && receiptOrder(receipt) < registrationOrder(latest))
+      ? { namedVideoOpenedFirst: true as const } : {}),
+    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: registrationOrder(latest) }),
     ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
 
@@ -7426,7 +7476,7 @@ function quotations(claims: readonly string[]): string {
  * a text it fetched, which the note then shows ("In the study's abstract, AskRigor found: “Z.”"), and otherwise "The AI
  * says this research confirmed that"; and a note that shows a sentence ends by saying what finding one shows.
  */
-function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false): string {
+function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false): string {
   const numbers = extractUnsignedNumbers(displayedProse(draft).map(visibleText).join("\n"));
   // Array.prototype.sort is stable, so claims with one outcome keep the order registered.
   const checked = compared.filter(({ outcome }) => outcome !== "not_checked")
@@ -7434,8 +7484,10 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   const unchecked = compared.filter(({ outcome, saidChecked }) => outcome === "not_checked" && saidChecked !== true)
     .map(({ claim }) => claim);
   const unbacked = compared.filter(({ saidChecked }) => saidChecked === true).map(({ claim }) => claim);
+  const leadFirst = namedVideoFirst ? "After looking up the video you named, before the rest of the research, the quick answer" :
+    "Without AskRigor, a quick answer would have";
   const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence }, index) => {
-    const lead = index === 0 ? "Without AskRigor, a quick answer would have" : "It would also have";
+    const lead = index === 0 ? leadFirst : namedVideoFirst ? "It also" : "It would also have";
     // Each reaches a passing note only with its checked quote. A confirmed or qualified claim whose figures the
     // checked draft does not show says so, rather than seeming to confirm them (31 Oct).
     const figuresUnchecked = outcome !== "corrected" &&
@@ -7453,7 +7505,7 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
     return `${lead} said: ${quotation(claim)} ${comparisonVerb(outcome, onPaper, ownTextSentence(sentence))}${from}` +
       `${figuresUnchecked ? ", but not its figures" : ""}: ${quotation(quote!)}${shown}`;
   });
-  const opening = "Without AskRigor, a quick answer would have said:";
+  const opening = leadFirst + " said:";
   if (unchecked.length > 0) {
     lines.push(lines.length === 0
       ? `${opening} ${quotations(unchecked)} This research did not check ${unchecked.length === 1 ? "that" : "those points"}.`
@@ -9065,6 +9117,14 @@ interface VerifiedReceipt {
   claims: Record<string, string | string[]>;
   issuedAt: string;
   index: number;
+}
+
+// An accepted own-AI plan signs the order of the unchanged registration it answers.
+// Its own issue order still selects the latest receipt and the own-AI lane.
+function registrationOrder(receipt: VerifiedReceipt): number {
+  const original = text(receipt.claims.original_order);
+  const order = receiptOrder(receipt);
+  return /^\d{1,16}$/u.test(original) && Number(original) <= order ? Number(original) : order;
 }
 
 function receiptOrder(receipt: VerifiedReceipt): number {

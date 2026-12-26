@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import {
   ATLAS_DISAGREEMENTS,
   ATLAS_VERIFIED_BASES,
+  hasReadAtlasRecord,
   hasAtlasSearchOnlyBasis,
+  ATLAS_SEARCH_KIND,
   hasStoredAtlasSearchScope,
   type AtlasLinkRelation,
 } from "@askrigor/evidence-repository";
@@ -75,7 +77,9 @@ export function atlasBasesOf(
   const own = card.card.findings[findingNumber - 1];
   if (own === undefined) return undefined;
   const ownBases = atlasBases(own);
-  if (ownBases.length > 0) return { from: "card", record: card, finding: own, bases: ownBases, entryKind: "finding" };
+  if (ownBases.length > 0 || hasReadAtlasRecord(own.record_citations)) {
+    return { from: "card", record: card, finding: own, bases: ownBases, entryKind: "finding" };
+  }
   const claim = normalizedFindingsText(own.claim);
   const cardSavedAt = Date.parse(card.stamp.saved_at);
   // Newest first by save time, and by later position among saves made at the same time; a save that reads as earlier
@@ -86,7 +90,8 @@ export function atlasBasesOf(
     .sort((left, right) => right.savedAt - left.savedAt || right.index - left.index);
   for (const { record, index } of later) {
     const finding = record.card.findings.find((candidate) =>
-      normalizedFindingsText(candidate.claim) === claim && atlasBases(candidate).length > 0);
+      normalizedFindingsText(candidate.claim) === claim &&
+      (atlasBases(candidate).length > 0 || hasReadAtlasRecord(candidate.record_citations)));
     if (finding !== undefined) {
       const bases = atlasBases(finding);
       return { from: "occurrence", occurrence: index, record, finding, bases, entryKind: "finding" };
@@ -114,9 +119,11 @@ export interface AtlasCommunityCheck {
  * answers 252a and 254a). Pass the sources the accept would keep when the owner keeps fewer than the finding's own.
  */
 export function communityState(
-  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" | "kind" | "direction" | "searches">
+  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" |
+    "record_citations" | "kind" | "direction" | "searches">
 ): AtlasCommunityCheck {
-  if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined)) {
+  if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined) &&
+      !(finding.kind !== ATLAS_SEARCH_KIND && finding.record_citations?.length)) {
     const noComments = (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
       !(finding.verified_bases ?? []).includes("comment_audit");
     const search = { kind: finding.kind, direction: finding.direction,
@@ -168,7 +175,7 @@ export function screenAtlasTexts(
   const problems: AtlasTextProblem[] = [];
   for (const [field, text] of Object.entries(texts)) {
     if (text === undefined) continue;
-    const reasonCode = screenFindingsText(searchQueries.has(field) ? withoutPubMedRecordNumbers(text) : text);
+    const reasonCode = screenFindingsText(searchQueries.has(field) ? withoutPubMedRecordNumbers(text) : text, field);
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
     if (containsCardReference(text)) problems.push({ field, reasonCode: "card_reference" });
   }

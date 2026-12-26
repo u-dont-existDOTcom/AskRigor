@@ -958,8 +958,9 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  // Apply only W36's two approved summary edits to the expected base result. Preserve every other byte and call.
-  function withCheckFitGuidance(result: CallToolResult): CallToolResult {
+  // Apply W36's two summary edits and W38's missing-state wording only to the expected base text.
+  // The actual response, the state that follows the wording and all provider inputs must still match.
+  function withExpectedGuidance(result: CallToolResult): CallToolResult {
     const first = result.content[0];
     if (first?.type !== "text") return result;
     const lines = first.text.split("\n");
@@ -971,6 +972,18 @@ describe("evidence explorer switch and text fallback", () => {
     );
     const pass = lines.indexOf(previousFirstPass);
     if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
+    const oldHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
+      "it carried still holds; otherwise pass this one, in this turn or a later one: ";
+    const updatedHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+      "finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the " +
+      "state returned in this chat, never from another. A client carrying state between requests must verify " +
+      "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
+      "verified state and report that continuity could not be verified. " +
+      "If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.\ncarry_forward: ";
+    const missing = lines.findIndex(line => line.startsWith(oldHint + "cs2~"));
+    if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(oldHint.length);
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
@@ -1157,7 +1170,7 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withExpectedGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(

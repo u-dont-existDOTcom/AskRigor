@@ -256,11 +256,10 @@ describe("AskRigor MCP tools", () => {
   it("prioritizes reciprocal access before the adaptive research workflow", () => {
     const criticalInstructions = SERVER_INSTRUCTIONS.slice(0, 512);
 
-    expect(criticalInstructions).toContain("manage_research_access");
+    expect(criticalInstructions.startsWith("Urgent action first. Before research, call manage_research_access action inspect")).toBe(true);
     // The owner's call record of 11 Nov 2026: ChatGPT inspected in 9 of 9 runs and registered the plain answer in 8, but
     // called plan_research in none, so the opening names the step.
-    expect(criticalInstructions).toContain("register the plain answer, screen briefly, then call action plan_research " +
-      "before deep reading; follow results.");
+    expect(criticalInstructions).toContain("register the plain answer, read the supplied source or clarify ambiguity if needed, then screen and call action plan_research; follow results.");
     expect(criticalInstructions).toContain("explicitly accept free contributor mode");
     expect(criticalInstructions).toContain("never infer consent");
     // Moved past the first 512 for that step (12 Nov 2026): the proposals' privacy list repeats
@@ -1075,6 +1074,23 @@ describe("AskRigor MCP tools", () => {
       expect(verifyResearchReceipt(permit, {
         secret: "mcp-continuation-secret-value-32-bytes"
       })).toMatchObject({ ok: true, kind: "finalization", claims: { status: "ready_with_limits" } });
+
+      const state = (declined.structuredContent as { carry_forward?: string }).carry_forward;
+      expect(state).toEqual(expect.any(String));
+      const continuation = await client.callTool({
+        name: "finalize_research",
+        arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
+      });
+      expect(continuation.isError).not.toBe(true);
+      const continuity = "The supplied state has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.";
+      expect(continuation.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        carry_forward: expect.any(String),
+        carry_forward_note: continuity
+      });
+      const shown = continuation.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
+      expect(shown).toContain(continuity);
+      expect(shown).toContain("carry_forward: cs2~");
 
       // The server knows the canonical protocols' rule names, so an answer
       // that shows one goes back, as the option A rerun's did.

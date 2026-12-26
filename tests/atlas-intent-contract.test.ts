@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
+import { applyAtlasIntentWith } from "../packages/evidence-repository/src/atlas-postgres.js";
 import { promoteAtlasFindings } from "../apps/research-mcp/src/living-evidence-admin.js";
 
 import {
@@ -12,10 +13,14 @@ import {
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPromotionStore,
   InMemoryAtlasReviewStore,
+  atlasErasedIntentPayload,
+  atlasRecheckIntentSchema,
   atlasPromotionFailureCode,
   atlasPromotionReceiptSchema,
   deterministicUuid,
   prepareAtlasFindingIntent,
+  recheckedAtlasRecords,
+  type CheckedAtlasRecordCitation,
   sha256,
   stableJson,
   type AtlasPromotionStore,
@@ -97,6 +102,90 @@ const EVERY_KIND = {
 } as const;
 
 describe("Atlas intent payloads", () => {
+  it.each([true, false])("passes the record match to the SQL claim writer with a query stand-in (matched %s)", async (matched) => {
+    const evidence = matched ? { passage: "found", edition_as_stated_on_page: false, locator_matches_section: false,
+      receipt: { receipt_sha256: "a".repeat(64), page_digest: "c".repeat(16), text_digest: "b".repeat(32) } }
+      : { passage: "unread" };
+    const prepared = prepareAtlasFindingIntent(accept({
+      ...(matched ? {} : { entryKind: "lead", leadOrigin: "unverified_finding" }),
+      sources: [],
+      content: content("The reading room opened in spring.", { numbers: [], tags: [], verifiedBases: [],
+        research: { record_citations: [{ kind: "archival_record", identifier: "Cedar Register", locator: "Page 2",
+          edition_or_version: "First edition", passage: "The reading room opened in May.",
+          claim: "The reading room opened in spring.", evidence }] } }),
+    }));
+    expect(() => prepareAtlasFindingIntent(accept({
+      sources: [], content: content("The reading room search returned nothing.", {
+        kind: "nothing_found", subject: "Zentarine", subjectType: "supplement", direction: "descriptive",
+        searchScope: [{ database: "pubmed", query: "synthetic model" }], numbers: [],
+        tags: ["documented_absence"], verifiedBases: ["bounded_absence"],
+        research: { record_citations: [{ kind: "archival_record", identifier: "Cedar Register", locator: "Page 2",
+          edition_or_version: "First edition", passage: "The reading room opened in May.",
+          claim: "The reading room opened in spring.", evidence }] },
+      }),
+    }))).toThrow("missing proof of a zero-record search");
+    const capabilities: unknown[] = [];
+    const client = { async query(sql: string, params: unknown[] = []) {
+      if (sql.includes("INSERT INTO claim_versions")) capabilities.push(params[5]);
+      return { rows: [], rowCount: 0 };
+    } } as unknown as Parameters<typeof applyAtlasIntentWith>[0];
+    const now = "2026-12-20T00:00:00.000Z";
+    await applyAtlasIntentWith(client, {
+      intentId: deterministicUuid("record-sql"), intentKind: "accept", publicNumber: "F-1001",
+      payload: prepared.payload, payloadSha256: prepared.payloadSha256, createdAt: now,
+    }, now);
+    expect(capabilities).toEqual([matched ? "can_support" : "uncertain"]);
+  });
+
+  it("uses one slot per citation and keeps the newest match ahead of unread or changed pages", () => {
+    const record = (identifier: string, digit: string): CheckedAtlasRecordCitation => ({
+      kind: "archival_record", identifier, locator: "Entry for May", edition_or_version: "First edition",
+      passage: "The west room opened in May.", claim: "The room opened in spring.",
+      evidence: { passage: "found", edition_as_stated_on_page: false, locator_matches_section: false,
+        receipt: { receipt_sha256: digit.repeat(64), page_digest: "c".repeat(16), text_digest: "a".repeat(32) } },
+    });
+    const cedar = record("Cedar", "1");
+    const fresh = record("Cedar", "2");
+    const birch = record("Birch", "3");
+    const pine = record("Pine", "4");
+    const elm = record("Elm", "5");
+    const unread: CheckedAtlasRecordCitation = { ...cedar, evidence: { passage: "unread" } };
+    const willow: CheckedAtlasRecordCitation = { ...unread, identifier: "Willow" };
+    const changed: CheckedAtlasRecordCitation = { ...cedar, evidence: { passage: "page_changed",
+      receipt: { receipt_sha256: "d".repeat(64), page_digest: "e".repeat(16), text_digest: "b".repeat(32) } } };
+    expect(recheckedAtlasRecords([cedar, birch, pine], [willow, fresh])).toEqual([fresh, birch, pine]);
+    expect(recheckedAtlasRecords([cedar, birch, pine], [elm, willow])).toEqual([elm, cedar, birch]);
+    expect(recheckedAtlasRecords([cedar], [changed])).toEqual([cedar]);
+    expect(recheckedAtlasRecords([cedar, birch], [changed, unread, willow])).toEqual([cedar, birch, willow]);
+    expect(recheckedAtlasRecords([unread, willow], [fresh, fresh])).toEqual([fresh, willow]);
+    const laterEdition = { ...fresh, edition_or_version: "Second edition" };
+    const otherPassage = { ...fresh, passage: "The new wing opened on the first of May." };
+    expect(recheckedAtlasRecords([cedar], [laterEdition, otherPassage])).toEqual([laterEdition, otherPassage, cedar]);
+    expect(recheckedAtlasRecords([willow], [unread])).toEqual([unread, willow]);
+  });
+
+  it("erases a recheck's record citations with the earlier intent text for the same finding", () => {
+    const payload = atlasRecheckIntentSchema.parse({ ...EVERY_KIND.recheck, recordCitations: [{
+      kind: "archival_record", identifier: "Invented Cedar Archive", locator: "Entry for May",
+      edition_or_version: "Second edition", passage: "The west room opened in May.",
+      claim: "The room opened in spring.", evidence: { passage: "unread" },
+    }] });
+    for (const scope of ["all_versions", "earlier_versions"] as const) {
+      const erasure = { publicNumber: payload.publicNumber, scope, version: 2, questionErased: false };
+      for (const status of ["COMPLETED", "FAILED"] as const) {
+        const prior = { publicNumber: payload.publicNumber, payload, status };
+        expect(atlasErasedIntentPayload(prior, { ...erasure, publicNumber: "F-1002" })).toBeUndefined();
+        const result = atlasErasedIntentPayload(prior, erasure);
+        expect(result).toBeDefined();
+        expect(result).not.toHaveProperty("recordCitations");
+        expect(result).toMatchObject({ kind: "recheck", publicNumber: payload.publicNumber,
+          verifiedBases: payload.verifiedBases, researchCheckedOn: payload.researchCheckedOn });
+        expect(JSON.stringify(result)).not.toContain("west room");
+        expect(atlasRecheckIntentSchema.safeParse(result).success).toBe(true);
+      }
+    }
+  });
+
   it("parses each intent kind and hashes it with stableJson", () => {
     for (const [kind, payload] of Object.entries(EVERY_KIND)) {
       const prepared = prepareAtlasFindingIntent(payload);

@@ -216,7 +216,7 @@ import type {
   UnsavedCardInput,
   UnsavedCardResult,
 } from "./findings/service.js";
-import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
+import { findingsKeptLine, KEPT_FOR_REVIEW, needsSafeRecordExcerpt, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
 import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
@@ -338,6 +338,7 @@ import {
 } from "./news/pubmed-fallback.js";
 import type { AtlasNewsOptions } from "./news/runtime.js";
 import { stageNewsCard } from "./news/staging.js";
+import { RECORD_CITATION_GUIDANCE } from "./findings/record-citations.js";
 import { lookUpNewsPages, onNewsPage, type NewsLineLookup } from "./news/web-page.js";
 import { atlasReportDoorFromEnv } from "./atlas/report-door.js";
 import {
@@ -388,6 +389,7 @@ import {
   FINALIZE_RESEARCH_CONTRACT,
   FINALIZE_RESEARCH_SHAPES_DESCRIPTION,
   finalizeResearch,
+  carryForwardGuidance,
   protocolNamesFrom,
   finalizeResearchConnectorInputSchema,
   finalizeResearchInputSchema,
@@ -441,7 +443,7 @@ import {
   issueResearchReceipt,
   pageKey,
   plainAnswerAccountBinding,
-  receiptText,
+  receiptText, receiptIssueOrder,
   researchMapAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -2739,12 +2741,18 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
-              ? { target, issuedAt: verified.issued_at,
+              ? { target, issuedAt: verified.issued_at, issueOrder: receiptIssueOrder(verified),
+                ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
+                  { originalOrder: Number(verified.claims.original_order) } : {}),
+                ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -3638,7 +3646,8 @@ function defineResearchOperations(
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
       const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
-        checkedInput !== undefined ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
+        checkedInput !== undefined && !needsSafeRecordExcerpt(checkedInput.findings_card ?? parsed.droppedCard)
+          ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
       if (unsaved !== undefined) {
         const kept = await withinDeadline((options.findingsKeep ?? keepUnsavedFindingsCard)({
@@ -3997,6 +4006,9 @@ function defineResearchOperations(
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
+          (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
+            ? `\n${passing && !researchPending && cardReminder === undefined
+              ? "For a later answer, use these fields when preparing a findings card. " : ""}${RECORD_CITATION_GUIDANCE}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -4045,15 +4057,11 @@ function defineResearchOperations(
                 ? ""
                 : `; not saved: ${analyses.not_saved.map(({ reason, count }) => `${count} (${reason})`).join(", ")}`) +
               ".") +
-          (result.carry_forward === undefined
-            ? (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`)
-            // A turn's first call without the conversation's state: in the 30 Oct rerun 10 of 13 later turns began
-            // so, and their next calls passed back this call's fresh state, so the earlier turns' state was lost.
-            : checkedInput !== undefined && checkedInput.carried_state === undefined && checkedInput.round_token === undefined
-              ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
-                "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
-                `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`
-              : `\nPass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
+          (result.carry_forward_note !== undefined
+            ? `\n${result.carry_forward_note}`
+            : result.carry_forward === undefined ? ""
+              : "\nThis call passed no carried_state. " + carryForwardGuidance("omitted")) +
+          (result.carry_forward === undefined ? "" : `\ncarry_forward: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov

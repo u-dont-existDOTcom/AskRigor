@@ -470,6 +470,7 @@ export function researchBehindProblems(
       backing?: readonly FindingBacking[] | undefined;
       numbers?: ReadonlyArray<{ source?: string | undefined }> | undefined;
       forum_signal?: ForumSignal | undefined;
+      record_citations?: readonly unknown[] | undefined;
     }>;
   },
   context: ResearchBehindContext,
@@ -507,9 +508,9 @@ export function researchBehindProblems(
               "verified complete zero-record literature_search receipt for its exact database, query and date range. " +
               "Repeat those searches if necessary; do not cite an unrelated paper.");
           }
-        } else {
+        } else if (finding.record_citations === undefined) {
           problems.push(`${at}.sources is empty: cite a key source, or, for a finding that rests on what people ` +
-            "report, give its forum_signal.");
+            "report, give its forum_signal. For a report, book or archival record, supply record_citations instead.");
         }
       }
       return;

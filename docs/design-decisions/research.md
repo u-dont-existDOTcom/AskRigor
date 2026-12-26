@@ -4,7 +4,9 @@
 
 **Keep the meaning of a figure in the findings card.**
 
-Owner answer 573a (24 December 2026): add the nine approved lines to `FindingsCardForAPerson` in HRP 20.6.58. When uptake, stopping or switching matters, the claim gives the result for everyone, the share and stopping because of harm where applicable, and a source-supported estimate for participants only where its method preserves chance assignment, with its assumptions. Adjusted comparisons of selected participants may be explained in the answer, not put in the claim. For claims of similar or no effect, give both sides of the range and the study’s pre-set margin if it has one, or say when the source supplies no range. These instructions apply by meaning, regardless of language; neither adds anything when inapplicable. They are model-facing wording only: no new tool input, server-side word list or final-check change.
+Owner answer 573a (24 December 2026): add the nine approved lines to `FindingsCardForAPerson` in HRP 20.6.58. When uptake, stopping or switching matters, the claim gives the result for everyone, the share and stopping because of harm where applicable, and a source-supported estimate for participants only where its method preserves chance assignment, with its assumptions. In such a trial, adjusted comparisons of selected participants may be explained in the answer, not put in the claim. For claims of similar or no effect, give both sides of the range and the study’s pre-set margin if it has one, or say when the source supplies no range. These instructions apply by meaning, regardless of language; neither adds anything when inapplicable. They are model-facing wording only: no new tool input, server-side word list or final-check change.
+
+Owner answer 577 (3a, 25 December 2026): HRP 20.6.59 adds “In such a trial,” to the comparison sentence. This confines that exclusion to the trials it describes, rather than dropping useful figures from a study that is not a trial. Everything else in the rule stays.
 
 <a id="question-specific-instruction-delivery"></a>
 
@@ -54,6 +56,24 @@ Decided on 10 December 2026 (491a and 496a). The owner approved the first wordin
 
 **Trial optional maps of analytical choices inside existing audits.**\
 Memo 17 in the separate unmerged draft #640 proposed recording the choices behind different estimates. The draft uses `later_inputs.audit` for study maps and the ordinary top-level review audit beside `later_inputs.review_decision_map` for review maps, without expanding the tool list. A map records declared judgments and sources, without a robustness score or a new blocking check. The owner approved a draft and a comparison of answers on 8 Dec 2026. Release remains open.
+
+<a id="atlas-record-citations"></a>
+
+**Atlas findings can cite a report, book or archival record with a passage and an evidence label.**\
+The finding gives the source’s identifier, edition or version, locator, passage and the claim it is cited for. AskRigor can match the passage against the unchanged text of a public page its reader signed. An issuer, edition or locator that cannot be checked can still be supplied with its limits visible. These checks govern the card only. The privacy screen runs before storage, and a finding with a record citation goes public after the owner accepts it. · Decided: 2 Dec 2026. See [the plan](../superpowers/plans/2026-12-02-atlas-verified-record-citations.md).
+
+The record passage check also accepts complete consecutive lines, or a passage starting at a line boundary and ending at a sentence boundary, independently of a heading’s name or language. A reader’s line break may be a wrap, so a match alone does not establish the context or meaning of the words. A cut final line is not treated as complete. The public label reports the absence of a whole-line or whole-sentence match, not the absence of the words themselves. The separate paper and news checks keep their whole-sentence rules.
+
+Owner decision 464a, 3 Dec 2026. Keep the existing record-citation behavior. The edition match is textual, not semantic: an edition of a bare year can match a line containing that year alone (or followed by a period). A found passage can support a finding labelled “Edition or version unverified” and “Issuer and record identity unverified”. The finding stays private until the owner accepts it.
+
+On 20 December 2026 the owner chose to hold the whole card if a retained record field contains a YouTube link. Ask for an exact passage that supports the same claim without the link, then check the whole card again. Saving the other findings immediately would leave an incomplete card. Removing an address from inside a quotation would change the evidence. The separate rule for a video the person named still applies only to its signed link.
+
+When a recheck brings the total above three distinct record citations, the current finding shows passages AskRigor matched first. Within each group, the new submission comes before the earlier version. Ties in one submission follow the order supplied. A new receipt for the same citation does not take a second place. In the current implementation a prior found passage wins over a newer page-changed or unread result even when there is room for both, because they are the same citation; the saved historical match remains, not a claim that the page still matches today. The choice of showing the later state instead is reserved for the release decision. Distinct editions, locators and passages can still be cited separately. This keeps three unread records from displacing the only match. A match shows what the source said. It does not establish that the claim is true. Decided 20 December 2026.
+
+<a id="confidential-support-comparison"></a>
+
+**Compare confidentiality by jurisdiction, role and setting.**\
+For each equivalent setting, check confidentiality, compelled testimony and mandatory reporting separately. Give conclusions conditionally when a material fact is missing. · Decided: 1 Dec 2026.
 
 <a id="later-inputs-and-provenance"></a>
 

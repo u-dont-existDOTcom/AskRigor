@@ -691,7 +691,7 @@ exact UTF-8 chunk transiently and keeps no protocol-loading session record.
 
 ## Research processing and retention
 
-The table describes each tool's own processing. Two separate account choices can also preserve the arguments and returned result of an MCP call: the 30-day diagnostic log and the private research record. Statements below about request-local processing, receipt contents or provider caches refer to those individual paths. A person who enables the private record can read the content they sent to an MCP tool and what it returned, including receipts and source text, from their account page.
+The table describes each tool's own processing. Two separate account choices can also preserve the arguments and returned result of an MCP research call: the 30-day diagnostic log and the private research record. For new calls of the two owner-only review tools, neither keeps their private contents: the diagnostic log keeps only a known action, if any, with call metadata, and the research record keeps no step. Statements below about request-local processing, receipt contents or provider caches refer to those individual paths. A person who enables the private record can read the content they sent to an MCP tool and what it returned, including receipts and source text, from their account page.
 
 | Location | Data handled | Persistent storage in v0 |
 | --- | --- | --- |
@@ -1028,6 +1028,52 @@ retention and provider-side deletion remain governed by the provider.
 
 ## Findings library
 
+A saved finding’s optional record citations (2 December 2026) keep the report,
+book or archival record’s identifier, edition or version, optional issuer, exact
+locator, quoted passage and the claim it is cited for. The card’s privacy screen
+covers all those text fields before any save. For a public page the existing
+reader signed, the save may reread it and keep the read receipt’s SHA-256 with
+the page and extracted-text digests and the result of the passage match. The
+card excludes the submitted page URL, raw read receipt and complete page text.
+Keeping the submitted address would expand retained data to raw locators, which
+can contain identifiers or tracking parameters. The digests bind the private
+check but are not a publicly usable link, so a public reader cannot independently
+open the exact page from this citation. Any change to retention or display of
+the address awaits the owner’s release decision.
+Separately enabled private call logs and research records can include tool
+arguments and results under their own retention settings.
+
+If a retained record field contains a YouTube link, the whole save waits. No partial
+copy goes to the private review queue. The researcher must supply a safe
+exact excerpt and submit the whole card again. A signed link to a video the
+person named belongs in its separate field. Other rejected cards can still
+go to private review with their record citations omitted. Only accepted findings expose
+these fields in the public Atlas, including when automatic showing is enabled.
+A book identifier written as ISBN followed by a hyphenated ISBN-10 or ISBN-13
+with a valid check digit is screened as a book identifier. The original
+identifier is kept. A phone number alongside it still fails the screen.
+On save and during review, the Atlas contact check also looks for email
+addresses, messaging handles and phone numbers in retained citation text.
+It recognises full-width digits. Repeating the same citation with another
+read receipt takes one place on the accepted finding. The original private
+card retains the submissions.
+
+A recheck can leave up to three distinct citations on the current version.
+Matched passages come first, with newer submissions first within each group.
+The review request can contain citations the current version does not show.
+Erasing the research behind a finding removes its record citations, including
+those in earlier recheck requests. Forgetting the original card is separate.
+
+A record citation checks whether the stated passage appeared in the material
+read; it does not certify that the passage supports the claim. The separate
+claim-source records for named-person sentences are bound to a publication,
+sentence and current evidence digest, subject to their own reviewer decisions,
+disputes, removals and expiry. A matched passage never creates one of those
+records or verifies the named-person claim. Record citation fields pass the
+same person-claim display check as the rest of the finding. A reader sees a
+warning if citation text was marked or omitted; the stored passage and its
+match are unchanged.
+
 Owner decisions Q9 to Q11 (2026-09-30): free AskRigor use is reciprocal, so what
 AskRigor learns from free research is saved. When `finalize_research` checks a
 free contributor account's answer, the server saves that answer's checked
@@ -1146,7 +1192,7 @@ What the model sends, and when:
   contributor's answer needs: the question in general terms (at most 300
   characters), what a quick ordinary answer would say (400), one to five
   findings, each with a claim (500), certainty, whom it applies to (300), one
-  sentence copied from the answer (`answer_quote`), one to ten source
+  sentence copied from the answer (`answer_quote`), up to ten source
   identifiers (DOI, PMID, PMCID or YouTube video id; no tool verifies an NCT id
   yet, so a trial is cited through its paper), why the usual answer misses it
   (300), allowlisted tags and what would change it (300), whom the findings
@@ -1241,7 +1287,8 @@ What the model sends, and when:
   one-liner, a way it could work in the AI's words, how studies relate to the
   reports, one of HRP's four relationships, and with `outcome_mismatch` what
   the studies measured instead, at most 300 characters each). A finding may
-  give no source when it rests on its forum signal alone. The final check
+  leave the source list empty when it gives a record citation or rests on its
+  forum signal alone. The final check
   checks only what is exact: a line's source is one of the finding's key
   sources, and a figure's one of its sources; each thread is a web link, not
   YouTube, given once, and read in that call (a verified `forum_thread_read`
@@ -2462,6 +2509,21 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   `atlas_person_changes` (the public history: subject, state, date; no words, no names) is the reader's, for the changes
   page. `atlas_person_owner_notices` (kind, subject, dispute number, a class such as `refusal:cyber`, delivery and
   acknowledgement times) is refused to the reader.
+- **Reviewer-checked claim sources (migration 0083, owner 578b).** `atlas_claim_sources` holds a P-number,
+  sentence key (not its exact words), reading label/kind/folded names, evidence key, fixed source names and HTTPS links,
+  server date and any end date/reason. The pages' reader can read these; the note does not change the verdict.
+  `atlas_claim_source_details` holds the reviewer's exact confirming words, their place and exact part of the sentence,
+  linked by record number; the public reader cannot SELECT it. Only the main reviewer uses the three review functions;
+  no provider or model call. Replacement/removal retains history, identical input keeps the first date.
+  A removal anywhere or a stored dispute of a person's sentence ends the record in the same transaction. An erased
+  publication deletes both tables' rows, even ended records, and cannot get another record. The dispute retention job
+  deletes the private confirming details and empties the folded names 90 days after a record ends, leaving its other
+  history and all active records untouched. New owner-review calls do not preserve these details in either
+  account call record or in the daily research-record copy: only a known action and call metadata can enter
+  the full log. Previously recorded review steps and diagnostic rows are unchanged and follow their earlier
+  retention and deletion rules; an existing research-record copy can therefore outlast the 90-day purge.
+  A claim about a person stays unverified, out of search
+  engines and out of lookup even if a page names the source; the source note is only for eligible main text fields.
 - **The owner's notices.** Each notice (a legal letter or data request, a refusal, a parked finding, a claim taken off
   or disputed on a finding the owner checked) stays in `atlas_person_owner_notices` until the owner acknowledges it.
   Nothing is sent anywhere: the review tool's `list_person_notices` (under the owner's login) lists the open ones for
@@ -2541,6 +2603,13 @@ out of the panel field. The preview adds no requests to outside providers and st
   assessor and the automated Gemini scout are also MCP tools; on MCP they sit
   behind the same research-access guard as the other research tools, and the
   assessor accepts videos without transcripts because MCP has no transcript tool.
+- Request limits on the MCP endpoints are counted in process memory only: a
+  signed-in account's requests under its OAuth subject (600 a minute), and
+  requests without an accepted sign-in under the address they come from (60 a
+  minute). Each count is a number and a time, for at most 10,000 accounts and
+  10,000 addresses. Each later request drops the oldest count once it has been
+  idle for five minutes, and a restart drops all. Neither is stored, logged or
+  sent.
 - The MCP `audit_youtube_video_community` tool returns its analysis sample as
   compact records: comment id, parent id for a reply, a per-video pseudonymous
   author key (the first 8 hex characters of a SHA-256 over a fixed label, the
@@ -3115,6 +3184,8 @@ The Atlas account preference is **Keep my full call log**. A saved choice takes 
 
 The private research_full_call_log row holds the account's derived HMAC key, a row number, an optional per-call UUID shared with the private research record, when the tool call was received in UTC, its route, coarse app, known tool name or unknown_tool, outcome, fixed error code when available, elapsed milliseconds, the daily cap used for the row, the sign-in fields described above when available, the tool arguments, and the result text and structured content with its error flag for tools other than YouTube tools. For a YouTube tool the log keeps a marker in place of the whole result, including video details, comments, replies and captions. The log also keeps the receipt, research, target and account-bound conversation fingerprints available for grouping the step. Record-only notes and the raw research ID stay out of diagnostic arguments. Both stores replace a YouTube tool’s continuation token with its SHA-256 fingerprint. Signed research receipts in later arguments can carry video and channel IDs and counts, including YouTube’s own comment count. The `cursor` input of the YouTube search and comment tools is YouTube’s own page marker and is kept as sent; it holds no title, name or text. A transport or RPC error can stand in for the tool result. The server does not copy the transport headers, raw OAuth subject, client ID, or bearer into the row and removes the call's known authentication values from content if it sees them. Arguments and results can still hold private details supplied during research. When the last text block is exactly the JSON copy of structured content, the log stores [same as structuredContent] in its place and keeps the structured content. The combined payload is capped at 256 KiB per row with a visible cut marker, plus the fixed metadata. The per-account UTC day cap is 200 for opted-in accounts outside the developer list and 2,000 for developer accounts. The database bounds the cap to 5,000. The reader marks a capped date before its first displayed row, including a notice when the time window starts after that day's last saved call.
 
+For new calls of either owner-only review tool (`review_research_contribution` or `review_evidence_gap_submissions`), the full log keeps its ordinary call metadata when a row is recorded. From the arguments it keeps only a known action from that tool's input enum, if any (the evidence-gap review has no action input); it keeps no result, error-message text, comment, report, name, source details or other supplied text. This applies even if the call is refused or fails, on every route. The ordinary interrupted-call behavior is unchanged. Older diagnostic rows are not rewritten and expire or are deleted under their existing rules.
+
 The runtime role can append under the account's locked preference and expire rows via database functions. The separate error-log reader group can read a requested account and time window in a terminal. The site, public reports and weekly files never show full rows. This table is unlogged and excluded from logical backups. A startup and hourly sweep keeps rows for at most 30 days. Turning the preference off or revoking the account deletes its full rows in the same transaction and stops new ones for that account. Revoking access also clears a saved on choice and preserves a saved off choice. After accepting research access again, an account without a saved choice uses its default. An ordinary account must opt in again. The ordinary content-free call record and the anonymous error log keep their own retention rules.
 
 
@@ -3123,6 +3194,8 @@ The runtime role can append under the account's locked preference and expire row
 **Whose record.** An active account's saved preference wins. Without one, recording starts on only for accounts in `ASKRIGOR_DEV_ACCOUNT_KEYS`. A free or paid account outside that list must choose it on its own signed-in Atlas account page. Choosing off pauses new writes and keeps the existing record. A separate confirmed action deletes it. The ordinary-account revoke tool offers a download and asks for confirmation before erasing the record, including a paused record. An access change by an older client or a database operator stops recording and preserves the rows unless the person explicitly confirmed erasure in that transaction. Leaving active status clears an ordinary account’s saved on choice. For a developer account, leaving active status stops recording and preserves the record for private readback or explicit deletion. The 30-day diagnostic preference is independent.
 
 **What is written.** Each finished, attributable MCP tool call carries its account key, UTC time, connector route, app, tool, outcome and arguments, with the same fingerprint in place of a YouTube continuation token. For a YouTube tool the record keeps a marker and any available error code in place of the result. For other tools it keeps the complete result. If the app disconnects or the request closes before a reply, the record keeps the arguments under the same rule and the submitted note and marks the reply as undelivered. A tool that finishes later can update that same step under the same rule. The mark describes what the server observed on the HTTP response. If the app stops waiting but leaves the connection open, the server can finish sending the reply without knowing whether the app used it. A call interrupted before its ordinary result was logged may have no separate full-call-log copy. A step that cannot be written uses the same dated failure count. These fields can include private questions, source texts, paper identifiers, receipts and a submitted draft answer. Known sign-in values are scrubbed using the diagnostic log's rules before hashing or storage. The record takes no HTTP headers, raw sign-in subjects, client IDs, bearer tokens or raw conversation identifiers from the transport. AskRigor sees what your app sends in a tool call. When recording is on, your record can include a plain answer your AI registers before the research or a draft it sends in a research note. Either can be saved even if your AI never runs the final check. AskRigor cannot see your AI's own reasoning, the text it writes between calls, or pages it reads with its own browser. ChatGPT and Claude can explicitly send an optional research note with the next call. Its conclusions, stated reasons, outside links and source descriptions are private account research data. A note can contain personal details. Gemini's tool list, with its final check on, offers a note input (`research_note`) on six tools only: `search_pubmed`, `search_europe_pmc`, `acquire_open_full_text`, `continue_open_full_text`, `validate_study_method_audit` and `validate_review_method_audit` (owner answer 499a). Its other tools, and its list with the final check off, do not advertise one. If a Gemini call supplies one anyway, the account record keeps it. The readable section shows a marked excerpt for a note longer than 8,000 characters. Its complete scrubbed text remains in the arguments.
+
+**Owner review is not research.** On every route, new calls of the two owner-only review tools (`review_research_contribution` and `review_evidence_gap_submissions`), all actions included, produce no research-record step, reply guidance or missing-step notice, even for refused, failed or interrupted calls. The daily research-record export therefore contains no new review-call contents. Previously kept review steps and daily copies are not rewritten or erased by this change; they keep their original retention and deletion rules.
 
 **Grouping.** For ChatGPT and Claude, a recording account’s registration returns a signed research ID bound to that account and registration. The app can return it with other steps, including from a new chat after a download. The ID cannot authorize reading, writing or downloading another account’s data. A conversation hint, when supported, is converted to an account-bound keyed digest and used as a fallback. The step has its own event ID. Registration and the final check supply hashes of receipts issued and accepted, plus a short question title and flags for reaching the check and saving findings. Gemini can supply a server-signed research run. For supported receipts, a verified signed research-target digest and a unique registration link can be saved at write time. An ambiguous target or repeated issuer cannot establish a link by itself. Registration dividers keep their own identity in the ungrouped timeline. The terminal can count recorded steps with a supported conversation hint by app for one account and time window. It prints totals without the digest or source content. Research titles and search or paper summaries are derived for display, never used for matching. Where there is no exact link, the account sees a dated ungrouped step. Group information, including whether a check was reached and findings saved, stays private. Its day and counts are private as well.
 

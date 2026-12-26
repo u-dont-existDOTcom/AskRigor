@@ -205,6 +205,42 @@ describe("Atlas labels through the planner and the in-memory writer", () => {
       polarity === "supports" && capabilityCeiling === (index === 0 ? "can_support" : "uncertain"))).toBe(true);
   });
 
+  it("keeps a matched basis on a new binding, ignores overflow alone and copies the binding on withdrawal", async () => {
+    const store = atlas();
+    const accepted = accept("The reading room opened in May.", { bases: [] });
+    const record = (identifier: string) => ({
+      kind: "archival_record", identifier, edition_or_version: "First issue", locator: "Page 2",
+      passage: accepted.content.wording, claim: accepted.content.wording,
+      evidence: { passage: "found", edition_as_stated_on_page: false, locator_matches_section: false,
+        receipt: { receipt_sha256: sha256(identifier), page_digest: "a".repeat(16), text_digest: "c".repeat(32) } },
+    });
+    const records = ["Cedar", "Birch", "Willow"].map(record);
+    const number = await store.decide({ ...accepted, sources: [],
+      content: { ...accepted.content, research: { record_citations: records } } });
+    for (const cardNumber of [8101, 8102]) {
+      const prepared = prepareAtlasFindingIntent({
+        schema: accepted.schema, kind: "recheck", publicNumber: number, cardWordingKey: accepted.wordingKeys.card,
+        verifiedBases: [], sources: cardNumber === 8101 ? accepted.sources : [],
+        recordCitations: [{ ...record("Elm"), evidence: { passage: "unread" } }],
+        researchCheckedOn: "2026-10-22", madeWith: MADE_WITH,
+      });
+      await store.review.decide({
+        reviewerRole: "primary", cardNumber, itemKind: "finding", itemNumber: 1, decision: "rechecked",
+        cardSha256: sha256(String(cardNumber)), ownerReason: null, decidedAt: store.tick(),
+        intent: { intentId: deterministicUuid("recheck:" + cardNumber), ...prepared }, recheckedPublicNumber: number,
+      });
+      await store.promote();
+      expect(store.versions(number)).toHaveLength(2);
+      expect(store.versions(number)[1]!.content.research?.record_citations).toEqual(records);
+      expect(store.label(number)).toBe("checked");
+    }
+    await store.record({ kind: "withdraw", publicNumber: number, version: 2,
+      note: "Duplicate catalogue entry.", decidedWith: DECIDED_WITH });
+    await store.promote();
+    expect(store.label(number)).toBe("withdrawn");
+    expect(store.state().bindings.map(b => b.capabilityCeiling)).toEqual(["can_support", "can_support"]);
+  });
+
   it("contests both sides of an accepted contradiction, and returns one to checked when the other is withdrawn", async () => {
     const store = atlas();
     const first = await store.decide(accept("Zentarine 20 mg cut relapse in two invented trials."));

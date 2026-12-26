@@ -69,7 +69,7 @@ export const NEWS_PAGE_MILLISECONDS = 7_000;
 const FIELDS_REQUIRED_FIRST: readonly NewsLine["field"][] = ["official_action", "how_much", "who_paid"];
 
 /** A page read again whose text is the one signed, as quotes are looked up in it; or why it can't be. */
-type PageText = { find: Finder; cut: boolean } | "text_changed" | "text_unavailable";
+type PageText = { find: Finder; cut: boolean; lines: string[]; digest: string } | "text_changed" | "text_unavailable";
 
 /**
  * Looks each line up in the page its key source's address was read as, all pages read again at once. A page whose text
@@ -89,7 +89,7 @@ export async function lookUpNewsPages(
   const pages = new Map<string, Promise<PageText>>();
   for (const { page } of requests.filter(({ line }) => !quoteTooShort(lines[line]!.sentence))
     .sort((left, right) => order(left) - order(right))) {
-    if (!pages.has(page.url) && pages.size < NEWS_PAGE_LIMIT) pages.set(page.url, readAgain(page, read, milliseconds));
+    if (!pages.has(page.url) && pages.size < NEWS_PAGE_LIMIT) pages.set(page.url, readSignedWebPage(page, read, milliseconds));
   }
   return await Promise.all(requests.map(async ({ line, page }): Promise<NewsLineLookup> => {
     const { source, sentence } = lines[line]!;
@@ -120,10 +120,10 @@ function openEnded(text: string): string {
 
 /** A page read again, when its text is one the check's reads signed. Never throws, and waits no longer than it may; the
  * read itself may go on after it. */
-async function readAgain(
+export async function readSignedWebPage(
   { url, texts }: NewsWebPage,
-  read: (url: string) => Promise<ForumPage>,
-  milliseconds: number
+  read: (url: string) => Promise<ForumPage> = readForumPage,
+  milliseconds = NEWS_PAGE_MILLISECONDS
 ): Promise<PageText> {
   // Reddit is read by its own reader alone, whose reads sign no page text.
   if (isRedditLink(url)) return "text_unavailable";
@@ -137,9 +137,11 @@ async function readAgain(
       })
     ]);
     if (page?.access_state !== "read" || page.page_text === undefined) return "text_unavailable";
-    if (!texts.includes(forumTextDigest(page.page_text))) return "text_changed";
+    const digest = forumTextDigest(page.page_text);
+    if (!texts.includes(digest)) return "text_changed";
     const cut = page.truncated === true;
-    return { find: quoteFinder(webPageBlocks(cut ? openEnded(page.page_text) : page.page_text), "news"), cut };
+    const text = cut ? openEnded(page.page_text) : page.page_text;
+    return { find: quoteFinder(webPageBlocks(text), "news"), cut, lines: text.split("\n"), digest };
   } catch {
     return "text_unavailable";
   } finally {

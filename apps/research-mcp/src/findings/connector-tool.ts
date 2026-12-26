@@ -48,8 +48,9 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
       );
     case "privacy_rejected":
       return receipt(
-        "Not saved: the privacy check found personal or identifying details in the card. Rewrite it in general " +
-          "terms, check it again with finalize_research and ask the user before saving.",
+        "The privacy check stopped the whole save. Remove personal details from your own words. For a record " +
+          "quotation that cannot be kept, choose a safe exact excerpt without the link or private details. " +
+          "Check the whole card again with finalize_research and ask the user before saving.",
         result,
         true,
       );
