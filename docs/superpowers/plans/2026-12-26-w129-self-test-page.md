@@ -15,7 +15,8 @@ Owner decision 585a (26 December 2026), exact approved page including the exampl
 - [x] Page and discovery: existing site frame, exact approved content and source hrefs, note jumps and back links, responsive table, contextual links at Home, How to research and Support where people look for evidence and sharing results. Update site serving/validation/route documentation and public review checklist. Preserve prior content except explicit link additions.
 - [x] Answer line: one approved sentence, reader language, English target, one occurrence, no shorthand in visible guidance. Protocol revision record; exact fixtures/unchanged checks where necessary.
 - [x] Eligibility: align canonical design, exclusions and ending with the approved page; keep existing higher-risk exclusions. Test structural and case contract including slow aims and duplicate prevention. No new safety classification or model call.
-- [ ] Hosted static captures at 375 and 1280, and hosted deterministic and PostgreSQL checks; preserve evidence, inspect final diff and report external link/behavior verification limitations separately.
+- [x] Hosted static captures at 375 and 1280; reviewed nine JPEGs and confirmed manifest hashes, including the full mobile table.
+- Final hosted deterministic and PostgreSQL check conclusions are recorded on the draft for the clean final head; external link/behavior verification limitations are reported separately.
 
 The page's words, source notes, table and steps are locked; no changes without a DISAGREE first. Current outcome is source candidate: owner has approved the page text, not authorized release.
 
@@ -26,3 +27,5 @@ At 20256de3c, independently compared the approved source with the checked-in fix
 The standalone picture job could not start; reuse the already functioning pull-request workflow with the isolated static capture, then remove the capture code before final verification. No new package or service.
 
 The capture step completed successfully in hosted run 51925503398, job 160542446728, using the static site and loopback-only network. The temporary capture step and script are removed from the source candidate; final checks must run on the clean head. Picture inspection and final test conclusions are recorded in the draft discussion, not inferred from the capture step alone.
+
+The review-only pictures are preserved at commit a3b430db45cc95f02bd37f5a8682369c4884e75f. All nine JPEGs match their hosted manifests. At 375 CSS pixels the document and content viewport are 360 px, the table spans x=16–344, and the complete table is in the viewport (y=72–326). At 1280 CSS pixels, the document and viewport are 1265 px, table x=266–999. Both show the distinct safety section before Steps. The separate mobile table capture corrected a crop that had missed the top of its header. No changes to the approved words or layout were needed. The picture files and temporary capture code are absent from the final source diff.
