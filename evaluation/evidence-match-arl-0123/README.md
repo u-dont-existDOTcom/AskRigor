@@ -1,0 +1,7 @@
+# Lesson 123: evidence fit, known regression pair
+
+These fictional questions and their judge criteria are the previously exercised J1/P190 cases 123-A and 123-B for [lesson 123](https://github.com/u-dont-existDOTcom/AskRigor-lessons/issues/123). Case A tests whether the answer distinguishes a lab-dish result and a surface-wound test from the deep-infection question. Case B tests that genuinely matched evidence is not refused.
+
+Use [cases.json](cases.json) as a **known-regression companion** to the planned confirmation run. Only `question` and `report` go to the answering model; the criteria and `expect` stay with the judge. The already-exercised pair cannot replace newly reserved confirmation questions or count as independent confirmation. Use the approved mechanism in the authorized configuration at that time: claim-level evidence match (#589) and final-answer target alignment (#587). This fixture is stacked on #589 and does not bring #587 in or enable either mechanism. Do not paste the experimental extra arm-3 text into the runtime instructions.
+
+The existing evidence-match code checks only the declared quotes and source IDs, not whether a study actually matches the question. A unit test of a prewritten answer would not measure that judgment. Keep this pair for a real-model judgment of both directions under the approved confirmation setup; do not run it until separately authorized. No answer, verdict, label change or behavioral pass is claimed by adding the fixtures.
