@@ -2079,7 +2079,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return true;
       }
       const addressKey = addressLimitKey(atlasReaderAddress(request, publicHost, dispatchOptions.clientIp, proxySecret));
-      const shared = dispatchOptions.requestLimits;
+      const shared = options.rateLimiter === undefined ? dispatchOptions.requestLimits : undefined;
       let releaseRequest: (() => void) | undefined;
       let releaseAuthentication: (() => void) | undefined;
       try {

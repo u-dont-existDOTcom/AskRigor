@@ -621,6 +621,10 @@ describe("Atlas record citations through private save, owner review and promotio
         evidence: { passage: "not_found", receipt } },
       { ...found, identifier: "Unread register", evidence: { passage: "unread" } },
     ] } });
+    const readerHtml = renderAtlasFinding({...model, readerLayout:true});
+    expect(readerHtml.match(/<section aria-labelledby="record-citations">/gu)).toHaveLength(1);
+    expect(readerHtml).toContain("Reports, books and archival records");
+    expect(readerHtml).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
     const section = html.split('<section aria-labelledby="record-citations">')[1]!.split("</section>")[0]!;
     expect(section).toContain("Reports, books and archival records");
     expect(section).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");

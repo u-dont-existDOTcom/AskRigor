@@ -1482,6 +1482,33 @@ describe("evidence explorer switch and text fallback", () => {
     }
   });
 
+  it("W142 refused comparison keeps the notes and indexes every repair once", async () => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const saved = OFF_CASES.find(({name}) => name === "sentence in later_inputs")!;
+    const input = bindPlainAnswer(saved.call, runtime.account);
+    const result = await runtime.finish(input, "dev");
+    const data = result.structuredContent!;
+    expect(data.status).toBe("not_ready");
+    expect(data.repair_plan).toEqual(missingComparisonPlan);
+    const plan = data.repair_plan as NonNullable<FinalizeResearchOutput["repair_plan"]>;
+    const steps = data.next_steps as string[];
+    const indexed = plan.required.flatMap(entry => entry.next_step_indexes);
+    expect(indexed).toEqual(steps.map((_, index) => index));
+    expect(new Set(steps).size).toBe(steps.length);
+    expect(Array.isArray(data.notes)).toBe(true);
+    if (mainRegister !== undefined) {
+      const old = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+      const before = await old.finish(bindPlainAnswer(saved.call, old.account), "dev");
+      expect(before.structuredContent?.status).toBe("not_ready");
+      expect(before.structuredContent?.next_steps).toEqual(steps);
+      console.log("W142_REFUSAL "+JSON.stringify({base:configuredBase,
+        before:JSON.stringify(before).length,after:JSON.stringify(result).length,
+        oldNotes:before.structuredContent?.notes,notes:data.notes,steps,repair:plan.required}));
+    }
+  });
+
   it.each(OFF_CASES)("returns the same wire result and provider inputs for saved $name", async ({ call }) => {
     const runtime = await connector("/mcp/claude", SAVED_SECRET);
     const baseline = mainRegister === undefined ? undefined : await connector("/mcp/claude", SAVED_SECRET, mainRegister);

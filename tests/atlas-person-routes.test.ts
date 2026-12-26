@@ -835,10 +835,12 @@ describe("W113 summary report", () => {
       expect(first.ok).toBe(true);
       if (!first.ok) throw new Error("record form");
       expect((await person.submitDispute(first.input)).outcome).toBe("queued");
-      const opts = { enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person } };
+      const opts = { enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person }, researchRequests: true };
       await serve({ ...opts, readerPages: true }, async base => {
         const page = await (await fetch(base + path)).text();
         expect(page).toContain(summary.title);
+        expect(page).toContain('href="/atlas/research-requests">Proposed new studies');
+        expect(await (await fetch(base + "/atlas/findings")).text()).toContain(summary.title);
         const form = await (await fetch(base + path + "/person")).text();
         expect(form).toContain('<p>The summary at the top</p>');
         expect(form).toContain('<p>The research record</p>');
@@ -854,6 +856,9 @@ describe("W113 summary report", () => {
         const after = await (await fetch(base + path)).text();
         expect(after).not.toContain(summary.title);
         expect(after).toContain(shared);
+        expect(await (await fetch(base + "/atlas/findings")).text()).not.toContain(summary.title);
+        expect(await (await fetch(base + "/atlas/search?q=r%C3%A9sultats")).text()).not.toContain(summary.title);
+        expect(JSON.stringify(await lookupAtlas({query:"résultats"}, {source, now, readerPages:true}))).not.toContain(summary.title);
       });
       expect(await search(true)).toBe(0);
       expect((await person.listQueue(10)).map(x => [x.sentenceKey, x.outcome])).toEqual([

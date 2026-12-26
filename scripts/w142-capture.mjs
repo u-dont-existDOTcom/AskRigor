@@ -106,7 +106,7 @@ try {
       console.log("W142_PICTURE " + file + " " + (i / 12000) + " " + encoded.slice(i, i + 12000));
   }
   console.log("W142_MANIFEST " + Buffer.from(readFileSync(join(output, "manifest.json"))).toString("base64"));
-  console.log("Captured " + manifest.length + " synthetic page pictures at 375 and 1280 CSS pixels.");
+  console.log("Captured " + manifest.length + " synthetic page pictures at 375 CSS pixels.");
 } finally {
   ws?.close();
   if (chrome.exitCode === null && !launchError) {

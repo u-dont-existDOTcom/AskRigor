@@ -42,8 +42,17 @@ it("keeps exact pinned release-build bytes with reader pages off, except the app
       status: 200, bytes: 7412, sha256: "67ce1d1e9761899b0e1f09aea2b3d33f76617a555b774672e464a9a828989d6f",
     },
     "public /atlas/atlas.css": {
-      status: 200, bytes: 14774, sha256: "711b97d0cd7cf494956e3bf07082bd94743d797edbc367fc11059f0301fc001c",
+      // #850 contains the accepted preference and privacy control CSS.
+      status: 200, bytes: 16179, sha256: "691bef7115d637bc67995d00e7da319c95a8194656a4e761bfc617a0112d6eb7",
     },
+    // #846 approved the request title/instructions and user-count labels; their wording is
+    // asserted independently by atlas-pages.test.ts and atlas-user-counts.test.ts.
+    "public /atlas/research-requests": { status: 200, bytes: 6369, sha256: "8a38105e4ac0c5b4d24b696fb84536a1828bc8e0ecbf3b682686366a6ee196bb" },
+    "public /atlas/users": { status: 200, bytes: 3647, sha256: "f692051d5498feef1f04e8131b26a659c69bc216202e6184e950b92424e3637d" },
+    "public /atlas/users.svg": { status: 200, bytes: 620, sha256: "697d25c4b2b39954ed0db4262e8f28878730db8bd30b77e847d05806bbf03392" },
+    // #850 adds five empty newlines for the disabled preference/privacy/learning slots;
+    // no control or text is surfaced by those empty slots.
+    "signed-in /atlas/account": { status: 200, bytes: 7999, sha256: "f9328b3ff08c16072c58a16228d2395fdff76f3c509a961921ec98c2b13efb5d" },
   });
 });
 

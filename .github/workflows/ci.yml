@@ -98,8 +98,9 @@ jobs:
           W142_PROBE_OUTPUT: /tmp/w142-joined.json
           ASKRIGOR_EXPLORER_BASE: ""
         run: |
-          npx --no-install vitest run tests/w142-probe.test.ts tests/atlas-account-preferences.test.ts tests/account-rate-limit.test.ts tests/atlas-pages.test.ts tests/atlas-reader-refresh.test.ts tests/atlas-release-a-reach.test.ts tests/living-evidence-production-deployment.test.ts tests/release-packet.test.ts tests/w122-privacy-preservation.test.ts tests/atlas-claim-sources.test.ts tests/atlas-reader-pages.test.ts tests/finalization-repairs.test.ts
+          npx --no-install vitest run tests/w142-probe.test.ts tests/atlas-account-preferences.test.ts tests/account-rate-limit.test.ts tests/atlas-pages.test.ts tests/atlas-reader-refresh.test.ts tests/atlas-release-a-reach.test.ts tests/living-evidence-production-deployment.test.ts tests/release-packet.test.ts tests/w122-privacy-preservation.test.ts tests/atlas-claim-sources.test.ts tests/atlas-reader-pages.test.ts tests/atlas-person-routes.test.ts tests/atlas-review-tool.test.ts tests/finalization-repairs.test.ts
       - name: Compare identical provider-free fixtures against exact #813
+        if: always()
         run: |
           base=c62f8bf445625141f11847d9550945a5efaff126
           git worktree add --detach "$RUNNER_TEMP/w142-base" "$base"
@@ -109,3 +110,8 @@ jobs:
           npm run typecheck
           W142_PROBE_OUTPUT=/tmp/w142-base.json W142_BASE_ONLY=1 npx --no-install vitest run tests/w142-probe.test.ts
           node -e 'const fs=require("node:fs"),a=JSON.parse(fs.readFileSync("/tmp/w142-base.json")),b=JSON.parse(fs.readFileSync("/tmp/w142-joined.json")); console.log("W142_COMPARE "+JSON.stringify({base:a.off,joined:b.off,compared:Object.keys(a.snapshots).length,different:Object.keys(a.snapshots).filter(k=>JSON.stringify(a.snapshots[k])!==JSON.stringify(b.snapshots[k]))}));'
+      - name: Joint refused-result evidence against #850
+        if: always()
+        env:
+          ASKRIGOR_EXPLORER_BASE: 8e7a64f47684416e87d0fa68ff975b3a604a077b
+        run: npx --no-install vitest run tests/final-check-panel.test.ts -t 'W142 refused comparison'

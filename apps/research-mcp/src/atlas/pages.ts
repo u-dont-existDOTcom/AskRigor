@@ -376,8 +376,8 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 <header class="site-header${readerHeader ? " reader-header" : ""}"><div class="shell masthead">
 <a class="brand" href="/atlas">AskRigor Atlas</a>
 ${navigation(true)}
-${searchForm("atlas-header-query")}
-${readerHeader || frame.current === "search" ? "" : html`<p>This searches findings already in the Atlas. To research a new question, <a href="${CANONICAL_ORIGIN}/add">add AskRigor to your AI</a>.</p>`}
+${searchForm("atlas-header-query")}${readerHeader && frame.current !== "search" ? "" : html`
+${frame.current === "search" ? "" : html`<p>This searches findings already in the Atlas. To research a new question, <a href="${CANONICAL_ORIGIN}/add">add AskRigor to your AI</a>.</p>`}`}
 </div>${readerHeader ? html`<div class="shell phone-header">
 <a class="brand" href="/atlas">AskRigor Atlas</a>
 <a class="crisis" href="#help">Crisis help</a>
