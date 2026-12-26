@@ -1,0 +1,69 @@
+{
+  "task": "W146",
+  "scope": "Current exact catalog receipts after optional targeted comment search, with the W134 two-string comparison retained; Gemini off unchanged.",
+  "catalogs": {
+    "mcp": {
+      "todaySha256": "c5ce5c50f4bc58f740756f6f4460d0a062416cca4258d0a62e511d22cd47bfab",
+      "oldCandidateSha256": "881778d251f299c6ccf16b3a6c63faf6b9337f48e57f955b4232f7bea3275183",
+      "newCandidateSha256": "ebc9341450ef13ceece4c338b0379e926ae04a1fabb39ebfa9e2cbb68d3ba974",
+      "todayVersion": "c5ce5c50f4bc58f7",
+      "oldCandidateVersion": "881778d251f299c6",
+      "newCandidateVersion": "ebc9341450ef13ce",
+      "jsonBytes": {
+        "current": 353624,
+        "old": 356775,
+        "new": 356458
+      }
+    },
+    "claude": {
+      "todaySha256": "7de4d73120098faa4eafd54b20ad4ada1e19830ce6a48ccbd8b9bf613431c899",
+      "oldCandidateSha256": "bb7a847c3ca4f8949044d41fa59797d7633b899c224d1201d891ae846be9109f",
+      "newCandidateSha256": "2a6dd3c963d504712d93da0d14ae192a4806adb225dc126371a8310ae10af5c5",
+      "todayVersion": "7de4d73120098faa",
+      "oldCandidateVersion": "bb7a847c3ca4f894",
+      "newCandidateVersion": "2a6dd3c963d50471",
+      "jsonBytes": {
+        "current": 416526,
+        "old": 419677,
+        "new": 419360
+      }
+    },
+    "lean": {
+      "todaySha256": "063766a0a88373df022e4b1b1d013b8b97eba504ea7df59d5536b6b98640541d",
+      "oldCandidateSha256": "393349a8025489154225750d98f1335f10713b40f89e736ded39fde4c80c9086",
+      "newCandidateSha256": "b4805d69bdcff723fe19f4709411ee8c416cba9b760885542fdae1085def2206",
+      "todayVersion": "063766a0a88373df",
+      "oldCandidateVersion": "393349a802548915",
+      "newCandidateVersion": "b4805d69bdcff723",
+      "jsonBytes": {
+        "current": 261439,
+        "old": 268135,
+        "new": 267818
+      }
+    },
+    "gemini": {
+      "todaySha256": "08a9b7ce2ce1aeb95ba0a55c5b4e37a9c8b0e734a508dab1aeb2b0a292032ebc",
+      "oldCandidateSha256": "54907d1c0220a31607a372bb8a178287174d9b17cc963216e7760e4496a6221e",
+      "newCandidateSha256": "54907d1c0220a31607a372bb8a178287174d9b17cc963216e7760e4496a6221e",
+      "todayVersion": "08a9b7ce2ce1aeb9",
+      "oldCandidateVersion": "54907d1c0220a316",
+      "newCandidateVersion": "54907d1c0220a316",
+      "jsonBytes": {
+        "current": 24695,
+        "old": 24651,
+        "new": 24651
+      }
+    },
+    "gemini-off": {
+      "todayVersion": "38b28a5cdf13b8e1",
+      "oldCandidateVersion": "f9e5c2e108f78a37",
+      "newCandidateVersion": "f9e5c2e108f78a37",
+      "jsonBytes": {
+        "current": 24484,
+        "old": 23876,
+        "new": 23876
+      },
+      "note": "No account tool or affected field. Previously hosted versions and sizes from W116 exact head; W134 hosted test prints full digests."
+    }
+  }
+}

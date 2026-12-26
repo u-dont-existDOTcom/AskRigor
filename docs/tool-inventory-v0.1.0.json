@@ -5590,6 +5590,9 @@
       "outputSchema": {
         "type": "object",
         "properties": {
+          "comment_reading_guidance": {
+            "type": "string"
+          },
           "provider": {
             "type": "string"
           },
@@ -5998,6 +6001,9 @@
       "outputSchema": {
         "type": "object",
         "properties": {
+          "comment_reading_guidance": {
+            "type": "string"
+          },
           "provider": {
             "type": "string"
           },
@@ -6478,6 +6484,9 @@
       "outputSchema": {
         "type": "object",
         "properties": {
+          "comment_reading_guidance": {
+            "type": "string"
+          },
           "provider": {
             "type": "string"
           },
@@ -7684,7 +7693,7 @@
     },
     {
       "name": "audit_youtube_video_community",
-      "description": "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text.",
+      "description": "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text. When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7730,6 +7739,17 @@
             ],
             "additionalProperties": false,
             "description": "Records exact product matching of provider text."
+          },
+          "comment_search_words": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
           },
           "video_id_or_url": {
             "type": "string",
@@ -8030,6 +8050,279 @@
           "continuation_token": {
             "type": "string",
             "maxLength": 65536
+          },
+          "comment_reading_guidance": {
+            "type": "string"
+          },
+          "targeted_comments": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "guidance": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "note",
+                  "guidance"
+                ],
+                "additionalProperties": true
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "readable_inspected": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "matched": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "shown": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "not_shown": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "words": {
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "guidance": {
+                    "type": "string"
+                  },
+                  "matches": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "author": {
+                          "type": "string"
+                        },
+                        "reply_to": {
+                          "type": "string"
+                        },
+                        "author_identity_unknown": {
+                          "type": "boolean"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "excerpt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "author",
+                        "text"
+                      ],
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "readable_inspected",
+                  "matched",
+                  "shown",
+                  "not_shown",
+                  "words",
+                  "note",
+                  "guidance",
+                  "matches"
+                ],
+                "additionalProperties": true
+              }
+            ]
+          },
+          "next_call": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "continuation_token": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "product_identity": {
+                    "type": "object",
+                    "properties": {
+                      "names": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "description": "Lists label names and documented aliases/scripts."
+                      },
+                      "maker_names": {
+                        "default": [],
+                        "description": "Lists maker/brand names distinguishing variants.",
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "other_variant_names": {
+                        "default": [],
+                        "description": "Lists sibling products and other makers' variants.",
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      }
+                    },
+                    "required": [
+                      "names",
+                      "maker_names",
+                      "other_variant_names"
+                    ],
+                    "additionalProperties": true,
+                    "description": "Records exact product matching of provider text."
+                  },
+                  "later_inputs": {
+                    "type": "object",
+                    "properties": {
+                      "comment_search_words": {
+                        "minItems": 1,
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                      }
+                    },
+                    "required": [
+                      "comment_search_words"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "continuation_token",
+                  "later_inputs"
+                ],
+                "additionalProperties": true
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "continuation_token": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "product_identity": {
+                    "type": "object",
+                    "properties": {
+                      "names": {
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "description": "Lists label names and documented aliases/scripts."
+                      },
+                      "maker_names": {
+                        "default": [],
+                        "description": "Lists maker/brand names distinguishing variants.",
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "other_variant_names": {
+                        "default": [],
+                        "description": "Lists sibling products and other makers' variants.",
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      }
+                    },
+                    "required": [
+                      "names",
+                      "maker_names",
+                      "other_variant_names"
+                    ],
+                    "additionalProperties": true,
+                    "description": "Records exact product matching of provider text."
+                  },
+                  "comment_search_words": {
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                  },
+                  "run": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "continuation_token",
+                  "comment_search_words"
+                ],
+                "additionalProperties": true
+              }
+            ]
           },
           "sample": {
             "type": "object",
@@ -16060,7 +16353,7 @@
             "type": "string"
           },
           "community_findings": {
-            "description": "What the YouTube comments you read showed: benefit, no-effect and adverse reports with rough counts, how creators differ from independent commenters, and what this changes in the answer. Records summaries without quotations or commenter names. Needed whenever a comment audit ran, even if the signal was weak or neutral; the answer must report it (must_report).",
+            "description": "What the YouTube comments you read showed: benefit, no-effect and adverse reports with rough counts, how creators differ from independent commenters, and what this changes in the answer. Records summaries without quotations or commenter names. Needed whenever a comment audit ran, even if the signal was weak or neutral; the answer must report it (must_report). For video audits, rough counts and direction come from the blind sample only; never add the separate targeted_comments list to these counts, community_reading or reading depth. A sought lead may be labelled separately in effect_on_answer.",
             "type": "object",
             "properties": {
               "product_corpora": {
