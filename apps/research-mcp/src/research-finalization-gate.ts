@@ -26,7 +26,7 @@ import { REPORT_PROTOCOL_VERSIONS } from "./check-report-vocabulary.js";
 import { askrigorBuildCommitFromEnv } from "./config.js";
 import type { RunningVersions } from "./version.js";
 import { createHash, createHmac } from "node:crypto";
-import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
+import { COMPLETE_CHECKS_TIP, FIRST_PASS_LIMIT, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
 import { FULL_RESEARCH_CONTINUE, FULL_RESEARCH_RESTORE, MAX_FULL_RESEARCH_ACTIONS, fullResearchNextSchema,
   type FullResearchWork } from "./full-research.js";
 import { findingWork, openWorkList, unconfirmedTasks } from "./open-work.js";
@@ -4249,8 +4249,7 @@ export function finalizeResearch(
   // Planning stays in the result and carried state; the answer needs only the first-pass limit.
   const researched = input.community_evidence === "researched" || input.key_sources.length > 0;
   if (input.research_depth === "first_pass" && researched && !discoveryContinues) {
-    requireLimit("This was a first pass: some studies and communities were not reached yet.",
-      "This was a first pass: some studies and communities were not reached yet.");
+    requireLimit(FIRST_PASS_LIMIT, FIRST_PASS_LIMIT);
   }
 
   if (firstPassDeferredStep !== undefined) addCheckStep(firstPassDeferredStep);

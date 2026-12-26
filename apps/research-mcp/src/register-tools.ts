@@ -17,7 +17,7 @@ import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
   callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION,
-  FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
+  FIRST_PASS_GUIDANCE, FIRST_PASS_LIMIT, FIRST_PASS_OPEN_CHECKS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
 import { repairGuidance } from "./finalization-repairs.js";
@@ -3991,6 +3991,15 @@ function defineResearchOperations(
             : " Declaration feedback only; this note itself asks for nothing.")
           : note);
         if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
+      }
+      // W145: one answer-synthesis direction, after ordinary checks, the receipt and the findings ledger.
+      // The existing first-pass limit is the exact structural trigger; no guess at the meaning of any lead.
+      // The notes field already reaches structured-only clients and its text is rendered below.
+      if (passing && !researchPending && result.full_research_next === undefined &&
+          result.turn_already_passed !== true && checkedInput?.research_depth === "first_pass" &&
+          checkedInput.not_relevant_basis !== "emergency_before_triage" &&
+          result.limits.includes(FIRST_PASS_LIMIT)) {
+        result.notes = [...(result.notes ?? []), FIRST_PASS_OPEN_CHECKS_GUIDANCE];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
       const fundingLimits = result.limits.filter(isFundingLimit);
