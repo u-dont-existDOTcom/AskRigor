@@ -1,0 +1,93 @@
+import { createHash } from "node:crypto";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { afterEach, expect, it, vi } from "vitest";
+import * as audit from "../apps/research-mcp/src/youtube-video-community-audit.js";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { config, deps, row, video, words } from "./helpers/w146-review-audit.js";
+
+const clock = 1_700_000_000_000;
+const hash = (value: string) => createHash("sha256").update(value).digest("base64url");
+const actual = audit.auditYoutubeVideoCommunity;
+
+function fakeAudit() {
+  // The coordinator's four steps: three groups of 298 and a final six.
+  // Distinct stable opaque IDs approximate the signed state of a real page.
+  const counts = [298, 298, 298, 6];
+  const pages = counts.map((count, page) => Array.from({ length: count }, (_, i) =>
+    row(hash("comment:" + page + ":" + i).slice(0, 27),
+      i === 0 && page < 3 ? words[page]! : "A reader describes an invented lantern experiment. ".repeat(3),
+      "person-" + page + "-" + i)));
+  const all = pages.flat();
+  const fixture = deps(pages[0]!);
+  vi.mocked(fixture.get_video).mockImplementation(async () => ({
+    provider: "youtube", record_type: "youtube_video", primary_identifier: video,
+    retrieved_at: new Date(clock).toISOString(),
+    source_identity: { canonical_url: "https://www.youtube.com/watch?v=" + video },
+    pagination: { returned: 1, exhausted: true }, access_status: "api_visible_complete" as const,
+    limitations: [], data: { video_id: video, title: "Invented lantern experiment", statistics: { comment_count: "900" } }
+  }));
+  vi.mocked(fixture.get_segment).mockImplementation(async input => {
+    const page = input.cursor === undefined ? 0 : Number(input.cursor.top_level_page_token);
+    const comments = pages[page]!;
+    const exhausted = page === pages.length - 1;
+    return { video_id: video, comments, top_level_comments_retrieved: comments.length, replies_retrieved: 0,
+      comment_thread_pages: 3, reply_pages: 0, reply_count_mismatches: [], exhausted,
+      access_status: exhausted ? "api_visible_complete" as const : "partial" as const, limitations: [],
+      ...(exhausted ? {} : { next_cursor: { top_level_page_token: String(page + 1),
+        previous_top_level_page_sha256: comments.slice(-100).map(c => hash(c.comment_id)),
+        thread_offset: 0, top_level_emitted: false } }) };
+  });
+  vi.mocked(fixture.get_comments_by_ids).mockImplementation(async (_video, ids) => ({
+    comments: all.filter(c => ids.includes(c.comment_id)), access_status: "api_visible_complete" as const, limitations: []
+  }));
+  vi.spyOn(audit, "auditYoutubeVideoCommunity").mockImplementation(async input =>
+    actual(input, config, { dependencies: fixture, now: () => clock }));
+  return { fixture, targetIds: pages.slice(0, 3).map(p => p[0]!.comment_id) };
+}
+
+async function walk(server: ReturnType<typeof createAskRigorServer>) {
+  const caller = new Client({ name: "w151-invented-audit", version: "1" });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  const result: CallToolResult[] = [];
+  try {
+    await server.connect(b); await caller.connect(a);
+    await caller.listTools(); // Exercise the published SDK output schema.
+    let token: string | undefined;
+    for (let step = 0; step < 4; step++) {
+      const r = await caller.callTool({ name: "audit_youtube_video_community", arguments: {
+        ...(token === undefined ? { video_id_or_url: video } : { continuation_token: token }),
+        comment_search_words: words
+      } }) as CallToolResult;
+      expect(r.isError).not.toBe(true);
+      result.push(r);
+      token = r.structuredContent?.continuation_token as string | undefined;
+      expect(r.structuredContent?.records_retrieved_cumulative).toBe([298, 596, 894, 900][step]);
+      expect(token !== undefined).toBe(step < 3);
+    }
+    return result;
+  } finally { await caller.close(); await server.close(); }
+}
+function size(label: string, results: CallToolResult[]) {
+  console.log("W151_AUDIT " + JSON.stringify({ label, sizes: results.map(r => ({
+    token: String(r.structuredContent?.continuation_token ?? "").length,
+    structuredBytes: Buffer.byteLength(JSON.stringify(r.structuredContent), "utf8"),
+    resultBytes: Buffer.byteLength(JSON.stringify(r), "utf8")
+  })) }));
+}
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.useRealTimers(); });
+
+it("continues four results with only short values and all three steps' sought matches in the last", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(clock);
+  vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", config.continuation_secret);
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", config.continuation_secret);
+  const { targetIds } = fakeAudit();
+  const results = await walk(createAskRigorServer("standard"));
+  size("audit", results);
+  for (const r of results.slice(0, 3)) expect(r.structuredContent?.targeted_comments).toMatchObject({ shown: 0, matches: [] });
+  expect(results[3]!.structuredContent?.targeted_comments).toMatchObject({
+    matched_so_far: 3, matches: expect.arrayContaining(targetIds.map(id => expect.objectContaining({ id })))
+  });
+  expect(results.slice(0, 3).map(r => String(r.structuredContent?.continuation_token).length)).toEqual([37, 37, 37]);
+}, 30_000);
