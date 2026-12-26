@@ -86,7 +86,7 @@
     "@types/node": "^24.19.5",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "markdown-it": "15.0.3",
+    "markdown-it": "15.2.0",
     "tsx": "4.23.16",
     "typescript": "7.0.2",
     "vite": "8.4.5",

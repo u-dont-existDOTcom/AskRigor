@@ -182,7 +182,7 @@ it("uses the two approved link-parser additions at their exact versions, with lo
   const approved = { "markdown-it-footnote": "4.1.0", parse5: "8.1.1" };
   expect(pkg.dependencies).toEqual({
     "@askrigor/contracts": "0.1.0", "@askrigor/evidence-repository": "0.1.0",
-    "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.0.3", ...approved
+    "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.2.0", ...approved
   });
   expect(pkg.devDependencies).toEqual({ "@types/markdown-it": "14.2.0" });
   for (const [name, version] of Object.entries(approved)) {
