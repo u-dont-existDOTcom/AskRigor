@@ -1,0 +1,50 @@
+name: W130 opt-in request-cost measurement
+on:
+  push:
+    branches: [gpt/f19-w130-cheaper-requests]
+    paths: [scripts/profile-mcp-request-cost.mts, .github/workflows/w130-request-cost.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: w130-request-cost-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Profile synthetic HTTP requests with isolated PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git diff --exit-code b9233fa3f8ad6e9655287d23ea1581f3ee3b60db -- apps packages protocols || {
+            # Later approved comparisons use the same harness; baseline must have unchanged application code.
+            exit 1
+          }
+          # Keep all benchmark traffic inside a new network namespace. No live DNS or route exists.
+          # The hosted runner supplies PostgreSQL; no software package is installed beyond npm ci.
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          cat > "$scratch/profile.sh" <<'RUN'
+          set -euo pipefail
+          pg="$(pg_config --bindir)"
+          "$pg/initdb" -D "$1/db" --auth=trust >/dev/null
+          "$pg/pg_ctl" -D "$1/db" -l "$1/pg.log" -o "-h 127.0.0.1 -p 55432 -k $1" -w start >/dev/null
+          trap '"$pg/pg_ctl" -D "$1/db" -m immediate -w stop >/dev/null' EXIT
+          "$pg/createdb" -h 127.0.0.1 -p 55432 w130
+          env -i PATH="$PATH" HOME="$HOME" W130_ISOLATED=yes DATABASE_URL="postgresql://$(id -un)@127.0.0.1:55432/w130" \
+            "$2" --import tsx scripts/profile-mcp-request-cost.mts
+          RUN
+          chmod 700 "$scratch/profile.sh"
+          sudo unshare --net --fork bash -c 'ip link set lo up; exec runuser -u "$1" -- bash "$2/profile.sh" "$2" "$3"' _ "$(id -un)" "$scratch" "$(command -v node)"
