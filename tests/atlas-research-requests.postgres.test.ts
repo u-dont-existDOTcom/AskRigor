@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import pg from "pg";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { PostgresEvidenceRepository, PostgresAtlasPageSource } from "@askrigor/evidence-repository";
 
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
@@ -19,14 +21,26 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       await client.query("SET search_path TO living_evidence,pg_catalog");
       const ledger = async () => (await client.query("SELECT migration_id,migration_sha256 FROM schema_migrations ORDER BY migration_id")).rows;
       const complete = await ledger();
-      expect(complete.slice(-2).map(r => r.migration_id)).toEqual(["0086_atlas_queue_dependencies", "0088_atlas_research_requests"]);
-      // Restore the exact prior ledger and objects, retaining every installed base migration.
-      await client.query("DROP FUNCTION read_atlas_research_requests(text,text,text,boolean,integer), write_atlas_research_request(text,text,text,jsonb), moderate_atlas_research_request(text,text), moderate_atlas_research_request_progress(text,text), pending_atlas_research_requests(), approve_atlas_research_request(text,text,text)");
-      await client.query("DROP TABLE " + tables.join(",") + " CASCADE");
-      await client.query("DELETE FROM schema_migrations WHERE migration_id='0088_atlas_research_requests'");
-      expect(await ledger()).toEqual(complete.slice(0,-1));
+      expect(complete.slice(-4).map(r => r.migration_id)).toEqual(["0083_atlas_claim_sources", "0086_atlas_queue_dependencies", "0087_account_preferences", "0088_atlas_research_requests"]);
+      // W119: rebuild the exact live 63-migration schema in this disposable database,
+      // not a database pretending to be old by deleting just a ledger row.
+      // No historical backfill data in this synthetic empty-of-user-data schema.
+      const liveIds = complete.map(r=>r.migration_id as string).filter(id=>![
+        "0083_atlas_claim_sources","0087_account_preferences","0088_atlas_research_requests"
+      ].includes(id));
+      expect(liveIds).toHaveLength(63);
+      expect(liveIds.at(-1)).toBe("0086_atlas_queue_dependencies");
+      await client.query("DROP SCHEMA living_evidence CASCADE");
+      for (const id of liveIds) {
+        const sql = await readFile(new globalThis.URL("../packages/evidence-repository/migrations/"+id+".sql",import.meta.url),"utf8");
+        await client.query(sql.replaceAll("__SCHEMA__","living_evidence"));
+        await client.query("INSERT INTO schema_migrations(migration_id,migration_sha256) VALUES($1,$2)",[id,createHash("sha256").update(sql).digest("hex")]);
+      }
+      const live = await ledger();
+      expect(live).toEqual(complete.filter(r=>liveIds.includes(r.migration_id)));
       await repo.migrate();
       expect(await ledger()).toEqual(complete);
+      console.log("W119 migrations: empty",complete.length,"forward from live",live.length,"to",complete.length,"with original hashes unchanged");
       await client.query("GRANT USAGE ON SCHEMA living_evidence TO askrigor_reader,askrigor_research_access,askrigor_research_review; GRANT SELECT ON ALL TABLES IN SCHEMA living_evidence TO askrigor_reader");
       await repo.migrate();
       for (const table of tables) for (const role of ["askrigor_reader","askrigor_research_access","askrigor_research_review"]) {
@@ -157,7 +171,15 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       await client.query("UPDATE atlas_research_request_offers SET offered_at=now()-interval '90 days' WHERE actor_key=$1 AND title_key=$2",[a,expired]);
       expect((await write(b,"submit",null,{...value,titleKey:trigger,receipt:"0".repeat(64)})).ok).toBe(true);
       expect((await client.query("SELECT title_key FROM atlas_research_request_offers WHERE actor_key=$1 ORDER BY title_key",[a])).rows.map(r=>r.title_key)).toEqual([fresh,used]);
+      const waiting=(await pending()).find((r:{kind:string})=>r.kind==="proposal");
+      expect(waiting).toBeDefined();
+      expect(await read(null,waiting.request)).toEqual([]);
+      expect((await read(b,waiting.request))[0]).toMatchObject({reviewed:false,owned:true});
       await write(a,"forget",null); await write(b,"forget",null);
+      expect(await pending()).toEqual([]);
+      expect(await read(b,waiting.request)).toEqual([]);
+      expect(await approve(waiting)).toBe(false);
+      expect((await client.query("SELECT count(*)::int AS n FROM atlas_research_request_offers WHERE actor_key=$1",[b])).rows[0].n).toBe(0);
 
       await client.query("SELECT moderate_atlas_research_request('RR-0001',null)");
       await repo.migrate();

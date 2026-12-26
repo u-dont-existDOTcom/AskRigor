@@ -26,7 +26,11 @@ describe("signed-in preferences editor",()=>{
     expect((await service.readAnswerPreferences(key))?.choices.subjects).toEqual({statistics:["median"]});
     expect((await service.inspect(SUBJECT)).status).toBe("UNENROLLED");
     expect((await f.post(PREFERENCES_PATH,fields,{cookie})).status).toBe(409);
+    const savedBeforeOff=await service.readAnswerPreferences(key);
     enabled=false;
+    const refused=await f.post(PREFERENCES_PATH,{...fields,revision:savedBeforeOff!.revision,length:"detailed"},{cookie});
+    expect(refused.status).toBe(404);
+    expect(await service.readAnswerPreferences(key)).toEqual(savedBeforeOff);
     const off=await f.get("/atlas/account",cookie);
     expect(off.body).toContain("Clear saved answer preferences");
     expect(off.body).not.toContain("Save answer preferences");

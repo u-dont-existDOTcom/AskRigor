@@ -1,6 +1,8 @@
 import { describe,expect,it,vi } from "vitest";
 import { checkResearchRequest,researchRequestCandidateSchema,researchRequestDigest,verifyResearchRequestSubmission } from "../apps/research-mcp/src/atlas/research-request-contract.js";
 import { discoveryQueryDigest,issueResearchReceipt,plainAnswerAccountBinding,verifyResearchReceipt,researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { answerPreferencesText } from "../apps/research-mcp/src/account-preferences.js";
+import { DEFAULT_ANSWER_PREFERENCES } from "@askrigor/evidence-repository";
 import { findingsSaveOffer } from "../apps/research-mcp/src/findings/card.js";
 import { finalizeResearch,plainAnswerClaimDigest } from "../apps/research-mcp/src/research-finalization-gate.js";
 const now=new Date("2026-12-02T12:00:00Z"),secret="test-secret-research-request-fixtures-only",account="a".repeat(64);
@@ -113,6 +115,27 @@ it("gives a paid-private findings save priority over an otherwise eligible resea
   await settleResearchRequestOffer(door,"subject",ordinary);
   expect(ordinary.research_request_offer).toBeDefined();
   expect(write).toHaveBeenCalledTimes(1);
+});
+
+it("W119 concise non-English answer retains the one proposal offer and exact English-copy consent",()=>{
+  const {input,options}=gateFixture();
+  const prefs=answerPreferencesText({...DEFAULT_ANSWER_PREFERENCES,length:"concise"});
+  expect(prefs).toContain("Follow the current request and its language.");
+  expect(prefs).toContain("Concise answers.");
+  expect(prefs).toContain("never what is checked or what has to be said about limits, harms, money and safety.");
+  const localQuote="No encontré un estudio que probara la comparación especificada en estas búsquedas.";
+  const result=finalizeResearch({...input,answer_draft:"Es una pregunta de métodos. "+localQuote,
+    absence_claims:[{quote:localQuote,state:"support_not_located"}]},
+    {...options,researchRequest:{...candidate,absenceQuote:localQuote}});
+  expect(result.status).toMatch(/^ready/);
+  const offer=result.research_request_offer!;
+  expect(offer).toBeDefined();
+  expect(offer.proposal.question).toBe(candidate.question);
+  expect(offer.instructions).toContain("Only at the end of the finished answer, once, ask in the person's language");
+  expect(offer.instructions).toContain("This is the only optional closing offer.");
+  expect(offer.instructions).toContain("show a translation in their language beside the exact text; send the English copy, unchanged.");
+  expect(offer.instructions).toContain("Only after the person gives a clear yes");
+  expect(result.share_offer).toBeUndefined();
 });
 
 it("an ineligible proposal is a note only; a passing answer stands with no extra check",()=>{

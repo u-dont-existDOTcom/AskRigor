@@ -113,6 +113,7 @@ it("W111 ordinary control, no study, book or coverage declaration", async () => 
   const input = common(q, claim, plain);
   const r = await final("passing", input);
   expect(out(r).status).toMatch(/^ready/);
+  console.log("W119 ordinary off final wire", JSON.stringify({wire:bytes(r),text:Buffer.byteLength(words(r),"utf8"),structured:bytes(r.structuredContent)}));
   if (PRINT) print("ordinary", "person-answer", input.answer_draft);
   // The paired #830 result was 12,698 UTF-8 bytes. The joined result must not grow.
   if (!BASE) {

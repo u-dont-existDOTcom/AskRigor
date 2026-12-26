@@ -1088,3 +1088,50 @@ it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W114 measures the first o
   expect(delta.structured).toBeGreaterThan(0);
   console.log("W114 first inspect bytes",mode,JSON.stringify({off,on,delta}));
 });
+
+it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W119 combined first inspect sizes and simultaneous account isolation: %s",async mode=>{
+  const {store,service}=fixture();
+  const other="auth0|w119-second-synthetic-account", subjects=[SUBJECT,other];
+  const keys=subjects.map(subject=>service.accountKeyForSubject(subject));
+  for(const [i,subject] of subjects.entries()){
+    if(mode==="FREE_CONTRIBUTOR") await service.acceptFreeContributor(subject,agreement());
+    else {
+      store.grantPrivateEntitlement({entitlementId:i===0?"88888888-8888-4888-a888-888888888888":"88888888-8888-4888-a888-888888888889",
+        accountKey:keys[i]!,status:"ACTIVE",source:"OWNER_GRANTED",externalReferenceSha256:null,
+        grantedAt:"2026-08-31T00:00:00.000Z",expiresAt:null,revokedAt:null});
+      await service.activatePaidPrivate(subject);
+    }
+  }
+  const saved=await service.saveAnswerPreferences(keys[0]!,null,{...DEFAULT_ANSWER_PREFERENCES,
+    length:"concise",subjects:{statistics:["median"]}});
+  expect(saved).not.toBeNull();
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",keys.join(","));
+  const write=vi.fn(async()=>({ok:true}));
+  const run=async(enabled:boolean)=>{
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES",enabled?"dev":"off");
+    const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{enabled,
+      store:{read:vi.fn(async()=>[]),write},participantKeyFor:subject=>service.accountKeyForSubject(subject),publicOrigin:"https://example.test"}});
+    const replies=await Promise.all(subjects.map(subject=>handler({action:"inspect"},
+      {authInfo:{token:"fixture-token",clientId:"fixture-client",scopes:["research:use"],
+        expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject}}})));
+    for(const r of replies) {
+      expect(r.structuredContent).toMatchObject({ok:true});
+      expect(JSON.stringify(r).includes("Research requests: only where completed research")).toBe(enabled);
+      expect(clientResultBytes(r)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+    }
+    expect(JSON.stringify(replies[0]).includes("Concise answers.")).toBe(enabled);
+    expect(JSON.stringify(replies[0]).includes("knows median")).toBe(enabled);
+    expect(JSON.stringify(replies[1])).not.toContain("AskRigor answer preferences.");
+    expect(write).not.toHaveBeenCalled();
+    const sizes=replies.map(r=>({text:r.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
+      structured:Buffer.byteLength(JSON.stringify(r.structuredContent),"utf8"),total:clientResultBytes(r),wire:Buffer.byteLength(JSON.stringify(r),"utf8")}));
+    return {replies,sizes};
+  };
+  try {
+    const off=await run(false), on=await run(true);
+    expect(on.replies[0]!.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("never what is checked or what has to be said about limits, harms, money and safety.")});
+    expect(await service.readAnswerPreferences(keys[0]!)).toEqual(saved);
+    expect(await service.readAnswerPreferences(keys[1]!)).toBeNull();
+    console.log("W119 first inspect bytes",mode,JSON.stringify({withPreferences:{off:off.sizes[0],on:on.sizes[0]},withoutPreferences:{off:off.sizes[1],on:on.sizes[1]}}));
+  } finally {vi.unstubAllEnvs();}
+});
