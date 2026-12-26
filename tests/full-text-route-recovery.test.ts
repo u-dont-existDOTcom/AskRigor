@@ -651,6 +651,11 @@ describe("W144 baseline: paper identity and structural refusals", () => {
       expect(supplied.data.document_index!.blocks.every((block) => block.page_number === undefined)).toBe(true);
       expect(fetchRegistry).toHaveBeenCalledOnce();
       fetchRegistry.mockClear();
+      const finalFooter = ordinalText.replace("\nReferences\n", "\n" + footer + "\nReferences\n");
+      const nearReferences = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(finalFooter)] }, CONFIG, rt);
+      expect(nearReferences.data.document_index?.source).toMatchObject({ version: "SSRN working paper (2020-07-31)", provider: "client_supplied" });
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      fetchRegistry.mockClear();
       const ordinal = runtime(syntheticPdf(text.replace("July 31, 2020", "July 31st, 2020")), { identity: ssrn, type: "application/pdf" });
       ordinal.searchEuropePmc = noEuropePmc;
       const mixed = await acquireOpenFullText({ doi: ssrn.doi, candidate_urls: [{ url: URL }],
@@ -738,6 +743,13 @@ describe("W144 baseline: paper identity and structural refusals", () => {
       expect(output).toMatchObject({ status: "full_text_available", source: { provider: "client_supplied", format: "plain_text",
         version: "NBER working paper (2006-08)" }, access_boundary: expect.stringContaining("client-supplied text") });
       expect(output).toHaveProperty("coverage_receipt.document_handle");
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      fetchRegistry.mockClear();
+      const finalFooter = body.replace("\nReferences\n", "\n" + line + "\nReferences\n");
+      const nearReferences = await acquireOpenFullText({ doi: identity.doi, candidate_texts: [suppliedText(finalFooter)] }, CONFIG, rt);
+      expect(nearReferences.data.document_index).toMatchObject({
+        source: { version: "NBER working paper (2006-08)", provider: "client_supplied" }, pdf_body_review: true
+      });
       expect(fetchRegistry).toHaveBeenCalledOnce();
       for (const [changed, reason] of [
         [body.replaceAll(line, "NBER Working Paper No. 9417804"), "NBER number"],

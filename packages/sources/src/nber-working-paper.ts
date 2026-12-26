@@ -80,7 +80,8 @@ export async function matchNberWorkingPaper(
         prose = 0;
       } else prose += line.trim().length;
     }
-    if (records < 2 || prose < 1_000) return missing("the number is not independently tied to the body; a cover number or a supplied URL alone is not enough.");
+    // The last page footer may be immediately followed by references.
+    if (records < 2) return missing("the number is not independently tied to the body; a cover number or a supplied URL alone is not enough.");
   }
   return { title: paper.title, version: "NBER working paper (" + paper.date + ")" };
 }

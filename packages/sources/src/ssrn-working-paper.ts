@@ -143,7 +143,8 @@ export function matchSsrnWorkingPaper(
         sinceRecord += line.trim().length;
       }
     }
-    if (referenceStartInDocument < 0 || internalRecords < 2 || sinceRecord < 1_000 ||
+    // The last page footer may be immediately followed by references.
+    if (referenceStartInDocument < 0 || internalRecords < 2 ||
         !lines.slice(referenceStartInDocument + 1).some((line) => line.trim().length > 0)) {
       return { limitation: "The supplied text does not show repeated exact SSRN record lines separated by substantive body paragraphs and followed by the end of the paper. Send the complete numbered-version text, including its own record lines and references." };
     }
