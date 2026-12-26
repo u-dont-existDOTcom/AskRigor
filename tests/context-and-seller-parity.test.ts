@@ -103,7 +103,11 @@ function plan(question = QUESTION, applies?: unknown, choice = "none") {
 
 const BASELINE_CALLS = [
   ["inspect", "manage_research_access", { action: "inspect" }],
-  ["manifest", "get_protocol_manifest", {}],
+  ["manifest", "get_protocol_manifest", { protocol: "hrp" }],
+  ["manifest invalid", "get_protocol_manifest", {}],
+  ["integrity", "verify_protocol_integrity", { protocol: "hrp" }],
+  ["named existing rule", "load_protocol", { protocol: "hrp", section: "RiskContextualization" }],
+  ["page", "load_protocol", { protocol: "hrp", page: 1 }],
   ["core", "load_protocol", { protocol: "hrp", section: "core" }],
   ["trial section", "load_protocol", { protocol: "hrp", section: "context_and_seller_trial" }],
   ["index", "load_protocol", { protocol: "hrp", section: "index" }],
@@ -132,6 +136,18 @@ describe("the context and seller trial", () => {
         const result = await call(name, input);
         calls[label] = createHash("sha256").update(JSON.stringify(result)).digest("hex");
       }
+      const awaiting = await call("manage_research_access", plan(QUESTION, undefined, "Which age group matters?"));
+      calls["plan asks"] = createHash("sha256").update(JSON.stringify(awaiting)).digest("hex");
+      const later = awaiting.structuredContent?.you_decide_later_inputs as { researchMenu: Record<string, unknown> };
+      expect(later?.researchMenu).toBeDefined();
+      const approval = await call("manage_research_access", { action: "plan_research", later_inputs: {
+        ...later, researchMenu: { ...later.researchMenu, person_answered: true },
+      } });
+      calls["approved plan"] = createHash("sha256").update(JSON.stringify(approval)).digest("hex");
+      const replan = await call("manage_research_access", { action: "plan_research", later_inputs: {
+        ...later, researchMenu: { ...later.researchMenu, done: [1], steering_choice: "none", person_answered: true },
+      } });
+      calls["replan"] = createHash("sha256").update(JSON.stringify(replan)).digest("hex");
       for (const [label, user] of [["ordinary account", OTHER], ["anonymous", null]] as const) {
         for (const [name, input] of [["manage_research_access", { action: "inspect" }],
           ["load_protocol", { protocol: "hrp", section: "index" }]] as const) {

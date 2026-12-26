@@ -55,6 +55,7 @@ jobs:
           cp tests/context-and-seller-parity.test.ts /tmp/reference-fixture/tests/
           cd /tmp/reference-fixture
           npm ci
+          npm run typecheck
           W95_CAPTURE_PARITY=1 npx vitest run tests/context-and-seller-parity.test.ts
       - name: Run deterministic verification
         run: npm run verify

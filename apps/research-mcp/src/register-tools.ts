@@ -3282,10 +3282,9 @@ function defineResearchOperations(
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
       const { ordinary: senseInput, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
-      // switch: context-and-seller-trial
       const contextSeller = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
-        options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", researcher.accountKey,
-          isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) ? splitContextAndSeller(senseInput) : undefined;
+        // switch: context-and-seller-trial
+        options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", researcher.accountKey, isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) ? splitContextAndSeller(senseInput) : undefined;
       const input = contextSeller?.ordinary ?? senseInput;
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
@@ -4279,8 +4278,7 @@ async function contextAndSellerForCall(options: RegisterToolsOptions, extra: Res
       options.mcpSurface === GEMINI_RUN_ROUTE) return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
   // switch: context-and-seller-trial
-  if (accountKey === undefined || !switchHoldsFor(options, "contextAndSeller", accountKey,
-      isDevAccount(accountKey, devAccountKeysFromEnv()))) return false;
+  if (accountKey === undefined || !switchHoldsFor(options, "contextAndSeller", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()))) return false;
   return (await researchUseAccount(extra, options.researchContributorAccessService)) !== undefined;
 }
 
