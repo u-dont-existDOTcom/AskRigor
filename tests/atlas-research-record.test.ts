@@ -128,7 +128,6 @@ describe("the signed-in Atlas research record", () => {
     const { body } = await f.get("/atlas/account", f.cookie);
     expect(body.replace(/\s+/gu, " ")).toContain(
       "Save what your app sends to each AskRigor tool and what the tool returns, including private details. " +
-      "Private follow-up feedback fields and their echoes in replies are left out. " +
       "Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, " +
       "what your AI asked and the time. AskRigor keeps your record until you delete it" +
       (dev ? ". Revoking research access stops recording and keeps your saved steps."

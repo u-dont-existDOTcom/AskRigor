@@ -236,8 +236,7 @@ describe("Your account", () => {
       expect(body).toContain("Keep my full call log");
       expect(body).toContain("<h2 id=\"keep-full-call-log\">Full call log</h2>");
       expect(body).toContain("AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, " +
-        "for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. " +
-        "Private follow-up feedback fields and their echoes in replies are left out. Turning this off deletes it.");
+        "for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.");
       expect((await f.post(action, { keep, csrf: "bad", return: "/atlas/account" }, { cookie: session })).status).toBe(403);
       expect((await f.post(action, { keep, csrf: tokenFor(body, action), return: "/atlas/account" },
         { cookie: session })).status).toBe(303);

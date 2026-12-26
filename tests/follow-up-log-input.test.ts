@@ -209,3 +209,47 @@ it("does not retain exact echoed private sentences including escaped text and ma
   expect(saved).toMatchObject({ structuredContent: { ordinary: "public text" } });
   expect(result.structuredContent[key]).toBe(phrase);
 });
+
+it("may cut a matching common word in the two history copies, but not in the app reply", async () => {
+  const service = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 39),
+  });
+  const subject = "synthetic-common-word-scrub";
+  await service.acceptFreeContributor(subject, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+    eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true,
+    proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true });
+  const key = service.accountKeyForSubject(subject);
+  expect(await service.setKeepFullCallLog(key, true)).toBe(true);
+  const full: ResearchFullCallLogEntry[] = [];
+  const rows: ResearchRecordEntry[] = [];
+  const record = new ResearchRecordCapture({ preference: async () => true,
+    append: async row => { rows.push(structuredClone(row)); return true; }, noteFailure: vi.fn() });
+  const transport = new ResearchErrorLogTransport(undefined, "/mcp", service, undefined,
+    { record: async row => { full.push(structuredClone(row)); return true; }, sweep: async () => 0 }, { accountKey: key }, record);
+  const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+  const mcp = new McpServer({ name: "synthetic-common-word", version: "1.0.0" });
+  const text = "The ordinary result is not_relevant to the question.";
+  mcp.registerTool("search_pubmed", { inputSchema: z.object({ query: z.string() }).passthrough() },
+    () => ({ content: [{ type: "text" as const, text }], structuredContent: { status: "not_relevant", text } }));
+  try {
+    await mcp.connect(transport);
+    transport.onmessage?.({ jsonrpc: "2.0", id: 1, method: "tools/call", params: {
+      name: "search_pubmed", arguments: { query: "ordinary query", learn_from_conversation: "not_relevant" },
+    } });
+    await vi.waitFor(() => {
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(full).toHaveLength(1);
+      expect(rows).toHaveLength(1);
+    });
+    expect(sent.mock.calls[0]![0]).toMatchObject({ result: {
+      content: expect.arrayContaining([{ type: "text", text }]), structuredContent: { status: "not_relevant", text },
+    } });
+    for (const saved of [JSON.parse(full[0]!.payload), rows[0]]) {
+      expect(saved).toMatchObject({ arguments: { query: "ordinary query" } });
+      expect(JSON.stringify(saved)).not.toContain("not_relevant");
+      expect(JSON.stringify(saved)).toContain("The ordinary result is [private follow-up material omitted] to the question.");
+    }
+  } finally {
+    await mcp.close();
+  }
+});
