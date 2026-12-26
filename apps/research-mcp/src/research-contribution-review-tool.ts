@@ -821,11 +821,11 @@ function pageOwnerClaimSources(full: CallToolResult, chatGpt: boolean, input?: C
       ...(publicationNumber===undefined?{}:{publicationNumber}),page:next,
     }}};
     const guidance = (mode === "rows"
-      ? "Short rows have no private detail. For details call list_claim_sources with later_inputs.claimSource.publicationNumber. Withdraw with the row’s P-number and sentenceKey. Keep pages with the same viewSha256, with each start equal to the preceding endExclusive."
+      ? "Short rows have no private detail. For details call list_claim_sources with later_inputs.claimSource.publicationNumber. To withdraw a record with no end date, use its P-number and sentenceKey. Ended rows are history. Keep pages with the same viewSha256, with each start equal to the preceding endExclusive."
       : fragment ? "Collect claimSourcePage.json unchanged, starting at byte 0. Each start must equal the preceding endExclusive and the final endExclusive must equal totalUnits. Parse the joined JSON; do not combine different viewSha256 values."
       : "Private details for the requested P-number.") +
       (next === undefined ? " This is the last page." : " Call review_research_contribution with claimSourcePage.nextCall exactly as given.");
-    const page = {mode,total,viewSha256,start,endExclusive,totalUnits,guidance,
+    const page = {mode,...(publicationNumber===undefined?{}:{publicationNumber}),total,viewSha256,start,endExclusive,totalUnits,guidance,
       ...(fragment?{json:json.subarray(start,endExclusive).toString("utf8")}:{}),
       ...(next===undefined?{}:{next,nextCall})};
     const summary = full.content[0]?.type === "text" ? full.content[0].text : "";

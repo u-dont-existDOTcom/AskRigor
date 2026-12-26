@@ -138,7 +138,7 @@ describe("bounded claim-source review through the registered tool", () => {
       const page=result.claimSourcePage!;
       expect(page.total).toBe(60);expect(page.start).toBe(seen.length);
       if(view)expect(page.viewSha256).toBe(view);view=page.viewSha256;
-      expect(page.mode).toBe("rows"); expect(page.endExclusive).toBe(page.start+result.claimSources!.length);
+      expect(page.mode).toBe("rows"); expect(page).not.toHaveProperty("publicationNumber"); expect(page.guidance).toContain("Ended rows are history."); expect(page.endExclusive).toBe(page.start+result.claimSources!.length);
       for(const row of result.claimSources!) {
         expect(Object.keys(row).sort()).toEqual(["applies","endedAt","publicationNumber","reason","recordNumber","recordedAt","sentenceKey","sourceNames"].sort());
       }
@@ -168,7 +168,7 @@ describe("bounded claim-source review through the registered tool", () => {
     for (;;) {
       const result=read(await h.registered(request,identity),chatGpt);
       const page=result.claimSourcePage!;
-      expect(page.mode).toBe("details");expect(page.total).toBe(1);
+      expect(page.mode).toBe("details");expect(page.publicationNumber).toBe(p);expect(page.total).toBe(1);
       expect(result).not.toHaveProperty("claimSources");
       expect(page.start).toBe(offset);
       if(view)expect(page.viewSha256).toBe(view);view=page.viewSha256;
@@ -210,10 +210,10 @@ describe("bounded claim-source review through the registered tool", () => {
     const h=harness(null,true,[one]), identity=extra(true);
     const response=read(await h.registered({action:"list_claim_sources",later_inputs:{claimSource:{publicationNumber}}},identity),true);
     expect(response.claimSourceDetails).toEqual([{...one,applies:false,reason:"removed"}]);
-    expect(response.claimSourcePage).toMatchObject({total:1,mode:"details"});
+    expect(response.claimSourcePage).toMatchObject({total:1,mode:"details",publicationNumber});
     const absent=read(await h.registered({action:"list_claim_sources",later_inputs:{claimSource:{publicationNumber:"P-999999"}}},identity),true);
     expect(absent.claimSourceDetails).toEqual([]);
-    expect(absent.claimSourcePage).toMatchObject({total:0});
+    expect(absent.claimSourcePage).toMatchObject({total:0,publicationNumber:"P-999999"});
     expect((await h.registered({action:"list_claim_sources",later_inputs:{claimSource:input}},identity)).structuredContent).toMatchObject({ok:false});
     expect((await h.registered({action:"record_claim_source",later_inputs:{claimSource:{...input,page:{mode:"rows",viewSha256:"0".repeat(64),offset:1,check:"0".repeat(8)}}}},identity)).structuredContent).toMatchObject({ok:false});
     expect(h.store.recordClaimSource).not.toHaveBeenCalled();

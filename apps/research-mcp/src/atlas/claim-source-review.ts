@@ -34,7 +34,7 @@ export const claimSourceRowsSchema = z.array(historySchema.pick({
 }).extend({sourceNames:z.array(z.enum(ATLAS_CLAIM_SOURCE_NAMES))}).strict());
 export type ClaimSourceRows = z.infer<typeof claimSourceRowsSchema>;
 export const claimSourcePageSchema = z.object({
-  mode:z.enum(["rows","details"]),total:z.number().int().nonnegative(),viewSha256:z.string().regex(/^[a-f0-9]{64}$/u),
+  mode:z.enum(["rows","details"]),publicationNumber:exact(32).optional(),total:z.number().int().nonnegative(),viewSha256:z.string().regex(/^[a-f0-9]{64}$/u),
   start:z.number().int().nonnegative(),endExclusive:z.number().int().nonnegative(),totalUnits:z.number().int().nonnegative(),
   json:z.string().min(1).optional(),guidance:z.string(),
   next:claimSourcePageCursorSchema.optional(),
