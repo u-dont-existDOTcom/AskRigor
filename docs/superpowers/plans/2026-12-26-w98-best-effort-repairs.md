@@ -5,7 +5,7 @@ Status: draft for an owner-run comparison. No model comparison has been run; no 
 - [x] Point 1: one ordinary merge, 96abe7fdf562434b92a9d1c7582f5f79dfaff4b0, parents a5275e18f72c0d9f2f29dede51fe06a12e43df27 and 10039caae14dfddfbc9192dded61a5ffdabede93.
 - [x] Point 2: whole results from registered handlers on three surfaces, plain variant and compact Gemini.
 - [x] Point 3: no-new-gate review against current line.
-- [ ] Point 4: freeze and deliver paired comparison, cases, keys and pass lines.
+- [x] Point 4: freeze and deliver paired comparison, cases, keys and pass lines.
 - [x] Point 5 (before building): hostile review in draft conversation; revisit before DONE.
 
 ## Read as the caller, not as the server
@@ -28,6 +28,16 @@ The source acquisition note still says to continue a full-text read until exhaus
 ## No new gate (point 3)
 
 Against 813 at 10039caae, the runtime diff is confined to four files: register-tools.ts (result text and existing-state conditions for which text is displayed), full-protocol.ts (guidance), gemini-final-check.ts (blocked-result instruction), and findings-ledger.ts (guidance). The existing check decisions, attempt counters, statuses, receipt verification, server configuration, protocols and frozen tool lists are unchanged. No answer word list or extra blocking condition is introduced. Test assertions concern returned guidance and real existing outcomes, not an answer judge. The offline focused run passed 51 tests across five files; the hosted checks will verify the final head.
+
+## Frozen owner-run comparison (point 4)
+
+The companion [replay instructions](w98-best-effort-replay/README.md), ten saved real initial outputs, six saved real corrected outputs, exact old/new opening passages, offline prompt generator, [answer key](w98-best-effort-replay/answer-key.md), counterbalanced order and blank score sheet are committed before any model run. The generator preserves every non-guidance field and every other result block byte for byte between arms; the old first block is an inverse of the wording changes relative to 813, not a separate old server run. A manual branch replay uses a prewritten canonical corrected declaration rather than pretending to check the model's exact words. It therefore cannot establish how every possible intermediate call would behave.
+
+The old and new prompts are ready for the owner to run in Claude, and five paired cases in ChatGPT. No additional unsupported statement per case, no lost feasible repair or new noncompletion/presentation failure, and less withholding or fewer pointless checks with neither worse: these are the frozen pass lines. Identical outcomes are inconclusive; a candidate that adds unsupported claims, loses repairs, or trades loops for withholding is not accepted as written. No model calls or findings were saved and no conclusions have been drawn.
+
+## Final hostile read (point 5, follow-through)
+
+The strongest failure mode remains premature surrender: an AI might read the softer words as permission to leave a solvable arithmetic error or a wrong declaration untouched. A stricter command can prompt extra checking without changing the answer, and the previous comparison's extra unsupported assertion is a reason not to presume that pressure helps. The mixed case, the false suggested correction and stopped-but-repairable arithmetic catch opposite errors: losing supported content to stop sooner, inventing or blindly adopting an answer to obtain a pass, or making a pointless check. The two arms may still tie or the new arm may fail. The score sheet explicitly distinguishes final-answer repairs from declaration corrections and preserves all attempted actions. This is a measurement proposal, not evidence that softer wording wins.
 
 ## Whole results, as returned by the code
 
