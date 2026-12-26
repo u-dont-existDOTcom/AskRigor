@@ -1497,6 +1497,9 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
+  if (model.readerLayout === true && model.finding.readerSummaryTakenOff) {
+    return atlasReaderLayout.run(false, () => renderAtlasFinding({ ...model, readerLayout: false }, participationView, reader));
+  }
   if (model.readerLayout === true) return atlasReaderLayout.run(true, () => renderReaderFinding(model, participationView, reader));
   const finding = model.finding;
   const status = finding.status;

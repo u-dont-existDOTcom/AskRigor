@@ -18,8 +18,10 @@ import { HEALTH } from "../apps/research-mcp/src/atlas/health-tree.js";
 import { AtlasKeptReview } from "../apps/research-mcp/src/atlas/kept-review.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
-import { loadAtlasFinding, loadAtlasFindings, loadAtlasSearchIndex, searchAtlasIndex } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasFinding, loadAtlasFindings, loadAtlasSearchIndex, searchAtlasIndex, withReaderTexts } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
+import { ATLAS_READER_TEXTS, readerFindingDigest, readerSummaryKey, readerSummarySentences, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
+import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
 import { PERSON_LEFT_OUT, personContextKeys, personSentenceKey } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { AtlasPersonReadingWorker, createPersonReader, reconcileAtlasPersonRemovals } from "../apps/research-mcp/src/atlas/person-reading.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
@@ -799,4 +801,66 @@ describe("W57 ordinary readings of tag lists", () => {
     expect(await search("Newalias")).toBe(1);
   });
 
+});
+
+describe("W113 summary report", () => {
+  it("offers separate keys for the same record sentence, removes the summary, survives off/on and restores only its own hold", async () => {
+    const shared = "The result was uncertain.";
+    const { person, source, numbers, now } = await scenario([["plain", 4603, shared, null]]);
+    await new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(() => undefined), capUsd: 1, now,
+      log: () => undefined }).pass();
+    const publicationNumber = numbers.plain!;
+    const finding = (await loadAtlasFinding(source, publicationNumber))!.finding;
+    const summary: AtlasReaderText = { findingDigest: readerFindingDigest(finding), title: "A synthetic summary",
+      question: "What happened?", howMuch: shared, howSureWhy: "A small study.", who: "Adults.",
+      studied: "An invented study.", means: "Les résultats sont incertains.", wouldChange: "A better study.",
+      numbersFrom: ["doi:10.5555/invented"], written: "2026-12-01", checkedBy: "A synthetic fixture." };
+    const texts = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const original = texts[publicationNumber];
+    texts[publicationNumber] = summary;
+    try {
+      const path = "/atlas/findings/" + publicationNumber;
+      const key = readerSummaryKey(publicationNumber, summary);
+      const option = readerSummarySentences(publicationNumber, summary).find(s => s.text === shared)!;
+      expect(option.key).not.toBe(personSentenceKey(shared));
+      expect(readerSummarySentences(publicationNumber, summary).some(s => s.text === "Les résultats sont incertains.")).toBe(true);
+      const report = (token: string, sentence: string) => new URLSearchParams({ token, sentence, what: "Incorrect." });
+      const shown = withReaderTexts({ finding }).finding;
+      const first = personDisputeOf(report("record-dispute-00001", personSentenceKey(shared)), shown, "addr", now());
+      expect(first.ok).toBe(true);
+      if (!first.ok) throw new Error("record form");
+      expect((await person.submitDispute(first.input)).outcome).toBe("queued");
+      const opts = { enabled: true, source, signal: new AtlasChangeSignal(), personClaims: { store: person } };
+      await serve({ ...opts, readerPages: true }, async base => {
+        const page = await (await fetch(base + path)).text();
+        expect(page).toContain(summary.title);
+        const form = await (await fetch(base + path + "/person")).text();
+        expect(form).toContain('optgroup label="The summary at the top"');
+        expect(form).toContain(option.key);
+        expect(form).toContain(personSentenceKey(shared));
+        const token = /name="token" value="([A-Za-z0-9_-]+)"/u.exec(form)![1]!;
+        const posted = await fetch(base + path + "/person", { method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded", origin: "https://askrigor.com" },
+          body: report(token, option.key) });
+        expect(posted.status).toBe(200);
+        expect(await posted.text()).toContain("Summary taken off the Atlas");
+        const after = await (await fetch(base + path)).text();
+        expect(after).not.toContain(summary.title);
+        expect(after).toContain(shared);
+      });
+      expect((await person.listQueue(10)).map(x => [x.sentenceKey, x.outcome])).toEqual([
+        [personSentenceKey(shared), "queued"], [key, "taken_off"]]);
+      await serve({ ...opts, readerPages: false }, async base => {
+        expect(await (await fetch(base + path)).text()).not.toContain(summary.title);
+      });
+      await serve({ ...opts, readerPages: true }, async base => {
+        expect(await (await fetch(base + path)).text()).not.toContain(summary.title);
+      });
+      await person.decide({ publicationNumber, sentenceKey: key, action: "restore", sentence: null, foldedNames: [],
+        contextKeys: [], disputeNumber: null, resolution: "reviewed", at: now().toISOString() });
+      expect(withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding.reader?.title).toBe(summary.title);
+    } finally {
+      if (original === undefined) delete texts[publicationNumber]; else texts[publicationNumber] = original;
+    }
+  });
 });

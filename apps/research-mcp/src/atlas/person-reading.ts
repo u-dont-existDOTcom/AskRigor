@@ -458,7 +458,8 @@ export async function reconcileAtlasPersonRemovals(store: AtlasPersonClaimStore,
   let requeued = 0;
   for (const removal of await store.listUncheckedRemovals(100)) {
     const model = await loadAtlasFinding(source, removal.publicationNumber);
-    const unchanged = removal.judgedDigest !== null && model?.finding.personClaims?.contentDigest === removal.judgedDigest;
+    const unchanged = removal.judgedDigest !== null && (removal.judgedDigest === removal.sentenceKey ||
+      model?.finding.personClaims?.contentDigest === removal.judgedDigest);
     await store.decide({ publicationNumber: removal.publicationNumber, sentenceKey: removal.sentenceKey,
       action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
       disputeNumber: removal.disputeNumber, resolution: unchanged ? "checked again: unchanged"

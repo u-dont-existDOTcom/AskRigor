@@ -1600,6 +1600,32 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
 };
 
+/** One hold per exact summary version, not per sentence. Domain separation leaves the research record alone.
+ * A changed evidence binding alone is not a new summary. */
+export function readerSummaryKey(publicationNumber: string, text: AtlasReaderText): string {
+  const { findingDigest: _binding, ...words } = text;
+  return createHash("sha256").update(JSON.stringify(["atlas-reader-summary", publicationNumber, words])).digest("hex");
+}
+
+/** Every sentence of the visible summary, including the independent big line and question. */
+export function readerSummarySentences(publicationNumber: string, text: AtlasReaderText): Array<{ key: string; text: string }> {
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+  const fields = [text.title, text.question, text.howMuchLine, text.howMuch, text.sureOf, text.howSureWhy,
+    text.who, text.studied, text.means, text.wouldChange, text.studies?.scale,
+    ...(text.studies?.rows.flatMap(row => [row.name, row.where, ...row.results.map(result => result.group)]) ?? [])];
+  const sentences = new Map<string, string>();
+  for (const field of fields) {
+    if (field === undefined) continue;
+    for (const { segment } of segmenter.segment(field)) {
+      const words = segment.trim();
+      if (words === "") continue;
+      const key = createHash("sha256").update(JSON.stringify([readerSummaryKey(publicationNumber, text), words.normalize("NFC")])).digest("hex");
+      sentences.set(key, words);
+    }
+  }
+  return [...sentences].map(([key, text]) => ({ key, text }));
+}
+
 /** Every number a reader text's sentences give, as the exact checks read numbers: digits only, no separators. */
 export function readerTextNumbers(text: AtlasReaderText): ReadonlySet<string> {
   return new Set([text.title, text.howMuch, text.howMuchLine, text.howSureWhy, text.who, text.studied, text.means,

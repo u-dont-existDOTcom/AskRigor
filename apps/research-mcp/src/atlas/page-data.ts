@@ -245,6 +245,8 @@ export interface ShownFinding {
    * be finished and entirely plain before the reader text can be attached.
    */
   reader?: AtlasReaderText;
+  /** The exact summary version has been taken off; the research record is unaffected. */
+  readerSummaryTakenOff?: true;
 }
 
 /** The shared sentence gate for reader texts and tags. The view's read state already binds its reading to the
@@ -273,7 +275,7 @@ export function withReaderTexts<T>(model: T): T {
       // Re-walking a model must not preserve a reader text whose binding no longer matches (or a person mark).
       delete object.reader;
       const finding = object as unknown as ShownFinding;
-      if (finding.personClaims === undefined || plainPersonReading(finding.personClaims)) {
+      if (!finding.readerSummaryTakenOff && (finding.personClaims === undefined || plainPersonReading(finding.personClaims))) {
         const reader = atlasReaderText(finding);
         if (reader !== undefined) object.reader = reader;
       }

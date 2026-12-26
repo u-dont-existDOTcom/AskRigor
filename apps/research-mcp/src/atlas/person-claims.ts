@@ -41,6 +41,7 @@ import type { ShownFinding } from "./page-data.js";
 import { opensYouTube, passesPageGuard } from "./page-guard.js";
 import { atlasSearchFold } from "./search.js";
 import type { TopicTag } from "./classification.js";
+import { ATLAS_READER_TEXTS, readerSummaryKey } from "./reader-texts.js";
 
 // The fixed public words ---------------------------------------------------------------------------------------------
 
@@ -899,6 +900,11 @@ export function applyPersonClaims(finding: ShownFinding, context: PersonClaimCon
       ...(verdict.kind === "sourced" && verdict.bare === true ? { bare: true } : {}) };
   });
   const shown = structuredClone(finding);
+  delete shown.readerSummaryTakenOff;
+  const summary = Object.hasOwn(ATLAS_READER_TEXTS, finding.publicationNumber) ? ATLAS_READER_TEXTS[finding.publicationNumber] : undefined;
+  if (summary !== undefined && removals.get(readerSummaryKey(finding.publicationNumber, summary))?.state === "taken_off") {
+    shown.readerSummaryTakenOff = true;
+  }
   const segments: Record<string, PersonSegment[]> = {};
   const machine: Record<string, string> = {};
   let unverifiedPerson = false;

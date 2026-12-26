@@ -1508,7 +1508,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return;
       }
     }
-    const model = await loadAtlasFinding(source, publicationNumber);
+    const loaded = await loadAtlasFinding(source, publicationNumber);
+    const model = loaded === undefined ? undefined : readerModel(loaded);
     if (model === undefined || model.finding.personClaims === undefined) {
       await failurePage(request, response, 404, renderAtlasNotFound);
       return;
@@ -1533,7 +1534,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       if (result.outcome === "taken_off" && !result.duplicate && result.disputeNumber !== null) {
         // Recorded as unchecked in the same transaction: if this check never runs, the reconciliation pass makes it.
         const after = await loadAtlasFinding(source, publicationNumber);
-        const unchanged = after?.finding.personClaims?.contentDigest === model.finding.personClaims.contentDigest;
+        const unchanged = parsed.input.contentDigest === parsed.input.sentenceKey ||
+          after?.finding.personClaims?.contentDigest === model.finding.personClaims.contentDigest;
         await store.decide({ publicationNumber, sentenceKey: parsed.input.sentenceKey,
           action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
           disputeNumber: result.disputeNumber, resolution: unchanged ? "checked again: unchanged"
@@ -1553,7 +1555,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       text: "AskRigor already has this report, so nothing more was changed. To report another sentence, open the form again." }
       : personDisputeReply(result.outcome, parsed.input.legal, parsed.input.kind === "missed",
         model.finding.personClaims.sentences.some(sentence => sentence.key === parsed.input.sentenceKey &&
-          sentence.label === "organization" && sentence.checkedByReviewers === true));
+          sentence.label === "organization" && sentence.checkedByReviewers === true),
+        parsed.input.contentDigest === parsed.input.sentenceKey);
     await requestMessage(request, response, reply.status, reply.title, reply.text, back, [], "Back to the finding");
   };
 
