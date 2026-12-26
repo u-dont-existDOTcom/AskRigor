@@ -5956,7 +5956,7 @@ export async function invokeOpenFullTextMcp(
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
-        ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + fullTextGuidance +
+        ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${guidancePart((result.body as { access_boundary?: string }).access_boundary) ?? ""}`) + fullTextGuidance +
         (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
         (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)
     }],

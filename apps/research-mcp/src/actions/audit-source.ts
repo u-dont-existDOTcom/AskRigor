@@ -89,7 +89,7 @@ export function verifyPdfBodySupport(
     .map(({ block_id }) => block_id));
   for (const claim of claims) {
     if (claim.capability === "can_support" && !claim.evidence_block_ids.some((id) => bodyIds.has(id))) {
-      throw new Error(`${audit} requires an Article body block for each supported claim on this PDF`);
+      throw new Error(`${audit} requires an Article body block for each supported claim on this ${index.source.format === "pdf_text" ? "PDF" : "supplied text"}`);
     }
   }
 }

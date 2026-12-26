@@ -5,9 +5,10 @@ export const syntheticBody = (label: string): string => Array.from({ length: 42 
 export function syntheticArticleText(front: string): string {
   return `${front}\nAbstract\nSynthetic abstract only.\nMethods\n${syntheticBody("methods")}\nResults\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;
 }
-export function syntheticPdf(text: string): Uint8Array {
+export function syntheticPdf(text: string, explicitPages?: readonly string[]): Uint8Array {
   const lines = text.split("\n");
-  const pages = Array.from({ length: Math.ceil(lines.length / 65) }, (_, n) => lines.slice(n * 65, (n + 1) * 65));
+  const pages = explicitPages === undefined ? Array.from({ length: Math.ceil(lines.length / 65) }, (_, n) => lines.slice(n * 65, (n + 1) * 65))
+    : explicitPages.map((page) => page.split("\n"));
   const objects: string[] = ["", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
   const ids: number[] = [];
   for (const page of pages) {
