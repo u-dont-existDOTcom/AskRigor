@@ -1193,7 +1193,10 @@ ${needsChecking(finding) ? html`<p class="badge badge-needs-checking">${NEEDS_CH
 </div>`;
 }
 
-function figure(entry: ShownNumber, firm = true): SafeHtml {
+const DEFAULT_COUNTED = { singular: "person", plural: "people" };
+type Counted = NonNullable<AtlasReaderText["counted"]>;
+
+function figure(entry: ShownNumber, firm = true, counted: Counted = DEFAULT_COUNTED): SafeHtml {
   const counts = {
     option: entry.option,
     option_events: entry.optionEvents,
@@ -1220,12 +1223,12 @@ function figure(entry: ShownNumber, firm = true): SafeHtml {
     // The option did better when a larger share had an outcome more people should have, or a smaller share one fewer
     // should (atlasNumbersProblems reads it the same way).
     const optionBetter = contrast.optionHigher === (entry.better === "more");
-    needed = html`${firm ? html`<strong>Number needed to ${optionBetter ? "treat" : "harm"}: ${contrast.roundedUp}</strong>. ` : ""}About 1 in ${contrast.roundedUp} ${contrast.optionHigher ? "more" : "fewer"} people had this outcome with ${option.name} than with ${comparator.name}.`;
+    needed = html`${firm ? html`<strong>Number needed to ${optionBetter ? "treat" : "harm"}: ${contrast.roundedUp}</strong>. ` : ""}About 1 in ${contrast.roundedUp} ${contrast.optionHigher ? "more" : "fewer"} ${counted.plural} had this outcome with ${option.name} than with ${comparator.name}.`;
   }
   return html`<figure class="figure">
 <figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)} (${entry.better === "more" ? "more" : "fewer"} is better)</figcaption>
 <table>
-<thead><tr><th scope="col">Group</th><th scope="col">People with the outcome</th><th scope="col">Out of 100</th></tr></thead>
+<thead><tr><th scope="col">Group</th><th scope="col">${counted.plural[0]!.toUpperCase() + counted.plural.slice(1)} with the outcome</th><th scope="col">Out of 100</th></tr></thead>
 <tbody>
 ${[option, comparator].map(({ name, events, total }) => html`<tr><th scope="row">${name}</th><td>${events} of ${total}</td><td>${outOf100(events / total)}</td></tr>
 `)}</tbody>
@@ -1742,11 +1745,12 @@ function peoplePicture(finding: ShownFinding): SafeHtml | "" {
     exact: outOf100(events / total) }));
   if (groups.every(({ filled }) => filled === 0)) return "";
   const rounded = groups.some(({ filled, exact }) => String(filled) !== exact);
+  const counted = finding.reader?.counted ?? DEFAULT_COUNTED;
   const grid = (filled: number) => html`<svg class="people-grid" viewBox="0 0 109 109" aria-hidden="true" focusable="false">${Array.from({ length: 100 }, (_, index) =>
     html`<rect class="${index < filled ? "person person-had" : "person"}" x="${(index % 10) * 11}" y="${Math.floor(index / 10) * 11}" width="9" height="9" rx="1.5"/>`)}</svg>`;
   return html`<figure class="people-picture">
 <div class="people-groups">${groups.map(({ name, filled }) => html`<div class="people-group">${grid(filled)}<p><strong>${filled} in 100</strong> with ${name}</p></div>`)}</div>
-<figcaption>Each square is one person out of 100; filled squares had ${withoutEndPunctuation(entry.outcome)}, over ${withoutEndPunctuation(entry.followUp)}${rounded ? ", rounded to whole people" : ""}.</figcaption>
+<figcaption>Each square is one ${counted.singular} out of 100; filled squares had ${withoutEndPunctuation(entry.outcome)}, over ${withoutEndPunctuation(entry.followUp)}${rounded ? `, rounded to whole ${counted.plural}` : ""}.</figcaption>
 </figure>`;
 }
 
@@ -1977,14 +1981,14 @@ ${row.results.map((result) => html`<li><span class="result-words">${result.group
  * works it out, and only when the range leaves out no difference (owner answer 225a); whether that is a benefit or a
  * harm follows from which way is better.
  */
-function nntLine(entry: ShownNumber, option: string, comparator: string, clear: boolean, firm: boolean): SafeHtml | "" {
+function nntLine(entry: ShownNumber, option: string, comparator: string, clear: boolean, firm: boolean, counted: Counted): SafeHtml | "" {
   const contrast = binaryContrast({
     option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
     comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
   });
   if (!clear || contrast === undefined) return "";
   const better = contrast.optionHigher === (entry.better === "more");
-  return html`<p class="nnt-line">${firm ? html`<span class="nnt-kind nnt-${better ? "benefit" : "harm"}">${better ? "Benefit" : "Harm"}</span> ` : ""}<strong>1 in ${contrast.roundedUp}</strong> ${contrast.optionHigher ? "more" : "fewer"} people had ${withoutEndPunctuation(entry.outcome)} with ${option} than with ${comparator}.</p>
+  return html`<p class="nnt-line">${firm ? html`<span class="nnt-kind nnt-${better ? "benefit" : "harm"}">${better ? "Benefit" : "Harm"}</span> ` : ""}<strong>1 in ${contrast.roundedUp}</strong> ${contrast.optionHigher ? "more" : "fewer"} ${counted.plural} had ${withoutEndPunctuation(entry.outcome)} with ${option} than with ${comparator}.</p>
 `;
 }
 
@@ -2010,7 +2014,7 @@ function shareBar(share: number): SafeHtml {
  * group as a bar out of 100, and the difference as a dot with its 95% range on one scale shared by the finding's figures,
  * with the dashed line at no difference. Words beside each give the numbers; the counts and the method follow, folded.
  */
-function countsCharts(numbers: readonly ShownNumber[], certainty: ShownFinding["certainty"]): SafeHtml | "" {
+function countsCharts(numbers: readonly ShownNumber[], certainty: ShownFinding["certainty"], counted: Counted): SafeHtml | "" {
   if (numbers.length === 0) return "";
   const drawn = numbers.map((entry) => {
     const counts = {
@@ -2023,10 +2027,10 @@ function countsCharts(numbers: readonly ShownNumber[], certainty: ShownFinding["
   const reach = differenceReach(Math.max(...drawn.flatMap(({ range }) => [Math.abs(range.lower), Math.abs(range.upper)])) * 100);
   const at = (share: number) => 160 + (share * 100 / reach) * 140;
   return html`${drawn.map(({ entry, option, comparator, range }) => html`<figure class="counts-chart">
-<figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)}: people out of 100 in each group</figcaption>
+<figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)}: ${counted.plural} out of 100 in each group</figcaption>
 ${[option, comparator].map(({ name, events, total }) => html`<div class="bar-row"><span class="bar-name">${name}</span>${shareBar(events / total)}<span class="bar-value">${outOf100(events / total)} in 100</span></div>
 `)}<div class="bar-row diff-row"><span class="bar-name">Difference</span><svg class="diff-mark" viewBox="0 0 320 16" aria-hidden="true" focusable="false"><line class="mark-zero" x1="160" y1="0" x2="160" y2="16"/><line class="mark-range" x1="${coordinate(at(range.lower))}" y1="8" x2="${coordinate(at(range.upper))}" y2="8"/><circle class="mark mark-randomized" cx="${coordinate(at(range.difference))}" cy="8" r="4.5"/></svg><span class="bar-value">${differenceInWords(range.difference, option.name)} (range ${differenceWords(range.lower)} to ${differenceWords(range.upper)})</span></div>
-${nntLine(entry, option.name, comparator.name, range.clear, firmGrade(certainty))}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
+${nntLine(entry, option.name, comparator.name, range.clear, firmGrade(certainty), counted)}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
 </figure>
 `)}`;
 }
@@ -2113,15 +2117,16 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
   if (changes) parts.push(["change", "What would change it"]);
   if (finding.numbers.length > 0) parts.push(["numbers", "The numbers"]);
   if (sources.length > 0) parts.push(["sources", "Sources"]);
+  const counted = text?.counted ?? DEFAULT_COUNTED;
   const method = html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference and the finding is rated moderate or high. AskRigor works all of them out from the counts.</p>
-${finding.numbers.map(entry => figure(entry, firmGrade(finding.certainty)))}`;
+${finding.numbers.map(entry => figure(entry, firmGrade(finding.certainty), counted))}`;
   const numbersPart = finding.numbers.length === 0 ? ""
     : text === undefined || countsAgreeWithText(finding.numbers, text) ? html`<section aria-labelledby="numbers">
 <h2 id="numbers">The numbers</h2>
-${countsCharts(finding.numbers, finding.certainty)}${folded("numbers-detail", "The counts, and how the range is worked out", method, 3)}</section>
+${countsCharts(finding.numbers, finding.certainty, counted)}${folded("numbers-detail", "The counts, and how the range is worked out", method, 3)}</section>
 `
       : folded("numbers", "The counts the research recorded", html`<p>These are worked out from the counts the research recorded, which the summary at the top doesn’t give. Where they differ, the summary’s figures are the paper’s own (for example, risks over a set time), checked against it.</p>
-${countsCharts(finding.numbers, finding.certainty)}${method}`);
+${countsCharts(finding.numbers, finding.certainty, counted)}${method}`);
   const research = finding.research.length === 0 ? "" : folded("research", "The research behind it", html`<p>Each source this finding rests on, with how AskRigor read it. Words in quotation blocks are the paper’s own, which AskRigor found word for word in a text it fetched itself; the strongest thing against the finding is in AskRigor’s words.</p>
 ${finding.research.map(researchSource)}`);
 
@@ -2865,6 +2870,15 @@ const ATLAS_PERSON_CSS = `.person-mark { display: inline; border-left: 3px solid
 .person-note { font-style: italic; }
 .person-banner { border-left: 3px solid #b45309; padding-left: 0.5em; }
 .person-dispute { margin-top: 1.5em; font-size: 0.95em; }
+.person-dispute-form { min-width: 0; max-width: 100%; }
+.person-dispute-form input[type="url"], .person-dispute-form input[type="email"] { max-width: 100%; }
+.person-dispute-form fieldset { min-width: 0; max-width: 100%; margin: 1rem 0; padding: 0.6rem; border: 1px solid var(--line); }
+.person-dispute-form legend { font-weight: 700; }
+.sentence-choices { max-height: min(50vh, 24rem); overflow: auto; }
+.sentence-choices p { margin: 0.5rem 0; font-weight: 700; }
+.sentence-choice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.5rem; padding: 0.5rem; margin: 0; font-weight: 400; cursor: pointer; }
+.sentence-choice span { overflow-wrap: anywhere; }
+.sentence-choice + .sentence-choice { border-top: 1px solid var(--line); }
 `;
 const ATLAS_READER_LAYOUT_CSS = `/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
 .badge-page-checked { background: var(--quiet-surface); color: var(--quiet); }

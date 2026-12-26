@@ -14,6 +14,8 @@ import {
   readerFindingDigest,
   readerEvidenceDigest,
   readerTextProblems,
+  readerSummaryKey,
+  readerSummarySentences,
   type AtlasReaderText,
 } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { ATLAS_TRACKERS, trackersForTopic } from "../apps/research-mcp/src/atlas/trackers.js";
@@ -449,6 +451,57 @@ describe("withReaderTexts", () => {
   });
 });
 
+describe("W117 final owner review", () => {
+  it("has 39 eligible, 3 held and 15 unbound texts; held ones stay hidden even with both exact bindings", () => {
+    const entries = Object.entries(ATLAS_READER_TEXTS);
+    expect(entries.filter(([, text]) => text.held !== undefined).map(([number]) => number).sort())
+      .toEqual(["P-1006", "P-1176", "P-1349"]);
+    expect(entries.filter(([, text]) => text.held === undefined && text.findingDigest && text.evidenceDigest)).toHaveLength(39);
+    expect(entries.filter(([, text]) => text.held === undefined && !text.evidenceDigest)).toHaveLength(15);
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    for (const [number, text] of entries.filter(([, text]) => text.held !== undefined)) {
+      expect(text.findingDigest).toMatch(/^[a-f0-9]{64}$/u);
+      expect(text.evidenceDigest).toMatch(/^[a-f0-9]{64}$/u);
+      const shown = finding({ publicationNumber: number });
+      const bound = { ...text, findingDigest: readerFindingDigest(shown), evidenceDigest: readerEvidenceDigest(shown) };
+      catalog[number] = bound;
+      try {
+        expect(atlasReaderText(shown)).toBeUndefined();
+        expect(withReaderTexts({ finding: { ...shown, reader: bound } }).finding.reader).toBeUndefined();
+        for (const html of readerSurfaces(shown)) {
+          expect(html).not.toContain(escaped(text.title));
+          expect(html).not.toContain(escaped(text.question));
+          expect(html).not.toContain(escaped(text.held!));
+        }
+        expect(readerSummarySentences(number, bound)).toEqual([]);
+        const { held: _held, ...cleared } = bound;
+        expect(readerSummaryKey(number, cleared)).toBe(readerSummaryKey(number, bound));
+        catalog[number] = cleared;
+        expect(atlasReaderText(shown)).toBe(cleared);
+      } finally { catalog[number] = text; }
+    }
+  });
+
+  it("retains the complete five approved replacements within the declared length limit", () => {
+    const statements = [
+      ["P-1194", "howMuch", "Counting only people still on treatment, no apnea at all (fewer than 5 breathing stops or shallow breaths an hour, the mildest not counted): 24 in 100"],
+      ["P-1216", "howMuch", "from 223 to 263 ng/dL in the blood, still just under 270, where that study's normal range starts"],
+      ["P-1343", "means", "Until the table is corrected, don't quote 15 or 18 as the true total, and don't use either to work out how many also had other complaints."],
+      ["P-1347", "howMuch", "by more than 0.10 mmol/L, which the study counted as a clear rise. That isn't the same as a normal level: below 0.66 counts as low"],
+      ["P-1228", "howMuch", "people who post may differ from those who don't"],
+    ] as const;
+    for (const [number, field, words] of statements) {
+      const text = ATLAS_READER_TEXTS[number]!;
+      expect(text[field]).toContain(words);
+      expect(readerTextProblems(text)).toEqual([]);
+      expect(readerSummaryKey(number, { ...text, [field]: text[field] + " Changed." })).not.toBe(readerSummaryKey(number, text));
+      expect(readerSummaryKey(number, { ...text, evidenceDigest: "a".repeat(64) })).toBe(readerSummaryKey(number, text));
+    }
+    expect(ATLAS_READER_TEXT_LIMITS.howMuch).toBe(452);
+    expect(readerTextProblems({ ...READER, howMuch: "x".repeat(453) })).toContain("howMuch: longer than 452 characters");
+  });
+});
+
 describe("a finding's page in the reader layout", () => {
   const page = (shown: ShownFinding, readerLayout = true) =>
     renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout });
@@ -792,6 +845,26 @@ describe("pictures of people and the 1-in-N line", () => {
       expect(html).toContain("<strong>30 in 100</strong> with zentarine");
       expect(html).toContain("Each square is one person out of 100; filled squares had Velmor flare, over one year.");
     }
+  });
+
+  it("uses the supplied singular and plural in every reader count label, including the folded detail", () => {
+    const text = { ...READER, counted: ATLAS_READER_TEXTS["P-1276"]!.counted!,
+      howMuch: "30.5 in 100 against 10.5 in 100; 61 of 200 and 21 of 200 offices." };
+    expect(text.counted).toEqual({ singular: "office", plural: "offices" });
+    const html = page(finding({ reader: text, certainty: "moderate", numbers: figureOf(61, 21) }));
+    expect(atlasPageProblems(html)).toEqual([]);
+    expect(html).toContain("Each square is one office out of 100");
+    expect(html).toContain("rounded to whole offices");
+    expect(html).toContain("offices out of 100 in each group");
+    expect(html).toContain("Offices with the outcome");
+    expect(html).toContain("<strong>1 in 5</strong> more offices had Velmor flare");
+    expect(html).toContain("About 1 in 5 more offices had this outcome");
+    expect(html).not.toContain("People with the outcome");
+    expect(html).not.toContain("more people had");
+    const old = renderAtlasFinding({ finding: finding({ reader: text, numbers: figureOf(61, 21) }), siblings: [], participation: null, readerLayout: false });
+    expect(old).toContain("People with the outcome");
+    expect(readerTextProblems({ ...READER, counted: { singular: "", plural: "offices" } })).not.toEqual([]);
+    expect(readerTextProblems({ ...READER, counted: { singular: "office", plural: "" } })).not.toEqual([]);
   });
 
   it("draws no people at low or very low certainty, or when the checked text gives other numbers", () => {

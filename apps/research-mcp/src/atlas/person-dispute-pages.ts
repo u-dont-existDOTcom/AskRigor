@@ -41,13 +41,15 @@ export function disputableSentences(finding: ShownFinding): PersonViewSentence[]
 const optionText = (sentence: PersonViewSentence) => {
   const prefix = sentence.checkedByReviewers === true ? "[Checked by reviewers] " : sentence.verdict === "unverified" ? "[Unverified claim] " : sentence.verdict === "sourced"
     ? "[A source supports it] " : "";
-  const text = `${prefix}${sentence.text}`;
-  return text.length <= 180 ? text : `${text.slice(0, 179).trimEnd()}…`;
+  return `${prefix}${sentence.text}`;
 };
 
 export function renderAtlasPersonDispute(finding: ShownFinding, token: string, reader?: AtlasPageReader): string {
   const sentences = disputableSentences(finding);
   const summary = finding.reader === undefined ? [] : readerSummarySentences(finding.publicationNumber, finding.reader);
+  // A native radio group can wrap each full sentence, unlike a native select on narrow screens.
+  const firstKey = summary[0]?.key ?? sentences[0]?.key;
+  const choice = (key: string, text: string) => html`<label class="sentence-choice"><input type="radio" name="sentence" value="${key}" required${key === firstKey ? " checked" : ""}><span>${text}</span></label>`;
   const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${findingPath(finding.publicationNumber)}">${finding.publicationNumber}</a></p>
 <h1>${PERSON_DISPUTE_LINK}</h1>
 <p>If a sentence in ${finding.publicationNumber} says something wrong about you or someone else, or names a person and isn’t marked, tell AskRigor here. You don’t need to sign in. Nobody else sees what you write.</p>
@@ -59,10 +61,10 @@ ${summary.length === 0 ? "" : html`<li>A report on a sentence of the summary at 
 </ul>
 <form method="post" action="${personDisputePath(finding.publicationNumber)}" class="person-dispute-form">
 <input type="hidden" name="token" value="${token}">
-<p><label for="person-sentence">The sentence</label><br>
-<select id="person-sentence" name="sentence" required>
-${summary.length === 0 ? "" : html`<optgroup label="The summary at the top">${summary.map(sentence => html`<option value="${sentence.key}">${sentence.text}</option>`)}</optgroup><optgroup label="The research record">`}${sentences.map((sentence) => html`<option value="${sentence.key}">${optionText(sentence)}</option>
-`)}${summary.length === 0 ? "" : html`</optgroup>`}</select></p>
+<fieldset><legend>The sentence</legend><div class="sentence-choices">
+${summary.length === 0 ? "" : html`<p>The summary at the top</p>${summary.map(sentence => choice(sentence.key, sentence.text))}<p>The research record</p>`}
+${sentences.map(sentence => choice(sentence.key, optionText(sentence)))}
+</div></fieldset>
 <p><label for="person-what">What is wrong</label><br>
 <textarea id="person-what" name="what" rows="5" maxlength="${MAX_WHAT}" required></textarea></p>
 <p><label for="person-link">A link to a source, if you have one (optional)</label><br>

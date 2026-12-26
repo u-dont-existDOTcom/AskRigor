@@ -29,6 +29,10 @@ export interface AtlasReaderText {
   findingDigest?: string;
   /** V2 evidence binding; a legacy binding alone cannot publish a summary. */
   evidenceDigest?: string;
+  /** An owner hold pending a grade decision; never displayed or rebound. */
+  held?: string;
+  /** What the recorded binary figures count; both forms are supplied, never guessed. */
+  counted?: { singular: string; plural: string };
   /** The takeaway as one true sentence in everyday words: what happens, which way, roughly how much, how sure. */
   title: string;
   /** The question the finding answers, as a person would ask it. */
@@ -113,7 +117,7 @@ export const ATLAS_READER_TEXT_LIMITS = {
   title: 100,
   titleWords: 12,
   question: 160,
-  howMuch: 420,
+  howMuch: 452, // Five exact owner edits, 26 Dec: the longest needs 452 characters.
   howSureWhy: 200,
   sureOf: 100,
   who: 200,
@@ -243,6 +247,11 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
   if (text.findingDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.findingDigest)) problems.push("findingDigest: not SHA-256");
   if (text.evidenceDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.evidenceDigest)) problems.push("evidenceDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
+  if (text.held !== undefined && (typeof text.held !== "string" || text.held.trim() === "")) problems.push("held: missing reason");
+  if (text.counted !== undefined) {
+    problems.push(...shownTextProblems("counted.singular", text.counted?.singular, 40));
+    problems.push(...shownTextProblems("counted.plural", text.counted?.plural, 40));
+  }
   const texts: Array<[keyof AtlasReaderText, string, number]> = [
     ["title", text.title, limits.title],
     ["question", text.question, limits.question],
@@ -389,6 +398,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1276": {
     findingDigest: "306a30b0244198fa68117acfa1ec2f5e697964c0302f8f652bc46a75892eaff1",
     evidenceDigest: "d9d5050026b7bcbf7c9446be8b4a8913207f07516e890e269b0ef2cb3da109c3",
+    counted: { singular: "office", plural: "offices" },
     title: "In one test, saying visitors were donors got more top-level congressional meetings",
     question: "Does telling a US House office that visitors are campaign donors get them a meeting with the member or chief of staff?",
     howMuch: "All visitors were local campaign donors. At random, offices were told so (64) or told only that they were constituents (127). A meeting with the member of Congress or chief of staff took place at 8 of the 64 (12.5 in 100) and 3 of the 127 (2.4 in 100): 10.1 more in 100. With so few, the true gap could be 2.7 to 20.5 (AskRigor's sum). About half of all offices gave some meeting, mostly with less senior staff.",
@@ -774,7 +784,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     evidenceDigest: "db05a1b53057d416a168bc904beba323c4ed628353fe40c86d5b11837e80b6bf",
     title: "Testosterone rose in men taking D-chiro-inositol, but the studies can't show why",
     question: "Does the supplement D-chiro-inositol raise men's testosterone?",
-    howMuch: "Neither study had untreated men. In 10 men aged 30 to 55 with normal testosterone, it rose 23% in a month (we can't check this figure). In 10 aged 65 to 75 with low levels, the average rose 18%, from 223 to 263 ng/dL (amount in the blood; normal there starts at 270). They also gripped a bit harder and reported slightly better erections. Oestradiol, an oestrogen, fell in the older men; in the younger it may be chance.",
+    howMuch: "Neither study had untreated men. In 10 men aged 30 to 55 with normal testosterone, it rose 23% in a month (we can't check this figure). In 10 aged 65 to 75 with low levels, the average rose 18%, from 223 to 263 ng/dL in the blood, still just under 270, where that study's normal range starts. They also gripped a bit harder and reported slightly better erections. Oestradiol, an oestrogen, fell in the older men; in the younger it may be chance.",
     sureOf: "the supplement D-chiro-inositol raises men's testosterone",
     howSureWhy: "Two tiny studies, no untreated men, one company tied to both. Some figures clash; the 18% fits the printed averages, the 23% can't be checked.",
     who: "Mostly overweight men aged 30 to 55 with normal testosterone; overweight men aged 65 to 75 with low testosterone, sexual problems and a weak response to insulin (the hormone that lowers blood sugar).",
@@ -883,6 +893,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1176": {
     findingDigest: "99c2aacd8ecf34420aceba4d2740c88e9b6bc7879815420190e9eb8a10e20f49",
     evidenceDigest: "1fb8f1a52d232f7f47364011123d3492a1856253edb0e78f66c264b7bffa598f",
+    held: "Pending grade decision: rating of whether ylang-ylang calms brain-wave spikes.",
     title: "One epilepsy study: ylang-ylang smell didn't reliably reduce brain-wave spikes",
     question: "Does smelling a scent calm or trigger epileptic brain activity in temporal lobe epilepsy?",
     howMuch: "Spikes are brief abnormal brain-wave bursts between seizures, not seizures. Of 55 people with temporal lobe epilepsy, 28 had fewer spikes during a first 3-minute smell of ylang-ylang oil than their usual range in the 30 minutes before, 20 stayed in it, 7 had more. In the next 15 minutes, 18 had more and 9 fewer. During a second smell, 26 had fewer and 14 more; one person had a seizure, possibly set off by it.",
@@ -1259,6 +1270,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1006": {
     findingDigest: "9145adcefb5b85c9832d107455854fb9d2d01ba0870ab2998c4223c6c4c2ad71",
     evidenceDigest: "c294c74765214a4fea1b913affc1465241fee3a234176ecaef317710b1a57e6f",
+    held: "Pending grade decision: rating of whether the tablet itself improves erections.",
     title: "One small company-linked trial reports better erections with herb tablet",
     question: "Does an eight-herb tablet with Tribulus and ashwagandha improve men's erections?",
     howMuch: "After 90 days, about 60 in 100 men on the tablet reported no erection problems (how this was judged isn't stated), against 17 in 100 on dummy pills. On an erection score up to 30, both groups began near 13; they ended at 24.7 on the tablet and 17.5 on dummy pills. Only the 85 who finished are counted: 7 on the tablet and 6 on dummy pills dropped out, no reasons given.",
@@ -1327,7 +1339,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     evidenceDigest: "259fc15629263cea9587d47051d1e1de0ba4208e1a136e04c6a8941b5fa9614a",
     title: "Obesity: tirzepatide left 46% with little or no sleep apnea, placebo 15%",
     question: "How well does tirzepatide (Zepbound) work for sleep apnea, and can it replace a CPAP breathing mask?",
-    howMuch: "“Little or no” means no apnea, or mild without daytime sleepiness. After a year, 42 in 100 people not using CPAP had that on tirzepatide, 16 on placebo (a dummy). CPAP users, after 7 days off the mask: 50 against 14. Both trials: 46 against 15. No apnea (under 5 breathing stops or shallow breaths an hour, the mildest not counted; on treatment only): 24 in 100 without CPAP, 36 in 100 CPAP users, 4 in 100 on placebo.",
+    howMuch: "“Little or no” means no apnea, or mild without daytime sleepiness. After a year, 42 in 100 people not using CPAP had that on tirzepatide, 16 on placebo (a dummy). CPAP users, after 7 days off the mask: 50 against 14. Both trials: 46 against 15. Counting only people still on treatment, no apnea at all (fewer than 5 breathing stops or shallow breaths an hour, the mildest not counted): 24 in 100 without CPAP, 36 in 100 CPAP users, 4 in 100 on placebo.",
     sureOf: "tirzepatide eases moderate or severe sleep apnea in adults with obesity",
     howSureWhy: "Two trials agree and the gap is large. But 26 in 100 left early on placebo, 9 on the drug; missing results were estimated. The maker, Eli Lilly, paid and ran the numbers.",
     who: "Adults with obesity and moderate-to-severe sleep apnea (on average about 50 breathing stops or shallow breaths an hour), without diabetes. Not tested at normal weight or in mild sleep apnea.",
@@ -1350,7 +1362,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     evidenceDigest: "50405d0aadf461e2bd03c87a2b5425d1ddf2007893247670b193f1c4df736c47",
     title: "Unverified online account blames inositol for lastingly worse depression; cause unproven",
     question: "Can the supplement inositol cause depression, anxiety or poor sleep that lasts after you stop?",
-    howMuch: "Posts can't show how common harm is: people who feel harmed post more. In two Reddit threads, 12 people said what inositol did to them: 6 felt worse (three wrote within two weeks of taking it), 4 both better and worse, 2 better. Only one clearly described trouble lasting months: nearly 3 years after stopping 18 to 24 g a day (high: some trials gave 12 to 18 g), they apparently weren't back to how they had been.",
+    howMuch: "Posts can't show how common harm is: people who post may differ from those who don't. In two Reddit threads, 12 people said what inositol did to them: 6 felt worse (three wrote within two weeks of taking it), 4 both better and worse, 2 better. Only one clearly described trouble lasting months: nearly 3 years after stopping 18 to 24 g a day (high: some trials gave 12 to 18 g), they apparently weren't back to how they had been.",
     sureOf: "inositol can leave depression worse long after stopping",
     howSureWhy: "It rests on one unchecked account. Years before inositol, this person had a similar crash lasting years, which they blamed on something else.",
     who: "Mainly one person with 11 years of sexual and emotional problems after stopping a common antidepressant (PSSD). One story can't show others' reactions.",
@@ -1437,7 +1449,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howSureWhy: "The mismatch is sure: anyone can redo the sum, and the journal's printed table has the same numbers. Which number is right, and why they differ, isn't known.",
     who: "The 28 adults with long-lasting PTSD in this one trial. It's about how one table adds up, not how often MDMA causes jaw clenching in others.",
     studied: "One table from a trial in Boulder, Colorado (2012 to 2017). The trial gave 28 people 40, 100 or 125 mg of MDMA at random in up to two eight-hour therapy sessions. The table counts only what people reported unasked, so more may have had jaw clenching.",
-    means: "Neither 15 nor 18 is safe to quote, or to use to work out how many also had other complaints, until the table is corrected. Four more session-day totals are higher than their groups add up to: anxiety (17 against 15), headache (13 against 11), dizziness (12 against 10) and fatigue (11 against 10). A 2025 review repeats these four and the 18: copies, not a second count. A few figures in two other tables don't match either, some of them on PTSD; this doesn't show the PTSD results are wrong. MAPS, a psychedelic research group, paid for the trial; all 12 authors declared research funds or salary from MAPS or its company. Nothing found ties this to the mismatch.",
+    means: "Until the table is corrected, don't quote 15 or 18 as the true total, and don't use either to work out how many also had other complaints. Four more session-day totals are higher than their groups add up to: anxiety (17 against 15), headache (13 against 11), dizziness (12 against 10) and fatigue (11 against 10). A 2025 review repeats these four and the 18: copies, not a second count. A few figures in two other tables don't match either, some of them on PTSD; this doesn't show the PTSD results are wrong. MAPS, a psychedelic research group, paid for the trial; all 12 authors declared research funds or salary from MAPS or its company. Nothing found ties this to the mismatch.",
     wouldChange: "A corrected table, or each person's trial records. No correction was found in research-paper databases (PubMed, Europe PMC, Crossref) on 24 December 2026.",
     numbersFrom: [
       "doi:10.1177/0269881118806297",
@@ -1452,7 +1464,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     evidenceDigest: "3f58fd55572282c1447f8944ef9204abcc4b93847994ff9ea9d076cea2f492ec",
     title: "Cramp relief with magnesium spray isn't proof magnesium got through the skin",
     question: "If a magnesium spray eases cramps, does that show the magnesium got into the body?",
-    howMuch: "6 people used the spray for 6 weeks. By week 3, 5 said their cramps had eased or gone. By week 6, blood magnesium had clearly risen in 2 of those 5: by more than 0.10 mmol/L, the study's own mark for a rise, not a normal level (below 0.66 counts as low). In the other 3 it changed less: up 0.08, up 0.03 and down 0.07. In the one person without relief it rose 0.05. Too few people for a rate out of 100.",
+    howMuch: "6 people used the spray for 6 weeks. By week 3, 5 said their cramps had eased or gone. By week 6, blood magnesium had clearly risen in 2 of those 5: by more than 0.10 mmol/L, which the study counted as a clear rise. That isn't the same as a normal level: below 0.66 counts as low. In the other 3 it changed less: up 0.08, up 0.03 and down 0.07. In the one person without relief it rose 0.05. Too few people for a rate out of 100.",
     sureOf: "a magnesium spray gets magnesium into the body through the skin",
     howSureWhy: "Six people, no dummy spray, and the paper doesn't say how cramps were recorded.",
     who: "Five women and one man, aged 41 to 61, with an ileostomy (the small bowel opens through the belly), long-term low blood magnesium and calf cramps. No one with normal magnesium was included.",
@@ -1491,6 +1503,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1349": {
     findingDigest: "a3c084de9b34c206fa6c280d9725d37ea18da51a11cdbc58a8cd50c5c427fbc1",
     evidenceDigest: "b4ecd377f486ac92d1562e500e863503173b7949a6bebe49852f7412559abb2d",
+    held: "Pending grade decision: rating of whether one sex recovers sooner after stress.",
     title: "Two stress tests didn't show whether men or women recover sooner",
     question: "After a stressful test, who gets back to normal sooner, men or women?",
     howMuch: "On 10% carbon dioxide, pulse rose from 79 to 95 beats a minute in women, 79 to 85 in men; over the next 10 minutes it dropped by about 1.4 beats each minute in women, 0.4 in men. After a mock job interview, men's cortisol, a stress hormone, rose more and fell faster, but in blood was still further above its start than women's after half an hour (later, no clear gap). Neither study counted who recovered sooner.",
@@ -1651,7 +1664,7 @@ export function readerSummaryKey(publicationNumber: string, text: AtlasReaderTex
   // A rebind, date, source-check or reviewer-note edit is not new summary wording. Nor is reordering JSON keys.
   // Keep the hold until a reviewer restores it or substantive displayed text/counts actually change.
   const { findingDigest: _binding, evidenceDigest: _evidence, written: _date, checkedBy: _reviewer,
-    numbersFrom: _sources, ...words } = text;
+    numbersFrom: _sources, held: _hold, ...words } = text;
   const stable = (value: unknown): unknown => Array.isArray(value) ? value.map(stable)
     : value !== null && typeof value === "object" ? Object.fromEntries(
       Object.entries(value).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([key,entry]) => [key,stable(entry)]))
@@ -1661,6 +1674,7 @@ export function readerSummaryKey(publicationNumber: string, text: AtlasReaderTex
 
 /** Every sentence of the visible summary, including the independent big line and question. */
 export function readerSummarySentences(publicationNumber: string, text: AtlasReaderText): Array<{ key: string; text: string }> {
+  if (text.held !== undefined) return [];
   const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
   const fields = [text.title, text.question, text.howMuchLine, text.howMuch, text.sureOf, text.howSureWhy,
     text.who, text.studied, text.means, text.wouldChange, text.studies?.scale,
@@ -1731,7 +1745,7 @@ const reportedUnbound = new Set<string>();
 export function atlasReaderText(finding: ReaderFinding): AtlasReaderText | undefined {
   const { publicationNumber } = finding;
   const text = Object.hasOwn(ATLAS_READER_TEXTS, publicationNumber) ? ATLAS_READER_TEXTS[publicationNumber] : undefined;
-  if (text === undefined) return undefined;
+  if (text === undefined || text.held !== undefined) return undefined;
   if (text.findingDigest === undefined || text.findingDigest !== readerFindingDigest(finding) ||
       text.evidenceDigest === undefined || text.evidenceDigest !== readerEvidenceDigest(finding)) {
     if (!reportedUnbound.has(publicationNumber)) {

@@ -840,7 +840,9 @@ describe("W113 summary report", () => {
         const page = await (await fetch(base + path)).text();
         expect(page).toContain(summary.title);
         const form = await (await fetch(base + path + "/person")).text();
-        expect(form).toContain('optgroup label="The summary at the top"');
+        expect(form).toContain('<p>The summary at the top</p>');
+        expect(form).toContain('<p>The research record</p>');
+        expect(form).toContain('type="radio" name="sentence"');
         expect(form).toContain(option.key);
         expect(form).toContain(personSentenceKey(shared));
         const token = /name="token" value="([A-Za-z0-9_-]+)"/u.exec(form)![1]!;

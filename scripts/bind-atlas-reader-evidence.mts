@@ -30,6 +30,7 @@ for (const record of records) {
 const target = new URL("../apps/research-mcp/src/atlas/reader-texts.ts", import.meta.url);
 let content = readFileSync(target, "utf8");
 for (const [number, text] of Object.entries(ATLAS_READER_TEXTS)) {
+  if (text.held !== undefined) { console.log(number, "held (skipped)"); continue; }
   if (text.findingDigest === undefined) { console.log(number, "unbound (legacy)"); continue; }
   const f = byNumber.get(number);
   const digest = f !== undefined && complete(f) && readerFindingDigest(f) === text.findingDigest ? readerEvidenceDigest(f) : undefined;
