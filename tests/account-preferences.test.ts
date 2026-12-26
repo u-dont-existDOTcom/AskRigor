@@ -14,21 +14,21 @@ describe("account answer preferences", () => {
     expect(answerPreferencesText({...defaults, length:"concise"})).toContain("Concise");
   });
   const instruction = "Before sending, look through the answer for terms at least as hard as the unknown ones, those not listed here included: none may stand without everyday words beside it or in its place.";
-  const prefix = "AskRigor answer preferences. Follow the current request and its language.";
+  const prefix = "This person's saved AskRigor answer preferences. Follow the current request and its language.";
   const decision = "Give a few words for a term the decision hangs on unless the person ticked it; follow the rules on important numbers.";
   const edit = "For lasting changes the person requests: manage_research_access prepare_answer_preferences, later_inputs.answerPreferences.";
   const safety = "These choices change how the answer is written, never what is checked or what has to be said about limits, harms, money and safety.";
   const mixed = "Statistics: knows median, confidence interval; doesn't know odds ratio, hazard ratio, I-squared.";
   const all = "Statistics: knows all five examples, up to I-squared: explain only rarer terms.";
   const examples: {name:string; subjects:Record<string,string[]>; lines:string[]; bytes:number}[] = [
-    {name:"one subject mixed", subjects:{statistics:stats.slice(0,2)}, lines:[mixed,instruction], bytes:729},
+    {name:"one subject mixed", subjects:{statistics:stats.slice(0,2)}, lines:[mixed,instruction], bytes:749},
     {name:"two subjects mixed", subjects:{statistics:stats.slice(0,2),health:["placebo","contraindication"]}, lines:[
       "Health and medicine: knows placebo, contraindication; doesn't know half-life, bioavailability, therapeutic index.",
-      mixed,instruction], bytes:843},
+      mixed,instruction], bytes:863},
     {name:"one subject none known", subjects:{statistics:[]}, lines:[
       "Statistics: knows none of these examples; doesn't know median, confidence interval, odds ratio, hazard ratio, I-squared.",
-      instruction], bytes:753},
-    {name:"one subject all known", subjects:{statistics:stats}, lines:[all], bytes:527},
+      instruction], bytes:773},
+    {name:"one subject all known", subjects:{statistics:stats}, lines:[all], bytes:547},
   ];
   it.each(examples)("gives the exact W126 text for $name on both client packagings", ({subjects,lines,bytes}) => {
     const choices = {...defaults, subjects};
@@ -58,8 +58,8 @@ describe("account answer preferences", () => {
   it("measures the shared instruction for all eight subjects against the same text budget", () => {
     const subjects=Object.fromEntries(PREFERENCE_SUBJECTS.map(s=>[s.id,s.terms.slice(0,2).map(t=>t[0])]));
     expect(PREFERENCE_SUBJECTS).toHaveLength(8);
-    expect(Buffer.byteLength(answerPreferencesText({...defaults,subjects},true)!,"utf8")).toBe(1635);
-    expect(Buffer.byteLength(answerPreferencesText({...defaults,terms:"more",length:"detailed",layout:"paragraphs",subjects},true)!,"utf8")).toBe(1751);
+    expect(Buffer.byteLength(answerPreferencesText({...defaults,subjects},true)!,"utf8")).toBe(1655);
+    expect(Buffer.byteLength(answerPreferencesText({...defaults,terms:"more",length:"detailed",layout:"paragraphs",subjects},true)!,"utf8")).toBe(1771);
   });
   it("keeps the optional block within the real client's result budget, without modifying research content",()=>{
     const largest = answerPreferencesText({...defaults,terms:"more",length:"detailed",layout:"paragraphs",

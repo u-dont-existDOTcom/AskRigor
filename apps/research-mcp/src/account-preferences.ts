@@ -11,7 +11,7 @@ export function accountPreferencesEnabled(accountKey: string, env: NodeJS.Proces
 
 export function answerPreferencesText(value: AnswerPreferences | null, chatEdits = false): string | undefined {
   if (!value || !hasAnswerPreferences(value)) return undefined;
-  const parts=["AskRigor answer preferences. Follow the current request and its language."];
+  const parts=["This person's saved AskRigor answer preferences. Follow the current request and its language."];
   if (value.terms==="more") parts.push("Give more explanation and a brief example when useful.");
   if (value.length==="concise") parts.push("Concise answers.");
   if (value.length==="detailed") parts.push("Detailed answers.");

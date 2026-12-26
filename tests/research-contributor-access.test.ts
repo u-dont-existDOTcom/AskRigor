@@ -957,7 +957,7 @@ describe("W109 opening preferences", () => {
     vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
     try {
       const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,length:"concise",subjects:{statistics:["median","confidence-interval"]}});
-      expect(JSON.stringify(await call())).not.toContain("AskRigor answer preferences.");
+      expect(JSON.stringify(await call())).not.toContain("This person's saved AskRigor answer preferences.");
       await service.acceptFreeContributor(SUBJECT,agreement());
       vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","");
       const before = await call();
@@ -1125,7 +1125,7 @@ it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W119 combined first inspe
     }
     expect(JSON.stringify(replies[0]).includes("Concise answers.")).toBe(enabled);
     expect(JSON.stringify(replies[0]).includes("knows median")).toBe(enabled);
-    expect(JSON.stringify(replies[1])).not.toContain("AskRigor answer preferences.");
+    expect(JSON.stringify(replies[1])).not.toContain("This person's saved AskRigor answer preferences.");
     expect(write).not.toHaveBeenCalled();
     const sizes=replies.map(r=>({text:r.content.reduce((sum,block)=>sum+(block.type==="text"?Buffer.byteLength(block.text,"utf8"):0),0),
       structured:Buffer.byteLength(JSON.stringify(r.structuredContent),"utf8"),total:clientResultBytes(r),wire:Buffer.byteLength(JSON.stringify(r),"utf8")}));

@@ -282,10 +282,10 @@ describe("W140 delivery invariants", () => {
         expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
         expect(added(result)).toContain("This account is connected to Google Gemini (one link).");
         expect(added(result)?.join(" ")).toContain("If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.");
-        expect(added(result)?.some(line => line.includes("AskRigor answer preferences."))).toBe(true);
+        expect(added(result)?.some(line => line.includes("This person's saved AskRigor answer preferences."))).toBe(true);
         const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });
         expect(added(ordinary)).toBeUndefined();
-        expect(text(ordinary).filter(line => line.startsWith("AskRigor answer preferences."))).toHaveLength(1);
+        expect(text(ordinary).filter(line => line.startsWith("This person's saved AskRigor answer preferences."))).toHaveLength(1);
       }
     }
     const blocked = await inventoried("not_ready", () => handlers.get("finalize_research")!({

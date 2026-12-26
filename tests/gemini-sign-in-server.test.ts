@@ -1056,13 +1056,13 @@ describe("W109 Gemini opening preferences", () => {
     const result = await index();
     expect(withoutGuidanceField(result.structuredContent as Record<string, unknown>)).toEqual(withoutGuidanceField(baseline.structuredContent as Record<string, unknown>));
     const blocks = (result.content as {type:string;text?:string}[]);
-    const pref = blocks.filter(b=>b.text?.startsWith("AskRigor answer preferences."));
+    const pref = blocks.filter(b=>b.text?.startsWith("This person's saved AskRigor answer preferences."));
     expect(pref).toHaveLength(1);
     expect((result.structuredContent as Record<string, unknown>).ai_guidance).toContain(pref[0]!.text);
     expect(pref[0]!.text).toContain("doesn't know odds ratio, hazard ratio, I-squared");
     expect(blocks.filter(b=>!pref.includes(b))).toEqual(baseline.content);
     const nonIndex = await gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"core"}});
-    expect(JSON.stringify(nonIndex)).not.toContain("AskRigor answer preferences.");
+    expect(JSON.stringify(nonIndex)).not.toContain("This person's saved AskRigor answer preferences.");
     await service.clearAnswerPreferences(key,saved!.revision);
     expect(await index()).toEqual(baseline);
   });
