@@ -279,9 +279,9 @@ AskRigor has deliberately separate processing paths:
 
 - **Research retrieval path:** the existing MCP research operations and, when
   independently enabled, their public read-only Custom GPT Action forms use the
-  same provider-retrieval implementation. MCP continuation remains stateless
-  and client-carried. The Custom GPT Action adapter uses the bounded in-memory
-  handle exception described below. Requests may
+  same provider-retrieval implementation. Most MCP continuations remain stateless
+  and client-carried. The per-video YouTube comment audit and the Custom GPT
+  Action adapter use the bounded in-memory handle exceptions described below. Requests may
   contain user search terms and public identifiers. Responses may contain
   public provider metadata, open publication text, and comment text. They return provider data to the
   invoking client and make no provider write or medical conclusion. Provider
@@ -582,16 +582,30 @@ pagination cursor, one-hour issue/expiry timestamps, analysis limit, page and
 record counters, bounded deterministic-sample comment identifiers, bounded
 SHA-256 fingerprints of comment identifiers from the immediately preceding
 top-level and reply pages, bounded reply-parent identifiers with provider-reported versus retrieved reply counts,
-an authenticated fixed-size identifier-membership filter, and a rolling corpus
-digest.
+an authenticated fixed-size identifier-membership filter, a rolling corpus
+digest, optional product-identity and search-word SHA-256 digests, bounded
+per-word and overall sought-comment counts, and up to 24 deliberately sought
+comment identifiers. It does not carry the search words themselves.
 It contains no comment text, author identity, provider credential, or
 continuation secret. The token is authenticated by a server-side secret. As a
 control, the continuation secret is never returned or logged.
 
-For MCP client-carried continuation state, the invoking client receives that
-token and may resend it during the active request chain; the server keeps no
-matching session record. The Custom GPT Action continuation handle map instead
-stores only that already minimized signed token in process memory and returns a
+For the per-video YouTube comment audit, the MCP client normally receives a
+37-character random handle pointing to exactly that signed token in bounded
+process memory. The handle and its token are immutable; repeating it reads the
+same step again, which may see a changed public page. Their original one-hour
+expiry is never renewed. Signed-in handles are bound to the account; signed-out
+handles are bearer values, not bound to a network address. The existing signed-out
+address bucket is used only for the memory ceiling. The store contains no comment
+or answer text. If capacity cannot admit a token, the client receives the full
+signed token instead, in the same result field. Expiry, restart or eviction within
+the same account or address bucket may make a handle unavailable. Previously
+issued full tokens still work to their original expiry. The optional research
+record and call log treat the handle the same way they treat the full token:
+a fingerprint, not the original value. No handle mapping is stored durably.
+Other MCP client-carried continuations have no matching session in this map.
+
+The Custom GPT Action continuation handle map separately stores only that already minimized signed token in process memory and returns a
 37-character unguessable handle. It retains no comment text, author identity, provider credential, or protocol text. An entry exists for no longer than one
 hour; the map is hard-bounded to 2,048 entries and 16 MiB of token-plus-handle
 bytes. A server restart, expiry, or capacity eviction invalidates the handle
@@ -696,7 +710,7 @@ The table describes each tool's own processing. Two separate account choices can
 
 | Location | Data handled | Persistent storage in v0 |
 | --- | --- | --- |
-| MCP or Custom GPT research Action request and adapter memory | Request parameters, provider responses, normalized metadata, public open-publication content and audit fields, public YouTube identity/comment/caption data, screened Gemini scout target and provisional candidate annotations, treatment-landscape coverage fields, and the current bounded segment used to update a deterministic sample and rolling corpus digest | The adapter holds its copy for the active request only. The exact Action handles and checkpoints below, the separately controlled 30-day MCP diagnostic log and the private MCP research record have their own storage rules. An opted-in call can include full text, transcripts and personal details. The low-level Gemini route sets `store:false`. Controlled Gemini scouting retains only the opaque background-job checkpoint in the encrypted research session until completion/boundary and requests provider deletion after use. Transcript continuations re-fetch the selected track; only compact chain metadata is retained under the bounded row below. The coverage assessor makes no provider call. The Phase D1 Crossref/FORRT primitives are not reachable through these public transports. |
+| MCP or Custom GPT research Action request and adapter memory | Request parameters, provider responses, normalized metadata, public open-publication content and audit fields, public YouTube identity/comment/caption data, screened Gemini scout target and provisional candidate annotations, treatment-landscape coverage fields, and the current bounded segment used to update a deterministic sample and rolling corpus digest | The adapter holds its copy for the active request only, apart from the bounded per-video comment-audit handle map below. The exact Action handles and checkpoints below, the separately controlled 30-day MCP diagnostic log and the private MCP research record have their own storage rules. An opted-in call can include full text, transcripts and personal details. The low-level Gemini route sets `store:false`. Controlled Gemini scouting retains only the opaque background-job checkpoint in the encrypted research session until completion/boundary and requests provider deletion after use. Transcript continuations re-fetch the selected track; only compact chain metadata is retained under the bounded row below. The coverage assessor makes no provider call. The Phase D1 Crossref/FORRT primitives are not reachable through these public transports. |
 | Later tool inputs (`later_inputs`, owner answer 189a) | Optional inputs sent after an app loads its tool list. In the private research record, `research_note` is a note the app relays and `research_id` is a signed link to the account’s registration. These values are optional. | The capture path separates these two fields from tool execution and diagnostic arguments. An enabled durable research record keeps the complete scrubbed arguments, including a supplied note. A valid research ID links the step to its registration. The readable export marks a long note’s excerpt and keeps the complete text in its data section. The tool validates its other later inputs under its normal rules. Their individual retention rules and the separate full-call log and research-record preferences apply. |
 | ChatGPT's device hint on `finalize_research` | The optional, best-effort `openai/userAgent` hint ChatGPT may send with the call: the reader's browser or app user-agent string | Read in request memory only, to decide whether the answer must carry the owner's mobile notice (a user agent naming an iPhone, iPad, iPod, Android device or mobile browser). It is never logged, stored, returned, signed into a receipt or sent to a provider; the caveats returned to the same caller show only whether the notice is asked for. Without the hint, or with a wrong one, only that notice changes. |
 | ChatGPT's location hint on any call | The optional `openai/userLocation` hint ChatGPT may attach to a tool call's `_meta`: an approximate location of the reader (seen in the 29 to 30 Oct regression logs, where ChatGPT's own connector echoed a refused call's `_meta` back to the model) | Received with the request, and its value is never read: AskRigor's server does not log, store, return, sign or forward it, and no tool uses it. Only its key's name is read, with the call's other `_meta` key names, to tell ChatGPT's calls apart (the next row). A call ChatGPT's connector refuses for its schema never reaches AskRigor, so what that refusal shows the model stays in the ChatGPT session. |
@@ -741,7 +755,8 @@ The table describes each tool's own processing. Two separate account choices can
 | The one thing a question is about, and videos AskRigor could not read, on `finalize_research` (`named_target`, the six `target_` match fields of `key_sources`, `unwatched_videos`; AskRigor#359) | The model's declaration, when a question is about one specific intervention, product, program or video routine, and required whenever an `extract_youtube_video_claims` receipt is passed: a label in at most 160 characters, where its description comes from (`video_read`, `video_description_only`, `person` or `source_text`), an optional public video ID, and six fingerprint fields (components, dose or intensity, frequency and duration, population, outcome, time horizon), each at most 300 characters or "program not described"; for each key study, one of three fixed values per field (`same`, `different`, `not_described`); and for each video the tool could not read or did not finish reading, its public ID and where the answer's account of it comes from (`description_only` or `person`) | Request-local: read in memory for that call only, never logged or stored, not signed into the finalization receipt, not in the carried state, never saved with a findings card and not sent to the second reader. Video IDs are compared with the call's video receipts, and the fixed values with each other. The fingerprint fields never come back. The label comes back to the same caller only in that call's caveat and limit when no key study is declared the same on all six fields ("Not tested as described in this answer's key studies: …"), and in a next step naming internal labels in it; an unread video's public ID comes back in its caveat's link and limit ("I could not watch [this video](…), so …") and in next steps that point to an entry by its position. |
 | Internal Phase D1 external-evidence adapter invocation | One public DOI; normalized Crossref publication events or FORRT replication/reproduction relationships; provider response hashes, access/error state, limitations, and FLoRA attribution | Transient process memory only. No public route, research-session connection, database, cache, response artifact, or durable provider-content store is added in Phase D1. Fixtures are synthetic. |
 | Internal Phase D5 optional-provider adapter invocation | A strict synthetic or future server-authorized record for one public DOI; bounded PubPeer message/thread state or Epistemonikos review-ancestry metadata; content/item hashes, status, pagination, classification provenance, directives, and limitations | Phase D5 has no live transport or new provider request. When a server executor is supplied in tests, the existing bounded in-memory artifact store and signed receipt are used; the research-session projection keeps hashes/status/work rather than message bodies. No durable store, token, public operation, or deployment activation is added. |
-| MCP client-carried continuation state | The minimized, opaque authenticated continuation state described above | Returned to the invoking MCP client and processed transiently if resubmitted within one hour. The server keeps no matching MCP session record. |
+| MCP client-carried continuation state | The minimized, opaque authenticated continuation state described above, including the full-token fallback for the per-video audit | Returned to the invoking MCP client and processed transiently if resubmitted within its original validity. No matching MCP session record is needed. |
+| MCP per-video YouTube comment-audit handle | A random handle pointing to the exact signed token, with an account binding when signed in, an address bucket when signed out for memory limits only, and the token's original expiry | Process memory only; up to 65,536 token characters per entry, 2 MiB per signed-in account, 1 MiB per signed-out address bucket, and 32 MiB overall, counted in bytes. Remove expired entries, and if necessary the same bucket's oldest entries; otherwise return the full signed token. No stored comment text or replay result. No durable handle mapping; the optional record and call log fingerprint the handle just as they fingerprint the full token. |
 | Custom GPT Action continuation handle map | A short random handle mapped to the existing signed minimized token; no comment/reply text, author identity, provider credential, or protocol text | Process memory only on the single application replica, no longer than one hour, at most 2,048 handles and 16 MiB. Server restart, expiry, or capacity eviction removes access. Nothing is written to disk or application logs; there is no durable research-session store. Horizontal scaling requires an approved sticky-routing or shared-state design. |
 | Custom GPT transcript Action continuation handle map | A short random handle mapped to compact transcript chain metadata: provider cursor, public video ID, selected-track metadata, caption-snapshot hash, page size/count, cumulative segment count, next expected index, and timestamp-presence state; no caption text, title, channel name, request text, provider credential, or protocol text | Process memory only on the single application replica, no longer than one hour, at most 2,048 handles and 4 MiB. Server restart, expiry, or capacity eviction removes access. Nothing is written to disk or application logs; there is no durable research-session store. Horizontal scaling requires approved sticky routing or shared state. |
 | Open-full-text Action handle map | A short random handle mapped to one exact identity-verified document index plus the next block/character cursor, segment counts, public source metadata, manuscript version, and document/block hashes | Process memory only on the single application replica, no longer than one hour, at most 64 handles and 128 MiB total. The map may contain extracted publication text, including an owner-library copy admitted for the verified owner, or for an active free-contributor or currently entitled paid-private account with a same-call public basis. Library PDF bytes and the private download URL are discarded after acquisition; the index records the public basis URL (or DOI URL for owner access), retrieval provider, identity check and content hash. It contains no provider credential or user health record. Server restart, expiry, or capacity eviction removes access. Nothing is written to disk or application logs; horizontal scaling requires approved sticky routing or shared state. |
@@ -3168,11 +3183,14 @@ out of the panel field. The preview adds no requests to outside providers and st
   protocol, provider artifacts/attempts, bundle, issue time, and key ID. Only
   placeholder environment names are checked in, and neither artifact bytes nor
   secret material enters the receipt.
-- Adaptive YouTube continuations are HMAC-authenticated, expire one hour after the chain starts, and disclose neither the server secret nor comment/author content inside the token.
-- Direct MCP clients carry that token. The Custom GPT Action returns a short
-  handle backed only by the bounded, one-hour process-memory map described
-  above; unavailable handles fail closed and require a restart from the video
-  identifier.
+- Adaptive YouTube audit tokens are HMAC-authenticated and expire one hour after
+  the chain starts; they disclose neither the server secret nor comment or author
+  content.
+- Direct MCP clients normally carry a short handle pointing to the signed token,
+  or the full token if the store cannot admit it. The Custom GPT Action uses its
+  own unchanged short handle. Unavailable handles fail closed; start again from
+  the video identifier if more reading is needed, without adding the earlier
+  partial counts.
 - Transcript cursors bind the public video, selected language, segment offset,
   and a SHA-256 of the selected caption snapshot. They contain no caption text;
   a changed snapshot fails closed and requires a restart.

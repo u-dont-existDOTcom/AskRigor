@@ -382,7 +382,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("performs low-level public-source retrieval and automated Gemini scouting");
     expect(privacy).toContain("Signed state and work receipts");
     expect(privacy).toContain("Full requests and responses are not written to application logs");
-    expect(privacy).toContain("Direct MCP continuation remains client-carried and stateless");
+    expect(privacy).toContain("Most direct MCP continuations are client-carried and stateless; the per-video YouTube comment audit usually uses the temporary handle described above.");
     expect(privacy).toContain("encrypted single-host checkpoint");
     expect(privacy).toContain("72 hours without use");
     expect(privacy).toContain("seven days after creation");
@@ -487,7 +487,12 @@ describe("AskRigor public site", () => {
       "request YouTube OAuth scopes",
       "receive user access or refresh tokens",
       "Each new YouTube search, metadata lookup, or comment/reply retrieval starts a fresh read from YouTube",
-      "Direct MCP continuation state is returned to the connected client and expires after one hour",
+      "For a video’s comment audit, the connected app normally gets a short continuation handle.",
+      "in limited working memory for at most one hour from the start of the audit",
+      "A signed-in handle is tied to the account.",
+      "A signed-out handle is not tied to a network address; keep it private.",
+      "If the memory limit is reached, the app gets the full signed continuation instead.",
+      "The Custom GPT Action keeps its own separate short handle and its provider cursor in bounded process memory for at most one hour.",
       "is swept within one hour after expiry",
       "released immediately after successful report finalization",
       "hourly sweep removes expired files",

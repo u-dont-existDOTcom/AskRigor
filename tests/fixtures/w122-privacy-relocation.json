@@ -2839,31 +2839,31 @@
     {
       "id": "39.1.3",
       "old": "Direct MCP continuation state is returned to the connected client and expires after one hour.",
-      "new": "Direct MCP continuation state is returned to the connected client and expires after one hour.",
+      "new": "For a video’s comment audit, the connected app normally gets a short continuation handle. AskRigor keeps the signed continuation it points to in limited working memory for at most one hour from the start of the audit.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 3,
-      "changed": false,
+      "changed": true,
       "offset": 399
     },
     {
       "id": "39.1.4",
       "old": "A Custom GPT continuation handle and its provider cursor are stored only in bounded process memory for at most one hour.",
-      "new": "A Custom GPT continuation handle and its provider cursor are stored only in bounded process memory for at most one hour.",
+      "new": "The Custom GPT Action keeps its own separate short handle and its provider cursor in bounded process memory for at most one hour.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 4,
-      "changed": false,
+      "changed": true,
       "offset": 493
     },
     {
       "id": "39.1.5",
       "old": "They can include public video, comment, parent, and pagination identifiers but not comment text or commenter identity.",
-      "new": "They can include public video, comment, parent, and pagination identifiers but not comment text or commenter identity.",
+      "new": "These continuations can include public video, comment, parent and page identifiers, counts and hashes, but not comment text or commenter identity.",
       "section": "youtube-retention",
       "paragraph": 1,
       "unit": 5,
-      "changed": false,
+      "changed": true,
       "offset": 614
     },
     {
@@ -3139,11 +3139,11 @@
     {
       "id": "44.1.11",
       "old": "Direct MCP continuation remains client-carried and stateless.",
-      "new": "Direct MCP continuation remains client-carried and stateless.",
+      "new": "Most direct MCP continuations are client-carried and stateless; the per-video YouTube comment audit usually uses the temporary handle described above.",
       "section": "storage",
       "paragraph": 2,
       "unit": 5,
-      "changed": false,
+      "changed": true,
       "offset": 1805
     },
     {

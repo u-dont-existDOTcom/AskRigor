@@ -3033,6 +3033,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "youtube_video_audit_continuation_expired",
   "youtube_video_audit_continuation_invalid",
   "youtube_video_audit_continuation_migration_restart_required",
+  "youtube_video_audit_continuation_unavailable",
   "youtube_video_audit_identifier_membership_boundary",
   "youtube_video_audit_identifier_membership_restart_required",
   "youtube_video_claims",
