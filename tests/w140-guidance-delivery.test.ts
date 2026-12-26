@@ -165,6 +165,7 @@ describe("W140 delivery invariants", () => {
       mcpSurface: "/mcp/claude", researchAccessRequired: true, researchContributorAccessService: service,
       researchCallRecord: new InMemoryResearchCallRecordStore(), safetyLimits: true,
       relevantInstructions: true, toolListVersion: "0123456789abcdef",
+      geminiLinks: { count: async () => 1, disconnect: async () => { throw new Error("not requested"); } },
       findingsLibrary: false
     };
     registerTools({ registerTool: (name: string, _config: unknown, execute: (input: Record<string, unknown>, extra?: unknown) => Promise<CallToolResult>) => {
@@ -200,6 +201,7 @@ describe("W140 delivery invariants", () => {
         expect(result.isError).not.toBe(true);
         expect(added(result)?.join(" ")).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
         expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
+        expect(added(result)?.join(" ")).toContain("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.");
         expect(added(result)?.some(line => line.includes("AskRigor answer preferences."))).toBe(true);
         const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });
         expect(added(ordinary)).toBeUndefined();

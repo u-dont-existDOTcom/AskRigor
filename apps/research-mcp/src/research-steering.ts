@@ -1205,7 +1205,11 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
         "keep these questions for your first check-back: ") + `${asked} ${guidancePart("Ask now only if one could reverse the answer.")}`
       : guidancePart("No question could redirect the research, so go on without asking."));
   }
-  parts.push(guidancePart(screenFirst(accounting, plain, false, coverage)));
+  // While this reply must ask first, next_step already carries the conditional later screen.
+  // Never present a detached "Screen first" direction that would bypass that hold.
+  const screen = screenFirst(accounting, plain, false, coverage);
+  const holdsForReply = steering.style === "guided" || (questions.length > 0 && steering.style !== "autonomous");
+  parts.push(holdsForReply ? screen : guidancePart(screen));
   return parts.join(" ");
 }
 
