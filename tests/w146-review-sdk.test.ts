@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { TARGETED_WORDS_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import * as videoAudit from "../apps/research-mcp/src/youtube-video-community-audit.js";
 import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer, servedToolList } from "../scripts/freeze-tool-lists.mts";
 import { config, video, words, row, deps, now } from "./helpers/w146-review-audit.js";
@@ -47,6 +48,10 @@ describe("W146 review 1 — published output schemas are open unions, not exclus
       expect(result.structuredContent?.targeted_comments).toMatchObject(shape === "not searched" ? { status: "not_searched" } :
         { status: "searched_this_step", matched: shape === "no matches" ? 0 : 1 });
       expect(result.structuredContent?.continuation_recommended).toBe(shape !== "last step");
+      if (shape === "not searched") {
+        expect(result.structuredContent?.targeted_comments).toMatchObject({ guidance: TARGETED_WORDS_GUIDANCE });
+        expect(JSON.stringify(result.content)).toContain(TARGETED_WORDS_GUIDANCE);
+      }
       if (shape === "last step") expect(result.structuredContent?.sample).toBeDefined();
       if (shape === "matches" || shape === "no matches") {
         const next = result.structuredContent?.next_call;
