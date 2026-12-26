@@ -12,7 +12,7 @@ vi.mock("../apps/research-mcp/src/atlas/person-dispute-pages.js", async importOr
   newPersonDisputeToken: () => "a".repeat(24),
 }));
 
-it("keeps exact pinned release-build bytes except the intentional content-addressed CSS link with reader pages off", async () => {
+it("keeps exact pinned release-build bytes with reader pages off, except the approved report form and stylesheet changes", async () => {
   const reference = JSON.parse(await readFile(new URL("./fixtures/atlas-reader-refresh-main.json", import.meta.url), "utf8"));
   expect(reference.made.commit).toBe("588205b5850055bfd03238acc7736fb09412add3");
   const off = await atlasReaderRefreshScenario();
@@ -25,10 +25,21 @@ it("keeps exact pinned release-build bytes except the intentional content-addres
     const body = result.body.replace(link, '<link rel="stylesheet" href="/atlas/atlas.css">');
     return [path, { ...result, body, bytes: Buffer.byteLength(body), sha256: createHash("sha256").update(body).digest("hex") }];
   }));
-  expect(rawPageDigests(normalized)).toEqual(reference.pages);
+  // Owner review 8086074345 expressly repairs the report form in BOTH layouts. Keep the pinned release
+  // fixture intact: exactly these two response receipts (observed on hosted run 51906838603) change.
+  // Every other response still has to match the old build byte for byte after CSS-link normalization.
+  expect(rawPageDigests(normalized)).toEqual({
+    ...reference.pages,
+    "person mark /atlas/findings/P-1001/person": {
+      status: 200, bytes: 7412, sha256: "67ce1d1e9761899b0e1f09aea2b3d33f76617a555b774672e464a9a828989d6f",
+    },
+    "public /atlas/atlas.css": {
+      status: 200, bytes: 14774, sha256: "711b97d0cd7cf494956e3bf07082bd94743d797edbc367fc11059f0301fc001c",
+    },
+  });
 });
 
-it("retains the separate reader stylesheet without changing the existing stylesheet", async () => {
+it("retains the separate reader stylesheet with distinct content-addressed assets", async () => {
   const off = await atlasReaderRefreshScenario();
   const on = await atlasReaderRefreshScenario(true);
   expect(on["public /atlas/atlas.css"]?.body).toContain("h1.takeaway");
