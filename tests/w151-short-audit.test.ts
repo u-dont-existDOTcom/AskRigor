@@ -5,6 +5,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, expect, it, vi } from "vitest";
 import * as audit from "../apps/research-mcp/src/youtube-video-community-audit.js";
 import { createYoutubeMcpAuditHandleStore, YoutubeAuditHandleUnavailableError } from "../apps/research-mcp/src/youtube-mcp-audit-handle-store.js";
+import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { config, deps, row, video, words } from "./helpers/w146-review-audit.js";
@@ -95,10 +96,31 @@ it("continues four results with only short values and all three steps' sought ma
   size("after", results);
   const withoutValue = (r: CallToolResult) => {
     const value = r.structuredContent?.continuation_token;
-    return typeof value === "string" ? JSON.stringify(r).replaceAll(value, "CONTINUATION_VALUE") : JSON.stringify(r);
+    const receipt = r.structuredContent?.research_receipt;
+    let bytes = JSON.stringify(r);
+    if (typeof value === "string") bytes = bytes.replaceAll(value, "CONTINUATION_VALUE");
+    if (typeof receipt === "string") bytes = bytes.replaceAll(receipt, "VERIFIED_RECEIPT");
+    return bytes;
   };
+  // Independent calls have a strictly increasing existing receipt sequence t,
+  // even with a fixed clock. Verify both signatures, compare every other
+  // signed claim and the issue time, and separately check the sequence.
+  const verified = [baseline[3]!, results[3]!].map(r => {
+    const signed = verifyResearchReceipt(String(r.structuredContent?.research_receipt), {
+      secret: config.continuation_secret, now: () => new Date(clock)
+    });
+    if (!signed.ok) throw new Error("W151 final audit receipt: " + signed.reason);
+    expect(signed.kind).toBe("youtube_video_audit");
+    const { t, ...claims } = signed.claims;
+    expect(t).toMatch(/^\d+$/u);
+    return { sequence: Number(t), claims, issued_at: signed.issued_at, kind: signed.kind };
+  });
+  expect(verified[1]!.sequence).toBeGreaterThan(verified[0]!.sequence);
+  expect({ ...verified[1], sequence: 0 }).toEqual({ ...verified[0], sequence: 0 });
   expect(baseline.slice(0, 3).every(r => String(r.structuredContent?.continuation_token).length > 300)).toBe(true);
-  expect(results.map(withoutValue)).toEqual(baseline.map(withoutValue));
+  for (let i = 0; i < results.length; i++) {
+    expect(withoutValue(results[i]!) === withoutValue(baseline[i]!), "audit result " + (i + 1) + " differs beyond the exact value and verified receipt sequence").toBe(true);
+  }
   for (const [i, r] of results.slice(0, 3).entries()) {
     expect(r.structuredContent?.continuation_token).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
     expect(JSON.stringify(r)).not.toContain(String(baseline[i]!.structuredContent?.continuation_token));

@@ -33,3 +33,17 @@ Other reviewed pagination: the controlled research Action routes accept next_cur
 The two comment-reader rows have no next cursor by design: even when partial, no token is offered. This is a different limitation from a very long emitted token. No new continuation design is proposed here.
 
 Tests: `tests/w151-continuation-measurements.test.ts` and `tests/fixtures/w151-continuation-reader.mjs`. The test logs only labels/lengths. The per-video W151 before/after test belongs to the subsequent audit work after #859 DONE.
+
+
+## Per-video audit (900 invented comments)
+
+Hosted run 51980106229, fixed-clock SDK fixture, normal full-token fallback versus the short handle. The final result is independently signed; the existing sequence claim changes, while its byte length is the same. All three unfinished results have exactly the same bytes after replacing the respective continuation value. The run measured the following; the updated assertion verifies the two final receipts and compares their claims apart from the existing sequence.
+
+| Step / cumulative records | Value characters before → after | Structured bytes before → after | Serialized SDK result bytes before → after |
+|---|---:|---:|---:|
+| 1 / 298 | 17957 → 37 | 21464 → 3544 | 44314 → 8474 |
+| 2 / 596 | 24613 → 37 | 28121 → 3545 | 57628 → 8476 |
+| 3 / 894 | 25173 → 37 | 28677 → 3541 | 58738 → 8466 |
+| 4 / 900 | none → none | 33958 → 33958 | 71793 → 71793 |
+
+The SDK result includes the non-ChatGPT text mirror as well as structured data, so the full serialization is larger than either app's model-facing half. These are fixture measurements, not live model or provider tests.
