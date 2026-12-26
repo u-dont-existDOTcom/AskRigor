@@ -106,8 +106,8 @@ jobs:
           reference = matches[0]
           changed = [(surface, key) for surface, cases in previous.items()
                      for key, value in cases.items() if reference[surface][key] != value]
-          print("Reference digests changed only at the fixed clock:", changed)
-          assert changed == [("/mcp", "old window"), ("/mcp/claude", "old window")]
+          print("Fixed reference recapture differences:", changed)
+          assert not changed, "The directly captured fixed reference must now be repeatable"
           p.write_text(json.dumps(reference, indent=2) + "\n")
           PY
       - name: Verify focused candidate against captured fixture
