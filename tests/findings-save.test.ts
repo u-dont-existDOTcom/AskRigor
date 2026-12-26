@@ -1746,7 +1746,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const unasked = await submit(map, "auth0|paid");
     expect(unasked.isError).toBe(true);
     expect(unasked.structuredContent).toMatchObject({
-      ok: false, error: { code: "paid_private_does_not_contribute", message: PAID_PRIVATE_MAP_ONLY },
+      ok: false, error: { code: "paid_private_does_not_contribute", message: PAID_PRIVATE_MAP_ONLY + " " + LIBRARY_HOUSEKEEPING_GUIDANCE },
     });
     const filed = await submit({ ...map, userConsent: "yes_to_this_save", finalizationReceipt: receipt }, "auth0|paid");
     expect(filed.isError).not.toBe(true);

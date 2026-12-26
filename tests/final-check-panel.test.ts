@@ -1945,6 +1945,19 @@ describe("evidence explorer switch and text fallback", () => {
           // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
           // signature-derived state and every other byte, rather than discarding the carry token or the notes.
           const structured = run.result.structuredContent ?? {};
+          // W171 C changes only the old automatic map-filing note. Keep the original receipt, state,
+          // provider inputs, and every other byte in the exact-base comparison.
+          const map = structured.research_map as { note?: string } | undefined;
+          if (typeof map?.note === "string" && map.note.endsWith("Nothing here holds back the answer.")) {
+            const oldTail = "Nothing here holds back the answer.";
+            const newTail = oldTail + " AskRigor's library housekeeping is for the caller, not the person's answer or its limits. " +
+              "Do not report a missing research map, card-shape refusal or the mechanics of filing. " +
+              "If the person explicitly asked for or agreed to a save that did not succeed, tell them truthfully what was not saved. " +
+              "Never claim a save succeeded without confirmation.";
+            const oldNote = map.note;
+            const newNote = oldNote.slice(0, -oldTail.length) + newTail;
+            wire = wire.replaceAll(oldNote, newNote);
+          }
           const changes = Array.isArray(structured.notes) ? leadSearchWordingChanges(structured.notes as string[]) : [];
           if (changes.length !== 0) {
             const expected = expectedLeadSearchWording(structured);
