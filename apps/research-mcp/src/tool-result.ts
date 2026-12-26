@@ -151,10 +151,15 @@ export function isChatGptCall(extra: unknown): boolean {
  * may cover a whole block or only the exact directions in a mixed summary. */
 const declaredGuidance = new WeakMap<object, readonly string[]>();
 // A request-local declaration for authored directions composed into mixed text.
-const guidanceScope = new AsyncLocalStorage<{ parts: Map<string, string>; chatGpt: boolean }>();
+const guidanceScope = new AsyncLocalStorage<{ parts: Map<string, string>; errorParts: Set<string>; chatGpt: boolean }>();
 export function guidancePart<T extends string | undefined>(value: T, delivery?: string): T {
   if (value?.trim()) guidanceScope.getStore()?.parts.set(value.trim(), delivery?.trim() ?? value.trim());
   return value;
+}
+/** A deliberately authored recovery direction for a source-call failure, not a general input refusal. */
+export function errorGuidancePart(value: string): string {
+  guidanceScope.getStore()?.errorParts.add(value.trim());
+  return guidancePart(value);
 }
 /** A heading in the original text introduces a value that is already structured.
  * Name that field in the structured-only direction, never duplicate its value. */
@@ -211,6 +216,7 @@ function missingGuidance(result: CallToolResult): string[] {
       // A decorator can remove or replace a block. Only deliver a direction that
       // actually stands in the text, not one from an earlier state of the result.
       if (!text || !block.text.includes(text)) continue;
+      if (result.isError === true && !guidanceScope.getStore()?.errorParts.has(text)) continue;
       const already = (part: string) => values.some(value => value.includes(part)) ||
         missing.some(value => value.includes(part));
       if (already(text)) continue;
@@ -228,7 +234,7 @@ function missingGuidance(result: CallToolResult): string[] {
 }
 
 export function guidanceStructuredContent(result: CallToolResult): CallToolResult["structuredContent"] {
-  if (result.isError === true) return result.structuredContent;
+  if (result.isError === true && result.structuredContent === undefined) return result.structuredContent;
   const guidance = missingGuidance(result);
   if (!guidance.length) return result.structuredContent;
   return { ...result.structuredContent, [DELIVERY_GUIDANCE_FIELD]: guidance };
@@ -338,7 +344,7 @@ export function forTextClients<Input, Extra>(
   recording?: CallRecordingOptions,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
-  return async (input, extra) => guidanceScope.run({ parts: new Map(), chatGpt: isChatGptCall(extra) }, async () => {
+  return async (input, extra) => guidanceScope.run({ parts: new Map(), errorParts: new Set(), chatGpt: isChatGptCall(extra) }, async () => {
     const raw = await recorded(input, extra);
     const observe = inventoryObserver.getStore();
     if (observe !== undefined) observe(tool, raw, matchingDeclarations(raw));

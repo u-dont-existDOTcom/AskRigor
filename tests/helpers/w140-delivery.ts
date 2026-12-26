@@ -4,7 +4,15 @@ import { withoutGuidanceField } from "../../apps/research-mcp/src/tool-result.js
 
 export function checkDelivery(result: CallToolResult) {
   const directions = result.structuredContent?.ai_guidance as string[] | undefined ?? [];
-  if (result.isError) expect.soft(directions).toEqual([]);
+  if (result.isError && directions.length) {
+    // W152: only the explicitly authored internal source-call recovery can be delivered for an error.
+    const code = (result.structuredContent?.error as { code?: string } | undefined)?.code;
+    expect.soft(["pubmed_tool_failed", "europe_pmc_tool_failed", "clinical_trials_tool_failed",
+      "openalex_tool_failed", "crossref_tool_failed", "youtube_tool_failed"]).toContain(code);
+    expect.soft(directions).toHaveLength(1);
+    expect.soft(directions[0]).toMatch(/^AskRigor's own .+ call broke, so this shows nothing about /u);
+    expect.soft(result.content.some(block => block.type === "text" && block.text.includes(directions[0]!))).toBe(true);
+  }
   const old = withoutGuidanceField(result.structuredContent ?? {});
   for (const direction of directions) {
     expect.soft(direction, "direction must start with a capital or quote").toMatch(/^[\p{Lu}"'“‘]/u);

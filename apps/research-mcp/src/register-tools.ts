@@ -240,7 +240,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
-  withCallRecord, guidanceText, guidancePart, guidanceField, isChatGptCall, DELIVERY_GUIDANCE_FIELD,
+  withCallRecord, guidanceText, guidancePart, guidanceField, errorGuidancePart, isChatGptCall, DELIVERY_GUIDANCE_FIELD,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -1794,7 +1794,7 @@ function defineResearchOperations(
             { discovery, sort: applied, later: cursor !== undefined }));
       } catch (error) {
         return pubmedToolResult(
-          "PubMed search retrieval failed; access status error.",
+          "PubMed search retrieval failed; access status error." + sourceCallFailureGuidance("pubmed_search", error),
           pubmedSearchFailure(query, date_range, page_size, cursor, error)
         );
       }
@@ -1837,7 +1837,7 @@ function defineResearchOperations(
         ), receipt);
       } catch (error) {
         return pubmedToolResult(
-          `PubMed record ${pmid} retrieval failed; access status error.`,
+          `PubMed record ${pmid} retrieval failed; access status error.` + sourceCallFailureGuidance("pubmed_record", error),
           pubmedRecordFailure(pmid, error)
         );
       }
@@ -1896,7 +1896,7 @@ function defineResearchOperations(
           { discovery, sort, later: cursor !== undefined }));
       } catch (error) {
         return europePmcToolResult(
-          "Europe PMC search retrieval failed; access status error.",
+          "Europe PMC search retrieval failed; access status error." + sourceCallFailureGuidance("europe_pmc_search", error),
           { ...europePmcSearchFailure(query, date_range, page_size, cursor, error), ...scope }
         );
       }
@@ -1940,7 +1940,7 @@ function defineResearchOperations(
           { discovery, sort: applied, later: page_token !== undefined }));
       } catch (error) {
         return clinicalTrialsToolResult(
-          "ClinicalTrials.gov search retrieval failed; access status error.",
+          "ClinicalTrials.gov search retrieval failed; access status error." + sourceCallFailureGuidance("clinical_trials_search", error),
           clinicalTrialsSearchFailure(query, page_size, page_token, error)
         );
       }
@@ -1975,7 +1975,7 @@ function defineResearchOperations(
         ), receipt);
       } catch (error) {
         return clinicalTrialsToolResult(
-          `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.`,
+          `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.` + sourceCallFailureGuidance("clinical_trial_record", error),
           clinicalTrialFailure(nct_id, error)
         );
       }
@@ -2024,7 +2024,7 @@ function defineResearchOperations(
         ), receipt);
       } catch (_error) {
         return crossrefToolResult(
-          "Crossref DOI resolution failed; access status error.",
+          "Crossref DOI resolution failed; access status error." + sourceCallFailureGuidance("crossref_doi", _error),
           crossrefResolveFailure()
         );
       }
@@ -2062,7 +2062,7 @@ function defineResearchOperations(
         );
       } catch (_error) {
         return crossrefToolResult(
-          "Crossref retraction-status lookup finished with status unknown; access status error.",
+          "Crossref retraction-status lookup finished with status unknown; access status error." + sourceCallFailureGuidance("crossref_retraction", _error),
           crossrefRetractionFailure()
         );
       }
@@ -2131,7 +2131,7 @@ function defineResearchOperations(
         }), true);
       } catch (_error) {
         return youtubeToolResult(
-          "YouTube search returned 0 video record(s); access status error.",
+          "YouTube search returned 0 video record(s); access status error." + sourceCallFailureGuidance("youtube_search", _error),
           youtubeSearchFailure(query, page_size, cursor)
         );
       }
@@ -2304,7 +2304,7 @@ function defineResearchOperations(
           : undefined);
       } catch (_error) {
         return youtubeToolResult(
-          "YouTube video retrieval finished with access status error.",
+          "YouTube video retrieval finished with access status error." + sourceCallFailureGuidance("youtube_video", _error),
           youtubeVideoFailure()
         );
       }
@@ -2337,7 +2337,7 @@ function defineResearchOperations(
       } catch (_error) {
         const result = youtubeCommentsFailure();
         return youtubeToolResult(
-          "YouTube comment retrieval returned 0 comment/reply record(s); access status error.",
+          "YouTube comment retrieval returned 0 comment/reply record(s); access status error." + sourceCallFailureGuidance("youtube_comments", _error),
           result
         );
       }
@@ -2371,7 +2371,8 @@ function defineResearchOperations(
       } catch (_error) {
         const result = youtubeCommentsFailure(query);
         return youtubeToolResult(
-          `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}`,
+          `YouTube targeted comment retrieval returned 0 comment/reply record(s); access status error. ${COMMENT_SEARCH_NON_EVIDENCE}` +
+            sourceCallFailureGuidance("youtube_targeted_comments", _error),
           commentSearchOutput(result)
         );
       }
@@ -5008,7 +5009,7 @@ async function searchAllJournals(
       whole ? (shown) => wholeSearchCursor(start + shown) : undefined, geminiBytes);
   } catch (error) {
     return europePmcToolResult(
-      "OpenAlex (all journals) search retrieval failed; access status error.",
+      "OpenAlex (all journals) search retrieval failed; access status error." + sourceCallFailureGuidance("openalex_search", error),
       errorEnvelope({
         provider: "openalex",
         recordType: "openalex_search_result",
@@ -6699,6 +6700,36 @@ function clinicalTrialsToolResult(
     structuredContent: { ...structuredContent },
     ...(structuredContent.error === undefined ? {} : { isError: true })
   };
+}
+
+/** The complete set of internal source-call failure paths (not provider errors or input refusals).
+ * All wording is fixed by the path; never insert an exception, query, or caller-supplied value. */
+const INTERNAL_SOURCE_FAILURE_PATHS = {
+  pubmed_search: ["PubMed", "whether studies exist", "search Europe PMC with the equivalent query", "PubMed could not be searched"],
+  pubmed_record: ["PubMed", "what the requested citation says", "look for the PMID in Europe PMC", "the PubMed record could not be retrieved"],
+  europe_pmc_search: ["Europe PMC", "whether studies exist", "search PubMed for related citations (not the same full-text-section search)", "Europe PMC could not be searched"],
+  clinical_trials_search: ["ClinicalTrials.gov", "whether studies exist", "search the ClinicalTrials.gov website directly if available", "ClinicalTrials.gov could not be searched through AskRigor"],
+  clinical_trial_record: ["ClinicalTrials.gov", "what the requested trial record says", "look up the NCT ID on the ClinicalTrials.gov website if available", "the ClinicalTrials.gov record could not be retrieved through AskRigor"],
+  openalex_search: ["OpenAlex", "whether studies exist", "use your own web search for journals PubMed and Europe PMC do not index", "OpenAlex could not be searched"],
+  crossref_doi: ["Crossref", "which DOI belongs to the requested citation", "look for the DOI on the publisher's page", "the DOI could not be resolved through Crossref"],
+  crossref_retraction: ["Crossref", "whether the paper has been retracted", "check the publisher's notices and the PubMed record if available", "the Crossref retraction status could not be checked"],
+  youtube_search: ["YouTube", "whether relevant videos exist", "use your own YouTube search if available", "YouTube could not be searched through AskRigor"],
+  youtube_video: ["YouTube", "what the requested video's record says", "open the video page if available", "the YouTube video record could not be retrieved through AskRigor"],
+  youtube_comments: ["YouTube", "what the video's comments say or whether they exist", "read accessible comments directly on YouTube if available", "the YouTube comments could not be retrieved through AskRigor"],
+  youtube_targeted_comments: ["YouTube", "whether comments match the query", "use get_youtube_comments to read accessible comments and look for matches", "the targeted YouTube comment search could not be completed"]
+} as const;
+
+const SOURCE_INPUT_REFUSALS = new Set([
+  "Invalid PubMed search input", "Invalid PubMed PMID", "Invalid PubMed cursor", "Invalid cursor payload",
+  "Invalid PubMed configuration", "Invalid Europe PMC search input", "Invalid ClinicalTrials.gov search input",
+  "Invalid ClinicalTrials.gov NCT ID", "Invalid OpenAlex search input"
+]);
+
+function sourceCallFailureGuidance(path: keyof typeof INTERNAL_SOURCE_FAILURE_PATHS, error: unknown): string {
+  if (error instanceof Error && SOURCE_INPUT_REFUSALS.has(error.message)) return "";
+  const [source, unknown, other, report] = INTERNAL_SOURCE_FAILURE_PATHS[path];
+  return " " + errorGuidancePart(`AskRigor's own ${source} call broke, so this shows nothing about ${unknown}. ` +
+    `Try once more; if it fails again, ${other} and say in the answer that ${report}.`);
 }
 
 function pubmedSearchFailure(
