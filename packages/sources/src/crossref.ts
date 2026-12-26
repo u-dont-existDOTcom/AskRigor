@@ -101,6 +101,9 @@ const relationDirections: Record<string, Direction> = {
   "is-expression-of-concern-by": "inbound",
   "is-corrected-by": "inbound",
   "is-updated-by": "inbound",
+  "is-replaced-by": "inbound",
+  "is-replacement-of": "outbound",
+  "replaces": "outbound",
   "is-reinstated-by": "inbound",
   "is-retraction-of": "outbound",
   "is-withdrawal-of": "outbound",
@@ -181,7 +184,11 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
 }
 
 export async function checkRetractionStatus(identifier: string, config: CrossrefConfig): Promise<ProvenanceEnvelope<RetractionStatusData>> {
-  const integrity = await checkCrossrefPublicationIntegrity(identifier, config);
+  return retractionStatusFromIntegrity(await checkCrossrefPublicationIntegrity(identifier, config));
+}
+
+/** Keep the explicit status tool and Atlas's legacy envelope on the same event parser. */
+export function retractionStatusFromIntegrity(integrity: ProvenanceEnvelope<CrossrefPublicationIntegrityData>): ProvenanceEnvelope<RetractionStatusData> {
   const evidence = legacyEvidenceFromEvents(integrity.data.events);
   const status = legacyStatusFromIntegrity(
     integrity.data.record_state,
@@ -201,14 +208,23 @@ export async function checkRetractionStatus(identifier: string, config: Crossref
 
 export async function checkCrossrefPublicationIntegrity(
   identifier: string,
-  config: CrossrefConfig
+  config: CrossrefConfig,
+  options?: CrossrefRequestOptions
 ): Promise<ProvenanceEnvelope<CrossrefPublicationIntegrityData>> {
   const normalized = normalizeDoi(identifier);
   if (normalized === undefined) return integrityErrorEnvelope("crossref_identifier_invalid");
   const parsedConfig = configSchema.safeParse(config);
   if (!parsedConfig.success) return integrityErrorEnvelope("crossref_configuration_invalid", normalized);
   try {
-    const { work, doi } = await fetchWork(normalized, parsedConfig.data);
+    const { work, doi } = await fetchWork(normalized, parsedConfig.data, options);
+    return publicationIntegrityOf(work, doi);
+  } catch (error) {
+    return integrityErrorEnvelope(crossrefFailure(error), normalized);
+  }
+}
+
+function publicationIntegrityOf(work: Message, normalized: string): ProvenanceEnvelope<CrossrefPublicationIntegrityData> {
+    const doi = normalized;
     const events = collectPublicationIntegrityEvents(work, normalized);
     const recordState = derivePublicationRecordState(events, normalized);
     const hasOutboundOnlyMarkers =
@@ -225,9 +241,41 @@ export async function checkCrossrefPublicationIntegrity(
       pagination: { exhausted: true }, returned: 1,
       data: { doi, record_state: recordState, events, sources_checked: ["crossref"] }
     });
-  } catch (error) {
-    return integrityErrorEnvelope(crossrefFailure(error), normalized);
-  }
+}
+
+/** Exact Crossref records in one request, not a citation search. Missing/duplicate/bad rows stay unknown. */
+export async function checkCrossrefPublicationIntegrityBatch(
+  identifiers: readonly string[], config: CrossrefConfig, timeoutMs: number
+): Promise<ReadonlyMap<string, ProvenanceEnvelope<CrossrefPublicationIntegrityData>>> {
+  const records = new Map<string, ProvenanceEnvelope<CrossrefPublicationIntegrityData>>();
+  const parsedConfig = configSchema.safeParse(config);
+  const dois = [...new Set(identifiers.map(normalizeDoi).filter((id): id is string => id !== undefined))];
+  if (!parsedConfig.success || dois.length === 0 || dois.length > 20 || timeoutMs <= 0) return records;
+  const url = new URL(WORKS_URL);
+  url.searchParams.set("filter", dois.map(doi => "doi:" + doi).join(","));
+  url.searchParams.set("rows", String(dois.length));
+  url.searchParams.set("mailto", parsedConfig.data.mailto);
+  try {
+    const schema = z.object({status: z.literal("ok"), "message-type": z.literal("work-list"),
+      message: z.object({items: z.array(z.unknown()).max(20)})});
+    const parsed = schema.safeParse(await crossrefFetchJson(url.toString(), parsedConfig.data, {timeoutMs, maxRetries: 0}));
+    if (!parsed.success) return records;
+    const seen = new Set<string>();
+    for (const row of parsed.data.message.items) {
+      if (row === null || typeof row !== "object") continue;
+      const id = normalizeDoiIdentifier((row as Record<string, unknown>).DOI);
+      if (id === undefined || !dois.includes(id)) continue;
+      if (seen.has(id)) { records.delete(id); continue; }
+      seen.add(id);
+      const work = crossrefMessageSchema.safeParse(row);
+      if (!work.success) continue;
+      try {
+        validateMarkerContainers(work.data);
+        records.set(id, publicationIntegrityOf(work.data, id));
+      } catch { /* No result for this DOI. */ }
+    }
+  } catch { /* Refusal/timeout: no result, never a negative. */ }
+  return records;
 }
 
 /** Check only the public DOI. The supplied PDF and research question stay local. */

@@ -9,7 +9,9 @@ import type {
   CheckedAtlasRecordCitation,
 } from "@askrigor/evidence-repository";
 import {
-  checkRetractionStatus,
+  checkCrossrefPublicationIntegrity,
+  retractionStatusFromIntegrity,
+  type CrossrefPublicationIntegrityData,
   fetchClinicalTrial,
   fetchPubmedRecord,
   normalizeDoiIdentifier,
@@ -177,7 +179,7 @@ const ATLAS_SOURCE_CHECK_CACHE_ENTRIES = 1_000;
 
 /** Complete source checks kept in this process for reuse, each for ATLAS_SOURCE_CHECK_REUSE_MS. */
 export class AtlasSourceCheckCache {
-  private readonly entries = new Map<string, { check: AtlasCheckedSource; storedAt: number }>();
+  private readonly entries = new Map<string, { value: AtlasCheckedSource | ProvenanceEnvelope<CrossrefPublicationIntegrityData>; storedAt: number }>();
 
   constructor(
     private readonly reuseMs = ATLAS_SOURCE_CHECK_REUSE_MS,
@@ -185,18 +187,34 @@ export class AtlasSourceCheckCache {
   ) {}
 
   get(key: string, now: number): AtlasCheckedSource | undefined {
+    return this.read("source:" + key, now) as AtlasCheckedSource | undefined;
+  }
+
+  getPublication(doi: string, now: number): ProvenanceEnvelope<CrossrefPublicationIntegrityData> | undefined {
+    return this.read("publication:" + doi, now) as ProvenanceEnvelope<CrossrefPublicationIntegrityData> | undefined;
+  }
+
+  private read(key: string, now: number) {
     const entry = this.entries.get(key);
     if (entry === undefined) return undefined;
     if (now < entry.storedAt || now - entry.storedAt >= this.reuseMs) {
       this.entries.delete(key);
       return undefined;
     }
-    return structuredClone(entry.check);
+    return structuredClone(entry.value);
   }
 
   set(key: string, check: AtlasCheckedSource, now: number): void {
+    this.write("source:" + key, check, now);
+  }
+
+  setPublication(doi: string, value: ProvenanceEnvelope<CrossrefPublicationIntegrityData>, now: number): void {
+    if (value.error === undefined && value.data.doi === doi) this.write("publication:" + doi, value, now);
+  }
+
+  private write(key: string, value: AtlasCheckedSource | ProvenanceEnvelope<CrossrefPublicationIntegrityData>, now: number): void {
     this.entries.delete(key);
-    this.entries.set(key, { check: structuredClone(check), storedAt: now });
+    this.entries.set(key, { value: structuredClone(value), storedAt: now });
     for (const oldest of this.entries.keys()) {
       if (this.entries.size <= this.maximumEntries) break;
       this.entries.delete(oldest);
@@ -208,7 +226,7 @@ export class AtlasSourceCheckCache {
   }
 }
 
-const processCache = new AtlasSourceCheckCache();
+export const processCache = new AtlasSourceCheckCache();
 
 /** Empties the process's reuse, for tests. */
 export function resetAtlasSourceCheckCacheForTests(): void {
@@ -230,6 +248,7 @@ export async function checkAtlasSources(
     crossref: options.crossref,
     pubmed: options.pubmed,
     checkedAt: now.toISOString(),
+    cache,
     retractions: new Map(),
     pubmedRecords: new Map()
   };
@@ -315,6 +334,7 @@ interface Run {
   readonly crossref: CrossrefConfig;
   readonly pubmed: PubmedConfig;
   readonly checkedAt: string;
+  readonly cache: AtlasSourceCheckCache;
   /** Crossref's markers for each DOI, read once per call. */
   readonly retractions: Map<string, Promise<Lookup<CrossrefRetraction>>>;
   /** PubMed's record for each PMID, read once per call. */
@@ -494,7 +514,13 @@ const CROSSREF_STATUSES: Record<RetractionStatus, AtlasRetractionStatus> = {
 function crossrefRetraction(doi: string, run: Run): Promise<Lookup<CrossrefRetraction>> {
   let markers = run.retractions.get(doi);
   if (markers === undefined) {
-    markers = lookup(() => checkRetractionStatus(doi, run.crossref), (envelope) => {
+    markers = lookup(async () => {
+      const now = Date.parse(run.checkedAt);
+      const cached = run.cache.getPublication(doi, now);
+      const integrity = cached ?? await checkCrossrefPublicationIntegrity(doi, run.crossref);
+      if (cached === undefined) run.cache.setPublication(doi, integrity, now);
+      return retractionStatusFromIntegrity(integrity);
+    }, (envelope) => {
       if (envelope.data.doi !== doi) return undefined;
       const notices = new Map<string, AtlasRetractionNotice>();
       for (const evidence of envelope.data.evidence) {

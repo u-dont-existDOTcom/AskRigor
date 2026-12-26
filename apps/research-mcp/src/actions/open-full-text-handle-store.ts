@@ -38,6 +38,8 @@ interface StoreEntry {
   bytes: number;
   expiresAt: number;
   claimed: boolean;
+  /** Only hashed notice identities already delivered for this document; no provider record here. */
+  noticeKeys?: Set<string>;
 }
 
 export interface OpenFullTextHandleStore {
@@ -53,6 +55,8 @@ export interface OpenFullTextHandleStore {
   replace(handle: string, state: OpenFullTextHandleState): void;
   rollback(handle: string): void;
   revoke(handle: string): void;
+  noticeKeys(handle: string): ReadonlySet<string>;
+  markNoticeKeys(handle: string, keys: readonly string[]): void;
 }
 
 export interface OpenFullTextHandleStoreOptions {
@@ -147,8 +151,22 @@ export function createOpenFullTextHandleStore(
         state: structuredClone(state),
         bytes,
         expiresAt: current + ttlMs,
-        claimed: false
+        claimed: false,
+        ...(entry.noticeKeys === undefined ? {} : {noticeKeys: entry.noticeKeys})
       });
+    },
+    noticeKeys(handle: string) {
+      prune(validNow(now));
+      return new Set(available(handle).noticeKeys);
+    },
+    markNoticeKeys(handle: string, keys: readonly string[]) {
+      prune(validNow(now));
+      const entry = available(handle);
+      const delivered = entry.noticeKeys ??= new Set();
+      for (const key of keys) {
+        if (delivered.size >= 128) break;
+        if (/^[a-f0-9]{64}$/u.test(key)) delivered.add(key);
+      }
     },
     rollback(handle: string) {
       const entry = entries.get(handle);

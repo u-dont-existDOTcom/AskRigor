@@ -1,3 +1,4 @@
+import { attachPublicationNotices, type PublicationNotices } from "./publication-notices.js";
 import { visualDepth } from "./actions/visual-audit.js";
 import { createHash } from "node:crypto";
 
@@ -261,7 +262,7 @@ export function geminiCheckUnavailable(code: string, line: string): CallToolResu
   return { ...successfulToolResult(line, { status: "unavailable", code, relay: line }), isError: true };
 }
 
-export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false, visualEvidence = false): Promise<CallToolResult> {
+export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false, visualEvidence = false, publicationNotices?: PublicationNotices): Promise<CallToolResult> {
   const run = openGeminiRun(binding, input.run, now);
   if (run === undefined) return geminiCheckUnavailable("invalid_run", "AskRigor could not check this answer. Start a new run with the signed-in HRP index.");
   const receipts: RunReceipt[] = [];
@@ -298,6 +299,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   });
   const problems: { check: number; source?: number; code: string }[] = [];
   const matched = new Set<string>();
+  const noticeDois = new Set<string>();
   for (const [index, key] of input.key_sources.entries()) {
     const id = sourceIdentifier(key.id);
     const url = sourceUrl(key.url);
@@ -308,7 +310,12 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     const inDraft = url !== undefined && draft.links.some((link) => identitiesAgree(url, link));
     if (url === undefined || !candidates.some((candidate) => linkMatches(candidate, url))) {
       problems.push({ check: 1, source: number, code: "source_receipt_missing" });
-    } else if (inDraft) matched.add(linkKey(url));
+    } else if (inDraft) {
+      matched.add(linkKey(url));
+      for (const candidate of candidates.filter(candidate => linkMatches(candidate, url))) {
+        for (const identity of candidate.ids) if (identity.startsWith("doi:")) noticeDois.add(identity.slice(4));
+      }
+    }
     if (!inDraft) problems.push({ check: 1, source: number, code: "draft_link_missing" });
     if (!candidates.some(({ depth }) => SOURCE_DEPTHS.indexOf(depth) >= SOURCE_DEPTHS.indexOf(key.depth))) {
       problems.push({ check: 2, source: number, code: "reading_depth_unsupported" });
@@ -319,6 +326,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   }
   if (refused.length > 0) problems.push({ check: 1, code: "receipts_refused" });
   const unmatched = draft.links.filter((url) => !byIdentity.has(linkKey(url))).map(({ href }) => href);
+  const noticeRows = publicationNotices?.final([...noticeDois]).catch(() => []);
   const sections = await (relevantInstructions ? protocolNotes : legacyProtocolNotes)(input.sections, receipts, fullText.some(({ depth }) => depth === "audited"))
     .catch(() => undefined);
   if (sections === undefined) return geminiCheckUnavailable("protocol_unavailable", "AskRigor could not check this draft because the canonical protocol was unavailable.");
@@ -331,7 +339,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
         ? " It could not verify a completed YouTube comment audit."
         : sections.gap ? " Some protocol or research-step evidence was missing or late." : "");
   const failed = [...new Set(receipts.filter(({ failed }) => failed === true).map(({ tool }) => tool))];
-  return successfulToolResult(relay, {
+  const ordinary = successfulToolResult(relay, {
     status: passed ? "passed" : "blocked", relay, matched_source_links: matched.size,
     draft_sha256: createHash("sha256").update(input.answer_draft).digest("hex"), problems,
     refused_receipts: refused, unmatched_links: unmatched,
@@ -342,4 +350,5 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
       : "Send the checked draft and relay the check line. Disclose material limits in the answer.")
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
+  return attachPublicationNotices(ordinary, await noticeRows ?? [], {final:true}).result;
 }

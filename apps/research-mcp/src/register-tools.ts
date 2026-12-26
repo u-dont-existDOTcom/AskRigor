@@ -1,3 +1,6 @@
+import { attachPublicationNotices, configuredPublicationNotices, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
+import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
+import { normalizeDoiIdentifier } from "@askrigor/sources";
 import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE, TARGETED_LITERAL_LIMITATION, TARGETED_OTHER_WORDS_DIRECTION } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
@@ -1191,6 +1194,8 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Deterministic provider seam; normal calls use the configured public Crossref contact. */
+  publicationNotices?: PublicationNotices;
   /** Trusted, normalized HTTP address bucket (capacity only, not an identity). */
   youtubeAuditAddressBucket?: string;
   /** Isolated process-store seam for deterministic tests. */
@@ -3573,7 +3578,14 @@ function defineResearchOperations(
       const newsMode = options.atlasNews?.mode ?? "off";
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
+      const publicationNotices = options.publicationNotices ?? configuredPublicationNotices();
+      let finalNoticeRows: Promise<PublicationNotice[]> | undefined;
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
+        onPublicationNoticeSources: (dois) => {
+          if (publicationNotices !== undefined && finalNoticeRows === undefined && dois.length > 0) {
+            finalNoticeRows = publicationNotices.final(dois).catch(() => []);
+          }
+        },
         onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
         onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
@@ -4356,8 +4368,17 @@ function defineResearchOperations(
       } catch { /* The optional trial cannot fail an ordinary check. */ }
       // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
       // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
-      const withSourceFit = (ordinary: CallToolResult) => withApifySourceFitShadow(ordinary, sourceFit,
-        (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
+      const withSourceFit = async (ordinary: CallToolResult) => {
+        const ordinaryWithFit = withApifySourceFitShadow(ordinary, sourceFit,
+          (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
+        const rows = await finalNoticeRows;
+        return rows === undefined ? ordinaryWithFit : attachPublicationNotices(ordinaryWithFit, rows, {
+          final: true, action: isActionCall(extra),
+          ...((extra as ResearchOperationExtra | undefined)?.geminiResultBytes === undefined ? {} : {
+            extraBytes: (extra as ResearchOperationExtra).geminiResultBytes
+          })
+        }).result;
+      };
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -5781,6 +5802,22 @@ function withStudyAuditInputRefusal(execute: ResearchOperationHandler): Research
   };
 }
 
+/** Only delivery state from the existing document handle; never ask a provider here. */
+function pagePublicationNotices(page: CallToolResult, service: PublicationNotices | undefined, extra?: ResearchOperationExtra): CallToolResult {
+  if (service === undefined || page.structuredContent?.status !== "full_text_available") return page;
+  const doi = normalizeDoiIdentifier((page.structuredContent.source as {doi?: unknown} | undefined)?.doi);
+  const handle = (page.structuredContent.coverage_receipt as {document_handle?: string} | undefined)?.document_handle;
+  if (doi === undefined || handle === undefined) return page;
+  try {
+    const seen = openedDocumentNoticeKeys(handle);
+    const rows = service.rows([doi]).filter(row => !seen.has(row.key));
+    const delivered = attachPublicationNotices(page, rows,
+      extra?.geminiResultBytes === undefined ? {} : {extraBytes: extra.geminiResultBytes});
+    if (delivered.shown.length > 0) markOpenedDocumentNotices(handle, delivered.shown);
+    return delivered.result;
+  } catch { return page; } // Expiry/optional notice processing cannot interrupt reading.
+}
+
 function registerOpenFullTextMcpTools(
   registrar: Pick<McpServer, "registerTool">,
   options: RegisterToolsOptions
@@ -5811,12 +5848,20 @@ function registerOpenFullTextMcpTools(
       annotations: READ_ONLY_ANNOTATIONS
     },
     async (input, extra) => {
+      const service = options.publicationNotices ?? configuredPublicationNotices();
+      const inputDoi = normalizeDoiIdentifier(input.doi);
+      if (inputDoi !== undefined) void service?.opening(inputDoi).catch(() => {});
       let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined);
       // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
       if (visualEvidence) runtime = { ...runtime, visualEvidence: true };
-      return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
+      const opened = await invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
+      const actualDoi = normalizeDoiIdentifier((opened.structuredContent?.source as {doi?: unknown} | undefined)?.doi);
+      if (opened.structuredContent?.status === "full_text_available" && actualDoi !== undefined && inputDoi === undefined) {
+        void service?.opening(actualDoi).catch(() => {});
+      }
+      return opened;
     }
   );
   registrar.registerTool(
@@ -5834,8 +5879,9 @@ function registerOpenFullTextMcpTools(
       if (requested && !enabled) return { isError: true, content: [
         guidanceText("Study checks are unavailable for this account. Continue reading without study_checks.")
       ] };
-      return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
+      const page = await invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
         options.mcpSurface === "/mcp/gemini", false, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined));
+      return page;
     }
   );
   registrar.registerTool(
@@ -6372,7 +6418,8 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined));
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined),
+          options.publicationNotices ?? configuredPublicationNotices());
       })));
       continue;
     }
@@ -6589,7 +6636,8 @@ function collectResearchOperations(
           panel_answer: panelAnswerRuntimeSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional(),
-          owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional() })
+          owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional(),
+          publication_notice_guidance: z.string().optional() })
         : name === "save_research_findings" ? publishedOutputSchema.extend({ recovery_guidance: z.string().optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
@@ -6689,7 +6737,14 @@ function collectResearchOperations(
       const finalExecute: ResearchOperationHandler = name === "finalize_research"
         ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
-        : ordinaryExecute;
+        : name === "acquire_open_full_text" || name === "continue_open_full_text"
+          ? async (input, extra) => pagePublicationNotices(await ordinaryExecute(input, extra),
+            options.publicationNotices ?? configuredPublicationNotices(), extra?.geminiResultBytes !== undefined ||
+            options.mcpSurface !== "/mcp/gemini" || !geminiFullProtocolApplies(extra, options) ? extra : {
+              ...extra, geminiResultBytes: candidate => clientResultBytes({...candidate,
+                content: [...candidate.content, guidanceText(FULL_PROTOCOL_GEMINI)]}, false)
+            })
+          : ordinaryExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
