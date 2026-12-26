@@ -73,7 +73,17 @@ describe("W146 review 1 — published output schemas are open unions, not exclus
         expect(result.structuredContent?.targeted_comments).toMatchObject({ guidance: TARGETED_WORDS_GUIDANCE });
         expect(JSON.stringify(result.content)).toContain(TARGETED_WORDS_GUIDANCE);
       }
-      if (shape === "last step") expect(result.structuredContent?.sample).toBeDefined();
+      const limitation = "Words are matched as written: someone who used another word or wrote in another language can be missing from this list.";
+      const direction = "Before you answer, look for them with search_youtube_comments: the word for the person's situation in a few other languages viewers may write in, and other words for the harms that would matter here.";
+      if (shape === "last step") {
+        expect(result.structuredContent?.sample).toBeDefined();
+        expect((await client.listTools()).tools.some(t => t.name === "search_youtube_comments")).toBe(true);
+        expect(result.structuredContent?.targeted_comments).toMatchObject({ note: expect.stringMatching(new RegExp("missing from this list\\. Before you answer, look for them with search_youtube_comments:")) });
+        expect((result.structuredContent?.targeted_comments as { note: string }).note.endsWith(limitation + " " + direction)).toBe(true);
+        expect(JSON.stringify(result.content)).toContain(direction);
+      } else {
+        expect(JSON.stringify(result.structuredContent?.targeted_comments)).not.toContain(limitation);
+      }
       if (shape === "matches" || shape === "no matches") {
         expect(result.structuredContent?.targeted_comments).toMatchObject({ shown: 0, matches: [], comments_still_unread: "unknown" });
         const next = result.structuredContent?.next_call;

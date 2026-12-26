@@ -10,6 +10,8 @@ export const TARGETED_GUIDANCE =
   "This list was searched for on purpose. Use it for individual leads, never a share, direction, or how common an experience is. Count people, not comments; leave out promotion and jokes. Group by the author key within this video; without a channel identity, independence is unknown. An excerpt does not show the rest of that comment.";
 export const TARGET_NEXT_CALL_NOTE = " To continue, send the arguments in next_call with the continuation_token of this result.";
 export const TARGET_NEXT_CALL_FALLBACK_NOTE = " To continue, send the words in targeted_comments.words with the continuation_token of this result, and the same product_identity if you gave one.";
+export const TARGETED_LITERAL_LIMITATION = "Words are matched as written: someone who used another word or wrote in another language can be missing from this list.";
+export const TARGETED_OTHER_WORDS_DIRECTION = "Before you answer, look for them with search_youtube_comments: the word for the person's situation in a few other languages viewers may write in, and other words for the harms that would matter here.";
 export const TARGETED_MAX_BYTES = 8_000;
 export const TARGETED_MAX_ROWS = 12;
 export const targetCommentWordsSchema = z.array(z.string().trim().min(1).max(80))
@@ -227,7 +229,7 @@ export function finishTargetedComments(result: Searched, ids: readonly string[],
   const rows = ordered.slice(0, TARGETED_MAX_ROWS).map(toRow);
   return boundTargetedComments({
     ...result, no_longer_there: missing.size, refetch_unresolved: ids.length - present.size - missing.size,
-    note: result.note + " These texts were refetched at the last step; they may have changed or matched words supplied on earlier steps. No longer there counts IDs the provider no longer exposed; unresolved IDs could not be confirmed.",
+    note: result.note + " These texts were refetched at the last step; they may have changed or matched words supplied on earlier steps. No longer there counts IDs the provider no longer exposed; unresolved IDs could not be confirmed. " + TARGETED_LITERAL_LIMITATION,
     matches: rows
   }, TARGETED_MAX_BYTES);
 }

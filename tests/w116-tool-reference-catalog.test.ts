@@ -60,12 +60,25 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     expect(await toolListVersionOf(profile(surface))).toBe(version(proposed));
     const words = await w134Words();
     const digest = words.catalogs[surface];
-    expect(digestCanonicalJson(current)).toBe(digest.todaySha256);
-    expect(digestCanonicalJson(proposed)).toBe(digest.newCandidateSha256);
-    expect(version(current)).toBe(digest.todayVersion);
-    expect(version(proposed)).toBe(digest.newCandidateVersion);
-    expect(Buffer.byteLength(JSON.stringify({ tools: current }))).toBe(digest.jsonBytes.current);
-    expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBe(digest.jsonBytes.new);
+    // W151 changes only one word in the full audit description. Restore it
+    // before comparing with W146's immutable accepted catalog receipts.
+    const restoreW146 = (tools: typeof current) => {
+      const copy = structuredClone(tools);
+      const audit = copy.find(t => t.name === "audit_youtube_video_community")!;
+      if (surface === "mcp" || surface === "claude") {
+        expect(audit.description).toContain("authenticated continuation");
+        expect(audit.description).not.toContain("authenticated stateless continuation");
+        audit.description = audit.description!.replace("authenticated continuation", "authenticated stateless continuation");
+      }
+      return copy;
+    };
+    const beforeCurrent = restoreW146(current), beforeProposed = restoreW146(proposed);
+    expect(digestCanonicalJson(beforeCurrent)).toBe(digest.todaySha256);
+    expect(digestCanonicalJson(beforeProposed)).toBe(digest.newCandidateSha256);
+    expect(version(beforeCurrent)).toBe(digest.todayVersion);
+    expect(version(beforeProposed)).toBe(digest.newCandidateVersion);
+    expect(Buffer.byteLength(JSON.stringify({ tools: beforeCurrent }))).toBe(digest.jsonBytes.current);
+    expect(Buffer.byteLength(JSON.stringify({ tools: beforeProposed }))).toBe(digest.jsonBytes.new);
     expect(words.newPassage).toBe(W134_PASSAGE);
     // Explicitly pin the human comparison to the actual catalog's tool descriptions, including every unchanged tool.
     const table = await readFile(new URL(`../docs/superpowers/plans/w116-tool-reference/${surface}.md`, import.meta.url), "utf8");
@@ -113,7 +126,7 @@ describe("W116 reference catalog, not a new runtime contract", () => {
       expect(later.description).toBe(delta.later_inputs.old.replace(words.oldPassage, W134_PASSAGE));
       expect(later.description).toContain(W134_PASSAGE);
       // Reinsert only the old two strings. The full canonical hash must recover the accepted W116 list.
-      const prior = structuredClone(proposed);
+      const prior = restoreW146(proposed);
       const priorAccess = prior.find(tool => tool.name === "manage_research_access")!;
       priorAccess.description = delta.description.old;
       (priorAccess.inputSchema.properties?.later_inputs as { description?: string }).description = delta.later_inputs.old;

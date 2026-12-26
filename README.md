@@ -135,8 +135,9 @@ be set directly in the shell running the smoke test. Production adaptive
 YouTube audits also require `ASKRIGOR_YOUTUBE_CONTINUATION_SECRET`, supplied at
 runtime with at least 32 UTF-8 bytes. It authenticates one-hour continuation
 state—including bounded comment/reply identifiers and reply-reconciliation
-counts. Direct MCP clients carry the signed state. The Custom GPT Action keeps
-the same signed state in bounded process memory and returns only a short handle;
+counts. Direct MCP clients normally carry a short handle pointing to that signed
+state in bounded process memory, or the full state when there is no room. The
+Custom GPT Action keeps its own bounded map and returns only a short handle;
 the secret itself is never returned by a tool or Action.
 
 ## Run the local MCP server
@@ -423,9 +424,12 @@ research gates remain required.
 The Actions use the same transient provider-retrieval implementation and one
 shared per-client token bucket and concurrency pool with MCP. Application
 request and response bodies are not logged or written to durable storage.
-Direct MCP continuation remains stateless. For Custom GPT YouTube continuation,
-the server returns a 37-character handle backed by process memory for no longer
-than one hour. The comment-audit map stores the signed minimized token, no
+Direct MCP continuation generally remains stateless. Per-video comment audits
+normally return a separate 37-character handle pointing to the signed continuation
+in limited process memory until its original one-hour expiry. If there is no room,
+they return the full token instead. The existing Custom GPT Action short handle is
+unchanged. For Custom GPT YouTube continuation, the server returns a 37-character
+handle backed by process memory for no longer than one hour. The comment-audit map stores the signed minimized token, no
 comment text, and is bounded to 2,048 entries/16 MiB. The transcript map stores
 only provider cursor, public video/selected-track and snapshot metadata,
 page/segment counters, next expected index, and timestamp state—no caption
