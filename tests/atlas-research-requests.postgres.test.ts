@@ -104,6 +104,7 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
         const made=await write(c,"submit",null,{...value,titleKey,receipt:String(i+5).repeat(64)});
         expect(made.ok).toBe(true);
         expect(await write(c,"withdraw",made.id)).toEqual({ok:true});
+        expect(await write(c,"submit",null,{...value,titleKey,receipt:"b".repeat(64)})).toEqual({ok:false});
       }
       expect(await write(c,"offer",null,{titleKey:"f".repeat(64),proposalKey:value.proposalKey})).toEqual({ok:false});
       await client.query("SELECT moderate_atlas_research_request('RR-0001',null)");

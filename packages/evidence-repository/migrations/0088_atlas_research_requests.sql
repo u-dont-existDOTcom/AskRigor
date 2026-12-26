@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS atlas_research_request_offers (
   title_key text NOT NULL CHECK (title_key ~ '^[0-9a-f]{64}$'),
   proposal_key text NOT NULL CHECK (proposal_key ~ '^[0-9a-f]{64}$'),
   offered_at timestamptz NOT NULL DEFAULT now(),
+  submitted_at timestamptz,
   PRIMARY KEY (actor_key,title_key)
 );
 CREATE TABLE IF NOT EXISTS atlas_research_request_submissions (
@@ -164,12 +165,18 @@ BEGIN
       SELECT number INTO existing FROM atlas_research_requests WHERE title_key=value->>'titleKey' AND (reviewed_at IS NOT NULL OR author_key=actor);
       RETURN CASE WHEN existing IS NULL THEN '{"ok":false}'::jsonb ELSE jsonb_build_object('ok',true,'id','RR-'||existing::text,'duplicate',true) END;
     END IF;
+    -- The exact question's offer is consumed once even if another finalization signs the same copy.
+    IF EXISTS (SELECT 1 FROM atlas_research_request_offers WHERE actor_key=actor AND title_key=value->>'titleKey' AND submitted_at IS NOT NULL) THEN
+      SELECT number INTO existing FROM atlas_research_requests WHERE title_key=value->>'titleKey' AND (reviewed_at IS NOT NULL OR author_key=actor);
+      RETURN CASE WHEN existing IS NULL THEN '{"ok":false}'::jsonb ELSE jsonb_build_object('ok',true,'id','RR-'||existing::text,'duplicate',true) END;
+    END IF;
     DELETE FROM atlas_research_request_submissions WHERE submitted_at < now()-interval '24 hours';
     IF (SELECT count(*) FROM atlas_research_request_submissions WHERE actor_key=actor) >= 5
       THEN RETURN '{"ok":false}'::jsonb; END IF;
     INSERT INTO atlas_research_request_spent(digest,expires_at) VALUES (value->>'receipt',now()+interval '24 hours')
     ON CONFLICT DO NOTHING;
     IF NOT FOUND THEN RETURN '{"ok":false}'::jsonb; END IF;
+    UPDATE atlas_research_request_offers SET submitted_at=now() WHERE actor_key=actor AND title_key=value->>'titleKey';
     INSERT INTO atlas_research_request_submissions(actor_key) VALUES(actor);
     INSERT INTO atlas_research_requests(author_key,title_key,proposal) VALUES(actor,value->>'titleKey',value->'proposal')
     ON CONFLICT(title_key) DO NOTHING RETURNING number INTO n;

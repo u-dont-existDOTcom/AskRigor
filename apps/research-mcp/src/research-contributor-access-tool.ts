@@ -333,7 +333,8 @@ const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.s
   ...ownAiPlanningInputs,
 });
 const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
-  action: manageResearchAccessInputSchema.shape.action.or(z.enum(["submit_research_request","withdraw_research_request"])),
+  // Only used inside the exact action branch below; keep these new action names out of ordinary debug masking.
+  action: z.string(),
   ...requestAccountLaterInputs,
 });
 
