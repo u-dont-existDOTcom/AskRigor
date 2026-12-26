@@ -15,7 +15,7 @@ import {
 import {
   discoveryQueryDigest, issueResearchReceipt, researchTargetDigest, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
-import { forumSiteDigest } from "../apps/research-mcp/src/forum-thread-links.js";
+import { forumPageDigest, forumSiteDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 const SECRET = "community-report-identity-test-secret-0123456789";
@@ -275,9 +275,9 @@ describe("communities named by the user and the visible check line", () => {
       ...plain.community_searches!.map(({ threads_read }) => read(threads_read[0]!.url))] });
     const result = checked(readHere);
     expect(result.status, advisoryNotes(result).join("\n")).toBe("ready_with_limits");
-    expect(result.limits).toContain("Some pages of a community I read could not be retrieved: Mineral Forum. Reports on " +
+    expect(result.limits).toContain("Some pages of a community were not read here: Mineral Forum. Reports on " +
       "those pages are not included.");
-    expect(result.limits).toContain("Some pages of a community I read blocked access: Longevity Forum. Reports on those " +
+    expect(result.limits).toContain("Some pages of a community were not read here: Longevity Forum. Reports on those " +
       "pages are not included.");
     expect(result.limits.join(" ")).not.toContain("Reports there are not included");
     // A thread declared read without the reader's receipt no longer stands for the reader's attempt (the review of #421):
@@ -295,8 +295,8 @@ describe("communities named by the user and the visible check line", () => {
     backed.receipts = [...backed.receipts, stopped("https://forum0.example/other", "unavailable"),
       stopped("https://forum1.example/other", "robots_disallowed")];
     const stands = checked(backed);
-    expect(stands.limits).toContain("A community whose pages could not be retrieved: Mineral Forum. Reports there are not included.");
-    expect(stands.limits).toContain("A community that blocked access: Longevity Forum. Reports there are not included.");
+    expect(stands.limits).toContain("Some pages of a community I read could not be retrieved: Mineral Forum. Reports on those pages are not included.");
+    expect(stands.limits).toContain("Some pages of a community I read blocked access: Longevity Forum. Reports on those pages are not included.");
   });
   // The owner regressions on #412's build (judged 6 Nov 2026): r324-bacopa-rates' result said a LongeCity thread's
   // reports came from the AI's own web search, which AskRigor could not verify, though the reader read it: the site sent
@@ -388,8 +388,8 @@ describe("communities named by the user and the visible check line", () => {
     expect(unreceipted(ownSearch)).toHaveLength(1);
     withThread.receipts = [...withThread.receipts, refused];
     const backedBlock = checked(withThread);
-    expect(backedBlock.limits).toContain("A community that blocked access: Synthetic Snakebite Support. Reports " +
-      "there are not included.");
+    expect(backedBlock.limits).toContain("Some pages of a community I read blocked access: Synthetic Snakebite Support. Reports " +
+      "on those pages are not included.");
     expect(unreceipted(backedBlock)).toEqual([]);
     // A forum hosted as a subdomain of one service is its own site: another forum there backs nothing.
     const hosted = (forum: string) => sign("forum_page_unread", { u: forumThreadDigest(`https://${forum}.forums.example/t/1`),
@@ -412,6 +412,53 @@ describe("communities named by the user and the visible check line", () => {
       expect(advisoryNotes(checked(input)).join("\n"), boundary).not.toContain("tried its site");
     }
   });
+  it.each([
+    ["forum", "https://reviews.example/a", "共同体"],
+    ["patient_organization", "https://support.example/a", "共同体"],
+    ["review_site", "https://shop.example/a", "共同体"],
+    ["other", "https://other.example/a", "共同体"],
+    ["facebook", "https://facebook.com/groups/synthetic", "共同体"],
+    ["telegram", "https://t.me/synthetic", "共同体"],
+    ["discord", "https://discord.gg/synthetic", "共同体"],
+    ["reddit", "https://www.reddit.com/r/synthetic/", "r/synthetic"],
+  ] as const)("requires a verified fitting stop for each failure on %s", (platform, url, community) => {
+    const cases = [
+      ["blocked", "blocked", "A community that blocked access:"],
+      ["login_required", "login_required", "A community that needs a login to read:"],
+      ["retrieval_failed", "unavailable", "A community whose pages could not be retrieved:"]
+    ] as const;
+    const stop = (state: string, page = url, expired = false) => issueResearchReceipt("forum_page_unread",
+      { u: forumThreadDigest(page), w: forumPageDigest(page), sd: forumSiteDigest(page)!, s: state }, {
+        secret: SECRET, ...(expired ? { now: () => new Date("2000-01-01") } : {})
+      });
+    for (const [access_boundary, state, start] of cases) {
+      const input = (receipts: string[]) => {
+        const current = base();
+        return { ...current, receipts: [...current.receipts, ...receipts], community_searches: [
+          ...current.community_searches!, { community, platform, url, queries: ["検索"], threads_read: [], access_boundary }
+        ] };
+      };
+      const notRead = `A community not read here: ${community}. Reports there are not included.`;
+      const reason = `${start} ${community}. Reports there are not included.`;
+      const valid = stop(state);
+      for (const invalid of [[], [stop(state, "https://unrelated.example/a")], [stop("unsupported")],
+        [stop(state, url, true)], [valid.slice(0, -4) + "xxxx"]]) {
+        const result = checked(input(invalid));
+        expect(result.status).toBe("ready_with_limits");
+        expect(result.next_steps).toEqual([]);
+        expect(result.limits).toContain(notRead);
+        expect(result.limits).not.toContain(reason);
+      }
+      if (["facebook", "telegram", "discord", "reddit"].includes(platform)) {
+        const otherPage = new URL(url);
+        otherPage.pathname = otherPage.pathname.replace("synthetic", "different");
+        expect(checked(input([stop(state, otherPage.href)])).limits).toContain(notRead);
+      }
+      expect(checked(input([valid])).limits).toContain(reason);
+      expect(checked(input([valid])).limits).not.toContain(notRead);
+    }
+  });
+
   // 5 Nov 2026, l34 on #412's build: the declared link was the one asked for, and the reader landed on another. Since
   // #417, a read signs the link it was given (`ur`) only when that is the same thread at the same site, here the site's
   // other host; a redirect to another page or site vouches for nothing but where it landed.

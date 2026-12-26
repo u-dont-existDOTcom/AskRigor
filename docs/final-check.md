@@ -804,8 +804,8 @@ checking them (`apps/research-mcp/src/absence-searches.ts`):
   whose forum threads already need their `forum_thread_read` receipts there, and an entry of `community_searches` is not
   one. Platform `other` (sites the reader can't open, such as app-only ones), Facebook, Telegram, Discord, review sites
   and entries whose site refused access keep their own-web-search limit alone.
-- A forum or a patient organization the reader read nothing of, declared `blocked`, `login_required` or
-  `retrieval_failed`, rests on the reader's own stop at its site: a page of it `read_forum_thread` asked the site for and
+- For every community platform, a reason declared as `blocked`, `login_required` or `retrieval_failed`
+  rests on a fitting recorded stop, even if some pages were read (W78, owner approval). A page of it `read_forum_thread` asked the site for and
   couldn't read signs a `forum_page_unread` receipt (the link's digest, what stopped the reader and the digest of the
   site's host name, without a www or mobile prefix where the rest is the same registrable host), and a receipt for the
   entry's site backs the boundary only when what stopped the reader fits it. The reader's states come from exact signals
@@ -820,14 +820,16 @@ checking them (`apps/research-mcp/src/absence-searches.ts`):
   `not_found` or `needs_a_browser`. Only the initial link's own failure before any request (not https, a port or
   credentials, not a URL, an address outside the public internet) answers `invalid` and earns no receipt. Limit: a login
   wall served as a 200 page with enough of the site's text around it reads as a page read, and backs no boundary. Without a fitting receipt the limit says only "A community not read here: …" (or, where
-  threads were declared from the AI's own search, "Some pages of a community were not read here: …"), and a note asks
-  for the reader's attempt, names the stop that doesn't fit, or asks for the community in `open_leads` as one not reached
+  threads or partial review readings are recorded, "Some pages of a community were not read here: …").
+  The existing advisory for forums and patient organizations where the reader read nothing asks for the reader's attempt, names the stop that doesn't fit, or asks for the community in `open_leads` as one not reached
   (the owner regressions on #412's build, judged 6 November 2026: q135-urgent-treatment's limit said National Snakebite
   Support blocked access, and no read of it had been tried; the review of #421: a declared thread from the AI's own
   search, or a receipt whatever it said, backed it too). A thread declared beside such a boundary needs its read receipt
   like any other unless the reader's fitting stop at the site is on record. Reddit's reader answers for its own host, not
-  a site's, so subreddits keep their declared limits; a community the reader read in part keeps the limits for its pages
-  left unread. Limit: communities that share one host by path (healthunlocked.com/<community>) share its digest, so the
+  a site's. For declared platforms with shared hosts, a stop must match the supplied page (legacy receipts: thread
+  digest), not another group on that host. A partial reading stays partial; a fitting stop supplies the reason for
+  unread pages only. The AI may report an actual attempt through its own route in its own voice. Search outcomes
+  and no-web-search declarations are unchanged. Limit: other communities that share one host by path (healthunlocked.com/<community>) share its digest, so the
   reader's stop at one of them backs another's boundary; forums hosted as subdomains of one service are each their own.
 - A call marked `later_inputs.ai_readings` `"caller"` (owner answer 310a, 15 November 2026) leaves the check's AI
   readings to the app that sends it: the review of the draft and the meaning judge, which the server makes on a dev
@@ -1212,3 +1214,17 @@ rather than evicting live reservations. Expired records are swept. A restart los
 not share a global attempt cap. See the [privacy data map](privacy-data-map.md), the
 [research and evaluation limits](whole-answer-review-evaluation.md) and the
 [implementation plan and review dispositions](superpowers/plans/2026-12-03-whole-answer-review-reliability.md).
+
+
+### W78 — registry byline cues (draft, 25 December 2026)
+
+When returning an ordinary signed PubMed record or resolved Crossref DOI receipt, the server may sign
+the first listed author's family as the registry gives it, the presence of further authors, and the
+publication year. A collective is recorded as “group author”, without the group's name. When the
+first family is absent the year alone may be available; a given name or a later author is not a
+substitute. The title is not signed. The optional runtime `reading_summary.bylines` lists cues only
+for the answer's declared key sources and other exactly linked studies; its source name is the
+answer's own label, not a title independently verified by the check. Identifiers are grouped by
+verified records; conflicting values are omitted. Old receipts count as before without new cues.
+The final check supplies this as citation-writing guidance, not a new integrity check or claim of
+deeper reading. No outside request or change to published tool definitions.
