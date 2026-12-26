@@ -1,5 +1,9 @@
 # AskRigor v0 public-review checklist
 
+## 2026-12-26 newcomer wording candidate (not released)
+
+Before publication, the owner must read the old and new public words side by side. Check the five linked privacy choices and the full notice sentence-relocation proof; both narrow and wide rendered pages (the hosted verification picture receipt, with a blank count graphic rather than a live service request); the draft-only final check and Preliminary label; test sample sizes, limits and unchanged figures; links from Atlas to Add and from the site to Atlas; proposals and funding still closed; account counts not visitors; free ChatGPT currently can add AskRigor; free sharing and separate app/tool approvals; ordinary failed-search words off until chosen (development accounts retain their default). No switch activation, provider request or live site change belongs in this review. This is a source candidate, not a record of owner approval or deployment. The subsequent privacy paragraph from another draft is not included here.
+
 ## Current source-only instruction candidate
 
 The 2026-09-12 instruction-boundary update is a source candidate, not installed-state or live-acceptance evidence. Current generated identities are in `docs/custom-gpt-sync.json`; the corresponding instruction body is `docs/custom-gpt-instructions.md`. Earlier dated records below retain their original identities and observations. No installation, deployment, publication acceptance, or new live verification is claimed by this source update.

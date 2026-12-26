@@ -179,8 +179,8 @@ const numberWords = (shown: ShownNumber): string =>
 /** The count's two lines, as the image and the page both word them. */
 export function userCountsLines(view: Extract<UserCountsView, { state: "shown" }>): [string, string][] {
   return [
-    ["AskRigor accounts", numberWords(view.accounts)],
-    ["Used it in the past 7 days", numberWords(view.usedLast7Days)],
+    ["Research accounts", numberWords(view.accounts)],
+    ["Used AskRigor in the past 7 days", numberWords(view.usedLast7Days)],
   ];
 }
 
@@ -219,8 +219,8 @@ export function renderUserCountsSvg(view: UserCountsView): string {
 // The page ----------------------------------------------------------------------------------------------------------
 
 const HOW_COUNTED = html`<h2>How these numbers are counted</h2>
-<p>"AskRigor accounts" counts the accounts that signed in to AskRigor and turned research on. It counts accounts, not
-people: someone who signs in with two different logins has two. "Used it in the past 7 days" counts those accounts
+<p>"Research accounts" counts the accounts that signed in to AskRigor and turned research on. It counts accounts, not
+people: someone who signs in with two different logins has two. "Used AskRigor in the past 7 days" counts those accounts
 whose AI app had at least one call answered by AskRigor in the week before the count.</p>
 <p>AskRigor's owner's own accounts and test accounts are left out.</p>
 <p>The count is made once a day, as of the start of the day (UTC): accounts made and calls answered later that day wait
@@ -240,13 +240,13 @@ export function renderUserCountsPage(view: Extract<UserCountsView, { state: "sho
   const shown = view.state === "shown" ? html`<dl class="user-counts">
 ${userCountsLines(view).map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>
 `)}</dl>`
-    : html`<p>AskRigor will show how many people use it here once there are ${USER_COUNTS_SHOWN_FROM} accounts.</p>`;
+    : html`<p>AskRigor will show these two numbers here once there are ${USER_COUNTS_SHOWN_FROM} research accounts.</p>`;
   return page({
     reader,
     path: USER_COUNTS_PATH,
-    title: "How many people use AskRigor | AskRigor Atlas",
-    description: "How many AskRigor accounts there are, and how many of them used it in the past 7 days.",
-    body: html`<h1>How many people use AskRigor</h1>
+    title: "Research accounts and recent use | AskRigor Atlas",
+    description: "How many AskRigor accounts have research turned on, and how many used AskRigor in the past 7 days.",
+    body: html`<h1>Research accounts and recent use</h1>
 ${shown}
 ${HOW_COUNTED}`,
   });

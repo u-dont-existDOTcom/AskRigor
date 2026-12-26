@@ -409,7 +409,7 @@ it.each([
   const { response, body } = await text(base, path === "finding" ? `/atlas/findings/${shown.effect}` : path);
   expect(response.status).toBe(status);
   const nav = /<nav aria-label="Atlas navigation"><ul class="nav-list">([\s\S]*?)<\/ul><\/nav>/u.exec(body)?.[1];
-  expect(nav?.trimEnd()).toMatch(/<li><a href="https:\/\/askrigor\.com\/">AskRigor<\/a><\/li>\s*<li><a href="#help">Crisis help<\/a><\/li>$/u);
+  expect(nav?.trimEnd()).toMatch(/<li><a href="https:\/\/askrigor\.com\/">AskRigor home<\/a><\/li>\s*<li><a href="#help">Crisis help<\/a><\/li>$/u);
   expect(body.match(/id="help"/gu)).toHaveLength(1);
   const box = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
   expect(box?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
@@ -1012,7 +1012,7 @@ describe("the routes", () => {
     expect(request.response.status).toBe(200);
     expect(request.body).toContain(`href="${path}" aria-current="page"`);
     expect(search.response.status).toBe(200);
-    expect(search.body).toContain(`href="${path}">Research requests`);
+    expect(search.body).toContain(`href="${path}">Proposed new studies`);
   });
 
   it("lists proposed research separately from findings and accepts no web submissions", async () => {
@@ -1021,13 +1021,13 @@ describe("the routes", () => {
     const off = await serve(pages(source));
     const path = "/atlas/research-requests";
     const [home, homeOff] = await Promise.all([text(base, "/atlas"), text(off, "/atlas")]);
-    const nav = `<li><a href="${path}">Research requests</a></li>\n`;
+    const nav = `<li><a href="${path}">Proposed new studies</a></li>\n`;
     expect(home.body).toContain(nav);
     expect(homeOff.body).toBe(home.body.replace(nav, ""));
     const { response, body } = await text(base, path + "?question=PRIVATE_REQUEST_SENTINEL");
     expect(response.status).toBe(200);
     expectPageHeaders(response);
-    expect(body).toContain("<h1>Research requests</h1>");
+    expect(body).toContain("<h1>Proposed new studies</h1>");
     expect(body).toContain("RR-0001");
     expect(body).toContain("Proposed");
     expect(body).toContain("not established findings");
@@ -1035,7 +1035,10 @@ describe("the routes", () => {
       "AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>");
     expect(body).not.toMatch(/mailto:/iu);
     expect(body).not.toMatch(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/iu);
-    expect(body).toContain("New research requests will be proposed from checked AskRigor research; that route isn't open yet.");
+    expect(body).toContain("New study proposals through AskRigor aren't open yet. They will come from checked AskRigor research.");
+    expect(body.indexOf("The Atlas does not collect research funds through this page.")).toBeLessThan(body.indexOf("Study proposals"));
+    expect(body).not.toContain("Propose a question");
+    expect(body).toContain('<a href="https://askrigor.com/add">add AskRigor to your AI</a>');
     expect(body).toContain("This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.");
     expect(body).toContain("researchidea.org/share");
     expect(body).not.toContain("PRIVATE_REQUEST_SENTINEL");
@@ -1646,7 +1649,10 @@ describe("Atlas navigation (183b)", () => {
       expect(header).toMatch(/href="\/atlas\/topics"(?: aria-current="page")?>Topics<\/a>/u);
       expect(header).toMatch(/href="\/atlas\/map"(?: aria-current="page")?>Findings map<\/a>/u);
       expect(header).toContain('role="search" method="get" action="/atlas/search"');
-      expect(header).toContain('<label for="atlas-header-query">Search findings</label>');
+      expect(header).toContain('<label for="atlas-header-query">Search existing findings</label>');
+      expect(header).toContain('<a href="https://askrigor.com/add">Add AskRigor to your AI</a>');
+      expect(header).toContain('<a href="https://askrigor.com/">AskRigor home</a>');
+      expect(page.body).toContain("This searches findings already in the Atlas.");
       expect(page.response.headers.get("content-security-policy")).toBe(CSP);
       expect(page.body).not.toMatch(/<script|\son[a-z]+=|\sstyle=|<foreignObject/iu);
       const head = await text(base, path, { method: "HEAD" });
