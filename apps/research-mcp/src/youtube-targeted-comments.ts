@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { youtubeCommentContentReadable, type YoutubeComment } from "@askrigor/sources";
 import { z } from "zod";
-import { rankYoutubeCommentIdentifier } from "./youtube-audit-continuation.js";
+import { MAX_TARGETED_IDENTIFIERS, rankYoutubeCommentIdentifier, type YoutubeTargetedCounts } from "./youtube-audit-continuation.js";
 
 export const TARGETED_WORDS_GUIDANCE =
   "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.";
@@ -24,7 +24,15 @@ const searchedSchema = z.object({
   status: z.literal("searched_this_step"), readable_inspected: z.number().int().nonnegative(),
   matched: z.number().int().nonnegative(), shown: z.number().int().nonnegative(),
   not_shown: z.number().int().nonnegative(), words: targetCommentWordsSchema,
-  note: z.string(), guidance: z.literal(TARGETED_GUIDANCE),
+  note: z.string(), guidance: z.string(),
+  matched_so_far: z.number().int().nonnegative().optional(),
+  matched_by_word: z.array(z.object({
+    word: z.string(), matched_this_step: z.number().int().nonnegative(),
+    matched_so_far: z.number().int().nonnegative(), searched_steps: z.number().int().nonnegative()
+  }).strict()).max(8).optional(),
+  comments_still_unread: z.string().optional(),
+  no_longer_there: z.number().int().nonnegative().optional(),
+  refetch_unresolved: z.number().int().nonnegative().optional(),
   matches: z.array(targetRowSchema).max(TARGETED_MAX_ROWS)
 }).strict();
 export const targetedCommentResultSchema = z.discriminatedUnion("status", [
@@ -80,7 +88,7 @@ function excerpt(row: Row, terms: readonly string[], radius: number): Row | unde
 }
 
 export function targetView(result: Searched, rows: Row[]): Searched {
-  return { ...result, matches: rows, shown: rows.length, not_shown: result.matched - rows.length };
+  return { ...result, matches: rows, shown: rows.length, not_shown: (result.matched_so_far ?? result.matched) - rows.length };
 }
 
 /** Bound the actual serialized supplemental result; never imply an omitted hit was read. */
@@ -105,9 +113,10 @@ export function boundTargetedComments(result: Searched, maxBytes: number,
 /** Read only the current step's reconciled records, once. Keep at most 12
  * candidates per phrase while counting every matching readable record.
  */
-export function matchTargetedComments(comments: readonly YoutubeComment[], words: string[]): Searched {
+function scanTargetedComments(comments: readonly YoutubeComment[], words: string[]) {
   const terms = [...new Set(words.map(normalize))];
   const buckets = terms.map(() => [] as { rank: string; comment: YoutubeComment }[]);
+  const wordMatches = terms.map(() => 0);
   let inspected = 0, matched = 0;
   for (const comment of comments) {
     if (!youtubeCommentContentReadable(comment)) continue;
@@ -119,6 +128,7 @@ export function matchTargetedComments(comments: readonly YoutubeComment[], words
     const rank = rankYoutubeCommentIdentifier(comment.comment_id);
     hits.forEach((hit, i) => {
       if (!hit) return;
+      wordMatches[i]!++;
       const bucket = buckets[i]!;
       bucket.push({ rank, comment });
       bucket.sort((a, b) => a.rank.localeCompare(b.rank) || a.comment.comment_id.localeCompare(b.comment.comment_id));
@@ -133,18 +143,92 @@ export function matchTargetedComments(comments: readonly YoutubeComment[], words
       if (picked.size === TARGETED_MAX_ROWS) break;
     }
   }
-  const rows: Row[] = [...picked.values()].map(comment => ({
+  return { inspected, matched, picked: [...picked.values()], terms, wordMatches };
+}
+
+const toRow = (comment: YoutubeComment): Row => ({
     id: comment.comment_id, author: youtubeCommentAuthorKey(comment.video_id, comment),
     ...(comment.is_reply && comment.parent_id !== null ? { reply_to: comment.parent_id } : {}),
     ...(comment.author_channel_id === undefined ? { author_identity_unknown: true as const } : {}),
     text: comment.text
-  }));
+});
+export function matchTargetedComments(comments: readonly YoutubeComment[], words: string[]): Searched {
+  const { inspected, matched, picked } = scanTargetedComments(comments, words);
+  const rows = picked.map(toRow);
   return boundTargetedComments({
     status: "searched_this_step", readable_inspected: inspected, matched, shown: rows.length,
     not_shown: matched - rows.length, words, matches: rows,
     note: matched === 0 ? "None of these words stood in the readable comments of this step."
       : "Matches in the readable accepted comment records of this step only, as retrieved then; not a count of people's experiences.",
     guidance: TARGETED_GUIDANCE
+  }, TARGETED_MAX_BYTES);
+}
+
+/** Interleave the prior selection and the current fair, word-round-robin selection.
+ * The first step can use at most 12 of 24 places; each subsequent step can
+ * displace earlier candidates rather than being starved by the first page.
+ * IDs only: no comment text, authors or literal words enter the chain.
+ */
+export function carryTargetedComments(comments: readonly YoutubeComment[], words: string[],
+  previousIds: readonly string[], previousCounts?: YoutubeTargetedCounts) {
+  const scanned = scanTargetedComments(comments, words);
+  const current = scanned.picked.map(c => c.comment_id);
+  const ids = new Set<string>();
+  for (let i = 0; i < Math.max(previousIds.length, current.length) && ids.size < MAX_TARGETED_IDENTIFIERS; i++) {
+    if (previousIds[i] !== undefined) ids.add(previousIds[i]!);
+    if (ids.size < MAX_TARGETED_IDENTIFIERS && current[i] !== undefined) ids.add(current[i]!);
+  }
+  const byWord = words.map(word => {
+    const term = normalize(word);
+    const sha256 = createHash("sha256").update(term).digest("hex");
+    const earlier = previousCounts?.words.find(w => w.sha256 === sha256);
+    const matched_this_step = scanned.wordMatches[scanned.terms.indexOf(term)]!;
+    return { word, sha256, matched_this_step, matched_so_far: (earlier?.matched ?? 0) + matched_this_step,
+      searched_steps: (earlier?.searched_steps ?? 0) + 1 };
+  });
+  const counts: YoutubeTargetedCounts = {
+    matched: (previousCounts?.matched ?? 0) + scanned.matched,
+    words: [...new Map(byWord.map(w => [w.sha256, { sha256: w.sha256, matched: w.matched_so_far, searched_steps: w.searched_steps }])).values()]
+  };
+  const result: Searched = {
+    status: "searched_this_step", words, readable_inspected: scanned.inspected, matched: scanned.matched,
+    matched_so_far: counts.matched, matched_by_word: byWord.map(({ sha256: _digest, ...word }) => word),
+    shown: 0, not_shown: counts.matched, matches: [],
+    note: "Counts per word accumulate while that word is tracked (see searched_steps); a removed and reintroduced word starts again. matched_so_far counts readable accepted records matching any words supplied on their own steps, not people.",
+    guidance: TARGETED_GUIDANCE
+  };
+  return { ids: [...ids], counts, result };
+}
+
+export function deferredTargetedComments(result: Searched, providerCount: string | undefined,
+  retrieved: number, canContinue: boolean): Searched {
+  // The provider total is not a stable census. A zero/negative difference
+  // while a cursor still exists cannot establish that nothing remains.
+  const difference = providerCount === undefined ? undefined : BigInt(providerCount) - BigInt(retrieved);
+  const unread = difference !== undefined && difference > 0n ? difference.toString() : "unknown";
+  const first = unread === "unknown" ? "The number of comments still unread is unknown." : `${unread} comments are still unread.`;
+  const next = canContinue ? " Go on with next_call; the matching comments come with the last step." :
+    " The audit did not finish; matching comments are withheld.";
+  return { ...result, comments_still_unread: unread, guidance: first + next +
+    " The number is based on the provider's reported total, not a proven census. If you stop here, say you read only part. These sought counts and eventual matches are individual leads, never a share, direction, or how common an experience is." };
+}
+
+/** Return only readable refetched leads. The last-step texts may have changed
+ * since their original match; never pass off a missing refetch as a deletion.
+ */
+export function finishTargetedComments(result: Searched, ids: readonly string[],
+  refetched: readonly YoutubeComment[], missingIds: readonly string[]): Searched {
+  const selected = new Set(ids);
+  const available = refetched.filter(c => selected.has(c.comment_id));
+  const present = new Set(available.map(c => c.comment_id));
+  const missing = new Set(missingIds.filter(id => selected.has(id) && !present.has(id)));
+  const { picked } = scanTargetedComments(available, result.words);
+  const ordered = [...new Map([...picked, ...available.filter(youtubeCommentContentReadable)].map(c => [c.comment_id, c])).values()];
+  const rows = ordered.slice(0, TARGETED_MAX_ROWS).map(toRow);
+  return boundTargetedComments({
+    ...result, no_longer_there: missing.size, refetch_unresolved: ids.length - present.size - missing.size,
+    note: result.note + " These texts were refetched at the last step; they may have changed or matched words supplied on earlier steps. No longer there counts IDs the provider no longer exposed; unresolved IDs could not be confirmed.",
+    matches: rows
   }, TARGETED_MAX_BYTES);
 }
 
@@ -195,7 +279,8 @@ export function addTargetedView<T extends {
   // remain separately available; explain how to continue without next_call.
   const fallback = desired.status === "searched_this_step" && input.nextCall !== undefined ?
     boundTargetedComments({ ...desired,
-      note: desired.note.replace(TARGET_NEXT_CALL_NOTE, "") + TARGET_NEXT_CALL_FALLBACK_NOTE
+      note: desired.note.replace(TARGET_NEXT_CALL_NOTE, "") + TARGET_NEXT_CALL_FALLBACK_NOTE,
+      guidance: desired.guidance.replace("Go on with next_call;", "Continue with the same words and continuation_token;")
     }, allowance, candidate => measure({ ...old, targeted_comments: candidate }) - measure(old)) : desired;
   selected = fit(fallback, undefined);
   if (fallback.status === "searched_this_step") {

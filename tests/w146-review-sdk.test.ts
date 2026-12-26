@@ -54,6 +54,7 @@ describe("W146 review 1 — published output schemas are open unions, not exclus
       }
       if (shape === "last step") expect(result.structuredContent?.sample).toBeDefined();
       if (shape === "matches" || shape === "no matches") {
+        expect(result.structuredContent?.targeted_comments).toMatchObject({ shown: 0, matches: [], comments_still_unread: "unknown" });
         const next = result.structuredContent?.next_call;
         expect(next).not.toHaveProperty("continuation_token");
         const repeated = shape === "no matches" ? ["imagined-nonmatch"] : words;
