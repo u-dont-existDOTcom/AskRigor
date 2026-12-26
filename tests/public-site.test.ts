@@ -81,7 +81,8 @@ describe("AskRigor public site", () => {
     // The tests page, its menu item on the other ten pages and both links in the home-page trust section.
     // Support links to each app's setup steps and to the roadmap.
     // People can also share a report on the Atlas.
-    // 813 at 10039caae adds the privacy link in the ChatGPT risk explanation; the hosted baseline counted 185.\n    expect(result.internalLinks).toBe(185);
+    // 813 at 10039caae adds the privacy link in the ChatGPT risk explanation; the hosted baseline counted 185.
+    expect(result.internalLinks).toBe(185);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(

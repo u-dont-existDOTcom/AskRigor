@@ -1187,7 +1187,8 @@ describe("evidence explorer switch and text fallback", () => {
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
         const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: (fromBase ? expectedBestEffortContinuation(block.text, run.result.structuredContent?.status) : block.text)\n            .split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          ? { ...block, text: (fromBase ? expectedBestEffortContinuation(block.text, run.result.structuredContent?.status) : block.text)
+            .split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
         let wire = withMainWordings(JSON.stringify({ ...run, result: { ...result, content } }));
         const token = run.result.structuredContent?.round_token;
