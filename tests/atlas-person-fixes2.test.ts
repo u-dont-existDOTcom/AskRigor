@@ -34,11 +34,12 @@ import {
   type PersonClaimContext,
 } from "../apps/research-mcp/src/atlas/person-claims.js";
 import { personDisputeOf } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
+import { atlasSearchFold } from "../apps/research-mcp/src/atlas/search.js";
 import { AtlasPersonReadingWorker } from "../apps/research-mcp/src/atlas/person-reading.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { recordOf } from "./helpers/atlas-participation-fixture.js";
-import { personFinding, ruleReader, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
+import { legacyCodeUnitNameCases, personFinding, ruleReader, ruleReply, type PersonRule } from "./helpers/atlas-person-fixtures.js";
 import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
 
 // Atlas Release B, the last fix round (Fable's recheck "release B after changes"; Codex's final pass "do not release",
@@ -270,6 +271,62 @@ describe("Atlas display topics with person-claim screening", () => {
     expect(await loadAtlasTopic(source, baseTopic.key)).toBeDefined();
     expect(await publications.setCallerReviewedTopic(number, null)).toBe(true);
     expect((await loadAtlasFinding(source, number))?.finding).toEqual(before);
+  });
+
+  it("W68 holds a caller topic with a remembered short name, not a longer word containing it", async () => {
+    const original = { key: "original-editorial-topic", label: "Original editorial topic" };
+    const { person, source, publications, number } = await published(SINCE, original);
+    const worker = new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(() => undefined), capUsd: 1,
+      now: () => NOW, signal: new AtlasChangeSignal(), log: () => undefined });
+    expect((await worker.pass()).read).toEqual([number]);
+    const before = (await loadAtlasFinding(source, number))!.finding;
+
+    const removed = "Li wrote the synthetic report.";
+    const elsewhere = personFinding({ publicationNumber: "P-9999", claim: removed });
+    const reading = readingFor(elsewhere, text => text === removed ? "person|other|-|-|-|n|n|n|-|Li" : undefined);
+    await person.saveReading({ publicationNumber: elsewhere.publicationNumber, digest: reading.digest!,
+      sentences: reading.sentences, at: NOW.toISOString(), model: "synthetic" });
+    expect((await person.submitDispute({ idempotencyKey: "short-name-topic-removal-01",
+      publicationNumber: elsewhere.publicationNumber, sentenceKey: personSentenceKey(removed), kind: "wrong",
+      wanted: "taken_off", legal: false, addressKey: "a".repeat(64), foldedNames: ["li"], contextKeys: [],
+      sentence: removed, whatIsWrong: "Synthetic removal", sourceLink: null, email: null,
+      at: NOW.toISOString(), readingDigest: reading.digest, contentDigest: reading.digest })).outcome).toBe("taken_off");
+
+    const safe = { key: "synthetic-lithium-topic", label: "Lithium report" };
+    expect(await publications.setCallerReviewedTopic(number, { ...safe, sha256: atlasTopicReviewSha256(number, safe) })).toBe(true);
+    expect((await loadAtlasFinding(source, number))?.finding.topic).toEqual(safe);
+    const unsafe = { key: "synthetic-short-name-topic", label: "Report by Dr. Li" };
+    expect(await publications.setCallerReviewedTopic(number, { ...unsafe, sha256: atlasTopicReviewSha256(number, unsafe) })).toBe(true);
+    expect((await loadAtlasFinding(source, number))?.finding).toEqual(before);
+    expect(await loadAtlasTopic(source, unsafe.key)).toBeUndefined();
+  });
+
+  it("W68 review holds caller topics containing the same legacy code-unit names", async () => {
+    const original = { key: "original-editorial-topic", label: "Original editorial topic" };
+    for (const { name, text } of legacyCodeUnitNameCases) {
+      // Each name gets its own store so a different remembered name cannot hide a missed match.
+      const { person, source, publications, number } = await published(SINCE, original);
+      const worker = new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(() => undefined), capUsd: 1,
+        now: () => NOW, signal: new AtlasChangeSignal(), log: () => undefined });
+      expect((await worker.pass()).read).toEqual([number]);
+      const before = (await loadAtlasFinding(source, number))!.finding;
+
+      const removed = "Synthetic removed sentence.";
+      const elsewhere = personFinding({ publicationNumber: "P-9999", claim: removed });
+      const reading = readingFor(elsewhere, value => value === removed ? "person|other|-|-|-|n|n|n|-|" + name : undefined);
+      await person.saveReading({ publicationNumber: elsewhere.publicationNumber, digest: reading.digest!,
+        sentences: reading.sentences, at: NOW.toISOString(), model: "synthetic" });
+      expect((await person.submitDispute({ idempotencyKey: "legacy-name-topic-removal-01",
+        publicationNumber: elsewhere.publicationNumber, sentenceKey: personSentenceKey(removed), kind: "wrong",
+        wanted: "taken_off", legal: false, addressKey: "a".repeat(64), foldedNames: [atlasSearchFold(name)], contextKeys: [],
+        sentence: removed, whatIsWrong: "Synthetic removal", sourceLink: null, email: null,
+        at: NOW.toISOString(), readingDigest: reading.digest, contentDigest: reading.digest })).outcome).toBe("taken_off");
+
+      const unsafe = { key: "synthetic-legacy-name-topic", label: text };
+      expect(await publications.setCallerReviewedTopic(number, { ...unsafe, sha256: atlasTopicReviewSha256(number, unsafe) })).toBe(true);
+      expect.soft((await loadAtlasFinding(source, number))?.finding.topic, name).toEqual(before.topic);
+      expect.soft(await loadAtlasTopic(source, unsafe.key), name).toBeUndefined();
+    }
   });
 
   it("keeps a caller topic off when the finding's privacy reading already restricts the same text", async () => {
