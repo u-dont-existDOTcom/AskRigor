@@ -48,7 +48,7 @@ ${s.terms.map(([id,label])=>html`<label class="preference-choice"><input type="c
 </fieldset></div>`)}
 <p>Unticking a subject and saving clears its example terms.</p></fieldset>
 <p>AskRigor stores these choices and sends them to your connected AI app when it makes AskRigor's opening research call. That app has its own privacy rules. ${PREFERENCES_LOG_NOTICE} You can clear your choices here at any time. <a href="https://askrigor.com/privacy">Privacy</a>.</p>
-<p>You can still ask for a different style for just one answer.</p>
+<p>You can still ask for a different style for just one answer. In ChatGPT or Claude, you can also ask to remember a different term style, answer length or layout for future answers. Confirm the change before it is saved. Subjects and clearing are changed here.</p>
 <button type="submit">Save answer preferences</button></form>`:""}
 ${saved?view.confirmClear?html`<form method="post" action="${PREFERENCES_PATH}/clear">
 ${hiddenFields(view.tokens.clear,ACCOUNT_PATH)}<input type="hidden" name="revision" value="${saved.revision}">

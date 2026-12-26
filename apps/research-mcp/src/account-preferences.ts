@@ -9,9 +9,9 @@ export function accountPreferencesEnabled(accountKey: string, env: NodeJS.Proces
     devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(researchAccountReference(accountKey));
 }
 
-export function answerPreferencesText(value: AnswerPreferences | null): string | undefined {
+export function answerPreferencesText(value: AnswerPreferences | null, chatEdits = false): string | undefined {
   if (!value || !hasAnswerPreferences(value)) return undefined;
-  const parts=["AskRigor answer preferences. Follow the style and language requested for this answer. Answer first."];
+  const parts=["AskRigor answer preferences. Follow the current request and its language."];
   if (value.terms==="more") parts.push("Give more explanation and a brief example when useful.");
   if (value.length==="concise") parts.push("Concise answers.");
   if (value.length==="detailed") parts.push("Detailed answers.");
@@ -26,6 +26,7 @@ export function answerPreferencesText(value: AnswerPreferences | null): string |
     else parts.push(subject.label+": "+(known.length?"knows "+known.join(", ")+"; ":"knows none of these examples; ")+"doesn't know "+unknown.join(", ")+". Judge other terms in this subject by these: skip what is easier than the known ones, explain what is as hard as the unknown ones.");
   }
   if (Object.keys(value.subjects).length) parts.push("Give a few words for a term the decision hangs on unless the person ticked it; follow the rules on important numbers.");
+  if (chatEdits) parts.push("For lasting changes the person requests: manage_research_access prepare_answer_preferences, later_inputs.answerPreferences.");
   parts.push("These choices change how the answer is written, never what is checked or what has to be said about limits, harms, money and safety.");
   return parts.join(" ");
 }

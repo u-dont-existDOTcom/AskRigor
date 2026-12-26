@@ -971,3 +971,47 @@ describe("W109 opening preferences", () => {
     } finally { vi.unstubAllEnvs(); }
   });
 });
+
+
+describe("W109 explicit chat edits",()=>{
+  it("proposes without writing, binds confirmation to account and revision, preserves subjects, refuses replay",async()=>{
+    const {service}=fixture();
+    const key=service.accountKeyForSubject(SUBJECT), otherSubject="auth0|synthetic-other-pref";
+    const otherKey=service.accountKeyForSubject(otherSubject);
+    await service.acceptFreeContributor(SUBJECT,agreement());
+    await service.acceptFreeContributor(otherSubject,agreement());
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key+","+otherKey);
+    try {
+      const initial=await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median"]}});
+      const handler=createManageResearchAccessHandler({service});
+      const {execute}=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,handler);
+      const call=(input:Record<string,unknown>,subject=SUBJECT)=>execute(input,{authInfo:{token:"synthetic",clientId:"synthetic",
+        scopes:["research:use"],expiresAt:Date.now()/1000+600,extra:{subject}}});
+      const propose=async()=>{
+        const res=await call({action:"prepare_answer_preferences",later_inputs:{answerPreferences:{length:"concise"}}});
+        expect(res.isError).not.toBe(true);
+        const content=res.content[0];
+        expect(content?.type).toBe("text");
+        const words=content?.type==="text"?content.text:"";
+        expect(words).toContain("Nothing has been saved");
+        return words.match(/"preferencesConfirmation":"([0-9a-f]{32})"/u)![1]!;
+      };
+      const confirm=(code:string,subject=SUBJECT)=>call({action:"confirm_answer_preferences",later_inputs:{preferencesConfirmation:code}},subject);
+      const oldCode=await propose();
+      expect(await service.readAnswerPreferences(key)).toEqual(initial);
+      expect((await confirm(oldCode,otherSubject)).isError).toBe(true);
+      const newSave=await service.saveAnswerPreferences(key,initial!.revision,{...initial!.choices,layout:"bullets"});
+      expect((await confirm(oldCode)).isError).toBe(true);
+      expect(await service.readAnswerPreferences(key)).toEqual(newSave);
+      const code=await propose();
+      expect((await confirm(code)).isError).not.toBe(true);
+      expect((await service.readAnswerPreferences(key))?.choices).toEqual({...newSave!.choices,length:"concise"});
+      expect((await confirm(code)).isError).toBe(true);
+      expect(await service.readAnswerPreferences(otherKey)).toBeNull();
+      expect((await call({action:"prepare_answer_preferences",later_inputs:{answerPreferences:{subjects:{}}}})).isError).toBe(true);
+      expect((await call({action:"inspect",later_inputs:{answerPreferences:{length:"detailed"}}})).isError).toBe(true);
+      expect((await call({action:"prepare_answer_preferences",answerPreferences:{length:"detailed"}})).isError).toBe(true);
+    } finally {vi.unstubAllEnvs();}
+  });
+});
