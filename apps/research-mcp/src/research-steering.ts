@@ -1,4 +1,5 @@
 import { SOURCE_FIRST_RESULT, type SourceFirst, type Prerequisite } from "./source-first.js";
+import { SHORT_SELLER_GUIDANCE, SHORT_CONTEXT_GUIDANCE } from "./context-and-seller-trial.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -2380,7 +2381,8 @@ export const NAMED_ANSWER_STEERS = "What they answer to the question you named d
  */
 export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<number>, numbered = false,
   researchTarget?: string, youDecide?: YouDecideLaterInputs, problems: readonly string[] = [],
-  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
+  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false,
+  contextSellerShort = false): string {
   const stop = allocationNotUsedStop(result);
   const first = [...(stop === undefined ? [] : [stop]),
     ...(result.person_steered_problem === undefined ? [] : [result.person_steered_problem]),
@@ -2485,7 +2487,8 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       // searching, people's reports or a method's adjustments (TASK_PROGRESS, NEW_FORK, the stop-and-re-plan sentence,
       // the leads between people's reports and studies, adjustmentGuidance) or for the reading said first. Neither
       // does WORDS_ARE_NOT_SIZES, whose comparison of a figure with what the question needs can take a second source.
-      : light ? [...before, ...since, ...(videoClaims === undefined ? [] : [videoClaims]), LIGHT_LOOKUP]
+      : light ? [...before, ...since, ...(videoClaims === undefined ? [] : [videoClaims]), LIGHT_LOOKUP,
+        ...(contextSellerShort && chatGpt ? [SHORT_SELLER_GUIDANCE] : [])]
       : [
       ...before,
       ...since,
@@ -2499,6 +2502,9 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
         : (chatGpt ? "Go on now: do these tasks in this order, each within its minutes; then check the answer with " :
           "Go on now: do these tasks in this order, each within its minutes, showing the menu as what you are " +
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
+      // W177: a non-ChatGPT text-only reader gets these once from the existing next_step JSON mirror;
+      // Claude Code reads next_step directly. ChatGPT sees the active directions here as well.
+      ...(contextSellerShort && chatGpt ? [SHORT_SELLER_GUIDANCE, SHORT_CONTEXT_GUIDANCE] : []),
       ...(videoClaims === undefined ? [] : [videoClaims]),
       planPresentation(result, chatGpt, namedSource),
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]
@@ -2527,7 +2533,8 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
  * which a menu that would go on gets in place of its go-ahead. learnMode, as for planResearchText: a dev account's ask
  * also ends with learnModeLine and gets LEARN_MODE_REPLY beside STYLE_REPLY (owner answer 303a).
  */
-export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
+export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false,
+  contextSellerShort = false): string {
   const stop = allocationNotUsedStop(result);
   const notRegistered = result.target_matches_plain_answer === false;
   const first = (stop === undefined ? "" : `${stop} `) +
@@ -2582,14 +2589,16 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
   // for a task already recommended and does not ask for another task.
   const videoClaims = videoClaimsGoAhead(result);
   const videoGuidance = videoClaims === undefined ? "" : ` ${videoClaims}`;
-  if (result.lane === "light") return first + (videoClaims === undefined ? "" : `${videoClaims} `) + LIGHT_LOOKUP + notOnPlan;
+  if (result.lane === "light") return first + (videoClaims === undefined ? "" : `${videoClaims} `) + LIGHT_LOOKUP +
+    (contextSellerShort ? ` ${SHORT_SELLER_GUIDANCE}` : "") + notOnPlan;
   const discovery = discoveryGoAhead(result);
   return first + (result.style === "autonomous" && result.went_ahead !== "all"
     ? `Do the recommended tasks now; after about ${result.check_back_minutes} minutes of research, check what you ` +
       "have with finalize_research and give that answer" + (chatGpt ? "." :
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
-      "and give it in this turn.") + videoGuidance +
+      "and give it in this turn.") +
+    (contextSellerShort ? ` ${SHORT_SELLER_GUIDANCE} ${SHORT_CONTEXT_GUIDANCE}` : "") + videoGuidance +
     ` ${planPresentation(result, chatGpt, namedSource)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +

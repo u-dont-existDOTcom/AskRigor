@@ -702,7 +702,8 @@ export function sameDepthModeFromEnv(value = process.env.ASKRIGOR_SAME_DEPTH): R
 }
 
 
-// Owner-approved trial only: no global or dev-wide mode and no production activation.
-export function contextAndSellerModeFromEnv(value = process.env.ASKRIGOR_CONTEXT_AND_SELLER_TRIAL): "off" | "trial" {
-  return value?.trim() === "trial" ? "trial" : "off";
+// Both trial arms use the same development-account window. No global or dev-wide mode.
+export function contextAndSellerModeFromEnv(value = process.env.ASKRIGOR_CONTEXT_AND_SELLER_TRIAL): "off" | "trial" | "short" {
+  const mode = value?.trim();
+  return mode === "trial" || mode === "short" ? mode : "off";
 }
