@@ -1,13 +1,16 @@
 import { geminiReceiptStorageDecisions, receiptStorageDecisions } from "./research-storage-inventory.js";
 
-// The same address hosts as the public Atlas boundary, but only an entire HTTP(S)
-// address is a match here. Do not scan prose or mistake a lookalike host for YouTube.
+// The same address hosts as the public Atlas boundary, with or without an HTTP(S)
+// scheme. Do not scan prose or mistake a lookalike host for YouTube.
 const youtubeHost = /(?:^|\.)(?:youtube\.com|youtu\.be|youtube-nocookie\.com|youtube\.googleapis\.com)\.?$/iu;
 export const protectedYoutubeHostInFragment = /youtube\.com|youtu\.be|youtube-nocookie\.com|youtube\.googleapis\.com/iu;
 
 export function isYoutubeAddress(value: unknown): boolean {
-  if (typeof value !== "string" || !/^https?:\/\/[^\s<>]+$/iu.test(value.trim())) return false;
-  try { return youtubeHost.test(new URL(value).hostname); } catch { return false; }
+  if (typeof value !== "string") return false;
+  const address = value.trim();
+  const absolute = /^https?:\/\//iu.test(address);
+  if (/[\s<>]/u.test(address) || (!absolute && !/^[^/?#:@\\]+(?::[0-9]+)?[/?]/u.test(address))) return false;
+  try { return youtubeHost.test(new URL(absolute ? address : "https://" + address).hostname); } catch { return false; }
 }
 
 type WholeReceipt = { format: "rr1"; kind: string; claims: string } |

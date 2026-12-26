@@ -429,6 +429,17 @@ it("protects only whole values, preserves authored echoes and bare IDs, and cove
     expect(storedResearchArguments("search_pubmed", { outside: address }, undefined, fp))
       .toEqual({ outside: { fingerprint: fp("video_address", address) } });
   }
+  // Schemeless addresses in a keep field use the same whole-address rule.
+  for (const address of ["youtu.be/" + probeId, "www.youtube.com/watch?v=" + probeId, "youtube.com?v=" + probeId]) {
+    const raw = { textual_absences: [{ documents: [{ identifier: address }] }] };
+    expect(storedResearchArguments("finalize_research", raw, undefined, fp)).toEqual({
+      textual_absences: [{ documents: [{ identifier: { fingerprint: fp("video_address", address) } }] }],
+    });
+  }
+  for (const address of ["youtube.com.example.invalid/watch?v=" + probeId, "youtu.be", "youtu.be/" + probeId + " in words"]) {
+    const raw = { textual_absences: [{ documents: [{ identifier: address }] }] };
+    expect(storedResearchArguments("finalize_research", raw, undefined, fp)).toEqual(raw);
+  }
   expect(storedResearchArguments("search_pubmed", { query: " " + receipt + " " }, undefined, fp))
     .toEqual({ query: { fingerprint: fp("youtube_receipt", " " + receipt + " ") } });
   expect(storedResearchQuestion(receipt, fp)).toBe(fp("youtube_receipt", receipt));
