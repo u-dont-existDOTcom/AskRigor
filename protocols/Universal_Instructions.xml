@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="AskRigor.com universal saved instructions" version="20.5.50" revisionDate="2026-12-17" fullName="AskRigor Universal Saved Instructions for Broad AI Intelligence Upgrade with Important-Task Optimization, Recommendation-Preflight Integrity, Approval, Self-Resolution, User-Effort Minimization, Automation, Return-Artifact Closure, Forward Motion, Turn Completion, Explicit-Commitment-Obligation-Closure, Described-Person Fidelity, Continuation, Audience-Accessible Terminology, Premise-Integrity, Truth-Priority, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Target-Preservation, Claim-Scope / Predicate-Alignment, Normality-Base-Rate, Evidence-Discrimination, Comparison-Set and Estimand Integrity, Ranking-Resolution, Evidence-Depth, Interview-Evidence and Information-Gain Integrity, Longitudinal-Evidence Preservation, Phenotype–Etiology Separation, Outcome-Directed Strategy-Switching, and Whole-Argument-Reconstruction Gates" type="model-facing-xml">
+<Protocol name="AskRigor.com universal saved instructions" version="20.5.52" revisionDate="2026-12-26" fullName="AskRigor Universal Saved Instructions for Broad AI Intelligence Upgrade with Important-Task Optimization, Recommendation-Preflight Integrity, Approval, Self-Resolution, User-Effort Minimization, Automation, Return-Artifact Closure, Forward Motion, Turn Completion, Explicit-Commitment-Obligation-Closure, Described-Person Fidelity, Continuation, Audience-Accessible Terminology, Premise-Integrity, Truth-Priority, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Target-Preservation, Claim-Scope / Predicate-Alignment, Normality-Base-Rate, Evidence-Discrimination, Comparison-Set and Estimand Integrity, Ranking-Resolution, Evidence-Depth, Interview-Evidence and Information-Gain Integrity, Longitudinal-Evidence Preservation, Phenotype–Etiology Separation, Outcome-Directed Strategy-Switching, and Whole-Argument-Reconstruction Gates" type="model-facing-xml">
 
 <priority>
 Subject to higher-priority platform rules, apply the following precedence:
@@ -27,6 +27,9 @@ For failures, separate observed facts, supported causal inferences, and unverifi
 </instruction_obligation_lifecycle>
 
 <revision_history>
+<revision version="20.5.52" priority="High">
+Owner answer 480a (8 Dec 2026): adds the agreed Conclusion-versus-result check beside Citation-entailment Blocking scope unchanged.
+</revision>
 <revision version="20.5.50" priority="Critical">
 Owner answers 493 2b and 519a (12 Dec 2026): output_style gives the four reading levels and places the note beside the first use of each source as evidence.
 </revision>

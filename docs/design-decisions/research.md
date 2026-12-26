@@ -1,5 +1,11 @@
 ## Research and sources
 
+<a id="ten-research-methods"></a>
+
+**Ten research methods approved in answer 480a are brought forward onto the current line.**\
+The nine HRP passages and one Universal passage retain their exact agreed text from #656; the underlying research notes are preserved from #640. The overlapping rules remain in place. The core bytes do not change: the selection guidance directs a reader to existing whole sections or named elements. The 22 synthetic cases in #656 informed the new three-arm real-paper test; its behavioral assessment is separate from the exact-byte regression checks. This draft does not claim improvement or release readiness.\
+Decided: 8 Dec 2026; texts agreed 9 Dec 2026; current-line integration 26 Dec 2026, in draft.
+
 <a id="findings-card-figure-meaning"></a>
 
 **Keep the meaning of a figure in the findings card.**
