@@ -376,6 +376,7 @@ describe("covering the source plan in the final check", () => {
     await assertFeature(true);
     const evidenceReply = await finalize({}, { evidence_match: evidence }, undefined, "claim evidence match");
     expect(advisoryNotes(evidenceReply)).toContain("evidence_match[0] needs the result's exact words from the draft.");
+    expect(advisoryNotes(evidenceReply)).toContain("Claim-level declaration feedback only: use these notes with an ordinary review or correction already needed, or for a later answer. They do not by themselves justify changing a passing draft or another finalize_research call.");
     expect(evidenceReply.next_steps).toEqual([]);
     await assertFeature(false, "auth0|other");
     vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "on");

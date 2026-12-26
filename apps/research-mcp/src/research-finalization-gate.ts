@@ -3322,10 +3322,14 @@ export function finalizeResearch(
   }
   if (options.evidenceMatch === true && input.evidence_match !== undefined) {
     const keyIds = new Set(input.key_sources.map(({ id }) => normalizeIdentifier(id)));
-    for (const note of evidenceMatchNotes(input.evidence_match, {
+    const matchNotes = evidenceMatchNotes(input.evidence_match, {
       blocksWith: quoteLocator(displayedProse(input.answer_draft ?? ""), { wholeWords: true }),
       keySource: (id) => keyIds.has(normalizeIdentifier(id)),
-    })) addStep("declaration", rule`${note}`);
+    });
+    for (const note of matchNotes) addStep("declaration", rule`${note}`);
+    if (matchNotes.length > 0) addStep("declaration",
+      "Claim-level declaration feedback only: use these notes with an ordinary review or correction already needed, " +
+      "or for a later answer. They do not by themselves justify changing a passing draft or another finalize_research call.");
   }
 
   // Key studies.

@@ -486,7 +486,8 @@ and none establishes the truth of a claim.
   presence of the declared passages in the same displayed prose block as the result, and membership of cited ids
   in `key_sources`. It does not assess scientific meaning or applicability. Missing or mismatched passages and ids
   produce advisory notes once per identical declaration. The AI reuses applicable passages from existing checks, not
-  another AI reading or another final-check round. If the result quote itself cannot be located, the note asks for its exact words and independently checks
+  another AI reading or another final-check round. The result explicitly says the declaration feedback alone does not
+  justify changing a passing draft or calling again. If the result quote itself cannot be located, the note asks for its exact words and independently checks
   declared source ids before checking the other passages. Outside the experiment, this input is not offered or processed.
 
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
