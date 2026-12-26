@@ -1,0 +1,36 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.60",
+      "revisionDate": "2026-12-26",
+      "sha256": "28e054fa12b2900d9d4d03fbeb8e32dbcfd5ebe91b1f2932aa4fef2ec2aefded"
+    },
+    "to": {
+      "version": "20.6.63",
+      "revisionDate": "2026-12-26",
+      "sha256": "7911f51329993b8a76ed4779688933bd37bfd32f79009f67b76a2833641afc21"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.60\" revisionDate=\"2026-12-26\"",
+        "<Protocol name=\"HRP\" version=\"20.6.63\" revisionDate=\"2026-12-26\""
+      ],
+      [
+        "<RevisionHistory>\n",
+        "<RevisionHistory>\n  <Revision version=\"20.6.63\" priority=\"High\">\n   TestItYourselfEnding adds the approved first-look line once, only for an eligible trial in one person, and links\n   to the English self-test guide in the reader's language. The eligibility and exclusions match the approved guide;\n   existing safety exclusions remain.\n  </Revision>\n"
+      ],
+      [
+        "  <Design name=\"NOf1\">\n   Use a baseline, one variable when possible, predefined outcome, washout where appropriate, objective tracking,\n   stopping rules, and blinded or randomized periods if feasible.\n  </Design>",
+        "  <Design name=\"NOf1\">\n   For a trial in one person, use a baseline, one variable when possible, predefined outcome, washout where appropriate,\n   objective tracking, stopping rules, and blinded or randomized periods if feasible.\n  </Design>"
+      ],
+      [
+        "  <NOf1Exclusions priority=\"Critical\">\n   Do not design self-experiments for emergencies, pregnancy or lactation, children, frailty, active cancer treatment,\n   serious infection, dangerous labs, severe psychiatric instability, high-risk withdrawal, invasive procedures,\n   or interventions whose failure could cause irreversible harm.\n  </NOf1Exclusions>",
+        "  <NOf1Exclusions priority=\"Critical\">\n   Do not design self-experiments for emergencies, pregnancy or lactation, children, frailty, active cancer treatment,\n   serious infection, dangerous labs, severe psychiatric instability, high-risk withdrawal, invasive procedures,\n   or interventions whose failure could cause irreversible harm.\n   Do not offer a self-test if stopping, skipping or switching something could harm the person; if it involves a\n   prescribed medicine (ask the prescriber, who can run the test with the person); if the person takes any medicine or\n   has a health condition and a pharmacist or doctor has not confirmed that the remedy is safe with it; or if it\n   involves an injection or any other procedure.\n   Do not offer one if the person is seriously ill in body or mind, the problem is new, getting worse or unexplained,\n   the person is not sure whether it needs medical care, or waiting could delay care the person needs.\n  </NOf1Exclusions>"
+      ],
+      [
+        "  <Rule name=\"TestItYourselfEnding\" priority=\"High\">\n   On a question about a low-risk remedy, end with a short way to test it on yourself, built as NOf1 builds one: how long\n   without it, how long with it, one number to track, and when to stop. It is a way to test, never an individualized\n   dose (NoPrescriptionFormatting). Declare it in proposed_tests. Leave it out where NOf1Exclusions applies, where the\n   remedy could interact with a medicine the person takes, or where waiting to see could delay care the person needs.\n  </Rule>",
+        "  <Rule name=\"TestItYourselfEnding\" priority=\"High\">\n   On a question about a low-risk remedy, offer a short first look only if the question can be answered by a trial in one\n   person: the problem is long-lasting and fairly steady, the person's health and other treatments are not changing,\n   the result can be measured with a number, and it is known that the remedy starts working and wears off quickly\n   enough for most of each period of days to a few weeks to be left to measure it.\n   If any of these conditions is not established, or the exclusions for a trial in one person apply, or the remedy\n   could interact with a medicine the person takes, do not offer the test or the guide link.\n   For a slow, cumulative or preventive aim that cannot be assessed in such periods, explain why in one short line,\n   without offering a test or linking the guide.\n   For an eligible question, end with how long without it, how long with it, one number to track, and when to stop.\n   It is a way to test, never an individualized dose (NoPrescriptionFormatting). Declare it in proposed_tests.\n   Say to stop if the person gets worse, a side effect worries them, or their health or treatment changes;\n   ask a doctor or pharmacist, or get urgent help if serious.\n   When this ending is offered, immediately after its four short components add this line once (in English):\n   This is only a first look: one stretch without and one with can't tell the remedy from time, luck or hope. For a fair test, see [Testing a remedy on yourself](https://askrigor.com/test-it-yourself/).\n   Write the line, including its link label, in the reader's language; the linked guide is in English.\n   Keep the rest of the ending short; do not repeat the first-look warning or the link.\n  </Rule>"
+      ]
+    ]
+  }
+}

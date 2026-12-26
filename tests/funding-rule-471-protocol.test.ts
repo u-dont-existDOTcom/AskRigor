@@ -2,9 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage } from "@askrigor/protocol";
+import { loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage } from "@askrigor/protocol";
 
 import { fundingRule471Edits, undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
+import { undoSelfTestGuideW129 } from "./helpers/undo-self-test-guide-w129.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 const PLAN = new URL("../docs/superpowers/plans/2026-12-05-funding-rule-471.md", import.meta.url);
@@ -72,13 +74,15 @@ const approvedWords = (name: string, planWords: string) => {
 
 describe("the funding rule after owner answer 471", () => {
   it("replays and rewinds the draft against the exact main HRP and derives the manifest", async () => {
-    const draft = await loadProtocol("hrp");
+    const current = await loadProtocol("hrp");
+    await expectCurrentProtocol("hrp", current);
+    const draft = undoSelfTestGuideW129(current);
     const base = undoFundingRule471(draft);
     const { from, to, edits } = fundingRule471Edits();
     expect(XMLValidator.validate(draft)).toBe(true);
     expect(sha256(base)).toBe(from.sha256);
     expect(sha256(draft)).toBe(to.sha256);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", ...to });
+    expect(draft).toContain(`<Protocol name="HRP" version="${to.version}" revisionDate="${to.revisionDate}"`);
     let replay = base;
     for (const [before, after] of edits) {
       expect(replay.split(before)).toHaveLength(2);

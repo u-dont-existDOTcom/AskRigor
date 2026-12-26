@@ -1,11 +1,34 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { loadProtocol } from "@askrigor/protocol";
+import { selfTestGuideW129Edits, undoSelfTestGuideW129 } from "./helpers/undo-self-test-guide-w129.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // These are deterministic checks of the instruction contract, not model responses.
 const line = "This is only a first look: one stretch without and one with can't tell the remedy from time, luck or hope. For a fair test, see [Testing a remedy on yourself](https://askrigor.com/test-it-yourself/).";
 const compact = (value: string) => value.replace(/\s+/g, " ").trim();
 
 describe("W129 self-test answer contract", () => {
+  it("replays and rewinds the five exact W129 edits against HRP 20.6.60", async () => {
+    const current = await loadProtocol("hrp");
+    await expectCurrentProtocol("hrp", current);
+    const prior = undoSelfTestGuideW129(current);
+    const { from, to, edits } = selfTestGuideW129Edits();
+    const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
+    expect(from).toEqual({ version: "20.6.60", revisionDate: "2026-12-26", sha256: "28e054fa12b2900d9d4d03fbeb8e32dbcfd5ebe91b1f2932aa4fef2ec2aefded" });
+    expect(to.version).toBe("20.6.63");
+    expect(hash(prior)).toBe(from.sha256);
+    expect(hash(current)).toBe(to.sha256);
+    expect(edits).toHaveLength(5);
+    let replay = prior;
+    for (const [before, after] of edits) {
+      expect(replay.split(before)).toHaveLength(2);
+      replay = replay.replace(before, () => after);
+    }
+    expect(replay).toBe(current);
+    expect(() => undoSelfTestGuideW129(current + " ")).toThrow("W129_CURRENT_PROTOCOL_SHA_MISMATCH");
+  });
+
   it("puts the approved line once in the canonical ending, not in Universal", async () => {
     const hrp = await loadProtocol("hrp");
     const universal = await loadProtocol("universal");
