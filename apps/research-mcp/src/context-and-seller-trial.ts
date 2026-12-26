@@ -33,13 +33,14 @@ export const CONTEXT_AND_SELLER_GUIDANCE =
   "If either is missing or incomplete the final check reports the limit, never another required round.";
 
 
-export const CONTEXT_DECLARATION_LIMIT = "The AI did not provide a usable declaration of comparison context.";
-export const CONTEXT_MISSING_LIMIT = "The AI reported no comparable context was found or checked.";
-export const CONTEXT_QUOTE_LIMIT = "The AI declared comparison context but did not tie it to a displayed passage of the answer.";
-export const SELLER_DECLARATION_LIMIT = "The AI did not provide a usable declaration of which sellers needed a regulator-record check.";
-export const SELLER_UNCHECKED_LIMIT = "At least one declared seller lacks a complete regulator-record declaration tied to a displayed passage beside its name.";
-export const SELLER_NO_RECORD_LIMIT = "The AI reported finding no regulator record for at least one named seller. This does not clear that seller.";
-export const SELLER_SECOND_HAND_LIMIT = "At least one declared seller finding was read only second-hand.";
+export const CONTEXT_DECLARATION_LIMIT = "The AI didn't give the check a clear report of whether it compared this with other causes or options.";
+export const CONTEXT_NONE_FOUND_LIMIT = "The AI says it found no comparison with other causes or options.";
+export const CONTEXT_NOT_CHECKED_LIMIT = "The AI says it didn't check for a comparison with other causes or options.";
+export const CONTEXT_QUOTE_LIMIT = "The AI says it gave a comparison, but the check couldn't find the passage it named in the answer's own text.";
+export const SELLER_DECLARATION_LIMIT = "The AI didn't give the check a clear report of whether it checked the official records of any seller it names.";
+export const SELLER_UNCHECKED_LIMIT = "For at least one seller, the AI didn't give the check both the official-record details and a matching passage beside the name.";
+export const SELLER_NO_RECORD_LIMIT = "The AI says it found no official record for at least one seller. That doesn't mean the seller is fine.";
+export const SELLER_SECOND_HAND_LIMIT = "The AI says at least one finding about a seller was read only second-hand.";
 
 const nonempty = (max: number) => z.string().trim().min(1).max(max);
 const contextComparison = z.discriminatedUnion("status", [
@@ -106,7 +107,8 @@ export function contextAndSellerLimits(declarations: ContextAndSellerDeclaration
   };
   const context = contextComparison.safeParse(declarations.context);
   if (!context.success) limits.push(CONTEXT_DECLARATION_LIMIT);
-  else if (context.data.status === "none_found" || context.data.status === "not_checked") limits.push(CONTEXT_MISSING_LIMIT);
+  else if (context.data.status === "none_found") limits.push(CONTEXT_NONE_FOUND_LIMIT);
+  else if (context.data.status === "not_checked") limits.push(CONTEXT_NOT_CHECKED_LIMIT);
   else if (context.data.status === "given" && copied(context.data.answer_quote) === undefined) limits.push(CONTEXT_QUOTE_LIMIT);
   const sellers = sellerRecords.safeParse(declarations.sellers);
   if (!sellers.success) limits.push(SELLER_DECLARATION_LIMIT);

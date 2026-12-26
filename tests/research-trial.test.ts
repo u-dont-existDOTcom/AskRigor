@@ -12,7 +12,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { comparisonCall, RECEIPTS, SECRET, NOW } from "./helpers/closing-comparison-cases.js";
-import { CONTEXT_DECLARATION_LIMIT, CONTEXT_MISSING_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
+import { CONTEXT_DECLARATION_LIMIT, CONTEXT_NONE_FOUND_LIMIT, CONTEXT_NOT_CHECKED_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
 import { CLAIMS_ON_THE_MENU } from "../apps/research-mcp/src/claim-accounting.js";
 import {
   claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv, sameDepthModeFromEnv
@@ -501,8 +501,13 @@ describe("trial final check does not stop for context or sellers", () => {
     const complete = await check(input({ context_comparison: { status: "not_applicable" }, seller_records: [] }));
     expect(complete.structuredContent?.limits).toEqual(control.structuredContent?.limits);
     const partial = await check(input({ context_comparison: { status: "none_found" }, seller_records: [{ seller: "Meadow" }] }));
-    expect(partial.structuredContent?.limits).toEqual(expect.arrayContaining([CONTEXT_MISSING_LIMIT, SELLER_UNCHECKED_LIMIT]));
+    expect(partial.structuredContent?.limits).toEqual(expect.arrayContaining([CONTEXT_NONE_FOUND_LIMIT, SELLER_UNCHECKED_LIMIT]));
     expect(partial.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    const notChecked = await check(input({ context_comparison: { status: "not_checked" }, seller_records: [] }));
+    expect(notChecked.structuredContent?.limits).toContain(CONTEXT_NOT_CHECKED_LIMIT);
+    expect(notChecked.structuredContent?.limits).not.toContain(CONTEXT_NONE_FOUND_LIMIT);
+    expect(notChecked.structuredContent?.next_steps).toEqual(control.structuredContent?.next_steps);
+    expect(notChecked.structuredContent?.status).toEqual(partial.structuredContent?.status);
     const blocked = { ...finalCall, receipts: ["synthetic-invalid-receipt"] };
     const on = await check(input({ context_comparison: "given", seller_records: [{ unknown_field: true }] }, blocked));
     vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "off");

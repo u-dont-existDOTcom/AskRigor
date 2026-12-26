@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { contextAndSellerLimits, splitContextAndSeller, CONTEXT_DECLARATION_LIMIT, CONTEXT_MISSING_LIMIT, CONTEXT_QUOTE_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT, SELLER_NO_RECORD_LIMIT, SELLER_SECOND_HAND_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
+import { contextAndSellerLimits, splitContextAndSeller, CONTEXT_DECLARATION_LIMIT, CONTEXT_NONE_FOUND_LIMIT, CONTEXT_NOT_CHECKED_LIMIT, CONTEXT_QUOTE_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT, SELLER_NO_RECORD_LIMIT, SELLER_SECOND_HAND_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
 import { describe, expect, it } from "vitest";
 import { SIZEINCONTEXTOFALTERNATIVES, NAMEDSELLERRECORDCHECK } from "../apps/research-mcp/src/context-and-seller-rules.js";
 
@@ -30,12 +30,38 @@ describe("caller-declared comparison and seller limits", () => {
   });
   it("never treats empty findings as clearance, and marks second-hand findings and missing context", () => {
     expect(contextAndSellerLimits({ context: { status: "none_found" },
-      sellers: [{ seller, check: { ...check, findings: [] } }] }, quote)).toEqual([CONTEXT_MISSING_LIMIT, SELLER_NO_RECORD_LIMIT]);
+      sellers: [{ seller, check: { ...check, findings: [] } }] }, quote)).toEqual([CONTEXT_NONE_FOUND_LIMIT, SELLER_NO_RECORD_LIMIT]);
     expect(contextAndSellerLimits({ ...declaration, sellers: [{ seller, check: { ...check,
       findings: check.findings.map(f => ({ ...f, reading: "second_hand" })) } }] }, quote)).toEqual([SELLER_SECOND_HAND_LIMIT]);
+    expect(contextAndSellerLimits({ context: { status: "not_checked" }, sellers: [] }, quote)).toEqual([CONTEXT_NOT_CHECKED_LIMIT]);
     expect(contextAndSellerLimits({ context: { status: "given" }, sellers: [] }, quote)).toEqual([CONTEXT_DECLARATION_LIMIT]);
     expect(contextAndSellerLimits({ context: { status: "given", answer_quote: "Not in answer" }, sellers: [] }, quote)).toEqual([CONTEXT_QUOTE_LIMIT]);
     expect(contextAndSellerLimits({ context: { status: "given", answer_quote: quote }, sellers: [] }, quote)).toEqual([]);
+  });
+  it("uses plain limits that report what the check received, not what it verified about a search or seller", () => {
+    const noContext = "The AI didn't give the check a clear report of whether it compared this with other causes or options.";
+    const noSellers = "The AI didn't give the check a clear report of whether it checked the official records of any seller it names.";
+    expect(contextAndSellerLimits({}, quote)).toEqual([noContext, noSellers]);
+    expect(contextAndSellerLimits({ context: { status: "given" }, sellers: [{ seller: "" }] }, quote)).toEqual([noContext, noSellers]);
+    expect(contextAndSellerLimits({ context: { status: "none_found" }, sellers: [] }, quote)).toEqual([
+      "The AI says it found no comparison with other causes or options.",
+    ]);
+    expect(contextAndSellerLimits({ context: { status: "not_checked" }, sellers: [] }, quote)).toEqual([
+      "The AI says it didn't check for a comparison with other causes or options.",
+    ]);
+    expect(contextAndSellerLimits({ context: { status: "given", answer_quote: quote }, sellers: [] }, "> " + quote)).toEqual([
+      "The AI says it gave a comparison, but the check couldn't find the passage it named in the answer's own text.",
+    ]);
+    expect(contextAndSellerLimits({ ...declaration, sellers: [{ seller }] }, quote)).toEqual([
+      "For at least one seller, the AI didn't give the check both the official-record details and a matching passage beside the name.",
+    ]);
+    expect(contextAndSellerLimits({ ...declaration, sellers: [{ seller, check: { ...check, findings: [] } }] }, quote)).toEqual([
+      "The AI says it found no official record for at least one seller. That doesn't mean the seller is fine.",
+    ]);
+    expect(contextAndSellerLimits({ ...declaration, sellers: [{ seller, check: { ...check,
+      findings: check.findings.map(f => ({ ...f, reading: "second_hand" })) } }] }, quote)).toEqual([
+      "The AI says at least one finding about a seller was read only second-hand.",
+    ]);
   });
   it("takes only the two envelope values; preserves the ordinary input, including invalid declarations", () => {
     const call = { answer_draft: quote, later_inputs: { context_comparison: 42, seller_records: null, findings_save: "off" } };
@@ -62,7 +88,7 @@ it("keeps an ordinarily ready check ready when both trial declarations are missi
   } });
   expect(incomplete).toMatchObject({ status: "ready_with_limits", next_steps: [] });
   expect(incomplete.next_step_kinds).toEqual(control.next_step_kinds);
-  expect(incomplete.limits).toEqual(expect.arrayContaining([...control.limits, CONTEXT_MISSING_LIMIT, SELLER_UNCHECKED_LIMIT]));
+  expect(incomplete.limits).toEqual(expect.arrayContaining([...control.limits, CONTEXT_NONE_FOUND_LIMIT, SELLER_UNCHECKED_LIMIT]));
   const complete = finalizeResearch(call, { ...OPTIONS, contextAndSeller: {
     context: { status: "not_applicable" }, sellers: [],
   } });
