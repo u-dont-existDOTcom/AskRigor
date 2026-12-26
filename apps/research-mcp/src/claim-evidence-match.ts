@@ -18,7 +18,8 @@ export const evidenceMatchSchema = z.array(z.object({
 }).strict()).min(1).max(20);
 
 export const EVIDENCE_MATCH_GUIDE =
-  "Before summarizing a result that could change the answer, independently compare its setting, population, exposure, " +
+  "Use this in your existing review of whether the sources support the claims, not as a separate AI reading or another final-check round. " +
+  "Before summarizing a result that could change the answer, compare its setting, population, exposure, " +
   "comparison, outcome and follow-up with what the person asked. State the study setting and exact comparison beside " +
   "the result. Say which parts apply and which remain unanswered. Give animal and laboratory results their measured " +
   "outcomes and distinguish what is known in people within the same prose block as that result. If you offer chance as an explanation for firsthand reports, " +

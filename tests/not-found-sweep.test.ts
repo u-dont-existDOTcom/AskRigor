@@ -358,6 +358,7 @@ describe("covering the source plan in the final check", () => {
       const planned = await plan(subject);
       expect(planned.structuredContent, JSON.stringify(planned.structuredContent)).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
       expect(JSON.stringify(planned).includes("later_inputs.evidence_match")).toBe(enabled);
+      expect(JSON.stringify(planned).includes("not as a separate AI reading or another final-check round")).toBe(enabled);
       const notes = advisoryNotes(await finalize({}, { evidence_match: evidence }, subject));
       const unknown = notes.find((note) => note.includes('Unknown later input "evidence_match"'));
       if (enabled) {
