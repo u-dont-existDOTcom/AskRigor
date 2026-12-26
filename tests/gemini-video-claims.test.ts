@@ -75,12 +75,12 @@ describe("Gemini video reading request", () => {
     expect(JSON.stringify(other)).toBe(JSON.stringify(request).replaceAll(VIDEO, "abcdefghijk"));
   });
 
-  it("keeps the health prompt byte-for-byte, and changes only the fixed text for other topics", () => {
+  it("pins the health prompt (including #388 relationship fields), and changes only the fixed text for other topics", () => {
     const health = buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO });
     const other = buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO, claim_domain: "other" });
     const prompt = (request: typeof health) => (request.input as Array<{ text?: string }>)[1]!.text!;
     expect(createHash("sha256").update(prompt(health)).digest("hex"))
-      .toBe("96d7381039b25143ce126a1bfa598f584d44f364d8038fd24696b8a6fadc5d69");
+      .toBe("dea726567723d767a12b0cd75d2c57c11c983ff419fb8aff03646e2f5687ed68");
     expect(prompt(other)).toContain("each factual or evaluative claim the speaker makes, with its time");
     expect(prompt(other)).toContain("List at most 40 claims");
     expect(prompt(other)).not.toContain("health");
@@ -132,8 +132,9 @@ describe("Gemini video reading pass", () => {
     expect(prompt).toContain("A creator's own membership is not an outside sponsorship");
     expect(prompt).toContain("A declined offer does not show anyone was paid");
     expect(prompt).toContain("including late caveats");
+    expect(prompt).toContain("An advisory role or a study author's financial interest is not evidence of paid placement");
     const schema = (request.response_format as { schema: any }).schema;
-    expect(schema.properties.sponsorships.items.required).toEqual(expect.arrayContaining(["relationship_type", "actor", "counterparty", "content_access"]));
+    expect(schema.properties.sponsorships.items.required).toEqual(expect.arrayContaining(["relationship_type", "relationship_scope", "quote", "actor", "counterparty", "content_access"]));
     expect(schema.required).toContain("caveats");
   });
 

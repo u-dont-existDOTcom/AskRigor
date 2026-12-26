@@ -44,6 +44,7 @@ import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
+import { documentaryEvidenceSchema } from "./documentary-evidence.js";
 import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
   SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
@@ -330,6 +331,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "limited (with reason, a few words), unresolved, or not_addressed. AskRigor checks the ids against this " +
         "call's extraction receipts; a claim with no status or not_addressed is a note, and the answer then calls " +
         "itself partial."),
+    documentary_evidence: documentaryEvidenceSchema.optional().describe(
+      "For any affirmative financial relationship claim, declare the source's kind, scope, link and exact words; " +
+      "copy the visible answer quote and its relationship word or phrase, then declare the kind and scope that " +
+      "word asserts (not a relationship the answer denies). AskRigor checks these declarations and visible wording " +
+      "exactly, not the meaning or authenticity of the source. Notes only."),
     // The free Claude test of 5 Nov 2026: a test run's cards are never saved. It can only turn saving off.
     findings_save: findingsSaveMarkerSchema
       .describe("off: save no findings card from this call, whatever the account's setting, as a test run does. It " +

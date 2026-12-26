@@ -167,6 +167,18 @@ describe("AskRigor public site", () => {
     expect(await pageHtml("site/assets/compare.css")).toContain(".add-page code { overflow-wrap: anywhere; }");
   });
 
+  it("explains the smaller Gemini catalog before its setup steps without asserting current daily quotas", async () => {
+    const add = await pageHtml("site/add/index.html");
+    expect(add).toContain('<h2 id="gemini">In Gemini: works, with limits</h2>\n' +
+      "      <p>In Gemini, AskRigor runs with fewer of its tools, so we can't promise its full research steps " +
+      'work as well there as in ChatGPT or Claude.</p>\n      <ol class="steps">');
+    const gemini = JSON.parse(await pageHtml("tests/fixtures/frozen-tool-lists/gemini.json"));
+    const chatgpt = JSON.parse(await pageHtml("tests/fixtures/frozen-tool-lists/mcp.json"));
+    const claude = JSON.parse(await pageHtml("tests/fixtures/frozen-tool-lists/claude.json"));
+    expect(gemini.length).toBeLessThan(chatgpt.length);
+    expect(gemini.length).toBeLessThan(claude.length);
+  });
+
   it("gives the observed free ChatGPT setup without making the directory a prerequisite", async () => {
     const add = await pageHtml("site/add/index.html");
     const setup = add.slice(add.indexOf('<section aria-labelledby="chatgpt">'), add.indexOf('id="chatgpt-permissions"'));

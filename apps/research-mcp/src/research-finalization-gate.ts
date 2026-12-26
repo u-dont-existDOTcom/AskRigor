@@ -163,6 +163,7 @@ import {
   type ResearchReceiptRejection
 } from "./research-receipts.js";
 import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { documentaryEvidenceNotes } from "./documentary-evidence.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -3192,6 +3193,8 @@ export function finalizeResearch(
   // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the blocking checks
   // do not include these notes.
   for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) addStep("declaration", note);
+  // Documentary relationship mismatch is an advisory exact check, not a seventh blocking or semantic check.
+  for (const note of documentaryEvidenceNotes(input.documentary_evidence, input.answer_draft)) addStep("declaration", note);
   // Promise P69 (the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from
   // considering something at your max intelligence"), with the switch on: each research step the AI declares a model's
   // or app's own safety rules limited becomes a limit in AskRigor's fixed words saying who reports it, and its sentence
