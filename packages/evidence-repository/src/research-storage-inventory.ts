@@ -195,6 +195,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       omit_result: [
+        "comment_reading_guidance",
         "access_status", "limitations.*", "provider", "receipt.blockers.*", "receipt.comment_retrieval_state", "receipt.pagination_exhausted_for_complete_videos",
         "receipt.query_bounded_comments_used_as_corpus", "receipt.replies_reconciled_for_complete_videos", "receipt.replies_requested_for_all", "receipt.scope", "receipt.searches_completed", "receipt.searches_requested",
         "receipt.selected_video_ids.*", "receipt.unfiltered_retrieval_attempted_for_all", "receipt.youtube_comments_lock", "record_type", "research_question", "research_receipt",
@@ -216,6 +217,10 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   },
   "audit_youtube_video_community": {
     input: {
+      authored: {
+        "comment_search_words.*": "Caller-supplied literal search wording, not a returned comment.",
+        "later_inputs.comment_search_words.*": "The same caller-supplied literal search words through the older input envelope.",
+      },
       continuation_token: [
         "continuation_token",
       ],
@@ -228,6 +233,18 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       omit_result: [
+        "comment_reading_guidance", "next_call.comment_search_words.*", "next_call.run",
+        "next_call.later_inputs.comment_search_words.*", "next_call.product_identity.names.*",
+        "next_call.product_identity.maker_names.*", "next_call.product_identity.other_variant_names.*",
+        "targeted_comments.status", "targeted_comments.readable_inspected", "targeted_comments.matched",
+        "targeted_comments.shown", "targeted_comments.not_shown", "targeted_comments.words.*",
+        "targeted_comments.note", "targeted_comments.guidance", "targeted_comments.matches.*.id",
+        "targeted_comments.matches.*.author", "targeted_comments.matches.*.reply_to",
+        "targeted_comments.matches.*.author_identity_unknown", "targeted_comments.matches.*.text",
+        "targeted_comments.matches.*.excerpt", "targeted_comments.matched_so_far",
+        "targeted_comments.matched_by_word.*.word", "targeted_comments.matched_by_word.*.matched_this_step",
+        "targeted_comments.matched_by_word.*.matched_so_far", "targeted_comments.matched_by_word.*.searched_steps",
+        "targeted_comments.comments_still_unread", "targeted_comments.no_longer_there", "targeted_comments.refetch_unresolved",
         "access_status", "analysis_limit", "canonical_url", "channel_id", "channel_title", "comment_product_counts.exact",
         "comment_product_counts.other_variant", "comment_product_counts.variant_unresolved", "comment_thread_pages_cumulative", "comment_thread_pages_this_call", "continuation_recommended", "continuation_token",
         "corpus_rolling_sha256", "duration", "error.code", "error.http_status", "error.message", "error.retryable",
@@ -820,6 +837,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       omit_result: [
+        "comment_reading_guidance",
         "access_status", "data", "data.comments.*.author_channel_id", "data.comments.*.author_display_name", "data.comments.*.comment_id", "data.comments.*.is_reply",
         "data.comments.*.like_count", "data.comments.*.parent_id", "data.comments.*.product_class", "data.comments.*.published_at", "data.comments.*.text", "data.comments.*.top_level_comment_id",
         "data.comments.*.updated_at", "data.comments.*.video_id", "data.manifest.expected_replies", "data.manifest.extraction_coverage", "data.manifest.pages.comment_threads", "data.manifest.pages.replies",
@@ -1664,6 +1682,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       omit_result: [
+        "comment_reading_guidance",
         "absence_inference_permitted", "access_status", "data", "data.comments.*.author_channel_id", "data.comments.*.author_display_name", "data.comments.*.comment_id",
         "data.comments.*.is_reply", "data.comments.*.like_count", "data.comments.*.parent_id", "data.comments.*.product_class", "data.comments.*.published_at", "data.comments.*.text",
         "data.comments.*.top_level_comment_id", "data.comments.*.updated_at", "data.comments.*.video_id", "data.manifest.expected_replies", "data.manifest.extraction_coverage", "data.manifest.pages.comment_threads",

@@ -38,8 +38,11 @@ type CatalogReceipt = {
   jsonBytes: { current: number; old: number; new: number };
 };
 async function w134Words() {
-  return JSON.parse(await readFile(new URL(
-    "../docs/superpowers/plans/2026-12-26-w134-old-new-words.json", import.meta.url), "utf8")) as {
+  const original = JSON.parse(await readFile(new URL(
+    "../docs/superpowers/plans/2026-12-26-w134-old-new-words.json", import.meta.url), "utf8"));
+  const current = JSON.parse(await readFile(new URL(
+    "../docs/superpowers/plans/2026-12-26-w146-catalog-receipts.json", import.meta.url), "utf8"));
+  return { ...original, catalogs: current.catalogs } as {
     oldPassage: string; newPassage: string;
     changes: Record<Exclude<FrozenSurface, "gemini">, { description: WordPair; later_inputs: WordPair }>;
     catalogs: Record<FrozenSurface | "gemini-off", CatalogReceipt>;

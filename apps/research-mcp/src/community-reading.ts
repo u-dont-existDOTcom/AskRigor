@@ -6,8 +6,8 @@ const count = z.number().int().min(0).max(10_000_000);
 export const communityReadingSchema = z.array(z.object({
   source: z.string().trim().min(1).max(2048),
   receipt_index: z.number().int().min(0).max(299),
-  records_read: count,
-  reports_used: count
+  records_read: count.describe("For a video audit, only the blind sample records read; never the separate targeted_comments list."),
+  reports_used: count.describe("Count eligible people once for the same video, excluding jokes and promotion. Never include deliberately sought targeted_comments in this count or use them for direction or prevalence.")
 }).strict()).max(30);
 
 type Reading = z.output<typeof communityReadingSchema>[number];
@@ -45,6 +45,7 @@ export function communityReadingNotes(readings: readonly Reading[], receipts: re
     const fetched = page ? "one web page with no verified record count" :
       returned === undefined ? "a result with no verified returned-record count" : `${returned} returned records`;
     return `${at} verifies ${fetched}. The reading AI reports reviewing ${reading.records_read} records and ` +
-      `using ${reading.reports_used} eligible firsthand reports.`;
+      `using ${reading.reports_used} eligible firsthand reports.` + (kind === "youtube_video_audit"
+        ? " Those counts refer to the blind sample only; deliberately sought leads stay separate." : "");
   });
 }

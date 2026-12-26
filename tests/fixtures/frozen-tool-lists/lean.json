@@ -1716,7 +1716,7 @@
           "additionalProperties": true
         },
         "repository_study_audit": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "object",
               "properties": {
@@ -2182,7 +2182,7 @@
           "additionalProperties": true
         },
         "repository_study_audit": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "object",
               "properties": {
@@ -5561,6 +5561,9 @@
     "outputSchema": {
       "type": "object",
       "properties": {
+        "comment_reading_guidance": {
+          "type": "string"
+        },
         "provider": {
           "type": "string"
         },
@@ -5965,6 +5968,9 @@
     "outputSchema": {
       "type": "object",
       "properties": {
+        "comment_reading_guidance": {
+          "type": "string"
+        },
         "provider": {
           "type": "string"
         },
@@ -6443,6 +6449,9 @@
     "outputSchema": {
       "type": "object",
       "properties": {
+        "comment_reading_guidance": {
+          "type": "string"
+        },
         "provider": {
           "type": "string"
         },
@@ -7692,6 +7701,16 @@
           "additionalProperties": false,
           "description": "Records exact product matching of provider text."
         },
+        "comment_search_words": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
         "video_id_or_url": {
           "type": "string",
           "minLength": 1,
@@ -7990,6 +8009,324 @@
         "continuation_token": {
           "type": "string",
           "maxLength": 65536
+        },
+        "comment_reading_guidance": {
+          "type": "string"
+        },
+        "targeted_comments": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "guidance": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "status",
+                "note",
+                "guidance"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "readable_inspected": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "matched": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "shown": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "not_shown": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "words": {
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                },
+                "note": {
+                  "type": "string"
+                },
+                "guidance": {
+                  "type": "string"
+                },
+                "matched_so_far": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "matched_by_word": {
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "word": {
+                        "type": "string"
+                      },
+                      "matched_this_step": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "matched_so_far": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "searched_steps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "word",
+                      "matched_this_step",
+                      "matched_so_far",
+                      "searched_steps"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "comments_still_unread": {
+                  "type": "string"
+                },
+                "no_longer_there": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "refetch_unresolved": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "matches": {
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "author": {
+                        "type": "string"
+                      },
+                      "reply_to": {
+                        "type": "string"
+                      },
+                      "author_identity_unknown": {
+                        "type": "boolean"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "excerpt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "author",
+                      "text"
+                    ],
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "readable_inspected",
+                "matched",
+                "shown",
+                "not_shown",
+                "words",
+                "note",
+                "guidance",
+                "matches"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "next_call": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "product_identity": {
+                  "type": "object",
+                  "properties": {
+                    "names": {
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "description": "Lists label names and documented aliases/scripts."
+                    },
+                    "maker_names": {
+                      "default": [],
+                      "description": "Lists maker/brand names distinguishing variants.",
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "other_variant_names": {
+                      "default": [],
+                      "description": "Lists sibling products and other makers' variants.",
+                      "maxItems": 12,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    }
+                  },
+                  "required": [
+                    "names",
+                    "maker_names",
+                    "other_variant_names"
+                  ],
+                  "additionalProperties": true,
+                  "description": "Records exact product matching of provider text."
+                },
+                "later_inputs": {
+                  "type": "object",
+                  "properties": {
+                    "comment_search_words": {
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                    }
+                  },
+                  "required": [
+                    "comment_search_words"
+                  ],
+                  "additionalProperties": true
+                },
+                "run": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "later_inputs"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "product_identity": {
+                  "type": "object",
+                  "properties": {
+                    "names": {
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "description": "Lists label names and documented aliases/scripts."
+                    },
+                    "maker_names": {
+                      "default": [],
+                      "description": "Lists maker/brand names distinguishing variants.",
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "other_variant_names": {
+                      "default": [],
+                      "description": "Lists sibling products and other makers' variants.",
+                      "maxItems": 12,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    }
+                  },
+                  "required": [
+                    "names",
+                    "maker_names",
+                    "other_variant_names"
+                  ],
+                  "additionalProperties": true,
+                  "description": "Records exact product matching of provider text."
+                },
+                "comment_search_words": {
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                },
+                "run": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "comment_search_words"
+              ],
+              "additionalProperties": true
+            }
+          ]
         },
         "sample": {
           "type": "object",
