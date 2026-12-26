@@ -30,8 +30,21 @@ content under 46,000 bytes. A higher Claude Code limit would need `_meta["anthro
 list, which is frozen. `apps/research-mcp/src/result-size-limits.ts` holds it ready for `read_forum_thread` (250,000 characters, from its measured bound), behind `ASKRIGOR_DECLARE_RESULT_SIZES=enabled`, off until a release the owner approves changes the list (`docs/tool-list-changes-waiting.md`). Not checked: whether OpenAI's Responses API, which may send the same `openai-mcp/` User-Agent and
 so get the text alone, shows its model the structured content too.
 
-Guidance written only in a result's text, such as the reminders after a receipt, still reaches only apps that read the
-text.
+Claude Code 2.1.358 was tested on 26 December 2026: its model received only the structured half, whereas an earlier
+Claude harness received only text. The claude.ai chat's choice has not been established. The final result packer
+therefore preserves the text and the canonical structured fields, and, for non-ChatGPT MCP clients, places explicitly
+declared server-authored directions missing from those fields in a runtime-only `ai_guidance` array. Its existing
+JSON mirror does not repeat that array; canonical protocol bytes still come last, unchanged. ChatGPT's result stays
+as before. Saved preferences and the size-limit fallback are directions too. The array is for delivery, not a signed
+claim or a second stored copy in the research record or full call log.
+
+The W140 source inventory is a change-review guard, paired with hosted deterministic probes: it does not infer
+instructions by their words. Source/provider content, user quotations, status/count summaries and signed record fields
+are not declared as guidance. Deliberate exceptions to exact textual parity are location-specific directions
+(`PROTOCOL_PAGE_IN_TEXT`, `PROTOCOL_PAGE_IN_STRUCTURED_CONTENT`, and the HRP core's text-versus-structured locator)
+and renderings that already have a separate structured form (menu, correction examples, receipt and source fields).
+SDK input-validation errors before any tool handler and the ChatGPT Actions adapter are not rewritten. The test
+fixtures and the frozen lists are not a fresh test of any consumer application's model behavior.
 
 ## Auth0 (owner, once)
 
