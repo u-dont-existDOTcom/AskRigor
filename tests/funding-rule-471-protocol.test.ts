@@ -153,6 +153,24 @@ describe("the funding rule after owner answer 471", () => {
     expect(element(await loadProtocol("hrp"), rule)).toContain(words);
   });
 
+  // W94: independently fail each owner's decision if its operative rule is removed. These are
+  // exact-text contracts, not a claim that a model will interpret the rule correctly on a live answer.
+  it.each([
+    ["471 1a: weak evidence, not none", "InterestedPartyResultsAreLeads",
+      "Unconfirmed is not disproved, and a lead is still evidence: it counts for more than none"],
+    ["471 2a: new independent study, not a re-analysis", "InterestedPartyResultsAreLeads",
+      "A re-analysis of the same patients, by a regulator or anyone else, checks the analysis, not the design: it is not a second study."],
+    ["471 3b: whole government's decision", "WhoHasAStake",
+      "gives every agency and funder of that government the stake"],
+    ["476c: judge the stated reason and say how sure", "InterestedPartyResultsAreLeads", CLAUSE_476C.after],
+    ["478: tie depends on actual product or rival stake", "WhoHasAStake", SELLER_EXAMPLE],
+    ["550a: separate lesser ties to a party that does not gain", "InterestedPartyResultsAreLeads", R10_SENTENCE],
+  ] as const)("W94 preserves %s", async (_decision, rule, words) => {
+    const body = element(await loadProtocol("hrp"), rule);
+    expect(body).toContain(words);
+    expect(body.replace(words, "")).not.toContain(words);
+  });
+
   it("uses the reviewed clause on different standards in the rule and revision entry", async () => {
     const draft = await loadProtocol("hrp");
     expect(element(draft, CLAUSE_476C.rule)).toContain(CLAUSE_476C.after);

@@ -1122,6 +1122,45 @@ describe("evidence explorer switch and text fallback", () => {
     return { finish, account, judge, fullText, abstract };
   }
 
+  // W94: real tool handler, synthetic receipts and fixed clock, no paid/provider I/O.
+  // The full text returned to the caller is printed, not a selection of favourable phrases.
+  it.each([
+    ["trials du fabricant", "interested_party", false, "independence"],
+    ["résultat défavorable au fabricant", "interested_party", true, "against"],
+    ["paiement sans lien établi", "funder_stake_unclear", false, "unclear"],
+    ["financement non déclaré", "paper_doesnt_say", false, "not-reported"],
+    ["financement non vérifié", "not_checked", false, "unchecked"],
+    ["étude indépendante déclarée", "no_stake_found", false, "independent"],
+    ["lien moindre avec le secteur", "lesser_tie", false, "lesser"],
+  ] as const)("W94 complete tool result: %s", async (label, funding, against, key) => {
+    const { finish } = await connector("/mcp/claude");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const id = "10.1000/depth";
+    const input = withSourceReading(fixture({
+      research_target: "Un filtre réduit-il les fissures ?",
+      answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth). Le résultat concerne un filtre.",
+      key_sources: [{ id, status: "validated", funding, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+      later_inputs: { funding_recommendations: [{ recommendation: label, sources: [id],
+        against_interest: against ? [id] : [], independent_search: "none_found", registry_count: "not_counted" }] },
+    }), { check: { secret: SECRET } });
+    const result = await finish(input, "dev");
+    expect(result.isError).not.toBe(true);
+    const limits = (result.structuredContent?.limits as string[] | undefined) ?? [];
+    const text = result.content.filter(block => block.type === "text").map(block => block.text).join("\n");
+    if (key === "independence" || key === "lesser") {
+      expect(limits.join(" ")).toContain("No study cited for " + label + " was shown to be independent.");
+    }
+    if (key === "against" || key === "independent") {
+      expect(limits.join(" ")).not.toContain("No study cited for " + label);
+    }
+    if (key === "unclear") expect(limits.join(" ")).toContain("couldn't be established");
+    if (key === "not-reported") expect(limits.join(" ")).toContain("didn't say who paid");
+    if (key === "unchecked") expect(limits.join(" ")).toContain("Who paid wasn't checked");
+    expect(text).toContain(FUNDING_INPUT_GUIDANCE);
+    console.log("W94 FULL RETURN " + key + "\n" + JSON.stringify(result, null, 2));
+  });
+
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
     const { finish: run } = await connector(surface);
     const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
