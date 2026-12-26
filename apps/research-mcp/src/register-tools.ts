@@ -4013,7 +4013,7 @@ function defineResearchOperations(
             ? guidanceField("\nRequired next steps (fix these before checking again):\n", "next_steps") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           (result.repair_plan === undefined ? "" : "\n" + guidancePart(repairGuidance(result.repair_plan))) +
           `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
-          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (${guidancePart("For the panel; no further check.", "The count in `study_funding_count` is for the panel; no further check.")})`) +
           (fundingLimits.length === 0 ? "" :
             `\n${guidancePart("Study funding limits for the panel. These need no further check:", "Study funding limits for the panel need no further check: the funding entries in `limits`.")} ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
@@ -4309,7 +4309,7 @@ function registerFindingsSave(
       const response = reply(saved);
       const problems = [...classificationProblems(entries),
         ...(classificationFailure.reason === "different_card" ? ["Atlas declaration was not attached: the save joined a different stored card or finding order."] : classificationFailure.reason ? ["Atlas declaration storage was unavailable; the card save was not blocked."] : [])];
-      if (problems.length) response.content.push({ type: "text", text: problems.join(" ") });
+      if (problems.length) response.content.push(guidanceText(problems.join(" "), ...problems));
       return response;
     },
   );

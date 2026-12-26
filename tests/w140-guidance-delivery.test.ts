@@ -177,8 +177,9 @@ describe("W140 delivery invariants", () => {
 
   it("measures a fixture research sequence with settings on and tests the actual inspect directions", async () => {
     const subject = "synthetic-w140-subject";
+    const store = new InMemoryResearchContributorAccessStore();
     const service = new ResearchContributorAccessService({
-      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 36)
+      store, identitySecret: Buffer.alloc(32, 36)
     });
     await service.acceptFreeContributor(subject, {
       noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
@@ -234,6 +235,7 @@ describe("W140 delivery invariants", () => {
     const report: Array<{ tool: string; bytes: number; guidance: string[] }> = [];
     const receipts: string[] = [];
     let finalStatus: unknown;
+    const inspectSizes: Record<string, { before: number; after: number }> = {};
     for (const [tool, args] of calls) {
       const result = await inventoried("sequence/" + tool, () =>
         handlers.get(tool)!(tool === "finalize_research" ? { ...args, receipts } : args, extra));
@@ -244,6 +246,7 @@ describe("W140 delivery invariants", () => {
       }
       report.push({ tool, bytes: size(result), guidance: added(result) ?? [] });
       if (tool === "manage_research_access" && args.action === "inspect") {
+        inspectSizes.dev = {before:bytes(withoutDeliveryGuidance(result)),after:bytes(result)};
         expect(result.isError).not.toBe(true);
         expect(added(result)?.join(" ")).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
         expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
@@ -256,14 +259,20 @@ describe("W140 delivery invariants", () => {
         expect(text(ordinary).filter(line => line.startsWith("This person's saved AskRigor answer preferences."))).toHaveLength(1);
       }
     }
-    const inspectSizes: Record<string, { before: number; after: number }> = {};
     const accept = { noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true as const,
       prohibitedPrivateAndRawContentExcluded: true as const, proposalReviewAndNoAuthorityAcknowledged: true as const,
       paidPrivateAlternativeAcknowledged: true as const };
-    for (const mode of ["free", "paid", "dev"] as const) {
-      const who = mode === "dev" ? subject : "synthetic-w142-" + mode;
+    for (const mode of ["free", "paid"] as const) {
+      const who = "synthetic-w142-" + mode;
       if (mode === "free") await service.acceptFreeContributor(who, accept);
-      if (mode === "paid") await service.activatePaidPrivate(who);
+      if (mode === "paid") {
+        store.grantPrivateEntitlement({
+          entitlementId: "aa9e8409-ff2a-4f75-9e77-ed1b7f7f03c8", accountKey: service.accountKeyForSubject(who),
+          status: "ACTIVE", source: "OWNER_GRANTED", externalReferenceSha256: null,
+          grantedAt: new Date().toISOString(), expiresAt: null, revokedAt: null,
+        });
+        await service.activatePaidPrivate(who);
+      }
       const inspected = await inventoried("w142/inspect/" + mode, () => handlers.get("manage_research_access")!(
         { action: "inspect" }, { ...extra, authInfo: { ...extra.authInfo, extra: { subject: who } } }));
       expect(inspected.isError).not.toBe(true);

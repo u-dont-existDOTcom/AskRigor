@@ -668,6 +668,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       keep: [
+        "repair_plan.required.*.action", "repair_plan.required.*.next_step_indexes.*", "repair_plan.advisory.*.action", "repair_plan.advisory.*.note_indexes.*", "repair_plan.source_reading.field", "repair_plan.source_reading.entry_fields.0", "repair_plan.source_reading.entry_fields.1", "repair_plan.source_reading.entry_fields.2", "repair_plan.guidance", "repair_plan.after_repairs", "repair_plan.receipts", "repair_plan.round_token",
         "ai_readings.by", "ai_readings.declared.absence_claims", "ai_readings.declared.binary_results", "ai_readings.declared.harm_screen", "ai_readings.declared.key_terms", "ai_readings.declared.recommendations",
         "ai_readings.declared.safety_claims", "ai_readings.declared.safety_question", "ai_readings.declared.scale_results", "analyses_saved.already_saved", "analyses_saved.not_saved.*.count", "analyses_saved.saved",
         "analyses_saved.unconfirmed", "answer_checked", "audit_limit_reasons.*.areas.*.area", "carried.current_turn_named_communities.*", "carried.first_turn",
@@ -871,6 +872,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "manage_research_access": {
     input: {
       keep: [
+        "learn_from_conversation", "later_inputs.learn_from_conversation",
         "action", "agreement.eligibleDeidentifiedResearchContributionRequired", "agreement.noticeVersion", "agreement.paidPrivateAlternativeAcknowledged", "agreement.prohibitedPrivateAndRawContentExcluded", "agreement.proposalReviewAndNoAuthorityAcknowledged",
         "answerPreferences.layout", "answerPreferences.length", "atlasReport.confirmed",
         "atlasReport.displayName", "atlasReport.dose", "atlasReport.howLong", "atlasReport.howLongLasted", "atlasReport.otherChanges",
@@ -955,6 +957,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       keep: [
+        "atlas_classification_guidance", "conversation_learning", "follow_up_sharing",
         "access.acceptance.acceptedAt", "access.acceptance.acceptedBy", "access.acceptance.current", "access.acceptance.noticeVersion", "access.activatedAt", "access.contributionRequired",
         "access.mode", "access.notice", "access.noticeVersion", "access.paidCheckoutAvailable", "access.privateEntitlementRequired", "access.status",
         "access.updatedAt", "accountReference", "additions_recognised.signed", "additions_recognised.status", "additions_recognised.tasks.*", "askrigor_holds.atlas_findings.*.applies_to",
@@ -1146,6 +1149,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "review_research_contribution": {
     input: {
       keep: [
+        "traditionPreview", "traditionEdit.revision", "traditionEdit.change.item", "traditionEdit.change.binding", "traditionEdit.change.labels.*.section", "traditionEdit.change.labels.*.group", "traditionEdit.disagreements.*.tcmItem", "traditionEdit.disagreements.*.ccmItem", "traditionEdit.reviewedPublicText", "tagCorrection.item", "tagCorrection.topic_tags", "classificationSince", "placements.*.also_in.*", "glanceRow.readerProblem", "verdict.readerPlaces.problem", "verdict.readerPlaces.kind", "claimSource.page.mode", "claimSource.page.viewSha256", "claimSource.page.offset", "claimSource.page.check", "later_inputs.traditionPreview", "later_inputs.traditionEdit.revision", "later_inputs.traditionEdit.change.item", "later_inputs.traditionEdit.change.binding", "later_inputs.traditionEdit.change.labels.*.section", "later_inputs.traditionEdit.change.labels.*.group", "later_inputs.traditionEdit.disagreements.*.tcmItem", "later_inputs.traditionEdit.disagreements.*.ccmItem", "later_inputs.traditionEdit.reviewedPublicText", "later_inputs.tagCorrection.item", "later_inputs.tagCorrection.topic_tags", "later_inputs.classificationSince", "later_inputs.placements.*.also_in.*", "later_inputs.glanceRow.readerProblem", "later_inputs.verdict.readerPlaces.problem", "later_inputs.verdict.readerPlaces.kind", "later_inputs.claimSource.page.mode", "later_inputs.claimSource.page.viewSha256", "later_inputs.claimSource.page.offset", "later_inputs.claimSource.page.check",
         "action", "appliesTo", "atlasNumber", "card", "cardSha256", "cards.*",
         "cardsFrom", "cardsTo", "claimSource.publicationNumber", "claimSource.sentenceKey", "claimSource.sources.*.link",
         "claimSource.sources.*.name", "claimSource.sources.*.part", "claimSource.sources.*.place", "commenter",
@@ -1185,6 +1189,11 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "verdict.verdict", "version",
       ],
       authored: {
+        "traditionEdit.change.labels.*.tradition": "Reviewer-authored public tradition use or comparison line, not a provider identifier.",
+        "traditionEdit.disagreements.*.line": "Reviewer-authored public tradition use or comparison line, not a provider identifier.",
+        "later_inputs.traditionEdit.change.labels.*.tradition": "Reviewer-authored public tradition use or comparison line, not a provider identifier.",
+        "later_inputs.traditionEdit.disagreements.*.line": "Reviewer-authored public tradition use or comparison line, not a provider identifier.",
+
         "claimSource.sentence": "Caller-supplied wording or quoted passage (sentence).",
         "claimSource.sources.*.words": "Caller-supplied wording or quoted passage (words).",
         "comment": "Caller’s declared prose (comment).",
@@ -1225,6 +1234,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       omit_result: [
+        "claimSources.*.recordNumber", "claimSources.*.publicationNumber", "claimSources.*.sentenceKey", "claimSources.*.recordedAt", "claimSources.*.endedAt", "claimSources.*.applies", "claimSources.*.reason", "claimSources.*.sourceNames.*", "claimSourcePage.mode", "claimSourcePage.publicationNumber", "claimSourcePage.total", "claimSourcePage.viewSha256", "claimSourcePage.start", "claimSourcePage.endExclusive", "claimSourcePage.totalUnits", "claimSourcePage.json", "claimSourcePage.guidance", "claimSourcePage.next.mode", "claimSourcePage.next.viewSha256", "claimSourcePage.next.offset", "claimSourcePage.next.check", "claimSourcePage.nextCall.action", "claimSourcePage.nextCall.later_inputs.claimSource.publicationNumber", "claimSourcePage.nextCall.later_inputs.claimSource.page.mode", "claimSourcePage.nextCall.later_inputs.claimSource.page.viewSha256", "claimSourcePage.nextCall.later_inputs.claimSource.page.offset", "claimSourcePage.nextCall.later_inputs.claimSource.page.check", "inspectionPage.viewSha256", "inspectionPage.byteStart", "inspectionPage.byteEndExclusive", "inspectionPage.totalBytes", "inspectionPage.json", "inspectionPage.guidance", "inspectionPage.nextCall.action", "inspectionPage.nextCall.card", "inspectionPage.nextCall.finding", "inspectionPage.nextCall.lead", "inspectionPage.nextCall.atlasNumber", "inspectionPage.next.viewSha256", "inspectionPage.next.byteStart", "inspectionPage.next.mode", "inspectionPage.next.check", "inspectionPage.nextCall.later_inputs.reviewPage.viewSha256", "inspectionPage.nextCall.later_inputs.reviewPage.byteStart", "inspectionPage.nextCall.later_inputs.reviewPage.mode", "inspectionPage.nextCall.later_inputs.reviewPage.check", "traditions.revision", "traditions.sections.*.key", "traditions.sections.*.label", "traditions.sections.*.description", "traditions.sections.*.compare", "traditions.sets.*.item", "traditions.sets.*.atlasNumber", "traditions.sets.*.binding", "traditions.sets.*.eligible", "traditions.sets.*.labels.*.section", "traditions.sets.*.labels.*.tradition", "traditions.sets.*.labels.*.group", "traditions.disagreements.*.tcmItem", "traditions.disagreements.*.ccmItem", "traditions.disagreements.*.line", "traditions.preview.item", "traditions.preview.eligible", "traditions.preview.atlasNumber", "traditions.preview.binding", "traditions.preview.title", "traditions.preview.evidence", "traditions.guidance", "placements.declarations.*.source", "placements.declarations.*.publication", "placements.declarations.*.findingNumber", "placements.declarations.*.places", "placements.declarations.*.topicTags", "placements.declarations.*.problems.*", "placements.declarations.*.cutFields.*", "placements.declarations.*.declaredAt",
         "atlas.atlasNumber", "atlas.direction", "atlas.earlierSearchRule", "atlas.entryKind", "atlas.intent", "atlas.intent.atlasNumber",
         "atlas.intent.createdAt", "atlas.intent.explanation", "atlas.intent.failureCode", "atlas.intent.intentId", "atlas.intent.kind", "atlas.intent.status",
         "atlas.intents.*.atlasNumber", "atlas.intents.*.createdAt", "atlas.intents.*.explanation", "atlas.intents.*.failureCode", "atlas.intents.*.intentId", "atlas.intents.*.kind",
@@ -1248,10 +1258,10 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "checks.relatedTopics.*.key", "checks.relatedTopics.*.label", "checks.save", "checks.sourceStatus", "checks.sources.*.binding", "checks.sources.*.errorCode",
         "checks.sources.*.identifier", "checks.sources.*.needsConfirmation", "checks.sources.*.notices", "checks.sources.*.outcome", "checks.sources.*.provider", "checks.sources.*.retraction",
         "checks.sources.*.sameAs", "checks.sources.*.source", "checks.sources.*.title", "checks.sources.*.year", "checks.topic", "checks.topic.isNew",
-        "checks.topic.key", "checks.topic.label", "checks.wouldBecome", "claimSources.*.applies", "claimSources.*.claimKind", "claimSources.*.details",
-        "claimSources.*.details.*.part", "claimSources.*.details.*.place", "claimSources.*.details.*.words", "claimSources.*.endReason", "claimSources.*.endedAt", "claimSources.*.evidenceKey",
-        "claimSources.*.foldedNames.*", "claimSources.*.label", "claimSources.*.publicationNumber", "claimSources.*.reason", "claimSources.*.recordNumber", "claimSources.*.recordedAt",
-        "claimSources.*.sentenceKey", "claimSources.*.sources.*.link", "claimSources.*.sources.*.name", "dossiers.items.*.accepted", "dossiers.items.*.conflictFindings.*", "dossiers.items.*.conflictOverride",
+        "checks.topic.key", "checks.topic.label", "checks.wouldBecome", "claimSourceDetails.*.applies", "claimSourceDetails.*.claimKind", "claimSourceDetails.*.details",
+        "claimSourceDetails.*.details.*.part", "claimSourceDetails.*.details.*.place", "claimSourceDetails.*.details.*.words", "claimSourceDetails.*.endReason", "claimSourceDetails.*.endedAt", "claimSourceDetails.*.evidenceKey",
+        "claimSourceDetails.*.foldedNames.*", "claimSourceDetails.*.label", "claimSourceDetails.*.publicationNumber", "claimSourceDetails.*.reason", "claimSourceDetails.*.recordNumber", "claimSourceDetails.*.recordedAt",
+        "claimSourceDetails.*.sentenceKey", "claimSourceDetails.*.sources.*.link", "claimSourceDetails.*.sources.*.name", "dossiers.items.*.accepted", "dossiers.items.*.conflictFindings.*", "dossiers.items.*.conflictOverride",
         "dossiers.items.*.conflictOverride.by", "dossiers.items.*.conflictOverride.on", "dossiers.items.*.conflictsWith.*", "dossiers.items.*.content", "dossiers.items.*.content.{key}", "dossiers.items.*.decidedOn",
         "dossiers.items.*.dossier", "dossiers.items.*.holdReasons.*", "dossiers.items.*.laterPrivacyReading", "dossiers.items.*.laterPrivacyReading.on", "dossiers.items.*.laterPrivacyReading.outcome", "dossiers.items.*.laterPrivacyReading.path",
         "dossiers.items.*.laterPrivacyReading.reason", "dossiers.items.*.livingPersonDecision", "dossiers.items.*.livingPersonDecision.by", "dossiers.items.*.livingPersonDecision.on", "dossiers.items.*.livingPersonDecision.reason", "dossiers.items.*.livingPersonStatement",
@@ -1375,6 +1385,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       keep: [
+        "recovery_guidance",
         "card_id", "occurrence_count", "reason_code", "replaced_count", "retry_after_seconds", "retryable",
         "status",
       ],
@@ -1540,6 +1551,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
     },
     output: {
       keep: [
+        "findings.*.also_called.*",
         "findings.*.applies_to", "findings.*.atlas_number", "findings.*.certainty", "findings.*.label", "findings.*.links.*.atlasNumber", "findings.*.links.*.direction",
         "findings.*.links.*.relation", "findings.*.publication_number", "findings.*.question", "findings.*.sources.*.*.scheme", "findings.*.sources.*.*.value", "findings.*.state",
         "findings.*.topic", "findings.*.topic.key", "findings.*.topic.label", "findings.*.wording", "frontier_catalog.access_status", "frontier_catalog.data.catalog_schema",

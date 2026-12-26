@@ -720,13 +720,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching",
       round_token: "last_valid_this_turn_if_any",
     });
-    const original = JSON.stringify(reply.structuredContent);
+    const original = JSON.stringify(withoutGuidanceField(reply.structuredContent));
     delete reply.structuredContent.repair_plan;
     expect(reply.content[0].text).toContain("\n" + plan.guidance);
     reply.content[0].text = reply.content[0].text.replace("\n" + plan.guidance, "")
       .replace("to continue from the actual blocker", 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."');
     for (const block of reply.content.slice(1)) {
-      if (block.text === original) block.text = JSON.stringify(reply.structuredContent);
+      if (block.text === original) block.text = JSON.stringify(withoutGuidanceField(reply.structuredContent));
     }
     // Preserve both parent wire results except for their independently specified guidance additions.
     expectLegacyFundingWire(JSON.stringify(message), "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",

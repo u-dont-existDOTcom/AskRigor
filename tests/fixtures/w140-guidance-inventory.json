@@ -40,5 +40,8 @@
   "Danger signs from the planning call: #": "Label and ordinal for the structured first-look danger_signs list.",
   "\" (how soon: \"now\"; where: \"": "Rendering of the structured first-look how_soon and where values.",
   "Atlas lookup: complete; # matching findings and # open research trails": "Rendering of the structured status and the lengths of findings and open_trails.",
-  "No lookup receipt was issued": "Status of the structured research_receipt when absent."
+  "No lookup receipt was issued": "Status of the structured research_receipt when absent.",
+  "AskRigor research access is active in paid private mode": "Rendering of access.status and access.mode.",
+  "\"full text read, methods audited by AskRigor\"": "Exact fixture reading-depth quote, represented by source_reading reading and quote; not an extra direction.",
+  "Atlas lookup: partial; # matching findings and # open research trails": "Rendering of the structured status and the lengths of findings and open_trails."
 }

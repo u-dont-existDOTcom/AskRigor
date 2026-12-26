@@ -305,7 +305,11 @@ it("W121: the registered review actions require the primary reviewer and return 
   for(const request of [list,edit]){
     expect((await registered(request,auth("synthetic-delegated"))).structuredContent).toMatchObject({ok:false,error:{code:"owner_reviewer_required"}});
   }
-  expect((await registered(edit,auth("synthetic-primary"))).structuredContent).toMatchObject({ok:true,outcome:"traditions_labeled"});
+  const labeled = await registered(edit,auth("synthetic-primary"));
+  expect(labeled.structuredContent).toMatchObject({ok:true,outcome:"traditions_labeled"});
+  const guide = (preview.structuredContent?.traditions as {guidance:string}).guidance;
+  expect(labeled.structuredContent?.ai_guidance).toContain(guide);
+  expect(preview.structuredContent?.ai_guidance).toBeUndefined();
   expect((await f.store.inspect()).sets).toHaveLength(1);
 });
 it.skipIf(process.env.GITHUB_ACTIONS!=="true")("W121: four genuine reader pages fit a 375px viewport; capture hosted pictures",async()=>{

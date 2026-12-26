@@ -2447,7 +2447,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
               "use, or the outcome that matters most to them" : "") +
         "; then this menu, numbered as here, saying for each task whether it means a quick look, reading in full or a " +
         `method audit (the times are rough planning estimates${notOnPlan.length === 0 ? "" : `; ${CLAIM_WORDS_FOR_NUMBER}`}):`,
-        "Open your reply, in the person's language, with the opening in `next_step`. Then give at most two sentences on what the first look suggests, saying it is not yet checked" +
+        "Open as `next_step` says, in their language. Give at most two sentences on the unchecked first look" +
         (result.steering_choice !== undefined ? "; then ask the question in `researchMenu.steering_choice` in their language"
           : result.style !== "guided" && result.steering_could_help !== false
             ? ", and one sentence on what their choices could change, such as their own situation, form or dose, or the outcome that matters most" : "") +
@@ -2497,11 +2497,11 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
         .replace("the menu below", "the menu in `researchMenu`").replace("the message below", "the message described in `next_step`")) : askReason(result, done) +
         guidancePart(ASK_NOW, ASK_NOW.slice(2).replace("the message below", "the message described in `next_step` and `researchMenu`")), ...since].join(" "),
       reply.join("\n"),
-      guidancePart(rule, "When the person replies, follow `next_step`: use the same plain_answer_receipt and research_target word for word, `researchMenu.tasks`" +
+      guidancePart(rule, "On their reply, reuse the plain_answer_receipt, exact research_target and `researchMenu.tasks`" +
         (result.menu_digest === undefined ? "" : " and `researchMenu.menu_digest`") +
-        ", and the allocation they gave or left to you. Send person_answered true only once they have replied in a message of their own. If the reply changes the research target, register the revised plain answer first. Follow the named-answer, claim and setting instructions in `next_step`."),
+        ", plus the allocation they gave or left to you. Set person_answered true only after their own reply. Register a new plain answer if the target changes. Follow `next_step` for named answers, claims and settings."),
       ...(youDecide === undefined ? [] : [guidancePart(youDecideLine(youDecide),
-        "Only once the person has replied and left the allocation to you in a later message, call manage_research_access action plan_research with `you_decide_later_inputs` as later_inputs, replacing the person_answered placeholder with true after their own reply. An allocation with false or without person_answered is not used; allocation goes inside researchMenu, never beside it.")]),
+        "For “you decide” in their own later reply, follow `next_step` with `you_decide_later_inputs` as later_inputs. Put allocation inside researchMenu, never beside it.")]),
     ].join("\n");
   }
   const videoClaims = videoClaimsGoAhead(result);

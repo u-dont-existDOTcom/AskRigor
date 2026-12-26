@@ -1,3 +1,4 @@
+import { guidancePart } from "../tool-result.js";
 import { z } from "zod";
 import { AtlasTraditionError, storedTraditionLabelSchema, traditionBindingSchema, traditionItemSchema, traditionLineSchema,
   type AtlasPageSource, type AtlasTraditionStore, type AtlasTraditionSet, type AtlasTraditionDisagreement } from "@askrigor/evidence-repository";
@@ -108,11 +109,11 @@ export class AtlasTraditionReview {
         if (error instanceof AtlasTraditionError) return invalid("The publication or label set changed; nothing was saved. List again.");
         throw error;
       } finally { atlasChanges.announce(); }
-      return {ok:true,outcome:"traditions_labeled",text:"Tradition review saved. " + guidance};
+      return {ok:true,outcome:"traditions_labeled",text:"Tradition review saved. " + guidancePart(guidance)};
     }
     const preview = request.traditionPreview;
     const candidate = preview === undefined ? undefined : candidates.get(preview);
-    return {ok:true,outcome:"traditions_listed",text:guidance,traditions:{
+    return {ok:true,outcome:"traditions_listed",text:guidancePart(guidance),traditions:{
       revision:state.revision, sections:ATLAS_TRADITIONS.map(section=>({...section})),
       sets:state.sets.map(set=>({item:set.item, atlasNumber:set.atlasNumber, binding:set.binding,
         labels:set.labels, eligible:currentTraditionSet(set,candidates.get(set.item))})),

@@ -9,6 +9,7 @@ import {
   discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt, researchTargetDigest
 } from "../apps/research-mcp/src/research-receipts.js";
 import { repairPlan } from "../apps/research-mcp/src/finalization-repairs.js";
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 
 const secret = "synthetic-finalization-repair-test-secret-0123456789";
@@ -246,7 +247,7 @@ describe("repairing a not_ready final check", () => {
         expect(result.content[0]).toMatchObject({ text: expect.stringContaining(check({ later_inputs: malformed }).repair_plan!.guidance) });
         expect(result.content[0]).toMatchObject({ text: expect.stringContaining("For source_reading give later_inputs.source_reading entries {source, reading, quote}; copy quote from answer_draft.") });
       }
-      expect(text.content).toContainEqual({ type: "text", text: JSON.stringify(text.structuredContent) });
+      expect(text.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(text.structuredContent!)) });
       const leanHandlers = new Map<string, Handler>();
       registerTools({ registerTool: (name: string, _config: unknown, execute: Handler) => leanHandlers.set(name, execute) } as
         unknown as McpServer, { mcpSurface: "/mcp", leanCatalog: true, researchAccessRequired: false, findingsLibrary: false });

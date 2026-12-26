@@ -172,6 +172,7 @@ it("requires one storage decision for every declared input/output leaf in all fo
   add("finalize_research", "input", json(finalizeResearchRuntimeInputSchema({ findingsLedger: true, closingComparison: true, evidenceMatch: true })));
   later("finalize_research", json(z.object(CLOSING_COMPARISON_LATER_INPUTS)));
   later("finalize_research", json(z.object(finalizeResearchLaterShape(true, true))));
+  later("manage_research_access", json(z.object({learn_from_conversation:z.literal(true).optional()})));
   add("$carried_state", "input", json(carriedStateSchema));
   // Inventory covers the strict decoded carried_state itself; it has no receipt or protected typed field.
   expect(storageDecisionEntries(researchStorageInventory.$carried_state!.input).every(([, decision]) =>
@@ -272,6 +273,12 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
   expect(projected.content[1].text).toBe(JSON.stringify(projected.structuredContent));
   expect(storedResearchResult("finalize_research", projected, undefined, fp, args)).toEqual(projected);
   expect(result.structuredContent.community.audited_videos).toEqual([id]);
+  const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
+  console.log("W142_STORAGE_BYTES " + JSON.stringify({
+    finalization_arguments: {before:bytes(args),after:bytes(safeArgs)},
+    finalization_result:{before:bytes(result),after:bytes(projected)}
+  }));
+
 });
 
 // Authored is a reasoned exception, not a catch-all for strings. This check also
