@@ -48,15 +48,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Capture reference fixture (temporary)
-        run: |
-          git fetch --no-tags --depth=1 origin 26cfd3b61783dda6f3c41ef3d11febf36183bf47
-          git worktree add --detach /tmp/reference-fixture 26cfd3b61783dda6f3c41ef3d11febf36183bf47
-          cp tests/context-and-seller-parity.test.ts /tmp/reference-fixture/tests/
-          cd /tmp/reference-fixture
-          npm ci
-          npm run typecheck
-          W95_CAPTURE_PARITY=1 npx vitest run tests/context-and-seller-parity.test.ts
       - name: Run deterministic verification
         run: npm run verify
 

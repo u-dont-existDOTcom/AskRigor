@@ -127,7 +127,7 @@ const BASELINE_CALLS = [
 ] as const;
 
 describe("the context and seller trial", () => {
-  it("returns main's exact result bytes when disabled, including requests with trial fields", async () => {
+  it("returns the pinned line's exact result bytes when disabled, including requests with trial fields", async () => {
     const digests: Record<string, Record<string, string>> = {};
     for (const surface of SURFACES) {
       const call = await connector("off", surface);
@@ -158,8 +158,7 @@ describe("the context and seller trial", () => {
       digests[surface] = calls;
       vi.useRealTimers();
     }
-    if (process.env.W95_CAPTURE_PARITY === "1") console.log("W95_REFERENCE=" + JSON.stringify(digests));
-    else expect(digests).toEqual(JSON.parse(readFileSync(FIXTURE, "utf8")));
+    expect(digests).toEqual(JSON.parse(readFileSync(FIXTURE, "utf8")));
   });
 
   it("keeps every frozen public tool catalog unchanged during the trial", async () => {
