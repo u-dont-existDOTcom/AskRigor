@@ -1,3 +1,4 @@
+import { TARGETED_WORDS_GUIDANCE, TARGETED_GUIDANCE, unsearchedComments } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
@@ -2508,7 +2509,7 @@ function defineResearchOperations(
     "audit_youtube_video_community",
     {
       description:
-        "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text.",
+        "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text. " + TARGETED_WORDS_GUIDANCE,
       inputSchema: MCP_YOUTUBE_VIDEO_AUDIT_INPUT_SCHEMA,
       outputSchema: mcpYoutubeVideoCommunityAuditOutputSchema,
       annotations: READ_ONLY_ANNOTATIONS
@@ -2551,7 +2552,7 @@ function defineResearchOperations(
       const retrievedLine = `YouTube video audit retrieved ${result.records_retrieved_cumulative} record(s) cumulatively; this video's comments lock ${result.receipt.synthesis_lock} (this video only).`;
       const summary = `${retrievedLine}${reminders}`;
       // The Custom GPT Action bounds the full audit itself.
-      if (actionCall) return youtubeToolResult(summary, result);
+      if (actionCall) return youtubeToolResult(summary + targetedCommentText(result), result);
       const complete = result.receipt.completion_state !== "incomplete";
       // What the final view returns: findings are needed only for comments the
       // model received, and the coverage check reads the audit's depth from
@@ -2599,7 +2600,7 @@ function defineResearchOperations(
         const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
           videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
           : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
-        return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
+        return withResearchReceipt(youtubeToolResult(text + targetedCommentText(view), view), legacyReceipt ? receiptFor({
           shown,
           ret: view.records_returned_for_analysis,
           rtop: view.top_level_records_returned_for_analysis,
@@ -2616,7 +2617,7 @@ function defineResearchOperations(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
               result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
-              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : summary,
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") + targetedCommentText(result) + TARGET_CONTINUATION_FALLBACK_NOTE : summary + targetedCommentText(result) + TARGET_CONTINUATION_FALLBACK_NOTE,
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
               shown: result.records_returned_for_analysis,
@@ -6914,6 +6915,14 @@ function youtubeCommunitySurveyFailure(
   });
 }
 
+const TARGET_CONTINUATION_FALLBACK_NOTE = " The full next call did not fit: send the continuation_token with these same words.";
+function targetedCommentText(result: { targeted_comments?: YoutubeVideoCommunityAuditOutput["targeted_comments"] }): string {
+  const target = result.targeted_comments;
+  if (target === undefined) return "";
+  if (target.status === "not_searched") return " " + target.note + " " + TARGETED_WORDS_GUIDANCE;
+  return ` ${target.note} ${target.matched} matched; ${target.shown} shown in targeted_comments. ${TARGETED_GUIDANCE}`;
+}
+
 function youtubeVideoCommunityAuditFailure(
   input: YoutubeVideoCommunityAuditInput,
   cause?: unknown
@@ -6955,6 +6964,7 @@ function youtubeVideoCommunityAuditFailure(
   return youtubeVideoCommunityAuditOutputSchema.parse({
     provider: "youtube",
     record_type: "youtube_video_community_audit",
+    targeted_comments: parsed.comment_search_words === undefined ? unsearchedComments() : { status: "not_searched", note: "This step failed before its comments could be searched." },
     retrieved_at: new Date().toISOString(),
     video_id: videoId,
     canonical_url: `https://www.youtube.com/watch?v=${videoId}`,

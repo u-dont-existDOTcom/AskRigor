@@ -1,4 +1,4 @@
-import { youtubeCommentAuthorKey } from "./youtube-targeted-comments.js";
+import { youtubeCommentAuthorKey, addTargetedView } from "./youtube-targeted-comments.js";
 
 import { commentProductClassSchema, youtubeCommentContentAccessShape, youtubeCommentContentReadable,
   unreadYoutubeCommentContent, type YoutubeComment } from "@askrigor/sources";
@@ -90,7 +90,17 @@ export function compactYoutubeAuditForMcp(
   boundedSampleLimitation: string,
   bytes: (candidate: McpYoutubeVideoCommunityAuditOutput) => number = jsonBytes
 ): McpYoutubeVideoCommunityAuditOutput {
-  const { sample, receipt, ...fields } = output;
+  const { targeted_comments: targeted, next_call: nextCall, ...blindOutput } = output;
+  if (targeted !== undefined) {
+    const view = addTargetedView({
+      target: targeted, nextCall, maxBytes: maximumBytes,
+      blind: (limit) => compactYoutubeAuditForMcp(blindOutput, limit, boundedSampleLimitation, bytes),
+      measure: bytes
+    });
+    if (bytes(view) > maximumBytes) throw new YoutubeMcpResponseTooLargeError();
+    return mcpYoutubeVideoCommunityAuditOutputSchema.parse(view);
+  }
+  const { sample, receipt, ...fields } = blindOutput;
   const { completion_state: state, synthesis_lock: lock, ...checks } = receipt;
   const all = {
     ...fields,

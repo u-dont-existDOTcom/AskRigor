@@ -25,7 +25,7 @@ const searchedSchema = z.object({
   matches: z.array(targetRowSchema).max(TARGETED_MAX_ROWS)
 }).strict();
 export const targetedCommentResultSchema = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("not_searched"), note: z.literal("The comments of this step were not searched for any words.") }).strict(),
+  z.object({ status: z.literal("not_searched"), note: z.enum(["The comments of this step were not searched for any words.", "This step failed before its comments could be searched."]) }).strict(),
   searchedSchema
 ]);
 export type TargetedCommentResult = z.output<typeof targetedCommentResultSchema>;
@@ -137,4 +137,64 @@ export function matchTargetedComments(comments: readonly YoutubeComment[], words
       : "Matches in the readable accepted comment records of this step only, as retrieved then; not a count of people's experiences.",
     guidance: TARGETED_GUIDANCE
   }, TARGETED_MAX_BYTES);
+}
+
+/** Compose an optional supplemental view without changing the blind selection.
+ * Fixed metadata (including the distinction between unsearched and zero hits)
+ * must fit; on a last step only, the entire supplemental list is bounded by
+ * one fifth of the bytes the original blind rows would have occupied.
+ */
+export function addTargetedView<T extends {
+  targeted_comments?: TargetedCommentResult; next_call?: unknown;
+  continuation_recommended: boolean; sample?: { comments: readonly unknown[] };
+}>(input: { target: TargetedCommentResult; nextCall?: T["next_call"]; maxBytes: number;
+  blind: (limit: number) => T; measure: (view: T) => number }): T {
+  const { target, maxBytes, blind, measure } = input;
+  const old = blind(maxBytes);
+  const oldBlindBytes = old.sample === undefined ? 0 : Math.max(0,
+    measure(old) - measure({ ...old, sample: { ...old.sample, comments: [] } }));
+  const allowance = old.continuation_recommended ? TARGETED_MAX_BYTES :
+    Math.min(TARGETED_MAX_BYTES, Math.floor(oldBlindBytes / 5));
+  const desired = target.status === "searched_this_step" ? boundTargetedComments(target, allowance, candidate =>
+    measure({ ...old, targeted_comments: candidate }) - measure(old)) : target;
+  // If even the required fixed fields cannot fit alongside a duplicate token,
+  // don't sacrifice the real continuation. The words still stand in the result.
+  const compose = (view: T, supplemental: TargetedCommentResult, nextCall: T["next_call"]): T => ({
+    ...view, targeted_comments: supplemental, ...(nextCall === undefined ? {} : { next_call: nextCall })
+  });
+  const fit = (supplemental: TargetedCommentResult, nextCall: T["next_call"]): T | undefined => {
+    const delta = Math.max(0, measure(compose(old, supplemental, nextCall)) - measure(old));
+    let budget = maxBytes - delta;
+    for (let attempt = 0; attempt < 4 && budget > 0; attempt++) {
+      let base: T;
+      try { base = blind(budget); } catch { return undefined; }
+      const view = compose(base, supplemental, nextCall);
+      const excess = measure(view) - maxBytes;
+      if (excess <= 0) return view;
+      budget -= excess;
+    }
+    return undefined;
+  };
+  let selected = fit(desired, input.nextCall);
+  if (selected !== undefined) return selected;
+  if (desired.status === "searched_this_step") {
+    for (let n = desired.matches.length - 1; n >= 0; n--) {
+      selected = fit(targetView(desired, desired.matches.slice(0, n)), input.nextCall);
+      if (selected !== undefined) return selected;
+    }
+  }
+  // Explicit fallback at the physical envelope limit: the ordinary token and
+  // repeated words remain available separately, not an uncopyable truncated token.
+  const fallback = desired.status === "searched_this_step" && input.nextCall !== undefined ? {
+    ...desired, note: desired.note + " The full next call did not fit: send the continuation_token with these same words."
+  } : desired;
+  selected = fit(fallback, undefined);
+  if (fallback.status === "searched_this_step") {
+    for (let n = fallback.matches.length - 1; selected === undefined && n >= 0; n--) {
+      selected = fit(targetView(fallback, fallback.matches.slice(0, n)), undefined);
+    }
+  }
+  if (selected !== undefined) return selected;
+  // Let the caller's existing size-error path run, not a truncated result.
+  return compose(old, fallback, undefined);
 }

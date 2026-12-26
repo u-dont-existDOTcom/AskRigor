@@ -137,6 +137,10 @@ export const youtubeVideoCommunityAuditOutputSchema = z.object({
   continuation_recommended: z.boolean(),
   continuation_token: z.string().max(65_536).optional(),
   targeted_comments: targetedCommentResultSchema.optional(),
+  next_call: z.object({ continuation_token: z.string().max(65_536),
+    product_identity: productIdentitySchema.optional(),
+    later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict()
+  }).strict().optional(),
   sample: z.object({
     mode: z.enum(["all", "deterministic_hash_chronological"]),
     corpus_count: z.number().int().nonnegative(),
@@ -580,6 +584,10 @@ export async function auditYoutubeVideoCommunity(
     continuation_recommended: canAutoContinue && continuationToken !== undefined,
     ...(continuationToken === undefined ? {} : { continuation_token: continuationToken }),
     targeted_comments: targeted,
+    ...(continuationToken === undefined || words === undefined ? {} : { next_call: {
+      continuation_token: continuationToken, ...(identity === undefined ? {} : { product_identity: identity }),
+      later_inputs: { comment_search_words: words }
+    } }),
     ...(sample === undefined ? {} : { sample }),
     receipt: {
       completion_state: completionState,

@@ -362,7 +362,8 @@ function youtubeAuditActionOutput(
         ? output
         : {
             ...output,
-            continuation_token: nextHandle = handles.issue(statelessToken)
+            continuation_token: nextHandle = handles.issue(statelessToken),
+            ...(output.next_call === undefined ? {} : { next_call: { ...output.next_call, continuation_token: nextHandle } })
           }
     );
     let auditBytes = RESEARCH_ACTION_RESPONSE_MAX_BYTES - 4_000;
