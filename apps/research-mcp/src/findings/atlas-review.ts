@@ -881,17 +881,6 @@ const heldYoutubeFindingViewSchema = z.object({
 }).strict();
 
 /** inspect_finding on a card: its texts, and each item with what it would become and its decision. */
-// Record passages are not study/finalization-receipt bases. Report their separate match status
-// in the owner's structured result as well as its prose, so an empty bases array is not misleading.
-const recordPassageChecksViewSchema = z.array(z.object({
-  kind: z.enum(["official_report", "book", "archival_record"]),
-  identifier: z.string(),
-  match: z.enum(["found", "not_found", "page_changed", "read_not_confirmed", "unread"]),
-  label: z.string(),
-  locatorLabel: z.string(),
-  identityLabel: z.literal("Issuer and record identity unverified."),
-}).strict()).max(3).optional();
-
 export const atlasCardViewSchema = z.object({
   card: cardIdSchema,
   state: z.enum(["open", "closed"]),
@@ -929,7 +918,6 @@ export const atlasCardViewSchema = z.object({
     youtubeVideos: z.number().int().nonnegative(),
     save: z.enum(["card", "occurrence"]),
     bases: z.array(z.enum(ATLAS_VERIFIED_BASES)),
-    recordPassageChecks: recordPassageChecksViewSchema,
     wouldBecome: wouldBecomeSchema,
     recheckOf: publicNumberSchema.nullable(),
     decision: z.object({
@@ -997,7 +985,6 @@ export const atlasChecksSchema = z.object({
   wouldBecome: wouldBecomeSchema.nullable(),
   save: z.enum(["card", "occurrence"]).nullable(),
   bases: z.array(z.enum(ATLAS_VERIFIED_BASES)),
-  recordPassageChecks: recordPassageChecksViewSchema,
   recheckOf: publicNumberSchema.nullable(),
   community: z.enum(ATLAS_COMMUNITY_STATES).nullable(),
   sourceStatus: z.enum(["passed", "needs_confirmation", "refused", "try_again_later"]).nullable(),
@@ -1918,8 +1905,9 @@ export class AtlasReview {
       card,
       checks,
       text: `${focus.name} (cardSha256 ${loaded.cardSha256}) would be ${wouldBecomeWords(checks.wouldBecome!, recheckOf ?? null, state)}` +
-        ` (${focus.save === "card" ? "the card's own save" : "a later save"}; bases: ` +
-        `${focus.bases.length > 0 ? focus.bases.join(", ") : hasReadAtlasRecord(records) ? "matched record passage" : "none"}).` +
+        ` (${focus.save === "card" ? "the card's own save" : "a later save"}; ` +
+        `${records?.length ? "receipt bases" : "bases"}: ${focus.bases.length > 0 ? focus.bases.join(", ") : "none"}` +
+        `${records?.length ? hasReadAtlasRecord(records) ? "; matched record passage" : "; no matched record passage" : ""}).` +
         (focus.finding === null ? "" : declared.kind === undefined
           ? "\nDeclared: nothing, as a card saved before the Atlas fields."
           : `\nDeclared: ${fieldsWords(declared, focus.bases)}; numbers: ${focus.finding.numbers?.length ?? 0} two-group ` +
@@ -3368,18 +3356,6 @@ export class AtlasReview {
 
 // Card items ------------------------------------------------------------------------------------------------------------
 
-function recordPassageChecksView(records: readonly CheckedAtlasRecordCitation[] | undefined) {
-  if (records === undefined || records.length === 0) return {};
-  return { recordPassageChecks: records.map((record) => ({
-    kind: record.kind,
-    identifier: record.identifier,
-    match: record.evidence.passage,
-    label: atlasRecordEvidenceLabel(record),
-    locatorLabel: atlasRecordLocatorLabel(record),
-    identityLabel: "Issuer and record identity unverified." as const,
-  })) };
-}
-
 function recordCitationReview(records: readonly CheckedAtlasRecordCitation[] | undefined): string {
   return (records ?? []).map((record) =>
     `\nRecord ${record.identifier}, ${record.edition_or_version}, ${record.locator}. ` +
@@ -4457,7 +4433,6 @@ function cardView(loaded: LoadedCard, findings: CardItem[], state: AtlasState, h
         youtubeVideos: item.youtubeVideos,
         save: item.save,
         bases: item.bases,
-        ...recordPassageChecksView(item.finding?.record_citations),
         wouldBecome: wouldBecome(item, match),
         recheckOf: match.number ?? null,
         decision: decision === undefined ? null : {
@@ -4594,7 +4569,6 @@ function checksOf(input: {
     wouldBecome: input.wouldBecome,
     save: input.focus?.save ?? null,
     bases: input.focus?.bases ?? [],
-    ...recordPassageChecksView(input.sourceChecks?.recordCitations ?? input.focus?.finding?.record_citations),
     recheckOf: input.recheckOf ?? null,
     community: input.community?.state ?? null,
     sourceStatus: input.sourceChecks?.status ?? (input.plan === undefined ? null : "passed"),

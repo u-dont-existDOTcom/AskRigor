@@ -305,10 +305,10 @@ describe("Atlas record citations through private save, owner review and promotio
     const label = found ? "This checks whether the passage was present, not whether it supports the claim."
       : "AskRigor did not find a whole-line or whole-sentence match on the page it read.";
     expect(preview.text).toContain(label);
-    const match = { kind, identifier, match: found ? "found" : "not_found",
-      label: expect.stringContaining(label), identityLabel: "Issuer and record identity unverified." };
-    expect(preview.structured.checks.recordPassageChecks).toEqual([expect.objectContaining(match)]);
-    expect(preview.structured.card.items[0].recordPassageChecks).toEqual([expect.objectContaining(match)]);
+    expect(preview.structured.checks.bases).toEqual([]);
+    expect(preview.structured.card.items[0].bases).toEqual([]);
+    expect(preview.text).toContain(found ? "receipt bases: none; matched record passage)"
+      : "receipt bases: none; no matched record passage)");
     expect(preview.structured.card.items[0].subject).toBe("Cedar reading room access");
     console.log("W97_WHOLE_REVIEW " + JSON.stringify({ kind, found, ...preview }));
     expect(await h.publications!.inspect({})).toEqual([]);
@@ -340,8 +340,8 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
     expect(preview.text).toContain("Locator supplied by the researcher. Issuer and record identity unverified.");
     expect(preview.text).toContain(RECORD.issuer);
-    expect(preview.text).toContain("bases: matched record passage");
-    expect(preview.text).not.toContain("bases: none");
+    expect(preview.text).toContain("receipt bases: none; matched record passage");
+    expect(preview.structured.checks.bases).toEqual([]);
     expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
     expect((await h.promote()).result.status).toBe("promoted");
     const [version] = h.canonical.snapshot().versions;
