@@ -93,10 +93,28 @@ export interface AtlasPersonRemoval {
   changedAt: string;
 }
 
+export const ATLAS_CLAIM_SOURCE_NAMES = ["the paper's declaration", "the paper", "the trial register",
+  "the company's own page", "the journal's notice"] as const;
+export interface AtlasClaimSourceLink { name: typeof ATLAS_CLAIM_SOURCE_NAMES[number]; link: string }
+export interface AtlasClaimSourceDetail { place: string; words: string; part: string }
+export interface AtlasClaimSourceRecord {
+  recordNumber: number; publicationNumber: string; sentenceKey: string; label: AtlasPersonLabel;
+  claimKind: AtlasPersonKind; foldedNames: string[]; evidenceKey: string; sources: AtlasClaimSourceLink[];
+  recordedAt: string; endedAt: string | null; endReason: string | null;
+}
+export interface AtlasClaimSourceHistory extends AtlasClaimSourceRecord { details: AtlasClaimSourceDetail[] | null }
+export interface AtlasClaimSourceStore {
+  recordClaimSource(input: Omit<AtlasClaimSourceRecord, "recordNumber" | "endedAt" | "endReason"> &
+    { readingDigest: string; details: AtlasClaimSourceDetail[] }): Promise<string>;
+  removeClaimSource(publicationNumber: string, key: string, at: string): Promise<boolean>;
+  listClaimSources(): Promise<AtlasClaimSourceHistory[]>;
+}
+
 /** What the pages read while the mark is on, inside their snapshot. */
 export interface AtlasPersonClaimReads {
   /** When the mark was switched on: findings published before it show under the banner until read. */
   readonly since: string;
+  readClaimSources?(publicationNumbers: readonly string[]): Promise<AtlasClaimSourceRecord[]>;
   readReadings(publicationNumbers: readonly string[]): Promise<AtlasPersonReading[]>;
   readRemovals(publicationNumbers: readonly string[]): Promise<AtlasPersonRemoval[]>;
   /** The folded names of every sentence taken off and not put back (the render-time hiding while unread). */
@@ -280,10 +298,24 @@ function removalOf(row: Record<string, unknown>): AtlasPersonRemoval {
   };
 }
 
+function claimSourceOf(row: Record<string, unknown>): AtlasClaimSourceRecord {
+  return { recordNumber: Number(row.record_number), publicationNumber: String(row.publication_number),
+    sentenceKey: String(row.sentence_key), label: row.label as AtlasPersonLabel, claimKind: row.claim_kind as AtlasPersonKind,
+    foldedNames: row.folded_names as string[], evidenceKey: String(row.evidence_key),
+    sources: row.sources as AtlasClaimSourceLink[], recordedAt: iso(row.recorded_at as Date),
+    endedAt: row.ended_at === null ? null : iso(row.ended_at as Date), endReason: row.end_reason as string | null };
+}
+
 /** The pages' person-claim reads in PostgreSQL, inside the page's snapshot, through the SELECT-only reader. */
 export function postgresPersonClaimReads(client: PoolClient, since: string): AtlasPersonClaimReads {
   return {
     since,
+    async readClaimSources(raw) {
+      const numbers = validNumbers(raw).filter((n) => n.startsWith("P-"));
+      if (numbers.length === 0) return [];
+      return (await client.query("SELECT * FROM atlas_claim_sources WHERE publication_number=ANY($1::text[]) AND ended_at IS NULL",
+        [numbers])).rows.map(claimSourceOf);
+    },
     async readReadings(raw) {
       const numbers = validNumbers(raw);
       if (numbers.length === 0) return [];
@@ -336,7 +368,7 @@ export function postgresPersonClaimReads(client: PoolClient, since: string): Atl
 }
 
 /** The writes through the review role's SECURITY DEFINER functions (migration 0042); it reads no table directly. */
-export class PostgresAtlasPersonClaimStore implements AtlasPersonClaimStore {
+export class PostgresAtlasPersonClaimStore implements AtlasPersonClaimStore, AtlasClaimSourceStore {
   readonly schema: string;
   private readonly pool: Pool;
 
@@ -353,6 +385,25 @@ export class PostgresAtlasPersonClaimStore implements AtlasPersonClaimStore {
     } finally {
       client.release();
     }
+  }
+
+  async recordClaimSource(input: Parameters<AtlasClaimSourceStore["recordClaimSource"]>[0]): Promise<string> {
+    const [row] = await this.call<{ result: string }>(
+      "SELECT record_atlas_claim_source($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) AS result",
+      [input.publicationNumber,input.sentenceKey,input.readingDigest,input.label,input.claimKind,input.foldedNames,
+        input.evidenceKey,JSON.stringify(input.sources),JSON.stringify(input.details),input.recordedAt]);
+    return row!.result;
+  }
+
+  async removeClaimSource(publicationNumber: string, key: string, at: string): Promise<boolean> {
+    const [row] = await this.call<{ removed: boolean }>("SELECT remove_atlas_claim_source($1,$2,$3) AS removed",
+      [publicationNumber,key,at]);
+    return row?.removed === true;
+  }
+
+  async listClaimSources(): Promise<AtlasClaimSourceHistory[]> {
+    return (await this.call("SELECT * FROM list_atlas_claim_sources()",[])).map(row => ({
+      ...claimSourceOf(row), details: row.details as AtlasClaimSourceDetail[] | null }));
   }
 
   async saveReading(input: Parameters<AtlasPersonClaimStore["saveReading"]>[0]): Promise<void> {

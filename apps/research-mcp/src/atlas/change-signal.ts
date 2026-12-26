@@ -6,6 +6,7 @@ import type {
   AtlasPlacementStore,
   AtlasReportReviewStore,
   AtlasGlanceStore,
+  AtlasClaimSourceStore,
   ResearchDossierPublicationReviewStore,
   ResearchDossierPublisher,
 } from "@askrigor/evidence-repository";
@@ -156,6 +157,19 @@ export function announcingGlanceStore(store: AtlasGlanceStore, signal: AtlasChan
     propose: (row, at) => store.propose(row, at),
     setState: (publicId, state, at) => announcing(signal, () => store.setState(publicId, state, at)),
     inspect: (state, after, limit) => store.inspect(state, after, limit),
+  };
+}
+
+/** W60: recording or removing a checked source changes the finding's page and lists. */
+export function announcingClaimSourceStore(
+  store: AtlasClaimSourceStore,
+  signal: AtlasChangeSignal = atlasChanges,
+): AtlasClaimSourceStore {
+  return {
+    recordClaimSource: (input) => announcing(signal, () => store.recordClaimSource(input)),
+    removeClaimSource: (publicationNumber, key, at) =>
+      announcing(signal, () => store.removeClaimSource(publicationNumber, key, at)),
+    listClaimSources: () => store.listClaimSources(),
   };
 }
 

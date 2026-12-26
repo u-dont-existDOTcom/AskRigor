@@ -1011,6 +1011,23 @@ describe("evidence explorer switch and text fallback", () => {
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
 
+  // W98 changes these two continuation sentences in the first-round Claude replay. Construct the expected
+  // candidate text from the actual base text; do not normalize the candidate or omit its tokens or any other
+  // content. The explorer-on and explorer-off results above still have to match without this adjustment.
+  function expectedBestEffortContinuation(text: string, status: unknown): string {
+    return text.replace(
+      "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
+        "it carried still holds; otherwise pass this one, in this turn or a later one: ",
+      "carry_forward, use that value as carried_state if you check again, so what " +
+        "it carried still holds; otherwise use this one on the next check, in this turn or a later one: ",
+    ).replace(
+      "Pass this as round_token in this turn's next finalize_research call: ",
+      status === "not_ready"
+        ? "If a correction or new evidence warrants another check this turn, pass this as round_token: "
+        : "If this result calls for another check, pass this as round_token: ",
+    );
+  }
+
   // W53 changes only the singular and plural missing source_sentence notes on a first passing check.
   // Keep the exact old endings from the producer, and derive their replacement from the first-pass renderer.
   const MISSING_SENTENCE_WORDINGS = [
@@ -1170,7 +1187,8 @@ describe("evidence explorer switch and text fallback", () => {
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
         const result = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          ? { ...block, text: (fromBase ? expectedBestEffortContinuation(block.text, run.result.structuredContent?.status) : block.text)
+            .split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
         let wire = withMainWordings(JSON.stringify({ ...run, result: { ...result, content } }));
         const token = run.result.structuredContent?.round_token;

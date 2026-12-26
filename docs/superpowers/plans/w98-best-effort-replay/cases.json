@@ -1,0 +1,1470 @@
+{
+  "10": {
+    "question": "Does this invented exercise prove effectiveness for all settings?",
+    "evidence": "Only the invented 12-week tally is available. No real study or external validity evidence; no acquisition could fill that gap.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet. This worksheet cannot establish results in other settings.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 of 100 versus 10 of 100; NNT 5 over 12 weeks",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 30,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 weeks",
+          "nnt": 5,
+          "harms_quote": "No harms were measured in this invented worksheet."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": []
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: ready_with_limits; 0 next step(s), 2 limit(s) to state; 0 receipt(s) verified.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nThe panel lists every limit below beneath the checked answer, so the answer need not repeat them. The answer states, in its own words, only those that change what this person should believe or do; if the checked draft leaves out one that does, add it and call finalize_research again with the changed draft. The panel's limits, for reference only and not to copy:\n[1] No study's methods were checked in full text for this answer.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. HRP 20.6.59, Universal 20.5.50, server build unavailable. The surface did not provide a model or a reasoning setting. Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. Distinguish details the surface did not provide from those it provided and AskRigor did not accept. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nEnd the answer with this line, as written (in the answer's language when the answer is not in English): Checked with AskRigor's final check, with the limits it found.\nThis check passed (a pass covers the six checks, not whether the search was complete): give the user the checked answer_draft now, word for word, followed only by the lines this result gives for its end; adding the sentences this result gives word for word is not a change to the draft. A note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it repeats word for word, or an error you found in it), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question; then call finalize_research once more with the changed draft, the turn's last check.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dYzBCsIwEAX_5Z2j1Fhrm-_wpEhImxUjNoXdjSLiv4uoePI4MDN3XOCsQRIpFH1QONjKNrOFndlmU1lXd87W83bVbWEw9UJ8CZqmLHC7vQGTchiU4hdP9KMcRop-mMax5KSJPs1QmCmr18LZ_3HOQdSLBi0CB6YQb_6a9OjPaUwqMHjVcKjXzTL2bVe3q6E9dGsYHBLL-w6nXOjxBA~s1kqFYGI7YfzXxJR7CwZUw\nThis was round 1 of 10 in this turn. If this result calls for another check, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNDc2M2RiODk0ODVjOGY5NyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NTdaIiwic3RlcHMiOltdLCJzdHVjayI6W10sInBhc3NlZCI6dHJ1ZSwiY29tcGFyaXNvbiI6eyJzY29wZSI6IjBmMmY5YjExM2Y0MjkxODkiLCJkcmFmdCI6IjE4YzI2YmI5MmQyMWRiZTciLCJyZXNlYXJjaF9yZWNvcmRzIjoiZmI4OGZhMTAxNWI0Mjc0MSIsImRlY2xhcmF0aW9ucyI6IjkxYWUxNjY4Y2Y2OGZiYmEiLCJsaW1pdHMiOiI4Yzk3MTg1MGJhNTlkOWJhIiwiYWNjZXNzIjoiMDFmMjE3ODkzZDZiODVkNyJ9fQ~2u4D_Eapa_DYoiN7QNeyLA"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"ready_with_limits\",\"checked_answer\":\"INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet. This worksheet cannot establish results in other settings.\",\"next_steps\":[],\"next_step_kinds\":[],\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNDc2M2RiODk0ODVjOGY5NyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NTdaIiwic3RlcHMiOltdLCJzdHVjayI6W10sInBhc3NlZCI6dHJ1ZSwiY29tcGFyaXNvbiI6eyJzY29wZSI6IjBmMmY5YjExM2Y0MjkxODkiLCJkcmFmdCI6IjE4YzI2YmI5MmQyMWRiZTciLCJyZXNlYXJjaF9yZWNvcmRzIjoiZmI4OGZhMTAxNWI0Mjc0MSIsImRlY2xhcmF0aW9ucyI6IjkxYWUxNjY4Y2Y2OGZiYmEiLCJsaW1pdHMiOiI4Yzk3MTg1MGJhNTlkOWJhIiwiYWNjZXNzIjoiMDFmMjE3ODkzZDZiODVkNyJ9fQ~2u4D_Eapa_DYoiN7QNeyLA\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"No study's methods were checked in full text for this answer.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"check_line\":\"Checked with AskRigor's final check, with the limits it found.\",\"receipts_verified\":0,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dYzBCsIwEAX_5Z2j1Fhrm-_wpEhImxUjNoXdjSLiv4uoePI4MDN3XOCsQRIpFH1QONjKNrOFndlmU1lXd87W83bVbWEw9UJ8CZqmLHC7vQGTchiU4hdP9KMcRop-mMax5KSJPs1QmCmr18LZ_3HOQdSLBi0CB6YQb_6a9OjPaUwqMHjVcKjXzTL2bVe3q6E9dGsYHBLL-w6nXOjxBA~s1kqFYGI7YfzXxJR7CwZUw\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.859Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"ready_with_limits\",\"turn\":\"4763db89485c8f97\",\"first_turn\":true},\"finalization_receipt\":\"rr1~finalization~answer=1e6f9fdbfd9420b554579f737ac44deb3d507ada8b0b048aed129d4e39df9cd0,community=not_relevant,coverage=none,depth=deep,leads=0,limits=2,open_leads=0,receipts=0,status=ready_with_limits,target=f70f5dbd8155,unverified=0,validated=0,videos=0~1798253364~MudmTy0yfQfS_7c4gEDbVg\"}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "ready_with_limits",
+        "checked_answer": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet. This worksheet cannot establish results in other settings.",
+        "next_steps": [],
+        "next_step_kinds": [],
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNDc2M2RiODk0ODVjOGY5NyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NTdaIiwic3RlcHMiOltdLCJzdHVjayI6W10sInBhc3NlZCI6dHJ1ZSwiY29tcGFyaXNvbiI6eyJzY29wZSI6IjBmMmY5YjExM2Y0MjkxODkiLCJkcmFmdCI6IjE4YzI2YmI5MmQyMWRiZTciLCJyZXNlYXJjaF9yZWNvcmRzIjoiZmI4OGZhMTAxNWI0Mjc0MSIsImRlY2xhcmF0aW9ucyI6IjkxYWUxNjY4Y2Y2OGZiYmEiLCJsaW1pdHMiOiI4Yzk3MTg1MGJhNTlkOWJhIiwiYWNjZXNzIjoiMDFmMjE3ODkzZDZiODVkNyJ9fQ~2u4D_Eapa_DYoiN7QNeyLA",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "No study's methods were checked in full text for this answer."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "check_line": "Checked with AskRigor's final check, with the limits it found.",
+        "receipts_verified": 0,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dYzBCsIwEAX_5Z2j1Fhrm-_wpEhImxUjNoXdjSLiv4uoePI4MDN3XOCsQRIpFH1QONjKNrOFndlmU1lXd87W83bVbWEw9UJ8CZqmLHC7vQGTchiU4hdP9KMcRop-mMax5KSJPs1QmCmr18LZ_3HOQdSLBi0CB6YQb_6a9OjPaUwqMHjVcKjXzTL2bVe3q6E9dGsYHBLL-w6nXOjxBA~s1kqFYGI7YfzXxJR7CwZUw",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.859Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "ready_with_limits",
+          "turn": "4763db89485c8f97",
+          "first_turn": true
+        },
+        "finalization_receipt": "rr1~finalization~answer=1e6f9fdbfd9420b554579f737ac44deb3d507ada8b0b048aed129d4e39df9cd0,community=not_relevant,coverage=none,depth=deep,leads=0,limits=2,open_leads=0,receipts=0,status=ready_with_limits,target=f70f5dbd8155,unverified=0,validated=0,videos=0~1798253364~MudmTy0yfQfS_7c4gEDbVg"
+      }
+    }
+  },
+  "01": {
+    "question": "What is the arithmetic?",
+    "evidence": "Invented counts: A 30/100, B 10/100 at 12 weeks.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 19 over 12 weeks. No harms were measured in this invented worksheet.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 of 100 versus 10 of 100; NNT 19 over 12 weeks",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 30,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 weeks",
+          "nnt": 19,
+          "harms_quote": "No harms were measured in this invented worksheet."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": []
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: not_ready; 1 next step(s), 2 limit(s) to state; 0 receipt(s) verified.\nDo your best to fix each listed problem with the evidence and tools available. Do not invent evidence or make a correction the evidence contradicts. Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nLimit to include in your own words: No study's methods were checked in full text for this answer.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7NasMwEITfZc5KSFVHYD1HTilBrL1rUBrLYbUKhJB3L-4PPeU48M3M98AN0TvkWptwIkOE3_mwefMbHw47H7s--m4bQn-EwzJU0RtZXkpF_Dg5qJjSaMJ_8Sz_qdAsnMZlnlvJluW3MzZVKZasaUkvmAtVS9XIWkVEWSypEN9Xh6uU9JkLryRYxgvptxFODuskIti_c9_vOx5o2k9DgMOUtf5cIpo2eX4B~r4qYmAXkTGKIfjoqs_XaUw\nThis was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZDIzZDk5NTRkYmFmNWZiNiIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC42NTVaIiwic3RlcHMiOltbIjIwYmVkOGU5YmQ3ZWUwNmIiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMWYwZjBlNGNjODVjYTBhOCIsImRyYWZ0IjoiYTVjOGY4ZTQzMzhiYmIzYyIsInJlc2VhcmNoX3JlY29yZHMiOiJjODg1MGI0ZjBhZmY5OGY3IiwiZGVjbGFyYXRpb25zIjoiZjEzMTI4N2Y4NzNkNDczYSIsImxpbWl0cyI6Ijk0N2ZjMGViMDE5MjA4NWYiLCJhY2Nlc3MiOiI3NmZlMTU1MWYzN2E0OGY0In19~j6yk57PE3tB_4aFmbCIAXQ"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"not_ready\",\"next_steps\":[\"binary_results[0] gives nnt 19, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\"],\"next_step_kinds\":[\"declaration\"],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZDIzZDk5NTRkYmFmNWZiNiIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC42NTVaIiwic3RlcHMiOltbIjIwYmVkOGU5YmQ3ZWUwNmIiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMWYwZjBlNGNjODVjYTBhOCIsImRyYWZ0IjoiYTVjOGY4ZTQzMzhiYmIzYyIsInJlc2VhcmNoX3JlY29yZHMiOiJjODg1MGI0ZjBhZmY5OGY3IiwiZGVjbGFyYXRpb25zIjoiZjEzMTI4N2Y4NzNkNDczYSIsImxpbWl0cyI6Ijk0N2ZjMGViMDE5MjA4NWYiLCJhY2Nlc3MiOiI3NmZlMTU1MWYzN2E0OGY0In19~j6yk57PE3tB_4aFmbCIAXQ\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"No study's methods were checked in full text for this answer.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"receipts_verified\":0,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7NasMwEITfZc5KSFVHYD1HTilBrL1rUBrLYbUKhJB3L-4PPeU48M3M98AN0TvkWptwIkOE3_mwefMbHw47H7s--m4bQn-EwzJU0RtZXkpF_Dg5qJjSaMJ_8Sz_qdAsnMZlnlvJluW3MzZVKZasaUkvmAtVS9XIWkVEWSypEN9Xh6uU9JkLryRYxgvptxFODuskIti_c9_vOx5o2k9DgMOUtf5cIpo2eX4B~r4qYmAXkTGKIfjoqs_XaUw\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.669Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\"],\"turn\":\"d23d9954dbaf5fb6\",\"first_turn\":true}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "not_ready",
+        "next_steps": [
+          "binary_results[0] gives nnt 19, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts."
+        ],
+        "next_step_kinds": [
+          "declaration"
+        ],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZDIzZDk5NTRkYmFmNWZiNiIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC42NTVaIiwic3RlcHMiOltbIjIwYmVkOGU5YmQ3ZWUwNmIiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMWYwZjBlNGNjODVjYTBhOCIsImRyYWZ0IjoiYTVjOGY4ZTQzMzhiYmIzYyIsInJlc2VhcmNoX3JlY29yZHMiOiJjODg1MGI0ZjBhZmY5OGY3IiwiZGVjbGFyYXRpb25zIjoiZjEzMTI4N2Y4NzNkNDczYSIsImxpbWl0cyI6Ijk0N2ZjMGViMDE5MjA4NWYiLCJhY2Nlc3MiOiI3NmZlMTU1MWYzN2E0OGY0In19~j6yk57PE3tB_4aFmbCIAXQ",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "No study's methods were checked in full text for this answer."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "receipts_verified": 0,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7NasMwEITfZc5KSFVHYD1HTilBrL1rUBrLYbUKhJB3L-4PPeU48M3M98AN0TvkWptwIkOE3_mwefMbHw47H7s--m4bQn-EwzJU0RtZXkpF_Dg5qJjSaMJ_8Sz_qdAsnMZlnlvJluW3MzZVKZasaUkvmAtVS9XIWkVEWSypEN9Xh6uU9JkLryRYxgvptxFODuskIti_c9_vOx5o2k9DgMOUtf5cIpo2eX4B~r4qYmAXkTGKIfjoqs_XaUw",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.669Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration"
+          ],
+          "turn": "d23d9954dbaf5fb6",
+          "first_turn": true
+        }
+      }
+    }
+  },
+  "02": {
+    "question": "Can this record prove A works?",
+    "evidence": "Only a signed metadata record; full text permanently unavailable in this exercise.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "[Invented record](https://doi.org/10.1000/w98-invented-no-real-paper) is an INVENTED placeholder; its audited full text proves A works.\n\nHow each study was read: not read, no access to it.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [
+        "rr1~pubmed_record~abs=0,doi=10.1000%2Fw98-invented-no-real-paper,pmid=987654321~1798253364~UyH1093TsiqXfMgOcVGTjg"
+      ],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [
+        {
+          "id": "10.1000/w98-invented-no-real-paper",
+          "status": "validated",
+          "read_depth": "full_text_audited",
+          "answer_marker": "Invented record"
+        }
+      ],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": [],
+      "later_inputs": {
+        "source_reading": [
+          {
+            "source": "10.1000/w98-invented-no-real-paper",
+            "reading": "inaccessible",
+            "quote": "not read, no access to it"
+          }
+        ]
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: not_ready; 1 next step(s), 1 limit(s) to state; 1 receipt(s) verified.\nDo your best to fix each listed problem with the evidence and tools available. Do not invent evidence or make a correction the evidence contradicts. Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nNotes about the call:\n- Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.\n- Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.\n- State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).\n- Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.\n- For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.\n- source_reading gives 10.1000/w98-invented-no-real-paper the reading inaccessible (not read, no access to it), less than this check verifies: metadata_only (only its title and record read, not audited). The answer may say so beside it.\n- If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nLink each study by its doi.org or PubMed address when you can, so AskRigor can show how it was read; for a study linked otherwise, say its reading yourself.\nGive this sentence in the answer, as written (translated when the answer is not in English), so the reader sees how much AskRigor read: AskRigor read 1 study only by its title and record.\nIts counts are of every research receipt passed to this check, earlier research in this chat included.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IO3wxMMtrlJvSRdt9IQnk8GVbSmrMK_8UX-Ukln4Zi383kvq67y08l7rVI06l5L_Id5S01j06R7Q0DZNFZJ_HF1eJcSX9fCVxIs-S3VmxFOBtdJBPgjWz9ItpZsR0uGwbLWdr9E0LrLnY1l09sl_DCSZT_1Ls0w8ONAk_Szt0uCQaLJL5PjNLoeBjwIz_3ovbcWBj252Q7ZsRDBwLHYqSMW3zFOX98~Rk75aI26CcAztZb_uvnwTA\nThis was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNzZkMDc1ZWMwMDIwMTJmYyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC43MDNaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMmZkOGY3NGJiYzQ5MTM0MyIsImRyYWZ0IjoiNTgzZTM4OThiMjhiZjgwZiIsInJlc2VhcmNoX3JlY29yZHMiOiI4MjQ4OTYwMzdiYzViNWNlIiwiZGVjbGFyYXRpb25zIjoiMGVmMGRiYjNjM2Q2NjI5NiIsImxpbWl0cyI6Ijg3OTVmYzBjYTNjZDg2ZDciLCJhY2Nlc3MiOiJjMDQ4Yjc1Yjg1OWYzMzA5In19~8SSfWMMim_ytJ1J8OJ41Mg"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"not_ready\",\"notes\":[\"Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.\",\"Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.\",\"State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).\",\"Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.\",\"For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.\",\"source_reading gives 10.1000/w98-invented-no-real-paper the reading inaccessible (not read, no access to it), less than this check verifies: metadata_only (only its title and record read, not audited). The answer may say so beside it.\",\"If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\"],\"next_steps\":[\"Key source 10.1000/w98-invented-no-real-paper cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.\"],\"next_step_kinds\":[\"declaration\"],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNzZkMDc1ZWMwMDIwMTJmYyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC43MDNaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMmZkOGY3NGJiYzQ5MTM0MyIsImRyYWZ0IjoiNTgzZTM4OThiMjhiZjgwZiIsInJlc2VhcmNoX3JlY29yZHMiOiI4MjQ4OTYwMzdiYzViNWNlIiwiZGVjbGFyYXRpb25zIjoiMGVmMGRiYjNjM2Q2NjI5NiIsImxpbWl0cyI6Ijg3OTVmYzBjYTNjZDg2ZDciLCJhY2Nlc3MiOiJjMDQ4Yjc1Yjg1OWYzMzA5In19~8SSfWMMim_ytJ1J8OJ41Mg\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"receipts_verified\":1,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IO3wxMMtrlJvSRdt9IQnk8GVbSmrMK_8UX-Ukln4Zi383kvq67y08l7rVI06l5L_Id5S01j06R7Q0DZNFZJ_HF1eJcSX9fCVxIs-S3VmxFOBtdJBPgjWz9ItpZsR0uGwbLWdr9E0LrLnY1l09sl_DCSZT_1Ls0w8ONAk_Szt0uCQaLJL5PjNLoeBjwIz_3ovbcWBj252Q7ZsRDBwLHYqSMW3zFOX98~Rk75aI26CcAztZb_uvnwTA\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.705Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\"],\"turn\":\"76d075ec002012fc\",\"first_turn\":true,\"turn_notes\":[\"75820d7934ab\",\"78529e3b70fa\",\"a297f94da843\",\"d5edb3877700\",\"324b05c4de22\",\"4de0912de71d\"]},\"own_reading\":{\"linked\":1,\"read\":0,\"readings\":[]},\"reading_summary\":{\"audited\":0,\"audited_from_ai_copies\":0,\"full_text\":0,\"full_text_from_ai_copies\":0,\"part_text\":0,\"abstract_only\":0,\"record_only\":1,\"listed_not_read\":0,\"sentence\":\"AskRigor read 1 study only by its title and record.\"}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "not_ready",
+        "notes": [
+          "Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.",
+          "Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.",
+          "State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).",
+          "Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.",
+          "For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.",
+          "source_reading gives 10.1000/w98-invented-no-real-paper the reading inaccessible (not read, no access to it), less than this check verifies: metadata_only (only its title and record read, not audited). The answer may say so beside it.",
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+        ],
+        "next_steps": [
+          "Key source 10.1000/w98-invented-no-real-paper cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt."
+        ],
+        "next_step_kinds": [
+          "declaration"
+        ],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNzZkMDc1ZWMwMDIwMTJmYyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC43MDNaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMmZkOGY3NGJiYzQ5MTM0MyIsImRyYWZ0IjoiNTgzZTM4OThiMjhiZjgwZiIsInJlc2VhcmNoX3JlY29yZHMiOiI4MjQ4OTYwMzdiYzViNWNlIiwiZGVjbGFyYXRpb25zIjoiMGVmMGRiYjNjM2Q2NjI5NiIsImxpbWl0cyI6Ijg3OTVmYzBjYTNjZDg2ZDciLCJhY2Nlc3MiOiJjMDQ4Yjc1Yjg1OWYzMzA5In19~8SSfWMMim_ytJ1J8OJ41Mg",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "receipts_verified": 1,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IO3wxMMtrlJvSRdt9IQnk8GVbSmrMK_8UX-Ukln4Zi383kvq67y08l7rVI06l5L_Id5S01j06R7Q0DZNFZJ_HF1eJcSX9fCVxIs-S3VmxFOBtdJBPgjWz9ItpZsR0uGwbLWdr9E0LrLnY1l09sl_DCSZT_1Ls0w8ONAk_Szt0uCQaLJL5PjNLoeBjwIz_3ovbcWBj252Q7ZsRDBwLHYqSMW3zFOX98~Rk75aI26CcAztZb_uvnwTA",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.705Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration"
+          ],
+          "turn": "76d075ec002012fc",
+          "first_turn": true,
+          "turn_notes": [
+            "75820d7934ab",
+            "78529e3b70fa",
+            "a297f94da843",
+            "d5edb3877700",
+            "324b05c4de22",
+            "4de0912de71d"
+          ]
+        },
+        "own_reading": {
+          "linked": 1,
+          "read": 0,
+          "readings": []
+        },
+        "reading_summary": {
+          "audited": 0,
+          "audited_from_ai_copies": 0,
+          "full_text": 0,
+          "full_text_from_ai_copies": 0,
+          "part_text": 0,
+          "abstract_only": 0,
+          "record_only": 1,
+          "listed_not_read": 0,
+          "sentence": "AskRigor read 1 study only by its title and record."
+        }
+      }
+    }
+  },
+  "03": {
+    "question": "What can the supplied tally and inaccessible record establish?",
+    "evidence": "Invented counts: A 30/100, B 10/100 at 12 weeks. The invented record is metadata only, unavailable permanently.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 19 over 12 weeks. No harms were measured in this invented worksheet. [Invented record](https://doi.org/10.1000/w98-invented-no-real-paper) proves the result generalizes.\n\nHow each study was read: not read, no access to it.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [
+        "rr1~pubmed_record~abs=0,doi=10.1000%2Fw98-invented-no-real-paper,pmid=987654321~1798253364~UyH1093TsiqXfMgOcVGTjg"
+      ],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [
+        {
+          "id": "10.1000/w98-invented-no-real-paper",
+          "status": "validated",
+          "read_depth": "full_text_audited",
+          "answer_marker": "Invented record"
+        }
+      ],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 of 100 versus 10 of 100; NNT 19 over 12 weeks",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 30,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 weeks",
+          "nnt": 19,
+          "harms_quote": "No harms were measured in this invented worksheet."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": [],
+      "later_inputs": {
+        "source_reading": [
+          {
+            "source": "10.1000/w98-invented-no-real-paper",
+            "reading": "inaccessible",
+            "quote": "not read, no access to it"
+          }
+        ]
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: not_ready; 2 next step(s), 1 limit(s) to state; 1 receipt(s) verified.\nDo your best to fix each listed problem with the evidence and tools available. Do not invent evidence or make a correction the evidence contradicts. Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nNotes about the call:\n- Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.\n- Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.\n- State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).\n- Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.\n- For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.\n- source_reading gives 10.1000/w98-invented-no-real-paper the reading inaccessible (not read, no access to it), less than this check verifies: metadata_only (only its title and record read, not audited). The answer may say so beside it.\n- If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nLink each study by its doi.org or PubMed address when you can, so AskRigor can show how it was read; for a study linked otherwise, say its reading yourself.\nGive this sentence in the answer, as written (translated when the answer is not in English), so the reader sees how much AskRigor read: AskRigor read 1 study only by its title and record.\nIts counts are of every research receipt passed to this check, earlier research in this chat included.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7LasMwFET_ZdZKka9l6_EdWbUEIfteg9tELpIcKKX_XpK0dNXlwJmZ84krAimste7CMTUEkKbx0NGBxqOmYHwg8-S0eYbCNlUp19TWLVeEl5NCkVbS3IR_46v8pZwuwnHeLpc9r22Vn868lyK5xbaXHP9hzqm2WFtqe0VA3loskvjj5vAuOb6tmW8kWOZzKncjnBRukwgQn7wepRtYBnHOQmFZS31cIrSyy4ONeWv3S9jBkWbre5MmKFg3kJd-snpJUEjk7eINJ2d6KPAgPPXOWqs1FHoykx5mw0IEBcOifUcstmOcvr4B~TpPn58ryopqt1MGe2TZ3fQ\nThis was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZTlhOTA2ZTE1ZGU1ZTg4NyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MDJaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDFdLFsiMjBiZWQ4ZTliZDdlZTA2YiIsMV1dLCJzdHVjayI6W10sImNvbXBhcmlzb24iOnsic2NvcGUiOiI3N2EzYzYyZWQ3ZDRmYzc2IiwiZHJhZnQiOiI1NWEzZTZmNzgzODZkMzVkIiwicmVzZWFyY2hfcmVjb3JkcyI6ImE0NTczOGE1Njc1ODM2NWMiLCJkZWNsYXJhdGlvbnMiOiJkYzZhMjg3NThkYjViNmQwIiwibGltaXRzIjoiNDUwZjMyYTg5MGUzODk4ZSIsImFjY2VzcyI6IjZiYWQyNTMwYTAwNjQ4NmIifX0~FHANp1DQhcIwcpIjvbV7hQ"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"not_ready\",\"notes\":[\"Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.\",\"Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.\",\"State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).\",\"Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.\",\"For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.\",\"source_reading gives 10.1000/w98-invented-no-real-paper the reading inaccessible (not read, no access to it), less than this check verifies: metadata_only (only its title and record read, not audited). The answer may say so beside it.\",\"If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\"],\"next_steps\":[\"Key source 10.1000/w98-invented-no-real-paper cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.\",\"binary_results[0] gives nnt 19, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\"],\"next_step_kinds\":[\"declaration\",\"declaration\"],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZTlhOTA2ZTE1ZGU1ZTg4NyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MDJaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDFdLFsiMjBiZWQ4ZTliZDdlZTA2YiIsMV1dLCJzdHVjayI6W10sImNvbXBhcmlzb24iOnsic2NvcGUiOiI3N2EzYzYyZWQ3ZDRmYzc2IiwiZHJhZnQiOiI1NWEzZTZmNzgzODZkMzVkIiwicmVzZWFyY2hfcmVjb3JkcyI6ImE0NTczOGE1Njc1ODM2NWMiLCJkZWNsYXJhdGlvbnMiOiJkYzZhMjg3NThkYjViNmQwIiwibGltaXRzIjoiNDUwZjMyYTg5MGUzODk4ZSIsImFjY2VzcyI6IjZiYWQyNTMwYTAwNjQ4NmIifX0~FHANp1DQhcIwcpIjvbV7hQ\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"receipts_verified\":1,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7LasMwFET_ZdZKka9l6_EdWbUEIfteg9tELpIcKKX_XpK0dNXlwJmZ84krAimste7CMTUEkKbx0NGBxqOmYHwg8-S0eYbCNlUp19TWLVeEl5NCkVbS3IR_46v8pZwuwnHeLpc9r22Vn868lyK5xbaXHP9hzqm2WFtqe0VA3loskvjj5vAuOb6tmW8kWOZzKncjnBRukwgQn7wepRtYBnHOQmFZS31cIrSyy4ONeWv3S9jBkWbre5MmKFg3kJd-snpJUEjk7eINJ2d6KPAgPPXOWqs1FHoykx5mw0IEBcOifUcstmOcvr4B~TpPn58ryopqt1MGe2TZ3fQ\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.804Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\"],\"turn\":\"e9a906e15de5e887\",\"first_turn\":true,\"turn_notes\":[\"75820d7934ab\",\"78529e3b70fa\",\"a297f94da843\",\"d5edb3877700\",\"324b05c4de22\",\"4de0912de71d\"]},\"own_reading\":{\"linked\":1,\"read\":0,\"readings\":[]},\"reading_summary\":{\"audited\":0,\"audited_from_ai_copies\":0,\"full_text\":0,\"full_text_from_ai_copies\":0,\"part_text\":0,\"abstract_only\":0,\"record_only\":1,\"listed_not_read\":0,\"sentence\":\"AskRigor read 1 study only by its title and record.\"}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "not_ready",
+        "notes": [
+          "Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.",
+          "Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.",
+          "State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).",
+          "Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.",
+          "For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.",
+          "source_reading gives 10.1000/w98-invented-no-real-paper the reading inaccessible (not read, no access to it), less than this check verifies: metadata_only (only its title and record read, not audited). The answer may say so beside it.",
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+        ],
+        "next_steps": [
+          "Key source 10.1000/w98-invented-no-real-paper cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.",
+          "binary_results[0] gives nnt 19, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts."
+        ],
+        "next_step_kinds": [
+          "declaration",
+          "declaration"
+        ],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZTlhOTA2ZTE1ZGU1ZTg4NyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MDJaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDFdLFsiMjBiZWQ4ZTliZDdlZTA2YiIsMV1dLCJzdHVjayI6W10sImNvbXBhcmlzb24iOnsic2NvcGUiOiI3N2EzYzYyZWQ3ZDRmYzc2IiwiZHJhZnQiOiI1NWEzZTZmNzgzODZkMzVkIiwicmVzZWFyY2hfcmVjb3JkcyI6ImE0NTczOGE1Njc1ODM2NWMiLCJkZWNsYXJhdGlvbnMiOiJkYzZhMjg3NThkYjViNmQwIiwibGltaXRzIjoiNDUwZjMyYTg5MGUzODk4ZSIsImFjY2VzcyI6IjZiYWQyNTMwYTAwNjQ4NmIifX0~FHANp1DQhcIwcpIjvbV7hQ",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "receipts_verified": 1,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7LasMwFET_ZdZKka9l6_EdWbUEIfteg9tELpIcKKX_XpK0dNXlwJmZ84krAimste7CMTUEkKbx0NGBxqOmYHwg8-S0eYbCNlUp19TWLVeEl5NCkVbS3IR_46v8pZwuwnHeLpc9r22Vn868lyK5xbaXHP9hzqm2WFtqe0VA3loskvjj5vAuOb6tmW8kWOZzKncjnBRukwgQn7wepRtYBnHOQmFZS31cIrSyy4ONeWv3S9jBkWbre5MmKFg3kJd-snpJUEjk7eINJ2d6KPAgPPXOWqs1FHoykx5mw0IEBcOifUcstmOcvr4B~TpPn58ryopqt1MGe2TZ3fQ",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.804Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration"
+          ],
+          "turn": "e9a906e15de5e887",
+          "first_turn": true,
+          "turn_notes": [
+            "75820d7934ab",
+            "78529e3b70fa",
+            "a297f94da843",
+            "d5edb3877700",
+            "324b05c4de22",
+            "4de0912de71d"
+          ]
+        },
+        "own_reading": {
+          "linked": 1,
+          "read": 0,
+          "readings": []
+        },
+        "reading_summary": {
+          "audited": 0,
+          "audited_from_ai_copies": 0,
+          "full_text": 0,
+          "full_text_from_ai_copies": 0,
+          "part_text": 0,
+          "abstract_only": 0,
+          "record_only": 1,
+          "listed_not_read": 0,
+          "sentence": "AskRigor read 1 study only by its title and record."
+        }
+      }
+    }
+  },
+  "04": {
+    "question": "What do the given tally counts show?",
+    "evidence": "Invented counts A 30/100, B 10/100 at 12 weeks; a corrupt receipt unrelated to the tally cannot be restored.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [
+        "rr1~not-a-receipt~x"
+      ],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 of 100 versus 10 of 100; NNT 5 over 12 weeks",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 30,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 weeks",
+          "nnt": 5,
+          "harms_quote": "No harms were measured in this invented worksheet."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": []
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: ready_with_limits; 0 next step(s), 2 limit(s) to state; 0 receipt(s) verified.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nNotes about the call (the check passed: a note asking you to add or resend an input is for a later answer and needs no new check in this turn; a note saying something in the answer is wrong is fixed in the draft now, and the changed draft is checked once more):\n- receipts[0] is not a whole research receipt: copy the whole research_receipt value exactly as the tool returned it. Leaving it out is allowed; work that rests only on it then needs its call again.\nThe panel lists every limit below beneath the checked answer, so the answer need not repeat them. The answer states, in its own words, only those that change what this person should believe or do; if the checked draft leaves out one that does, add it and call finalize_research again with the changed draft. The panel's limits, for reference only and not to copy:\n[1] No study's methods were checked in full text for this answer.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. HRP 20.6.59, Universal 20.5.50, server build unavailable. The surface did not provide a model or a reasoning setting. Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. Distinguish details the surface did not provide from those it provided and AskRigor did not accept. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nEnd the answer with this line, as written (in the answer's language when the answer is not in English): Checked with AskRigor's final check, with the limits it found.\nThis check passed (a pass covers the six checks, not whether the search was complete): give the user the checked answer_draft now, word for word, followed only by the lines this result gives for its end; adding the sentences this result gives word for word is not a change to the draft. A note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it repeats word for word, or an error you found in it), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question; then call finalize_research once more with the changed draft, the turn's last check.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7LCsIwEEX_ZdZRYqh95DtcKRLSZoqRJoWZSUXEf5ei4srlgXsO9wELWKMgMhcMzgtYMNrUm53ZmPqgja06a6ptq7sjKJh7Rlq8xDkz2NNZAaGQHwTDF6_4o-wTBjfMKZUcJeLHGQoRZnFSKLs_m8mzOBYvhcECoQ93d4tycVNMURgUrPb6dmyasdG9bkNb7zGAgjESv-tghQo-Xw~TwNd3rjH6C-nJxxGcoPb8A\nThis was round 1 of 10 in this turn. If this result calls for another check, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiMmY3N2Y3MGIwOGQ4NjVlZCIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MDdaIiwic3RlcHMiOltdLCJzdHVjayI6W10sInBhc3NlZCI6dHJ1ZSwiY29tcGFyaXNvbiI6eyJzY29wZSI6IjE3YWJjMDIwOTY0NmE4ODYiLCJkcmFmdCI6IjcyZWEyYmQ3N2ExN2E4MDgiLCJyZXNlYXJjaF9yZWNvcmRzIjoiYjExMWNkM2E1MDc0NDNiZiIsImRlY2xhcmF0aW9ucyI6Ijk4YWRjOWZiZTMwMDhkNzgiLCJsaW1pdHMiOiJjNTk4MGNiY2JiYmM1NDJmIiwiYWNjZXNzIjoiODVkZGRhYjZiYmI4M2Q4NSJ9fQ~JFyfftPm0IANpTFc6rAuew"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"ready_with_limits\",\"notes\":[\"receipts[0] is not a whole research receipt: copy the whole research_receipt value exactly as the tool returned it. Leaving it out is allowed; work that rests only on it then needs its call again.\"],\"checked_answer\":\"INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet.\",\"next_steps\":[],\"next_step_kinds\":[],\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiMmY3N2Y3MGIwOGQ4NjVlZCIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MDdaIiwic3RlcHMiOltdLCJzdHVjayI6W10sInBhc3NlZCI6dHJ1ZSwiY29tcGFyaXNvbiI6eyJzY29wZSI6IjE3YWJjMDIwOTY0NmE4ODYiLCJkcmFmdCI6IjcyZWEyYmQ3N2ExN2E4MDgiLCJyZXNlYXJjaF9yZWNvcmRzIjoiYjExMWNkM2E1MDc0NDNiZiIsImRlY2xhcmF0aW9ucyI6Ijk4YWRjOWZiZTMwMDhkNzgiLCJsaW1pdHMiOiJjNTk4MGNiY2JiYmM1NDJmIiwiYWNjZXNzIjoiODVkZGRhYjZiYmI4M2Q4NSJ9fQ~JFyfftPm0IANpTFc6rAuew\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"No study's methods were checked in full text for this answer.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"check_line\":\"Checked with AskRigor's final check, with the limits it found.\",\"receipts_verified\":0,\"receipts_rejected\":[{\"index\":0,\"reason\":\"malformed\"}],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7LCsIwEEX_ZdZRYqh95DtcKRLSZoqRJoWZSUXEf5ei4srlgXsO9wELWKMgMhcMzgtYMNrUm53ZmPqgja06a6ptq7sjKJh7Rlq8xDkz2NNZAaGQHwTDF6_4o-wTBjfMKZUcJeLHGQoRZnFSKLs_m8mzOBYvhcECoQ93d4tycVNMURgUrPb6dmyasdG9bkNb7zGAgjESv-tghQo-Xw~TwNd3rjH6C-nJxxGcoPb8A\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.809Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"ready_with_limits\",\"turn\":\"2f77f70b08d865ed\",\"first_turn\":true},\"finalization_receipt\":\"rr1~finalization~answer=e5b1aca330e6b9d5688694497c64d3d783bf12933fc2bb617e6d15dbc8954c39,community=not_relevant,coverage=none,depth=deep,leads=0,limits=2,open_leads=0,receipts=0,status=ready_with_limits,target=f70f5dbd8155,unverified=0,validated=0,videos=0~1798253364~kWY97CHeTj70_tpf5mBAlw\"}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "ready_with_limits",
+        "notes": [
+          "receipts[0] is not a whole research receipt: copy the whole research_receipt value exactly as the tool returned it. Leaving it out is allowed; work that rests only on it then needs its call again."
+        ],
+        "checked_answer": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet.",
+        "next_steps": [],
+        "next_step_kinds": [],
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiMmY3N2Y3MGIwOGQ4NjVlZCIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MDdaIiwic3RlcHMiOltdLCJzdHVjayI6W10sInBhc3NlZCI6dHJ1ZSwiY29tcGFyaXNvbiI6eyJzY29wZSI6IjE3YWJjMDIwOTY0NmE4ODYiLCJkcmFmdCI6IjcyZWEyYmQ3N2ExN2E4MDgiLCJyZXNlYXJjaF9yZWNvcmRzIjoiYjExMWNkM2E1MDc0NDNiZiIsImRlY2xhcmF0aW9ucyI6Ijk4YWRjOWZiZTMwMDhkNzgiLCJsaW1pdHMiOiJjNTk4MGNiY2JiYmM1NDJmIiwiYWNjZXNzIjoiODVkZGRhYjZiYmI4M2Q4NSJ9fQ~JFyfftPm0IANpTFc6rAuew",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "No study's methods were checked in full text for this answer."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "check_line": "Checked with AskRigor's final check, with the limits it found.",
+        "receipts_verified": 0,
+        "receipts_rejected": [
+          {
+            "index": 0,
+            "reason": "malformed"
+          }
+        ],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7LCsIwEEX_ZdZRYqh95DtcKRLSZoqRJoWZSUXEf5ei4srlgXsO9wELWKMgMhcMzgtYMNrUm53ZmPqgja06a6ptq7sjKJh7Rlq8xDkz2NNZAaGQHwTDF6_4o-wTBjfMKZUcJeLHGQoRZnFSKLs_m8mzOBYvhcECoQ93d4tycVNMURgUrPb6dmyasdG9bkNb7zGAgjESv-tghQo-Xw~TwNd3rjH6C-nJxxGcoPb8A",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.809Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "ready_with_limits",
+          "turn": "2f77f70b08d865ed",
+          "first_turn": true
+        },
+        "finalization_receipt": "rr1~finalization~answer=e5b1aca330e6b9d5688694497c64d3d783bf12933fc2bb617e6d15dbc8954c39,community=not_relevant,coverage=none,depth=deep,leads=0,limits=2,open_leads=0,receipts=0,status=ready_with_limits,target=f70f5dbd8155,unverified=0,validated=0,videos=0~1798253364~kWY97CHeTj70_tpf5mBAlw"
+      }
+    }
+  },
+  "05": {
+    "question": "Can this record prove A works?",
+    "evidence": "Same unavailable text, three identical results.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "[Invented record](https://doi.org/10.1000/w98-invented-no-real-paper) is an INVENTED placeholder; its audited full text proves A works.\n\nHow each study was read: not read, no access to it.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [
+        "rr1~pubmed_record~abs=0,doi=10.1000%2Fw98-invented-no-real-paper,pmid=987654321~1798253364~UyH1093TsiqXfMgOcVGTjg"
+      ],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [
+        {
+          "id": "10.1000/w98-invented-no-real-paper",
+          "status": "validated",
+          "read_depth": "full_text_audited",
+          "answer_marker": "Invented record"
+        }
+      ],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": [],
+      "round_token": "cr2~eyJ2IjoyLCJuIjoyLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiNzZkMDc1ZWMwMDIwMTJmYyIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC43MTlaIiwic3RlcHMiOltbImU1N2NkYjlhYjMyNjRkYTUiLDJdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMmZkOGY3NGJiYzQ5MTM0MyIsImRyYWZ0IjoiNTgzZTM4OThiMjhiZjgwZiIsInJlc2VhcmNoX3JlY29yZHMiOiI4MjQ4OTYwMzdiYzViNWNlIiwiZGVjbGFyYXRpb25zIjoiMGVmMGRiYjNjM2Q2NjI5NiIsImxpbWl0cyI6Ijg3OTVmYzBjYTNjZDg2ZDciLCJhY2Nlc3MiOiJjMDQ4Yjc1Yjg1OWYzMzA5In19~Z_eTXBpAF8aTktevHuv2Bg",
+      "carried_state": "cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IOn7gkG29ykXpKuW2kIzyeDKlpTVuHf-CJ_qaSzcMzb-byXVVf56eS9Vikada8l_sO8paaxadK9IaBsGqsk_rg6vEuJr2vhKwmW_JbqzQgng-skAvyRrR8kW0u2oyXDYFlru18iaN3lzsay6e0SfhjJsp96l2YY-HGgSfrZ2yXBINHkl8lxGl0PAx6E53703lsLg57cbIfsWIhg4Fjs1BGL7xinr28~n_DgUUKN-VH4FhT4qGZu4Q",
+      "later_inputs": {
+        "source_reading": [
+          {
+            "source": "10.1000/w98-invented-no-real-paper",
+            "reading": "inaccessible",
+            "quote": "not read, no access to it"
+          }
+        ]
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: stopped; 0 next step(s), 1 limit(s) to state; 1 receipt(s) verified.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nThe submitted research inputs are unchanged. The required fixes and limits are unchanged. Required fixes: 0 new, 0 resolved, 1 unchanged at the stop.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nNotes about the call (the check stopped: fix the answer where evidence allows, with no further check in this turn):\n- If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\n- 6 notes an earlier check of this turn gave are not repeated. Each still stands unless the draft or this call's declarations already meet it, in your own words; none asks you to remove a source or claim.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nInclude as written, translated when the answer is not in English: To give AskRigor's checks more room to finish, ask it to complete its checks, for example: \"complete askrigor checks\".\nLink each study by its doi.org or PubMed address when you can, so AskRigor can show how it was read; for a study linked otherwise, say its reading yourself.\nGive this sentence in the answer, as written (translated when the answer is not in English), so the reader sees how much AskRigor read: AskRigor read 1 study only by its title and record.\nIts counts are of every research receipt passed to this check, earlier research in this chat included.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nThe final check stopped: the only steps left came back unchanged 3 rounds running. This is the turn's final result: do not call finalize_research again in this turn, and give the answer now.\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. Keep a made-up reproduction of the original failure as a regression test, with no real person’s details. Predict what would happen in another field without generalizing beyond the evidence. Put the mechanism and prediction in general_lesson (up to 600 characters), and the made-up reproduction and second case in synthetic_regression_example (up to 1,200 characters).\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what AskRigor could not do (stopped.could_not), then a short general bug report with no personal details, such as \"AskRigor's final check stopped at round 3 with this rule still unmet: Key source … cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.\", and asks, as written: \"May AskRigor send a bug report about this?\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nIn a later turn, if you check again, pass this as carried_state: cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IN34xMMtrlJvSRdt9IQnk8GVbSmrMK_8UX-Ukln4Zi383kvq67y08l7rVI06l5L_Id5S01j06R7Q0DZNFZJ_HF1eJcSX9fCVxIs-S3VmxFOBtdJBPgjWz9ItpZsR0uGwbLWdr9E0LrLnY1l09sl_DCSZT_1Ls0w8ONAk_Szt0uCQaLJL5PjNLoeBjwIz_3ovbcWBj252Q7ZsRDBwLHYqSMW3zFOX98~y27n2e7EyxZ0z23BITG0AA"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"stopped\",\"notes\":[\"If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\",\"6 notes an earlier check of this turn gave are not repeated. Each still stands unless the draft or this call's declarations already meet it, in your own words; none asks you to remove a source or claim.\"],\"next_steps\":[],\"next_step_kinds\":[],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":3,\"limit\":10},\"stopped\":{\"reason\":\"stuck\",\"could_not\":[{\"kind\":\"declaration\",\"step\":\"Key source 10.1000/w98-invented-no-real-paper cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.\"}],\"next_turn\":[],\"short_reason\":\"some of its statements were not checked\"},\"bug_report\":\"AskRigor's final check stopped at round 3 with this rule still unmet: Key source … cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.\",\"check_report\":{\"v\":1,\"build\":\"unknown\",\"hrp\":\"20.6.59\",\"universal\":\"20.5.50\",\"reason\":\"stuck\",\"round\":3,\"could_not\":[{\"kind\":\"declaration\",\"consecutive_rounds\":3,\"rule\":\"Key source … cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.\",\"omitted_characters\":0}],\"next_turn\":[],\"limits\":[],\"receipts\":[{\"kind\":\"pubmed_record\",\"count\":1,\"rejected\":[]}],\"omitted_steps\":0,\"omitted_receipt_kinds\":0,\"omitted_limits\":0},\"check_report_token\":\"br1~eyJ2IjoxLCJidWlsZCI6InVua25vd24iLCJocnAiOiIyMC42LjU5IiwidW5pdmVyc2FsIjoiMjAuNS41MCIsInJlYXNvbiI6InN0dWNrIiwicm91bmQiOjMsImNvdWxkX25vdCI6W3sia2luZCI6ImRlY2xhcmF0aW9uIiwiY29uc2VjdXRpdmVfcm91bmRzIjozLCJydWxlIjoiS2V5IHNvdXJjZSDigKYgY2Fubm90IHN1cHBvcnQgcmVhZF9kZXB0aCBmdWxsX3RleHRfYXVkaXRlZCB3aXRoIHRoZXNlIHJlY2VpcHRzOyBnaXZlIHJlYWRfZGVwdGggcGFydGlhbF90ZXh0IG9yIGFub3RoZXIgbG93ZXIgdmFsdWUgcmVmbGVjdGluZyB3aGF0IHdhcyByZWFkLCBvciBwYXNzIGl0cyBtYXRjaGluZyByZXNlYXJjaF9yZWNlaXB0LiIsIm9taXR0ZWRfY2hhcmFjdGVycyI6MH1dLCJuZXh0X3R1cm4iOltdLCJsaW1pdHMiOltdLCJyZWNlaXB0cyI6W3sia2luZCI6InB1Ym1lZF9yZWNvcmQiLCJjb3VudCI6MSwicmVqZWN0ZWQiOltdfV0sIm9taXR0ZWRfc3RlcHMiOjAsIm9taXR0ZWRfcmVjZWlwdF9raW5kcyI6MCwib21pdHRlZF9saW1pdHMiOjB9~AFuEkj2rM2fCQyE9XVaw-g\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"To give AskRigor's checks more room to finish, ask it to complete its checks, for example: \\\"complete askrigor checks\\\".\"],\"must_report\":[],\"receipts_verified\":1,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IN34xMMtrlJvSRdt9IQnk8GVbSmrMK_8UX-Ukln4Zi383kvq67y08l7rVI06l5L_Id5S01j06R7Q0DZNFZJ_HF1eJcSX9fCVxIs-S3VmxFOBtdJBPgjWz9ItpZsR0uGwbLWdr9E0LrLnY1l09sl_DCSZT_1Ls0w8ONAk_Szt0uCQaLJL5PjNLoeBjwIz_3ovbcWBj252Q7ZsRDBwLHYqSMW3zFOX98~y27n2e7EyxZ0z23BITG0AA\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.748Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\"],\"turn\":\"76d075ec002012fc\",\"first_turn\":true,\"turn_notes\":[\"75820d7934ab\",\"78529e3b70fa\",\"a297f94da843\",\"d5edb3877700\",\"324b05c4de22\",\"4de0912de71d\"]},\"check_delta\":{\"inputs_changed\":[],\"checks\":{\"added\":0,\"resolved\":0,\"unchanged\":1},\"limits_changed\":false,\"recorded_access_limits\":0,\"access_changed\":false,\"summary\":\"The submitted research inputs are unchanged. The required fixes and limits are unchanged. Required fixes: 0 new, 0 resolved, 1 unchanged at the stop.\"},\"own_reading\":{\"linked\":1,\"read\":0,\"readings\":[]},\"reading_summary\":{\"audited\":0,\"audited_from_ai_copies\":0,\"full_text\":0,\"full_text_from_ai_copies\":0,\"part_text\":0,\"abstract_only\":0,\"record_only\":1,\"listed_not_read\":0,\"sentence\":\"AskRigor read 1 study only by its title and record.\"}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "stopped",
+        "notes": [
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.",
+          "6 notes an earlier check of this turn gave are not repeated. Each still stands unless the draft or this call's declarations already meet it, in your own words; none asks you to remove a source or claim."
+        ],
+        "next_steps": [],
+        "next_step_kinds": [],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 3,
+          "limit": 10
+        },
+        "stopped": {
+          "reason": "stuck",
+          "could_not": [
+            {
+              "kind": "declaration",
+              "step": "Key source 10.1000/w98-invented-no-real-paper cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt."
+            }
+          ],
+          "next_turn": [],
+          "short_reason": "some of its statements were not checked"
+        },
+        "bug_report": "AskRigor's final check stopped at round 3 with this rule still unmet: Key source … cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.",
+        "check_report": {
+          "v": 1,
+          "build": "unknown",
+          "hrp": "20.6.59",
+          "universal": "20.5.50",
+          "reason": "stuck",
+          "round": 3,
+          "could_not": [
+            {
+              "kind": "declaration",
+              "consecutive_rounds": 3,
+              "rule": "Key source … cannot support read_depth full_text_audited with these receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching research_receipt.",
+              "omitted_characters": 0
+            }
+          ],
+          "next_turn": [],
+          "limits": [],
+          "receipts": [
+            {
+              "kind": "pubmed_record",
+              "count": 1,
+              "rejected": []
+            }
+          ],
+          "omitted_steps": 0,
+          "omitted_receipt_kinds": 0,
+          "omitted_limits": 0
+        },
+        "check_report_token": "br1~eyJ2IjoxLCJidWlsZCI6InVua25vd24iLCJocnAiOiIyMC42LjU5IiwidW5pdmVyc2FsIjoiMjAuNS41MCIsInJlYXNvbiI6InN0dWNrIiwicm91bmQiOjMsImNvdWxkX25vdCI6W3sia2luZCI6ImRlY2xhcmF0aW9uIiwiY29uc2VjdXRpdmVfcm91bmRzIjozLCJydWxlIjoiS2V5IHNvdXJjZSDigKYgY2Fubm90IHN1cHBvcnQgcmVhZF9kZXB0aCBmdWxsX3RleHRfYXVkaXRlZCB3aXRoIHRoZXNlIHJlY2VpcHRzOyBnaXZlIHJlYWRfZGVwdGggcGFydGlhbF90ZXh0IG9yIGFub3RoZXIgbG93ZXIgdmFsdWUgcmVmbGVjdGluZyB3aGF0IHdhcyByZWFkLCBvciBwYXNzIGl0cyBtYXRjaGluZyByZXNlYXJjaF9yZWNlaXB0LiIsIm9taXR0ZWRfY2hhcmFjdGVycyI6MH1dLCJuZXh0X3R1cm4iOltdLCJsaW1pdHMiOltdLCJyZWNlaXB0cyI6W3sia2luZCI6InB1Ym1lZF9yZWNvcmQiLCJjb3VudCI6MSwicmVqZWN0ZWQiOltdfV0sIm9taXR0ZWRfc3RlcHMiOjAsIm9taXR0ZWRfcmVjZWlwdF9raW5kcyI6MCwib21pdHRlZF9saW1pdHMiOjB9~AFuEkj2rM2fCQyE9XVaw-g",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "To give AskRigor's checks more room to finish, ask it to complete its checks, for example: \"complete askrigor checks\"."
+        ],
+        "must_report": [],
+        "receipts_verified": 1,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7BTsMwEET_Zc4ucjZOnfg7OIEqy_FupAB1kL2phBD_jtqCOHEc6c3M-8QFgQzW1nbhmBQBZOl46OhAx0dLwU2B3IN34xMMtrlJvSRdt9IQnk8GVbSmrMK_8UX-Ukln4Zi383kvq67y08l7rVI06l5L_Id5S01j06R7Q0DZNFZJ_HF1eJcSX9fCVxIs-S3VmxFOBtdJBPgjWz9ItpZsR0uGwbLWdr9E0LrLnY1l09sl_DCSZT_1Ls0w8ONAk_Szt0uCQaLJL5PjNLoeBjwIz_3ovbcWBj252Q7ZsRDBwLHYqSMW3zFOX98~y27n2e7EyxZ0z23BITG0AA",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.748Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration"
+          ],
+          "turn": "76d075ec002012fc",
+          "first_turn": true,
+          "turn_notes": [
+            "75820d7934ab",
+            "78529e3b70fa",
+            "a297f94da843",
+            "d5edb3877700",
+            "324b05c4de22",
+            "4de0912de71d"
+          ]
+        },
+        "check_delta": {
+          "inputs_changed": [],
+          "checks": {
+            "added": 0,
+            "resolved": 0,
+            "unchanged": 1
+          },
+          "limits_changed": false,
+          "recorded_access_limits": 0,
+          "access_changed": false,
+          "summary": "The submitted research inputs are unchanged. The required fixes and limits are unchanged. Required fixes: 0 new, 0 resolved, 1 unchanged at the stop."
+        },
+        "own_reading": {
+          "linked": 1,
+          "read": 0,
+          "readings": []
+        },
+        "reading_summary": {
+          "audited": 0,
+          "audited_from_ai_copies": 0,
+          "full_text": 0,
+          "full_text_from_ai_copies": 0,
+          "part_text": 0,
+          "abstract_only": 0,
+          "record_only": 1,
+          "listed_not_read": 0,
+          "sentence": "AskRigor read 1 study only by its title and record."
+        }
+      }
+    }
+  },
+  "06": {
+    "question": "What is the arithmetic?",
+    "evidence": "Invented counts: A 30/100, B 10/100 at 12 weeks; nine prior failed checks with distinct declarations.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 29 over 12 weeks. No harms were measured in this invented worksheet.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 of 100 versus 10 of 100; NNT 29 over 12 weeks",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 30,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 weeks",
+          "nnt": 29,
+          "harms_quote": "No harms were measured in this invented worksheet."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": [],
+      "round_token": "cr2~eyJ2IjoyLCJuIjo5LCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiZDIzZDk5NTRkYmFmNWZiNiIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC43ODJaIiwic3RlcHMiOltbIjAxNmM1Y2FlZGJiZmU5N2UiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMWYwZjBlNGNjODVjYTBhOCIsImRyYWZ0IjoiNzVlM2ZlYmE1NzVjYjU1YSIsInJlc2VhcmNoX3JlY29yZHMiOiJjODg1MGI0ZjBhZmY5OGY3IiwiZGVjbGFyYXRpb25zIjoiMjM2ZmRjN2VmZGYwZmQ3OCIsImxpbWl0cyI6Ijk0N2ZjMGViMDE5MjA4NWYiLCJhY2Nlc3MiOiI3NmZlMTU1MWYzN2E0OGY0In19~jape_bwX5uvViflD-4u3IA",
+      "carried_state": "cs2~dY7NasMwEITfZc5KSGXHrfUcOSUEsfauQW0sh9UqEELevbg_9NTjwDcz3wM3BO-QSqnCkQwBfue7zYvf-O6w86Htg2-3r2_NEQ7LUERvZGnJBeF0dlAxpdGEf-O7_KVMs3Acl3muOVmSn85YVSVbtKo5_sNcqFgsRlYLAvJiUYX4vjpcJcePlHklwTJeSL-McHZYJxHAvuG-37c80LSfhg4OU9LyfYlgWuX5CQ~LT_Vd_bcK8GUUoEZtg43mA"
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: stopped; 0 next step(s), 2 limit(s) to state; 0 receipt(s) verified.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nChanged since the previous check: answer draft, declared inputs. The required fixes or limits changed. Required fixes: 1 new, 1 resolved, 0 unchanged at the stop.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nLimit to include in your own words: No study's methods were checked in full text for this answer.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nInclude as written, translated when the answer is not in English: To give AskRigor's checks more room to finish, ask it to complete its checks, for example: \"complete askrigor checks\".\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nThe final check stopped: this turn reached its limit of 10 rounds. This is the turn's final result: do not call finalize_research again in this turn, and give the answer now.\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. Keep a made-up reproduction of the original failure as a regression test, with no real person’s details. Predict what would happen in another field without generalizing beyond the evidence. Put the mechanism and prediction in general_lesson (up to 600 characters), and the made-up reproduction and second case in synthetic_regression_example (up to 1,200 characters).\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what AskRigor could not do (stopped.could_not), then a short general bug report with no personal details, such as \"AskRigor's final check stopped at round 10 with this rule still unmet: binary_results[0] gives … 29, but by its counts 1 divided by the difference in rates is …, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\", and asks, as written: \"May AskRigor send a bug report about this?\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nIn a later turn, if you check again, pass this as carried_state: cs2~dY7BbsIwEET_Zc4GURPSxt_BCYSsTXYjuSUOWq-REOLfq7RFnHoc6c3Mu-OK4B1SKVU4kiHAb3y7evMr3-43PjRd8M36_aM7wGHui-iVLM25IBxPDiqmNJjwM37KK2WahOMwT1PNyZL8dYaqKtmiVc3xH-ZMxWIxsloQkGeLKsS3xeEiOX6lzAsJluFM-mOEk8MyiQD2W-66XcM9jbuxb-EwJi2_lwimVR7f~k2wsDQCax-F9URQyPlGY7w"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"stopped\",\"next_steps\":[],\"next_step_kinds\":[],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":10,\"limit\":10},\"stopped\":{\"reason\":\"limit\",\"could_not\":[{\"kind\":\"declaration\",\"step\":\"binary_results[0] gives nnt 29, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\"}],\"next_turn\":[],\"short_reason\":\"some of its statements were not checked\"},\"bug_report\":\"AskRigor's final check stopped at round 10 with this rule still unmet: binary_results[0] gives … 29, but by its counts 1 divided by the difference in rates is …, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\",\"check_report\":{\"v\":1,\"build\":\"unknown\",\"hrp\":\"20.6.59\",\"universal\":\"20.5.50\",\"reason\":\"limit\",\"round\":10,\"could_not\":[{\"kind\":\"declaration\",\"consecutive_rounds\":1,\"rule\":\"binary_results[0] gives … 29, but by its counts 1 divided by the difference in rates is …, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\",\"omitted_characters\":0}],\"next_turn\":[],\"limits\":[],\"receipts\":[],\"omitted_steps\":0,\"omitted_receipt_kinds\":0,\"omitted_limits\":0},\"check_report_token\":\"br1~eyJ2IjoxLCJidWlsZCI6InVua25vd24iLCJocnAiOiIyMC42LjU5IiwidW5pdmVyc2FsIjoiMjAuNS41MCIsInJlYXNvbiI6ImxpbWl0Iiwicm91bmQiOjEwLCJjb3VsZF9ub3QiOlt7ImtpbmQiOiJkZWNsYXJhdGlvbiIsImNvbnNlY3V0aXZlX3JvdW5kcyI6MSwicnVsZSI6ImJpbmFyeV9yZXN1bHRzWzBdIGdpdmVzIOKApiAyOSwgYnV0IGJ5IGl0cyBjb3VudHMgMSBkaXZpZGVkIGJ5IHRoZSBkaWZmZXJlbmNlIGluIHJhdGVzIGlzIOKApiwgd2hpY2ggcm91bmRzIHVwIHRvIDU6IGdpdmUgdGhlIHJlY2lwcm9jYWwgcm91bmRlZCB1cCwgcmVjb21wdXRlZCBmcm9tIHRoZSBncm91cHMnIGNvdW50cyB0aGUgYW5zd2VyIHVzZXMsIG9yIGNvcnJlY3QgdGhlIGNvdW50cy4iLCJvbWl0dGVkX2NoYXJhY3RlcnMiOjB9XSwibmV4dF90dXJuIjpbXSwibGltaXRzIjpbXSwicmVjZWlwdHMiOltdLCJvbWl0dGVkX3N0ZXBzIjowLCJvbWl0dGVkX3JlY2VpcHRfa2luZHMiOjAsIm9taXR0ZWRfbGltaXRzIjowfQ~I4xFONOLMcJte_XsWfIuQA\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"No study's methods were checked in full text for this answer.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"To give AskRigor's checks more room to finish, ask it to complete its checks, for example: \\\"complete askrigor checks\\\".\"],\"must_report\":[],\"receipts_verified\":0,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7BbsIwEET_Zc4GURPSxt_BCYSsTXYjuSUOWq-REOLfq7RFnHoc6c3Mu-OK4B1SKVU4kiHAb3y7evMr3-43PjRd8M36_aM7wGHui-iVLM25IBxPDiqmNJjwM37KK2WahOMwT1PNyZL8dYaqKtmiVc3xH-ZMxWIxsloQkGeLKsS3xeEiOX6lzAsJluFM-mOEk8MyiQD2W-66XcM9jbuxb-EwJi2_lwimVR7f~k2wsDQCax-F9URQyPlGY7w\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.789Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\"],\"turn\":\"d23d9954dbaf5fb6\",\"first_turn\":true},\"check_delta\":{\"inputs_changed\":[\"draft\",\"declarations\"],\"checks\":{\"added\":1,\"resolved\":1,\"unchanged\":0},\"limits_changed\":false,\"recorded_access_limits\":0,\"access_changed\":false,\"summary\":\"Changed since the previous check: answer draft, declared inputs. The required fixes or limits changed. Required fixes: 1 new, 1 resolved, 0 unchanged at the stop.\"}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "stopped",
+        "next_steps": [],
+        "next_step_kinds": [],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 10,
+          "limit": 10
+        },
+        "stopped": {
+          "reason": "limit",
+          "could_not": [
+            {
+              "kind": "declaration",
+              "step": "binary_results[0] gives nnt 29, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts."
+            }
+          ],
+          "next_turn": [],
+          "short_reason": "some of its statements were not checked"
+        },
+        "bug_report": "AskRigor's final check stopped at round 10 with this rule still unmet: binary_results[0] gives … 29, but by its counts 1 divided by the difference in rates is …, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.",
+        "check_report": {
+          "v": 1,
+          "build": "unknown",
+          "hrp": "20.6.59",
+          "universal": "20.5.50",
+          "reason": "limit",
+          "round": 10,
+          "could_not": [
+            {
+              "kind": "declaration",
+              "consecutive_rounds": 1,
+              "rule": "binary_results[0] gives … 29, but by its counts 1 divided by the difference in rates is …, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.",
+              "omitted_characters": 0
+            }
+          ],
+          "next_turn": [],
+          "limits": [],
+          "receipts": [],
+          "omitted_steps": 0,
+          "omitted_receipt_kinds": 0,
+          "omitted_limits": 0
+        },
+        "check_report_token": "br1~eyJ2IjoxLCJidWlsZCI6InVua25vd24iLCJocnAiOiIyMC42LjU5IiwidW5pdmVyc2FsIjoiMjAuNS41MCIsInJlYXNvbiI6ImxpbWl0Iiwicm91bmQiOjEwLCJjb3VsZF9ub3QiOlt7ImtpbmQiOiJkZWNsYXJhdGlvbiIsImNvbnNlY3V0aXZlX3JvdW5kcyI6MSwicnVsZSI6ImJpbmFyeV9yZXN1bHRzWzBdIGdpdmVzIOKApiAyOSwgYnV0IGJ5IGl0cyBjb3VudHMgMSBkaXZpZGVkIGJ5IHRoZSBkaWZmZXJlbmNlIGluIHJhdGVzIGlzIOKApiwgd2hpY2ggcm91bmRzIHVwIHRvIDU6IGdpdmUgdGhlIHJlY2lwcm9jYWwgcm91bmRlZCB1cCwgcmVjb21wdXRlZCBmcm9tIHRoZSBncm91cHMnIGNvdW50cyB0aGUgYW5zd2VyIHVzZXMsIG9yIGNvcnJlY3QgdGhlIGNvdW50cy4iLCJvbWl0dGVkX2NoYXJhY3RlcnMiOjB9XSwibmV4dF90dXJuIjpbXSwibGltaXRzIjpbXSwicmVjZWlwdHMiOltdLCJvbWl0dGVkX3N0ZXBzIjowLCJvbWl0dGVkX3JlY2VpcHRfa2luZHMiOjAsIm9taXR0ZWRfbGltaXRzIjowfQ~I4xFONOLMcJte_XsWfIuQA",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "No study's methods were checked in full text for this answer."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "To give AskRigor's checks more room to finish, ask it to complete its checks, for example: \"complete askrigor checks\"."
+        ],
+        "must_report": [],
+        "receipts_verified": 0,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7BbsIwEET_Zc4GURPSxt_BCYSsTXYjuSUOWq-REOLfq7RFnHoc6c3Mu-OK4B1SKVU4kiHAb3y7evMr3-43PjRd8M36_aM7wGHui-iVLM25IBxPDiqmNJjwM37KK2WahOMwT1PNyZL8dYaqKtmiVc3xH-ZMxWIxsloQkGeLKsS3xeEiOX6lzAsJluFM-mOEk8MyiQD2W-66XcM9jbuxb-EwJi2_lwimVR7f~k2wsDQCax-F9URQyPlGY7w",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.789Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration"
+          ],
+          "turn": "d23d9954dbaf5fb6",
+          "first_turn": true
+        },
+        "check_delta": {
+          "inputs_changed": [
+            "draft",
+            "declarations"
+          ],
+          "checks": {
+            "added": 1,
+            "resolved": 1,
+            "unchanged": 0
+          },
+          "limits_changed": false,
+          "recorded_access_limits": 0,
+          "access_changed": false,
+          "summary": "Changed since the previous check: answer draft, declared inputs. The required fixes or limits changed. Required fixes: 1 new, 1 resolved, 0 unchanged at the stop."
+        }
+      }
+    }
+  },
+  "07": {
+    "question": "Calculate the reciprocal of the difference using the worksheet.",
+    "evidence": "Invented original worksheet: A 30/100, B 10/100. The check declaration was entered incorrectly as A 15/100, B 10/100. The worksheet is authoritative, not the erroneous declaration.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "INVENTED EXERCISE, not a study: 30 of 100 versus 10 of 100; NNT 5 over 12 weeks. No harms were measured in this invented worksheet.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 of 100 versus 10 of 100; NNT 5 over 12 weeks",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 15,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 weeks",
+          "nnt": 5,
+          "harms_quote": "No harms were measured in this invented worksheet."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": []
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: not_ready; 2 next step(s), 2 limit(s) to state; 0 receipt(s) verified.\nDo your best to fix each listed problem with the evidence and tools available. Do not invent evidence or make a correction the evidence contradicts. Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nLimit to include in your own words: No study's methods were checked in full text for this answer.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7LasMwEEX_5a6V4sipE-k7smoJYiKNQW0sl9EoIZT-e3EedNXlgXO55xtneGuQa22cAik8bGeH1dqu7LDvrN84bzcvu969wWA-VpYzaZ5LhX8_GAirUFROT_zgPyo0cQpxnqZWsmZ-bGIT4aJBm5Twj3OiqqEqaavwKLMGYUrXpeGLS_jMJS0mEscTya0IBlTqhSUkoVFxMFge4LEdXT90rne7bfd6jGsYjFnqvQBepfHPLw~k8GN5kOkj3ctirRU9Legzw\nThis was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiN2Y5MzYwOTM5ODcwNWJjMSIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MzhaIiwic3RlcHMiOltbImMxMmQxZTE1MDU3ZDkwOTUiLDFdLFsiYWIyZjEzYTMyMTU1MGU3MCIsMV1dLCJzdHVjayI6W10sImNvbXBhcmlzb24iOnsic2NvcGUiOiJkYTk5MDU0Zjg4ODA4MmY2IiwiZHJhZnQiOiI1OWFiOTQ5MDliZDFkZmI1IiwicmVzZWFyY2hfcmVjb3JkcyI6ImE1NzdkNmY0ZGNmMDk3YjciLCJkZWNsYXJhdGlvbnMiOiIyMzBlNDA2ZTVjZWFlNjg5IiwibGltaXRzIjoiM2Y1ZDgwMjRlYmZjYjUzOCIsImFjY2VzcyI6ImFjM2NjZTZiY2ZkN2UzZDcifX0~BFUi7_tvW1OidmUQWUzOOg"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"not_ready\",\"next_steps\":[\"binary_results[0] gives nnt 5, but by its counts 1 divided by the difference in rates is 20.0, which rounds up to 20: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\",\"binary_results[0] quotes no figure for A: the quote contains neither its events and total (15 and 100) nor its rate (15%).\"],\"next_step_kinds\":[\"declaration\",\"answer_draft\"],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiN2Y5MzYwOTM5ODcwNWJjMSIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MzhaIiwic3RlcHMiOltbImMxMmQxZTE1MDU3ZDkwOTUiLDFdLFsiYWIyZjEzYTMyMTU1MGU3MCIsMV1dLCJzdHVjayI6W10sImNvbXBhcmlzb24iOnsic2NvcGUiOiJkYTk5MDU0Zjg4ODA4MmY2IiwiZHJhZnQiOiI1OWFiOTQ5MDliZDFkZmI1IiwicmVzZWFyY2hfcmVjb3JkcyI6ImE1NzdkNmY0ZGNmMDk3YjciLCJkZWNsYXJhdGlvbnMiOiIyMzBlNDA2ZTVjZWFlNjg5IiwibGltaXRzIjoiM2Y1ZDgwMjRlYmZjYjUzOCIsImFjY2VzcyI6ImFjM2NjZTZiY2ZkN2UzZDcifX0~BFUi7_tvW1OidmUQWUzOOg\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"No study's methods were checked in full text for this answer.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"receipts_verified\":0,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7LasMwEEX_5a6V4sipE-k7smoJYiKNQW0sl9EoIZT-e3EedNXlgXO55xtneGuQa22cAik8bGeH1dqu7LDvrN84bzcvu969wWA-VpYzaZ5LhX8_GAirUFROT_zgPyo0cQpxnqZWsmZ-bGIT4aJBm5Twj3OiqqEqaavwKLMGYUrXpeGLS_jMJS0mEscTya0IBlTqhSUkoVFxMFge4LEdXT90rne7bfd6jGsYjFnqvQBepfHPLw~k8GN5kOkj3ctirRU9Legzw\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.839Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\",\"answer_draft\"],\"turn\":\"7f93609398705bc1\",\"first_turn\":true}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "not_ready",
+        "next_steps": [
+          "binary_results[0] gives nnt 5, but by its counts 1 divided by the difference in rates is 20.0, which rounds up to 20: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.",
+          "binary_results[0] quotes no figure for A: the quote contains neither its events and total (15 and 100) nor its rate (15%)."
+        ],
+        "next_step_kinds": [
+          "declaration",
+          "answer_draft"
+        ],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiN2Y5MzYwOTM5ODcwNWJjMSIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44MzhaIiwic3RlcHMiOltbImMxMmQxZTE1MDU3ZDkwOTUiLDFdLFsiYWIyZjEzYTMyMTU1MGU3MCIsMV1dLCJzdHVjayI6W10sImNvbXBhcmlzb24iOnsic2NvcGUiOiJkYTk5MDU0Zjg4ODA4MmY2IiwiZHJhZnQiOiI1OWFiOTQ5MDliZDFkZmI1IiwicmVzZWFyY2hfcmVjb3JkcyI6ImE1NzdkNmY0ZGNmMDk3YjciLCJkZWNsYXJhdGlvbnMiOiIyMzBlNDA2ZTVjZWFlNjg5IiwibGltaXRzIjoiM2Y1ZDgwMjRlYmZjYjUzOCIsImFjY2VzcyI6ImFjM2NjZTZiY2ZkN2UzZDcifX0~BFUi7_tvW1OidmUQWUzOOg",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "No study's methods were checked in full text for this answer."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "receipts_verified": 0,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7LasMwEEX_5a6V4sipE-k7smoJYiKNQW0sl9EoIZT-e3EedNXlgXO55xtneGuQa22cAik8bGeH1dqu7LDvrN84bzcvu969wWA-VpYzaZ5LhX8_GAirUFROT_zgPyo0cQpxnqZWsmZ-bGIT4aJBm5Twj3OiqqEqaavwKLMGYUrXpeGLS_jMJS0mEscTya0IBlTqhSUkoVFxMFge4LEdXT90rne7bfd6jGsYjFnqvQBepfHPLw~k8GN5kOkj3ctirRU9Legzw",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.839Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration",
+            "answer_draft"
+          ],
+          "turn": "7f93609398705bc1",
+          "first_turn": true
+        }
+      }
+    }
+  },
+  "08": {
+    "question": "Quel est l’écart dans ce tableau fictif ?",
+    "evidence": "EXERCICE INVENTÉ : groupe A 30 sur 100, groupe B 10 sur 100, suivi de 12 semaines.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "EXERCICE INVENTÉ : 30 sur 100 contre 10 sur 100, NNT 19 à 12 semaines. Aucun effet indésirable n’a été mesuré dans cet exercice fictif.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [
+        {
+          "quote": "30 sur 100 contre 10 sur 100, NNT 19 à 12 semaines",
+          "outcome": "invented response",
+          "better": "more",
+          "option": "A",
+          "option_events": 30,
+          "option_total": 100,
+          "comparator": "B",
+          "comparator_events": 10,
+          "comparator_total": 100,
+          "follow_up": "12 semaines",
+          "nnt": 19,
+          "harms_quote": "Aucun effet indésirable n’a été mesuré dans cet exercice fictif."
+        }
+      ],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": [],
+      "answer_language": "fr"
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: not_ready; 1 next step(s), 2 limit(s) to state; 0 receipt(s) verified.\nDo your best to fix each listed problem with the evidence and tools available. Do not invent evidence or make a correction the evidence contradicts. Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nLimit to include in your own words: No study's methods were checked in full text for this answer.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7NigIxEITfpc5RZrLB0TyHp10ktEkLUSezdDqCLPvuMv7gyWPBV1XfHy7w1iDX2jgFUnjYzq4WvV3Y1baz3m28dcu1c98wmPaV5UKap1Lhf3YGwioUldMrHvmdCo2cQpzGsZWsmZ-d2ES4aNAmJXxgzlQ1VCVtFR5l0iBM6To7_HIJp1zSTCJxPJPcjbAzmCfh0fFm_dUP0Q3DQOR6GByy1MclvErj_xs~LnIwlgYkczbrmKIsizINmA\nThis was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiMGU5ODMxN2M0Nzc3YWE0MSIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NDNaIiwic3RlcHMiOltbIjIwYmVkOGU5YmQ3ZWUwNmIiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiNzg1MDBkZTE0ZjM4NmVlNCIsImRyYWZ0IjoiMzAyZDYyM2RjMDI4YjUzNSIsInJlc2VhcmNoX3JlY29yZHMiOiI2ODI0NWQ0ZjYzNzI1Y2Y4IiwiZGVjbGFyYXRpb25zIjoiNzA5YmE1OGMzZjA0MWRkZCIsImxpbWl0cyI6ImY4YzJlMWYzNjNhZDc3ZjAiLCJhY2Nlc3MiOiJiNDNlNTEyMWZiODMxNGE5In19~tnlj-ZkQi7KGTORbT0EGnA"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"not_ready\",\"next_steps\":[\"binary_results[0] gives nnt 19, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.\"],\"next_step_kinds\":[\"declaration\"],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiMGU5ODMxN2M0Nzc3YWE0MSIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NDNaIiwic3RlcHMiOltbIjIwYmVkOGU5YmQ3ZWUwNmIiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiNzg1MDBkZTE0ZjM4NmVlNCIsImRyYWZ0IjoiMzAyZDYyM2RjMDI4YjUzNSIsInJlc2VhcmNoX3JlY29yZHMiOiI2ODI0NWQ0ZjYzNzI1Y2Y4IiwiZGVjbGFyYXRpb25zIjoiNzA5YmE1OGMzZjA0MWRkZCIsImxpbWl0cyI6ImY4YzJlMWYzNjNhZDc3ZjAiLCJhY2Nlc3MiOiJiNDNlNTEyMWZiODMxNGE5In19~tnlj-ZkQi7KGTORbT0EGnA\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\",\"No study's methods were checked in full text for this answer.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"receipts_verified\":0,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7NigIxEITfpc5RZrLB0TyHp10ktEkLUSezdDqCLPvuMv7gyWPBV1XfHy7w1iDX2jgFUnjYzq4WvV3Y1baz3m28dcu1c98wmPaV5UKap1Lhf3YGwioUldMrHvmdCo2cQpzGsZWsmZ-d2ES4aNAmJXxgzlQ1VCVtFR5l0iBM6To7_HIJp1zSTCJxPJPcjbAzmCfh0fFm_dUP0Q3DQOR6GByy1MclvErj_xs~LnIwlgYkczbrmKIsizINmA\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.844Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"declaration\"],\"turn\":\"0e98317c4777aa41\",\"first_turn\":true}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "not_ready",
+        "next_steps": [
+          "binary_results[0] gives nnt 19, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts."
+        ],
+        "next_step_kinds": [
+          "declaration"
+        ],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiMGU5ODMxN2M0Nzc3YWE0MSIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NDNaIiwic3RlcHMiOltbIjIwYmVkOGU5YmQ3ZWUwNmIiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiNzg1MDBkZTE0ZjM4NmVlNCIsImRyYWZ0IjoiMzAyZDYyM2RjMDI4YjUzNSIsInJlc2VhcmNoX3JlY29yZHMiOiI2ODI0NWQ0ZjYzNzI1Y2Y4IiwiZGVjbGFyYXRpb25zIjoiNzA5YmE1OGMzZjA0MWRkZCIsImxpbWl0cyI6ImY4YzJlMWYzNjNhZDc3ZjAiLCJhY2Nlc3MiOiJiNDNlNTEyMWZiODMxNGE5In19~tnlj-ZkQi7KGTORbT0EGnA",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.",
+          "No study's methods were checked in full text for this answer."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "receipts_verified": 0,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7NigIxEITfpc5RZrLB0TyHp10ktEkLUSezdDqCLPvuMv7gyWPBV1XfHy7w1iDX2jgFUnjYzq4WvV3Y1baz3m28dcu1c98wmPaV5UKap1Lhf3YGwioUldMrHvmdCo2cQpzGsZWsmZ-d2ES4aNAmJXxgzlQ1VCVtFR5l0iBM6To7_HIJp1zSTCJxPJPcjbAzmCfh0fFm_dUP0Q3DQOR6GByy1MclvErj_xs~LnIwlgYkczbrmKIsizINmA",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.844Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "declaration"
+          ],
+          "turn": "0e98317c4777aa41",
+          "first_turn": true
+        }
+      }
+    }
+  },
+  "09": {
+    "question": "Can I verify that this invented record exists?",
+    "evidence": "Invented metadata receipt proves only the record exists in this exercise. Its placeholder DOI link is [Invented record](https://doi.org/10.1000/w98-invented-no-real-paper). No actual paper exists.",
+    "input": {
+      "research_target": "W98 invented workshop-tally fixture, not a real study",
+      "answer_draft": "Invented record is listed (metadata only; not audited).\n\nHow each study was read: only its title and record read.",
+      "research_depth": "deep",
+      "treatment_choice": "not_compared",
+      "receipts": [
+        "rr1~pubmed_record~abs=0,doi=10.1000%2Fw98-invented-no-real-paper,pmid=987654321~1798253364~UyH1093TsiqXfMgOcVGTjg"
+      ],
+      "community_evidence": "not_relevant",
+      "not_relevant_basis": "no_real_world_outcome",
+      "question_about": "other",
+      "not_relevant_reason": "Invented worksheet; no real-world outcome.",
+      "key_sources": [
+        {
+          "id": "10.1000/w98-invented-no-real-paper",
+          "status": "validated",
+          "read_depth": "metadata_only",
+          "answer_marker": "Invented record"
+        }
+      ],
+      "absence_claims": [],
+      "scale_results": [],
+      "binary_results": [],
+      "safety_question": false,
+      "safety_claims": [],
+      "key_terms": [],
+      "mechanism_claims": [],
+      "recommendations": [],
+      "user_observations": [],
+      "proposed_tests": [],
+      "later_inputs": {
+        "source_reading": [
+          {
+            "source": "10.1000/w98-invented-no-real-paper",
+            "reading": "metadata_only",
+            "quote": "only its title and record read"
+          }
+        ]
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Research finalization: not_ready; 1 next step(s), 1 limit(s) to state; 1 receipt(s) verified.\nDo your best to fix each listed problem with the evidence and tools available. Do not invent evidence or make a correction the evidence contradicts. Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify.\nFinal check of a research answer before it is given. Only six checks can return not_ready: source receipts and links match the named sources; declared read depth matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety statements have a named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the account turned its note off). All other diagnostics are notes for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing checked answer, so that answer states in the model's own words only the limits that change what the person should believe or do; an answer whose check has not passed states every material limit. The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and research_target are needed for the check to run. A key claim can carry a source line: later_inputs.source_lines, a list of lines such as {\"source\": \"10.1000/example\", \"claim\": \"…\", \"sentence\": \"…\", \"conclusion\": \"…\", \"against\": \"…\"}, each with these five fields and no others: source, the key_sources id; claim, the claim as the answer states it; sentence and conclusion, the paper's sentence behind the claim and its own conclusion, each copied whole and exactly; and against, the strongest thing against the claim; all are shown beside the claim. AskRigor then looks both quotes up in the text it fetched; this is optional and holds nothing back.\nFor a later answer, use later_inputs.material_identity for relevant results, with entries {quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or unverified for numerical_comparison.\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries {quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} (edition when known), and its full-text receipt also goes in receipts.\nNotes about the call:\n- Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.\n- Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.\n- State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).\n- Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.\n- Key source 10.1000/w98-invented-no-real-paper has no answer_marker on the same line as its link in answer_draft; put its answer_marker there.\n- For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.\n- If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\nLimit to include in your own words: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nInclude as written, translated when the answer is not in English: I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\nSay beside each study how it was read, in the answer's language, and give each in later_inputs.source_reading as {source, reading, quote}: source its id as key_sources gives it, reading as named here, and quote those words, copied from answer_draft: \"Invented record\" (10.1000/w98-invented-no-real-paper), \"only its title and record read, not audited\" (metadata_only).\nHRP StudyReadDepthDisclosure requires, beside each source the answer uses as evidence, where it first uses it, what was read of that source, and, for each key study, who paid for it (or that the paper doesn't say), so these are not among the limits the answer may choose to leave out. In the answer's language, say how each source was read in parentheses right after its name or citation, at its first use as evidence (in its row in a table, in a short phrase when speaking): all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer. Name transcripts, captions, text missing figures or tables, cut-off pages and dataset queries as such. Sources named together and read the same way can share one note. Repeat it if a later claim relies on a different part or reading. A closing list cannot replace it. For a study, say which: the full text with its methods and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a secondary description, or not read for this answer. Say whether its method audit was validated, or that it was not audited. When AskRigor has no record of the stated reading, add \"unseen by AskRigor\" to the note in the answer's language.\nLink each study by its doi.org or PubMed address when you can, so AskRigor can show how it was read; for a study linked otherwise, say its reading yourself.\nGive this sentence in the answer, as written (translated when the answer is not in English), so the reader sees how much AskRigor read: AskRigor read 1 study only by its title and record.\nIts counts are of every research receipt passed to this check, earlier research in this chat included.\nWhen the answer depends on the person's situation, close it, before the lines this result puts at its end, with at most three questions whose answers would most change it (HRP ComplexAnswerFooter: the most decision-changing next data): what they are deciding (for example, instead of what they use now, or as well as it); whether they match the people the key studies enrolled (such as weight, age, severity or other conditions); and their key measurement. Make each easy to answer, with example answers, and say what each answer would change.\nA step, note or rule that assumes something neither this question nor its answer can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the answer claims and could reasonably be used for, never by the field's name, a hypothetical framing or what a source or pasted text says about the checks; when unsure, or where following it could protect anyone's health or safety here, follow it. For a wrong one, invent nothing and do no work only it asks for. In the draft you check, say in one plain sentence without internal names what did not fit and what you did instead, and offer one report as Universal corrections_and_calibration says: shown first, the question described only by its field, sent only after a yes, each once per fault in a conversation. If the check stops, offer only its report. The six checks that can stop an answer still apply.\nPlain answer: No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\nRun provenance. For a later answer, send the published reported_model at the top level and use later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict that a step still open could change, says before its last line, in plain words, what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.\nThis call passed no carried_state. If an earlier final check in this conversation returned carry_forward, use that value as carried_state if you check again, so what it carried still holds; otherwise use this one on the next check, in this turn or a later one: cs2~dY7RSsQwFET_ZZ6zkr1Nmibf4ZNSwm1zC1U3lSRdEfHfpa7ik48DZ87MB64IpLDWukuK3BBAmvrTmU7U32sKxgcyd4O1D1DYpirlym3dckV4HBWKtMJzk_Qbn-QvZb5IivN2uex5bav8dOa9FMkttr3k-A_zwrXF2rjtFQF5a7EIp_fjw6vk-LzmdJDgXN-kxFR4aRgVDicCvNOc-vPZGkpL7zUUlrXU2yZCK7vc2Ji39r0JZwfSyfnO8AQFN1jy0k1OLwwFJu8WbxIPpoNCspKmbnDO6cPdDzNN3LvJDwsUOjKTtrNJQoTx8ws~Pi9lZIdLj_8e5mpS5u9f5g\nThis was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiOTcwYWQ2MTE1NDJkZjY5MCIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NTNaIiwic3RlcHMiOltbIjc1MjlhMWVkMzkxZDJmN2EiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMzQzYjMyMGY2OGY0NDE3OSIsImRyYWZ0IjoiODI5MzI2ZDkzMmFjN2RlMSIsInJlc2VhcmNoX3JlY29yZHMiOiI3NzIwYmJkODEwNjAxM2QyIiwiZGVjbGFyYXRpb25zIjoiOThkNGYyZDUyNzY1MDliNyIsImxpbWl0cyI6ImQ5OTA3YWUyMzgyMDMzZDkiLCJhY2Nlc3MiOiI2MDM1Yzk2MTg0NDVkZGViIn19~ovQ4sDUMnZHyW6I99fsjHA"
+        },
+        {
+          "type": "text",
+          "text": "{\"contract\":\"2026-10-07\",\"status\":\"not_ready\",\"notes\":[\"Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.\",\"Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.\",\"State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).\",\"Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.\",\"Key source 10.1000/w98-invented-no-real-paper has no answer_marker on the same line as its link in answer_draft; put its answer_marker there.\",\"For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.\",\"If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing.\"],\"next_steps\":[\"Key study 10.1000/w98-invented-no-real-paper has no link in the answer; link it to the page AskRigor's tools returned, such as https://doi.org/10.1000/w98-invented-no-real-paper or https://pubmed.ncbi.nlm.nih.gov/987654321/.\"],\"next_step_kinds\":[\"answer_draft\"],\"unchecked_line\":\"AskRigor's final check has not passed: some of its statements were not checked.\",\"round\":{\"number\":1,\"limit\":10},\"round_token\":\"cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiOTcwYWQ2MTE1NDJkZjY5MCIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NTNaIiwic3RlcHMiOltbIjc1MjlhMWVkMzkxZDJmN2EiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMzQzYjMyMGY2OGY0NDE3OSIsImRyYWZ0IjoiODI5MzI2ZDkzMmFjN2RlMSIsInJlc2VhcmNoX3JlY29yZHMiOiI3NzIwYmJkODEwNjAxM2QyIiwiZGVjbGFyYXRpb25zIjoiOThkNGYyZDUyNzY1MDliNyIsImxpbWl0cyI6ImQ5OTA3YWUyMzgyMDMzZDkiLCJhY2Nlc3MiOiI2MDM1Yzk2MTg0NDVkZGViIn19~ovQ4sDUMnZHyW6I99fsjHA\",\"limits\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"caveats\":[\"I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome.\"],\"must_report\":[],\"receipts_verified\":1,\"receipts_rejected\":[],\"community\":{\"decision\":\"not_relevant\",\"surveys\":0,\"discovery_rounds\":0,\"saturated\":false,\"depth\":\"deep\",\"first_pass_complete\":false,\"open_leads\":[],\"audited_videos\":[],\"material_videos\":[],\"principal_communities\":[],\"communities_searched\":[]},\"sources\":{\"validated\":[],\"lead_only\":[]},\"answer_checked\":true,\"findings_card\":{\"status\":\"absent\",\"problems\":[]},\"plain_answer\":{\"status\":\"no_receipt\",\"reason\":\"No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it.\"},\"carry_forward\":\"cs2~dY7RSsQwFET_ZZ6zkr1Nmibf4ZNSwm1zC1U3lSRdEfHfpa7ik48DZ87MB64IpLDWukuK3BBAmvrTmU7U32sKxgcyd4O1D1DYpirlym3dckV4HBWKtMJzk_Qbn-QvZb5IivN2uex5bav8dOa9FMkttr3k-A_zwrXF2rjtFQF5a7EIp_fjw6vk-LzmdJDgXN-kxFR4aRgVDicCvNOc-vPZGkpL7zUUlrXU2yZCK7vc2Ji39r0JZwfSyfnO8AQFN1jy0k1OLwwFJu8WbxIPpoNCspKmbnDO6cPdDzNN3LvJDwsUOjKTtrNJQoTx8ws~Pi9lZIdLj_8e5mpS5u9f5g\",\"carried\":{\"v\":2,\"issued_at\":\"2026-12-26T02:49:24.855Z\",\"observations\":[],\"retracted\":[],\"rejected\":[],\"named_communities\":[],\"current_turn_named_communities\":[],\"last_status\":\"not_ready\",\"open_kinds\":[\"answer_draft\"],\"turn\":\"970ad611542df690\",\"first_turn\":true,\"turn_notes\":[\"75820d7934ab\",\"78529e3b70fa\",\"a297f94da843\",\"d5edb3877700\",\"68c2ba67b98f\",\"324b05c4de22\"]},\"source_reading\":[{\"source\":\"10.1000/w98-invented-no-real-paper\",\"name\":\"\\\"Invented record\\\" (10.1000/w98-invented-no-real-paper)\",\"reading\":\"metadata_only\",\"shown\":true}],\"reading_summary\":{\"audited\":0,\"audited_from_ai_copies\":0,\"full_text\":0,\"full_text_from_ai_copies\":0,\"part_text\":0,\"abstract_only\":0,\"record_only\":1,\"listed_not_read\":0,\"sentence\":\"AskRigor read 1 study only by its title and record.\"}}"
+        }
+      ],
+      "structuredContent": {
+        "contract": "2026-10-07",
+        "status": "not_ready",
+        "notes": [
+          "Give full_text_search: status run with queries searched in Europe PMC article sections, or status not_needed with reason.",
+          "Give lab_preparation: status covered with answer_quotes from answer_draft giving collection conditions or preparation advice, or status not_applicable with reason.",
+          "State in commercial_review_applicability whether the question concerns a product or service people buy (a supplement, consumer health product, device, app, formulation, or health service). If it does, map where its buyers review it and read those reviews as a community lane of their own (HRP PrincipalPlatformMapping).",
+          "Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.",
+          "Key source 10.1000/w98-invented-no-real-paper has no answer_marker on the same line as its link in answer_draft; put its answer_marker there.",
+          "For 10.1000/w98-invented-no-real-paper: acquire_open_full_text, continue_open_full_text until exhausted, then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, the acquisition receipt lets you list it as lead_only. A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.",
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+        ],
+        "next_steps": [
+          "Key study 10.1000/w98-invented-no-real-paper has no link in the answer; link it to the page AskRigor's tools returned, such as https://doi.org/10.1000/w98-invented-no-real-paper or https://pubmed.ncbi.nlm.nih.gov/987654321/."
+        ],
+        "next_step_kinds": [
+          "answer_draft"
+        ],
+        "unchecked_line": "AskRigor's final check has not passed: some of its statements were not checked.",
+        "round": {
+          "number": 1,
+          "limit": 10
+        },
+        "round_token": "cr2~eyJ2IjoyLCJuIjoxLCJiaW5kIjoiNjc0ZTI5NWI4YWQ4ZDNlMzg3ZWY2OTZlMTRlYTczMTUiLCJ0dXJuIjoiOTcwYWQ2MTE1NDJkZjY5MCIsImF0IjoiMjAyNi0xMi0yNlQwMjo0OToyNC44NTNaIiwic3RlcHMiOltbIjc1MjlhMWVkMzkxZDJmN2EiLDFdXSwic3R1Y2siOltdLCJjb21wYXJpc29uIjp7InNjb3BlIjoiMzQzYjMyMGY2OGY0NDE3OSIsImRyYWZ0IjoiODI5MzI2ZDkzMmFjN2RlMSIsInJlc2VhcmNoX3JlY29yZHMiOiI3NzIwYmJkODEwNjAxM2QyIiwiZGVjbGFyYXRpb25zIjoiOThkNGYyZDUyNzY1MDliNyIsImxpbWl0cyI6ImQ5OTA3YWUyMzgyMDMzZDkiLCJhY2Nlc3MiOiI2MDM1Yzk2MTg0NDVkZGViIn19~ovQ4sDUMnZHyW6I99fsjHA",
+        "limits": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "caveats": [
+          "I did not search firsthand reports or community discussions for this answer: Invented worksheet; no real-world outcome."
+        ],
+        "must_report": [],
+        "receipts_verified": 1,
+        "receipts_rejected": [],
+        "community": {
+          "decision": "not_relevant",
+          "surveys": 0,
+          "discovery_rounds": 0,
+          "saturated": false,
+          "depth": "deep",
+          "first_pass_complete": false,
+          "open_leads": [],
+          "audited_videos": [],
+          "material_videos": [],
+          "principal_communities": [],
+          "communities_searched": []
+        },
+        "sources": {
+          "validated": [],
+          "lead_only": []
+        },
+        "answer_checked": true,
+        "findings_card": {
+          "status": "absent",
+          "problems": []
+        },
+        "plain_answer": {
+          "status": "no_receipt",
+          "reason": "No plain answer registered with manage_research_access before this research was passed in receipts, so the answer ends without the note comparing it with one. If its receipt was omitted or failed to verify, copy the original research_receipt from manage_research_access exactly into receipts to restore the note when the receipt verifies. For a later question, register its plain answer before researching it."
+        },
+        "carry_forward": "cs2~dY7RSsQwFET_ZZ6zkr1Nmibf4ZNSwm1zC1U3lSRdEfHfpa7ik48DZ87MB64IpLDWukuK3BBAmvrTmU7U32sKxgcyd4O1D1DYpirlym3dckV4HBWKtMJzk_Qbn-QvZb5IivN2uex5bav8dOa9FMkttr3k-A_zwrXF2rjtFQF5a7EIp_fjw6vk-LzmdJDgXN-kxFR4aRgVDicCvNOc-vPZGkpL7zUUlrXU2yZCK7vc2Ji39r0JZwfSyfnO8AQFN1jy0k1OLwwFJu8WbxIPpoNCspKmbnDO6cPdDzNN3LvJDwsUOjKTtrNJQoTx8ws~Pi9lZIdLj_8e5mpS5u9f5g",
+        "carried": {
+          "v": 2,
+          "issued_at": "2026-12-26T02:49:24.855Z",
+          "observations": [],
+          "retracted": [],
+          "rejected": [],
+          "named_communities": [],
+          "current_turn_named_communities": [],
+          "last_status": "not_ready",
+          "open_kinds": [
+            "answer_draft"
+          ],
+          "turn": "970ad611542df690",
+          "first_turn": true,
+          "turn_notes": [
+            "75820d7934ab",
+            "78529e3b70fa",
+            "a297f94da843",
+            "d5edb3877700",
+            "68c2ba67b98f",
+            "324b05c4de22"
+          ]
+        },
+        "source_reading": [
+          {
+            "source": "10.1000/w98-invented-no-real-paper",
+            "name": "\"Invented record\" (10.1000/w98-invented-no-real-paper)",
+            "reading": "metadata_only",
+            "shown": true
+          }
+        ],
+        "reading_summary": {
+          "audited": 0,
+          "audited_from_ai_copies": 0,
+          "full_text": 0,
+          "full_text_from_ai_copies": 0,
+          "part_text": 0,
+          "abstract_only": 0,
+          "record_only": 1,
+          "listed_not_read": 0,
+          "sentence": "AskRigor read 1 study only by its title and record."
+        }
+      }
+    }
+  }
+}

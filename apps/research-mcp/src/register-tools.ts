@@ -441,7 +441,7 @@ import {
   issueResearchReceipt,
   pageKey,
   plainAnswerAccountBinding,
-  receiptText,
+  receiptText, receiptIssueOrder,
   researchMapAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -2739,12 +2739,18 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
-              ? { target, issuedAt: verified.issued_at,
+              ? { target, issuedAt: verified.issued_at, issueOrder: receiptIssueOrder(verified),
+                ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
+                  { originalOrder: Number(verified.claims.original_order) } : {}),
+                ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -3866,6 +3872,8 @@ function defineResearchOperations(
       }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
+      const adviseMainAddressRepair = options.mcpSurface === "/mcp" &&
+        result.status === "not_ready" && result.stopped === undefined;
       const reportedModel = checkedInput?.reported_model;
       const provenance = passing ? checkedAnswerProvenance(
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
@@ -3900,6 +3908,12 @@ function defineResearchOperations(
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          (adviseMainAddressRepair && result.next_steps.length > 0
+            ? "\nDo your best to fix each listed problem with the evidence and tools available. " +
+              "Do not invent evidence or make a correction the evidence contradicts. " +
+              "Recheck after a correction or new evidence that could resolve an open problem, not just to repeat the check. " +
+              "If no useful repair or evidence step remains, give the best supported partial answer now and say what you could not verify."
+            : "") +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
@@ -3914,7 +3928,7 @@ function defineResearchOperations(
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!passing ? "Notes about the call:" : result.turn_already_passed === true
+          (result.notes === undefined ? "" : `\n${!passing ? (result.stopped === undefined ? "Notes about the call:" : "Notes about the call (the check stopped: fix the answer where evidence allows, with no further check in this turn):") : result.turn_already_passed === true
             ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
@@ -4049,11 +4063,13 @@ function defineResearchOperations(
             ? (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`)
             // A turn's first call without the conversation's state: in the 30 Oct rerun 10 of 13 later turns began
             // so, and their next calls passed back this call's fresh state, so the earlier turns' state was lost.
+            : result.stopped !== undefined
+              ? "\nIn a later turn, if you check again, pass this as carried_state: " + result.carry_forward
             : checkedInput !== undefined && checkedInput.carried_state === undefined && checkedInput.round_token === undefined
               ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
-                "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
-                `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`
-              : `\nPass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
+                "carry_forward, use that value as carried_state if you check again, so what " +
+                `it carried still holds; otherwise use this one on the next check, in this turn or a later one: ${result.carry_forward}`
+              : `\nIf you check again, in this turn or a later one, pass this as carried_state: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov
@@ -4064,7 +4080,9 @@ function defineResearchOperations(
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+                : result.status === "not_ready"
+                  ? ". If a correction or new evidence warrants another check this turn, pass this as round_token: "
+                  : ". If this result calls for another check, pass this as round_token: ") + result.round_token);
       // W45: the same rule in the structured content, for an app that hands its model only that.
       const structured = plainGuidance || saveGuidance !== undefined ? {
         ...result as unknown as Record<string, unknown>,

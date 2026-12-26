@@ -140,7 +140,7 @@ describe("YouTube product identity integration", () => {
       const audit = await call("audit_youtube_video_community", { video_id_or_url: IDS[2], product_identity: NANBAO });
       expect(audit.sample.comments.find((c: any) => c.id === "comment0").product_class).toBe("other_variant");
       expect(verifyResearchReceipt(audit.research_receipt, { secret: SECRET })).toMatchObject({ ok: true, claims: { product: "nan bao", exact: [IDS[2]] } });
-      expect(audit.research_receipt).not.toContain("Lisheng");
+      expect(JSON.stringify(verifyResearchReceipt(audit.research_receipt, { secret: SECRET }))).not.toContain("Lisheng");
       const refused = await call("audit_youtube_video_community", { video_id_or_url: IDS[0], product_identity: NANBAO }, true);
       expect(refused.error).toMatchObject({ code: "youtube_product_identity_refused" });
       expect(refused.limitations.join(" ")).toContain("not admitted");

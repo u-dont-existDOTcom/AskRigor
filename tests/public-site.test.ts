@@ -81,7 +81,8 @@ describe("AskRigor public site", () => {
     // The tests page, its menu item on the other ten pages and both links in the home-page trust section.
     // Support links to each app's setup steps and to the roadmap.
     // People can also share a report on the Atlas.
-    expect(result.internalLinks).toBe(181);
+    // 813 at 10039caae adds the privacy link in the ChatGPT risk explanation; the hosted baseline counted 185.
+    expect(result.internalLinks).toBe(185);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -106,13 +107,124 @@ describe("AskRigor public site", () => {
   it.each(["README.md", "site/add/index.html"])(
     "distinguishes the free-contributor agreement from action-specific consent in %s", async (file) => {
       const content = (await pageHtml(file)).replace(/\s+/gu, " ");
-      expect(content).toContain("Eligible findings can then be saved under that agreement.");
-      expect(content).toContain(
-        "AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.",
-      );
+      if (file === "README.md") {
+        expect(content).toContain("Eligible findings can then be saved under that agreement.");
+        expect(content).toContain(
+          "AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.",
+        );
+      } else {
+        expect(content).toContain("To use AskRigor for free, you agree to let it save and share research that meets its sharing rules.");
+        expect(content).toContain("With paid use, AskRigor shares no research without a separate yes; it asks before sharing a copy of an answer, sending feedback or saving findings.");
+      }
       expect(content).toContain("ChatGPT can still ask before actions it treats as changes.");
     },
   );
+
+  it("puts what AskRigor is and the next step before technical and fundraising material", async () => {
+    const home = await pageHtml("site/index.html");
+    const intro = home.match(/<main id="content" class="shell">\s*<section>([\s\S]*?)<\/section>/u)?.[1] ?? "";
+    expect(intro).toContain("<h1>Get better-researched answers from your AI.</h1>");
+    expect(intro).toContain("AskRigor is an app your AI uses to find and read studies");
+    expect(intro).toContain('<a href="/add">Add AskRigor to your AI</a>');
+    expect(intro).toContain('<a href="/compare">See the difference it makes</a>');
+    expect(intro.indexOf('href="/add"')).toBeLessThan(intro.indexOf('href="/support"'));
+    expect(intro.indexOf('href="/compare"')).toBeLessThan(intro.indexOf('MCP endpoint for developers'));
+    expect(home).toContain("AskRigor only reads from these services.");
+    expect(home.indexOf("Who to trust, and how")).toBeLessThan(home.indexOf("What AskRigor retrieves"));
+    expect(home).not.toContain("before your AI answers, AskRigor checks");
+  });
+
+  it("shows current app availability, the account, public sharing and permissions before setup", async () => {
+    const add = await pageHtml("site/add/index.html");
+    const firstStep = add.indexOf('<section aria-labelledby="claude">');
+    expect(firstStep).toBeGreaterThan(0);
+    const opening = add.slice(add.indexOf('<main id="content"'), firstStep);
+    for (const fragment of [
+      "works today, free plan included", "if your app has custom connectors",
+      "works today; we've added it on a free account", "<b>Grok:</b> not yet",
+      "You need an AskRigor account as well as your AI app's account.",
+      "To use AskRigor for free, you agree to let it save and share research that meets its sharing rules.",
+      "With free use, findings that pass AskRigor's automatic checks can appear in the public Atlas before anyone has read them.",
+      "without naming you", "Your chat itself isn't shared.", "Findings held back aren't published.",
+      "Other research, such as the searches and studies found, may be sent for private review if it meets those rules.",
+      "Paid private use is only available to accounts that already have paid access; you can't buy it on the site yet.",
+      'href="/privacy"', 'href="#chatgpt-permissions"'
+    ]) expect(opening).toContain(fragment);
+    const home = await pageHtml("site/index.html");
+    const definition = home.match(/<p class="lede">([^<]+)<\/p>/u)?.[1];
+    expect(definition).toBeTruthy();
+    expect(opening).toContain(`<h1>Add AskRigor to your AI.</h1>\n      <p>${definition}</p>`);
+    expect(add).toContain("If AskRigor shows its free-use notice, read it.");
+    expect(add.indexOf('href="#chatgpt-permissions"')).toBeLessThan(add.indexOf("<b>Always allow</b>"));
+    expect(add).toContain("without consent, paid access is needed.");
+    expect(add).toContain("<b>Type @AskRigor to use it.</b>");
+    expect(add).toContain("AskRigor's owner can approve, publish or withdraw findings.");
+    expect(add).toContain("Keeping failed search words requires a separate yes when you accept AskRigor's notice.");
+  });
+
+  it("lets long code addresses wrap on Add without clipping them", async () => {
+    expect(await pageHtml("site/add/index.html")).toContain('class="shell add-page"');
+    expect(await pageHtml("site/assets/compare.css")).toContain(".add-page code { overflow-wrap: anywhere; }");
+  });
+
+  it("gives the observed free ChatGPT setup without making the directory a prerequisite", async () => {
+    const add = await pageHtml("site/add/index.html");
+    const setup = add.slice(add.indexOf('<section aria-labelledby="chatgpt">'), add.indexOf('id="chatgpt-permissions"'));
+    expect(add).toContain('content="How to add AskRigor to Claude and ChatGPT (free accounts too), and Gemini."');
+    expect(setup).toContain("We've added AskRigor on free ChatGPT (26 December 2026).");
+    expect(setup).toContain("The directory listing will make adding it easier.");
+    const steps = ['href="https://chatgpt.com/plugins"', "<b>Add</b> button", "Add custom MCP server", "<b>Name</b>", "<b>Connection</b>", "https://mcp.askrigor.com/mcp", "<b>OAuth</b>", "<b>I understand and want to continue</b>", "<b>Create as a plugin</b>", "install the plugin", "sign in to AskRigor", "Start a new chat."];
+    for (let i = 0; i < steps.length; i++) {
+      expect(setup.indexOf(steps[i])).toBeGreaterThanOrEqual(0);
+      if (i > 0) expect(setup.indexOf(steps[i])).toBeGreaterThan(setup.indexOf(steps[i - 1]));
+    }
+    expect(setup).toContain("describes business plans; access may vary by account.");
+    expect(setup).not.toContain("plus button");
+    // The owner asked for the warning to be explained (26 Dec 2026): what it means, and what stays a risk with AskRigor.
+    const risk = add.slice(add.indexOf('id="chatgpt-risk"'), add.indexOf('id="chatgpt-permissions"'));
+    for (const fragment of ["for every app you add by its address", "It can't open your other chats, files or apps.",
+      'href="/privacy"', 'href="#chatgpt-permissions"', "Someone could hide instructions for an AI in such a text."]) {
+      expect(risk).toContain(fragment);
+    }
+    expect(await pageHtml("site/roadmap/index.html")).toContain("Free ChatGPT can add it now.");
+    expect(await pageHtml("docs/design-decisions/site.md")).toContain("*Correction, 26 Dec 2026:* The earlier free ChatGPT access claim was wrong.");
+    for (const path of ["site/add/index.html", "site/compare/free-chatgpt/index.html", "site/roadmap/index.html", "README.md"]) {
+      const html = await pageHtml(path);
+      for (const obsolete of [
+        "free ChatGPT can't add", "not free ChatGPT yet", "supported ChatGPT plans",
+        "it needs the app listing", "free plan included, can add it in a click",
+        "In ChatGPT, it comes with its listing", "enable developer mode for unverified connectors"
+      ]) expect(html).not.toContain(obsolete);
+    }
+  });
+
+  it("puts contact, bug fallback and help before fundraising", async () => {
+    const support = await pageHtml("site/support/index.html");
+    const fund = support.indexOf("<h2>Support AskRigor's development</h2>");
+    expect(fund).toBeGreaterThan(0);
+    for (const fragment of ["How to contact us", "Report a bug", "email us a bug report", "What to include", "What not to send", "Emergencies and urgent medical concerns"]) {
+      expect(support.indexOf(fragment)).toBeGreaterThan(0);
+      expect(support.indexOf(fragment)).toBeLessThan(fund);
+    }
+    expect(support.indexOf("email us a bug report")).toBeLessThan(support.indexOf("Report this as a bug to AskRigor."));
+    expect(support).toContain("Leave out names, health details and private links.");
+  });
+
+  it("makes the historical comparison and incomplete final check explicit at both timings", async () => {
+    const example = await pageHtml("site/compare/free-chatgpt/index.html");
+    const hero = example.match(/<section class="hero">([\s\S]*?)<\/section>/u)?.[1] ?? "";
+    expect(hero).toContain("Better health information shouldn't depend on what you pay.");
+    expect(hero).toContain("5 November 2026");
+    expect(hero).toContain("With AskRigor, it searches and reads studies. AskRigor asks the AI to hand in its draft for checking before it answers.");
+    expect(hero).toContain("We've added AskRigor on free ChatGPT.");
+    expect(hero).toContain("ChatGPT's usage limits still apply; some plans use credits.");
+    expect(hero).toContain('<p class="time">Seconds</p>');
+    expect(hero).toContain('<p class="time">5 min 50 s</p>');
+    expect(hero).toContain("Preliminary: AskRigor's final check hadn't finished.");
+    expect(example).toContain("<span>Worked for 5 min 50 s</span><span>Final check hadn't finished</span>");
+    expect(example).not.toContain("checks its answer before you see it");
+    expect(example).toContain("<b>To be fair:</b>");
+  });
 
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
@@ -147,7 +259,8 @@ describe("AskRigor public site", () => {
     const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     for (const figure of [
       "so we test it and publish what we find:",
-      "checks its sources, numbers and retractions",
+      "AskRigor asks your AI to hand in its draft before it answers.",
+      "When it does, AskRigor checks the draft's sources, numbers and retractions and lists what it couldn't check.",
       "16 study reports and papers holding 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",

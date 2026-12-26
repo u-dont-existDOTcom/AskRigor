@@ -38,8 +38,11 @@ const INSPECT_OPENING = "Follow every step of the AskRigor protocol precisely. G
 // W55 point 4 (owner answer 493): the first results also give the bracket's form (BRACKET_FORM, above), so
 // an AI that never loads HRP's StudyReadDepthDisclosure still sees where each source's reading goes.
 const RESEARCH_DEPTH_GUIDANCE = "Do each step diligently: read what a step says to read, at the depth it says. " +
-  "Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says " +
-  "what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and " +
+  "Before you answer, do your best to fix everything AskRigor's checks ask you to fix, without inventing evidence. " +
+  "Recheck an open final check after a correction or new evidence that could settle an open problem, not just to repeat it. " +
+  "When no useful repair or evidence step remains, or the check stops, give only the part the research supports, " +
+  "as the check's result says to present it, and say what you could not verify. Follow the passing or stopped result's own instructions. " +
+  "When people's own reports (forums, comments, reviews) and " +
   "published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
   `${BRACKET_FORM} ` +
   "This is the default for every question; only if the person asks for a fast answer, shorten the research and say " +
@@ -69,7 +72,9 @@ export const FULL_PROTOCOL_CHATGPT = "In the person's current research message, 
   "Leave it out if they already asked. Do not add it to a notice or question that needs their reply.";
 
 export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent " +
-  'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
+  "action first. If the final check has stopped or is the turn’s last check, follow that result now; the remaining " +
+  "research instructions are for work before that point. Otherwise, " +
+  'call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
 
@@ -89,8 +94,11 @@ const PLAIN_OPENING = "AskRigor's full protocol is active for this account (Univ
   "registered before research when its receipt is supplied. Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action " +
   "first: any urgent action comes before further calls. The protocol has ";
 const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step says to read, read at the depth it " +
-  "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
-  "says what is left, and an answer is not given around a failed check. Where people's own reports (forums, comments, " +
+  "says. The AI does its best to fix each problem AskRigor's checks find, without inventing evidence. An open final " +
+  "check runs again after a correction or new evidence that could settle an open problem, not just to repeat it. " +
+  "When no useful repair or evidence step remains, or the check stops, the answer gives only the supported part, " +
+  "in the form the result calls for, and says what could not be verified. A passing or stopped result has its own " +
+  "instructions. Where people's own reports (forums, comments, " +
   "reviews) and published sources both bear on the question, the protocol has each direct the search of the other, and " +
   "the answer says what each added. " + BRACKET_FORM + " The final check verifies the quoted words wherever they appear. " +
   "This is the default for every question; only the person's own request for a fast answer shortens the research, " +
