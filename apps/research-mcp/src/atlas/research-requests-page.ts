@@ -73,17 +73,17 @@ ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class
 const legacyDesignSafety = "This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.";
 const submissionsClosed = html`New research requests will be proposed from checked AskRigor research; that route isn't open yet.`;
 const researchCommunityLede = html`AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.`;
-const introduction = html`<p class="lede">Ideas for important unanswered research questions, for anyone looking for a study to undertake. AskRigor checks existing research and hosts proposals. AskRigor does not commission the proposed studies or recruit participants. These are proposed investigations, not established findings or recommendations to try treatments. ${researchCommunityLede}</p>`;
+const introduction = html`<p class="lede">Ideas for important unanswered research questions, for anyone looking for a study to undertake. The AI looked for existing studies; AskRigor confirmed its searches. AskRigor hosts the proposals. AskRigor does not commission the proposed studies or recruit participants. These are proposed investigations, not established findings or recommendations to try treatments. ${researchCommunityLede}</p>`;
 const submit = (enabled: boolean) => html`<section aria-labelledby="submit-request"><h2 id="submit-request">Propose a question through AskRigor</h2>
 <p>${enabled ? "If your AI finds an important unanswered question during AskRigor research, it may offer to propose it. It must show you the exact text and ask for your clear yes. AskRigor reads it privately first and, if approved, publishes it without your name." : submissionsClosed}</p>
-<p>Search coverage is shown with each checked proposal. A search can miss studies; a checked gap is not proof that no relevant study exists anywhere. Do not include identifying or private details.</p></section>`;
+<p>Each new proposal shows which searches ran. A search can miss studies; not finding a study is not proof that none exists. Do not include identifying or private details.</p></section>`;
 
 export const researchRequestPath = (id:string) => RESEARCH_REQUESTS_PATH + "/" + id;
 const categoryLabel = (category: unknown) => typeof category === "string" && Object.hasOwn(REQUEST_CATEGORIES,category) ?
   REQUEST_CATEGORIES[category as RequestCategory] : REQUEST_CATEGORIES.other;
 const queryPath = (category: string|null,newest:boolean,offset:number) =>
   RESEARCH_REQUESTS_PATH+"?"+new URLSearchParams({...(category ? {category}:{}),sort:newest?"new":"priority",offset:String(offset)});
-const label = (row:AtlasResearchRequestView) => !row.reviewed ? "Waiting for reading — visible only to you" : row.proposal.legacy === true ? "Earlier idea — new literature check not completed" : "Searches checked — proposed investigation";
+const label = (row:AtlasResearchRequestView) => !row.reviewed ? "Waiting for reading — visible only to you" : row.proposal.legacy === true ? "Earlier idea — new literature check not completed" : "Searches confirmed — proposed investigation";
 const count = (row:AtlasResearchRequestView) => row.votes + (row.votes===1?" priority vote":" priority votes");
 const progressLabels: Record<ResearchProgressStage,string> = {
   in_progress:"Being researched", completed:"Research completed", paused:"Research paused",
@@ -123,13 +123,14 @@ ${rows.length===0?html`<p>No proposals in this view.</p>`:rows.map(row=>html`<ar
 
 function proposalBody(p: Record<string, unknown>, proposal: ResearchRequestProposal | undefined, legacy: boolean, review=false) {
   const closest=proposal?.closest??(Array.isArray(p.closest)?p.closest as {id:string;difference:string}[]:[]);
+  const databases={pubmed:"PubMed",europepmc:"Europe PMC",openalex:"OpenAlex",ctgov:"ClinicalTrials.gov"} as const;
   const heading=(title:string)=>review?html`<h3>${title}</h3>`:html`<h2>${title}</h2>`;
   return html`${heading("Why this matters")}<p>${String(p.importance)}</p>${heading("Evidence gap")}<p>${String(p.gap)}</p>
 ${heading("Proposed study design")}${legacy?html`<ol>${requests[0].design.map(step=>html`<li>${step}</li>`)}</ol>`:html`<p>${String(p.design)}</p>`}<p>${legacy ? legacyDesignSafety : "A qualified independent research team would need to assess feasibility, ethics and safety."}</p>
 ${heading("Limitations")}<p>${String(p.limitations)}</p>
 ${heading("Closest studies")}<ul>${closest.map(s=>{const id=sourceIdentifierOf(s.id);const link=id&&sourceLink(id);return html`<li>${link?html`<a href="${link.href}">${review?s.id:link.text}</a>`:s.id} — ${s.difference}</li>`})}</ul>
-${proposal?html`${heading("Searches checked")}<p>Checked on ${proposal.checkedOn}. AskRigor checked the search records. The AI assessed which results were relevant, what it screened and what was missing. A search can miss studies.</p>
-<ul>${proposal.searches.map(s=>html`<li>${s.database} · ${s.searchedOn} · ${s.returned} records returned, ${s.screened} declared screened<br><code>${s.query}</code></li>`)}</ul>${proposal.registryReason?html`<p>Trial registry: ${proposal.registryReason}</p>`:""}`:""}${review && proposal?html`<p>Human trial: ${proposal.humanTrial?"Yes":"No"}</p>`:""}`;
+${proposal?html`${heading("Searches confirmed")}<p>Confirmed on ${proposal.checkedOn}. AskRigor confirmed that the searches ran. The AI assessed which results were relevant and what was missing. A search can miss studies.</p>
+<ul>${proposal.searches.map(s=>html`<li>${databases[s.database]} · ${s.searchedOn}<p>${s.returned} results found; the AI says it looked through ${s.screened} of them.</p><p>Search words: ${s.query}</p></li>`)}</ul>${proposal.registryReason?html`<p>Trial registry: ${proposal.registryReason}</p>`:""}`:""}${review && proposal?html`<p>Human trial: ${proposal.humanTrial?"Yes":"No"}</p>`:""}`;
 }
 
 export function renderResearchRequestDetail(row:AtlasResearchRequestView, offset:number, reader?:AtlasPageReader, token?:string, moderate=false, writesEnabled=true):string {

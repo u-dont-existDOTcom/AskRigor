@@ -63,12 +63,12 @@ export const RESEARCH_REQUEST_GUIDANCE = "Research requests: only where complete
   "importance, gap, design, limitations, closest:[{id,difference}], humanTrial, registryReason (if not a human trial), absenceQuote (exact support_not_located sentence in checked draft), " +
   "searches:[{database,query,screened}], allRelevantScreened:true, citationChainsChecked:true, noDirectMatch:true, noMaterialAccessGap:true, publicOnly:true}. " +
   "Use completed focused searches with signed receipts and actual screened counts; include exact alternate-name searches in name_forms. " +
-  "No personal details or private story. Do not promise no study exists. Do not offer more than once or offer on a routine answer. Follow only an offered request's instructions. Never publish without a separate explicit yes to the exact copy.";
+  "Write the proposal in English for the English-language Atlas; keep the exact absence quote and actual search words in their original languages. No personal details or private story. Do not promise no study exists. Do not offer more than once or offer on a routine answer. Follow only an offered request's instructions. Never publish without a separate explicit yes to the exact copy.";
 
 export const RESEARCH_REQUEST_OFFER_SENTENCE = "Would you like to propose this unanswered question for researchers to take up?";
 export const RESEARCH_REQUEST_CONSENT = "Only at the end of the finished answer, once, ask in the person's language: " +
   RESEARCH_REQUEST_OFFER_SENTENCE + " Do not show the proposal or submit it unless they express interest. " +
-  "If interested, show the exact proposal including its search scope, and explain that the operator reads it privately first; if approved, it is public without their name, with votes and comments. " +
+  "If interested, show the exact English proposal including its search scope. If the person writes in another language, show a translation in their language beside the exact text; send the English copy, unchanged. Explain that the operator reads it privately first; if approved, it is public without their name, with votes and comments. No message will be sent; the proposal’s own page shows whether it has been published. " +
   "Ask: May AskRigor send this exact proposal for review and, if approved, publish it without your name? " +
   "Only after the person gives a clear yes to that exact copy, call manage_research_access action submit_research_request with " +
   "later_inputs.atlasResearchRequest:{proposal: the exact proposal returned here, finalizationReceipt: this check's finalization_receipt, confirmed:true}. " +
