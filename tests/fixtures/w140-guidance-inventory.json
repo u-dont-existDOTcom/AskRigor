@@ -26,9 +26,17 @@
   "could change the": "Rendering of a menu task's could_change value.",
   "about # to # min": "Rendering of a menu task's minutes field.",
   "Recommended: #. # min, about # to # min in all; then about # to # min to check and write the answer": "Rendering of recommended tasks and minute estimates; the menu instruction is declared.",
-  "Danger signs from the planning call": "Label for structured research_plan.danger_signs.",
-  "how soon": "Label for danger_signs.how_soon.",
-  "where": "Label for danger_signs.where.",
-  "would change": "Label for research_plan.questions.would_change.",
-  "Pages it returned: none": "Rendering of empty research_plan.sources."
+  "Pages it returned: none": "Rendering of empty research_plan.sources.",
+  "priority, epistemics, null_evidence_and_safety_language, sources, untrusted_content, corrections_and_calibration, reasoning_style, health_labs_supplements_environmental_health, output_style, page # of # (exact canonical bytes of each, in this order, a blank line between two": "The ordered scope names, page bounds and canonical page bytes have structured fields.",
+  "Protocol integrity verified for": "Protocol integrity status; the named protocol and digest are structured.",
+  "ClinicalTrials.gov search returned # study record(s); access status": "Rendering of structured trial pagination count and access status.",
+  "ClinicalTrials.gov study": "Label for the structured trial identifier.",
+  "YouTube community audit selected # video(s); comment retrieval": "Rendering of selected video count and receipt completion state.",
+  "YouTube comments lock block (these videos only": "Rendering of the signed YouTube comments synthesis lock and its scope.",
+  "YouTube community survey returned # deduplicated candidate video(s": "Rendering of the structured deduplicated candidate count.",
+  "Forum thread reading returned # comment(s); access status": "Rendering of the forum comment count and access status.",
+  "Reddit search returned # thread(s); access status": "Rendering of the Reddit thread count and access status.",
+  "\" (would change: \"": "Label of the first-look question's structured would_change value.",
+  "Danger signs from the planning call: #": "Label and ordinal for the structured first-look danger_signs list.",
+  "\" (how soon: \"now\"; where: \"": "Rendering of the structured first-look how_soon and where values."
 }

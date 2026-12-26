@@ -746,10 +746,11 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
   const unrecorded = readings.filter(({ reading }) => reading === "not_looked_up");
   const each = unrecorded.length === 1 ? "it" : "each";
   return [
-    ...(read.length === 0 ? [] : [guidanceField(afterKeySources ? "The answer also links studies that aren't key sources: say " +
+    ...(read.length === 0 ? [] : [guidancePart(afterKeySources ? "The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: "
       : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
-        "sources need no source_reading entry: ", "linked_reading") +
+        "sources need no source_reading entry: ",
+      "For each study in `linked_reading` whose reading is recorded (excluding not_looked_up), say beside it how it was read, in the answer's language. These recorded non-key studies need no source_reading entry.") +
       read.map(({ name, reading }) => `${name}, "${bracketWords(reading as AnswerReading)}"`).join("; ") + "."]),
     ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
       guidancePart(`say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +

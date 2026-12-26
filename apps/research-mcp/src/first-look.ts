@@ -220,7 +220,7 @@ export function questionsList(questions: readonly FirstLookQuestion[]): string {
 /** Text B, with the call's draft and the receipt kept for a later research. */
 export function firstLookGuidance(draft: FirstLookDraft, receipt: string): string {
   return [
-    guidancePart(FIRST_LOOK_OPENING, "The first look in `next_step` holds on every research style and comes before the check-back time and any instruction to follow every research step. If your own reading finds a sign that needs care now or today, reply only with the urgent action and what to tell whoever sees them. Otherwise, follow the steps in order."),
+    guidancePart(FIRST_LOOK_OPENING, "The first look in `next_step` holds on every research style, before check-back time or instructions to follow every research step. Save or file nothing. If your own reading finds a sign that needs care now or today, reply only with the urgent action and what to tell whoever sees them. Otherwise, follow the steps in order."),
     guidancePart(FIRST_LOOK_STEP_1, "Start with the opening line named in `next_step`, in their language."),
     guidancePart(FIRST_LOOK_STEP_2, "Give " + FIRST_LOOK_STEP_2.slice(3).replace(/^The /u, "the ").replace("the call's list below", "`research_plan.danger_signs`")),
     guidancePart(FIRST_LOOK_STEP_3, "Give " + FIRST_LOOK_STEP_3.slice(3).replace(/^What /u, "what ")),

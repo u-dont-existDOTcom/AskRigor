@@ -2493,10 +2493,13 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       // AskRigor#467: a person who already said to go ahead is not asked, on the research's first menu.
       ...(result.go_ahead_may_answer === true ? [plain ? GO_AHEAD_BEFORE_ASK_PLAIN : GO_AHEAD_BEFORE_ASK] : []),
       // W45: where ASKRIGOR_PLAIN_GUIDANCE holds, the ask's first line as the account's setting and the protocol's rule.
-      [plain ? guidancePart(plainAskLine(result, done)) : askReason(result, done) +
+      [plain ? guidancePart(plainAskLine(result, done), plainAskLine(result, done)
+        .replace("the menu below", "the menu in `researchMenu`").replace("the message below", "the message described in `next_step`")) : askReason(result, done) +
         guidancePart(ASK_NOW, ASK_NOW.slice(2).replace("the message below", "the message described in `next_step` and `researchMenu`")), ...since].join(" "),
       reply.join("\n"),
-      guidancePart(rule, "When the person replies, follow `next_step`: use the same plain_answer_receipt and research_target word for word, `researchMenu.tasks` and `researchMenu.menu_digest`, and the allocation they gave or left to you. Send person_answered true only once they have replied in a message of their own. If the reply changes the research target, register the revised plain answer first. Follow the named-answer, claim and setting instructions in `next_step`."),
+      guidancePart(rule, "When the person replies, follow `next_step`: use the same plain_answer_receipt and research_target word for word, `researchMenu.tasks`" +
+        (result.menu_digest === undefined ? "" : " and `researchMenu.menu_digest`") +
+        ", and the allocation they gave or left to you. Send person_answered true only once they have replied in a message of their own. If the reply changes the research target, register the revised plain answer first. Follow the named-answer, claim and setting instructions in `next_step`."),
       ...(youDecide === undefined ? [] : [guidancePart(youDecideLine(youDecide),
         "Only once the person has replied and left the allocation to you in a later message, call manage_research_access action plan_research with `you_decide_later_inputs` as later_inputs, replacing the person_answered placeholder with true after their own reply. An allocation with false or without person_answered is not used; allocation goes inside researchMenu, never beside it.")]),
     ].join("\n");

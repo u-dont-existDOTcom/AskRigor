@@ -575,7 +575,7 @@ describe("register_plain_answer in lane first_look (text B)", () => {
       expect(content.research_plan).toEqual({ source: "askrigor_planning_call", about: FIRST_LOOK_REPLY.about,
         lane: "first_look", urgent_now: false, danger_signs: DRAFT.danger_signs, questions: DRAFT.questions,
         sources: [SEARCHED_PAGE], searches: 1 });
-      expect(manageResearchAccessRuntimeOutputSchema.safeParse(content).success).toBe(true);
+      expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(content)).success).toBe(true);
     }
   });
 
