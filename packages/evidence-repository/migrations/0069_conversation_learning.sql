@@ -5,11 +5,16 @@ ALTER TABLE research_use_accounts ADD COLUMN IF NOT EXISTS conversation_learning
 COMMENT ON COLUMN research_use_accounts.conversation_learning IS
   'Optional choice from the sign-in form or Atlas account page. Only true permits learning for active free accounts.';
 
--- A revoke or a switch to private use must not leave an old yes waiting for a later reactivation.
+-- A new notice, revoke or switch to private use must not leave an old yes waiting for a later reactivation.
 -- Do this on the row, including for writes from an earlier image. No elevated privileges needed.
 CREATE OR REPLACE FUNCTION clear_conversation_learning() RETURNS trigger
 LANGUAGE plpgsql SET search_path TO pg_catalog, pg_temp AS $body$
 BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.notice_version IS DISTINCT FROM NEW.notice_version AND OLD.conversation_learning IS NOT NULL THEN
+      NEW.conversation_learning := false;
+    END IF;
+  END IF;
   IF NEW.conversation_learning IS TRUE AND
     (NEW.status IS DISTINCT FROM 'ACTIVE' OR NEW.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR') THEN
     NEW.conversation_learning := false;
@@ -20,7 +25,7 @@ $body$;
 REVOKE ALL ON FUNCTION clear_conversation_learning() FROM PUBLIC;
 DROP TRIGGER IF EXISTS clear_conversation_learning ON research_use_accounts;
 CREATE TRIGGER clear_conversation_learning
-BEFORE INSERT OR UPDATE OF status, mode, conversation_learning ON research_use_accounts
+BEFORE INSERT OR UPDATE OF status, mode, notice_version, conversation_learning ON research_use_accounts
 FOR EACH ROW EXECUTE FUNCTION clear_conversation_learning();
 
 -- A form can outlive a round trip through the same choice. The revision is advanced even

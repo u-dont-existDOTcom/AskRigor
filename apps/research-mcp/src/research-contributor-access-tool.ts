@@ -1,3 +1,4 @@
+import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
@@ -2017,8 +2018,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const canOfferLearning = options.followUpSignals && devAccount && extra?.surface !== "action";
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
         ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (canOfferLearning
-          ? " Tell the person that automatic follow-up learning stays off when joining in chat. " +
-            "They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
+          ? (outdatedNoticeVersion !== undefined ? " Tell the person: " + LEARNING_NOTICE_RESET :
+            " Tell the person that automatic follow-up learning stays off when joining in chat.") +
+            " They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       // switch: learn-mode

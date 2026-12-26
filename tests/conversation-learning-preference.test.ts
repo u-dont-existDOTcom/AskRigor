@@ -54,20 +54,37 @@ describe("the free account's conversation learning choice", () => {
     expect(await service.conversationLearningEnabled(key)).toBe(false);
   });
 
-  it("leaves a concurrent opt-out in place and never reenables it when the notice is renewed", async () => {
+  it.each(["sign-in", "chat"] as const)("ends an earlier yes when renewing in %s, but allows an explicit account-page choice", async route => {
     const { service, key, store } = fixture();
     await service.acceptFreeContributor(subject, agreement);
     const row = (await store.getAccount(key))!;
-    await store.saveAccount({ ...row, noticeVersion: "free-contributor-v4-2026-10-25" });
-    const stale = (await service.readSignInNotice(subject)).account;
-    expect(await service.setConversationLearning(key, true)).toBe(false);
+    expect(await store.saveAccountIfUnchanged({ ...row, noticeVersion: "free-contributor-v4-2026-10-25" }, row,
+      { conversationLearning: true })).toBe(true);
+    const earlier = (await service.readSignInNotice(subject)).account!;
+    expect(earlier.conversationLearning).toBe(true);
+    expect(await service.conversationLearningEnabled(key)).toBe(false);
+    if (route === "sign-in") {
+      expect(await service.acceptFreeContributorFromNotice(subject, agreement, earlier, false, true)).toBe(true);
+    } else await service.acceptFreeContributor(subject, agreement);
+    expect((await service.readSignInNotice(subject)).account?.conversationLearning).toBe(false);
+    expect(await service.conversationLearningEnabled(key)).toBe(false);
+    expect(await service.setConversationLearning(key, true)).toBe(true);
+    // Repeating the same accepted notice is not a renewal.
+    await service.acceptFreeContributor(subject, agreement);
+    expect(await service.conversationLearningEnabled(key)).toBe(true);
+  });
+
+  it("cannot overwrite a concurrent opt-out from a stale sign-in form", async () => {
+    const { service, key, store } = fixture();
+    await service.acceptFreeContributor(subject, agreement);
+    const row = (await store.getAccount(key))!;
+    await store.saveAccountIfUnchanged({ ...row, noticeVersion: "free-contributor-v4-2026-10-25" }, row, { conversationLearning: true });
+    const stale = (await service.readSignInNotice(subject)).account!;
+    expect(stale.conversationLearning).toBe(true);
     expect(await service.setConversationLearning(key, false)).toBe(true);
     expect(await service.acceptFreeContributorFromNotice(subject, agreement, stale, true, true)).toBe(false);
-    const current = (await service.readSignInNotice(subject)).account;
-    expect(current?.keepFailedSearches).toBeUndefined();
-    expect(current?.conversationLearning).toBe(false);
-    expect(await service.acceptFreeContributorFromNotice(subject, agreement, current, false, true)).toBe(true);
-    expect(await service.conversationLearningEnabled(key)).toBe(false);
+    expect((await service.readSignInNotice(subject)).account?.keepFailedSearches).toBeUndefined();
+    expect((await service.readSignInNotice(subject)).account?.conversationLearning).toBe(false);
   });
 
   it.each(["paid", "revoked"])("clears permission when access changes to %s, including after return", async (mode) => {
@@ -122,7 +139,7 @@ describe("the free account's conversation learning choice", () => {
     const migration = await readFile("packages/evidence-repository/migrations/0069_conversation_learning.sql", "utf8");
     const role = await readFile("infra/living-evidence-production/provision-research-access-role.sh", "utf8");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS conversation_learning boolean;");
-    expect(migration).toContain("BEFORE INSERT OR UPDATE OF status, mode, conversation_learning ON research_use_accounts");
+    expect(migration).toContain("BEFORE INSERT OR UPDATE OF status, mode, notice_version, conversation_learning ON research_use_accounts");
     expect(migration).toContain("NEW.conversation_learning := false");
     expect(migration).toContain("GRANT UPDATE (conversation_learning)");
     expect(role).toContain("GRANT UPDATE (conversation_learning)");

@@ -42,6 +42,7 @@ export const CONVERSATION_LEARNING_DISCLOSURE =
   "On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, such as a missed comparison. " +
   "Minimal (default) keeps category totals only. Balanced and Personalized also permit the name of an existing protocol rule (or no rule) and a reason chosen from a fixed list. " +
   "No wording from your chat is sent in this contribution. The totals have no account link and cannot be removed later by account.";
+export const LEARNING_NOTICE_RESET = "A new notice ends any earlier yes to follow-up learning; you can turn it on again on your Atlas account page.";
 export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";
 export const LEARNING_OFFER_VERSION = "v2";
@@ -79,13 +80,13 @@ function answerWithoutAsking(status: SignInNoticeStatus): TermsAnswer | undefine
 
 /**
  * What is recorded for the account behind a verified subject. Ask when needed; every offered learning box starts unticked (owner answer 553a).
- * Preserve an explicit opt-out. If the store fails, return "not recorded". Only reads.
+ * Do not offer renewed consent to an account with an earlier learning choice. If the store fails, return "not recorded". Only reads.
  */
 export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string, learningAvailable = false): Promise<TermsAnswer | "ask" | "ask_learning_off"> {
   try {
     if (!learningAvailable) return answerWithoutAsking(await access.signInNoticeStatus(subject)) ?? "ask";
     const { status, account } = await access.readSignInNotice(subject);
-    return answerWithoutAsking(status) ?? (account?.conversationLearning === false ? "ask_learning_off" : "ask");
+    return answerWithoutAsking(status) ?? (account?.conversationLearning !== undefined ? "ask_learning_off" : "ask");
   } catch {
     return { notRecorded: "account_store_unavailable" };
   }
@@ -121,11 +122,11 @@ export async function decideNotice(input: {
   // page is shown again with the current notice, and the token stays unused.
   if (decision === "accept" && input.noticeVersionShown !== RESEARCH_USE_NOTICE_VERSION) {
     // Read the latest choice without consuming the form token. A store outage still shows the current
-    // notice unchecked, never preselected; do not claim an explicit opt-out unless we read one.
+    // notice unchecked, never preselected; do not claim an earlier choice unless we read one.
     let learningOff = false;
     try {
       const { account } = await access.readSignInNotice(subject);
-      learningOff = account?.conversationLearning === false;
+      learningOff = account?.conversationLearning !== undefined;
     } catch { /* The stale form records nothing. */ }
     return { kind: "show_again", learningOff };
   }

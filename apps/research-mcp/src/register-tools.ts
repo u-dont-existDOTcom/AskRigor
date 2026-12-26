@@ -3290,9 +3290,9 @@ function defineResearchOperations(
       // switch: evidence-match
       const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
       // switch: conversation-learning
-      const connectorCall = options.followUpSignals !== undefined && devResearcher && options.mcpSurface !== "/mcp/gemini" &&
+      const connectorCall = options.followUpSignals !== undefined && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" && options.mcpSurface !== "/mcp/gemini" &&
         (extra as ResearchOperationExtra | undefined)?.surface !== "action";
-      const followUpSplit = options.mcpSurface !== "/mcp/gemini" && !isActionCall(extra)
+      const followUpSplit = connectorCall && !isActionCall(extra)
         ? splitFollowUp(supplied) : { ordinary: supplied, declaration: undefined };
       const rawInput = followUpSplit.ordinary;
       const followUp = connectorCall ? followUpSplit.declaration : undefined;

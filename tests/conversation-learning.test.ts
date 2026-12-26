@@ -19,8 +19,9 @@ afterEach(() => {
 
 async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp", learningConfigured = true) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-replay-test-signature-0123456789");
+  const accountStore = new InMemoryResearchContributorAccessStore();
   const service = new ResearchContributorAccessService({
-    store: new InMemoryResearchContributorAccessStore(),
+    store: accountStore,
     identitySecret: new TextEncoder().encode("synthetic-replay-identity-0123456789"),
   });
   await service.acceptFreeContributor(subject, NOTICE_AGREEMENT);
@@ -52,7 +53,7 @@ async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp",
     later_inputs: { asked: ["When is the garden open?", "Was Sunday checked?"], follow_up: signal },
     ...more,
   });
-  return { key, service, record, lesson, inspect, finalize, call, extra, options };
+  return { key, service, accountStore, record, lesson, inspect, finalize, call, extra, options };
 }
 
 describe("Learning from follow-ups", () => {
@@ -63,8 +64,27 @@ describe("Learning from follow-ups", () => {
     const ordinary = await finalize(undefined, { later_inputs: {} });
     const stale = await finalize(SIGNAL, { later_inputs: { follow_up: SIGNAL } });
     expect(stale.structuredContent?.status).toEqual(ordinary.structuredContent?.status);
+    expect(stale.structuredContent?.notes).toContainEqual(expect.stringContaining('Unknown later input "follow_up" for finalize_research.'));
+    expect(ordinary.structuredContent?.notes ?? []).not.toContainEqual(expect.stringContaining("follow_up"));
     expect(stale.isError).not.toBe(true);
     expect(record).not.toHaveBeenCalled();
+  });
+  it("a new notice in chat clears an earlier yes, states that rule and does not count until the person opts in again", async () => {
+    const { service, key, accountStore, record, inspect, call, finalize } = await session();
+    const row = (await accountStore.getAccount(key))!;
+    expect(await accountStore.saveAccountIfUnchanged({ ...row, noticeVersion: "free-contributor-v4-2026-10-25" }, row,
+      { conversationLearning: true })).toBe(true);
+    expect((await accountStore.getAccount(key))?.conversationLearning).toBe(true);
+    const before = await inspect();
+    expect(before.structuredContent?.next_step).toContain("A new notice ends any earlier yes to follow-up learning");
+    const accepted = await call("manage_research_access", { action: "accept_free_contributor", agreement: NOTICE_AGREEMENT });
+    expect(accepted.structuredContent).toMatchObject({ conversation_learning: false, follow_up_sharing: "off" });
+    expect(await service.conversationLearningEnabled(key)).toBe(false);
+    await finalize(SIGNAL);
+    expect(record).not.toHaveBeenCalled();
+    expect(await service.setConversationLearning(key,true)).toBe(true);
+    await finalize(SIGNAL);
+    expect(record).toHaveBeenCalledExactlyOnceWith(key,SIGNAL);
   });
   it.each(["/mcp", "/mcp/claude"] as const)("rechecks the account on %s and saves only a fixed signal", async surface => {
     const { service, key, record, lesson, inspect, finalize } = await session(surface);

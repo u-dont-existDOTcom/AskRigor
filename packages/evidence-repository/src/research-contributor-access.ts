@@ -654,11 +654,11 @@ export class ResearchContributorAccessService {
     const accountKey = this.accountKeyForSubject(subject);
     if (read !== null && (read.accountKey !== accountKey || this.noticeStatus(read) !== "ask")) return false;
     const record = this.freeContributorRecord(accountKey, agreement, "PERSON_SIGN_IN_PAGE", read);
-    // An existing opt-out survives a new notice, including a stale form with the box preselected.
-    // Only the signed-in account setting can turn it back on. An older form gives no new permission.
+    // A new notice ends earlier consent; only an account with no earlier choice may opt in here.
+    // A stale form never re-enables a previous on or off. An older form gives no new permission.
     const choices: NoticeSaveOptions = keepFailedSearches ? { keepFailedSearches: true } : {};
     if (typeof conversationLearning === "boolean") {
-      choices.conversationLearning = conversationLearning && read?.conversationLearning !== false;
+      choices.conversationLearning = conversationLearning && read?.conversationLearning === undefined;
     }
     return this.store.saveAccountIfUnchanged(record, read, choices);
   }
@@ -1205,7 +1205,8 @@ implements ResearchContributorAccessStore {
       (options?.conversationLearning !== undefined && stored.conversationLearning !== read.conversationLearning)) return false;
     const saved = this.keepingSettings(record);
     if (options?.keepFailedSearches === true) saved.keepFailedSearches = true;
-    if (options?.conversationLearning !== undefined) saved.conversationLearning = options.conversationLearning;
+    if (options?.conversationLearning !== undefined)
+      saved.conversationLearning = options.conversationLearning && !(stored?.conversationLearning !== undefined && stored.noticeVersion !== record.noticeVersion);
     this.accounts.set(record.accountKey, saved);
     this.bumpPrivacyRevision(record.accountKey);
     return true;
@@ -1336,9 +1337,9 @@ implements ResearchContributorAccessStore {
       ...(prior?.detailedLessonReports === undefined ? {} : { detailedLessonReports: prior.detailedLessonReports }),
       ...(prior?.findingsSave === undefined ? {} : { findingsSave: prior.findingsSave }),
       ...(prior?.keepFailedSearches === undefined ? {} : { keepFailedSearches: prior.keepFailedSearches }),
-      // As in migration 0069, leaving active free use clears permission even on a later return.
+      // As in migration 0069, renewing a notice or leaving active free use clears earlier permission.
       ...(prior?.conversationLearning === undefined ? {} : {
-        conversationLearning: prior.conversationLearning && saved.status === "ACTIVE" && saved.mode === "FREE_CONTRIBUTOR",
+        conversationLearning: prior.conversationLearning && prior.noticeVersion === saved.noticeVersion && saved.status === "ACTIVE" && saved.mode === "FREE_CONTRIBUTOR",
       }),
       ...(prior?.researchSteering === undefined ? {} : { researchSteering: { ...prior.researchSteering } }),
     };

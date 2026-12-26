@@ -183,6 +183,17 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     expect(isConsentPage(accepted.html)).toBe(true);
     expect(await service.conversationLearningEnabled(service.accountKeyForSubject(PERSON))).toBe(learning);
   });
+  it("a renewed Gemini sign-in notice ends an earlier yes and offers no new tick", async () => {
+    const { browser, service, store } = await start({ learning: true });
+    expect(await store.saveAccountIfUnchanged(accountOf(service, PERSON, { noticeVersion: V5 as never }), null,
+      { conversationLearning: true })).toBe(true);
+    const notice = await begin(browser);
+    expect(notice.html).toContain("A new notice ends any earlier yes to follow-up learning");
+    expect(notice.html).not.toContain('name="conversation_learning"');
+    const accepted = await answer(browser, notice.html, "accept", { learning_offer: "v2", conversation_learning: "true" });
+    expect(isConsentPage(accepted.html)).toBe(true);
+    expect(store.allAccounts()[0]?.conversationLearning).toBe(false);
+  });
   it("shows an account without a yes the current notice word for word after the login, before the consent step", async () => {
     const { store, answers, browser } = await start();
     const page = await begin(browser);

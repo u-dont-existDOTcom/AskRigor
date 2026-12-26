@@ -6,7 +6,7 @@ import { escapeHtml } from "../atlas/page-guard.js";
 import {
   CONVERSATION_LEARNING_DISCLOSURE,
   CONVERSATION_LEARNING_FIELD,
-  CONVERSATION_LEARNING_LABEL,
+  CONVERSATION_LEARNING_LABEL, LEARNING_NOTICE_RESET,
   LEARNING_OFFER_FIELD,
   LEARNING_OFFER_VERSION,
   NOTICE_PREFERENCES_NOT_SAVED,
@@ -142,7 +142,7 @@ export function freeUseNoticePage(input: {
     `<a href="${SITE}/add" target="_blank" rel="noopener noreferrer">askrigor.com/add</a></p>\n`;
   // Owner answer 553a: every offered learning box starts unticked, even on a new account.
   const learning = !input.learningAvailable ? "" : input.learningOff
-    ? "<p>Learning from your follow-up questions stays off. You can change this on your Atlas account page.</p>"
+    ? `<p>${escapeHtml(LEARNING_NOTICE_RESET)}</p>`
     : `<input type="hidden" name="${LEARNING_OFFER_FIELD}" value="${LEARNING_OFFER_VERSION}">
 <label><input type="checkbox" name="${CONVERSATION_LEARNING_FIELD}" value="true" aria-describedby="learning-disclosure"> ${escapeHtml(CONVERSATION_LEARNING_LABEL)}</label>
 <p id="learning-disclosure">${escapeHtml(CONVERSATION_LEARNING_DISCLOSURE)} Tick the box to opt in. You can change this anytime on your Atlas account page.</p>`;

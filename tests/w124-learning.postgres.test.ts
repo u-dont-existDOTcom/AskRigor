@@ -74,6 +74,19 @@ describe.skipIf(!url)("W124 learning PostgreSQL", () => {
       expect(await delayed("UPDATE research_use_accounts SET status='REVOKED',mode=NULL,activated_at=NULL,revoked_at=clock_timestamp() WHERE account_key=$1")).toBe(false);
       expect(await service.storedResearchPrivacy(key)).toBeUndefined();
       expect(await store.record(key,signal)).toBe(false);
+      for (const method of ["chat", "sign-in"] as const) {
+        await service.acceptFreeContributor(subject,agreement);
+        // Synthetic legacy row that accepted an older notice and had opted in then.
+        await client.query("UPDATE research_use_accounts SET notice_version='free-contributor-v4-2026-10-25' WHERE account_key=$1",[key]);
+        await client.query("UPDATE research_use_accounts SET conversation_learning=true WHERE account_key=$1",[key]);
+        expect(await store.record(key,signal)).toBe(false);
+        const old = (await service.readSignInNotice(subject)).account!;
+        expect(old.conversationLearning).toBe(true);
+        if (method === "chat") await service.acceptFreeContributor(subject,agreement);
+        else expect(await service.acceptFreeContributorFromNotice(subject,agreement,old,false,true)).toBe(true);
+        expect((await service.readSignInNotice(subject)).account?.conversationLearning).toBe(false);
+        expect(await store.record(key,signal)).toBe(false);
+      }
       expect((await client.query("SELECT observations::int AS n FROM follow_up_signals")).rows[0].n).toBe(2);
       expect((await client.query("SELECT rule_name, reason, observations::int AS n FROM follow_up_rule_details")).rows).toEqual([{ rule_name:"NotFlatMerge", reason:2, n:1 }]);
       expect((await client.query("SELECT has_table_privilege('askrigor_reader','living_evidence.follow_up_rule_details','SELECT') AS allowed")).rows[0].allowed).toBe(false);

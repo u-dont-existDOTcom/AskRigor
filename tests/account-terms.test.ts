@@ -197,6 +197,19 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(await service.conversationLearningEnabled(key)).toBe(learning);
     expect(store.allAccounts()[0]?.conversationLearning).toBe(learning ? true : undefined);
   });
+  it("a renewed sign-in notice ends an earlier yes and offers no new tick", async () => {
+    const { base, service, store } = await start({ learning: true });
+    const earlier = accountOf(service, PERSON, { noticeVersion: V5 as never });
+    expect(await store.saveAccountIfUnchanged(earlier, null, { conversationLearning: true })).toBe(true);
+    const token = await actionToken();
+    const page = await visit(base, { session_token: token, state: STATE });
+    expect(page.body).toContain("A new notice ends any earlier yes to follow-up learning");
+    expect(page.body).not.toContain('name="conversation_learning"');
+    const accepted = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+      decision: "accept", learning_offer: "v2", conversation_learning: "true" });
+    expect((await answerOf(accepted.body)).payload).toMatchObject({ accepted: true });
+    expect(store.allAccounts()[0]?.conversationLearning).toBe(false);
+  });
   it("accepts free use without ticking learning", async () => {
     const { base, service } = await start({ learning: true });
     const token = await actionToken();
