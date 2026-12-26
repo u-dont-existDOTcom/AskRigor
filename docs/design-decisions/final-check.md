@@ -1,5 +1,10 @@
 ## The final check
 
+<a id="conflicting-source-reading-fields"></a>
+
+**A source reading with disagreeing duplicate field names is set aside, not interpreted as either reading.**\
+The recovery draft discards entries for a source when `reading` and `read_depth`, or `quote` and `answer_quote`, disagree. Other sources are unaffected; key studies use normalized identifiers and own-account links or markers use exact matches. If the existing read-depth check needs a reading for that source, its blocking step now names the conflicting fields instead of saying the answer omitted a disclosure. This is a new way a previously passing answer may be held back within the second of the seven checks, not a new check. Equal duplicate values are not a conflict. Awaiting the owner's release review; not deployed. · Recorded: 23 Dec 2026.
+
 <a id="when-checks-do-not-fit"></a>
 
 **When a check, tool instruction or protocol rule assumes something the question and its answer cannot involve, the answer says so in one plain sentence and offers one report, shown first and sent only after the person's yes; a check written for that kind of question, or naming it where it accepts "not applicable", is not wrong.**\

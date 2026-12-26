@@ -20,6 +20,32 @@ const UNAVAILABLE: FindingsSaveResult = {
   reason_code: "queue_service_unavailable",
 };
 
+// The next action depends on what was refused. These are recovery instructions, not authorization.
+const SAVE_RECOVERY_CAUTION =
+  " Do not repeat a save if it already succeeded or is unconfirmed. Keep any findings_save off choice. " +
+  "If a final check has stopped this turn, report its blocker and do not retry this turn. Follow full_research_next when present. " +
+  "For not_ready, finish next_steps; repeat missing or expired retrievals only as authorized, then " +
+  "resubmit finalize_research with the earlier valid receipts and any new ones. " +
+  "Use round_token only within the same turn. Save only after a pass, with permission for this card and saving enabled.";
+
+const RECOVER_INVALID_RECEIPT =
+  "Recover the valid finalization_receipt for the exact checked card from this run and use it for save_research_findings. " +
+  "If none exists, resume the matching unfinished check on this account. Do not repeat an unchanged pass in the same turn just to obtain another receipt. " +
+  "On a later authorized save request, recheck the matching draft and card if necessary.";
+
+const RECOVER_RECEIPT: Record<"receipt_invalid" | "receipt_expired" | "card_not_in_receipt" | "card_changed", string> = {
+  receipt_invalid: RECOVER_INVALID_RECEIPT,
+  receipt_expired: "This receipt is more than 24 hours old: check the same draft and card again with finalize_research now, " +
+    "then save with the new receipt.",
+  card_not_in_receipt: "Call finalize_research on the same draft once with the findings_card included, using its matching receipts. " +
+    "Adding the card is a new input, not a repeat of the same check. Use the returned receipt only if it checks that card.",
+  card_changed: "Restore the exact checked card and its matching valid finalization_receipt in save_research_findings. " +
+    "If the changed card is intended, check it first with finalize_research and obtain permission for that card."
+};
+
+// Also used by the input envelope when no usable signed receipt reached the save handler.
+export const FINDINGS_RECEIPT_RECOVERY = RECOVER_INVALID_RECEIPT + SAVE_RECOVERY_CAUTION;
+
 // Why a card was not saved as checked, for the user.
 const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {
   receipts_unavailable: "this AskRigor server cannot verify research receipts",
@@ -68,7 +94,16 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
         true,
       );
     case "card_not_checked": {
-      const recovery = NOT_CHECKED_RECOVERY[result.reason_code ?? "invalid_request"];
+      const reason = result.reason_code ?? "invalid_request";
+      if (reason === "receipt_invalid" || reason === "receipt_expired" ||
+          reason === "card_not_in_receipt" || reason === "card_changed") {
+        const accepted = NOT_CHECKED_RECOVERY[reason] ?? NOT_CHECKED[reason] ?? NOT_CHECKED.invalid_request;
+        return receipt("Not saved: " + accepted + " " + RECOVER_RECEIPT[reason] + SAVE_RECOVERY_CAUTION, result, true);
+      }
+      if (reason === "public_value_missing") return receipt(
+        "Not saved: " + NOT_CHECKED.public_value_missing + ". Give the card public_value, check the draft and card once with finalize_research, then save only after a pass and permission." + SAVE_RECOVERY_CAUTION,
+        result, true);
+      const recovery = NOT_CHECKED_RECOVERY[reason];
       if (recovery !== undefined) return receipt("Not saved: " + recovery, result, true);
       return receipt(
         `Not saved: ${NOT_CHECKED[result.reason_code ?? "invalid_request"] ?? NOT_CHECKED.invalid_request}. Save the ` +
@@ -120,7 +155,7 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
 function receipt(text: string, result: FindingsSaveResult, isError: boolean): CallToolResult {
   return {
     content: [{ type: "text", text }],
-    structuredContent: { ...result },
+    structuredContent: { ...result, ...(result.status === "card_not_checked" ? { recovery_guidance: text } : {}) },
     ...(isError ? { isError: true } : {}),
   };
 }

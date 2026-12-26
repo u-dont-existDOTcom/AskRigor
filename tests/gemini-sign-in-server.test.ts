@@ -694,8 +694,26 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
+    // Inspect and reverse the new open-only plan before applying the two exact historical hashes.
+    const message = JSON.parse(wire);
+    expect(JSON.stringify(message)).toBe(wire);
+    const reply = message.result;
+    const plan = reply.structuredContent.repair_plan;
+    expect(plan).toMatchObject({
+      required: [{ action: "correct_call_inputs", next_step_indexes: [0] }], advisory: [],
+      after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching",
+      round_token: "last_valid_this_turn_if_any",
+    });
+    const original = JSON.stringify(reply.structuredContent);
+    delete reply.structuredContent.repair_plan;
+    expect(reply.content[0].text).toContain("\n" + plan.guidance);
+    reply.content[0].text = reply.content[0].text.replace("\n" + plan.guidance, "")
+      .replace("to continue from the actual blocker", 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."');
+    for (const block of reply.content.slice(1)) {
+      if (block.text === original) block.text = JSON.stringify(reply.structuredContent);
+    }
     // Preserve both parent wire results except for their independently specified guidance additions.
-    expectLegacyFundingWire(wire, "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
+    expectLegacyFundingWire(JSON.stringify(message), "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
       "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");

@@ -37,7 +37,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -959,7 +959,8 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  // Apply W36's two summary edits and W38's missing-state wording only to the expected base text.
+  // Apply W36's two summary edits and the explicitly reviewed missing-state wording only to the expected base text.
+  // A stacked base may be the older W38 wording or the intermediate #587 wording, not yet the F4 fix.
   // The actual response, the state that follows the wording and all provider inputs must still match.
   function withExpectedGuidance(result: CallToolResult): CallToolResult {
     const first = result.content[0];
@@ -1281,7 +1282,14 @@ describe("evidence explorer switch and text fallback", () => {
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
         const beforeFunding = run === off && baseFundingGuidance === undefined && expectedCount !== undefined;
         const withoutOwnReading = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
-        const result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
+        let result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
+        if (result.structuredContent?.repair_plan !== undefined) {
+          expect(result.structuredContent.repair_plan).toEqual(missingComparisonPlan);
+          const retry = missingComparisonPlan.guidance;
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + retry + "\n") });
+          result = withoutPanel(result, "repair_plan");
+          guidance.push(retry);
+        }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n")
             .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
@@ -1300,6 +1308,8 @@ describe("evidence explorer switch and text fallback", () => {
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
+          const oldExample = 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."';
+          wire = wire.replace(JSON.stringify(oldExample).slice(1, -1), "to continue from the actual blocker");
           // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
           // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
           // signature-derived state and every other byte, rather than discarding the carry token or the notes.

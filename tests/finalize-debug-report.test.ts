@@ -73,6 +73,9 @@ describe("the final check's private debug report", () => {
     // A personal presentation edit is not a final-check code or a reason to retain more caller words.
     for (const token of ["automatic","bullets","concise","detailed","paragraphs","plain",
       "prepare_answer_preferences","confirm_answer_preferences"]) expect(allowed(token),token).toBe(false);
+    for (const token of ["correct_source_reading", "recover_harm_search_receipt", "keep_verified_and_add_new_matching"]) {
+      expect(allowed(token), token).toBe(false);
+    }
     expect(allowed("youtube_video_audit_identifier_membership_boundary")).toBe(true);
     for (const code of ["continue_research", "ledger_consistent_for_synthesis", "ATLAS_LINK_CYCLE"]) {
       expect(allowed(code), code).toBe(true);
