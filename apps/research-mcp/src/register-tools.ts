@@ -3264,7 +3264,7 @@ function defineResearchOperations(
     },
     async (rawInput, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
-      // switch: evidence-explorer, hrp-core, closing-comparison, evidence-match, same-depth, health-declaration
+      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, evidence-match, same-depth, health-declaration
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // switch: evidence-match
       const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
@@ -3274,7 +3274,7 @@ function defineResearchOperations(
       // ordinary check answers it as any unknown later input (review finding 7, 12 Dec 2026).
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
-        senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
+        senseCheckHoldsFor(devResearcher);
       const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
@@ -3314,8 +3314,6 @@ function defineResearchOperations(
       // account: the server makes none for the call, and the rule checks run as always. Read from the raw call on its
       // own, as findings_save is.
       const aiReadings = aiReadingsMarker(input);
-      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W13, ASKRIGOR_OWN_AI_PLANNER dev only: a dev account's final check leaves the three AI readings to the app that
       // sends the call, so AskRigor's own review, second reading and meaning judge do not run for
       // it. Not on the Gemini route, which has no later inputs to declare readings with: there the check is as before.
