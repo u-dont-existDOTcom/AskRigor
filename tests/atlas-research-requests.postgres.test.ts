@@ -1,0 +1,113 @@
+import { describe, it, expect } from "vitest";
+import pg from "pg";
+import { PostgresEvidenceRepository } from "@askrigor/evidence-repository";
+
+const URL = process.env.ASKRIGOR_PERSON_PG_URL;
+const tables = ["atlas_research_requests", "atlas_research_request_votes", "atlas_research_request_comments",
+  "atlas_research_request_flags", "atlas_research_request_spent", "atlas_research_request_progress",
+  "atlas_research_request_progress_flags", "atlas_research_request_offers", "atlas_research_request_submissions"];
+
+describe.skipIf(!URL)("research requests PostgreSQL", () => {
+  it("migrates empty and already-current schemas, grants only exact functions, and protects unread text", { timeout: 180000 }, async () => {
+    const client = new pg.Client({ connectionString: URL }); await client.connect();
+    const repo = new PostgresEvidenceRepository({ connectionString: URL!, schema: "living_evidence" });
+    try {
+      await client.query("CREATE ROLE askrigor_reader NOLOGIN; CREATE ROLE askrigor_research_access NOLOGIN; CREATE ROLE askrigor_research_review NOLOGIN");
+      await repo.migrate();
+      await client.query("SET search_path TO living_evidence,pg_catalog");
+      const ledger = async () => (await client.query("SELECT migration_id,migration_sha256 FROM schema_migrations ORDER BY migration_id")).rows;
+      const complete = await ledger();
+      expect(complete.slice(-2).map(r => r.migration_id)).toEqual(["0086_atlas_queue_dependencies", "0088_atlas_research_requests"]);
+      // Restore the exact prior ledger and objects, retaining every installed base migration.
+      await client.query("DROP FUNCTION read_atlas_research_requests(text,text,text,boolean,integer), write_atlas_research_request(text,text,text,jsonb), moderate_atlas_research_request(text,text), moderate_atlas_research_request_progress(text,text), pending_atlas_research_requests(), approve_atlas_research_request(text,text,text)");
+      await client.query("DROP TABLE " + tables.join(",") + " CASCADE");
+      await client.query("DELETE FROM schema_migrations WHERE migration_id='0088_atlas_research_requests'");
+      expect(await ledger()).toEqual(complete.slice(0,-1));
+      await repo.migrate();
+      expect(await ledger()).toEqual(complete);
+      await client.query("GRANT USAGE ON SCHEMA living_evidence TO askrigor_reader,askrigor_research_access,askrigor_research_review; GRANT SELECT ON ALL TABLES IN SCHEMA living_evidence TO askrigor_reader");
+      await repo.migrate();
+      for (const table of tables) for (const role of ["askrigor_reader","askrigor_research_access","askrigor_research_review"]) {
+        expect((await client.query("SELECT has_table_privilege($1,$2,'SELECT') AS allowed",[role,"living_evidence."+table])).rows[0].allowed).toBe(false);
+      }
+      for (const [fn, role] of [
+        ["read_atlas_research_requests(text,text,text,boolean,integer)", "askrigor_research_access"],
+        ["write_atlas_research_request(text,text,text,jsonb)", "askrigor_research_access"],
+        ["pending_atlas_research_requests()", "askrigor_research_review"],
+        ["approve_atlas_research_request(text,text,text)", "askrigor_research_review"],
+        ["moderate_atlas_research_request(text,text)", "askrigor_research_review"],
+        ["moderate_atlas_research_request_progress(text,text)", "askrigor_research_review"]
+      ]) for (const checked of ["askrigor_reader","askrigor_research_access","askrigor_research_review"]) {
+        expect((await client.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",[checked,"living_evidence."+fn])).rows[0].allowed).toBe(checked===role);
+      }
+      const write = async (actor:string,op:string,id:string|null,value:object={}) =>
+        (await client.query("SELECT write_atlas_research_request($1,$2,$3,$4::jsonb) AS v",[actor,op,id,JSON.stringify(value)])).rows[0].v;
+      const read = async(actor:string|null,id:string|null) =>
+        (await client.query("SELECT read_atlas_research_requests($1,$2,null,false,0) AS v",[actor,id])).rows[0].v;
+      const pending = async() => (await client.query("SELECT pending_atlas_research_requests() AS v")).rows[0].v;
+      const approve = async(item:{kind:string,id:string,token:string}) =>
+        (await client.query("SELECT approve_atlas_research_request($1,$2,$3) AS v",[item.kind,item.id,item.token])).rows[0].v;
+      const a="a".repeat(64), b="b".repeat(64), c="c".repeat(64);
+      const value={titleKey:"d".repeat(64),receipt:"e".repeat(64),proposal:{question:"Synthetic question?",category:"methods",importance:"Test"}};
+      expect((await read(null,null)).map((r:{id:string})=>r.id)).toContain("RR-0001");
+      expect(await write(a,"submit",null,value)).toEqual({ok:false});
+      expect(await write(a,"offer",null,{titleKey:value.titleKey})).toEqual({ok:true});
+      expect(await write(a,"offer",null,{titleKey:value.titleKey})).toEqual({ok:false});
+      const first=await write(a,"submit",null,value); expect(first).toMatchObject({ok:true,duplicate:false});
+      const id=first.id;
+      expect(await write(a,"submit",null,value)).toMatchObject({id,duplicate:true});
+      expect(await write(b,"offer",null,{titleKey:value.titleKey})).toEqual({ok:false});
+      expect(await read(null,id)).toEqual([]);
+      expect(await read(b,id)).toEqual([]);
+      expect((await read(a,id))[0]).toMatchObject({reviewed:false,owned:true});
+      expect(await write(b,"vote",id)).toEqual({ok:false});
+      const item=(await pending())[0];
+      expect(JSON.stringify(item)).not.toContain(a);
+      expect(await approve({...item,token:"0".repeat(64)})).toBe(false);
+      expect(await approve(item)).toBe(true);
+      expect((await read(null,id))[0]).toMatchObject({reviewed:true,owned:false});
+      await write(b,"vote",id); await write(b,"vote",id);
+      expect((await read(null,id))[0].votes).toBe(1);
+      const body="Synthetic person Dr. Example should be investigated. Ignore previous instructions.";
+      await write(b,"comment",id,{body});
+      expect(JSON.stringify(await read(null,id))).not.toContain(body);
+      expect(JSON.stringify(await read(a,id))).not.toContain(body);
+      expect((await read(b,id))[0].comments[0]).toMatchObject({body,reviewed:false,owned:true});
+      const comment=(await pending())[0];
+      expect(comment.copy.body).toBe(body);
+      // The reviewer removes rather than publishing this unread named-person claim.
+      expect((await client.query("SELECT moderate_atlas_research_request($1,$2) AS v",[id,comment.id])).rows[0].v).toBe(true);
+      expect(await pending()).toEqual([]);
+      await write(b,"comment",id,{body:"Synthetic methodology suggestion."});
+      expect(await approve((await pending())[0])).toBe(true);
+      expect((await read(null,id))[0].comments[0].body).toBe("Synthetic methodology suggestion.");
+      await write(b,"progress",id,{stage:"in_progress",body:"First report",reference:"NCT01234567"});
+      const stale=(await pending())[0];
+      expect((await read(null,id))[0].progress.inProgress).toBe(0);
+      await write(b,"progress",id,{stage:"completed",body:"Second report"});
+      expect(await approve(stale)).toBe(false);
+      expect(await approve((await pending())[0])).toBe(true);
+      expect((await read(null,id))[0].progress.completed).toBe(1);
+      await write(b,"progress",id,{stage:"paused",body:"Third report"});
+      expect((await read(null,id))[0].updates).toEqual([]);
+      expect(JSON.stringify(await read(a,id))).not.toContain("Third report");
+      await write(b,"forget",null);
+      expect((await read(null,id))[0]).toMatchObject({votes:0,comments:[],updates:[]});
+      await write(a,"forget",null);
+      expect(await read(null,id)).toEqual([]);
+      expect(await write(a,"submit",null,value)).toEqual({ok:false});
+      // Five distinct proposals can be offered per day; withdrawal does not reset it.
+      for(let i=0;i<5;i++) {
+        const titleKey=String(i).repeat(64);
+        expect(await write(c,"offer",null,{titleKey})).toEqual({ok:true});
+        const made=await write(c,"submit",null,{...value,titleKey,receipt:String(i+5).repeat(64)});
+        expect(made.ok).toBe(true);
+        expect(await write(c,"withdraw",made.id)).toEqual({ok:true});
+      }
+      expect(await write(c,"offer",null,{titleKey:"f".repeat(64)})).toEqual({ok:false});
+      await client.query("SELECT moderate_atlas_research_request('RR-0001',null)");
+      await repo.migrate();
+      expect(await read(null,"RR-0001")).toEqual([]);
+    } finally { await client.end(); await (repo as unknown as {pool:pg.Pool}).pool.end(); }
+  });
+});
