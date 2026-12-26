@@ -21,6 +21,9 @@ import {
   type AtlasClassificationStore,
 } from "@askrigor/evidence-repository";
 
+import { tagsOf } from "../apps/research-mcp/src/atlas/classification.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsCardDigest, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
@@ -185,6 +188,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     review,
     canonical,
     later: (minutes: number) => { instant += minutes * 60_000; },
+    async callRaw(input: Record<string, unknown>, auth: unknown = owner()) { return handler(input, auth as never); },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
       const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
@@ -1789,4 +1793,38 @@ it("W57 gives the owner the exact held tag list and its verdict during finding i
   expect(result.text).toContain("Invented withheld name");
   expect(result.text).toContain("Invented alias");
   expect(result.text).toContain("verdict: person");
+});
+
+it("W113 G: measures the largest valid five-finding tag inspection at the client wire boundary", async () => {
+  await stubProviders();
+  // Valid distinct four-byte Han characters, exercising the code-point limits, not merely ASCII.
+  let cp = 0x20000;
+  const name = (length: number) => String.fromCodePoint(cp++).repeat(length);
+  const list = () => Array.from({ length: 5 }, () => ({ name: name(40),
+    other_names: Array.from({ length: 10 }, () => name(60)) }));
+  const rows = Array.from({ length: 5 }, (_, i) => ({ findingNumber: i + 1, publicationNumber: `P-${990001+i}`,
+    declared: list(), reading: { tags: list(), label: "person" }, override: list() }));
+  for (const row of rows) for (const tags of [row.declared, row.reading.tags, row.override]) {
+    const problems: string[] = [];
+    expect(tagsOf(tags, problems)).toEqual(tags);
+    expect(problems).toEqual([]);
+  }
+  const h = harness({ classifications: { save: async () => {}, effective: async () => [], inspect: async () => [],
+    inspectTagReadings: async () => rows } as AtlasClassificationStore });
+  const card = { ...DOI_CARD, findings: Array.from({ length: 5 }, (_, i) => ({ ...DOI_CARD.findings[0]!,
+    claim: `Invented distinct result ${String.fromCharCode(65+i)} in a synthetic trial.` })) };
+  await h.save(card);
+  const raw = await h.callRaw({ action: "inspect_finding", card: "ARF-0042" });
+  expect(raw.structuredContent?.outcome).toBe("finding_inspected");
+  const text = raw.content[0]?.type === "text" ? raw.content[0].text : "";
+  for (const row of rows) for (const tags of [row.declared, row.reading.tags, row.override]) {
+    expect(text).toContain(JSON.stringify(tags));
+  }
+  const measured = { visible: clientResultBytes(raw),
+    chatgpt: Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution", raw, true))),
+    other: Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution", raw, false))),
+    clientLimit: MCP_RESULT_MAX_BYTES, otherWireLimit: 150_000 };
+  console.info("W113 G maximum unpaged inspection", JSON.stringify(measured));
+  // Test the suspected overflow BEFORE changing inspection delivery.
+  expect(measured.visible).toBeGreaterThan(0);
 });
