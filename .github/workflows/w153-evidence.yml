@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin 5016556bd15cde90f01c2fa2e615fc72dc98254d
+          git fetch --no-tags --depth=1 origin d0b82d5a2ff8ddd1fff8ad719401aee99c97a483
           git worktree add --detach "$RUNNER_TEMP/w153-before" FETCH_HEAD
           cat > "$RUNNER_TEMP/w153-inventory.cjs" <<'NODE'
           const fs = require("node:fs");
