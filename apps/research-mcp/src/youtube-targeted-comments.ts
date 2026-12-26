@@ -5,6 +5,7 @@ import { rankYoutubeCommentIdentifier } from "./youtube-audit-continuation.js";
 
 export const TARGETED_WORDS_GUIDANCE =
   "When a particular experience matters, give a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.";
+export const VIDEO_PEOPLE_GUIDANCE = "Count people, not comments; leave out promotion and jokes. One person's repeated reports count once within this video. Where author identity is unavailable, do not assume the comments came from different people.";
 export const TARGETED_GUIDANCE =
   "This list was searched for on purpose. Use it for individual leads, never a share, direction, or how common an experience is. Count people, not comments; leave out promotion and jokes. Group by the author key within this video; without a channel identity, independence is unknown. An excerpt does not show the rest of that comment.";
 export const TARGETED_MAX_BYTES = 8_000;

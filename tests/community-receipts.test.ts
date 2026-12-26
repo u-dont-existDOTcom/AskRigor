@@ -332,7 +332,7 @@ it("binds reviewed and used counts to the exact returned result", () => {
   const watched = { source: `video:${video}`, receipt_index: 0, records_read: 3, reports_used: 1 };
   const read = { source: page, receipt_index: 1, records_read: 2, reports_used: 1 };
   expect(communityReadingNotes([watched, read], receipts)).toEqual([
-    "community_reading[0] verifies 5 returned records. The reading AI reports reviewing 3 records and using 1 eligible firsthand reports.",
+    "community_reading[0] verifies 5 returned records. The reading AI reports reviewing 3 records and using 1 eligible firsthand reports. Those counts refer to the blind sample only; deliberately sought leads stay separate.",
     "community_reading[1] verifies one web page with no verified record count. The reading AI reports reviewing 2 records and using 1 eligible firsthand reports.",
   ]);
   expect(communityReadingNotes([{ ...watched, records_read: 400 }, { ...read, source: `${page}?page=2` }], receipts))

@@ -1,4 +1,4 @@
-import { TARGETED_WORDS_GUIDANCE, TARGETED_GUIDANCE, unsearchedComments } from "./youtube-targeted-comments.js";
+import { TARGETED_WORDS_GUIDANCE, TARGETED_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
@@ -1027,6 +1027,7 @@ const youtubeCommentDataUnionSchema = z.union([
   youtubeCommentFailureDataSchema
 ]);
 const youtubeCommentEnvelopeSchema = z.object({
+  comment_reading_guidance: z.literal(VIDEO_PEOPLE_GUIDANCE).optional(),
   provider: z.literal("youtube"),
   record_type: z.literal("youtube_comments"),
   primary_identifier: z.string().optional(),
@@ -1101,7 +1102,8 @@ const VIDEO_COMMENT_MAP_REMINDER =
   "helped, only among videos with at least 20 such people, giving each video's counts.";
 
 function commentSearchOutput(result: object): z.output<typeof youtubeCommentSearchOutputSchema> {
-  return youtubeCommentSearchOutputSchema.parse({ ...result, absence_inference_permitted: false });
+  return youtubeCommentSearchOutputSchema.parse({ ...result, absence_inference_permitted: false,
+    comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE });
 }
 
 const READ_ONLY_ANNOTATIONS: ToolAnnotations = {
@@ -2326,10 +2328,10 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
         return withResearchReceipt(youtubeToolResult(
           `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
-            commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+            " " + VIDEO_PEOPLE_GUIDANCE + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
               // A comment-read receipt signs the number returned, not the completeness of the corpus.
               ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
-          result
+          { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE }
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
         const result = youtubeCommentsFailure();
@@ -2360,7 +2362,7 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
         return withResearchReceipt(youtubeToolResult(
           `YouTube targeted comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}. ${COMMENT_SEARCH_NON_EVIDENCE}` +
-            commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+            " " + VIDEO_PEOPLE_GUIDANCE + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
               // A query-bounded search reads only the comments it matched (the review of W55's first build).
               ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           commentSearchOutput(result)
@@ -2399,7 +2401,8 @@ function defineResearchOperations(
         result = youtubeCommunityAuditFailure(input);
         failed = true;
       }
-      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${communityResearchReminder}`}`;
+      if (!failed) result = { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE };
+      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${communityResearchReminder} ${VIDEO_PEOPLE_GUIDANCE}`}`;
       // The Custom GPT Action bounds the full audit itself.
       if (isActionCall(extra)) return youtubeToolResult(summary, result);
       // An incomplete audit still signs what it found and the searches a limit
@@ -2550,7 +2553,7 @@ function defineResearchOperations(
       const reminders = !usable ? "" : ` ${communityResearchReminder}` +
         (result.records_retrieved_cumulative > 0 ? ` ${VIDEO_COMMENT_MAP_REMINDER}` : "");
       const retrievedLine = `YouTube video audit retrieved ${result.records_retrieved_cumulative} record(s) cumulatively; this video's comments lock ${result.receipt.synthesis_lock} (this video only).`;
-      const summary = `${retrievedLine}${reminders}`;
+      const summary = `${retrievedLine}${reminders} ${VIDEO_PEOPLE_GUIDANCE}`;
       // The Custom GPT Action bounds the full audit itself.
       if (actionCall) return youtubeToolResult(summary + targetedCommentText(result), result);
       const complete = result.receipt.completion_state !== "incomplete";
@@ -2597,7 +2600,7 @@ function defineResearchOperations(
         const all = shown >= result.records_retrieved_cumulative && result.receipt.synthesis_lock === "pass" &&
           result.receipt.chain_started_at_first_page && result.receipt.top_level_pagination_exhausted &&
           result.receipt.replies_reconciled && !result.continuation_recommended;
-        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
+        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${VIDEO_PEOPLE_GUIDANCE} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
           videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
           : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text + targetedCommentText(view), view), legacyReceipt ? receiptFor({
