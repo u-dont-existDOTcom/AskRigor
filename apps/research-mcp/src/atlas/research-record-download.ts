@@ -1,6 +1,7 @@
 import { createHash, type Hash } from "node:crypto";
 import { FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, type ResearchRecordNotice, type ResearchRecordStep } from "@askrigor/evidence-repository";
 
+import { recordReceiptCandidates } from "../research-record-receipts.js";
 import { readableResearchStep, type ReadableResearchStep } from "./research-record-result-view.js";
 import { REGISTRATION_TIME_ORDER, registrationQuestion, renderResearchRecordStep } from "./research-record-reconstruction.js";
 
@@ -106,6 +107,7 @@ export function verifyResearchRecordDownload(value: unknown): asserts value is R
 }
 
 export const RESEARCH_RECORD_DATA_HEADING = "\nComplete data (JSON)\n\n";
+const fingerprint = (s: string) => createHash("sha256").update(s).digest("hex");
 const attachmentTitle = "AskRigor research record\n";
 
 /** Read the same snapshot twice, with one batch in memory. Do not close the attachment if either pass changes. */
@@ -129,6 +131,10 @@ export async function* researchRecordAttachment(research: string, stepCount: num
     }
     yield write("\n");
   }
+  // This download is already scoped by the account reader. Never associate calls across the
+  // account timeline or an ungrouped export. Hold no result bodies or earlier drafts here.
+  const single = research !== "all" && research !== "ungrouped";
+  let pending: { at: number; open: number; submitted: Set<string> | undefined; later: number[] } | undefined;
   const readableDigest = createResearchRecordDigest(research, stepCount, notices, timeline);
   let count = 0;
   for await (const step of read()) {
@@ -141,14 +147,43 @@ export async function* researchRecordAttachment(research: string, stepCount: num
         continue;
       }
     }
-    addResearchRecordStep(readableDigest, readableResearchStep(step));
+    const view = readableResearchStep(step);
+    addResearchRecordStep(readableDigest, view);
     yield write(renderResearchRecordStep(step, ++count));
+    if (!single) continue;
+    const reply = view.result as { structuredContent?: { status?: unknown; next_steps?: unknown } } | null;
+    const body = reply?.structuredContent;
+    if (step.tool === "finalize_research") {
+      // A cut, interrupted, stopped or superseding check cannot invite replaying the earlier one.
+      pending = undefined;
+      if (step.cut || step.outcome === "interrupted" || body?.status !== "not_ready" ||
+          !Array.isArray(body.next_steps) || !body.next_steps.length) continue;
+      const receipts = (step.arguments as { receipts?: unknown } | null)?.receipts;
+      const submitted = Array.isArray(receipts) && receipts.length <= 300 && receipts.every(r => typeof r === "string")
+        ? new Set(receipts.map(r => fingerprint(r.trim()))) : undefined;
+      pending = { at: count, open: body.next_steps.length, later: [], submitted };
+    } else if (pending && pending.later.length < 16 && !step.cut && step.outcome !== "interrupted" &&
+        view.resultOmitted === undefined && step.tool !== "manage_research_access") {
+      // Only an issued receipt field can give a candidate. Chronology cannot establish its relevance.
+      const submitted = pending.submitted;
+      if (submitted && recordReceiptCandidates(view.result).some(receipt => !submitted.has(fingerprint(receipt)))) {
+        pending.later.push(count);
+      }
+    }
   }
   if (count !== stepCount || (timeline && dividers.length !== registrationIds.size)) {
     throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
   }
   if (timeline) readableDigest.update(JSON.stringify(dividers)).update("\n");
 
+  if (pending) {
+    yield write("Resume a check from this record\n" +
+      `Step ${pending.at} returned not_ready with ${pending.open} open ${pending.open === 1 ? "step" : "steps"}. ` +
+      "See its arguments, next_steps and notes in the complete data. Check later corrections before using the draft.\n" +
+      (pending.later.length ? `Later steps with a receipt absent from that submission: ${pending.later.join(", ")}. ` +
+        "Up to 16 are shown. Check relevance and validity before including any of them.\n" : "") +
+      "Respect saving-off choices. Never repeat an unconfirmed save. A new turn cannot reuse a previous turn’s round_token.\n\n");
+  }
   yield write(RESEARCH_RECORD_DATA_HEADING);
   let dataBytes = 0;
   const data = (text: string) => { dataBytes += Buffer.byteLength(text); return write(text); };

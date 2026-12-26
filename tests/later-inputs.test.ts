@@ -14,6 +14,7 @@ import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
 import { CARD } from "./helpers/findings-fixtures.js";
+import { saveResearchFindingsInputSchema } from "../apps/research-mcp/src/findings/contracts.js";
 
 const body = (result: { content: unknown }) => JSON.parse((result.content as { text: string }[])[0]!.text);
 const text = (result: { content: unknown }) => {
@@ -585,6 +586,48 @@ describe("later_inputs (owner answer 189a)", () => {
     expect(invalid.isError).toBe(true);
     expect(text(invalid)).toContain("later_inputs.safety_question");
     expect(parseFinalizeResearchInput({ ...top, safety_question: false, future_probe: "too long for the registered schema" }).success).toBe(false);
+  });
+
+  it.each(["mcp", "claude"] as const)("returns a safe interrupted save correction on %s", async (surface) => {
+    await connected(frozenSurfaceServer(surface), async (client) => {
+      const name = "save_research_findings";
+      const published = (await client.listTools()).tools.find((tool) => tool.name === name)!.inputSchema;
+      expect(published.required).toContain("finalization_receipt");
+      for (const fields of [{}, { finalization_receipt: "  " }, { finalization_receipt: { privateMarker: 1 } },
+        { finalization_receipt: "privateMarker".repeat(3000) }]) {
+        const response = await client.callTool({ name, arguments: {
+          ...fields, user_consent: "yes_to_this_save", later_inputs: { findings_card: CARD },
+        } });
+        expect(response.isError).toBe(true);
+        expect(response.structuredContent).toMatchObject({ status: "card_not_checked", retryable: false,
+          reason_code: "invalid_request", recovery_guidance: expect.stringContaining("Recover the valid finalization_receipt") });
+        const error = body(response).error;
+        expect(error.code).toBe("invalid_input");
+        for (const phrase of ["finalization_receipt", "already succeeded", "unconfirmed", "from this run", "not_ready",
+          "next_steps", "resubmit finalize_research", "earlier valid receipts", "new ones", "stopped",
+          "round_token only within the same turn", "saving enabled", "do not retry this turn", "full_research_next",
+          "Do not repeat an unchanged pass in the same turn just to obtain another receipt", "Keep any findings_save off choice",
+          "On a later authorized save request", "Recover the valid finalization_receipt"]) {
+          expect(error.message).toContain(phrase);
+        }
+        expect(JSON.stringify(response)).not.toContain("privateMarker");
+        expect(JSON.stringify(response)).not.toContain(CARD.question);
+        expect(error.message).not.toMatch(/Lengthen|Shorten/);
+      }
+    });
+  });
+
+  it("keeps a malformed receipt out of the save handler and never supplies consent", async () => {
+    const handler = vi.fn(async () => ({ content: [] }));
+    const save = withLaterInputs("save_research_findings", saveResearchFindingsInputSchema, handler);
+    const refused = await save.execute({ findings_card: CARD, privateMarker: 123 });
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toContain("user_consent");
+    expect(JSON.stringify(refused)).not.toMatch(/yes_to_this_save|resubmit finalize_research|privateMarker/);
+    const missing = await save.execute({ user_consent: "yes_to_this_save", findings_card: {} });
+    expect(text(missing)).toContain("finalization_receipt");
+    expect(text(missing)).toContain("findings_card.question");
+    expect(handler).not.toHaveBeenCalled();
   });
 
   // Owner answer 219b: the findings card's newer form, whose findings each declare whether they draw on YouTube
