@@ -697,9 +697,10 @@ describe("W57 ordinary readings of tag lists", () => {
     expect(index.entries.every(entry=>entry.tagNames===undefined)).toBe(true);
   });
 
-  it("W57 compares current taken-off names and reviewer dates, without a tag-only rereading",async()=>{
-    const {publications,person,numbers,now}=await scenario([["name",4601,PLANTED,null],["clear",4602,TRIAL,null]]);
-    const tags=[{name:"Invented Zentaro method",other_names:["Inventedalias"]}];
+  it.each(["invented zentaro", "zo", "李安"])("compares current taken-off name %s and reviewer dates, without a tag-only rereading",async(foldedName)=>{
+    const sentence = foldedName === "invented zentaro" ? PLANTED : PLANTED.replace("Zentaro", `Zentaro (${foldedName})`);
+    const {publications,person,numbers,now}=await scenario([["name",4601,sentence,null],["clear",4602,TRIAL,null]]);
+    const tags=[{name:`${foldedName} method`,other_names:["Inventedalias"]}];
     let correctedAt:string|null=null;
     const source=new InMemoryAtlasPageSource({publications,personClaims:{since:MARK_SINCE,store:person},
       topicTags:()=>[{itemNumber:numbers.clear!,topicTags:tags,correctedAt}]});
@@ -714,8 +715,8 @@ describe("W57 ordinary readings of tag lists", () => {
     const original=(await loadAtlasFinding(source,numbers.name!))!.finding.personClaims!;
     const at=now().toISOString();
     expect((await person.submitDispute({idempotencyKey:"W57-removal-000001",publicationNumber:numbers.name!,
-      sentenceKey:personSentenceKey(PLANTED),kind:"wrong",wanted:"taken_off",legal:false,addressKey:"f".repeat(64),
-      foldedNames:["invented zentaro"],contextKeys:[],sentence:PLANTED,whatIsWrong:"Synthetic",sourceLink:null,email:null,at,
+      sentenceKey:personSentenceKey(sentence),kind:"wrong",wanted:"taken_off",legal:false,addressKey:"f".repeat(64),
+      foldedNames:[foldedName],contextKeys:[],sentence,whatIsWrong:"Synthetic",sourceLink:null,email:null,at,
       readingDigest:original.readingDigest,contentDigest:original.contentDigest})).outcome).toBe("taken_off");
     expect(await search()).toBe(0);
     correctedAt=at;

@@ -1384,8 +1384,8 @@ async function projectedTopicTags(reads:AtlasPageReads): Promise<Map<string,Proj
     const tags = corrected ? declaration : reading?.tagReading?.label === "none" ? exactTags(reading.tagReading.tags) : undefined;
     if (!tags?.length || (!corrected && reading?.digest == null)) continue;
     const folded = tags.flatMap(namesOf).map(name=>name.folded);
-    if (memory.some(removal => removal.foldedNames.some(name => name.length >= 4 &&
-      folded.some(candidate=>candidate.includes(name))) &&
+    if (memory.some(removal => removal.foldedNames.some(name =>
+      folded.some(candidate=>foldedPersonNameMatches(candidate, name))) &&
       (!corrected || removal.changedAt === undefined || Date.parse(row.correctedAt!) <= Date.parse(removal.changedAt)))) continue;
     map.set(row.itemNumber,corrected ? {tags} : {tags,digest:reading!.digest!});
   }
