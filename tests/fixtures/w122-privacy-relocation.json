@@ -1749,11 +1749,11 @@
     {
       "id": "42.1.5",
       "old": "It is never published, and only AskRigor’s owner reads it, to make test cases and fixes.",
-      "new": "It is never published, and only AskRigor’s owner reads it, to make test cases and fixes.",
+      "new": "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "section": "shared-answer",
       "paragraph": 2,
       "unit": 2,
-      "changed": false,
+      "changed": true,
       "offset": 698
     },
     {
@@ -1764,7 +1764,7 @@
       "paragraph": 2,
       "unit": 3,
       "changed": false,
-      "offset": 787
+      "offset": 960
     },
     {
       "id": "42.1.7",
@@ -1774,7 +1774,7 @@
       "paragraph": 2,
       "unit": 4,
       "changed": false,
-      "offset": 906
+      "offset": 1079
     },
     {
       "id": "49.1.1",

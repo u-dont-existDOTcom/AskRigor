@@ -833,8 +833,11 @@ of a question or an answer is kept by default.
   account key; never written, and lost on restart.
 - **Who can read it:** only the owner's `review_research_contribution` (the `cases:review` login and the exact
   owner-subject allowlist): `list_shared_answers` (times, versions and sizes, without text), `read_shared_answer`
-  (one copy, decrypted) and `delete_shared_answer` (by ID). No route, page, catalog or Atlas shows a shared answer,
-  and it is used only to make regression cases and fixes.
+  (one copy, decrypted) and `delete_shared_answer` (by ID). No public route, page, catalog or Atlas shows a shared answer.
+  The owner opens a copy through an AI app such as Claude or ChatGPT to make regression cases and fixes; the AI app
+  receives and processes the decrypted text, and what was opened can remain in that chat after AskRigor deletes
+  its own copy. The owner-only opening rule, encrypted storage and deletion controls are unchanged. The person's
+  confirmation notice and share receipt explicitly disclose this processing and possible chat retention.
 - **Retention and deletion:** 90 days. Expired copies are deleted when the server starts, every hour while it runs,
   and at every share, list, read or delete. The person deletes a copy sooner with `manage_research_access` action
   `delete_shared_answer` and `later_inputs.shareCode`; the owner deletes one by ID. Deleting removes the file.

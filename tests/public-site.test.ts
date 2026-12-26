@@ -761,7 +761,7 @@ describe("AskRigor public site", () => {
   });
 
   // Owner answer 200a (2026-10-30): a de-identified copy, sent only on the person's confirmation, kept apart from the
-  // account, read only by the owner, deleted after 90 days or sooner with its code.
+  // account, opened only by the owner through an AI app, deleted after 90 days or sooner with its code.
   it("says how a shared question and answer is sent, kept and deleted", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
@@ -769,7 +769,7 @@ describe("AskRigor public site", () => {
       "Nothing is sent unless you say yes and then confirm the exact copy the AI shows you.",
       "AskRigor’s server checks it only for contact details and access tokens, not that it is de-identified, so read it before you confirm.",
       "apart from your account: it does not store which account sent it.",
-      "It is never published, and only AskRigor’s owner reads it, to make test cases and fixes.",
+      "It is never published. Only AskRigor's owner can open it, to make test cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.",
       "It is deleted after 90 days, or sooner when you ask AskRigor to delete it with the code it gives you when you send it.",
       "To delete a shared question and answer sooner, ask AskRigor to delete it with the code it gave you when you sent it",
     ]) expect(privacy).toContain(fragment);
