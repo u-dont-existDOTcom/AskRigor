@@ -230,6 +230,41 @@ export function verifyArticleIdentity(
   }) && supporting ? "title_match" : undefined;
 }
 
+/** Explanation only. The admission decision remains verifyArticleIdentity's, including its early metadata vetoes. */
+export function articleIdentityDiagnostic(identity: FrozenArticleIdentity, text: string, ownTitle?: string,
+  options: { pdf?: boolean; citation_doi?: string } = {}): string {
+  const front = articleIdentityFront(text, options.pdf);
+  const compact = compactIdentityText(front);
+  const normalized = ` ${normalizeIdentityText(front)} `;
+  const seen: Record<"matched" | "differed" | "not found", string[]> = { matched: [], differed: [], "not found": [] };
+  const note = (field: string, supplied: boolean, match: boolean, different = false) => {
+    if (supplied) seen[match ? "matched" : different ? "differed" : "not found"].push(field);
+  };
+  const doi = identity.doi;
+  const declared = declaredArticleDoi(text, options);
+  const escaped = doi?.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const doiMatch = doi !== undefined && (options.citation_doi !== undefined
+    ? declared === doi.toLowerCase()
+    : new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase()));
+  note("doi", doi !== undefined, doiMatch, declared !== undefined);
+  const pii = compactIdentityText(identity.pii ?? "");
+  note("pii", identity.pii !== undefined, pii.length >= 10 && compact.includes(pii), /^\s*pii[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
+  const titles = titleVariants(identity.title, ...(identity.title_variants ?? []));
+  const titleMatch = titles.some((title) => ownTitle !== undefined
+    ? compactIdentityText(ownTitle) === compactIdentityText(title)
+    : compactIdentityText(title).length >= 24 && compact.includes(compactIdentityText(title)));
+  note("title", titles.length > 0, titleMatch, Boolean(ownTitle?.trim()));
+  const author = identity.first_author?.split(",")[0]?.trim().split(/\s+/u).filter(Boolean) ?? [];
+  if (author.length > 1 && /^(?:\p{Lu}\.?){1,5}$/u.test(author.at(-1)!)) author.pop();
+  note("first_author", identity.first_author !== undefined,
+    author.length > 0 && normalized.includes(` ${normalizeIdentityText(author.join(" "))} `), /^\s*(?:first.author|author)[^\S\r\n]*:[^\S\r\n]*\S/imu.test(front));
+  note("year", identity.year !== undefined, identity.year !== undefined && normalized.includes(` ${identity.year} `), /^\s*(?:publication.year|year)[^\S\r\n]*:[^\S\r\n]*\d{4}/imu.test(front));
+  const area = options.pdf ? "PDF pages 1–2 before references" : "page front before body/references (up to 8,000 characters) and its title/DOI metadata";
+  const title = ownTitle === undefined ? "" : ` page text (own title): ${JSON.stringify(Array.from(ownTitle.replace(/[\p{Cc}\p{Cf}]/gu, " ")).slice(0, 200).join(""))}.`;
+  return `Identity checks in ${area}: matched: ${seen.matched.join(", ") || "none"}; differed: ${seen.differed.join(", ") || "none"}; not found: ${seen["not found"].join(", ") || "none"}.${title} ` +
+    "If you have a correctly identified public copy, send it as candidate_urls or candidate_texts to acquire_open_full_text; otherwise say its identity could not be verified.";
+}
+
 // PDFs supply pages one and two, up to references. Other formats use the front area.
 function articleIdentityFront(text: string, pdf = false): string {
   const area = pdf ? text : text.slice(0, 8_000);

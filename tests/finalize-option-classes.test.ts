@@ -87,7 +87,7 @@ const unsigned = (index: number, optionClass: string) => `option_classes[${index
 const leftOut = (caveat: string) => "The answer leaves out this caveat; include each as its own sentence, as written " +
   "(a link's text may change), or, in an answer not in English, in the answer's language with the same links, given " +
   `in caveat_renderings: "${caveat}"`;
-const NO_DRAFT = "The final check needs usable answer_draft: answer_draft is the answer to check; research_target is the question the research answered.";
+const NO_DRAFT = "The final check needs usable answer_draft: answer_draft is the actual answer to check (nonblank text, up to 60,000 characters). Fix the named fields and call finalize_research again.";
 const FIRST_PASS: Partial<FinalizeResearchInput> = {
   research_depth: "first_pass", another_pass_estimate: "about 20 minutes and 10 literature searches",
   open_leads: [

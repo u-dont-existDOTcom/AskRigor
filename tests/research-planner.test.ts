@@ -1606,6 +1606,20 @@ describe("the planning call's signed go-on menu (owner answer 304a)", () => {
       expect(result.structuredContent!.researchMenu).not.toHaveProperty("went_on_as_asked");
     });
 
+  it("W74 case 4 contract: a transient account read failure gives the same caller a way on", async () => {
+    const { call, data, service } = await session();
+    const request = { action: "plan_research", later_inputs: data.planned_later_inputs };
+    const active = vi.spyOn(service, "activeAccount").mockRejectedValueOnce(new Error("fixture: temporary store failure"));
+    const refused = await call(request);
+    active.mockRestore();
+    expect(refused.structuredContent).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    console.log("W74 plan generic bytes", Buffer.byteLength(JSON.stringify(refused)));
+    expect(words(refused)).toContain("plan_research");
+    expect(words(refused)).toContain("try again");
+    const corrected = await call(request);
+    expect(corrected.structuredContent).toMatchObject({ ok: true });
+  });
+
   it("keeps a signed mark through a refused menu and goes on when its correction is returned unchanged", async () => {
     const { call, data } = await session();
     const menu = data.planned_later_inputs.researchMenu;
@@ -3157,6 +3171,27 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W74 case 3: signs the exact supplied source identifier and carries it on repeat", async () => {
+    const { call } = await fixture("dev");
+    const source = "https://example.org/working-paper";
+    const id = createHash("sha256").update(source).digest("hex");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      source_first: "supplied", source_first_id: source,
+    } });
+    expect(verifyResearchReceipt(from(first), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied", source_first_id: id },
+    });
+    expect(from(first)).not.toContain(source);
+    const repeat = await call({ ...lookupRegistration, later_inputs: { source_first_receipt: from(first) } });
+    expect(verifyResearchReceipt(from(repeat), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_first_id: id },
+    });
+    const absent = await call({ ...lookupRegistration, later_inputs: { source_first: "supplied",
+      source_first_id: "<source identifier>" } });
+    const read = verifyResearchReceipt(from(absent), { secret: SECRET });
+    expect(read.ok && read.claims.source_first_id).toBeUndefined();
+  });
+
   it("W62a step 1: signs explicit attachments and preserves the mark on a revised registration", async () => {
     const { call } = await fixture("dev");
     const first = await call({ ...lookupRegistration, later_inputs: {
@@ -3251,6 +3286,9 @@ describe("the development trial for planning in the caller", () => {
         const refused = await call({ action: "plan_research", later_inputs: { ...later, source_first } }, "auth0|person");
         expect(refused.isError, words(refused)).toBe(true);
         expect(refused.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: expect.stringContaining(right) } });
+        const copied = await call({ action: "plan_research", later_inputs: refused.structuredContent!.corrected_later_inputs },
+          "auth0|person");
+        expect(copied.isError, words(copied)).toBe(true);
       }
       const accepted = await call({ action: "plan_research", later_inputs: { ...later, source_first: right } }, "auth0|person");
       expect(accepted.isError, words(accepted)).not.toBe(true);

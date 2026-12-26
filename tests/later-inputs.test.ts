@@ -313,7 +313,7 @@ describe("later_inputs (owner answer 189a)", () => {
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
           : operation.name === "validate_review_method_audit" ? ["audit", "review_decision_map", "findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
-            : operation.name === "manage_research_access" ? ["source_first", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
+            : operation.name === "manage_research_access" ? ["source_first", "source_first_id", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
               "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",
@@ -583,7 +583,7 @@ describe("later_inputs (owner answer 189a)", () => {
     for (const input of [{ ...base, findings_card: card }, { ...base, later_inputs: { findings_card: card } }]) {
       const result = await save.execute(input, {} as never);
       // The input is accepted; this test server has no findings library open.
-      expect(text(result)).toBe("Not saved: AskRigor's findings library is not open yet.");
+      expect(text(result)).toBe("Not saved: AskRigor's findings library is not open yet. field: none; keep the answer; do not retry until it opens.");
     }
     const twice = await save.execute({ ...base, findings_card: card, later_inputs: { findings_card: card } }, {} as never);
     expect(twice.isError).toBe(true);

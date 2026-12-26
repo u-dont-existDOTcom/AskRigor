@@ -1578,7 +1578,7 @@ describe("finalize_research gate", () => {
     const withoutDraft = finalizeResearchRaw(request, options);
     expect(withoutDraft).toMatchObject({ status: "not_ready", answer_checked: false });
     expect(withoutDraft.next_steps.filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
-      "The final check needs usable answer_draft: answer_draft is the answer to check; research_target is the question the research answered."
+      "The final check needs usable answer_draft: answer_draft is the actual answer to check (nonblank text, up to 60,000 characters). Fix the named fields and call finalize_research again."
     ]);
     expect(withoutDraft.finalization_receipt).toBeUndefined();
 

@@ -1,3 +1,4 @@
+import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
@@ -6,7 +7,7 @@ import {
 } from "./health-declaration.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
+  balanceFormNotes, balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -1393,9 +1394,18 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
 
 function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
-  const message = fields.length === 0
-    ? "The final check needs a call object with answer_draft and research_target."
-    : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`;
+  const explanations: Readonly<Record<string, string>> = {
+    answer_draft: "answer_draft is the actual answer to check (nonblank text, up to 60,000 characters)",
+    research_target: "research_target is the question the research answered (nonblank text, up to 5,000 characters)",
+  };
+  const message = options.legacyMalformedInput === true
+    ? fields.length === 0
+      ? "The final check needs a call object with answer_draft and research_target."
+      : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`
+    : fields.length === 0
+    ? "The final check needs a call object: answer_draft is the actual answer to check; research_target is the question the research answered. Send them in a finalize_research call object."
+    : `The final check needs usable ${fields.join(" and ")}: ${fields.map((field) =>
+      Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`;
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
@@ -1983,6 +1993,8 @@ export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchem
 
 export interface FinalizeResearchOptions {
   secret: string | undefined;
+  /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
+  legacyMalformedInput?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
    * Owner answer 310a (15 Nov 2026): the call's caller makes the check's AI readings (the review of the draft, the
@@ -3488,6 +3500,11 @@ export function finalizeResearch(
   // The displayed blocks (paragraphs, list items, headings), where a declared quote is looked up.
   const shownBlocks = input.answer_draft === undefined ? [] : displayedProse(input.answer_draft);
   const shownProse = shownBlocks.map(visibleText).join("\n");
+  // The latest signed registration for this account and target is the only authority for this advice.
+  const suppliedRegistration = options.plainAnswer === undefined ? undefined : verified
+    .filter(({ kind, claims }) => kind === "plain_answer" && claims.acct === options.plainAnswer!.account &&
+      claims.target === targetDigest)
+    .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index).at(-1);
   for (const [index, source] of input.key_sources.entries()) {
     const { id, pubmedDoi, ids, linkIds, linkPages } = keyLinks[index]!;
     const threadRead = threadReadHere(source.id);
@@ -3496,7 +3513,13 @@ export function finalizeResearch(
     const sourceReceipts = paperReceipts(keyLinks[index]!);
     if (sourceReceipts.length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
-      addBlockingStep("source_provenance", "research", joinRules(joinRules(rule`Key source ${source.id} has no receipt showing it was found or looked up in this research: pass its search-result, record, full-text, audit, lead, route-failure or forum-thread research_receipt `, "(resolve_doi looks up a DOI, fetch_pubmed_record a PMID, read_forum_thread reads a forum thread). A source no AskRigor tool can look up, such as a page "), "without a DOI that only your own search found, is not a key source: leave it out of key_sources, and say in the answer that AskRigor did not look it up."));
+      const digest = sourceFirstIdDigest(source.id);
+      const named = digest !== undefined && suppliedRegistration?.claims.source_before === "supplied" &&
+        suppliedRegistration.claims.source_first_id === digest;
+      addBlockingStep("source_provenance", "research", joinRules(joinRules(rule`Key source ${source.id} has no receipt showing it was found or looked up in this research: pass its search-result, record, full-text, audit, lead, route-failure or forum-thread research_receipt `,
+        "(resolve_doi looks up a DOI, fetch_pubmed_record a PMID, read_forum_thread reads a forum thread). "), named
+        ? "If no AskRigor route exists for this source the person asked you to read, say AskRigor could not verify it here. Ask for an accessible copy or pasted text if needed; read it through your own tools if possible and tell the person what was actually read, separately from checked sources. Identify it exactly; do not substitute another source or invent a receipt. If no AskRigor route exists, leave it out of key_sources."
+        : "A source no AskRigor tool can look up, such as a page without a DOI that only your own search found, is not a key source: leave it out of key_sources, and say in the answer that AskRigor did not look it up."));
     }
     const audited = sourceReceipts.some(({ kind }) => kind === "study_audit" || kind === "review_audit");
     // Every audit was of a copy the AI found, which AskRigor didn't fetch itself, as the Atlas reads a card's sources.
@@ -6045,12 +6068,9 @@ export function balanceLimits(declaration: unknown,
   keys: readonly { id: string; read_depth?: string | undefined }[],
   readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
 ): { limits: string[]; notes: string[] } {
-  if (declaration === undefined) return { limits: [], notes: ["Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable."] };
+  if (declaration === undefined) return { limits: [], notes: balanceFormNotes() };
   const parsed = balanceSchema.safeParse(declaration);
-  if (!parsed.success) {
-    const path = parsed.error.issues[0]?.path ?? [];
-    return { limits: [], notes: [`Check later_inputs.balance${path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("")}: invalid declaration.`] };
-  }
+  if (!parsed.success) return { limits: [], notes: balanceFormNotes(parsed.error.issues) };
   const balance = parsed.data;
   if (!balance.applies) return { limits: [`The AI declared that this rule does not apply: ${balance.reason}.`], notes: [] };
   const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
