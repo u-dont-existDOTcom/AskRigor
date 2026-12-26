@@ -90,7 +90,7 @@ describe("durable research record capture", () => {
       .toMatchObject({ arguments: { receipts: [token] }, result: { structuredContent: { reading_summary: { bylines: [cue] } } } });
   });
 
-  it("keeps every result field and scrubs credentials and the raw conversation hint from all columns", async () => {
+  it("keeps ordinary result fields, protects the plain-answer receipt and scrubs credentials and the raw conversation hint from all columns", async () => {
     const entries: ResearchRecordEntry[] = [];
     const store = { preference: async () => true, append: async (row: ResearchRecordEntry) => { entries.push(row); return true; },
       noteFailure: vi.fn() };
@@ -112,9 +112,14 @@ describe("durable research record capture", () => {
     const row = entries[0]!;
     for (const privateValue of [subject, clientId, bearer, hint]) expect(JSON.stringify(row)).not.toContain(privateValue);
     expect(row.grouping?.question).toBe(Array(4).fill("[auth omitted]").join(" "));
+    // This fixture gives capture no storage fingerprint key. The signed registration
+    // remains usable for live grouping, but neither stored representation keeps it.
+    const protectedContent = { ...structuredContent, research_receipt: { omitted: "youtube_input",
+      kind: "youtube_receipt", reason: "fingerprint_key_unavailable" },
+      research_record_guidance: notice, research_record_id: researchId };
     expect(row.result).toMatchObject({ _meta: { "[auth omitted]": "[auth omitted]" }, extension: { value: "[auth omitted]" },
-      structuredContent: { text: large, research_record_guidance: notice, research_record_id: researchId }, content: [
-        { text: notice }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: notice, research_record_id: researchId }) }] });
+      structuredContent: protectedContent, content: [{ text: notice }, { text: JSON.stringify(protectedContent) }] });
+    expect(JSON.stringify(row)).not.toContain(call.result.structuredContent.research_receipt);
   });
 
   it("saves scrubbed notes immediately on disconnect and supplies the actual later result under the same call ID", async () => {
