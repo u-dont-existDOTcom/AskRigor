@@ -2553,7 +2553,7 @@ function defineResearchOperations(
       if (result.next_call !== undefined) {
         const next = result.next_call;
         const words = "later_inputs" in next ? next.later_inputs.comment_search_words : next.comment_search_words;
-        const repeated = extra?.youtubeAuditWordsInLaterInputs === true
+        const repeated = (extra as ResearchOperationExtra | undefined)?.youtubeAuditWordsInLaterInputs === true
           ? { later_inputs: { comment_search_words: words } } : { comment_search_words: words };
         const run = (extra as ResearchOperationExtra | undefined)?.geminiRunForNextCall;
         result = { ...result, next_call: {
