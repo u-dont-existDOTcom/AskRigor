@@ -6,7 +6,7 @@ import {
   finalizeResearch, finalizeResearchOutputSchema, finalizeResearchPublishedOutputSchema
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
-  discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt
+  discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt, researchTargetDigest
 } from "../apps/research-mcp/src/research-receipts.js";
 import { repairPlan } from "../apps/research-mcp/src/finalization-repairs.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
@@ -185,6 +185,46 @@ describe("repairing a not_ready final check", () => {
       round_token: "last_valid_this_turn_if_any" });
   });
 
+  it("labels the new funding blocker at its own position and removes it when supplied", () => {
+    const { funding: _funding, ...unfunded } = source;
+    const blocked = check({ key_sources: [unfunded] });
+    expect(blocked.status).toBe("not_ready");
+    expect(blocked.repair_plan?.required).toEqual([{ action: "declare_study_funding", next_step_indexes: [0] }]);
+    expect(blocked.next_steps[0]).toContain("Give key_sources.funding for " + doi);
+    expect(check().repair_plan).toBeUndefined();
+  });
+
+  it("labels missing claim coverage as advisory, at the original note position only", () => {
+    const video = "Zx3_synth-1";
+    const receipt = issueResearchReceipt("youtube_video_claims", { video, mode: "claims", n: 1 }, { secret });
+    const fields = { receipts: [audit, receipt], safety_claims };
+    const blocked = check(fields);
+    const advisory = blocked.repair_plan?.advisory.find(({ action }) => action === "review_claim_coverage");
+    expect(advisory).toBeDefined();
+    for (const index of advisory!.note_indexes) expect(blocked.notes![index]).toContain("claim_coverage");
+    expect(blocked.repair_plan?.required.map(({ action }) => action)).toEqual(["assess_and_search_named_harms"]);
+    const covered = check({ ...fields, later_inputs: { ...base.later_inputs,
+      claim_coverage: [{ claim_id: video + "#1", status: "assessed" }] } });
+    expect(covered.repair_plan?.advisory.map(({ action }) => action)).not.toContain("review_claim_coverage");
+    expect(covered.next_steps).toEqual(blocked.next_steps);
+  });
+
+  it("labels the missing research coverage report only for the matching plan and account", () => {
+    const account = "synthetic-coverage-account";
+    const plan = issueResearchReceipt("research_coverage", {
+      acct: account, target: researchTargetDigest(base.research_target), plan: "a".repeat(16)
+    }, { secret });
+    const input = { ...base, receipts: [audit, plan], safety_claims };
+    const blocked = finalizeResearch(input, { secret, researchCoverageAccount: account });
+    const advisory = blocked.repair_plan?.advisory.find(({ action }) => action === "review_research_coverage");
+    expect(advisory).toBeDefined();
+    for (const index of advisory!.note_indexes) expect(blocked.notes![index]).toContain("research_coverage");
+    expect(blocked.repair_plan?.required.map(({ action }) => action)).toEqual(["assess_and_search_named_harms"]);
+    const other = finalizeResearch(input, { secret, researchCoverageAccount: "different-account" });
+    expect(other.repair_plan?.advisory.map(({ action }) => action)).not.toContain("review_research_coverage");
+    expect(other.next_steps).toEqual(blocked.next_steps);
+  });
+
   it("keeps the published tool list unchanged and gives text clients the same plan", async () => {
     expect(finalizeResearchPublishedOutputSchema.shape).not.toHaveProperty("repair_plan");
     expect(finalizeResearchOutputSchema.shape).toHaveProperty("repair_plan");
@@ -203,6 +243,7 @@ describe("repairing a not_ready final check", () => {
       const text = await finish(input, {});
       for (const result of [chat, text]) {
         expect(result.structuredContent?.repair_plan).toEqual(check({ later_inputs: malformed }).repair_plan);
+        expect(result.content[0]).toMatchObject({ text: expect.stringContaining(check({ later_inputs: malformed }).repair_plan!.guidance) });
         expect(result.content[0]).toMatchObject({ text: expect.stringContaining("For source_reading give later_inputs.source_reading entries {source, reading, quote}; copy quote from answer_draft.") });
       }
       expect(text.content).toContainEqual({ type: "text", text: JSON.stringify(text.structuredContent) });

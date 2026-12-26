@@ -30,7 +30,7 @@ const SAVE_RECOVERY_CAUTION =
 
 const RECOVER_INVALID_RECEIPT =
   "Recover the valid finalization_receipt for the exact checked card from this run and use it for save_research_findings. " +
-  "If none exists, resume the matching unfinished check on this account. Do not repeat an unchanged pass in the same turn just to obtain another receipt. " +
+  "If none exists and the matching check on this account is still open, resolve its next_steps and call finalize_research again. Do not repeat an unchanged pass in the same turn just to obtain another receipt. " +
   "On a later authorized save request, recheck the matching draft and card if necessary.";
 
 const RECOVER_RECEIPT: Record<"receipt_invalid" | "receipt_expired" | "card_not_in_receipt" | "card_changed", string> = {
@@ -50,7 +50,7 @@ export const FINDINGS_RECEIPT_RECOVERY = RECOVER_INVALID_RECEIPT + SAVE_RECOVERY
 const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {
   receipts_unavailable: "this AskRigor server cannot verify research receipts",
   receipt_invalid: "the finalization receipt is not valid",
-  receipt_expired: "the finalization receipt has expired, so run finalize_research again",
+  receipt_expired: "the finalization receipt has expired",
   card_not_in_receipt: "that finalize_research call did not check a findings card",
   card_changed: "the card is not the one finalize_research checked",
   public_value_missing: "the card does not say whom its findings would help, so check it again with finalize_research, " +
@@ -60,8 +60,8 @@ const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {
 
 const NOT_CHECKED_RECOVERY: Partial<Record<FindingsSaveReason, string>> = {
   receipts_unavailable: "field: none; this server cannot verify receipts. Keep the answer without saving; do not retry until verification is available.",
-  receipt_invalid: "finalization_receipt is invalid. Use the valid receipt from the check of this exact card, or call finalize_research again with the card; save only the newly checked card and its receipt.",
-  card_not_in_receipt: "findings_card was not checked by that receipt. Call finalize_research with findings_card and save only the checked card with its finalization_receipt.",
+  receipt_invalid: "finalization_receipt is invalid.",
+  card_not_in_receipt: "findings_card was not checked by that receipt.",
   invalid_request: "findings_card or finalization_receipt is invalid. Use the exact card and receipt from finalize_research and the person's consent; if that call still refuses, stop rather than repeating it.",
 };
 

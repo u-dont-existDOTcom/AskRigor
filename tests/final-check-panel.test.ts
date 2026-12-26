@@ -1432,6 +1432,56 @@ describe("evidence explorer switch and text fallback", () => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
   });
 
+  // W139: measure the complete registered-tool response, not an isolated projection. This
+  // fixture has precisely N missing funding declarations; every other declaration and receipt
+  // is identical between the exact PR base and the candidate. All operations are synthetic.
+  it.each([1, 3, 8])("W139 complete wire, %i open steps, and passing control", async (count) => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    const exactBase = configuredBase === "b9233fa3f8ad6e9655287d23ea1581f3ee3b60db";
+    const baseline = exactBase && mainRegister !== undefined
+      ? await connector("/mcp/claude", SAVED_SECRET, mainRegister) : undefined;
+    if (exactBase) expect(baseline).toBeDefined();
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const ids = Array.from({ length: count }, (_, i) => "10.1000/w139-" + (i + 1));
+    const key_sources = ids.map((id, i) => ({
+      id, status: "validated" as const, read_depth: "full_text_audited" as const,
+      funding: "not_checked" as const, answer_marker: "Study " + (i + 1)
+    }));
+    const complete = withSourceReading(fixture({
+      receipts: ids.map(doi => issueResearchReceipt("study_audit", { doi, content: "a".repeat(16) },
+        { secret: SAVED_SECRET })),
+      key_sources,
+      answer_draft: ids.map((id, i) => "[Study " + (i + 1) + "](https://doi.org/" + id + ").").join(" ") +
+        "\n\n" + communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
+    }), { check: { secret: SAVED_SECRET } });
+    const open = { ...complete, key_sources: key_sources.map(({ funding: _funding, ...source }) => source) };
+    const after = await runtime.finish(open);
+    const plan = after.structuredContent?.repair_plan as FinalizeResearchOutput["repair_plan"];
+    expect(after.structuredContent?.status).toBe("not_ready");
+    const steps = after.structuredContent?.next_steps as string[];
+    expect(steps).toHaveLength(count);
+    expect(plan?.required).toEqual([{ action: "declare_study_funding", next_step_indexes: ids.map((_, i) => i) }]);
+    ids.forEach((id, i) => expect(steps[i]).toContain("Give key_sources.funding for " + id));
+    expect(after.content[0]).toMatchObject({ type: "text", text: expect.stringContaining(plan!.guidance) });
+    expect(after.content).toContainEqual({ type: "text", text: JSON.stringify(after.structuredContent) });
+    const passing = await runtime.finish(complete);
+    expect(["ready", "ready_with_limits"]).toContain(passing.structuredContent?.status);
+    expect(passing.structuredContent?.repair_plan).toBeUndefined();
+    if (baseline !== undefined) {
+      const before = await baseline.finish(open);
+      expect(before.structuredContent?.status).toBe("not_ready");
+      expect(before.structuredContent?.next_steps).toEqual(steps);
+      const previousPassing = await baseline.finish(complete);
+      expect(JSON.stringify(passing)).toBe(JSON.stringify(previousPassing));
+      const size = (result: CallToolResult) => JSON.stringify(result).length;
+      console.log("W139_MEASUREMENT " + JSON.stringify({
+        surface: "/mcp/claude", open_steps: count, base: size(before), candidate: size(after),
+        added: size(after) - size(before), passing: size(passing), passing_base: size(previousPassing)
+      }));
+    }
+  });
+
   it.each(OFF_CASES)("returns the same wire result and provider inputs for saved $name", async ({ call }) => {
     const runtime = await connector("/mcp/claude", SAVED_SECRET);
     const baseline = mainRegister === undefined ? undefined : await connector("/mcp/claude", SAVED_SECRET, mainRegister);
