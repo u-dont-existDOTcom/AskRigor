@@ -120,9 +120,9 @@ export const ATLAS_READER_TEXT_LIMITS = {
   titleWords: 12,
   question: 160,
   howMuch: 452, // Five exact owner edits, 26 Dec: the longest needs 452 characters.
-  howSureWhy: 200,
+  howSureWhy: 450,
   sureOf: 100,
-  who: 200,
+  who: 260,
   studied: 260,
   means: 720,
   wouldChange: 300,
@@ -130,9 +130,10 @@ export const ATLAS_READER_TEXT_LIMITS = {
   moreUnder: 60,
   moreText: 450,
   moreCharacters: 2400,
+  visibleWordsWithMore: 300,
   numbersFrom: 6,
   checkedBy: 290,
-  howMuchLine: 130,
+  howMuchLine: 170,
   studyScale: 120,
   studyRows: 6,
   studyName: 40,
@@ -279,6 +280,11 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
   if (text.evidenceDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.evidenceDigest)) problems.push("evidenceDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
   problems.push(...moreProblems(text.more));
+  if (text.more !== undefined) {
+    const visible = [text.howMuchLine, text.howMuch, text.howSureWhy, text.means, text.who, text.studied];
+    const count = visible.reduce((sum, value) => sum + (typeof value === "string" ? words(value) : 0), 0);
+    if (count > limits.visibleWordsWithMore) problems.push(`visible text: more than ${limits.visibleWordsWithMore} words`);
+  }
   if (text.held !== undefined && (typeof text.held !== "string" || text.held.trim() === "")) problems.push("held: missing reason");
   if (text.counted !== undefined) {
     problems.push(...shownTextProblems("counted.singular", text.counted?.singular, 40));

@@ -154,6 +154,22 @@ describe("reader texts", () => {
     expect(problems([{ ...total[0]!, text: "x".repeat(361) }, ...total.slice(1)])).toContain("more: longer than 2400 characters together");
   });
 
+  it("W143 allows the six field limits and caps only folded summaries at 300 visible words", () => {
+    const fields = { howMuchLine: 170, howMuch: 452, howSureWhy: 450, means: 720, who: 260, studied: 260 } as const;
+    for (const [field, length] of Object.entries(fields)) {
+      expect(readerTextProblems({ ...READER, [field]: "x".repeat(length) })).toEqual([]);
+      expect(readerTextProblems({ ...READER, [field]: "x".repeat(length + 1) })).toContain(`${field}: longer than ${length} characters`);
+    }
+    const wordsOf = (count: number) => Array(count).fill("word").join(" ");
+    const atLimit = { ...READER, more: [{ under: "Other detail", text: wordsOf(80) }],
+      howMuchLine: wordsOf(30), howMuch: wordsOf(60), howSureWhy: wordsOf(55), means: wordsOf(85),
+      who: wordsOf(35), studied: wordsOf(35) };
+    expect(readerTextProblems(atLimit)).toEqual([]);
+    const excess = { ...atLimit, means: wordsOf(86) };
+    expect(readerTextProblems(excess)).toEqual(["visible text: more than 300 words"]);
+    expect(readerTextProblems({ ...excess, more: undefined })).toEqual([]);
+  });
+
   it("takes the sample as written, with a number in the title the how-much line gives", () => {
     expect(readerTextProblems(READER)).toEqual([]);
     expect(readerTextProblems({ ...READER, title: "3 in 100 zentarine users had a Velmor flare in a year" })).toEqual([]);
