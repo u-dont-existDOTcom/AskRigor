@@ -1064,6 +1064,16 @@ The review request can contain citations the current version does not show.
 Erasing the research behind a finding removes its record citations, including
 those in earlier recheck requests. Forgetting the original card is separate.
 
+A record citation checks whether the stated passage appeared in the material
+read; it does not certify that the passage supports the claim. The separate
+claim-source records for named-person sentences are bound to a publication,
+sentence and current evidence digest, subject to their own reviewer decisions,
+disputes, removals and expiry. A matched passage never creates one of those
+records or verifies the named-person claim. Record citation fields pass the
+same person-claim display check as the rest of the finding. A reader sees a
+warning if citation text was marked or omitted; the stored passage and its
+match are unchanged.
+
 Owner decisions Q9 to Q11 (2026-09-30): free AskRigor use is reciprocal, so what
 AskRigor learns from free research is saved. When `finalize_research` checks a
 free contributor account's answer, the server saves that answer's checked

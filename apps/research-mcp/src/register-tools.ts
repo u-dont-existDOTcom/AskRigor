@@ -389,6 +389,7 @@ import {
   FINALIZE_RESEARCH_CONTRACT,
   FINALIZE_RESEARCH_SHAPES_DESCRIPTION,
   finalizeResearch,
+  carryForwardGuidance,
   protocolNamesFrom,
   finalizeResearchConnectorInputSchema,
   finalizeResearchInputSchema,
@@ -4056,22 +4057,11 @@ function defineResearchOperations(
                 ? ""
                 : `; not saved: ${analyses.not_saved.map(({ reason, count }) => `${count} (${reason})`).join(", ")}`) +
               ".") +
-          (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`) +
-          (result.carry_forward === undefined
-            ? ""
-            // A retry can omit state too. Its new token cannot establish continuity with the previous check.
-            : checkedInput !== undefined && checkedInput.carried_state === undefined
-              ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
-                "carry_forward, pass the latest verified value as carried_state on the next permitted " +
-                "finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the " +
-                "state returned in this chat, never from another. A client carrying state between requests must verify " +
-                "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
-                "verified state and report that continuity could not be verified. " +
-                `If no earlier final check in this conversation returned carry_forward, use this value: ${result.carry_forward}`
-              : "\nAn AI in the same signed-in chat uses this value from this chat, never from another. " +
-                "A client carrying state between requests must verify the signed-in account and conversation match. " +
-                "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. " +
-                `Pass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
+          (result.carry_forward_note !== undefined
+            ? `\n${result.carry_forward_note}`
+            : result.carry_forward === undefined ? ""
+              : "\nThis call passed no carried_state. " + carryForwardGuidance("omitted")) +
+          (result.carry_forward === undefined ? "" : `\ncarry_forward: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov

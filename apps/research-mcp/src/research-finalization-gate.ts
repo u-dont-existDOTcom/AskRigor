@@ -2150,6 +2150,23 @@ interface VideoAudit {
   records: number;
 }
 
+// Both the structured note and the rendered result give the same choice of state.
+export function carryForwardGuidance(mode: "omitted" | "supplied" | "no_replacement"): string {
+  const provenance = "An AI in the same signed-in chat uses the state returned in this chat, never from another. " +
+    "A client carrying state between requests must verify the signed-in account and conversation match. " +
+    "If that provenance is uncertain, keep the last verified state and report that continuity could not be verified.";
+  if (mode === "omitted") return "If an earlier final check in this conversation returned " +
+    "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+    "finalize_research call, in this turn or a later one. " + provenance +
+    " If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.";
+  if (mode === "supplied") return provenance +
+    " If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state " +
+    "in this conversation's next permitted finalize_research call, in this turn or a later one.";
+  return provenance +
+    " No replacement state was returned. On the next permitted finalize_research call, pass the last verified state " +
+    "from this conversation if there is one; otherwise omit carried_state.";
+}
+
 export function finalizeResearch(
   request: unknown,
   options: FinalizeResearchOptions
@@ -5938,24 +5955,21 @@ export function finalizeResearch(
     caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: givenNotes,
     ...(previousOpen === undefined ? {} : { previousOpen })
   });
-  // The hosted request proves an account when signed in. Its signed state does not prove a conversation match.
-  // Keep this advisory apart from the answer's status and preserve the last good state on an invalid retry.
+  // A signature proves the state was issued by AskRigor, not its conversation provenance.
   const stateInputNote = carriedInvalid || parsed.droppedCarriedState
     ? "The supplied state did not verify."
     : input.carried_state !== undefined ? "The supplied state has a valid AskRigor signature."
     : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
-  if (stateInputNote !== undefined) {
-    output.carry_forward_note = stateInputNote +
-      " On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest " +
-      "matching check in this chat, never one from a different conversation. A client carrying state between " +
-      "requests must establish the signed-in account and conversation match. If that provenance is uncertain, " +
-      "say that continuity could not be verified and keep the last verified state. An answer check and a " +
-      "continuation check each report their own result.";
+  const hasReplacement = carry !== undefined && carry !== "too_large";
+  if (stateInputNote !== undefined || carry === "too_large") {
+    output.carry_forward_note = [
+      stateInputNote,
+      carry === "too_large" ? CARRIED_STATE_TOO_LARGE : undefined,
+      carryForwardGuidance(hasReplacement ? (input.carried_state === undefined ? "omitted" : "supplied") : "no_replacement"),
+      "An answer check and a continuation check each report their own result.",
+    ].filter(Boolean).join(" ");
   }
-  if (carry === "too_large") {
-    output.carry_forward_note = output.carry_forward_note === undefined ? CARRIED_STATE_TOO_LARGE
-      : `${output.carry_forward_note} ${CARRIED_STATE_TOO_LARGE}`;
-  } else if (carry !== undefined) Object.assign(output, carry);
+  if (hasReplacement) Object.assign(output, carry);
   // Codex's re-review of 17 Nov 2026, finding 7: the ledger's notes, given once every note of the call is, are given
   // once in a turn as the check's own are. settleFindingsLedger leaves out one an earlier check of this turn gave, and
   // gives the carried state again with the ledger's notes among those this turn has given.

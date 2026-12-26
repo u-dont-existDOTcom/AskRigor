@@ -1082,7 +1082,7 @@ describe("AskRigor MCP tools", () => {
         arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
       });
       expect(continuation.isError).not.toBe(true);
-      const continuity = "The supplied state has a valid AskRigor signature. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.";
+      const continuity = "The supplied state has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.";
       expect(continuation.structuredContent).toMatchObject({
         status: "ready_with_limits",
         carry_forward: expect.any(String),
@@ -1090,7 +1090,7 @@ describe("AskRigor MCP tools", () => {
       });
       const shown = continuation.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
       expect(shown).toContain(continuity);
-      expect(shown).toContain("Pass this as carried_state in this conversation's next finalize_research call, in this turn or a later one");
+      expect(shown).toContain("carry_forward: cs2~");
 
       // The server knows the canonical protocols' rule names, so an answer
       // that shows one goes back, as the option A rerun's did.

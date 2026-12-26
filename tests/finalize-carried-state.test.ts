@@ -40,7 +40,7 @@ describe("conversation state carried between final checks", () => {
     expect(previous.carry_forward).toBeDefined();
     const result = check({ carried_state: previous.carry_forward });
     expect(result.carry_forward_note).toBe(
-      "The supplied state has a valid AskRigor signature. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
+      "The supplied state has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.",
     );
     expect(result.status).toBe(previous.status);
     expect(result.next_steps).toEqual(previous.next_steps);
@@ -64,7 +64,7 @@ describe("conversation state carried between final checks", () => {
     expect(result.status).toMatch(/^ready/u);
     expect(result.next_steps).toEqual([]);
     expect(result.carry_forward_note).toBe(
-      "The supplied state did not verify. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
+      "The supplied state did not verify. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. No replacement state was returned. On the next permitted finalize_research call, pass the last verified state from this conversation if there is one; otherwise omit carried_state. An answer check and a continuation check each report their own result.",
     );
     expect(result.carry_forward).toBeUndefined();
   });
@@ -76,7 +76,7 @@ describe("conversation state carried between final checks", () => {
     const result = check({ round_token: previous.round_token });
     expect(result.status).toBe(previous.status);
     expect(result.carry_forward_note).toBe(
-      "This retry supplied no conversation state. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
+      "This retry supplied no conversation state. If an earlier final check in this conversation returned carry_forward, pass the latest verified value as carried_state on the next permitted finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here. An answer check and a continuation check each report their own result.",
     );
   });
 

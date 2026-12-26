@@ -41,7 +41,7 @@ describe("the optional list on a passing check", () => {
     for (const result of [check(input, false), check(input)]) {
       const { carry_forward_note, ...original } = result;
       expect(carry_forward_note).toBe(
-        "The supplied state has a valid AskRigor signature. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
+        "The supplied state has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.",
       );
       expect(JSON.stringify(original)).toBe(mainResult);
     }

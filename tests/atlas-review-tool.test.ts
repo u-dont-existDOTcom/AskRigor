@@ -272,6 +272,41 @@ function recordFixture(changes: { readText?: string; rereadText?: string } = {})
 }
 
 describe("Atlas record citations through private save, owner review and promotion", () => {
+  it.each([
+    { kind: "official_report", found: true }, { kind: "official_report", found: false },
+    { kind: "book", found: true }, { kind: "book", found: false },
+    { kind: "archival_record", found: true }, { kind: "archival_record", found: false },
+  ])("W97 whole $kind citation, matched=$found", async ({ kind, found }) => {
+    const { h, save, inspect, accept } = recordFixture(found
+      ? {} : { readText: "Cedar Register Archive.\nThe reading room opens later than the eastern wing." });
+    await expect(save({ kind })).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.structured.checks).toMatchObject({ sourceStatus: "passed", wouldBecome: found ? "checked" : "lead" });
+    const label = found ? "This checks whether the passage was present, not whether it supports the claim."
+      : "AskRigor did not find a whole-line or whole-sentence match on the page it read.";
+    expect(preview.text).toContain(label);
+    console.log("W97_WHOLE_REVIEW " + JSON.stringify({ kind, found, ...preview }));
+    expect(await h.publications!.inspect({})).toEqual([]);
+    await accept(preview.structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const version = h.canonical.snapshot().versions[0]!;
+    expect(version.content.research?.record_citations).toMatchObject([{ kind, evidence: { passage: found ? "found" : "not_found" } }]);
+    const [row] = await h.publications!.inspect({});
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const model = row === undefined ? undefined : await loadAtlasFinding(pages, row.publicationNumber);
+    if (!model) {
+      expect(found).toBe(false);
+      console.log("W97_PUBLIC_RECORD " + JSON.stringify({ kind, found, publicPage: false, record: version.content.research?.record_citations }));
+    } else {
+      const html = renderAtlasFinding(model);
+      const section = html.match(/<section aria-labelledby="record-citations">[\s\S]*?<\/section>/u)?.[0];
+      expect(section).toContain(label);
+      expect(section).toContain(RECORD_PASSAGE);
+      expect(section).toContain("Issuer and record identity unverified.");
+      console.log("W97_PUBLIC_RECORD " + JSON.stringify({ kind, found, section }));
+    }
+  });
+
   it("accepts a record-only finding after matching its passage and preserves the evidence of the read", async () => {
     const { h, reader, readReceipt, save, inspect, accept } = recordFixture();
     await expect(save()).resolves.toMatchObject({ status: "saved" });

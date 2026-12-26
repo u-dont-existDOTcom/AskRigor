@@ -99,7 +99,8 @@ export function atlasRecordEvidenceLabel({ evidence }: CheckedAtlasRecordCitatio
   switch (evidence.passage) {
     case "found":
       return "Passage found on the page AskRigor read. " +
-        (evidence.edition_as_stated_on_page ? "Edition or version as that page states it." : "Edition or version unverified.");
+        (evidence.edition_as_stated_on_page ? "Edition or version as that page states it." : "Edition or version unverified.") +
+        " This checks whether the passage was present, not whether it supports the claim.";
     case "not_found":
       return "Quoted by the researcher. AskRigor did not find a whole-line or whole-sentence match on the page it read. Edition or version unverified.";
     case "page_changed":
