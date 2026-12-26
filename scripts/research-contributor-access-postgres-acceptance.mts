@@ -1210,7 +1210,7 @@ async function verifyWithdrawalReceipt({ admin, restricted, store, service, revi
     const t = (await admin.query<{ t: Date }>("SELECT clock_timestamp()+interval '1 second' AS t")).rows[0]!.t;
     assert(await logs.record({ account_key: key(subject), received_at: t.toISOString(),
       duration_ms: 10, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered",
-      payload: "{}" }, subject === developer), "W169_FULL_LOG_CALL_NOT_STORED");
+      payload: '{"arguments":{"query":"synthetic"},"result":{"content":[],"structuredContent":{}}}' }, subject === developer), "W169_FULL_LOG_CALL_NOT_STORED");
   };
   const extraState = async (subject: string) => (await admin.query<{ full_log: number; paired: boolean; pending_pair: boolean;
     waiting: number; learning: boolean | null; keep_full_call_log: boolean | null; keep_research_record: boolean | null }>(
