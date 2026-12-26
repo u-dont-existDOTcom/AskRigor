@@ -64,6 +64,7 @@ import {
   ResearchContributionRejectedError,
   ResearchContributionReviewService,
   ResearchContributorAccessService,
+  researchAccountReference,
   atlasCommenterMarker,
   atlasCommenterTag,
   atlasCurrentLabels,
@@ -1121,7 +1122,7 @@ async function verifyWithdrawalReceipt({ admin, store, service, reviewService, c
   const vault = new SharedAnswerVault({ directory: join(root, "copies"), key: Buffer.alloc(32, 31) });
   const developer = "auth0|w169-developer";
   const handler = createManageResearchAccessHandler({ service,
-    devAccountKeys: () => new Set([service.accountKeyForSubject(developer)]),
+    devAccountKeys: () => new Set([researchAccountReference(service.accountKeyForSubject(developer))]),
     sharedAnswers: { vault, allow: () => true, versions: async () => ({}) } });
   const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
   const call = (subject: string, input: Record<string, unknown>) => execute(input, { authInfo: {
