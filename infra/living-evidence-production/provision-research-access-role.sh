@@ -203,6 +203,20 @@ BEGIN
   END IF;
 END
 \$research_record_grants\$;
+-- Owner answer 474 (migration 0087): private presentation preferences, no enrollment side effect.
+DO \$preferences_grants\$
+BEGIN
+  IF to_regclass('living_evidence.account_preferences') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
+      REVOKE ALL ON TABLE living_evidence.account_preferences FROM askrigor_reader;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_research_review') THEN
+      REVOKE ALL ON TABLE living_evidence.account_preferences FROM askrigor_research_review;
+    END IF;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE living_evidence.account_preferences TO askrigor_research_access;
+  END IF;
+END
+\$preferences_grants\$;
 -- Owner answer 303a (migration 0035): a dev account's own menu choices, while its learn mode is on.
 GRANT INSERT, SELECT, DELETE ON TABLE living_evidence.research_menu_choices
   TO askrigor_research_access;

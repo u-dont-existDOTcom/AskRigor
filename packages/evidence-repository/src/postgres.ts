@@ -277,6 +277,7 @@ export class PostgresEvidenceRepository {
       "0082_research_record_deletion_speed",
       "0083_atlas_claim_sources",
       "0086_atlas_queue_dependencies",
+      "0087_account_preferences",
     ].map(async (migrationId) => ({
       migrationId,
       sql: await readFile(new URL(`../migrations/${migrationId}.sql`, import.meta.url), "utf8"),

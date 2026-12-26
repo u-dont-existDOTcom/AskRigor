@@ -68,3 +68,7 @@ Decided: 5 Nov 2026 (the owner); comments open with the Atlas, email until then.
 **Site and Atlas pages run no scripts and no inline styles, under a strict content security policy.**\
 Why: not recorded.\
 Decided: by 25 Oct 2026 (the Atlas pages' security headers); topic maps drawn without scripts, 26 Oct (183b).
+
+<a id="account-preferences"></a>
+
+**Account preferences (owner answer 474 and W109, 26 December 2026).** One site editor first, common chat edits later. Plain words or more explanation; concise/standard/detailed; automatic/paragraphs/bullets; eight fixed subjects with five ordered example terms each, none ticked initially. Send both known and unknown examples, and let the AI judge other terms by their difficulty; a term the decision hangs on still gets a few words unless ticked. No dated expiry, no grade. Nothing saved or all defaults is exactly the existing result. The existing check-back number is its own form. No setting changes research obligations, checks, material limits, harms, money or safety. Leave folded notes and the quick-answer switch unchanged. Off until the owner enables `ASKRIGOR_ACCOUNT_PREFERENCES=dev`; trial only. A saved choice may be cleared even when inactive or off. No new published tool fields.

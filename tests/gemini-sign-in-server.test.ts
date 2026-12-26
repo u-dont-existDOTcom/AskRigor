@@ -8,6 +8,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   InMemoryResearchContributorAccessStore,
+  DEFAULT_ANSWER_PREFERENCES,
   InMemoryTermsPageAnswerStore,
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
@@ -998,5 +999,91 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(callRecord.list).not.toHaveBeenCalled();
     expect(callRecord.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+  });
+});
+
+
+describe("W109 Gemini opening preferences", () => {
+  // Each part opens a new server, account store and clients. The file's afterEach closes
+  // them and restores the environment; no test receives a preceding test's choices or receipts.
+  async function openPreferencesFixture() {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK","off");
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
+    const {base,fixture,service,signAuth0} = await start({gemini:true,notice:true});
+    const key = service.accountKeyForSubject(PERSON);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key);
+    const token = await geminiToken(fixture,"accept");
+    const gemini = await connect(base,"/mcp/gemini",token);
+    async function connectCatalogs() {
+      const standard=await connect(base,"/mcp",await signAuth0({}));
+      const claude=await connect(base,"/mcp/claude",await signAuth0({aud:claudeResource.href,client_id:"claude-client"}));
+      // Compare the same running server's three tool lists, not stored digests.
+      const lists=async()=>Promise.all([standard,claude,gemini].map(c=>c.listTools()));
+      return {standard,lists};
+    }
+    return {service,key,gemini,connectCatalogs};
+  }
+
+  it("returns preferences in the successful active account index only, without changing its payload", async () => {
+    const {service,key,gemini}=await openPreferencesFixture();
+    const index = () => gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"index"}});
+    const baseline = await index();
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    expect(await index()).toEqual(baseline);
+    const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,
+      subjects:{statistics:["median","confidence-interval"]}});
+    expect(saved).not.toBeNull();
+    const result = await index();
+    expect(result.structuredContent).toEqual(baseline.structuredContent);
+    const blocks = (result.content as {type:string;text?:string}[]);
+    const pref = blocks.filter(b=>b.text?.startsWith("AskRigor answer preferences."));
+    expect(pref).toHaveLength(1);
+    expect(pref[0]!.text).toContain("doesn't know odds ratio, hazard ratio, I-squared");
+    expect(blocks.filter(b=>!pref.includes(b))).toEqual(baseline.content);
+    const nonIndex = await gemini.callTool({name:"load_protocol",arguments:{protocol:"hrp",section:"core"}});
+    expect(JSON.stringify(nonIndex)).not.toContain("AskRigor answer preferences.");
+    await service.clearAnswerPreferences(key,saved!.revision);
+    expect(await index()).toEqual(baseline);
+  });
+
+  it("keeps all three client catalogs identical when preferences are enabled and saved", async () => {
+    const {service,key,connectCatalogs}=await openPreferencesFixture();
+    const {lists}=await connectCatalogs();
+    const listBefore=await lists();
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    const saved=await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,
+      subjects:{statistics:["median","confidence-interval"]}});
+    expect(saved).not.toBeNull();
+    expect(await lists()).toEqual(listBefore);
+  });
+
+  it.each([
+    {name:"two statistics terms",choices:{...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median","confidence-interval"]}}},
+    {name:"all statistics terms",choices:{...DEFAULT_ANSWER_PREFERENCES,subjects:{statistics:["median","confidence-interval","odds-ratio","hazard-ratio","i-squared"]}}},
+    {name:"concise",choices:{...DEFAULT_ANSWER_PREFERENCES,length:"concise" as const}},
+  ])("keeps the blocked finalizer and all three catalogs unchanged for $name", async ({choices}) => {
+    const {service,key,connectCatalogs}=await openPreferencesFixture();
+    const {standard,lists}=await connectCatalogs();
+    vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
+    // Repeat the unchanged baseline on this fresh server before applying this profile.
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET","synthetic-W109-final-check-signing-key");
+    const check=async()=> (await standard.callTool({name:"finalize_research",arguments:{
+      receipts:["rr1~study_audit~doi=10.1000%2Fforged~1790000000~AAAAAAAAAAAAAAAAAAAAAA"],
+      community_evidence:"researched",treatment_choice:"not_compared",research_target:"Synthetic comparison",
+      answer_draft:"Synthetic answer awaiting receipt verification.",
+      intervention_identity:{status:"not_applicable",reason:"The fixture is not a coded or multi-ingredient product."},
+      key_sources:[{read_depth:"partial_text",answer_marker:"Study",id:"10.1000/forged",status:"validated"}],
+    }})).structuredContent!;
+    const finalLists=await lists();
+    const before=await check(), again=await check();
+    expect(before.status).toBe("not_ready");
+    expect(Array.isArray(before.next_steps) && before.next_steps.length>0).toBe(true);
+    const varying=Object.keys(before).filter(k=>JSON.stringify(before[k])!==JSON.stringify(again[k]));
+    expect(varying.filter(k=>!["round","round_token","carried","carry_forward","finalization_receipt"].includes(k))).toEqual([]);
+    const stable=(r:Record<string,unknown>)=>Object.fromEntries(Object.entries(r).filter(([k])=>!varying.includes(k)));
+    const profile=await service.saveAnswerPreferences(key,null,choices);
+    expect(profile).not.toBeNull();
+    expect(stable(await check())).toEqual(stable(before));
+    expect(await lists()).toEqual(finalLists);
   });
 });

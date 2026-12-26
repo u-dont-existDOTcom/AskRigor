@@ -13,6 +13,21 @@
   },
   "switches": [
     {
+      "id": "account-preferences",
+      "setting": "ASKRIGOR_ACCOUNT_PREFERENCES",
+      "modes": ["dev"],
+      "who": "dev",
+      "gates": "Shows the signed-in account's presentation editor and sends effective nondefault preferences at the normal opening result to development accounts. Clearing saved choices remains possible while off.",
+      "owner_answer": "Owner answer 474 and W109 plan approval, 26 December 2026 (docs/design-decisions/site.md#account-preferences)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until the owner authorizes a development-account trial; judge the four versions of the ten saved questions before any wider rollout.",
+      "next_step_due": null,
+      "note": "Built for a site-first trial, off by default; no change to the research checks or tool list.",
+      "code": ["apps/research-mcp/src/account-preferences.ts#accountPreferencesEnabled"]
+    },
+    {
       "id": "relevant-instructions",
       "setting": "ASKRIGOR_RELEVANT_INSTRUCTIONS",
       "modes": ["dev"],
