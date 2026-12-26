@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createHash } from "node:crypto";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
@@ -372,7 +373,7 @@ ${frame.noReferrer ? html`<meta name="referrer" content="no-referrer">` : ""}
 ${frame.noindex ? html`<meta name="robots" content="noindex">` : ""}
 <title>${frame.title}</title>
 ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN}${frame.path}">
-`}<link rel="stylesheet" href="/atlas/atlas.css">
+`}<link rel="stylesheet" href="${atlasStylesheetPath(readerHeader)}">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -3051,4 +3052,13 @@ your reader while paired.</p>
 ${jobs.length ? html`<p>Your full call log or research record still holds what was sent if you keep it, including
 when a dossier was refused or expired. Results stay here for seven days.</p>
 <ul>${jobs.map(job => html`<li>${time(job.written)} — ${outcome(job)}</li>`)}</ul>` : ""}`;
+}
+
+/** Content-address both layouts; a cached page can fetch its own stylesheet even after a switch change. */
+const stylesheetPath = (css: string) => `/atlas/atlas.${createHash("sha256").update(css).digest("hex").slice(0, 16)}.css`;
+const BASE_STYLESHEET = stylesheetPath(ATLAS_CSS);
+const READER_STYLESHEET = stylesheetPath(ATLAS_READER_CSS);
+export const atlasStylesheetPath = (readerLayout: boolean) => readerLayout ? READER_STYLESHEET : BASE_STYLESHEET;
+export function atlasStylesheetAt(path: string): string | undefined {
+  return path === BASE_STYLESHEET ? ATLAS_CSS : path === READER_STYLESHEET ? ATLAS_READER_CSS : undefined;
 }

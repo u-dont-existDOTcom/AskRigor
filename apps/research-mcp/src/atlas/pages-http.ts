@@ -121,7 +121,7 @@ import { researchRecordAttachment } from "./research-record-download.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
-  ATLAS_CSS, ATLAS_READER_CSS,
+  ATLAS_CSS, ATLAS_READER_CSS, atlasStylesheetAt,
   ACCOUNT_PATH,
   RESEARCH_REQUESTS_PATH,
   CHALLENGES_PATH,
@@ -369,7 +369,7 @@ export function isAtlasTarget(target: string | undefined): boolean {
 export function atlasRouteOf(pathname: string, participation = false, researchRequests = false,
   readerPages = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
-  if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
+  if (pathname === "/atlas/atlas.css" || atlasStylesheetAt(pathname) !== undefined) return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
   if (pathname === "/atlas/findings") return { kind: "findings" };
   if (pathname === CHALLENGES_PATH) return { kind: "challenges" };
@@ -1868,7 +1868,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
         } else {
-          write(response, 200, "text/css; charset=utf-8", options.readerPages === true ? ATLAS_READER_CSS : ATLAS_CSS, { "cache-control": "public, max-age=3600" });
+          const hashed = atlasStylesheetAt(pathname);
+          write(response, 200, "text/css; charset=utf-8", method === "HEAD" ? "" : hashed ?? (options.readerPages === true ? ATLAS_READER_CSS : ATLAS_CSS),
+            { "cache-control": hashed === undefined ? "public, max-age=3600" : "public, max-age=31536000, immutable" });
         }
         return true;
       }

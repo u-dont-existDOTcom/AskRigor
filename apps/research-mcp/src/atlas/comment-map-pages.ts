@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ATLAS_CSS, html, page, type SafeHtml } from "./pages.js";
+import { ATLAS_CSS, atlasStylesheetAt, html, page, type SafeHtml } from "./pages.js";
 
 /**
  * The owner's comment maps as an Atlas page, shown only to the owner until YouTube agrees (owner answer 227, 2 Nov 2026:
@@ -287,14 +287,17 @@ ${commentMapsBlock(file, { ...options, shown: "file" })}`;
   });
 }
 
-const STYLESHEET_LINK = '<link rel="stylesheet" href="/atlas/atlas.css">';
+const STYLESHEET_LINK = /<link rel="stylesheet" href="(\/atlas\/atlas(?:\.[a-f0-9]{16})?\.css)">/gu;
 
 /**
  * A rendered page as one file to open on its own: the stylesheet written in, and the Atlas's own links pointed at
  * askrigor.com, since a file has no server behind it.
  */
 export function standaloneAtlasPage(rendered: string): string {
-  if (rendered.split(STYLESHEET_LINK).length !== 2) throw new Error("ATLAS_PAGE_STYLESHEET_LINK_NOT_FOUND");
-  return rendered.replace(STYLESHEET_LINK, () => `<style>\n${ATLAS_CSS}</style>`)
+  const matched = [...rendered.matchAll(STYLESHEET_LINK)];
+  if (matched.length !== 1) throw new Error("ATLAS_PAGE_STYLESHEET_LINK_NOT_FOUND");
+  const css = matched[0]![1] === "/atlas/atlas.css" ? ATLAS_CSS : atlasStylesheetAt(matched[0]![1]!);
+  if (css === undefined) throw new Error("ATLAS_PAGE_STYLESHEET_LINK_NOT_FOUND");
+  return rendered.replace(STYLESHEET_LINK, () => `<style>\n${css}</style>`)
     .replace(/(href|action)="\/atlas/gu, '$1="https://askrigor.com/atlas');
 }

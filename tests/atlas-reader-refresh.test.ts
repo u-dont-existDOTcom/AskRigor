@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { atlasStylesheetAt, atlasStylesheetPath, ATLAS_CSS, ATLAS_READER_CSS } from "../apps/research-mcp/src/atlas/pages.js";
+import { atlasRouteOf } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { readFile } from "node:fs/promises";
 import { expect, it, vi } from "vitest";
 import { atlasReaderRefreshScenario, rawPageDigests } from "./helpers/atlas-reader-refresh-scenario.js";
@@ -9,13 +12,20 @@ vi.mock("../apps/research-mcp/src/atlas/person-dispute-pages.js", async importOr
   newPersonDisputeToken: () => "a".repeat(24),
 }));
 
-it("keeps exact pinned release-build bytes for all Atlas page families with reader pages off", async () => {
+it("keeps exact pinned release-build bytes except the intentional content-addressed CSS link with reader pages off", async () => {
   const reference = JSON.parse(await readFile(new URL("./fixtures/atlas-reader-refresh-main.json", import.meta.url), "utf8"));
   expect(reference.made.commit).toBe("588205b5850055bfd03238acc7736fb09412add3");
   const off = await atlasReaderRefreshScenario();
   expect(Object.keys(off)).toHaveLength(74);
   expect(off["person mark /atlas/findings/P-1001/person"]?.status).toBe(200);
-  expect(rawPageDigests(off)).toEqual(reference.pages);
+  const normalized = Object.fromEntries(Object.entries(off).map(([path, result]) => {
+    if (!result.body.startsWith("<!doctype html>")) return [path, result];
+    const link = `<link rel="stylesheet" href="${atlasStylesheetPath(false)}">`;
+    expect(result.body.split(link), path).toHaveLength(2);
+    const body = result.body.replace(link, '<link rel="stylesheet" href="/atlas/atlas.css">');
+    return [path, { ...result, body, bytes: Buffer.byteLength(body), sha256: createHash("sha256").update(body).digest("hex") }];
+  }));
+  expect(rawPageDigests(normalized)).toEqual(reference.pages);
 });
 
 it("retains the separate reader stylesheet without changing the existing stylesheet", async () => {
@@ -24,6 +34,13 @@ it("retains the separate reader stylesheet without changing the existing stylesh
   expect(on["public /atlas/atlas.css"]?.body).toContain("h1.takeaway");
   expect(off["public /atlas/atlas.css"]?.body).not.toContain("h1.takeaway");
   expect(on["public /atlas/findings/P-1001"]?.body).toContain("class=\"label-line\"");
+  for (const [reader, css] of [[false, ATLAS_CSS], [true, ATLAS_READER_CSS]] as const) {
+    const path = atlasStylesheetPath(reader);
+    expect(path).toContain(createHash("sha256").update(css).digest("hex").slice(0, 16));
+    expect(atlasStylesheetAt(path)).toBe(css);
+    for (const enabled of [false, true]) expect(atlasRouteOf(path, false, false, enabled)?.kind).toBe("stylesheet");
+  }
+  expect(atlasStylesheetPath(true)).not.toBe(atlasStylesheetPath(false));
 });
 
 it.each([false, true])("keeps the approved crisis help on every HTML page (readerPages=%s)", async readerPages => {
