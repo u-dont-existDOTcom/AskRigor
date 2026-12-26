@@ -3998,7 +3998,7 @@ function defineResearchOperations(
       // The existing first-pass limit is the exact structural trigger; no guess at the meaning of any lead.
       // The notes field already reaches structured-only clients and its text is rendered below.
       if (passing && !researchPending && result.full_research_next === undefined &&
-          result.turn_already_passed !== true && checkedInput !== undefined &&
+          result.turn_already_passed !== true && checkedInput?.research_depth === "first_pass" &&
           checkedInput.not_relevant_basis !== "emergency_before_triage" &&
           result.limits.includes(FIRST_PASS_LIMIT)) {
         result.notes = [...(result.notes ?? []), FIRST_PASS_OPEN_CHECKS_GUIDANCE];
