@@ -174,7 +174,12 @@ describe("W140 delivery invariants", () => {
       ["load_protocol", { protocol: "hrp", section: "index" }],
       ["load_protocol", { protocol: "universal", section: "core" }],
       ["fetch_pubmed_record", { pmid: "40123456" }],
-      ["finalize_research", {}],
+      ["finalize_research", { receipts: [], community_evidence: "not_relevant", question_about: "other",
+        not_relevant_basis: "no_real_world_outcome", not_relevant_reason: "Synthetic arithmetic fixture.",
+        treatment_choice: "not_compared", research_target: "Arithmetic example", answer_draft: "Two plus two is four.",
+        intervention_identity: { status: "not_applicable", reason: "Synthetic arithmetic fixture." },
+        key_sources: [], absence_claims: [], scale_results: [], binary_results: [], user_observations: [],
+        proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [] }],
     ];
     const report: Array<{ tool: string; bytes: number; guidance: string[] }> = [];
     for (const [tool, args] of calls) {
@@ -183,8 +188,8 @@ describe("W140 delivery invariants", () => {
       report.push({ tool, bytes: size(result), guidance: added(result) ?? [] });
       if (tool === "manage_research_access") {
         expect(result.isError).not.toBe(true);
-        expect(JSON.stringify(added(result))).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
-        expect(JSON.stringify(added(result))).toContain(CALL_RECORD_SENTENCE);
+        expect(added(result)?.join(" ")).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
+        expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
         expect(added(result)?.some(line => line.includes("AskRigor answer preferences."))).toBe(true);
         const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });
         expect(added(ordinary)).toBeUndefined();
@@ -194,4 +199,29 @@ describe("W140 delivery invariants", () => {
     console.log("W140_FIXTURE_SEQUENCE " + JSON.stringify({ total: report.reduce((sum, row) => sum + row.bytes, 0),
       calls: report.map(({ tool, bytes: growth }) => ({ tool, bytes: growth })) }));
   }, 60_000);
+});
+
+// Every source constructing a text result, and the named helpers that construct its directions, is part of
+// the review inventory. A new or changed source fails even when its new direction forgot its declaration.
+// This is deliberately not a language/keyword classifier: a human reviews the exact changed source.
+// The runtime assertions above independently test representative actual directions and serialization.
+it("requires an explicit inventory review of any changed or new result producer", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const root = new URL("../apps/research-mcp/src/", import.meta.url);
+  const inventory = JSON.parse(await readFile(new URL("fixtures/w140-guidance-inventory.json", import.meta.url), "utf8")) as Record<string, string>;
+  const matched: Record<string, string> = {};
+  async function visit(directory: URL, prefix = "") {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const name = prefix + entry.name;
+      if (entry.isDirectory()) await visit(new URL(entry.name + "/", directory), name + "/");
+      else if (entry.name.endsWith(".ts")) {
+        const content = await readFile(new URL(entry.name, directory), "utf8");
+        if (Object.hasOwn(inventory, name) || /type:\s*"text"|successfulToolResult\(|guidanceText\(|guidancePart\(/u.test(content)) {
+          matched[name] = sha256(content);
+        }
+      }
+    }
+  }
+  await visit(root);
+  expect(matched, "A result producer changed: audit its authored directions and update the reviewed inventory.").toEqual(inventory);
 });
