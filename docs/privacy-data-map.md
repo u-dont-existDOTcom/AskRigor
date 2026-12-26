@@ -2535,7 +2535,9 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   server date and any end date/reason. The pages' reader can read these; the note does not change the verdict.
   `atlas_claim_source_details` holds the reviewer's exact confirming words, their place and exact part of the sentence,
   linked by record number; the public reader cannot SELECT it. Only the main reviewer uses the three review functions;
-  no provider or model call. Replacement/removal retains history, identical input keeps the first date.
+  no provider or model call. The review tool lists bounded short rows, and supplies private confirming detail only for
+  a requested P-number, in exact bounded pages if needed. The page marker binds the current view; a changed view
+  requires restarting. The database list function and stored data are unchanged. Replacement/removal retains history, identical input keeps the first date.
   A removal anywhere or a stored dispute of a person's sentence ends the record in the same transaction. An erased
   publication deletes both tables' rows, even ended records, and cannot get another record. The dispute retention job
   deletes the private confirming details and empties the folded names 90 days after a record ends, leaving its other
