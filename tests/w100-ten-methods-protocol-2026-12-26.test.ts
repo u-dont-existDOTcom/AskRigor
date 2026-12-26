@@ -128,11 +128,11 @@ describe("W100 approved methods on #813", () => {
       expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served });
     });
 
-  it("routes screening and each method by exact named load rather than injecting the full sections into the core", async () => {
+  it("keeps the core handoff and routes screening and each method through the selector and exact named loads", async () => {
     const [hrp, universal] = await Promise.all([deliverySnapshot("hrp"), deliverySnapshot("universal")]);
     const snapshots = { hrp, universal };
-    expect(HRP_CORE_NEXT_STEP).toContain("For screening-effect questions load StudyDesignCapabilityMatrix");
-    expect(HRP_CORE_NEXT_STEP_PLAIN).toContain("For screening-effect questions load StudyDesignCapabilityMatrix");
+    expect(HRP_CORE_NEXT_STEP).toContain("hrp_core.further_sections");
+    expect(HRP_CORE_NEXT_STEP_PLAIN).toContain("hrp_core.further_sections");
     expect(selectionGuide("hrp")).toContain("StudyDesignCapabilityMatrix for earlier detection/screening");
     expect(selectionGuide("universal")).toContain("Universal point_of_generation_checks");
     for (const [protocol, section, name] of methods) {
