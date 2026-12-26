@@ -61,3 +61,46 @@ jobs:
         env:
           DATABASE_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_living_evidence
         run: npm run community-forum:lab-validate && npm run community-forum:acceptance
+
+  # W101 temporary hosted evidence; removed before final handoff.
+  w101-capture:
+    name: W101 full caller paths (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [ordinary-structured, ordinary-text-only, lean-structured, lean-text-only]
+    env:
+      ASKRIGOR_W101_VARIANT: ${{ matrix.variant }}
+      ASKRIGOR_W101_PRINT: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Fetch pinned base
+        run: git fetch --no-tags --depth=1 origin ec627a6a9f3864613dd4e4342792771cf28d57f7
+      - name: Set up exact Node runtime
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Paired whole synthetic conversations
+        run: |
+          set -o pipefail
+          before="$RUNNER_TEMP/w101-base"
+          git worktree add --detach "$before" ec627a6a9f3864613dd4e4342792771cf28d57f7
+          cp tests/w101-conversations.test.ts "$before/tests/w101-conversations.test.ts"
+          base_status=0
+          (
+            cd "$before" && npm ci && npm run build &&
+            ASKRIGOR_W101_BASELINE=1 npx vitest run tests/w101-conversations.test.ts
+          ) || base_status=$?
+          join_status=0
+          (
+            npm ci && npm run build &&
+            npx vitest run tests/w101-conversations.test.ts
+          ) || join_status=$?
+          echo "W101 paired statuses base=$base_status join=$join_status"
+          test "$base_status" = 0 && test "$join_status" = 0
