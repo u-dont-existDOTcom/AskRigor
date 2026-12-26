@@ -1,3 +1,4 @@
+import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -115,6 +116,9 @@ import {
   fetchClinicalTrial,
   fetchPubmedRecord,
   pubmedAbstractSections,
+  pubmedRegistryByline,
+  crossrefRegistryByline,
+  type RegistryByline,
   type PubmedRecord,
   checkRetractionStatus,
   resolveDoi,
@@ -439,6 +443,7 @@ import {
 import {
   discoveryQueryDigest,
   issueResearchReceipt,
+  issueRegistryPaperReceipt,
   pageKey,
   plainAnswerAccountBinding,
   receiptText, receiptIssueOrder,
@@ -1777,13 +1782,14 @@ function defineResearchOperations(
         // The receipt records whether PubMed lists a DOI or a PMC copy, which
         // decides whether finalize_research may accept this PMID as a lead
         // without acquisition.
-        const record = result.data as { pmid?: string; doi?: string; pmcid?: string; abstract?: string } | undefined;
+        const record = result.data as PubmedRecord | undefined;
         const retrieved = result.access_status === "api_visible_complete" || result.access_status === "complete";
         // The receipt signs whether the record had an abstract (abs), so the final check shows an abstract read only
         // when there was one (the review of 5 Nov 2026).
         const abstract = (record?.abstract ?? "").trim() !== "";
         const receipt = retrieved && record?.pmid === pmid
-          ? researchReceipt("pubmed_record", { pmid, doi: record.doi, pmcid: record.pmcid, abs: abstract ? "1" : "0" })
+          ? registryPaperReceipt("pubmed_record", { pmid, doi: record.doi, pmcid: record.pmcid, abs: abstract ? "1" : "0" },
+            pubmedRegistryByline(record))
           : undefined;
         // The owner, 5 Nov 2026: a signed record names how the study was read from it (source-reading.ts).
         const reading = receipt === undefined ? "" : ` ${readingResultNote(READING_RESULT_WHEN.record,
@@ -1969,7 +1975,8 @@ function defineResearchOperations(
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
         const receipt = typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
-          ? researchReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url })
+          ? registryPaperReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url },
+            crossrefRegistryByline(candidate))
           : undefined;
         // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
         const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
@@ -2739,7 +2746,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result, source_first_id } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2748,6 +2755,8 @@ function defineResearchOperations(
                 ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
                   { originalOrder: Number(verified.claims.original_order) } : {}),
                 ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_before === "supplied" && typeof source_first_id === "string" && /^[a-f0-9]{64}$/u.test(source_first_id)
+                  ? { sourceFirstId: source_first_id } : {}),
                 ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
                   source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
                 ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
@@ -3369,6 +3378,8 @@ function defineResearchOperations(
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
+        ...(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled !== true
+          ? { legacyMalformedInput: true } : {}),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
@@ -3828,6 +3839,12 @@ function defineResearchOperations(
         ledgerMemory.update(ledgerKey, (remembered) =>
           settleFindingsLedger(result, { late: lateFindings, coverage: lateCoverage, remembered })?.remember);
       }
+      if (checkedInput?.community_searches?.some(({ access_boundary }) =>
+        access_boundary === "blocked" || access_boundary === "login_required" || access_boundary === "retrieval_failed")) {
+        result.notes = [...(result.notes ?? []),
+          "If you tried a place through your own search or reader, report what happened as your own report.",
+          "If the draft gives an unsupported access reason, fix that claim under the existing answer-error rule; recheck only as that rule permits."];
+      }
       // This is reporting guidance, not a finding or a check of any third-party retrieval.
       const reviewRetrievalLimited = checkedInput?.community_searches?.some(({ platform, access_boundary, review_corpora }) =>
         platform === "review_site" &&
@@ -3906,6 +3923,10 @@ function defineResearchOperations(
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
+          (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
+            result.status === "not_ready" && result.next_steps.length > 0
+            ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
@@ -3948,6 +3969,7 @@ function defineResearchOperations(
           (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
             `the answer is not in English), so the reader sees how much AskRigor read: ${result.reading_summary.sentence}` +
             "\nIts counts are of every research receipt passed to this check, earlier research in this chat included.") +
+          (result.reading_summary?.bylines === undefined ? "" : `\n${registryBylineGuidance(result.reading_summary.bylines)}`) +
           (result.source_lines?.some(sourceLineConfirmed) !== true ? "" :
             `\nBoth quotes were found for ${result.source_lines.filter(sourceLineConfirmed).map(({ label }) => label).join(", ")}: ` +
               `beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
@@ -5237,6 +5259,12 @@ function researchReceipt(
     : issueResearchReceipt(kind, { ...claims, t: receiptSequence() }, { secret });
 }
 
+function registryPaperReceipt(kind: "pubmed_record" | "doi_resolution", claims: ResearchReceiptClaims,
+  byline: RegistryByline | undefined): string | undefined {
+  const secret = researchReceiptSecretFromEnv();
+  return secret === undefined ? undefined : issueRegistryPaperReceipt(kind, { ...claims, t: receiptSequence() }, byline, { secret });
+}
+
 // 5 Nov 2026: comments returned outside an audit raise leads for studies too, so their result asks for the loop
 // (community-leads.ts) when comments came back, as their receipt is signed.
 function commentLeadsGuidance(result: { error?: unknown; pagination: { returned: number } }): string {
@@ -5657,7 +5685,7 @@ function decisionMapForCall(options: RegisterToolsOptions, extra: ResearchOperat
   return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
-async function invokeOpenFullTextMcp(
+export async function invokeOpenFullTextMcp(
   operationId: string,
   body: unknown,
   runtime?: AcquireOpenFullTextRuntime,
@@ -5730,6 +5758,23 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") {
+      const acquire = operationId === "acquire_open_full_text";
+      if (code === "action_input_invalid") {
+        const parsed = (acquire ? acquireOpenFullTextActionInputSchema : continueOpenFullTextActionInputSchema).safeParse(body);
+        const fields = parsed.success ? "request" : [...new Set(parsed.error.issues.map(({ path }) =>
+          path.length === 0 ? "request" : path.map(String).join(".")))].slice(0, 5).join(", ");
+        const correction = acquire
+          ? "Call acquire_open_full_text with a real doi, pmcid or pmid and only valid public candidate declarations."
+          : "Call continue_open_full_text with the exact document_handle returned by a successful acquisition.";
+        return { isError: true, content: [{ type: "text", text: `action_input_invalid: ${fields}. ${correction}` }],
+          _meta: { "askrigor/errorCode": code } };
+      }
+      if (code === "open_full_text_handle_invalid_or_expired") {
+        return { isError: true, content: [{ type: "text", text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle." }],
+          _meta: { "askrigor/errorCode": code } };
+      }
+    }
     if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
       return { isError: true, content: [{ type: "text",
         text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],

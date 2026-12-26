@@ -1,3 +1,4 @@
+import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
@@ -6,7 +7,7 @@ import {
 } from "./health-declaration.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
+  balanceFormNotes, balanceSchema, mergeLaterInputs, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -37,7 +38,7 @@ import {
   verifiedAnswerReading, type AnswerReading, type LinkedReadingCheck, type ShownReading, type SourceReadingCheck,
   type SourceReadingQuote
 } from "./source-reading.js";
-import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
+import { readingSummarySchema, researchReadingSummary, registryBylineCue, searchRecords } from "./reading-summary.js";
 import { checkOwnAccountReadings, ownReadingOutputSchema, type LinkRecord, type OwnReadingOutput }
   from "./own-account-readings.js";
 import { sourceLinkProse } from "./source-link-prose.js";
@@ -140,7 +141,7 @@ import {
   type SourceReading
 } from "./findings/research-behind.js";
 // How two links to one thread compare, and the digest a forum_thread_read receipt signs: kept apart, so the save reads them too.
-import { comparableUrl, forumSiteDigest, forumThreadDigest, isSignedSubreddit, NON_THREAD_PARAMETER } from "./forum-thread-links.js";
+import { comparableUrl, forumPageDigest, forumSiteDigest, forumThreadDigest, isSignedSubreddit, NON_THREAD_PARAMETER } from "./forum-thread-links.js";
 import {
   discoveryQueryDigest,
   issueResearchReceipt,
@@ -1393,9 +1394,18 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
 
 function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
-  const message = fields.length === 0
-    ? "The final check needs a call object with answer_draft and research_target."
-    : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`;
+  const explanations: Readonly<Record<string, string>> = {
+    answer_draft: "answer_draft is the actual answer to check (nonblank text, up to 60,000 characters)",
+    research_target: "research_target is the question the research answered (nonblank text, up to 5,000 characters)",
+  };
+  const message = options.legacyMalformedInput === true
+    ? fields.length === 0
+      ? "The final check needs a call object with answer_draft and research_target."
+      : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`
+    : fields.length === 0
+    ? "The final check needs a call object: answer_draft is the actual answer to check; research_target is the question the research answered. Send them in a finalize_research call object."
+    : `The final check needs usable ${fields.join(" and ")}: ${fields.map((field) =>
+      Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`;
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
@@ -1983,6 +1993,8 @@ export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchem
 
 export interface FinalizeResearchOptions {
   secret: string | undefined;
+  /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
+  legacyMalformedInput?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
    * Owner answer 310a (15 Nov 2026): the call's caller makes the check's AI readings (the review of the draft, the
@@ -2585,6 +2597,14 @@ export function finalizeResearch(
     const states = forumSiteStates.get(text(claims.sd)) ?? new Set<string>();
     states.add(text(claims.s));
     forumSiteStates.set(text(claims.sd), states);
+    // A shared platform host is not one community. Keep exact page stops (legacy receipts have only the thread digest).
+    const page = text(claims.w), thread = text(claims.u);
+    const key = page !== "" ? `page:${page}` : thread !== "" ? `thread:${thread}` : undefined;
+    if (key !== undefined) {
+      const pageStates = forumSiteStates.get(key) ?? new Set<string>();
+      pageStates.add(text(claims.s));
+      forumSiteStates.set(key, pageStates);
+    }
   }
   const readerStops = (search: CommunitySearch) => readerStopsAt(search, forumSiteStates);
   const unsearchableSubreddits = new Set(verified.filter(({ kind, claims }) => kind === "forum_search" &&
@@ -3488,6 +3508,11 @@ export function finalizeResearch(
   // The displayed blocks (paragraphs, list items, headings), where a declared quote is looked up.
   const shownBlocks = input.answer_draft === undefined ? [] : displayedProse(input.answer_draft);
   const shownProse = shownBlocks.map(visibleText).join("\n");
+  // The latest signed registration for this account and target is the only authority for this advice.
+  const suppliedRegistration = options.plainAnswer === undefined ? undefined : verified
+    .filter(({ kind, claims }) => kind === "plain_answer" && claims.acct === options.plainAnswer!.account &&
+      claims.target === targetDigest)
+    .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index).at(-1);
   for (const [index, source] of input.key_sources.entries()) {
     const { id, pubmedDoi, ids, linkIds, linkPages } = keyLinks[index]!;
     const threadRead = threadReadHere(source.id);
@@ -3496,7 +3521,13 @@ export function finalizeResearch(
     const sourceReceipts = paperReceipts(keyLinks[index]!);
     if (sourceReceipts.length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
-      addBlockingStep("source_provenance", "research", joinRules(joinRules(rule`Key source ${source.id} has no receipt showing it was found or looked up in this research: pass its search-result, record, full-text, audit, lead, route-failure or forum-thread research_receipt `, "(resolve_doi looks up a DOI, fetch_pubmed_record a PMID, read_forum_thread reads a forum thread). A source no AskRigor tool can look up, such as a page "), "without a DOI that only your own search found, is not a key source: leave it out of key_sources, and say in the answer that AskRigor did not look it up."));
+      const digest = sourceFirstIdDigest(source.id);
+      const named = digest !== undefined && suppliedRegistration?.claims.source_before === "supplied" &&
+        suppliedRegistration.claims.source_first_id === digest;
+      addBlockingStep("source_provenance", "research", joinRules(joinRules(rule`Key source ${source.id} has no receipt showing it was found or looked up in this research: pass its search-result, record, full-text, audit, lead, route-failure or forum-thread research_receipt `,
+        "(resolve_doi looks up a DOI, fetch_pubmed_record a PMID, read_forum_thread reads a forum thread). "), named
+        ? "If no AskRigor route exists for this source the person asked you to read, say AskRigor could not verify it here. Ask for an accessible copy or pasted text if needed; read it through your own tools if possible and tell the person what was actually read, separately from checked sources. Identify it exactly; do not substitute another source or invent a receipt. If no AskRigor route exists, leave it out of key_sources."
+        : "A source no AskRigor tool can look up, such as a page without a DOI that only your own search found, is not a key source: leave it out of key_sources, and say in the answer that AskRigor did not look it up."));
     }
     const audited = sourceReceipts.some(({ kind }) => kind === "study_audit" || kind === "review_audit");
     // Every audit was of a copy the AI found, which AskRigor didn't fetch itself, as the Atlas reads a card's sources.
@@ -5788,7 +5819,20 @@ export function finalizeResearch(
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
   // every status that has research receipts (reading-summary.ts).
   const readingSummary = researchReadingSummary(verified, normalizeIdentifier);
-  if (readingSummary !== undefined) output.reading_summary = readingSummary;
+  if (readingSummary !== undefined) {
+    const byPaper = linkedPapers.attributedReceipts(verified.filter(({ kind }) =>
+      kind === "pubmed_record" || kind === "doi_resolution"));
+    const seen = new Set<string>();
+    const bylines = [...input.key_sources.map((source) => ({ source: source.id, name: keySourceName(source).text })),
+      ...linkedReadings].flatMap(({ source, name }) => {
+      const identity = linkedPapers.identity(source);
+      if (seen.has(identity)) return [];
+      seen.add(identity);
+      const cue = registryBylineCue(source, name, byPaper.get(identity) ?? []);
+      return cue === undefined ? [] : [cue];
+    });
+    output.reading_summary = { ...readingSummary, ...(bylines.length === 0 ? {} : { bylines }) };
+  }
   // This research's map (owner answer 143a): filed here; offered with the save, for submit_research_contribution after
   // the user's yes; or, for a free contributor whose research did such work, not filed, which the note says to do.
   // None of them holds back the answer.
@@ -6045,12 +6089,9 @@ export function balanceLimits(declaration: unknown,
   keys: readonly { id: string; read_depth?: string | undefined }[],
   readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
 ): { limits: string[]; notes: string[] } {
-  if (declaration === undefined) return { limits: [], notes: ["Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable."] };
+  if (declaration === undefined) return { limits: [], notes: balanceFormNotes() };
   const parsed = balanceSchema.safeParse(declaration);
-  if (!parsed.success) {
-    const path = parsed.error.issues[0]?.path ?? [];
-    return { limits: [], notes: [`Check later_inputs.balance${path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("")}: invalid declaration.`] };
-  }
+  if (!parsed.success) return { limits: [], notes: balanceFormNotes(parsed.error.issues) };
   const balance = parsed.data;
   if (!balance.applies) return { limits: [`The AI declared that this rule does not apply: ${balance.reason}.`], notes: [] };
   const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
@@ -8249,8 +8290,10 @@ const FITTING_READER_STOPS: Readonly<Record<string, ReadonlySet<string>>> = {
 /** What the page reader's receipts show stopped it at an entry's site, and whether that backs the entry's boundary. */
 interface ReaderStops { states: string[]; fits: boolean }
 function readerStopsAt(search: CommunitySearch, siteStates: ReadonlyMap<string, ReadonlySet<string>>): ReaderStops {
+  const sharedHost = PLATFORM_HOSTS[search.platform] !== undefined;
   const sites = new Set([search.url, ...search.threads_read.map(({ url }) => url)]
-    .flatMap((url) => url === undefined ? [] : [forumSiteDigest(url)])
+    .flatMap((url) => url === undefined ? [] : sharedHost
+      ? [`page:${forumPageDigest(url)}`, `thread:${forumThreadDigest(url)}`] : [forumSiteDigest(url)])
     .filter((site): site is string => site !== undefined));
   const states = [...new Set([...sites].flatMap((site) => [...siteStates.get(site) ?? []]))].sort();
   const fitting = search.access_boundary === undefined ? undefined : FITTING_READER_STOPS[search.access_boundary];
@@ -8868,32 +8911,31 @@ function communityCoverage(
     // Recorded, so a community the user named is not asked for again, but no discussion pool of its own.
     if (search.access_boundary === "not_found") unfound.add(key);
     if (search.access_boundary === "not_found" || search.access_boundary === "supplied_by_user") unsearched.add(key);
-    // A forum's or a patient organization's site, which the reader is made to read, refused or couldn't serve the pages
-    // of a community the reader read nothing of only as a receipt of the reader's own stop there shows, and only one whose
-    // state fits the declared boundary (the owner regressions on #412's build, judged 6 Nov 2026: q135-urgent declared
-    // National Snakebite Support blocked with no read of it tried, and its limit said the community blocked access; the
-    // review of #421: a thread declared from the AI's own search turned this off, and so did a receipt whatever it said).
-    // Without one, the limit says only what wasn't read, and a note asks for the reader's attempt. A note, as the
-    // communities' other receipt notes are.
-    const stops = search.access_boundary !== undefined && ATTEMPTED_BOUNDARIES.has(search.access_boundary) &&
-      SITE_READER_PLATFORMS.has(search.platform) && !readByReader.has(key) ? readerStops(search) : undefined;
+    // Every attempted-access reason needs a fitting verified stop; a successful read of another page is
+    // not evidence of a failed attempt. Keep the existing advisory only on the paths the reader serves.
+    const stops = search.access_boundary !== undefined && ATTEMPTED_BOUNDARIES.has(search.access_boundary)
+      ? readerStops(search) : undefined;
+    const reviewsRead = search.platform === "review_site" && site !== undefined && reviewSitesWithReads.has(site);
+    const partial = withThreads.has(key) || reviewsRead;
     if (stops !== undefined && !stops.fits) {
-      out.addStep("research", stops.states.length === 0
-        ? joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, `,
-          "but no receipt in this call shows AskRigor's reader tried its site: try one of its pages with read_forum_thread, ",
-          "which signs what stops it, and pass that research_receipt; if no read of it was tried, leave it out of ",
-          "community_searches and name it in open_leads as a community not reached.")
-        : joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, but `,
-          rule`AskRigor's reader was stopped at its site only as ${stops.states.join(", ")}, which that boundary doesn't fit: `,
-          "give the boundary that fits (blocked for blocked or robots_disallowed; login_required for login_required; ",
-          "retrieval_failed for unavailable, not_found or needs_a_browser), or try another of its pages."));
+      if (SITE_READER_PLATFORMS.has(search.platform) && !readByReader.has(key)) {
+        out.addStep("research", stops.states.length === 0
+          ? joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, `,
+            "but no receipt in this call shows AskRigor's reader tried its site: try one of its pages with read_forum_thread, ",
+            "which signs what stops it, and pass that research_receipt; if no read of it was tried, leave it out of ",
+            "community_searches and name it in open_leads as a community not reached.")
+          : joinRules(rule`community_searches for ${name} declares access_boundary ${search.access_boundary}, but `,
+            rule`AskRigor's reader was stopped at its site only as ${stops.states.join(", ")}, which that boundary doesn't fit: `,
+            "give the boundary that fits (blocked for blocked or robots_disallowed; login_required for login_required; ",
+            "retrieval_failed for unavailable, not_found or needs_a_browser), or try another of its pages."));
+      }
       out.requireLimit(rule`${name} was not read here; say so, without a reason no receipt shows.`,
-        withThreads.has(key)
+        partial
           ? `${completedCaveat("Some pages of a community were not read here:", name)} Reports on those pages are not included.`
           : `${completedCaveat("A community not read here:", name)} Reports there are not included.`);
     } else if (search.access_boundary !== undefined) {
-      const reviewsRead = search.platform === "review_site" && site !== undefined && reviewSitesWithReads.has(site);
-      const pagesLeft = readByReader.has(key) || reviewsRead ? pagesLeftCaveat(name, search.access_boundary) : undefined;
+      const pagesLeft = (stops !== undefined ? partial : readByReader.has(key) || reviewsRead)
+        ? pagesLeftCaveat(name, search.access_boundary) : undefined;
       out.requireLimit(
         pagesLeft !== undefined ? rule`Some pages of ${name}, a community read here, stopped at an access boundary (${search.access_boundary}); say so.` : search.access_boundary === "supplied_by_user" ? rule`The user supplied reports from ${name}; AskRigor did not search that community itself.` : search.access_boundary === "no_relevant_results" ? rule`The search of ${name} found no relevant reports; say so.` : search.access_boundary === "not_found" ? rule`${name} could not be found; say so.` : rule`The search of ${name} ended at an access boundary (${search.access_boundary}); say so.`,
         pagesLeft ?? boundaryCaveat(name, search.access_boundary)

@@ -4,7 +4,7 @@ import { crc32 } from "node:zlib";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import {
@@ -131,6 +131,42 @@ describe("research contribution owner review", () => {
       decision: "ACCEPT",
       reason: "A contradictory later decision.",
     })).rejects.toMatchObject({ code: "REVIEW_CONFLICT" });
+  });
+
+  it("W74 directs an ordinary caller to public reading and normal saving without reading owner data", async () => {
+    const { service } = fixture();
+    const inspect = vi.spyOn(service, "inspect");
+    const handler = createResearchContributionReviewHandler({ service, allowedReviewerSubjects: new Set([OWNER]) });
+    const result = await handler({ action: "list_findings" }, auth("auth0|ordinary"));
+    console.log("W74 owner_reviewer_required bytes", Buffer.byteLength(JSON.stringify(result)));
+    const message = JSON.stringify(result);
+    expect(result.structuredContent).toMatchObject({ error: { code: "owner_reviewer_required" } });
+    expect(message).toContain("search_research_frontiers");
+    expect(message).toContain("finalize_research");
+    expect(message).toContain("save_research_findings");
+    expect(message).not.toContain("77777777-7777-4777-a777-777777777777");
+    expect(inspect).not.toHaveBeenCalled();
+  });
+
+  it("W74 checks status after an uncertain owner write, rather than retrying it", async () => {
+    const { proposal, service } = fixture();
+    const handler = createResearchContributionReviewHandler({ service, allowedReviewerSubjects: new Set([OWNER]) });
+    const decide = service.decide.bind(service);
+    const spy = vi.spyOn(service, "decide").mockImplementationOnce(async (request) => {
+      await decide(request);
+      throw new Error("synthetic response lost after write");
+    });
+    const result = await handler({ action: "accept", proposalId: proposal.proposalId,
+      expectedPayloadSha256: proposal.payloadSha256, reason: "Synthetic review" }, auth(OWNER));
+    console.log("W74 review uncertain bytes", Buffer.byteLength(JSON.stringify(result)));
+    expect(result.structuredContent).toMatchObject({ error: { code: "review_service_unavailable" } });
+    const text = JSON.stringify(result);
+    expect(text).toContain("unknown whether the decision was recorded");
+    expect(text).toContain("status");
+    expect(text).not.toContain("response lost");
+    const next = await handler({ action: "status", proposalId: proposal.proposalId }, auth(OWNER));
+    expect(next.structuredContent).toMatchObject({ ok: true, outcome: "accepted_pending_promotion" });
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("authorizes the owner tool before service access and reports pending promotion", async () => {

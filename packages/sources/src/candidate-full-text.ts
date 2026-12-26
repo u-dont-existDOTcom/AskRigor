@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { auditableDocumentIndexSchema, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
-import { admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
+import { articleIdentityDiagnostic, admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf } from "./unpaywall-full-text.js";
 import type { SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
@@ -47,7 +47,7 @@ export async function acquireCandidateFullText(
         },
         onIdentity: (verification) => { record.identity_verification = verification; },
         ...(workingPaper === undefined ? {} : { workingPaper }),
-        onIdentityLimit: (limitation) => { record.limitations = [limitation]; }
+        onIdentityLimit: (limitation) => { record.limitations = [...record.limitations ?? [], limitation]; }
       });
       if (index === undefined) {
         if (record.completeness === "unavailable") record.state = "IDENTITY_MISMATCH";
@@ -153,6 +153,9 @@ function inspectCandidateText(
   // Access structures explain failure only after both possible inspections.
   const accessState = verification === undefined || admission.state !== "FULL_TEXT_READABLE"
     ? html === undefined ? undefined : htmlAccessState(html, extracted.text) : undefined;
+  if (verification === undefined && accessState === undefined) record.limitations = [...record.limitations ?? [],
+    articleIdentityDiagnostic(identity, declarationText, record.extraction === "embedded_block" ? undefined : extracted.title,
+      citationDoi === undefined ? {} : { citation_doi: citationDoi })];
   record = { ...record, state: accessState ?? (verification === undefined ? "IDENTITY_MISMATCH" : admission.state),
     identity_verification: verification ?? "not_verified",
     ...(verification === undefined ? {} : { sections_observed: admission.sections_observed, completeness: admission.completeness }) };

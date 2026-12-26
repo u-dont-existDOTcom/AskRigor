@@ -338,7 +338,7 @@ describe("the menu an account with accounting gets (owner answer 413a)", () => {
     const menu: ResearchMenuInput = { ...MENU, plain_answer_receipt: "rr1~plain", steering_could_help: true,
       steering_choice: "Which leaves do you have?" };
     const plain = planResearch(menu, BALANCED);
-    expect(plain.recommended.map(({ task: number }) => number)).toEqual([1, 2]);
+    expect(plain.recommended.map(({ task: number }) => number)).toEqual([1, 2, 3]);
     expect(plain.tasks[2]!.could_change).toBe("detail");
     const claims = accountsOf(menu);
     const lifted = planResearch(menu, BALANCED, undefined, { digest: "md1~x", changed: false }, claims);
@@ -375,8 +375,8 @@ describe("the menu an account with accounting gets (owner answer 413a)", () => {
       allocation: planResearch(MENU, BALANCED, undefined, undefined, accountsOf(MENU)).recommended };
     expect(menuChoiceOf(answered, BALANCED, null, accountsOf(MENU))).toMatchObject({ youDecide: true, tasks: [
       { recommended: true }, { recommended: true }, { could_change: "detail", recommended: true }] });
-    expect(menuChoiceOf(answered, BALANCED, null)).toMatchObject({ youDecide: false, tasks: [
-      { recommended: true }, { recommended: true }, { recommended: false }] });
+    expect(menuChoiceOf(answered, BALANCED, null)).toMatchObject({ youDecide: true, tasks: [
+      { recommended: true }, { recommended: true }, { recommended: true }] });
   });
 
   it("lists the claims no task covers after the tasks, in the ask and in the go-ahead, for either kind of app", () => {
@@ -936,7 +936,7 @@ describe("the account tool with the claims accounted for (owner answer 413a)", (
         "later_inputs.researchMenu.tasks[1].claims, which are not part of plan_research's menu."]);
     const menu = planned.structuredContent!.researchMenu as { recommended: Array<{ task: number }> };
     expect(menu).not.toHaveProperty("claims");
-    expect(menu.recommended.map(({ task: number }) => number)).toEqual([1]);
+    expect(menu.recommended.map(({ task: number }) => number)).toEqual([1, 2]);
     expect(words(planned)).not.toContain("Not on this plan");
     const refused = await call({ action: "plan_research", later_inputs: { researchMenu: menuWith(receipt, { tasks: [
       { task: "Find trials of the rinse", kind: "reading", could_change: "conclusion", claims: [1] }] }) } });

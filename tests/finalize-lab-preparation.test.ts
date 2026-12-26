@@ -120,7 +120,7 @@ describe.each(["gate", "MCP endpoint"] as const)("lab_preparation through the %s
     const result = await call({ lab_preparation: covered(), answer_draft: undefined });
     expect(result.status).toBe("not_ready");
     expect(result.next_steps).toEqual([
-      "The final check needs usable answer_draft: answer_draft is the answer to check; research_target is the question the research answered."
+      "The final check needs usable answer_draft: answer_draft is the actual answer to check (nonblank text, up to 60,000 characters). Fix the named fields and call finalize_research again."
     ]);
   });
   it("accepts not_applicable with a valid reason without judging applicability", async () => {

@@ -669,6 +669,7 @@ describe("manage_research_access and finalize_research through the connector (ow
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
       "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
       'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
+      "If known, give later_inputs.source_first_id: the exact identifier of that supplied source you would use in key_sources, not one found later. " +
       'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
       "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
       "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
@@ -1280,4 +1281,31 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
     expect(comparisonNotes(result)).toEqual(["plain_answer_comparison[2] gives the same claim as " +
       "plain_answer_comparison[0]: give each claim one entry."]);
   });
+});
+
+it("W74 case 3: keep source provenance and distinguish only the exact registered supplied source", () => {
+  const source = "https://example.org/working-paper";
+  const other = "https://example.org/other-paper";
+  const signed = (id = source, acct = ACCOUNT, target = TARGET, t = 1000, before = "supplied") =>
+    issueResearchReceipt("plain_answer", { acct, target: researchTargetDigest(target), t,
+      claims: CLAIMS.map(plainAnswerClaimDigest), source_before: before, source_first_id: sha256(id) }, { secret: SECRET });
+  const input = { key_sources: [source, other].map(id => ({ id, status: "validated" as const,
+    read_depth: "partial_text" as const, answer_marker: "Trial" })) };
+  const refusal = (receipts: string[]) => check({ ...input, receipts }).next_steps
+    .filter(step => step.includes("has no receipt"));
+  const before = refusal([plainReceipt(1000), audit()]);
+  const after = refusal([signed(), audit()]);
+  console.log("W74 source provenance bytes", Buffer.byteLength(before[0]!), Buffer.byteLength(after[0]!));
+  expect(after[0]).toContain("source the person asked you to read");
+  expect(after[0]).toContain("accessible copy");
+  expect(after[0]).toContain("leave it out of key_sources");
+  expect(after[1]).toBe(before[1]);
+  for (const receipts of [
+    [signed(source, "other"), audit()], [signed(source, ACCOUNT, "another target"), audit()],
+    [signed(source, ACCOUNT, TARGET, 1000, "ambiguous_term"), audit()],
+    [signed(), plainReceipt(1500), audit()], [signed("https://example.org/unrelated"), audit()],
+  ]) expect(refusal(receipts)).toEqual(before);
+  expect(refusal([signed(), audit()])).toHaveLength(2);
+  const corrected = check({ key_sources: [], receipts: [signed(), audit()] });
+  expect(corrected.next_steps.some(step => step.includes("has no receipt"))).toBe(false);
 });

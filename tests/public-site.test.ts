@@ -488,7 +488,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 27, 2026");
+    expect(privacy).toContain("Effective December 28, 2026");
     expect(privacy).toContain("the page names that source instead of the warning. When a source confirms such a claim, AskRigor also keeps the source's link, the name, and privately the exact words that confirm it. It deletes those words and the name 90 days after that check is replaced or withdrawn.");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
@@ -526,16 +526,28 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 27, 2026");
+    expect(privacy).toContain("Effective December 28, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
   });
 
+  it("discloses the signed paper lookup byline receipts next to the saved call and record disclosure", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    const paragraph = "<p>Signed paper lookup receipts may include the public first author's family name, whether more authors are listed, " +
+      "and the year, or a group-author flag. Your AI can read them, and the final check can repeat these details to help it cite a paper correctly. " +
+      "If you keep your full call log or research record, those copies can include the same details.</p>";
+    const start = privacy.indexOf("<section><h2>Operational metadata</h2>");
+    const section = privacy.slice(start, privacy.indexOf("</section>", start));
+    expect(privacy.split(paragraph)).toHaveLength(2);
+    expect(section.indexOf(paragraph)).toBeGreaterThan(section.indexOf("<strong>Your research record.</strong>"));
+    expect(section).toContain(paragraph + "<p>Infrastructure providers may retain operational metadata");
+  });
+
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 27, 2026",
+      "Effective December 28, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -704,7 +716,7 @@ describe("AskRigor public site", () => {
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 27, 2026",
+      "Effective December 28, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [

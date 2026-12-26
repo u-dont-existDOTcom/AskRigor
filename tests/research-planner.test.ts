@@ -1606,6 +1606,20 @@ describe("the planning call's signed go-on menu (owner answer 304a)", () => {
       expect(result.structuredContent!.researchMenu).not.toHaveProperty("went_on_as_asked");
     });
 
+  it("W74 case 4 contract: a transient account read failure gives the same caller a way on", async () => {
+    const { call, data, service } = await session();
+    const request = { action: "plan_research", later_inputs: data.planned_later_inputs };
+    const active = vi.spyOn(service, "activeAccount").mockRejectedValueOnce(new Error("fixture: temporary store failure"));
+    const refused = await call(request);
+    active.mockRestore();
+    expect(refused.structuredContent).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    console.log("W74 plan generic bytes", Buffer.byteLength(JSON.stringify(refused)));
+    expect(words(refused)).toContain("plan_research");
+    expect(words(refused)).toContain("try again");
+    const corrected = await call(request);
+    expect(corrected.structuredContent).toMatchObject({ ok: true });
+  });
+
   it("keeps a signed mark through a refused menu and goes on when its correction is returned unchanged", async () => {
     const { call, data } = await session();
     const menu = data.planned_later_inputs.researchMenu;
@@ -2281,7 +2295,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
         youDecide: true, reason: null, tasks: [
           { kind: tasks[0]!.kind, could_change: "conclusion", recommended: true, minutes: 3 },
           { kind: tasks[1]!.kind, could_change: "confidence", recommended: true, minutes: 1 },
-          { kind: tasks[2]!.kind, could_change: "detail", recommended: false, minutes: 0 },
+          { kind: tasks[2]!.kind, could_change: "detail", recommended: true, minutes: 2 },
         ] }]);
       // The person's own allocation, with their reason, cleaned to one line.
       const own = { researchMenu: { ...planned.researchMenu, allocation: [{ task: 1, minutes: 6 }, { task: 3, minutes: 2 }],
@@ -2304,7 +2318,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
       expect(history[0]).toEqual({ days_ago: 0, lane: "research", you_decide: false,
         reason: "I want the trials, not forums.", tasks: [
           { kind: tasks[0]!.kind, recommended: true, minutes: 6 }, { kind: tasks[1]!.kind, recommended: true, minutes: 0 },
-          { kind: tasks[2]!.kind, recommended: false, minutes: 2 }] });
+          { kind: tasks[2]!.kind, recommended: true, minutes: 2 }] });
       expect(researchPlannerBundle(memory.seen[before]!.source, "2026-11-14").menu_history).toEqual(history);
       // Turned off: deleted, and the next registration gives the planner none.
       await call(learn(false));
@@ -3157,6 +3171,27 @@ describe("the development trial for planning in the caller", () => {
     }
   });
 
+  it("W74 case 3: signs the exact supplied source identifier and carries it on repeat", async () => {
+    const { call } = await fixture("dev");
+    const source = "https://example.org/working-paper";
+    const id = createHash("sha256").update(source).digest("hex");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      source_first: "supplied", source_first_id: source,
+    } });
+    expect(verifyResearchReceipt(from(first), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied", source_first_id: id },
+    });
+    expect(from(first)).not.toContain(source);
+    const repeat = await call({ ...lookupRegistration, later_inputs: { source_first_receipt: from(first) } });
+    expect(verifyResearchReceipt(from(repeat), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_first_id: id },
+    });
+    const absent = await call({ ...lookupRegistration, later_inputs: { source_first: "supplied",
+      source_first_id: "<source identifier>" } });
+    const read = verifyResearchReceipt(from(absent), { secret: SECRET });
+    expect(read.ok && read.claims.source_first_id).toBeUndefined();
+  });
+
   it("W62a step 1: signs explicit attachments and preserves the mark on a revised registration", async () => {
     const { call } = await fixture("dev");
     const first = await call({ ...lookupRegistration, later_inputs: {
@@ -3251,6 +3286,9 @@ describe("the development trial for planning in the caller", () => {
         const refused = await call({ action: "plan_research", later_inputs: { ...later, source_first } }, "auth0|person");
         expect(refused.isError, words(refused)).toBe(true);
         expect(refused.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: expect.stringContaining(right) } });
+        const copied = await call({ action: "plan_research", later_inputs: refused.structuredContent!.corrected_later_inputs },
+          "auth0|person");
+        expect(copied.isError, words(copied)).toBe(true);
       }
       const accepted = await call({ action: "plan_research", later_inputs: { ...later, source_first: right } }, "auth0|person");
       expect(accepted.isError, words(accepted)).not.toBe(true);

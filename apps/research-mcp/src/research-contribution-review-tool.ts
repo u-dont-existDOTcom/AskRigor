@@ -521,7 +521,7 @@ export function createResearchContributionReviewHandler(
     if (options.service === undefined) {
       return reviewError(
         "review_service_unavailable",
-        "The research contribution review service is not configured.",
+        "The research contribution review service is not configured. Field: none. This call recorded nothing; do not retry until the service is available.",
       );
     }
     try {
@@ -578,9 +578,6 @@ export function createResearchContributionReviewHandler(
         parsed.reviewPage?.mode ?? (parsed.action === "accept" || parsed.action === "reject" ? "decision" : "inspect"),
         parsed.reviewPage);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return reviewError("invalid_request", "The owner-review request is invalid.");
-      }
       if (error instanceof ResearchContributionReviewError) {
         const code = {
           PROPOSAL_NOT_FOUND: "proposal_not_found",
@@ -592,7 +589,9 @@ export function createResearchContributionReviewHandler(
       }
       return reviewError(
         "review_service_unavailable",
-        "The research contribution review operation failed closed.",
+        parsed.action === "accept" || parsed.action === "reject"
+          ? "The review operation failed; field: none. It is unknown whether the decision was recorded. Call review_research_contribution with action status and the same proposalId before any repeat."
+          : "The review read failed; field: none. Call review_research_contribution again with the same read-only inspect or status request when the service is available.",
       );
     }
   };
@@ -708,7 +707,8 @@ function authorizeOwnerReview(
       "The connected account is not an allowed AskRigor owner reviewer. " +
       (gates.hasScope ? "" : "It also lacks the cases:review permission. ") +
       "Reconnecting this same account will not repair its reviewer identity. Do not retry authorization; " +
-      "the maintainer must verify the exact owner login and its review configuration.");
+      "the maintainer must verify the exact owner login and its review configuration. Field: none. " +
+      "For ordinary research use search_research_frontiers for public lookup; free contributors save through finalize_research, and paid private accounts through save_research_findings after consent, not owner review.");
   }
   if (!gates.hasScope) {
     return reviewError("insufficient_scope",

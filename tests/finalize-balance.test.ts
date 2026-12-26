@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { balanceLimits, finalizeResearch, meaningJudgeSourceOf } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { balanceSchema } from "../apps/research-mcp/src/later-inputs.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 
 const doi = "10.1000/cloud";
@@ -34,7 +35,7 @@ describe("the development reading comparison", () => {
     expect(round_token).toBeTruthy();
     const rerun = (value: unknown) => JSON.stringify(finalizeResearch({ ...call(value), round_token }, options));
     const before = rerun(undefined);
-    for (const value of [declaration, null, false]) expect(rerun(value)).toBe(before);
+    for (const value of [declaration, null, false, { for: 1, against: 2 }, { applies: true, for: 1, against: 2 }]) expect(rerun(value)).toBe(before);
   });
 
   it("leaves all stopping checks and the round alone, including when the receipt is missing", () => {
@@ -77,16 +78,71 @@ describe("the development reading comparison", () => {
     expect(baseline).toMatchObject({ status: "ready", limits: [] });
     const result = finalizeResearch(readyCall(undefined), trial);
     expect(result).toMatchObject({ status: "ready", limits: [] });
-    expect(result.notes?.at(-1)).toBe("Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable.");
+    const formNotes = balanceLimits(undefined, keys, checked).notes;
+    expect(result.notes?.slice(-2)).toEqual(formNotes);
+    expect(formNotes[0]).toMatch(/^Declare later_inputs.balance:/);
+    for (const field of ["outcome:", "kind:", "state:", "sources:", "side:", "nonaction:", "same_group:"]) {
+      expect.soft(formNotes[0]).toContain(field);
+    }
     const bad = finalizeResearch(readyCall({ ...declaration, outcomes: [] }), trial);
     expect(bad).toMatchObject({ status: "ready", limits: [] });
-    expect(bad.notes?.at(-1)).toContain("later_inputs.balance.outcomes");
+    expect(bad.notes).toContain("Check later_inputs.balance.outcomes: expected an array of 1–20 outcome objects.");
+    expect(bad.notes?.slice(-2)).toEqual(formNotes);
     const valid = finalizeResearch(readyCall(declaration), trial);
     expect(valid.status).toBe("ready_with_limits");
     expect(valid.limits.length).toBeGreaterThan(0);
     expect(balanceLimits({ applies: false, reason: "Définition" }, keys, checked)).toEqual({
       limits: ["The AI declared that this rule does not apply: Définition."], notes: [],
     });
+  });
+
+  it("explains the entire form and gives a parseable example without inventing research findings", () => {
+    const missing = balanceLimits(undefined, keys, checked);
+    expect(missing.limits).toEqual([]);
+    expect(missing.notes).toHaveLength(2);
+    const example = missing.notes[1]!;
+    expect(example).toContain("replace");
+    const parsed = JSON.parse(example.slice(example.indexOf("{")));
+    expect(balanceSchema.safeParse(parsed).success).toBe(true);
+    expect(parsed.applies).toBe(true);
+    expect(parsed.outcomes[0].outcome).toContain("replace");
+    expect(parsed.sources[0].id).toContain("replace");
+    const copied = balanceLimits(parsed, keys, checked);
+    expect(copied.notes).toContain(`later_inputs.balance.sources names ${parsed.sources[0].id}, which key_sources does not list.`);
+    expect(copied.limits[0]).toContain("benefits, 0 of 0 sources read in full; harms, 0 of 0");
+    for (const raw of [{ for: 1, against: 2 }, { applies: true, for: 1, against: 2 }, null]) {
+      const invalid = balanceLimits(raw, keys, checked);
+      expect(invalid.limits).toEqual([]);
+      expect(invalid.notes.slice(-2)).toEqual(missing.notes);
+      expect(invalid.notes[0]).toMatch(/^Check later_inputs.balance/);
+    }
+    expect(balanceLimits({ for: 1, against: 2 }, keys, checked).notes[0]).toBe(
+      "Check later_inputs.balance.applies: expected boolean true or false (not a string).",
+    );
+  });
+
+  it("names each distinct bad path with its allowed values, bounded to five paths", () => {
+    const missing = balanceLimits(undefined, keys, checked).notes;
+    const nested = balanceLimits({
+      ...declaration, outcomes: [{ outcome: "", kind: "bad", state: "bad" }],
+      sources: [{ id: 42, side: "bad" }], nonaction: "bad", same_group: "bad",
+    }, keys, checked);
+    expect(nested.limits).toEqual([]);
+    expect(nested.notes).toEqual([
+      "Check later_inputs.balance.outcomes[0].outcome: expected one line of 1–120 characters.",
+      "Check later_inputs.balance.outcomes[0].kind: expected wanted or unwanted.",
+      "Check later_inputs.balance.outcomes[0].state: expected found, none_found or not_searched.",
+      "Check later_inputs.balance.sources[0].id: expected a key_sources id, one line of 1–300 characters.",
+      "Check later_inputs.balance.sources[0].side: expected benefit, harm or both.",
+      "2 more invalid paths; correct them using the form below.",
+      ...missing,
+    ]);
+    const fewer = balanceLimits({ ...declaration, nonaction: "bad", same_group: "bad" }, keys, checked);
+    expect(fewer.notes).toEqual([
+      "Check later_inputs.balance.nonaction: expected searched, not_searched or not_applicable.",
+      "Check later_inputs.balance.same_group: expected given, not_available or not_applicable.",
+      ...missing,
+    ]);
   });
 
   it("counts distinct keys, including a shared source on each side and no unknown source", () => {

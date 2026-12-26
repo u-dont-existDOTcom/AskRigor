@@ -1,6 +1,6 @@
 import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
-import { ASKED_REQUEST, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
+import { ASKED_REQUEST, MENU_PLACEHOLDERS, ORDINARY_STEERING_WORDING, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
@@ -63,7 +63,7 @@ function fixture() {
 }
 
 describe("research contributor access", () => {
-  it("gives the exact one-chat inspect guidance in text and settings only for an active non-dev free account", async () => {
+  it("keeps the one-chat limit and the balanced first-menu advice together in the first check-in", async () => {
     const { service, store } = fixture();
     const key = service.accountKeyForSubject(SUBJECT);
     let dev = false;
@@ -71,23 +71,52 @@ describe("research contributor access", () => {
       devAccountKeys: () => new Set(dev ? [researchAccountReference(key)] : []),
     });
     const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
-    const call = async (input: Record<string, unknown>) => {
-      const result = await execute(input, { authInfo: {
+    const call = async () => {
+      const result = await execute({ action: "inspect" }, { authInfo: {
         token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT },
       } });
       expect(result.structuredContent?.settings_guidance).toEqual(expect.any(String));
-      return [
-        result.content.map(block => block.type === "text" ? block.text : "").join(" "),
-        result.structuredContent?.settings_guidance,
-      ];
+      return result;
     };
     const guidance = "This account uses AskRigor for free: it can run one AskRigor chat at a time. If a step is refused for too many requests, tell the person so.";
-    for (const words of await call({ action: "inspect" })) expect(words).not.toContain(guidance);
+    const oldStyle = "balanced (asks questions that could redirect the research, shows the menu of next tasks when your " +
+      "choices could steer the research, as they usually can unless the question is precise, and asks again when the " +
+      "plan changes on the way or a later step could take more than about 10 minutes; otherwise the research goes on, " +
+      "saying first how it read the question and how long it may take)";
+    const newStyle = "balanced (shows the menu of next tasks and asks when a question needs your answer before research, " +
+      "and asks again when the plan changes on the way or a later step could take more than about 10 minutes; otherwise " +
+      "the research goes on, saying first how it read the question and how long it may take)";
+    const count = (text: string, words: string) => text.split(words).length - 1;
+    const measure = async (kind: "free" | "paid" | "dev") => {
+      const result = await call();
+      const text = result.content.map(block => block.type === "text" ? block.text : "").join(" ");
+      const settings = String(result.structuredContent?.settings_guidance);
+      expect(result.isError).not.toBe(true);
+      expect(count(text, guidance)).toBe(kind === "free" ? 1 : 0);
+      expect(count(settings, guidance)).toBe(kind === "free" ? 1 : 0);
+      expect(count(text, newStyle)).toBe(1);
+      expect(text).not.toContain(oldStyle);
+      expect(result.structuredContent?.steering).toMatchObject({ style: "balanced" });
+      // Parent source diff: the sole inspect-output change from accepted 813 is STYLE_WORDS.balanced;
+      // from pre-merge 830 it is the free guidance in text and settings. Reverse those exact substitutions
+      // in this synthetic callback result (not an independently executed parent). Both text and wire JSON.
+      const wire = JSON.stringify(result);
+      const base813 = wire.replace(newStyle, oldStyle);
+      const base830 = wire.replaceAll(" " + guidance, "");
+      const text830 = text.replace(" " + guidance, "");
+      const bytes = (s: string) => Buffer.byteLength(s, "utf8");
+      console.log("W155_CHECKIN " + JSON.stringify({ kind,
+        accepted813: { text: bytes(text.replace(newStyle, oldStyle)), wire: bytes(base813) },
+        preMerge830: { text: bytes(text830), wire: bytes(base830) },
+        joined: { text: bytes(text), wire: bytes(wire) } }));
+      expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+    };
+    expect(JSON.stringify(await call())).not.toContain(guidance);
     await service.acceptFreeContributor(SUBJECT, agreement());
-    for (const words of await call({ action: "inspect" })) expect(words).toContain(guidance);
+    await measure("free");
     dev = true;
-    for (const words of await call({ action: "inspect" })) expect(words).not.toContain(guidance);
+    await measure("dev");
     dev = false;
     store.grantPrivateEntitlement({
       entitlementId: "88888888-8888-4888-a888-888888888888", accountKey: key, status: "ACTIVE",
@@ -95,7 +124,7 @@ describe("research contributor access", () => {
       expiresAt: "2026-09-02T00:00:00.000Z", revokedAt: null,
     });
     await service.activatePaidPrivate(SUBJECT);
-    for (const words of await call({ action: "inspect" })) expect(words).not.toContain(guidance);
+    await measure("paid");
   });
 
   it("reads an account by the key derived from its subject, as the Atlas account page does", async () => {
@@ -806,16 +835,20 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     } } });
     const outline = result.structuredContent?.menu_outline as { researchMenu: Record<string, unknown> };
     if (mode === "ordinary") {
-      expect(outline.researchMenu.steering_could_help).toBe("<true when a choice the person could make, or " +
-        "something only they know, could materially change what the research checks (HRP " +
-        "StructuredUserSteeringAndApproval): such as their own situation or what they have tried, the form, dose or route " +
-        "they use, what to compare it with, which outcome matters most to them, people's reports or studies, or how deep; " +
-        "as it usually can, even when the question is clearly worded; false only when the question already fixes all of " +
-        "that, such as one result of one named study>");
       const wording = String(outline.researchMenu.steering_could_help).slice(1, -1);
-      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${wording}; and tasks,`);
+      expect(wording).toBe("true only for one question in their language in steering_choice: " +
+        "a fact only they can give, needed to decide on one person or thing " +
+        "(unless every likely value has the same safe answer), or different meanings of their words, not sides, " +
+        "uses, forms, doses or routes of one thing: searches did not settle which, none is clearly likeliest, " +
+        "one answer cannot serve them. Else false; say your reading in the answer; give each serious-risk " +
+        "reading or situation a task of its own that could change the conclusion");
+      expect(Buffer.byteLength(wording)).toBeLessThanOrEqual(505);
+      expect(RESEARCH_MENU_SHAPE).toContain(`steering_could_help, ${ORDINARY_STEERING_WORDING}; and tasks,`);
       expect(outline.researchMenu).not.toHaveProperty("steering_choice");
-    } else expect(outline.researchMenu).not.toHaveProperty("steering_choice");
+    } else {
+      expect(outline.researchMenu).not.toHaveProperty("steering_choice");
+      expect(JSON.stringify(outline)).not.toContain("steering_choice");
+    }
     expect(result.structuredContent?.next_step).toContain("Fill in menu_outline for your plan_research call.");
     expect(words(result)).toContain("Fill in menu_outline for your plan_research call.");
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
@@ -899,7 +932,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
   ])("keeps no-steer input %j silent through runtime parsing, re-plan=%j", async (person_steered, replanned) => {
     const { call } = await accessTool();
     const result = await call({ action: "plan_research", later_inputs: { researchMenu: {
-      research_target: plain.researchTarget, steering_could_help: true,
+      research_target: plain.researchTarget, steering_choice: "Which outcome matters most to you?",
       ...(replanned ? { done: [1] } : {}),
       ...(person_steered === undefined ? {} : { person_steered }),
       tasks: [{ task: "Find the study", kind: "study_search", could_change: "conclusion" },

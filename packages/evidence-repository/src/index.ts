@@ -522,6 +522,7 @@ export {
   PostgresAtlasPublicationStore,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasFundingFlagSchema,
   atlasPublicationTopicSchema,
   atlasTopicReviewSha256,
   atlasPublishedNumberSchema,
