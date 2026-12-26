@@ -437,7 +437,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         `${PLANNER_PAUSE_MAX_MINUTES}, to pause AskRigor's own planning call; 0 ends the pause.`),
     // Owner answers 413a and 412a, and P90 (24 Nov 2026), and the full-protocol line (28 Nov 2026): a dev account's test
     // window for the changes behind switches.
-    researchTrial: researchTrialInputSchema.optional()
+    researchTrial: researchTrialInputSchema.omit({ contextAndSeller: true }).optional()
       .describe("With set_research_trial, on a dev account for a test round only: claimAccounting, hrpCore and " +
         "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), " +
         "for minutes whole " +

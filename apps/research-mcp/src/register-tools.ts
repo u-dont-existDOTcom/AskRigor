@@ -46,7 +46,7 @@ import { geminiResultEvidence } from "./gemini-result-evidence.js";
 import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
   isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
-import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
+import { devFeatureEnabled, ownAiPlannerTrial, researchTrialInputSchema, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
@@ -6207,10 +6207,26 @@ function collectResearchOperations(
           ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
         })
         : undefined;
-      const accountInputs: ResearchOperationHandler = ownAiInputs === undefined ? evolving.execute : (input, extra) => {
-        const accountKey = input.action === "register_plain_answer"
+      // The ordinary parser retains its exact earlier schema; the optional window control is admitted only for
+      // this trial, on the supported connector surfaces, for a signed-in active development account.
+      const trialInputs = name === "manage_research_access" ? withLaterInputs(name, config.inputSchema, execute, {
+        ...laterInputShape("manage_research_access"), researchTrial: researchTrialInputSchema.optional(),
+      }) : undefined;
+      const accountInputs: ResearchOperationHandler = trialInputs === undefined && ownAiInputs === undefined
+        ? evolving.execute : async (input, extra) => {
+        if (trialInputs !== undefined && input.action === "set_research_trial" &&
+            contextAndSellerModeFromEnv() === "trial" && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            options.mcpSurface !== GEMINI_RUN_ROUTE) {
+          const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+          // switch: context-and-seller-trial
+          if (accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()) &&
+              await researchUseAccount(extra, options.researchContributorAccessService) !== undefined) {
+            return trialInputs.execute(input, extra);
+          }
+        }
+        const accountKey = input.action === "register_plain_answer" && ownAiInputs !== undefined
           ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
-        return accountKey !== undefined && ownAiPlannerFor(options, accountKey)
+        return accountKey !== undefined && ownAiInputs !== undefined && ownAiPlannerFor(options, accountKey)
           ? ownAiInputs.execute(input, extra) : evolving.execute(input, extra);
       };
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
