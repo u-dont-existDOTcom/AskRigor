@@ -1197,7 +1197,7 @@ async function loadAtlasTopicFamily(source: AtlasPageSource, family: AtlasTopicF
     const seen = new Set<string>();
     for await (const finding of allShown(reads)) {
       if (seen.has(finding.publicationNumber)) continue;
-      const texts = foldAtlasSearchTexts(searchTextsOf(finding, includeReaderText));
+      const texts = foldAtlasSearchTexts(searchTextsOf(finding));
       if (!inTopicFamily(texts, family)) continue;
       seen.add(finding.publicationNumber);
       const section = family.sections.find((candidate) => candidate.key !== "general" &&
@@ -1671,7 +1671,7 @@ export async function loadAtlasTopics(source: AtlasPageSource): Promise<AtlasTop
           }
         }
       }
-      const texts = foldAtlasSearchTexts(searchTextsOf(finding, includeReaderText));
+      const texts = foldAtlasSearchTexts(searchTextsOf(finding));
       for (const family of ATLAS_TOPIC_FAMILIES) {
         if (inTopicFamily(texts, family)) familyCounts.set(family.key, (familyCounts.get(family.key) ?? 0) + 1);
       }
