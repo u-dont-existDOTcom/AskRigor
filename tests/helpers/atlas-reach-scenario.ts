@@ -25,6 +25,7 @@ import { HEALTH } from "../../apps/research-mcp/src/atlas/health-tree.js";
 import { AtlasKeptReview } from "../../apps/research-mcp/src/atlas/kept-review.js";
 import { lookupAtlas } from "../../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler } from "../../apps/research-mcp/src/atlas/pages-http.js";
+import { atlasStylesheetPath } from "../../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher, planCardPublication } from "../../apps/research-mcp/src/atlas/publication.js";
 import { createAskRigorHttpServer } from "../../apps/research-mcp/src/server.js";
 import { recordOf } from "./atlas-participation-fixture.js";
@@ -162,6 +163,13 @@ export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReach
       if (readerTree && path === "/atlas/society-and-history") digestBody = digestBody.replace(
         '<p>Its findings are written without the people whose research produced them.</p>',
         '<p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>');
+      // W113 changes the one stylesheet address, not the reach or wording. Preserve the historical digest;
+      // atlas-reader-refresh tests independently assert the exact hash/path and content for both switches.
+      if (body.startsWith("<!doctype html>")) {
+        const link=`<link rel="stylesheet" href="${atlasStylesheetPath(readerTree)}">`;
+        if (digestBody.split(link).length !== 2) throw new Error(`Unexpected stylesheet at ${path}`);
+        digestBody = digestBody.replace(link,'<link rel="stylesheet" href="/atlas/atlas.css">');
+      }
       pages[path] = { status: response.status, noindex: body.includes('<meta name="robots" content="noindex">'),
         testSentences: count(body, REACH_TEST_SENTENCE),
         homeSentence: REACH_HOME_SENTENCES.findIndex((sentence) => body.includes(sentence)), digest: digestOf(digestBody) };

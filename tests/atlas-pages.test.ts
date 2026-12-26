@@ -38,7 +38,7 @@ import { AtlasPlacementReview } from "../apps/research-mcp/src/atlas/placement-r
 import { ATLAS_MAP_TOPIC_FINDINGS, NOT_CHECKED_LABEL, sourceIdentifierOf, loadAtlasFindings, loadAtlasHome, loadAtlasMap, loadAtlasSearch,
   loadAtlasTopics, loadAtlasTopic, loadAtlasSearchIndex, searchAtlasIndex, searchTextsOf, type AtlasSearchIndex,
   type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
-import { AI_LABEL, ATLAS_CSS, NEEDS_CHECKING_LABEL, atlasPageProblems, clusterLayout, escapeHtml, findingPath, mapRadius, percent, sourceLink,
+import { AI_LABEL, ATLAS_CSS, NEEDS_CHECKING_LABEL, atlasStylesheetPath, atlasPageProblems, clusterLayout, escapeHtml, findingPath, mapRadius, percent, sourceLink,
   renderAtlasMap, renderAtlasNotFound, renderAtlasSearch, renderAtlasFindings, renderAtlasTopic, wrapWords } from "../apps/research-mcp/src/atlas/pages.js";
 import { STRENGTH_RULE, claimStrength } from "../apps/research-mcp/src/atlas/strength.js";
 import { atlasSearchMatch, atlasSearchQuery, atlasSearchWords, atlasSearchFold, foldAtlasSearchTexts,
@@ -2150,7 +2150,11 @@ describe("full-text search", () => {
     const withoutPhoneHeader = readerPages[0]!.body
       .replace('class="site-header reader-header"', 'class="site-header"')
       .replace(/<div class="shell phone-header">[\s\S]*?<\/details><\/div>(?=<\/header>)/u, "");
-    expect(withoutPhoneHeader.replace(newEnding, oldEnding).replace("\n" + extraLine, "")).toBe(legacyPages[0]!.body);
+    const onLink=`<link rel="stylesheet" href="${atlasStylesheetPath(true)}">`;
+    const offLink=`<link rel="stylesheet" href="${atlasStylesheetPath(false)}">`;
+    expect(withoutPhoneHeader.split(onLink)).toHaveLength(2);
+    expect(legacyPages[0]!.body.split(offLink)).toHaveLength(2);
+    expect(withoutPhoneHeader.replace(onLink,offLink).replace(newEnding, oldEnding).replace("\n" + extraLine, "")).toBe(legacyPages[0]!.body);
     expect(legacyPages[2]!.body).toContain("No findings match these words.");
     expect(readerPages[2]!.body).toContain("also called: Readeraliasfixture");
     expect(ids(readerPages[2]!.body)).toContain(f.shown.effect);

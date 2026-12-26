@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { AtlasPersonReading, AtlasPersonSentenceReading, AtlasClaimSourceRecord } from "@askrigor/evidence-repository";
 import { applyPersonClaims, machineFinding, personDigestOf, personEvidenceKey, personSentenceKey, personSentencesOf } from "../apps/research-mcp/src/atlas/person-claims.js";
-import { renderAtlasFinding, renderAtlasFindings } from "../apps/research-mcp/src/atlas/pages.js";
+import { atlasStylesheetPath, renderAtlasFinding, renderAtlasFindings } from "../apps/research-mcp/src/atlas/pages.js";
 import { renderAtlasPersonDispute, personDisputeReply } from "../apps/research-mcp/src/atlas/person-dispute-pages.js";
 import { personFinding, researchSource, quoteLine } from "./helpers/atlas-person-fixtures.js";
 import type { ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
@@ -87,11 +87,14 @@ describe("W60 exact source note, without changing a verdict", () => {
     ["none","fe4c72e97ddd9f251221dcf23bbfdab0a9f00e468f834afab0b379f1e122f521"],
     ["person","32514734da3a7bf6d656ee6ea9983b3a7df51fdd96ba2fcb30f3e3807ca96298"],
     ["organization","93c8bf64e436140abf4354dce6da8c81224641f36d9c1f06914cb62bfc3d8f2c"],
-  ] as const)("matches the no-record %s model, machine view and page at 80325ec5e byte for byte",(label,hash)=>{
+  ] as const)("matches the no-record %s model, machine view and page at 80325ec5e except the intentional stylesheet address",(label,hash)=>{
     const r=reading(base,{label,kind:label==="none"?null:"other",foldedNames:label==="none"?[]:["velmor example"]});
     const shown=applyPersonClaims(base,{since,now,reading:r,removals:[],removedNames:[],claimSources:[]})!;
+    const html=renderAtlasFinding({finding:shown,siblings:[],participation:null});
+    const link=`<link rel="stylesheet" href="${atlasStylesheetPath(false)}">`;
+    expect(html.split(link)).toHaveLength(2);
     expect(createHash("sha256").update(JSON.stringify([shown,machineFinding(shown),
-      renderAtlasFinding({finding:shown,siblings:[],participation:null})])).digest("hex")).toBe(hash);
+      html.replace(link,'<link rel="stylesheet" href="/atlas/atlas.css">')])).digest("hex")).toBe(hash);
   });
   it("does not promote a sentence that only inherits an unverified quote verdict",()=>{
     const quote="Invented person says it is so.";
