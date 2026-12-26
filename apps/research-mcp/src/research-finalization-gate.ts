@@ -623,7 +623,8 @@ export const finalizeResearchInputSchema = z.object({
   }).strict().optional()
     .describe("What the YouTube comments you read showed: benefit, no-effect and adverse reports with rough counts, " +
       "how creators differ from independent commenters, and what this changes in the answer. Records summaries without quotations or commenter names. Needed whenever a comment audit ran, even if the signal was weak or neutral; the answer " +
-      "must report it (must_report)."),
+      "must report it (must_report). For video audits, rough counts and direction come from the blind sample only; " +
+      "never add the separate targeted_comments list to these counts, community_reading or reading depth. A sought lead may be labelled separately in effect_on_answer."),
   principal_communities: z.array(z.object({
     name: z.string().trim().min(1).max(120).describe("As its users know it, such as r/trt, MESO-Rx or YouTube."),
     platform: communityPlatformSchema,

@@ -42,6 +42,7 @@ import { GEMINI_RUN_ROUTE, openGeminiRun, verifyGeminiResult } from "../apps/res
 import { waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { auditYoutubeCommunity } from "../apps/research-mcp/src/youtube-community-audit.js";
 import { auditYoutubeVideoCommunity } from "../apps/research-mcp/src/youtube-video-community-audit.js";
+import { matchTargetedComments, VIDEO_PEOPLE_GUIDANCE, TARGETED_GUIDANCE } from "../apps/research-mcp/src/youtube-targeted-comments.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import { clientViewBytes } from "./helpers/text-payload.js";
 import {
@@ -553,8 +554,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
+    // Owner answer 499a and W146: 24,695 bytes with the new video audit input; off catalog is unchanged.
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_695);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
@@ -770,6 +771,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       return { comment_id: commentId, top_level_comment_id: commentId, video_id: videoId, parent_id: null, is_reply: false,
         text: "Synthetic café comment. ".repeat(10), like_count: 0, published_at: retrievedAt, updated_at: retrievedAt };
     });
+    const words = ["brighter lantern", "worse lantern", "unchanged lantern"];
+    // Last by the actual content-blind rank, so the supplemental hit is outside the delivered blind prefix.
+    const rank = (id: string) => createHash("sha256").update(id).digest("hex");
+    const rare = [...comments].sort((a, b) => rank(b.comment_id).localeCompare(rank(a.comment_id)))[0]!;
+    rare.text += " brighter lantern";
     const sample = { mode: "all" as const, corpus_count: retrieved, sampled_count: retrieved, comments };
     const common = { provider: "youtube" as const, retrieved_at: retrievedAt, access_status: "api_visible_complete" as const, limitations: [] };
     const auditReceipt = { completion_state: "api_visible_complete" as const, synthesis_lock: "pass" as const,
@@ -783,6 +789,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       reply_pages_cumulative: 0, records_returned_for_analysis: retrieved, top_level_records_returned_for_analysis: retrieved,
       reply_records_returned_for_analysis: 0, reply_count_mismatches: [], corpus_rolling_sha256: "a".repeat(64),
       insufficient_depth: false, continuation_recommended: false, sample,
+      targeted_comments: matchTargetedComments(comments, words), comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE,
       receipt: { ...auditReceipt, chain_started_at_first_page: true, top_level_pagination_exhausted: true, replies_reconciled: true },
     });
     const searches = [{ direction: "general" as const, query: "Fixture community" }];
@@ -798,7 +805,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
         unfiltered_retrieval_attempted_for_all: true, replies_requested_for_all: true,
         pagination_exhausted_for_complete_videos: true, replies_reconciled_for_complete_videos: true },
     });
-    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, run } });
+    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, comment_search_words: words, run } });
+    expect(video.structuredContent?.targeted_comments).toMatchObject({
+      matched: 1, shown: 1, words, matches: [{ id: rare.comment_id }], guidance: TARGETED_GUIDANCE,
+    });
+    expect(video.structuredContent?.comment_reading_guidance).toBe(VIDEO_PEOPLE_GUIDANCE);
+    expect(text(video)).toContain(TARGETED_GUIDANCE);
+    expect((video.structuredContent?.sample as { comments: { id: string }[] }).comments.map(({ id }) => id)).not.toContain(rare.comment_id);
     const community = await gemini.callTool({ name: "audit_youtube_community", arguments: {
       research_question: "Fixture question", searches, max_videos: 1, sample_comments_per_video: retrieved, run,
     } });

@@ -1303,7 +1303,7 @@
   },
   {
     "name": "audit_youtube_video_community",
-    "description": "Retrieves one material YouTube video's unfiltered API-visible.",
+    "description": "Audit video comments.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1344,11 +1344,17 @@
           "type": "string"
         },
         "analysis_limit": {
-          "description": "Analysis sample limit for a complete. Default: 500. Range: 1–500.",
+          "description": "Blind sample limit. Default: 500. Range: 1–500.",
           "type": "integer"
         },
         "run": {
           "type": "string"
+        },
+        "comment_search_words": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

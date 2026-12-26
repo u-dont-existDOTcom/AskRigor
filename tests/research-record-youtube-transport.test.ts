@@ -570,3 +570,25 @@ it.each(["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"] as const)("keeps typ
     expect(JSON.parse(f.full[0]!.payload).arguments).toEqual(expected);
   } finally { await f.close(); }
 });
+
+it.each(Object.values(routes))("W146 %s: targeted rows reach the caller but never either private store", async route => {
+  const words = ["lantern brighter", "lantern worse", "unchanged lantern"];
+  const canaries = ["W146-invented-target-text", "W146-invented-target-ID", "W146-invented-target-author"];
+  const targeted = { status: "searched_this_step", words, matched: 1, shown: 1,
+    matches: [{ id: canaries[1], author: canaries[2], text: canaries[0] }] };
+  const sentBody: CallToolResult = { content: [{ type: "text", text: JSON.stringify(targeted) }],
+    structuredContent: { targeted_comments: targeted } };
+  const { args, rows, full, call, close } = await openTransport(route, "audit_youtube_video_community", async () => sentBody);
+  try {
+    const input = route === "/mcp/gemini" ? { ...args, comment_search_words: words }
+      : { ...args, later_inputs: { research_note: note, comment_search_words: words } };
+    const { result } = await call(undefined, input);
+    expect(result.structuredContent?.targeted_comments).toEqual(targeted);
+    await vi.waitFor(() => { expect(full).toHaveLength(1); expect(rows).toHaveLength(1); });
+    const saved = JSON.stringify([rows, full]);
+    for (const value of canaries) expect(saved).not.toContain(value);
+    for (const word of words) expect(saved).toContain(word);
+    expect(rows[0]!.result).toEqual({ omitted: "youtube_result" });
+    expect(JSON.parse(full[0]!.payload).result).toEqual(rows[0]!.result);
+  } finally { await close(); }
+});

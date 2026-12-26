@@ -11,6 +11,7 @@ import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { targetCommentWordsSchema } from "./youtube-targeted-comments.js";
 import { fullResearchWorkSchema } from "./full-research.js";
 import { communityReadingSchema } from "./community-reading.js";
 import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
@@ -437,6 +438,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     candidate_list: z.unknown().optional().describe(CANDIDATE_LIST_DESCRIPTION),
   },
   survey_youtube_community: { ...COMMUNITY_DISCOVERY_INPUT },
+  audit_youtube_video_community: { comment_search_words: targetCommentWordsSchema.optional() },
   search_reddit_threads: { ...COMMUNITY_DISCOVERY_INPUT },
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
@@ -975,7 +977,11 @@ export function withLaterInputs(
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
+      // The audit repeats the words in the form actually supplied, not the
+      // shape of the merged parser output or the client's advertised list.
+      const nextExtra = tool === "audit_youtube_video_community" && !Object.hasOwn(raw, "comment_search_words") &&
+        additions.has("comment_search_words") ? { ...extra, youtubeAuditWordsInLaterInputs: true } : extra;
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, nextExtra);
     },
   };
 }

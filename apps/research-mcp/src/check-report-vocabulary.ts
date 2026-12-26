@@ -2672,6 +2672,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "search_sources_dates_and_reproducibility",
   "searched",
   "searched_not_found",
+  "searched_this_step",
   "searches",
   "second",
   "second_input_ready",

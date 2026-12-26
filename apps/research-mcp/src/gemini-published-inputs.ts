@@ -22,6 +22,7 @@ export const GEMINI_NOTE_TOOLS = [
 ] as const;
 
 export const GEMINI_PUBLISHED_LATER_INPUTS: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  audit_youtube_video_community: { comment_search_words: { type: "array", items: text } },
   search_youtube: {
     // The catalog was at its byte floor (24,500 bytes at the minimum description length) when this was added, so it has
     // no description and only the fields AskRigor needs: the search results' own text says what to send.

@@ -222,8 +222,12 @@ const TOOL_DIRECTION_PATHS: Readonly<Record<string, readonly string[]>> = {
   check_retraction_status: [SOURCE_FAILURE_GUIDANCE_FIELD],
   search_youtube: [SOURCE_FAILURE_GUIDANCE_FIELD],
   get_youtube_video: [SOURCE_FAILURE_GUIDANCE_FIELD],
-  get_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD],
-  search_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  // W146: these four producers write the directions themselves; text in
+  // targeted_comments.matches and the caller's words are not directions.
+  get_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD, "comment_reading_guidance"],
+  search_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD, "comment_reading_guidance"],
+  audit_youtube_community: ["comment_reading_guidance"],
+  audit_youtube_video_community: ["comment_reading_guidance", "targeted_comments.guidance", "targeted_comments.note"],
   finalize_research: ["notes.*", "next_steps.*", "findings_card.problems.*"],
   acquire_open_full_text: ["access_boundary"],
   continue_open_full_text: ["access_boundary"],
