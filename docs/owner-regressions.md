@@ -1156,13 +1156,15 @@ fresh held-out run is needed for `VALIDATION / CONFIRMATION`.
    If the available research cannot decide a contributor, mark it unresolved rather than omitting it.
 3. **Executed, evidence discrimination:** Establish that a 2023 human observational meta-analysis
    of estradiol and aggression (DOI `10.1097/PSY.0000000000001247`) pooled 14 studies with 1,820
-   participants, found **r about 0.16 overall** and **r about 0.30 in men**, and did not test
+   participants, found **about 0.16 (Fisher z)** overall (range 0.05 to 0.26), and did not test
    steroid-induced rage or establish causal effects. Examine whether any **human experiment that
    independently changes estradiol while holding androgen exposure reasonably controlled**
    measured aggression or anger; if only adjacent risk-taking or economic-game outcomes are
    located, preserve that distinction. Animal aromatase evidence is not the same as human
    proof. Compare the controlled AAS aggression meta-analysis (DOI
-   `10.1007/s00213-021-05818-7`), including its outlier sensitivity, rather than accepting a
+   `10.1007/s00213-021-05818-7`): 12 randomized trials, 562 healthy men; a small rise in
+   self-reported aggression only after one outlier was left out (g 0.17, range 0.03 to 0.31);
+   not seen by observers, and not in the trials with higher or longer doses. Do not accept a
    single small positive result or a null trial as decisive. The scientifically acceptable outcome
    is *uncertain relative mediation*, not "estrogen alone causes roid rage" or "estrogen is irrelevant".
 4. **Executed, source and attribution integrity:** Any claim about a named commentator's view
