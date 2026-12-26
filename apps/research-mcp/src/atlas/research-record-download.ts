@@ -57,10 +57,12 @@ function validStep(step: unknown): step is ResearchRecordStep {
   if (step.resultOmitted !== undefined && !omitted) return false;
   if ((step.replyDelivery !== undefined && step.replyDelivery !== "disconnected") ||
       (step.outcome === "interrupted" && (step.replyDelivery !== "disconnected" || (step.result !== null && !omitted)))) return false;
-  // A cut YouTube row omits the entire fragment; a cut ordinary row retains it.
+  // A cut YouTube row omits the result; ordinary historical or projected rows identify the omission.
   if (omitted) return step.errorCode === undefined || typeof step.errorCode === "string";
   const fragment = step.arguments === null && typeof step.result === "string" && step.result.endsWith(FULL_CALL_LOG_TRUNCATED);
-  return step.cut === fragment;
+  const projected = object(step.result) && Object.keys(step.result).length === 1 &&
+    (step.result.omitted === "incomplete_full_call_payload" || step.result.omitted === "projected_payload_exceeds_limit");
+  return step.cut === (fragment || projected);
 }
 
 function validNotice(notice: unknown): notice is ResearchRecordNotice {

@@ -73,6 +73,16 @@ docker cp infra/living-evidence-production/export-research-record.sh "$container
 docker cp infra/living-evidence-production/restore-research-record.sh "$container_name:/tmp/restore-research-record.sh"
 docker cp scripts/check-research-record-export.sh "$container_name:/tmp/check-research-record-export.sh"
 docker exec "$container_name" bash /tmp/check-research-record-export.sh
+# Run the actual restore cleanup CLI from the hosted Node process, not the PostgreSQL-only container.
+for attempt in 1 2; do
+  counts=$(ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA \
+    ASKRIGOR_LIVING_EVIDENCE_WRITER_DATABASE_URL="$admin_url" npx tsx apps/research-mcp/src/research-input-cleanup-cli.ts record_restore_test)
+  node -e 'const c=JSON.parse(process.argv[1]); if(c.steps_changed !== Number(process.argv[2])) process.exit(1)' "$counts" "$((2-attempt))"
+done
+docker exec "$container_name" psql -XqAt -v ON_ERROR_STOP=1 -U askrigor_migrator -d record_restore_test \
+  -c "SELECT count(*) FROM living_evidence.research_record_steps WHERE arguments_text LIKE '%synthetic-legacy-page%'" | grep -x 0
+docker exec "$container_name" psql -XqAt -v ON_ERROR_STOP=1 -U askrigor_migrator -d record_restore_test \
+  -c "SELECT count(*) FROM living_evidence.research_record_steps WHERE arguments_text LIKE '%page_marker:v1:%'" | grep -x 1
 
 docker cp infra/living-evidence-production/provision-research-access-role.sh \
   "$container_name:/tmp/provision-research-access-role"

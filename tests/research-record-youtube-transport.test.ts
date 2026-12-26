@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import {
   FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, PostgresResearchFullCallLogStore, PostgresResearchRecordStore, InMemoryResearchContributorAccessStore, ResearchContributorAccessService,
-  RESEARCH_USE_NOTICE_VERSION, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStep, type ResearchRecordStore,
+  RESEARCH_USE_NOTICE_VERSION, researchInputFingerprint, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStep, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolRequestSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -26,7 +26,7 @@ import { withObservedToolResult } from "../apps/research-mcp/src/research-error-
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { ResearchRecordCapture, researchRecordGrouping } from "../apps/research-mcp/src/research-record-capture.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
-import { isYoutubeResearchTool } from "../packages/evidence-repository/src/research-stored-result.js";
+import { isYoutubeResearchTool, storedResearchResult } from "../packages/evidence-repository/src/research-stored-result.js";
 import { backfillResearchRecord } from "../packages/evidence-repository/src/research-record-backfill.js";
 import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
 
@@ -60,7 +60,12 @@ const tokenByTool: Record<string, string> = {
     rolling_sha256: hash("invented audit"), sample_identifiers: [title, channel],
     seen_identifier_membership: createYoutubeAuditIdentifierMembership([title, channel]), reply_count_mismatches: [] }, signing.secret),
 };
-const marker = (token: string) => ({ omitted: "continuation_token", sha256: hash(token) });
+const identity = Buffer.from("a synthetic identity key for a fixture");
+const fixtureKey = new ResearchContributorAccessService({
+  store: new InMemoryResearchContributorAccessStore(), identitySecret: identity,
+}).accountKeyForSubject("invented-thistledrift-account");
+const marker = (token: string, key = fixtureKey) => ({ fingerprint: researchInputFingerprint(identity, key)("continuation_token", token) });
+const receiptMarker = (key: string) => ({ fingerprint: researchInputFingerprint(identity, key)("youtube_receipt", receipt) });
 function expectSafe(value: unknown, token?: string) {
   const bytes = JSON.stringify(value);
   for (const privateText of [planted, title, channel, ...(token ? [token, token.slice(0, 18)] : [])]) {
@@ -87,7 +92,7 @@ async function accessFixture() {
 }
 
 const routes = { mcp: "/mcp", claude: "/mcp/claude", gemini: "/mcp/gemini" } as const;
-type Route = (typeof routes)[keyof typeof routes];
+type Route = (typeof routes)[keyof typeof routes] | "/mcp/lean";
 const matrix = Object.entries(routes).flatMap(([catalog, route]) => {
   const catalogFile = new URL("./fixtures/frozen-tool-lists/" + catalog + ".json", import.meta.url);
   const tools = JSON.parse(readFileSync(catalogFile, "utf8")) as Array<{ name: string; inputSchema: { properties: Record<string, unknown> } }>;
@@ -143,7 +148,7 @@ async function openTransport(route: Route, tool: string, handler: () => Promise<
   async function call(meta?: Record<string, unknown>, argumentsForCall: Record<string, unknown> = args) {
     const response = await fetch(url, { method: "POST", signal: controller.signal,
       headers: { authorization: "Bearer fake-test-token", "content-type": "application/json",
-        accept: "application/json, text/event-stream", "user-agent": route === "/mcp" ? "openai-mcp/synthetic" : "synthetic" },
+        accept: "application/json, text/event-stream", "user-agent": (route === "/mcp" || route === "/mcp/lean") ? "openai-mcp/synthetic" : "synthetic" },
       body: JSON.stringify({ jsonrpc: "2.0", id: "invented-request", method: "tools/call", params: { name: tool, arguments: argumentsForCall, _meta: meta } }),
     });
     expect(response.status).toBe(200);
@@ -175,7 +180,8 @@ async function readers(row: ResearchRecordEntry) {
   if (token) {
     expect(page).toContain(tokenLine);
     expect(file.split("Complete data (JSON)")[0]).toContain(tokenLine);
-    expect(file).toContain(hash(token));
+    expect(file).toContain(row.arguments && typeof row.arguments === "object" && "continuation_token" in row.arguments && typeof row.arguments.continuation_token === "string"
+      ? "fingerprint_key_unavailable" : marker(token).fingerprint);
   }
   expect(reconstruction.notes.map(item => item.text)).toEqual([note]);
   expect(page).toContain("What YouTube returned for this step is not kept.");
@@ -198,7 +204,7 @@ async function verifyHistoricalRows(row: ResearchRecordEntry, full: ResearchFull
     page.push({ ...base, id: "4", payload: original.slice(0, original.indexOf(token) + 18) + FULL_CALL_LOG_TRUNCATED },
       { ...base, id: "5", payload: '{"arguments":{"continuation_token":' + JSON.stringify(token) + ',"option":"partial' + FULL_CALL_LOG_TRUNCATED },
       { ...base, id: "6", payload: fullCallLogPayload({ option: "large".repeat(70_000), continuation_token: token }, body, [],
-        { tool: row.tool, grouping: freshGrouping }) });
+        { tool: row.tool, grouping: freshGrouping, fingerprint: researchInputFingerprint(identity, row.accountKey) }) });
   }
   const writes: unknown[][] = [];
   const query = async (sql: string, values: unknown[]) => {
@@ -207,12 +213,12 @@ async function verifyHistoricalRows(row: ResearchRecordEntry, full: ResearchFull
     return { rows: [] };
   };
   await backfillResearchRecord({ query } as unknown as PoolClient,
-    { groupHistoricalResearchCall: call => researchRecordGrouping(call, undefined, env) });
+    { storageFingerprintSecret: identity, groupHistoricalResearchCall: call => researchRecordGrouping(call, undefined, env) });
   expect(writes).toHaveLength(token ? 6 : 3);
   expectSafe(writes, token);
   expect(writes[2]![8]).toEqual(JSON.stringify(row.arguments));
   if (token) {
-    expect(writes[3]!.slice(8, 12)).toEqual(["null", JSON.stringify(row.result), {}, true]);
+    expect(writes[3]!.slice(8, 12)).toEqual(["{}", JSON.stringify(row.result), {}, true]);
     for (const cut of writes.slice(4)) {
       expect(JSON.parse(String(cut[8]))).toEqual({ continuation_token: marker(token) });
       expect(cut[11]).toBe(true);
@@ -301,31 +307,32 @@ it.each(Object.entries(tokenByTool))("projects %s before the SQL writes and the 
   const args = { continuation_token: token, option: "invented-option", receipts: [receipt] };
   const scrub = token.slice(2, 10);
   const append = vi.fn<ResearchRecordStore["append"]>(async () => true);
-  const record = new ResearchRecordCapture(recordFixture(append));
+  const fingerprint = researchInputFingerprint(identity, "b".repeat(64));
+  const record = new ResearchRecordCapture(recordFixture(append), { fingerprint: () => fingerprint });
   const notice = await record.finished({ tool, arguments: args, result: body, accountKey: "b".repeat(64),
     receivedAt: "2026-12-03T00:00:00Z", outcome: "answered", app: "chatgpt", route: "/mcp" }, undefined, [scrub]);
   expect(notice).toContain("This step was kept");
-  expect(append.mock.calls[0]![0].arguments).toEqual({ ...args, continuation_token: marker(token) });
-  expect(JSON.parse(fullCallLogPayload(args, body, [scrub], { tool })).arguments).toEqual({ ...args, continuation_token: marker(token) });
+  expect(append.mock.calls[0]![0].arguments).toEqual({ ...args, receipts: [receiptMarker("b".repeat(64))], continuation_token: marker(token, "b".repeat(64)) });
+  expect(JSON.parse(fullCallLogPayload(args, body, [scrub], { tool, fingerprint })).arguments).toEqual({ ...args, receipts: [receiptMarker("b".repeat(64))], continuation_token: marker(token, "b".repeat(64)) });
   const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
   const pool = { query } as unknown as Pool;
-  await new PostgresResearchRecordStore(pool).append({ tool, arguments: args, result: body, accountKey: "b".repeat(64),
+  await new PostgresResearchRecordStore(pool, "living_evidence", pool, identity).append({ tool, arguments: args, result: body, accountKey: "b".repeat(64),
     callId: "invented-call", receivedAt: "2026-12-03T00:00:00Z", outcome: "answered", app: "chatgpt", route: "/mcp" }, false);
-  expect(JSON.parse(query.mock.calls[0]![1][8])).toEqual({ ...args, continuation_token: marker(token) });
+  expect(JSON.parse(query.mock.calls[0]![1][8])).toEqual({ ...args, receipts: [receiptMarker("b".repeat(64))], continuation_token: marker(token, "b".repeat(64)) });
 
   query.mockResolvedValueOnce({ rows: [{ id: "1", tool, cut: false, disconnected: false,
     arguments_text: JSON.stringify(args), result_text: JSON.stringify({ ...body, next: token }) }] });
-  const historical = await new PostgresResearchRecordStore(pool).stepsById("b".repeat(64), ["1"]);
+  const historical = await new PostgresResearchRecordStore(pool, "living_evidence", pool, identity).stepsById("b".repeat(64), ["1"]);
   expectSafe(historical, token);
-  expect(historical[0]?.arguments).toEqual({ ...args, continuation_token: marker(token) });
+  expect(historical[0]?.arguments).toEqual({ ...args, receipts: [receiptMarker("b".repeat(64))], continuation_token: marker(token, "b".repeat(64)) });
 
-  const store = new PostgresResearchFullCallLogStore(pool);
+  const store = new PostgresResearchFullCallLogStore(pool, "living_evidence", identity);
   const entry = { tool, account_key: "b".repeat(64), received_at: "2026-12-03T00:00:00Z", duration_ms: 0,
     route: "/mcp" as const, app: "chatgpt" as const, outcome: "answered" as const };
   const oversized = { ...args, option: "invented-option".repeat(25_000) };
-  const clipped = fullCallLogPayload(oversized, body, [], { tool });
+  const clipped = fullCallLogPayload(oversized, body, [], { tool, fingerprint });
   expectSafe(clipped, token);
-  expect(clipped).toContain(hash(token));
+  expect(clipped).toContain(marker(token, "b".repeat(64)).fingerprint);
   expect(Buffer.byteLength(clipped)).toBeLessThanOrEqual(FULL_CALL_LOG_PAYLOAD_BYTES);
   const oldFragment = JSON.stringify(args).slice(0, JSON.stringify(args).indexOf(token) + 18);
   const oldCut = JSON.stringify({ arguments: null, result: { omitted: "youtube_result" },
@@ -336,8 +343,7 @@ it.each(Object.entries(tokenByTool))("projects %s before the SQL writes and the 
     await store.record({ ...entry, payload }, false);
     const saved = query.mock.lastCall![1][10];
     expectSafe(saved, token);
-    if (payload !== oldCut) expect(saved).toContain(hash(token));
-    if (payload === clipped) expect(saved).toContain("invented-option");
+    if (payload !== oldCut) expect(saved).toContain(marker(token, "b".repeat(64)).fingerprint);
 
     const read = vi.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [
       { ...entry, payload, id: "1", cursor_time: entry.received_at, utc_day: entry.received_at.slice(0, 10) },
@@ -415,19 +421,21 @@ it("keeps the JSON-RPC code of a failed tool without the provider message", asyn
   } finally { await close(); }
 });
 
-it("preserves a forum tool's complete reply and the established full-log bytes", async () => {
-  const { rows, full, call, close } = await openTransport("/mcp", "read_forum_thread", async () => body);
+it("preserves ordinary forum fields and projects copied YouTube receipts without changing the reply on the wire", async () => {
+  const { key, rows, full, call, close } = await openTransport("/mcp", "read_forum_thread", async () => body);
   try {
     const args = { query: asked, continuation_token: tokenByTool.extract_youtube_video_claims, receipts: [receipt] };
     const { result } = await call(undefined, args);
     await vi.waitFor(() => expect(full).toHaveLength(1));
-    expect(JSON.stringify(rows[0]?.arguments)).toEqual(JSON.stringify(args));
-    expect(rows[0]?.result).toEqual(result);
+    const fingerprint = researchInputFingerprint(identity, key);
+    const projectedArgs = { ...args, receipts: [receiptMarker(key)] };
+    expect(rows[0]?.arguments).toEqual(projectedArgs);
+    expect(rows[0]?.result).toEqual(storedResearchResult("read_forum_thread", result, undefined, fingerprint));
     expect(result.content[0]).toEqual(body.content[0]);
     expect(result.structuredContent?.data).toEqual(body.structuredContent?.data);
     expect(result._meta).toEqual(body._meta);
-    expect(full[0]?.payload).toBe(JSON.stringify({ arguments: args,
-      result: { content: body.content, structuredContent: body.structuredContent } }));
+    expect(full[0]?.payload).toBe(JSON.stringify({ arguments: projectedArgs,
+      result: storedResearchResult("read_forum_thread", { content: body.content, structuredContent: body.structuredContent }, undefined, fingerprint) }));
   } finally { await close(); }
 });
 
@@ -499,4 +507,29 @@ it("imports a newly omitted call into the same account-bound ChatGPT conversatio
     expect(full[0]!.payload).not.toContain(note);
     await verifyHistoricalRows(rows[0]!, full[0]!, grouping);
   } finally { await close(); }
+});
+
+it.each(["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"] as const)("keeps typed YouTube video and page inputs off both private writers on %s", async route => {
+  vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", fixtureKey);
+  vi.stubEnv("YOUTUBE_API_KEY", "");
+  const f = await openTransport(route, "get_youtube_comments", async () => body);
+  const values = { video_id_or_url: "https://www.youtube.com/watch?v=" + video, cursor: "synthetic-private-cursor", include_replies: true };
+  try {
+    const { result } = await f.call(undefined, values);
+    // Lean uses its native registrar, not the injected MCP fixture. With no API key the native handler refuses locally.
+    if (route === "/mcp/lean") {
+      expect(result).toBeDefined();
+      expect(f.received).toEqual([]);
+    } else {
+      expect(result.structuredContent?.data).toEqual(body.structuredContent?.data);
+      expect(f.received).toEqual([values]);
+    }
+    await vi.waitFor(() => expect(f.full).toHaveLength(1));
+    const fingerprint = researchInputFingerprint(identity, f.key);
+    const expected = { video_id_or_url: { fingerprint: fingerprint("video_address", values.video_id_or_url) },
+      cursor: { fingerprint: fingerprint("page_marker", values.cursor) }, include_replies: true };
+    expect(f.rows[0]?.arguments).toEqual(expected);
+    expect(JSON.parse(f.full[0]!.payload).arguments).toEqual(expected);
+  } finally { await f.close(); }
 });

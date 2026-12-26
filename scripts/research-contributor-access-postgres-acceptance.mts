@@ -1274,7 +1274,7 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; main
     try {
       await store.record({ ...row, payload: "x".repeat(FULL_CALL_LOG_PAYLOAD_BYTES + 1) }, false);
     } catch (error) {
-      rejectedOversize = (error as { code?: string }).code === "23514";
+      rejectedOversize = (error as { code?: string }).code === "23514" || (error as Error).message === "RESEARCH_RECORD_BACKFILL_INVALID_PAYLOAD";
     }
     assert(rejectedOversize, "FULL_LOG_SQL_BYTE_CAP");
     const accepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 2 }, () => store.record(row, false)));

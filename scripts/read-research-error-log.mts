@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { isYoutubeResearchTool, omittedYoutubeResult, readYoutubeFullCallPayload } from "@askrigor/evidence-repository";
+import { isYoutubeResearchTool, omittedYoutubeResult, readYoutubeFullCallPayload, storedFullCallPayload } from "@askrigor/evidence-repository";
 import { readableResearchArguments, YOUTUBE_RECORD_RESULT_LINE } from "../apps/research-mcp/src/atlas/research-record-result-view.js";
 import { Pool, type PoolClient } from "pg";
 
@@ -109,6 +109,9 @@ export async function printResearchLogs(client: Pick<PoolClient, "query">, schem
         entry.payload = JSON.stringify({ arguments: readableResearchArguments(entry.tool, payload.arguments), result: YOUTUBE_RECORD_RESULT_LINE,
           ...(payload.cut ? { cut: true } : {}),
           ...(payload.arguments_fragment === undefined ? {} : { arguments_fragment: payload.arguments_fragment }) });
+      }
+      else if (typeof entry.tool === "string" && typeof entry.payload === "string") {
+        entry.payload = storedFullCallPayload(entry.tool, entry.payload);
       }
       print(JSON.stringify(entry)); // JSON escapes control characters before they reach a terminal.
       lastTime = cursor_time;

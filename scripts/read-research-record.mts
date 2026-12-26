@@ -64,7 +64,10 @@ export async function printResearchRecord(store: Pick<PostgresResearchRecordStor
     const steps = await store.steps(accountKey, request.groupId, {
       from: request.from, to: request.to, limit, ...(after === undefined ? {} : { after }),
     });
-    for (const step of steps) await print({ ...readableResearchStep(step), arguments: readableResearchArguments(step.tool, step.arguments) });
+    for (const step of steps) {
+      const safe = readableResearchStep(step);
+      await print({ ...safe, arguments: readableResearchArguments(safe.tool, safe.arguments) });
+    }
     if (steps.length < limit) return;
     const last = steps[steps.length - 1]!;
     after = { receivedAt: last.receivedAt, id: last.id };

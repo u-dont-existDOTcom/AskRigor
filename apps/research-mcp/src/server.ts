@@ -616,7 +616,8 @@ export function createAskRigorHttpServer(
       : undefined;
   const researchAccessStore = researchContributorAccessConfig === undefined
     ? undefined
-    : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
+    : new PostgresResearchContributorAccessStore({ ...researchAccessPoolOptions(researchContributorAccessConfig),
+      storageFingerprintSecret: researchContributorAccessConfig.identitySecret });
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
@@ -624,6 +625,7 @@ export function createAskRigorHttpServer(
   const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
   const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
     failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
+    fingerprint: key => researchContributorAccessService?.storageFingerprint(key),
   });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??

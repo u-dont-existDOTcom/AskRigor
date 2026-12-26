@@ -78,9 +78,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     candidate.replace('href="https://policies.google.com/privacy"', 'href="https://policies.google.com/terms"'),
     candidate.replace("Each entry is deleted 7 days after the call.", "").replace("</main>", "<p>Each entry is deleted 7 days after the call.</p></main>"),
     candidate.replace("The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, and what was opened can stay in that chat after AskRigor deletes its copy.", ""),
+    candidate.replace("The fingerprint is specific to the account and cannot be used to recover the original value or continue a search from that value.", ""),
   ]) {
     assert.notEqual(modified, candidate);
     assert.throws(() => checkNotice(modified));
   }
-  console.log("5 negative controls rejected");
+  console.log("6 negative controls rejected");
 }
