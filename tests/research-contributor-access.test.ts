@@ -1148,6 +1148,23 @@ it("submits and withdraws a checked research request through the real account op
   expect((await call({action:"withdraw_research_request",later_inputs:{researchRequestNumber:"RR-1001"}})).structuredContent)
     .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
   expect(store.write).toHaveBeenLastCalledWith(key,"withdraw","RR-1001");
+
+  vi.mocked(store.write).mockClear();
+  const readOnlyHandler=createManageResearchAccessHandler({service,atlasResearchRequests:{
+    enabled:false,readOnly:true,store,secret,participantKeyFor:()=>key,publicOrigin:"https://example.test"
+  }});
+  const readOnly=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,readOnlyHandler,
+    {...laterInputShape("manage_research_access"),...requestAccountLaterInputs},{handler:"validates"});
+  const readOnlyCall=(input:Record<string,unknown>)=>readOnly.execute(input,{authInfo:{token:"fixture-token",clientId:"fixture-client",
+    scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+  const refused=await readOnlyCall(submit);
+  expect(refused.isError).toBe(true);
+  expect(refused.content).toEqual(expect.arrayContaining([expect.objectContaining({type:"text",text:expect.stringContaining("Research requests are closed. Nothing was sent.")})]));
+  expect(store.write).not.toHaveBeenCalled();
+  expect((await readOnlyCall({action:"withdraw_research_request",later_inputs:{researchRequestNumber:"RR-1001"}})).structuredContent)
+    .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
+  expect(store.write).toHaveBeenCalledTimes(1);
+  expect(store.write).toHaveBeenCalledWith(key,"withdraw","RR-1001");
 });
 
 it.each(["FREE_CONTRIBUTOR","PAID_PRIVATE"] as const)("W114 measures the first ordinary inspect byte cost for %s",async mode=>{
