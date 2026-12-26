@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 457 (2 December 2026, options 1a 2a 3a 4b): the first look's trial, behind ASKRIGOR_FIRST_LOOK, for dev
 // accounts only. AskRigor's own planning call may put a question in lane first_look and draft its danger signs and
 // questions. The registration then hands over a first look in a result of its own. Owner answer 466a (3 Dec 2026)
@@ -393,7 +394,7 @@ const words = (result: Result): string => result.content.map((block) => block.ty
  */
 function own(result: Result, chatGpt = false): Result["content"] {
   if (chatGpt) return result.content;
-  expect(result.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+  expect(result.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>)) });
   return result.content.slice(0, -1);
 }
 const ownWords = (result: Result, chatGpt = false): string =>

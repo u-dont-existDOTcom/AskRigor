@@ -81,6 +81,20 @@ describe("account answer preferences", () => {
     expect(fallback.content.at(-1)).toMatchObject({type:"text",text:"AskRigor could not include your preferences in this result."});
     expect(clientResultBytes(fallback)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
   });
+  it("budgets the non-ChatGPT structured delivery and sends the fallback exactly once in either view", () => {
+    const block = answerPreferencesText({...defaults, terms:"more",length:"detailed",layout:"paragraphs",
+      subjects:Object.fromEntries(PREFERENCE_SUBJECTS.map(s=>[s.id,s.terms.slice(0,1).map(t=>t[0])]))},true)!;
+    const near = {content:[{type:"text" as const,text:"x".repeat(MCP_RESULT_MAX_BYTES-250)}],structuredContent:{ok:true}};
+    const fallback = "AskRigor could not include your preferences in this result.";
+    for (const chatGpt of [false,true]) {
+      const result = withAnswerPreferencesBlock(near, block, chatGpt);
+      const packed = resultForClient("manage_research_access",result,chatGpt);
+      expect(packed.content.filter(b=>b.type==="text" && b.text===fallback)).toHaveLength(1);
+      expect(packed.structuredContent).toEqual(chatGpt ? near.structuredContent : {...near.structuredContent,ai_guidance:[fallback]});
+      expect(packed.content.filter(b=>b.type==="text" && b.text.includes(fallback))).toHaveLength(1);
+      expect(packed.content[0]).toEqual(near.content[0]);
+    }
+  });
   it("rejects foreign terms, free text, duplicate ticks and extra fields", () => {
     for (const subjects of [{statistics:["placebo"]}, {private:["median"]}, {statistics:["median","median"]}]) {
       expect(answerPreferencesSchema.safeParse({...defaults, subjects}).success).toBe(false);

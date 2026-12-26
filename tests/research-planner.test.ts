@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import * as heldModule from "../apps/research-mcp/src/askrigor-holds.js";
 import { HRP_CORE_RESULT_LIMITS } from "../apps/research-mcp/src/hrp-core.js";
 import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
@@ -3497,7 +3498,7 @@ describe("the development trial for planning in the caller", () => {
       output[name] = result;
       expect(Buffer.byteLength(JSON.stringify(result)), name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
       expect(JSON.stringify(result.structuredContent).length, name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
-      expect(result.content.at(-1), name).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(result.content.at(-1), name).toEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(result.structuredContent as Record<string, unknown>)) });
       expect(Buffer.byteLength(JSON.stringify({ ...result, content: result.content.slice(0, -1) })), name)
         .toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.chatGptBytes);
       return result;

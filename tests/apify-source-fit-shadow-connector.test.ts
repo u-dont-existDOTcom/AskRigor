@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -101,9 +102,9 @@ function stripAdvisory(result: CallToolResult): CallToolResult {
   const { source_fit_advisory: _advisory, ...structuredContent } = result.structuredContent!;
   const json = result.content.at(-1);
   expect(json?.type).toBe("text");
-  expect(JSON.parse((json as { text: string }).text)).toEqual(result.structuredContent);
+  expect(JSON.parse((json as { text: string }).text)).toEqual(withoutGuidanceField(result.structuredContent!));
   return { ...result, structuredContent, content: [
-    ...result.content.slice(0, -1), { type: "text", text: JSON.stringify(structuredContent) },
+    ...result.content.slice(0, -1), { type: "text", text: JSON.stringify(withoutGuidanceField(structuredContent)) },
   ] };
 }
 
