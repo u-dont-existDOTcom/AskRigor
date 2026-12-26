@@ -37,7 +37,7 @@ import {
   type StoredBacking,
   type StoredForumSignal
 } from "./research-behind.js";
-import { BARE_URL, MARKDOWN_LINK, screenFindingsText, withoutPubMedRecordNumbers } from "./text-screen.js";
+import { BARE_URL, MARKDOWN_LINK, screenFindingsText, terminalFindingsPrivacyReason, withoutPubMedRecordNumbers } from "./text-screen.js";
 export { screenFindingsText, withoutPubMedRecordNumbers, withoutStudyForms } from "./text-screen.js";
 import { topicKeyText } from "./topic-key.js";
 import {
@@ -640,7 +640,7 @@ export function findingsCardFingerprint(card: { question: string; findings: Read
     .digest("hex");
 }
 
-export type FindingsPrivacyReason = PrivacyScreenReasonCode | "not_a_source_identifier" | "record_video_link";
+export type FindingsPrivacyReason = PrivacyScreenReasonCode | "date_of_birth" | "not_a_source_identifier" | "record_video_link";
 
 /**
  * What a privacy problem is, as the final check's card problems name it (research-finalization-gate.ts) and the research
@@ -650,6 +650,7 @@ export const FINDINGS_PRIVACY_PROBLEMS: Readonly<Record<FindingsPrivacyReason, s
   secret_like_data: "something shaped like a key or token",
   direct_identifier: "contact details, an address or a number shaped like a phone number",
   personal_narrative: "a first-person health story, or a personal age or date",
+  date_of_birth: "a date of birth",
   raw_conversation: "lines of a chat transcript",
   unsafe_url: "a link to a page other than a study's or a video's",
   quoted_material: "a long quotation",
@@ -680,8 +681,8 @@ export interface FindingsPrivacyProblem {
 export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[] {
   const problems: FindingsPrivacyProblem[] = [];
   for (const [field, value] of cardTexts(card)) {
-    const reasonCode = field.includes(".record_citations[") && recordTextNamesYouTube(value)
-      ? "record_video_link" : screenFindingsText(value, field);
+    const reasonCode = terminalFindingsPrivacyReason(value) ?? (field.includes(".record_citations[") && recordTextNamesYouTube(value)
+      ? "record_video_link" : screenFindingsText(value, field));
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
   }
   card.findings.forEach(({ sources }, index) => {

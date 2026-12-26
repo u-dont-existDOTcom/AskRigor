@@ -76,6 +76,11 @@ export function containsSecretLikeData(value: string): boolean {
   return secretPatterns.some((pattern) => pattern.test(value));
 }
 
+/** The instruction-like rule on its own, even when another privacy rule wins the first diagnostic. */
+export function containsPromptInjectionLikeText(value: string): boolean {
+  return promptInjectionPattern.test(value);
+}
+
 /** Normalizes the only fields used to create the private duplicate key. */
 export function canonicalizeLesson(candidate: LessonCandidate): CanonicalLesson {
   return {

@@ -1,14 +1,27 @@
+import { hasPersonalBirthDate } from "./birth-date.js";
 import { contactDetailKinds } from "../atlas/contact-check.js";
 import { withAsciiDigits } from "../unicode-numbers.js";
 import { withoutResearchIdentifiers, withoutSourceIdentifiers } from "./research-identifiers.js";
-import { screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
+import { containsSecretLikeData, containsPromptInjectionLikeText, screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
 
 /**
  * One findings text through the screen above: wrapping quotation marks and the forms a study summary carries set
  * aside, then the lesson queue's screen; the first rule the text breaks, or undefined. The Atlas's checks on the texts
  * the owner accepts (findings/acceptance-checks.ts) use the same screen.
  */
-export function screenFindingsText(value: string, field = ""): PrivacyScreenReasonCode | undefined {
+export type FindingsTextPrivacyReason = PrivacyScreenReasonCode | "date_of_birth";
+
+/** A key or instruction-like text is terminal even if another privacy rule would diagnose it first. */
+export function terminalFindingsPrivacyReason(value: string): "secret_like_data" | "prompt_injection_like_text" | undefined {
+  if (containsSecretLikeData(value)) return "secret_like_data";
+  if (containsPromptInjectionLikeText(value)) return "prompt_injection_like_text";
+  return undefined;
+}
+
+export function screenFindingsText(value: string, field = ""): FindingsTextPrivacyReason | undefined {
+  const terminal = terminalFindingsPrivacyReason(value);
+  if (terminal !== undefined) return terminal;
+  if (hasPersonalBirthDate(withAsciiDigits(value.normalize("NFKC")))) return "date_of_birth";
   const text = withoutStudyForms(withoutWrappingQuotes(value));
   const phoneText = withoutStudyNumbers(withoutStudyForms(withoutWrappingQuotes(value), true));
   // Only the phone check reads the numeric exceptions; record email and handle checks read the original text.
@@ -27,36 +40,51 @@ export function screenFindingsText(value: string, field = ""): PrivacyScreenReas
  * A plus, adjoining digit group or phone punctuation prevents the exception. Keep nonnumeric
  * sentinels, never join separate numbers by deleting a date or identifier.
  */
-const DATE = /(?<![\p{L}\p{N}_+.-])(?:((?:19|20)\d{2})[-.](\d{2})[-.](\d{2})|(\d{1,2})\.(\d{1,2})\.((?:19|20)\d{2}))(?![\p{L}\p{N}_+-]|\.\d)/gu;
-const GROUPED_COUNT = /(?<![\p{L}\p{N}_+.(-])([1-9]\d?)([ .])\d{3}\2\d{3}(?![\p{L}\p{N}_+-]|[ .()-]*\d)/gu;
+// A date atom must be whole: no mixed separator, invalid month/day or incomplete timestamp.
+const DATE_ATOM = String.raw`(?:(?:19|20)\d{2}-\d{2}-\d{2}|(?:19|20)\d{2}\.\d{2}\.\d{2}|\d{1,2}\.\d{1,2}\.(?:19|20)\d{2})`;
+const CLOCK = String.raw`(?:T| )(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z| UTC)?`;
+const DATE = new RegExp(String.raw`(?<![\p{L}\p{N}_+.-])(${DATE_ATOM})(${CLOCK})?(?: ?- ?(${DATE_ATOM})(${CLOCK})?)?(?![\p{L}\p{N}_+-]|\.\d|:\d)`, "gu");
+const COUNT_ATOM = String.raw`(?:[1-9]\d? \d{3} \d{3}|[1-9]\d?\.\d{3}\.\d{3})`;
+const GROUPED_COUNT = new RegExp(String.raw`(?<![\p{L}\p{N}_+.(-])${COUNT_ATOM}(?: ?- ?${COUNT_ATOM})?(?![\p{L}\p{N}_+-]|[ .()-]*\d)`, "gu");
 
-function validDate(year: number, month: number, day: number): boolean {
+function validDate(value: string): boolean {
+  const parts = value.split(/[-.]/u);
+  const [year, month, day] = (parts[0]?.length === 4 ? parts : parts.reverse()).map(Number);
+  if (year === undefined || month === undefined || day === undefined) return false;
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+// A short version number directly attached to letters is not the preceding group of a phone number.
+// The exception does not cover a separate number, a plus, or an arbitrarily long digit run.
+function numericPrefix(text: string, offset: number, allowVersion = false): boolean {
+  const prefix = text.slice(0, offset);
+  return /[+\d][ .()-]*$/u.test(prefix) &&
+    !(allowVersion && /(?<![\p{L}\p{N}_+])\p{L}+\d{1,3}[ .()]*$/u.test(prefix));
 }
 
 function withoutStudyNumbers(text: string): string {
   const normalized = withAsciiDigits(text.normalize("NFKC")).replace(/[‐-―−﹘﹣－]/gu, "-");
   return withoutResearchIdentifiers(normalized, "SOURCE")
-    .replace(DATE, (whole, year, month, day, d, m, y, offset: number, source: string) => {
-      if (/[+\d][ .()-]*$/u.test(source.slice(0, offset)) ||
+    .replace(DATE, (whole, first: string, _firstClock, second: string | undefined, _secondClock, offset: number, source: string) => {
+      if (numericPrefix(source, offset, true) ||
         /^[ .()-]*\d/u.test(source.slice(offset + whole.length))) return whole;
-      if (year !== undefined && whole[4] !== whole[7]) return whole;
-      return validDate(Number(year ?? y), Number(month ?? m), Number(day ?? d)) ? "DATE" : whole;
+      return validDate(first) && (second === undefined || validDate(second)) ? "DATE" : whole;
     })
-    .replace(GROUPED_COUNT, (whole, _first, _separator, offset: number, source: string) =>
-      /(?:[+\d][ .()-]*)$/u.test(source.slice(0, offset)) ? whole : "COUNT");
+    .replace(GROUPED_COUNT, (whole, offset: number, source: string) =>
+      numericPrefix(source, offset) ? whole : "COUNT");
 }
 
 /**
- * Guidance only, never an exemption. A 3-3-3 group can be a count or a phone. If removing that exact
+ * Guidance only, never an exemption. A 3-3-3 group can be a count or a phone; offer wording only for rounded millions (both trailing groups zero).
+ * If removing that exact
  * shape leaves another privacy problem, it is not a count-only ambiguity. In every case the original
  * field still fails the privacy screen. The assistant must not disguise a contact as a count.
  */
 export function ambiguousCountOnly(value: string, field: string): boolean {
-  const groups = /(?<![\p{L}\p{N}_+.(\-])[1-9]\d{2}([ .])\d{3}\1\d{3}(?![\p{L}\p{N}_+-]|[ .()-]*\d)/gu;
+  const groups = /(?<![\p{L}\p{N}_+.(\-])[1-9]\d{2}(?: 000 000|\.000\.000)(?![\p{L}\p{N}_+-]|[ .()-]*\d)/gu;
   let found = false;
-  const rest = value.replace(groups, (whole, _separator, offset: number, source: string) => {
+  const rest = value.replace(groups, (whole, offset: number, source: string) => {
     if (/[+\d][ .()-]*$/u.test(source.slice(0, offset))) return whole;
     found = true;
     return "COUNT";

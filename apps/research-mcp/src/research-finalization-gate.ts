@@ -1,4 +1,5 @@
-import { cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
+import { screenFindingsText, terminalFindingsPrivacyReason } from "./findings/text-screen.js";
+import { cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { visualDepth } from "./actions/visual-audit.js";
@@ -7482,8 +7483,11 @@ function findingsCardCheck(
       );
       finding.sources.forEach((source, place) => {
         if (isSourceIdentifier(source)) return;
-        if (invalidSourceIsPrivate(source)) {
-          problems.push(rule`${at}.sources[${place}] failed the privacy screen. Do not disguise or resubmit private material.`);
+        if (invalidSourceIsPrivate(source) || terminalFindingsPrivacyReason(source) !== undefined) {
+          const terminal = terminalFindingsPrivacyReason(source);
+          const reason = terminal ?? screenFindingsText(source);
+          problems.push(joinRules(rule`${at}.sources[${place}] looks like it holds ${reason === undefined ? "private material" : FINDINGS_PRIVACY_PROBLEMS[reason]}: the card is refused for privacy. `,
+            terminal === undefined ? PRIVACY_OMISSION_GUIDANCE : TERMINAL_PRIVACY_GUIDANCE));
           return;
         }
         problems.push(rule`${at}.sources[${place}] is not a verified source identifier. For a public official report, book or archival record, use record_citations (kind, identifier, edition_or_version, issuer if known, locator, exact passage, claim; for a public page actually read here, url and exact read_receipt). The link goes in url, not sources or identifier. Never move private links or invent a citation.`);
@@ -7537,11 +7541,12 @@ function findingsCardCheck(
       continue;
     }
     if (reasonCode === "record_video_link") {
-      problems.push(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is refused. Do not disguise or resubmit this material in this turn.`);
+      problems.push(joinRules(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is refused. `,
+        PRIVACY_OMISSION_GUIDANCE));
       continue;
     }
     problems.push(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: the card is refused for privacy. `,
-      "Do not disguise or resubmit private material; no card correction is requested for this refusal."));
+      reasonCode === "secret_like_data" || reasonCode === "prompt_injection_like_text" ? TERMINAL_PRIVACY_GUIDANCE : PRIVACY_OMISSION_GUIDANCE));
   }
   return problems.length === 0 ? { status: "checked", problems: [] } : { status: "rejected", problems: problems.map(ruleText) };
 }

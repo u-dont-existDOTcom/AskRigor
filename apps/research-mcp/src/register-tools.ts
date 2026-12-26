@@ -14,7 +14,7 @@ import { leanPublication } from "./lean-tool-catalog.js";
 import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
-import { cardHasPrivacyRefusal, findingsCardReminder, FINDINGS_CARD_RETRY_END } from "./findings/card-reminder.js";
+import { cardHasTerminalPrivacyRefusal, findingsCardReminder, FINDINGS_CARD_RETRY_END } from "./findings/card-reminder.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
@@ -3793,8 +3793,8 @@ function defineResearchOperations(
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true || priorCardRound?.passed === true,
         cardRequested: findingsCardRequested(result),
         repairableRefusal: checkedInput?.findings_card !== undefined
-          ? !cardHasPrivacyRefusal(checkedInput.findings_card)
-          : parsed.droppedFindingsCard });
+          ? !cardHasTerminalPrivacyRefusal(checkedInput.findings_card)
+          : parsed.droppedFindingsCard && !cardHasTerminalPrivacyRefusal(parsed.droppedCard) });
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
       const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
@@ -3823,7 +3823,7 @@ function defineResearchOperations(
         result.findings_card.problems.push(...parsed.notes.filter(note => note.startsWith("findings_card." ) ||
           note.startsWith("findings_card[")));
       }
-      // A shape retry is never offered after the signed turn has already passed; a privacy refusal gets none.
+      // No further card retry after the signed turn passed; keys and instruction-like refusals get none.
       if (cardReminder === undefined && !researchPending && (result.status === "ready" || result.status === "ready_with_limits") &&
           result.findings_card.status === "rejected") result.findings_card.problems.push(FINDINGS_CARD_RETRY_END);
       if (cardReminder !== undefined) {

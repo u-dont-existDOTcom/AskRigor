@@ -1,6 +1,6 @@
 import { containsSecretLikeData } from "../lessons/privacy-screen.js";
-import { ambiguousCountOnly } from "./text-screen.js";
-import { cardTexts, OFFICIAL_WARNINGS_REQUEST, screenFindingsCard, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
+import { ambiguousCountOnly, terminalFindingsPrivacyReason } from "./text-screen.js";
+import { cardTexts, OFFICIAL_WARNINGS_REQUEST, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
 
 /**
  * AskRigor#475 (the owner's report, 15 Nov 2026): a serious-adverse-event imbalance from a randomized trial and a forum
@@ -40,7 +40,7 @@ export const FINDINGS_CARD_RETRY = "The answer passed, but the findings card did
   "call finalize_research once more in this turn, with the same answer_draft, receipts and other inputs, the latest " +
   "carried_state and round_token, and the corrected whole card in later_inputs.findings_card. This is a card-only retry, " +
   "not a new answer-check round. Use the field-specific problems; never invent evidence, change the checked answer " +
-  "to fit the card, or disguise private material. If the card still fails, stop: do not call again for the card. " +
+  "to fit the card, or disguise private material. Leave private material out. If the card still fails, stop: do not call again for the card. " +
   "These are internal library instructions, not words for the person's answer.";
 
 export const LIBRARY_HOUSEKEEPING_GUIDANCE = "AskRigor's library housekeeping is for the caller, not the person's answer or its limits. " +
@@ -73,6 +73,11 @@ export function invalidSourceIsPrivate(value: string): boolean {
   return !publicPageShape(value) && screenFindingsText(value) !== undefined;
 }
 
+export const PRIVACY_OMISSION_GUIDANCE = "If a correction is invited, leave that detail out, or leave out the field if it isn't required; " +
+  "don't spell the detail in another way. Never reword an exact quotation: choose another exact supporting sentence, or omit the quotation or the finding.";
+
+export const TERMINAL_PRIVACY_GUIDANCE = "Do not resubmit this card in this turn.";
+
 export const COUNT_FORM_GUIDANCE = "If this is a genuine aggregate count supported by the evidence, words such as " +
   "500 million can express it without changing the value. Do not disguise a phone number or other private detail as a " +
   "count. Keep exact quotes verbatim; choose a different exact supporting sentence if one exists.";
@@ -83,13 +88,19 @@ export function cardAmbiguousCountProblem(card: FindingsCard, problem: FindingsP
   return value !== undefined && ambiguousCountOnly(value, problem.field);
 }
 
-export function cardHasPrivacyRefusal(card: FindingsCard): boolean {
-  return screenFindingsCard(card).some(problem => {
-    if (problem.reasonCode !== "not_a_source_identifier") return !recordIdentifierLinkProblem(card, problem) && !cardAmbiguousCountProblem(card, problem);
-    const at = /^findings\[(\d+)\]\.sources\[(\d+)\]$/u.exec(problem.field);
-    const value = at && card.findings[Number(at[1])]?.sources[Number(at[2])];
-    return typeof value === "string" && invalidSourceIsPrivate(value);
-  });
+/**
+ * A privacy refusal gets the same removal-only retry as a shape refusal, except a key or instruction-like
+ * text. Check all strings even if a field's first diagnostic was different, and even in a malformed card.
+ * Nothing from this walk is retained or returned.
+ */
+export function cardHasTerminalPrivacyRefusal(raw: unknown): boolean {
+  const pending: unknown[] = [raw];
+  while (pending.length > 0) {
+    const value = pending.pop();
+    if (typeof value === "string" && terminalFindingsPrivacyReason(value) !== undefined) return true;
+    if (value !== null && typeof value === "object") for (const child of Object.values(value)) pending.push(child);
+  }
+  return false;
 }
 
 export interface FindingsCardReminderInput {
@@ -102,7 +113,7 @@ export interface FindingsCardReminderInput {
   turnAlreadyPassed: boolean;
   /** The check asked for a card and none came (findingsCardRequested), whether or not its notes show the request. */
   cardRequested: boolean;
-  /** A rejected card with a private reason is terminal, not a shape retry. */
+  /** A rejected card can be corrected once unless a key or instruction-like text makes it terminal. */
   repairableRefusal?: boolean;
 }
 

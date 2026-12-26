@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screenFindingsText, withoutStudyForms } from "../apps/research-mcp/src/findings/text-screen.js";
+import { ambiguousCountOnly, screenFindingsText, withoutStudyForms } from "../apps/research-mcp/src/findings/text-screen.js";
 import { screenPrivateText } from "../apps/research-mcp/src/lessons/privacy-screen.js";
 import { contactDetailKinds } from "../apps/research-mcp/src/atlas/contact-check.js";
 import { dossierPrivacyRule } from "../apps/research-mcp/src/findings/dossier-privacy.js";
@@ -65,6 +65,38 @@ const cases = [
   ["count and phone separate", "1 200 000 people; tel 0301234567", false, false],
   ["email beside date", "2026-12-26; example@example.org", false, false],
   ["personal narrative", "I was diagnosed on 2026-12-26.", false, false],
+  // Claude's review: the exact form that originally lost the record card, and nearby counterexamples.
+  ["version mark", "v2 (2024-03-15)", false, true],
+  ["date with clock and UTC", "2026-12-26 08:22 UTC", false, true],
+  ["ISO timestamp", "2026-12-26T08:22:10Z", false, true],
+  ["date with seconds", "as of 2026-12-26 08:22:10", false, true],
+  ["ISO range", "2019-03-01–2021-06-30", false, true],
+  ["dotted range", "2019.03.01-2021.06.30", false, true],
+  ["count range", "5 000 000–6 000 000 people", false, true],
+  ["phone prefix with parenthesized date", "+1 (2026-12-26)", false, false],
+  ["invalid clock seconds", "2026-12-26 08:22:99", false, false],
+  ["timestamp next to phone", "2026-12-26 08:22 UTC tel 0301234567", false, false],
+  ["invalid date range", "2019-03-01–2021-02-29", false, false],
+  ["count range with 3-3-3 phone", "5 000 000–601 234 567", false, false],
+  ["birth date ISO", "Date of birth: 1980-05-12", false, false],
+  ["DOB ISO", "DOB 1980-05-12", false, false],
+  ["born numeric", "born 12.05.1980", false, false],
+  ["born ISO", "born 1980-05-12", false, false],
+  ["French birth date", "né le 12.05.1980", false, false],
+  ["German birth date", "Geboren am 12.05.1980", false, false],
+  ["Spanish birth date", "fecha de nacimiento: 12.05.1980", false, false],
+  ["Portuguese birth date", "data de nascimento: 12.05.1980", false, false],
+  ["Italian birth date", "data di nascita: 12.05.1980", false, false],
+  ["written birth date", "born 12 May 1980", true, false],
+  ["slash DOB", "DOB 05/12/1980", true, false],
+  ["French written birth date", "né le 12 mai 1980", true, false],
+  ["German written birth date", "Geboren am 12 Mai 1980", true, false],
+  ["Spanish written birth date", "nacido 12 mayo 1980", true, false],
+  ["Portuguese written birth date", "nascido 12 maio 1980", true, false],
+  ["Italian written birth date", "nato 12 maggio 1980", true, false],
+  ["study field name", "Date of birth was recorded as a covariate.", true, true],
+  ["group birth boundary", "Women born on 1 May 1950 or later were eligible.", true, true],
+  ["phone with words", "Contact 601 234 567 for the record.", false, false],
 ] as const;
 
 describe("W171 A: before and after, phone exceptions only", () => {
@@ -77,6 +109,27 @@ describe("W171 A: before and after, phone exceptions only", () => {
     expect(screenFindingsText("500 000 000 people")).toBe("direct_identifier");
     expect(screenFindingsText("500 million people")).toBeUndefined();
     expect(screenFindingsText("500 million people; tel 0301234567")).toBe("direct_identifier");
+  });
+
+  it("the count hint is restricted to rounded millions, not arbitrary phone-shaped 3-3-3 groups", () => {
+    expect(ambiguousCountOnly("The registry covers 500 000 000 people.", "open_leads[0]")).toBe(true);
+    expect(ambiguousCountOnly("Contact 601 234 567 for the record.", "open_leads[0]")).toBe(false);
+    expect(ambiguousCountOnly("The registry covers 500 000 000 people; tel 0301234567.", "open_leads[0]")).toBe(false);
+  });
+
+  it("the record surface accepts the exact reviewed version, clock and range forms", () => {
+    const field = "findings[0].record_citations[0].edition_or_version";
+    for (const [, value] of cases.slice(58, 65)) expect(screenFindingsText(value, field), value).toBeUndefined();
+    expect(screenFindingsText("+1 (2026-12-26)", field)).toBe("direct_identifier");
+  });
+
+  it("all marked birth-date values use the same findings and dossier reason in all six languages", () => {
+    for (const [, value] of cases.slice(70, 86)) {
+      expect(screenFindingsText(value), value).toBe("date_of_birth");
+      expect(dossierPrivacyRule(value), value).toBe("date_of_birth");
+    }
+    expect(screenFindingsText("Date of birth was recorded as a covariate.")).toBeUndefined();
+    expect(dossierPrivacyRule("Date of birth was recorded as a covariate.")).toBeUndefined();
   });
 
   it("the record surface keeps its other contact checks and strict bare-number check", () => {
