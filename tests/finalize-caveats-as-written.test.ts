@@ -119,6 +119,35 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize caveats shown as writ
     }
   });
 
+  it("keeps an explanation-only omission outside the round and leaves checked claims under the existing rule", async () => {
+    if (surface !== "MCP endpoint") return;
+    const lead = { direction: "studies" as const, topic: "Longer trials", why: "Could change whether the effect lasts." };
+    const input = base({ not_relevant_basis: "no_real_world_outcome", question_about: "other", not_relevant_reason: REASON,
+      open_leads: [lead] });
+    const missing = await call(input);
+    const explained = await call({ ...input, answer_draft: input.answer_draft +
+      "\nLonger trials could change whether the effect lasts; I have not read those trials yet." });
+    for (const { result, text } of [missing, explained]) {
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      expect(result.next_step_kinds).toEqual([]);
+      expect(result.repair_plan).toBeUndefined();
+      expect(result.finalization_receipt).toBeDefined();
+      expect(result.notes).toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+      expect(text).toContain("The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.");
+      expect(result.limits).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+    }
+    expect(missing.result.round).toEqual(explained.result.round);
+    expect(missing.result.limits).toEqual(explained.result.limits);
+    expect(missing.result.checked_answer).not.toContain("Longer trials could change");
+    expect(explained.result.checked_answer).toContain("Longer trials could change");
+    // Existing integrity checks still apply to a genuinely invalid change.
+    const changed = await call({ ...input, receipts: [] });
+    expect(changed.result.status).toBe("not_ready");
+    expect(changed.result.next_steps.length).toBeGreaterThan(0);
+    expect(changed.text).not.toContain(FIRST_PASS_OPEN_CHECKS_GUIDANCE);
+  });
+
   it("keeps only as-written sentences when an unfinished check stops", async () => {
     const input = base({ receipts: [], not_relevant_basis: "no_real_world_outcome",
       question_about: "other", not_relevant_reason: REASON });
