@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { storedResearchResult } from "../packages/evidence-repository/src/research-stored-result.js";
 import { describe, expect, it } from "vitest";
 import { atlasPublishedFindingSchema, atlasResearchSchema } from "@askrigor/evidence-repository";
 import { findingsCardDigest, findingsCardFingerprint } from "../apps/research-mcp/src/findings/card.js";
@@ -48,3 +52,46 @@ describe("W72 rollback compatibility: exact stored rows, no data rewrite", () =>
     }
   });
 });
+
+// W150: rehearse a return to the exact fifth build against the same stored bytes.
+// The pull-request workflow already fetches this exact base; no external service is used.
+const W150_BASE = "31b9ccfb64c6a3f13167b400be4c2025a22d1cab";
+it.runIf(process.env.ASKRIGOR_EXPLORER_BASE === W150_BASE)("W150 exact #855 rollback: warning row and stored figure", async () => {
+  const dir = mkdtempSync(resolve(".w150-rollback-"));
+  try {
+    const archive = join(dir, "base.tar");
+    execFileSync("git", ["archive", "--output", archive, W150_BASE, "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
+    execFileSync("tar", ["-xf", archive, "-C", dir]);
+    const oldPublish: typeof import("../packages/evidence-repository/src/atlas-publications.js") =
+      await import(/* @vite-ignore */ join(dir, "packages/evidence-repository/src/atlas-publications.ts"));
+    const oldResearch: typeof import("../packages/evidence-repository/src/atlas-findings.js") =
+      await import(/* @vite-ignore */ join(dir, "packages/evidence-repository/src/atlas-findings.ts"));
+    const oldReview: typeof import("../apps/research-mcp/src/findings/github-findings-review.js") =
+      await import(/* @vite-ignore */ join(dir, "apps/research-mcp/src/findings/github-findings-review.ts"));
+    const oldStore: typeof import("../packages/evidence-repository/src/research-stored-result.js") =
+      await import(/* @vite-ignore */ join(dir, "packages/evidence-repository/src/research-stored-result.ts"));
+    const cardBytes = cardIssueBody(newRecord, metadata);
+    expect(oldReview.parseFindingsRecordBody(cardIssueBody(original, metadata), "card")).toMatchObject({record: original});
+    expect(oldReview.parseFindingsRecordBody(cardBytes, "card")).toBe("tampered");
+    expect(oldPublish.atlasPublishedFindingSchema.safeParse(plain).success).toBe(true);
+    expect(oldResearch.atlasResearchSchema.safeParse(baseResearch).success).toBe(true);
+    for (const rejected of [oldPublish.atlasPublishedFindingSchema.safeParse(publication), oldResearch.atlasResearchSchema.safeParse(research)]) {
+      expect(rejected.success).toBe(false);
+      if (!rejected.success) expect(rejected.error.issues).toContainEqual(expect.objectContaining({ code: "unrecognized_keys", keys: ["official_warnings"] }));
+    }
+    expect(parseFindingsRecordBody(cardBytes, "card")).toMatchObject({record:newRecord});
+    expect(atlasPublishedFindingSchema.safeParse(publication).success).toBe(true);
+    expect(atlasResearchSchema.safeParse(research).success).toBe(true);
+    const pixels = Buffer.from("synthetic W150 rollback picture").toString("base64");
+    const saved = storedResearchResult("validate_study_method_audit", {
+      isError:false, structuredContent:{status:"visual_inspection_required"},
+      content:[{type:"text",text:"Figure retrieved but not inspected."},{type:"image",mimeType:"image/png",data:pixels}]
+    });
+    const bytes = JSON.stringify(saved);
+    expect(bytes).not.toContain(pixels);
+    expect(bytes).toContain("image omitted");
+    expect(oldStore.storedResearchResult("validate_study_method_audit", JSON.parse(bytes))).toEqual(saved);
+    expect(JSON.stringify(saved)).toBe(bytes);
+    console.log("W150_ROLLBACK old warning card/publication/version refused; field-absent rows and saved figure placeholder read; restored reader accepts unchanged warning rows.");
+  } finally { rmSync(dir, { recursive:true, force:true }); }
+}, 30_000);

@@ -410,7 +410,11 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
   expect(first.structuredContent).toMatchObject({status:"visual_inspection_required",coverage_receipt:{audit_validated:false,synthesis_use:"visual_inspection_required"}});
   expect(first.structuredContent?.audit_receipt).toBeUndefined();
   expect(first.structuredContent?.research_receipt).toBeUndefined();
-  console.log("W92 ON pending",JSON.stringify(first.content.filter(b=>b.type==="text")));
+  // An app that drops the image still receives the direction and no audit receipt.
+  const textOnly = first.content.filter(b=>b.type==="text");
+  expect(JSON.stringify(textOnly)).toContain("not inspected");
+  expect(JSON.stringify(first.structuredContent?.ai_guidance)).toContain("not inspected");
+  console.log("W92 ON pending",JSON.stringify(textOnly));
   const blocks = first.content as Array<{type:string;text?:string;data?:string}>;
   const receipt = blocks.find(b=>b.type==="text")!.text!.split("receipt=")[1]!.split(/\s/u)[0]!;
   const image = await loadImage(Buffer.from(blocks.find(b=>b.type==="image")!.data!,"base64"));
