@@ -5,6 +5,7 @@ import { articleIdentityDiagnostic, admitFullText, compactIdentityText, declared
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf } from "./unpaywall-full-text.js";
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
+import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 
 export interface CandidateFullTextRuntime {
   fetchDocument?: typeof fetchCandidateDocument;
@@ -26,7 +27,8 @@ export async function acquireCandidateFullText(
   candidate: CandidateUrl,
   identity: FrozenArticleIdentity,
   runtime: CandidateFullTextRuntime = {},
-  workingPaper?: SsrnWorkingPaperLookup
+  workingPaper?: SsrnWorkingPaperLookup,
+  printLookup?: PrintArticleLookup
 ): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
@@ -47,6 +49,7 @@ export async function acquireCandidateFullText(
         },
         onIdentity: (verification) => { record.identity_verification = verification; },
         ...(workingPaper === undefined ? {} : { workingPaper }),
+        ...(printLookup === undefined ? {} : { printLookup }),
         onIdentityLimit: (limitation) => { record.limitations = [...record.limitations ?? [], limitation]; }
       });
       if (index === undefined) {
@@ -85,13 +88,14 @@ export async function acquireCandidateFullText(
 }
 
 /** Client search-index text is inspected locally; its URL is provenance only. */
-export function acquireSuppliedCandidateFullText(
+export async function acquireSuppliedCandidateFullText(
   supplied: CandidateText,
   identity: FrozenArticleIdentity,
   abstractText: string | undefined,
   runtime: Pick<CandidateFullTextRuntime, "now"> = {},
-  workingPaper?: SsrnWorkingPaperLookup
-): { candidate: FullTextCandidate; index?: AuditableDocumentIndex; abstractVerified?: boolean } {
+  workingPaper?: SsrnWorkingPaperLookup,
+  printLookup?: PrintArticleLookup
+): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; abstractVerified?: boolean }> {
   const record: FullTextCandidate = {
     url: supplied.url, ...sourceClassification(supplied.url, undefined, identity.publisher_host),
     retrieval_provider: "client_search_index", state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
@@ -117,6 +121,13 @@ export function acquireSuppliedCandidateFullText(
       } else if ("paper" in workingPaper) {
         checked = inspectCandidateText(record, { ...identity, title: workingPaper.paper.title }, { text: supplied.text }, hash,
           "plain_text", undefined, matched.version);
+      }
+    }
+    if (checked.candidate.state === "IDENTITY_MISMATCH" && printLookup !== undefined) {
+      const match = await matchPrintArticle(supplied.text, undefined, printLookup);
+      if (match !== undefined) {
+        if ("limitation" in match) checked.candidate.limitations = [...checked.candidate.limitations ?? [], match.limitation];
+        else checked = inspectCandidateText(record, { ...identity, title: match.title }, { text: supplied.text }, hash, "plain_text", undefined, match.version);
       }
     }
   } catch {

@@ -709,18 +709,27 @@ describe("W144 baseline: paper identity and structural refusals", () => {
   });
 
   it.each([["2004", "16", "56", "64"], ["2003", "15", "12", "22"]] as const)(
-    "old print %s: exact family evidence admits today; title plus mismatched online year without family does not", async (printYear, volume, first, last) => {
+    "old print %s: exact family evidence costs zero requests; otherwise recover by independent print fields", async (printYear, volume, first, last) => {
       const identity = { doi: "10.1234/synthetic.print." + volume, title: "An invented article about orchard measurement", first_author: "Sample", year: "2010" };
       const front = "Synthetic Journal (" + printYear + "), " + volume + ", " + first + " - " + last + "\n" +
         identity.title + "\nA Sample and R Fixture";
       const text = syntheticArticleText(front);
-      const fetchRegistry = vi.fn(async () => { throw new Error("unexpected registry request"); });
+      const count = Number(last) - Number(first) + 1;
+      const lines = text.split("\n");
+      const pages = Array.from({ length: count }, (_, i) => lines.slice(Math.floor(i * lines.length / count),
+        Math.floor((i + 1) * lines.length / count)).join("\n") + "\n" + (Number(first) + i));
+      const registry = { DOI: identity.doi, type: "journal-article", title: [identity.title],
+        author: [{ family: "Sample", given: "Avery" }], "container-title": ["Synthetic Journal"],
+        volume, page: first + "-" + last, "published-print": { "date-parts": [[Number(printYear)]] },
+        "published-online": { "date-parts": [[2010]] } };
+      const fetchRegistry = vi.fn(async (_request: URL) => Response.json({ status: "ok", "message-type": "work", message: registry }));
       vi.stubGlobal("fetch", fetchRegistry);
       try {
-        const known = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+        const known = runtime(syntheticPdf(text, pages), { identity, type: "application/pdf" });
         const accepted = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }] }, CONFIG, known);
         expect(accepted.data.candidates).toMatchObject([{ state: "FULL_TEXT_READABLE", identity_verification: "title_match" }]);
-        const noFamily = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+        expect(fetchRegistry).not.toHaveBeenCalled();
+        const noFamily = runtime(syntheticPdf(text, pages), { identity, type: "application/pdf" });
         noFamily.searchEuropePmc = noEuropePmc;
         noFamily.unpaywallRuntime = { resolve: async () => okEnvelope({
           provider: "unpaywall", recordType: "open_access_location_resolution", accessStatus: "metadata_only",
@@ -728,17 +737,42 @@ describe("W144 baseline: paper identity and structural refusals", () => {
           data: { doi: identity.doi, title: identity.title, year: identity.year, is_oa: false, oa_status: "closed",
             full_text_lead_status: "no_open_location_found", oa_locations: [] }
         }) };
-        const refused = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
-          candidate_texts: [suppliedText(text)] }, CONFIG, noFamily);
-        expect(refused.data.candidates).toMatchObject([
-          { state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
-            limitations: expect.arrayContaining([expect.stringContaining("matched: title"), expect.stringContaining("not found: doi, year")]) },
-          { state: "IDENTITY_MISMATCH", identity_verification: "not_verified",
-            limitations: expect.arrayContaining([expect.stringContaining("matched: title"), expect.stringContaining("not found: doi, year")]) },
+        const result = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+          candidate_texts: [suppliedText(pages.join("\n\f\n"))] }, CONFIG, noFamily);
+        expect(result.data.candidates).toMatchObject([
+          { state: "FULL_TEXT_READABLE", identity_verification: "title_match", retrieval_provider: "direct" },
+          { state: "FULL_TEXT_READABLE", identity_verification: "title_match", retrieval_provider: "client_search_index" },
         ]);
-        expect(refused.data.document_index).toBeUndefined();
-        expect(fetchRegistry).not.toHaveBeenCalled();
-        console.log("W144_BASELINE print " + printYear + ": known family=FULL_TEXT_READABLE, no family + online year=IDENTITY_MISMATCH (both routes), registry=0");
+        expect(result.data.document_index?.source.version).toBe("Original print (" + printYear + "); registered online publication (2010)");
+        expect(fetchRegistry).toHaveBeenCalledOnce();
+        expect(String(fetchRegistry.mock.calls[0]?.[0])).toBe("https://api.crossref.org/works/" + encodeURIComponent(identity.doi));
+
+        for (const [changed, expected] of [
+          [{ "container-title": ["Another Journal"] }, "journal does not match"],
+          [{ volume: "42" }, "complete page range"],
+          [{ page: first + "-" + (Number(last) + 1) }, "complete page range"],
+          [{ title: [identity.title + " different"] }, "whole title"],
+          [{ author: [{ family: "Other" }] }, "first printed author"],
+          [{ "published-print": { "date-parts": [[2010]] } }, "printed year"],
+          [{ DOI: "10.1234/synthetic.other" }, "exact requested DOI"],
+        ] as const) {
+          fetchRegistry.mockClear();
+          fetchRegistry.mockImplementationOnce(async () => Response.json({ status: "ok", "message-type": "work", message: { ...registry, ...changed } }));
+          const refused = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+            candidate_texts: [suppliedText(pages.join("\n\f\n"))] }, CONFIG, noFamily);
+          expect(refused.data.document_index).toBeUndefined();
+          expect(refused.data.candidates).toMatchObject([
+            { state: "IDENTITY_MISMATCH", limitations: expect.arrayContaining([expect.stringContaining(expected)]) },
+            { state: "IDENTITY_MISMATCH", limitations: expect.arrayContaining([expect.stringContaining(expected)]) }
+          ]);
+          expect(fetchRegistry).toHaveBeenCalledOnce();
+        }
+        fetchRegistry.mockClear();
+        const truncated = await acquireOpenFullText({ doi: identity.doi,
+          candidate_texts: [suppliedText(pages.slice(0, -1).join("\n\f\n"))] }, CONFIG, noFamily);
+        expect(truncated.data.document_index).toBeUndefined();
+        expect(truncated.data.candidates?.[0]?.limitations).toEqual(expect.arrayContaining([expect.stringContaining("complete printed range")]));
+        expect(fetchRegistry).toHaveBeenCalledOnce();
       } finally { vi.unstubAllGlobals(); }
     });
 });

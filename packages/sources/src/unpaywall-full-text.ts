@@ -1,4 +1,5 @@
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
+import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
@@ -231,6 +232,7 @@ interface ExtractPdfInput {
   onInspection?: (admission: FullTextAdmission) => void;
   onIdentity?: (verification: "doi_exact" | "pii_exact" | "title_match") => void;
   workingPaper?: SsrnWorkingPaperLookup;
+  printLookup?: PrintArticleLookup;
   onIdentityLimit?: (limitation: string) => void;
 }
 
@@ -285,6 +287,17 @@ export async function extractAuditablePdf(
           identity = "title_match";
           version = checked.version;
           title = workingPaper.paper.title;
+        }
+      }
+    }
+    if (identity === undefined && input.printLookup !== undefined) {
+      const match = await matchPrintArticle(frontPages, pageTexts, input.printLookup);
+      if (match !== undefined) {
+        if ("limitation" in match) input.onIdentityLimit?.(match.limitation);
+        else {
+          identity = "title_match";
+          title = match.title;
+          version = match.version;
         }
       }
     }

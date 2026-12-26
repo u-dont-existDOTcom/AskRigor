@@ -16,6 +16,7 @@ import { z } from "zod";
 import { fetchJson, type UpstreamFetchOptions } from "./http.js";
 import { ssrnRecordFromDoi, ssrnRecordFromUrl, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { doiUrl, normalizeDoiIdentifier } from "./doi.js";
+import type { PrintArticleLookup, PrintArticleRecord } from "./print-article.js";
 
 const WORKS_URL = "https://api.crossref.org/works";
 const CITATION_ROWS = 5;
@@ -254,6 +255,36 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
   } catch {
     return { limitation: "Crossref did not confirm the exact SSRN working-paper record. Try the DOI's repository page to verify the version." };
   }
+}
+
+/** Only called on a failed candidate with a structurally recognizable print header. */
+export function printArticleLookup(doi: string): PrintArticleLookup {
+  let lookup: ReturnType<PrintArticleLookup> | undefined;
+  return () => lookup ??= (async () => {
+    try {
+      const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+      const title = work.title?.[0]?.trim();
+      const author = work.author?.[0];
+      const journal = z.array(z.string()).safeParse(work["container-title"]).data?.[0]?.trim();
+      const volume = z.string().safeParse(work.volume).data?.trim();
+      const pages = /^(\d+)\s*[-–—]\s*(\d+)$/u.exec(z.string().safeParse(work.page).data ?? "");
+      const printYear = work["published-print"]?.["date-parts"][0]?.[0];
+      const onlineYear = work["published-online"]?.["date-parts"][0]?.[0];
+      if (work.type !== "journal-article" || !title || !author?.family?.trim() || !journal || !volume || pages === null || onlineYear === undefined) {
+        return { limitation: "Crossref did not confirm the required journal, authorship, title, volume, pages and online publication year." };
+      }
+      const given = z.string().safeParse(author.given).data;
+      const issue = z.string().safeParse(work.issue).data;
+      const issns = z.array(z.string()).safeParse(work.ISSN).data?.map((issn) => issn.toUpperCase());
+      const article: PrintArticleRecord = { doi, title, author: { family: author.family, ...(given === undefined ? {} : { given }) },
+        journal, volume, first: pages[1]!, last: pages[2]!, onlineYear: String(onlineYear),
+        ...(issue === undefined ? {} : { issue }), ...(issns === undefined ? {} : { issns }),
+        ...(printYear === undefined ? {} : { printYear: String(printYear) }) };
+      return { article };
+    } catch {
+      return { limitation: "Crossref did not confirm the exact requested DOI record; a failed registry request is not evidence of a wrong paper." };
+    }
+  })();
 }
 
 type CrossrefRequestOptions = Pick<UpstreamFetchOptions, "timeoutMs" | "maxRetries">;
