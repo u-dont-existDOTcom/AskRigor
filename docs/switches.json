@@ -19,12 +19,12 @@
         "dev"
       ],
       "who": "dev",
-      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute anonymous follow-up categories or screened suggestions.",
+      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute unlinked follow-up categories or screened suggestions.",
       "owner_answer": "W124 and owner decisions 20 December and 553a",
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "Keep off until owner approves separate activation after history scrub live.",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify both service settings and public privacy paragraph as in W124 release checklist.",
       "next_step_due": null,
       "note": "Off by default; review only.",
       "code": [
@@ -45,7 +45,7 @@
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "Keep off until owner approves separate activation after history scrub live.",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify both service settings and public privacy paragraph as in W124 release checklist.",
       "next_step_due": null,
       "note": "Off by default; review only.",
       "code": [

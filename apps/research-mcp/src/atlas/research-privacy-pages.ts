@@ -14,7 +14,7 @@ const names: Record<ResearchPrivacy, string> = { minimal: "Minimal", balanced: "
 // A native range reports numbers as it moves. Keep the number-to-name key visible and read it on focus.
 // Without a script, a fixed aria-valuetext would announce the saved value even after the thumb moved.
 export function privacySection(level: ResearchPrivacy | undefined | null, token: (purpose: string) => string,
-  _planner: boolean | undefined, records: "available" | "empty" | "unavailable", revision?: string): SafeHtml {
+  learning: "on" | "off" | "unavailable", records: "available" | "empty" | "unavailable", revision?: string): SafeHtml {
   if (level == null) return html`<h2 id="research-privacy">Research privacy</h2>
 <p>${level === null ? "AskRigor couldn’t read your privacy level. Reload this page to try again."
     : "Research privacy settings are unavailable for this account."}</p>`;
@@ -36,20 +36,22 @@ ${revision === undefined ? "" : html`<input type="hidden" name="revision" value=
 <li><strong>Balanced</strong> lets AskRigor also keep, if conversation learning is on, a screened general check, a fictional example and when to skip it.</li>
 <li><strong>Personalized</strong> also lets you privately search recent saved answers and choose passages to copy into this question. Nothing is added automatically.</li>
 </ol>
+${learning === "off" ? html`<p>Conversation learning is off. For you right now, Minimal and Balanced keep the same amount: no automatic follow-up contribution.</p>` :
+  learning === "unavailable" ? html`<p>AskRigor couldn’t confirm a conversation learning choice for your account. Minimal and Balanced differ only when learning is on.</p>` : ""}
+${records === "empty" ? html`<p>You have no saved research to preview. For you right now, Balanced and Personalized keep and send the same amount.</p>` :
+  records === "unavailable" ? html`<p>Your research record is unavailable, so Personalized adds no passage preview right now.</p>` : ""}
 <p>Your full call log, research record, failed searches, shared answers, public findings and Learn Mode for earlier menu choices have separate choices. This level does not turn any of them on, grant access, or publish anything. It does not stop the AI or existing research tools from receiving the question you send them.</p>
 <button type="submit">Save privacy level</button>
 </form>
-${level !== "personalized" ? "" : html`<h3>Find related passages</h3>
-${records === "unavailable" ? html`<p>Your research record is unavailable, so you can’t preview passages right now.</p>`
-    : records === "empty" ? html`<p>You have no saved research to preview.</p>`
-      : html`<form method="post" action="${PREVIEW_PATH}" autocomplete="off">
+${level !== "personalized" || records !== "available" ? "" : html`<h3>Find related passages</h3>
+<form method="post" action="${PREVIEW_PATH}" autocomplete="off">
 ${hiddenFields(token("research-preview"), ACCOUNT_PATH)}
 <label for="preview-topic">Topic to look for in recent saved answers</label>
 <input type="text" id="preview-topic" name="topic" maxlength="${TOPIC_LIMIT}" required spellcheck="false">
 <p>AskRigor looks for matching words in checked answers from the last four steps of up to ten recent finalized research records.
 This can miss earlier answers and different wording. AskRigor doesn’t send your search to an AI or the web.</p>
 <button type="submit" class="quiet">Preview passages</button>
-</form>`}`}</section>`;
+</form>`}</section>`;
 }
 
 type Suggestions = Awaited<ReturnType<typeof suggestPassages>>;

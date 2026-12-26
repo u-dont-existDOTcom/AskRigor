@@ -1326,7 +1326,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchPrivacy?.read(key).catch(() => null),
-      runtime.conversationLearning?.read(key).catch(() => undefined),
+      runtime.conversationLearning?.read(key).catch(() => null),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
       ]).then(async ([enabled, { groups, notices }]) => {
@@ -1338,7 +1338,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const contextOnly = groups.length > 0 && !groups.some(group => group.id === "ungrouped") &&
           (await record.ungroupedTimelineIds(key, { limit: 1 })).length > 0;
         return {
-          hasSavedRecords: groups.length > 0,
+          hasSavedRecords: groups.some(group => group.finalized && /^[a-f0-9]{64}$/u.test(group.id)),
           researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes, learningNotice: runtime.conversationLearning?.available?.(key) === true }, token, deletion, contextOnly),
           forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
         };
@@ -1384,7 +1384,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       learningNotice: typeof key === "string" && runtime.conversationLearning?.available?.(key) === true,
       conversationLearning: typeof learning === "boolean" && revisionAvailable ? { enabled: learning, csrf: token("conversation-learning"), revision: privacyRevision } : undefined,
       researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(revisionAvailable ? privacy : null, token,
-        features?.state === "shown" ? features.rows.find(row => row.id === "research-planner")?.on ?? undefined : undefined,
+        learning === true ? "on" : learning === null ? "unavailable" : "off",
         !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty", privacyRevision),
       ...recordView,
     });

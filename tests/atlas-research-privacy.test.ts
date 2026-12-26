@@ -18,7 +18,7 @@ const key = researchAccountKeyForSubject(bytes(11), SUBJECT);
 const otherKey = researchAccountKeyForSubject(bytes(11), OTHER_SUBJECT);
 const group = "a".repeat(64);
 
-async function setup(withRevision = false) {
+async function setup(withRevision = false, learning?: boolean) {
   const saved = new Map([[key, `${first}\n${second}`], [otherKey, foreign]]);
   const levels = new Map<string, ResearchPrivacy>([[key, "personalized"], [otherKey, "personalized"]]);
   const steps = vi.fn(async (id: string, groupId: string): Promise<ResearchRecordStep[]> => {
@@ -45,7 +45,8 @@ async function setup(withRevision = false) {
     levels.set(id, level); revisions.set(id,(revisions.get(id) ?? 0)+1); return true;
   });
   const f = await fixture({ researchRecord: record, researchPrivacy: { read: async id => levels.get(id), write },
-    ...(withRevision ? { privacyChoiceRevision: async (id: string) => String(revisions.get(id)) } : {}) });
+    ...(withRevision ? { privacyChoiceRevision: async (id: string) => String(revisions.get(id)) } : {}),
+    ...(learning === undefined ? {} : {conversationLearning: {read: async () => learning, write: async () => false}}) });
   const cookie = await f.signIn();
   const other = await f.signIn(OTHER_SUBJECT);
   const page = (await f.get(account, cookie)).body;
@@ -76,6 +77,16 @@ async function privateResponse(response: Response) {
 }
 
 describe("Personalized research on the private account page", () => {
+  it("says when levels are equivalent for this reader rather than implying a change of sharing", async () => {
+    const off = await setup(false,false);
+    expect(off.page).toContain("Minimal and Balanced keep the same amount: no automatic follow-up contribution.");
+    const on = await setup(false,true);
+    expect(on.page).not.toContain("Minimal and Balanced keep the same amount");
+    expect(on.page).not.toContain("Balanced and Personalized keep and send the same amount");
+    on.saved.delete(key);
+    const empty = (await on.get(account,on.cookie)).body;
+    expect(empty).toContain("Balanced and Personalized keep and send the same amount");
+  });
   it("refuses an old tab even after the privacy level goes away and comes back", async () => {
     const f = await setup(true);
     const { cookie } = f;
