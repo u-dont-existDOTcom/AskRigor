@@ -168,6 +168,7 @@ export async function fixture(options: {
   failedSearches?: AtlasParticipationRuntime["failedSearches"];
   fullCallLog?: AtlasParticipationRuntime["fullCallLog"];
   researchRecord?: AtlasParticipationRuntime["researchRecord"];
+  preferences?: AtlasParticipationRuntime["preferences"];
 } = {}): Promise<Fixture> {
   const published = await publications();
   const store = new InMemoryAtlasParticipation(published);
@@ -205,6 +206,7 @@ export async function fixture(options: {
           failedSearches: options.failedSearches,
           fullCallLog: options.fullCallLog,
           researchRecord: options.researchRecord,
+          preferences: options.preferences,
         },
       }),
     });

@@ -1,4 +1,6 @@
 import { readerTrial } from "../findings/dossier.js";
+import { accountPreferencesEnabled } from "../account-preferences.js";
+import { PREFERENCES_PATH, renderPreferences, revisionOf, preferencesOf, checkBackValue } from "./account-preferences.js";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fullCallLogByDefault, fullCallLogPreference } from "../research-full-call-log.js";
@@ -322,6 +324,7 @@ export type AtlasRoute =
   | { kind: "rename" }
   | { kind: "keep-failed-searches" }
   | { kind: "keep-full-call-log" }
+  | { kind: "preferences-save" | "preferences-clear" | "preferences-time" }
   | { kind: "reader-pair" | "reader-revoke" }
   | { kind: "record-preference" | "record-delete-all" }
   | { kind: "record-steps" | "record-download"; groupId: string }
@@ -341,10 +344,10 @@ export type AtlasRoute =
   | { kind: "person-claim"; publicationNumber: string };
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
-  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
+  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "preferences-save" | "preferences-clear" | "preferences-time" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
   "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
-  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
+  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "preferences-save", "preferences-clear", "preferences-time", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
   "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
@@ -398,6 +401,9 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/account/reader-pair") return { kind: "reader-pair" };
   if (pathname === "/atlas/account/reader-revoke") return { kind: "reader-revoke" };
   if (pathname === "/atlas/account/keep-full-call-log") return { kind: "keep-full-call-log" };
+  if (pathname === PREFERENCES_PATH) return { kind: "preferences-save" };
+  if (pathname === PREFERENCES_PATH+"/clear") return { kind: "preferences-clear" };
+  if (pathname === PREFERENCES_PATH+"/time") return { kind: "preferences-time" };
   if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
   if (pathname === RECORD_ALL_DOWNLOAD_PATH) return { kind: "record-download", groupId: "all" };
   if (pathname === `${RECORD_PATH}/delete-all`) return { kind: "record-delete-all" };
@@ -589,6 +595,11 @@ export interface AtlasParticipationRuntime {
   readerCommand?: ResearchDossierStore["readerCommand"];
   readerAvailable?: boolean;
   fullCallLog?: AtlasParticipationRuntime["failedSearches"];
+  preferences?: {
+    service: Pick<ResearchContributorAccessService, "readAnswerPreferences" | "saveAnswerPreferences" |
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "activeAccountByKey">;
+    enabled(accountKey:string):boolean;
+  };
   researchRecord?: AtlasResearchRecord;
   /** The owner's private page; without it, no one is the owner, and the page answers every signed-in reader 404. */
   owner?: AtlasOwnerRuntime;
@@ -711,6 +722,9 @@ const NOTICES: Readonly<Record<string, string>> = {
   "reader-paired": "Code confirmed. Keep the helper running until it confirms pairing.",
   "reader-revoked": "Reader access revoked. Waiting copies have been erased.",
   "full-call-log-saved": "Your full call log preference is saved.",
+  "preferences-saved": "Your answer preferences are saved.",
+  "preferences-cleared": "Cleared. AskRigor will use the defaults.",
+  "preferences-time-saved": "Your check-back time is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
   "forgotten-record-kept": "Your votes, comments and reports have been deleted. Your saved research record stays in your account.",
   "forgotten-with-record": "Your votes, comments, reports and saved research record have been deleted.",
@@ -1293,7 +1307,25 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         readerSection(data, !!runtime.readerAvailable && readerTrial(key), token, now))
         .catch(() => readerTrial(key) ? html`<p>Reader unavailable. Reload this page to check again.</p>` : undefined),
     ]);
+    let preferences;
+    if (typeof key === "string" && runtime.preferences) {
+      const prefs=runtime.preferences;
+      const enabled=prefs.enabled(key);
+      try {
+        const saved=await prefs.service.readAnswerPreferences(key);
+        if (enabled || saved) {
+          const minutes=enabled?(await prefs.service.activeAccountByKey(key).catch(()=>undefined))?.steering.checkBackMinutes:undefined;
+          preferences=renderPreferences({enabled,saved,...(minutes===undefined?{}:{minutes}),
+            confirmClear:queryOf(request).get("clear-preferences")==="1",
+            tokens:{save:token("preferences-save"),clear:token("preferences-clear"),time:token("preferences-time")}});
+        }
+      } catch {
+        if (enabled) preferences=renderPreferences({enabled,saved:null,failed:true,confirmClear:false,
+          tokens:{save:"",clear:"",time:""}});
+      }
+    }
     const rendered = renderAtlasAccount({
+      ...(preferences===undefined?{}:{preferences}),
       readings,
       reader,
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
@@ -1555,6 +1587,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
     const back = route.kind === "reader-pair" || route.kind === "reader-revoke" ||
       route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+      route.kind === "preferences-save" || route.kind === "preferences-clear" || route.kind === "preferences-time" ||
       route.kind === "record-preference" || route.kind === "record-delete" || route.kind === "record-delete-all" ? ACCOUNT_PATH
       : route.kind === "vote" && route.publicationNumber !== undefined &&
         safeReturnPath(form.get("return")) === OWN_COMMENTS_PATH ? OWN_COMMENTS_PATH
@@ -1603,7 +1636,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         : route.kind === "delete-comment" ? `delete:${route.publicId}`
           : route.kind === "report-answer" ? `answer:${route.publicId}`
             : route.kind === "take-down-report" ? `take-down:${route.publicId}`
-          : route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ? route.kind
+          : route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+            route.kind === "preferences-save" || route.kind === "preferences-clear" || route.kind === "preferences-time" ? route.kind
             : route.kind === "rename" ? "name" : route.kind === "forget" ? "forget"
             : route.kind === "sign-out-everywhere" ? "sign-out-everywhere" : "sign-out";
     if (!validCsrfToken(settings, session, purpose, form.get("csrf"))) return expired();
@@ -1731,6 +1765,46 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               "Check the code, your agreement and saving preference. After five attempts wait ten minutes.", back);
           }
           return done(pair ? "reader-paired" : "reader-revoked", "readings");
+        }
+        case "preferences-save":
+        case "preferences-clear":
+        case "preferences-time": {
+          const prefs=runtime.preferences, account=session.accountKey;
+          if (!account || !prefs || (route.kind!=="preferences-clear" && !prefs.enabled(account))) {
+            return message(response,404,"Preferences unavailable","Preferences are unavailable for this account.",back);
+          }
+          const stale=()=>message(response,409,"Preferences changed","These preferences changed while this page was open. Nothing was overwritten. Review the current choices and save again.",back);
+          try {
+            if (route.kind==="preferences-time") {
+              const previous=checkBackValue(form.get("previous")), minutes=checkBackValue(form.get("minutes"));
+              if (previous===undefined || minutes===undefined || form.getAll("previous").length!==1 || form.getAll("minutes").length!==1 ||
+                [...form.keys()].some(k=>!["csrf","return","previous","minutes"].includes(k))) {
+                return message(response,400,"Check-back time not saved","Enter a whole number from 1 to 120.",back);
+              }
+              if (!await prefs.service.setCheckBackMinutesByKey(account,previous,minutes)) return stale();
+              return done("preferences-time-saved","preferences");
+            }
+            const expected=revisionOf(form);
+            if (route.kind==="preferences-clear") {
+              if (typeof expected!=="string" || form.getAll("confirm").length!==1 || form.get("confirm")!=="yes" ||
+                [...form.keys()].some(k=>!["csrf","return","revision","confirm"].includes(k))) {
+                return message(response,400,"Preferences not cleared","Confirm that you want to clear your saved answer preferences.",back);
+              }
+              if (!await prefs.service.clearAnswerPreferences(account,expected)) return stale();
+              return done("preferences-cleared","preferences");
+            }
+            const choices=preferencesOf(form);
+            if (expected===undefined || choices===undefined) {
+              return message(response,400,"Preferences not saved","Your preferences were not saved. Check your choices and try again.",back);
+            }
+            if (!await prefs.service.saveAnswerPreferences(account,expected,choices)) return stale();
+            return done("preferences-saved","preferences");
+          } catch {
+            return message(response,503,route.kind==="preferences-clear"?"Preferences not cleared":"Preferences not saved",
+              route.kind==="preferences-clear"?"Your preferences were not cleared. Try again.":route.kind==="preferences-time"?
+                "Your check-back time was not saved. Check that research access is active and try again.":
+                "Your preferences were not saved. Check your choices and try again.",back);
+          }
         }
         case "keep-failed-searches":
         case "keep-full-call-log": {
@@ -2059,7 +2133,8 @@ export interface AtlasPagesSharedParts {
   flushResearchRecordFailures?: (accountKey: string) => Promise<void>;
   researchAccess?: AtlasFeaturesRuntime["research"] &
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches" |
-      "fullCallLogPreference" | "setKeepFullCallLog">>;
+      "fullCallLogPreference" | "setKeepFullCallLog" | "readAnswerPreferences" | "saveAnswerPreferences" |
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey">>;
   /** The research-access database's two aggregates for the public user count, on the connector's pool. */
   userCounts?: ResearchUserCountsSource;
   /** The subjects the connector's owner review admits (ASKRIGOR_OAUTH_ALLOWED_SUBJECT). */
@@ -2155,6 +2230,15 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           write: research.setKeepFullCallLog.bind(research),
         },
       }),
+      ...(research.readAnswerPreferences && research.saveAnswerPreferences && research.clearAnswerPreferences && research.setCheckBackMinutesByKey ? {
+        preferences: {service: {
+          readAnswerPreferences:research.readAnswerPreferences.bind(research),
+          saveAnswerPreferences:research.saveAnswerPreferences.bind(research),
+          clearAnswerPreferences:research.clearAnswerPreferences.bind(research),
+          setCheckBackMinutesByKey:research.setCheckBackMinutesByKey.bind(research),
+          activeAccountByKey:research.activeAccountByKey.bind(research),
+        }, enabled:(accountKey:string)=>accountPreferencesEnabled(accountKey,env)},
+      } : {}),
       features: {
         research,
         server: atlasServerFeaturesFromEnv(env),
