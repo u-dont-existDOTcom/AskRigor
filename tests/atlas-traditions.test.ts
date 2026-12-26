@@ -24,6 +24,9 @@ import { ruleReply } from "./helpers/atlas-person-fixtures.js";
 import type { AddressInfo } from "node:net";
 
 // All numbers, names, uses, evidence, and labels below are invented. Nothing from the prospective research.
+// W121's four fixtures are stable if a later tradition is added to the production registry.
+const W121_SECTIONS = ATLAS_TRADITIONS.filter(section =>
+  ["tibetan-medicine","ayurveda-and-siddha","tcm","ccm"].includes(section.key));
 const day = "2026-12-19";
 const time = day + "T12:00:00.000Z";
 const ids = ["Velmoria", "Nerulin", "Zentarine", "Trevon", "Lomorin", "Dervalon", "Felnora", "Pellorin",
@@ -32,7 +35,7 @@ const number = (i:number) => "P-" + (976100+i);
 const texts = ATLAS_READER_TEXTS as Record<string,AtlasReaderText>;
 const groups = ["useful","correction","untested","useful"] as const;
 const line = (i:number) => ids[i] + ": invented traditional use for tremor, as a warmed paste; the invented study used a dried powder.";
-const label = (i:number, section=ATLAS_TRADITIONS[Math.floor(i/4)]!.key) =>
+const label = (i:number, section=W121_SECTIONS[Math.floor(i/4)]!.key) =>
   ({section, tradition:line(i), group:groups[i%4]!});
 afterEach(() => { for (let i=0;i<ids.length;i++) delete texts[number(i)]; });
 
@@ -114,7 +117,7 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
   await withServer(f.source,true,true,async get=>{
     const index=await get(traditionsPath());
     expect(index.status).toBe(200);
-    for(const section of ATLAS_TRADITIONS){
+    for(const section of W121_SECTIONS){
       expect(index.body).toContain(traditionsPath(section.key));
       const page=await get(traditionsPath(section.key));
       expect(page.status,section.key).toBe(200);
@@ -122,7 +125,7 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
       expect(page.body).toContain("Share what happened");
       expect(page.body.includes("Where TCM and CCM disagree")).toBe(section.compare===true);
     }
-    const page=await get(traditionsPath(ATLAS_TRADITIONS[0]!.key));
+    const page=await get(traditionsPath(W121_SECTIONS[0]!.key));
     expect(page.body).toContain(line(0));
     expect(page.body.match(/A quick AI answer misses this/g)).toHaveLength(1);
     const detail=await get(findingPath(number(8)));
@@ -131,8 +134,8 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
     expect(detail.body).toContain(traditionsPath("tcm"));
     expect(detail.body).toContain(traditionsPath("ccm"));
     f.pubs[0]!.kept=true; f.canonical[1]!.label="withdrawn";
-    expect((await get(traditionsPath(ATLAS_TRADITIONS[0]!.key))).status).toBe(404);
-    expect((await get(traditionsPath())).body).not.toContain(traditionsPath(ATLAS_TRADITIONS[0]!.key));
+    expect((await get(traditionsPath(W121_SECTIONS[0]!.key))).status).toBe(404);
+    expect((await get(traditionsPath())).body).not.toContain(traditionsPath(W121_SECTIONS[0]!.key));
     expect((await get(findingPath(number(2)))).body).not.toContain(line(2));
   });
   for(const [reader,on] of [[true,false],[false,true],[false,false]] as const){
@@ -180,7 +183,7 @@ it("W121: stale revision, withdrawn, merged/reassigned, edited, retracted and he
   expect(await f.candidate(13)).toBeUndefined();
   const catalog=await loadTraditionCatalog(f.source);
   expect(catalog.sections.map(s=>s.entries.map(e=>e.finding.publicationNumber).sort())).toEqual(
-    ATLAS_TRADITIONS.slice(0,-1).map((_,section)=>Array.from({length:3},(_,offset)=>number(section*4+offset+1))));
+    W121_SECTIONS.slice(0,-1).map((_,section)=>Array.from({length:3},(_,offset)=>number(section*4+offset+1))));
   expect(await f.review.run({action:"label_traditions",traditionEdit:{revision:(await f.store.inspect()).revision,
     reviewedPublicText:true,change:{item:number(0),binding:a!.identity.binding,labels:[label(0)]}}})).toMatchObject({ok:false});
 });
@@ -239,13 +242,13 @@ it.skipIf(process.env.GITHUB_ACTIONS!=="true")("W121: four genuine reader pages 
   const dir=mkdtempSync(join(tmpdir(),"atlas-traditions-phone-"));
   try{
     await withServer(f.source,true,true,async get=>{
-      for(const section of ATLAS_TRADITIONS){
+      for(const section of W121_SECTIONS){
         const response=await get(traditionsPath(section.key));
         expect(response.status).toBe(200);
         writeFileSync(join(dir,section.key+".html"),response.body.replace(/<link rel="stylesheet" href="[^"]+">/u,()=>"<style>"+ATLAS_READER_CSS+"</style>"));
       }
     });
-    for(const section of ATLAS_TRADITIONS){
+    for(const section of W121_SECTIONS){
       const picture=join(dir,section.key+".png");
       const wrapper=join(dir,section.key+"-phone.html");
       writeFileSync(wrapper,'<!doctype html><html><body style="margin:0;background:#fff"><iframe width="375" height="850" style="border:0" src="'+section.key+'.html"></iframe><pre id="result"></pre><script>window.addEventListener("load",()=>{const f=document.querySelector("iframe"),d=f.contentDocument,w=f.contentWindow;document.getElementById("result").textContent=JSON.stringify({viewport:w.innerWidth,fits:d.documentElement.scrollWidth<=w.innerWidth&&Array.from(d.querySelectorAll(".finding")).every(e=>e.getBoundingClientRect().right<=w.innerWidth&&e.scrollWidth<=e.clientWidth),cards:d.querySelectorAll(".finding").length});});</script></body></html>');
