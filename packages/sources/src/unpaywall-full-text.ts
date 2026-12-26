@@ -3,8 +3,7 @@ import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
 import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 import { createHash } from "node:crypto";
-import { createRequire } from "node:module";
-import { dirname, join, sep } from "node:path";
+import { pdfResources } from "./pdf-resources.js";
 
 import {
   errorEnvelope,
@@ -37,9 +36,6 @@ import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { articleIdentityDiagnostic, admitFullText, FULL_TEXT_BODY_MIN_CHARACTERS, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
-const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
-const STANDARD_FONT_DATA_URL = join(PDFJS_DIRECTORY, "standard_fonts") + sep;
-const CMAP_URL = join(PDFJS_DIRECTORY, "cmaps") + sep;
 const MAX_EXTRACTED_CHARACTERS = 20_000_000;
 
 export interface AcquireUnpaywallFullTextRuntime {
@@ -223,6 +219,7 @@ export async function acquireUnpaywallFullText(
 }
 
 interface ExtractPdfInput {
+  visualEvidence?: boolean;
   doi?: string;
   title?: string;
   version?: string;
@@ -244,16 +241,7 @@ export async function extractAuditablePdf(
 ): Promise<AuditableDocumentIndex | undefined> {
   if (!hasPdfMagic(input.bytes)) return undefined;
   const contentHash = createHash("sha256").update(input.bytes).digest("hex");
-  const loadingTask = getDocument({
-    data: input.bytes.slice(),
-    standardFontDataUrl: STANDARD_FONT_DATA_URL,
-    cMapUrl: CMAP_URL,
-    cMapPacked: true,
-    verbosity: 0,
-    stopAtErrors: true,
-    useSystemFonts: false,
-    useWasm: false
-  });
+  const loadingTask = getDocument({ ...pdfResources, data: input.bytes.slice() });
   const document = await loadingTask.promise;
   try {
     if (document.numPages < 1 || document.numPages > MAX_PDF_PAGES) {
@@ -264,7 +252,34 @@ export async function extractAuditablePdf(
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent({ disableNormalization: false });
-      const text = normalizeText(content.items.map((item) =>
+      // Some accepted manuscripts paint a line number *after* each line of
+      // text. In reading order this splits the title and corrupts section
+      // headings. Require a descending, consecutive gutter and reverse paint
+      // order, never strip numbers from the text itself or from the body area.
+      const gutter = new Set<number>();
+      const right = page.view?.[2] ?? 0;
+      let previous: { n:number; y:number; edge:number } | undefined;
+      let reverse = 0;
+      if (input.visualEvidence === true) for (const [index,item] of content.items.entries()) {
+        if (!("str" in item) || !/^\d{1,5}$/u.test(item.str.trim()) || !item.transform) continue;
+        const x = Number(item.transform[4]);
+        const y = Number(item.transform[5]);
+        const edge = x + item.width;
+        if (x < 0 || edge > right * 0.08) continue;
+        const n = Number(item.str);
+        if (previous && (n !== previous.n+1 || y >= previous.y || Math.abs(edge-previous.edge)>2)) {
+          gutter.clear();
+          break;
+        }
+        const before = content.items[index-1];
+        if (before && "str" in before && before.str.trim() && Number(before.transform[4]) > edge+5 &&
+            Math.abs(Number(before.transform[5])-y)<2) reverse++;
+        gutter.add(index);
+        previous = {n,y,edge};
+      }
+      const numbered = input.visualEvidence === true && gutter.size >= 8 && reverse >= 3;
+      const text = normalizeText(content.items.map((item,index) =>
+        numbered && gutter.has(index) ? ("hasEOL" in item && item.hasEOL ? "\n" : "") :
         typeof item === "object" && item !== null && "str" in item &&
           typeof item.str === "string"
           ? `${item.str}${"hasEOL" in item && item.hasEOL === true ? "\n" : " "}`

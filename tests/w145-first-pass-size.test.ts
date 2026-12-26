@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 const SECRET = "synthetic-w145-size-secret-no-external-use";
@@ -45,8 +46,9 @@ it.each([true, false])("W145 passing first-pass wire, ChatGPT=%s", async chatGpt
     another_pass_estimate: "About a quarter of an hour if accessible.",
     answer_draft: `[Study](https://doi.org/${DOI}) describes the mechanism.\n\n${communitySkipCaveat(REASON)}`
   };
-  const result = await handlers.get("finalize_research")!(withSourceReading(input, { check: { secret: SECRET } }),
+  const call = () => handlers.get("finalize_research")!(withSourceReading(input, { check: { secret: SECRET } }),
     chatGpt ? { _meta: { "openai/locale": "en-US" } } : {});
+  const result = BASELINE ? await call() : await joinedInventory("W150 passing first pass", call);
   expect(result.isError).not.toBe(true);
   const structured = result.structuredContent!;
   const summary = result.content[0]!;
@@ -67,4 +69,18 @@ it.each([true, false])("W145 passing first-pass wire, ChatGPT=%s", async chatGpt
     finalizationReceipt: String(structured.finalization_receipt ?? "").length, status: structured.status,
     steps: structured.next_steps
   }));
+  // A retrieved figure without a reading is still an open lead, not proof or a repair
+  // the first-pass answer must claim to have completed. Keep the original size fixture above.
+  if (!BASELINE) {
+    const figureLead = {direction:"studies", topic:"Figure 2 in an unread follow-up paper", why:"Its individual results could change how the mechanism is interpreted."};
+    const unread = await joinedInventory("W150 first pass with unread figure", () =>
+      handlers.get("finalize_research")!(withSourceReading({...input, open_leads:[...input.open_leads, figureLead]}, {check:{secret:SECRET}}),
+        chatGpt ? {_meta:{"openai/locale":"en-US"}} : {}));
+    expect(unread.structuredContent?.status).toBe("ready_with_limits");
+    expect(unread.structuredContent?.next_steps).toEqual([]);
+    expect(unread.structuredContent?.repair_plan).toBeUndefined();
+    expect(unread.structuredContent?.community).toMatchObject({open_leads:expect.arrayContaining([figureLead.topic])});
+    expect(unread.structuredContent?.finalization_receipt).toBeDefined();
+    expect(fetch).not.toHaveBeenCalled();
+  }
 });

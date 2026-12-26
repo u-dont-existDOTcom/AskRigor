@@ -749,6 +749,7 @@ describe("the core with plan_research, when the registration has no room for it"
     expect(result.isError).not.toBe(true);
     expect(planData(result).hrp_core_status).toBe("here");
     expect(planData(result).hrp_core).toEqual(hrpCoreStructured(core));
+    console.info("W150 CORE PLAN", JSON.stringify({ relevantInstructions, chatGpt, structured: sizeOf(result, false), wire: whole(result), status: planData(result).hrp_core_status }));
     expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ?
       HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.structuredCharacters);
     if (!chatGpt) expect(whole(result)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);

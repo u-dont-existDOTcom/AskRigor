@@ -542,6 +542,10 @@ export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_M
  * Continuation uses the acquired index while the switch is enabled (docs/table-facts.md). "on" acts as off.
  * The cell index expires with the document handle.
  */
+export function materialVisualEvidenceModeFromEnv(value = process.env.ASKRIGOR_MATERIAL_VISUAL_EVIDENCE): "off" | "dev" {
+  return value?.trim() === "dev" ? "dev" : "off";
+}
+
 export function tableFactsModeFromEnv(value = process.env.ASKRIGOR_TABLE_FACTS): ResearchSwitchMode {
   const mode = researchSwitchMode(value);
   return mode === "on" ? "off" : mode;
