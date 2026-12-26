@@ -77,6 +77,25 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
     expect(result.next_steps.join(" ")).toContain(`Key source ${DOI} cannot support read_depth full_text_audited`);
     expect(result.next_steps.join(" ")).toContain("give read_depth full_text_read");
   });
+  it.each(["no_stake_found","paper_doesnt_say"] as const)("repairs linked depth and %s together in one correction", async funding => {
+    const source={...base().key_sources[0]!,status:"lead_only" as const,read_depth:"full_text_read" as const,funding};
+    const receipts=[sign("pubmed_record")];
+    const first=await call({receipts,key_sources:[source]});
+    expect(first.status).toBe("not_ready");
+    const step=first.next_steps.find(value=>value.includes(`Key source ${DOI} cannot support read_depth`));
+    expect(step).toContain("set its funding to not_checked; keep both only by supplying the matching receipt.");
+    const corrected=await call({receipts,key_sources:[{...source,read_depth:"metadata_only",funding:"not_checked"}],
+      round_token:first.round_token});
+    expect(corrected.status).toBe("ready_with_limits");
+    expect(corrected.next_steps).toEqual([]);
+    const withReceipt=await call({receipts:[sign("full_text_read")],key_sources:[source]});
+    expect(withReceipt.next_steps.join(" ")).not.toContain("set its funding to not_checked");
+    expect(withReceipt.status).toBe("ready_with_limits");
+    const stillFull=await call({receipts:[sign("full_text_read")],
+      key_sources:[{...source,read_depth:"full_text_audited"}]});
+    expect(stillFull.next_steps.join(" ")).toContain("give read_depth full_text_read");
+    expect(stillFull.next_steps.join(" ")).not.toContain("set its funding to not_checked");
+  });
   it.each(["study_audit", "review_audit", "full_text_read"] as const)("rejects a %s receipt for another source", async (kind) => {
     const result = await call({ receipts: [sign(kind, OTHER)],
       key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: kind === "full_text_read" ? "full_text_read" : "full_text_audited", answer_marker: MARKER }] });
