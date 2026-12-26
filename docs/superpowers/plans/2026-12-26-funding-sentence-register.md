@@ -37,6 +37,6 @@ The reviewed funding XML above is unchanged. The combined Universal file comes f
 
 | Before #631 | Accepted #631 at its head | W111 wording |
 | --- | --- | --- |
-| that each key source declares who paid | that the AI declared the funding status of each key study (including if who paid was not checked) | that the AI declared the funding status of each key study (even if only to say that it didn't check who paid) |
+| No funding clause in #830; “that each study is described the way it was read, that the figures shown match” | that the AI declared the funding status of each key study (including if who paid was not checked) | that the AI declared the funding status of each key study (even if only to say that it didn't check who paid) |
 | It does not judge the reasoning or whether the conclusions are right. | It does not independently verify funding or judge the reasoning or whether the conclusions are right. | Unchanged. |
-| Six blocking checks; no key-study funding input or panel-only funding count. | Seventh check: key-study funding; exact declarations and contextual panel-only count and limits. | Same declared scope and checks. |
+| Six blocking checks; no key-study funding input or panel-only funding count. | Seventh check: key-study funding; exact declarations and contextual panel-only count and limits. | Same declared scope and checks. The full seven-check description remains; a passing result with no key sources or funding declaration does not repeat the inapplicable declaration shape. |

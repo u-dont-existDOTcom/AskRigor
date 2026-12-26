@@ -75,7 +75,7 @@ jobs:
       - name: Install and build joined line
         run: npm ci && npm run build
       - name: Verify size transition and previous W101 conversation fixtures
-        run: npx vitest run tests/plain-guidance.test.ts tests/w101-conversations.test.ts
+        run: npx vitest run tests/plain-guidance.test.ts tests/w101-conversations.test.ts tests/forum-tools.test.ts
       - name: Run complete joined conversations
         if: always()
         env:
@@ -93,3 +93,60 @@ jobs:
           cd "$RUNNER_TEMP/w111-base"
           npm ci && npm run build
           npx vitest run tests/w111-conversations.test.ts
+  w111-revert:
+    name: W111 independent revert ${{ matrix.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - draft: "587"
+            merge: "c6955b91b3e10b8ec3d837916ab113a138d6103d"
+          - draft: "589"
+            merge: "d0790a200b1608262919c33c72959d6b7af773b7"
+          - draft: "631"
+            merge: "dd838f54c375e7972e4c8aa740872b79a1ebb9a8"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+      - name: Try the real merge revert independently
+        env:
+          MERGE: ${{ matrix.merge }}
+          DRAFT: ${{ matrix.draft }}
+        run: |
+          set -eu
+          START=$(git rev-parse HEAD)
+          git fetch --no-tags --depth=2 origin "$MERGE"
+          git config user.name "W111 hosted synthetic revert check"
+          git config user.email "w111@example.test"
+          if git revert -m 1 --no-edit "$MERGE"; then
+            echo "W111 REVERT $DRAFT CLEAN"
+            set +e
+            npm ci && npm run build
+            BUILD=$?
+            echo "W111 REVERT $DRAFT BUILD $BUILD"
+            if [ "$BUILD" -eq 0 ]; then
+              tests=(tests/w101-conversations.test.ts tests/frozen-tool-lists.test.ts tests/plain-guidance.test.ts)
+              if [ "$DRAFT" != 587 ]; then tests+=(tests/finalize-carried-state.test.ts tests/atlas-news-official-pages.test.ts); fi
+              if [ "$DRAFT" != 589 ]; then tests+=(tests/not-found-sweep.test.ts tests/research-steering.test.ts); fi
+              if [ "$DRAFT" != 631 ]; then tests+=(tests/study-funding.test.ts tests/funding-rule-471-protocol.test.ts); fi
+              npx vitest run "${tests[@]}"
+              echo "W111 REVERT $DRAFT NEIGHBOUR TESTS $?"
+            fi
+            set -e
+            git reset --hard "$START"
+          else
+            echo "W111 REVERT $DRAFT CONFLICT"
+            git diff --name-only --diff-filter=U
+            git revert --abort
+          fi
+          test "$(git rev-parse HEAD)" = "$START"
+          git diff --exit-code
+          git diff --cached --exit-code
+          echo "W111 REVERT $DRAFT RESTORED $START"

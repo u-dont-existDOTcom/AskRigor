@@ -1050,12 +1050,12 @@ describe("forum results say how a thread was read", () => {
     page.mockResolvedValueOnce({ url: "https://forum.example/thread/9", access_state: "read", title: "Invented thread",
       page_text: "b".repeat(900), truncated: false });
     const whole = text(await caller.callTool({ name: "read_forum_thread", arguments: { url: "https://forum.example/thread/9" } }));
-    expect(whole.startsWith("Forum page reading returned 900 character(s); access status read." +
+    expect(whole.startsWith("Public page reading returned 900 character(s); access status read." +
       said("If the answer cites this thread", "whole thread read, not audited"))).toBe(true);
     page.mockResolvedValueOnce({ url: "https://forum.example/thread/1", access_state: "read", page_text: "a".repeat(1_500),
       truncated: false, next_page: "https://forum.example/thread/1?page=2" });
     const part = text(await caller.callTool({ name: "read_forum_thread", arguments: { url: "https://forum.example/thread/1" } }));
-    expect(part.startsWith("Forum page reading returned 1500 character(s); access status read." +
+    expect(part.startsWith("Public page reading returned 1500 character(s); access status read." +
       said("If the answer cites this thread", "part of the text read, not audited"))).toBe(true);
     expect(part.split("beside it in the answer")).toHaveLength(2);
   });
