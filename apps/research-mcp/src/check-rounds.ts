@@ -63,6 +63,8 @@ const roundStateSchema = z.object({
   // starts without a round token, so without it.
   passed: z.literal(true).optional(),
   skipFollowUp: z.literal(true).optional(),
+  // C only: a verified turn carried a passing panel-answer result; never stores draft text.
+  panel_answer: z.literal(true).optional(),
   comparison: comparisonSchema.optional(),
   fullResearch: fullResearchStateSchema.optional()
 }).strict();
@@ -241,6 +243,7 @@ export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], opti
   wholeList?: boolean;
   countRound?: boolean;
   skipFollowUp?: boolean;
+  panelAnswer?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
 }): RoundOutcome<T> {
@@ -295,6 +298,8 @@ export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], opti
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
     ...(passed ? { passed: true as const } : {}),
     ...(previous?.skipFollowUp || options.call.skipFollowUp || options.skipFollowUp ? { skipFollowUp: true as const } : {}),
+    ...(previous?.panel_answer === true || (options.panelAnswer === true && steps.length === 0)
+      ? { panel_answer: true as const } : {}),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
     ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };

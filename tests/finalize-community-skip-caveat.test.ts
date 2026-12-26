@@ -61,7 +61,7 @@ describe("finalize_research: a community search skipped for no real-world outcom
       next_steps: [],
       status: "ready_with_limits"
     });
-    expect(passed.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(passed.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
     expect(SKIP).toBe("I did not search firsthand reports or community discussions for this answer: The question " +
       "asks only what the two names mean chemically.");
     const left = check({ answer_draft: LINKS });

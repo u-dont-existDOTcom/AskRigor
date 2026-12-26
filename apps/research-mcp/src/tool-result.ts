@@ -228,7 +228,7 @@ const TOOL_DIRECTION_PATHS: Readonly<Record<string, readonly string[]>> = {
   search_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD, "comment_reading_guidance"],
   audit_youtube_community: ["comment_reading_guidance"],
   audit_youtube_video_community: ["comment_reading_guidance", "targeted_comments.guidance", "targeted_comments.note"],
-  finalize_research: ["notes.*", "next_steps.*", "findings_card.problems.*"],
+  finalize_research: ["notes.*", "next_steps.*", "findings_card.problems.*", "panel_answer.guidance", "full_research_next.next_step"],
   acquire_open_full_text: ["access_boundary"],
   continue_open_full_text: ["access_boundary"],
   search_research_frontiers: ["limitations.*"],

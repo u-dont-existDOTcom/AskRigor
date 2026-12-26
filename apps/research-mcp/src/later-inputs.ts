@@ -523,7 +523,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // window for the changes behind switches.
     researchTrial: researchTrialInputSchema.optional()
       .describe("With set_research_trial, on a dev account for a test round only: claimAccounting, hrpCore and " +
-        "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), " +
+        "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), and panelAnswer (off if omitted), " +
         "for minutes whole " +
         `minutes from now, at most ${RESEARCH_TRIAL_MAX_MINUTES}; 0 ends the window.`),
     // Owner answer 412a (24 Nov 2026): the AI says it holds HRP's core in this conversation, so it is not sent again. Any

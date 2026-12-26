@@ -902,7 +902,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
       expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
         findings_card: { saved: { status: "saved" } }, research_dossier: { status: "saved" } });
       expect(result.structuredContent).not.toHaveProperty("ai_readings");
-      expect(result.structuredContent?.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+      expect(result.structuredContent?.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
       const signed = verifyResearchReceipt(String(result.structuredContent?.finalization_receipt), { secret: SECRET });
       expect(signed.claims).not.toHaveProperty("fs");
       expect(signed.claims).not.toHaveProperty("ar");

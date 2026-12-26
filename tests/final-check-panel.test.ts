@@ -1,7 +1,8 @@
 import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import { checkDelivery } from "./helpers/w140-delivery.js";
-import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
+import { serverDirectionPaths, serverDirectionValues, withGuidanceInventory, withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -17,21 +18,24 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { carriedStateSchema, issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
+import { findingsSaveOffer, findingsAndMapSaveOffer } from "../apps/research-mcp/src/findings/card.js";
 import { sentenceMissingNote } from "../apps/research-mcp/src/closing-comparison.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
   FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING,
-  REPEAT_PASS_NOTES_HEADING, repeatPassNote,
+  REPEAT_PASS_NOTES_HEADING, repeatPassNote, PANEL_ANSWER_GUIDANCE,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
   finalCheckPanelHtml, finalCheckPanelWidgetDomain, inlineFinalCheckAppBundle,
 } from "../apps/research-mcp/src/final-check-panel.js";
+import { checkedDraftPanelPayload, EARLIER_PANEL_WARNING, POSSIBLE_EARLIER_PANEL_WARNING } from "../apps/research-mcp/src/checked-draft-panel-answer.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { registerTools, type McpSurface } from "../apps/research-mcp/src/register-tools.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { registerTools, type McpSurface, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
-  COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
+  CORRECTION_REPORT_OFFER, COMMUNITY_SKIP_LIMIT, plainAnswerClaimDigest, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
@@ -47,6 +51,7 @@ import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.j
 import {
   ANSWER_READING_LABELS, ANSWER_READINGS, bracketWords, ownBracketWords, STUDY_READING_DISCLOSURE,
 } from "../apps/research-mcp/src/source-reading.js";
+import { SharedAnswerVault, SHARE_OFFER, SHARE_OFFER_LINE } from "../apps/research-mcp/src/shared-answers.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "../apps/research-mcp/src/result-size-limits.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -359,14 +364,53 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       });
       expect(verifyCarriedState(output.carry_forward!, { secret: SECRET })).toEqual({ ok: true, state: output.carried });
       expect(result.structuredContent).toMatchObject({
-        status: "ready_with_limits", check_line: "Checked with AskRigor's final check, with the limits it found.",
+        status: "ready_with_limits", check_line: "AskRigor checked a draft of this answer, with the limits it found.",
         checked_answer: input.answer_draft,
         next_steps: [], limits: [communitySkipCaveat(input.not_relevant_reason!)], sources: { validated: ["10.1000/depth"], lead_only: [] },
       });
       expect(builtContent(result)).toEqual([{ type: "text", text: expect.stringContaining("Research finalization: ready_with_limits; 0 next step(s), 1 limit(s) to state;") }]);
+      expect(builtContent(result)[0]).toMatchObject({ text: expect.stringContaining(
+        "End the answer with this line, as written (in the answer's language when the answer is not in English): " +
+        "AskRigor checked a draft of this answer, with the limits it found.") });
+      expect(render(result.structuredContent).children[0]!.textContent).toBe(
+        "\u2713 AskRigor checked a draft of this answer, with 1 limit below. The answer in the chat may be worded differently.");
       // The panel draws from the structured result; nothing is sent only for it.
       expect(result._meta).toBeUndefined();
+      const draft = fold(render(result.structuredContent), "The draft AskRigor checked, word for word");
+      expect(draft.all("pre")[0]!.textContent).toBe(input.answer_draft);
+      expect(Buffer.from(draft.all("pre")[0]!.textContent)).toEqual(Buffer.from(output.checked_answer!));
     } finally { await client.close(); await server.close(); }
+  });
+});
+
+describe("panel-as-answer trial rechecks", () => {
+  it("requires a check of any changed answer even after a repeat pass; consumes the existing round limit", () => {
+    const options = { secret: SECRET, checkedDraftPanelAnswer: true };
+    const input = fixture();
+    let result = finalizeResearch(input, options);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.round?.number).toBe(1);
+    for (let i = 2; i <= 10; i++) {
+      result = finalizeResearch({ ...input, answer_draft: input.answer_draft + `\nRevision ${"x".repeat(i)}.`,
+        round_token: result.round_token }, options);
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.round?.number).toBe(i);
+      expect(result).not.toHaveProperty("turn_already_passed");
+    }
+    const stopped = finalizeResearch({ ...input, answer_draft: input.answer_draft + "\nChanged again.",
+      round_token: result.round_token }, options);
+    expect(stopped.status).toBe("stopped");
+    expect(stopped.round?.number).toBe(10);
+    expect(stopped).not.toHaveProperty("checked_answer");
+    expect(stopped).not.toHaveProperty("finalization_receipt");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("Any change to the answer's text, however small");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("including after a repeat pass");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("at most three sentences");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("must not add a finding, number, caution or source");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("The conclusion and every urgent action are mandatory");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("even if the panel is collapsed");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("cannot see or open the panel: then give the latest passing checked_answer in chat word for word");
+    expect(PANEL_ANSWER_GUIDANCE).toContain("do not withhold urgent action");
   });
 });
 
@@ -391,14 +435,22 @@ describe("the exact checked answer (owner answer 187)", () => {
     const invalid = finalizeResearch({ answer_draft: "private draft" }, { secret: SECRET });
     const blank = finalizeResearch(fixture({ answer_draft: " \t\r\n " }), { secret: SECRET });
     expect(blank).toMatchObject({ status: "not_ready", answer_checked: false });
+    const blankPanel = render(blank);
+    expect(blankPanel.textContent).not.toContain("AskRigor checked a draft of this answer");
+    expect(blankPanel.textContent).not.toContain("The draft AskRigor checked, word for word");
+    expect(blankPanel.all("pre")).toEqual([]);
     let open = finalizeResearch(fixture({ receipts: [] }), { secret: SECRET });
     expect(open.status).toBe("not_ready");
-    for (const result of [missing, unavailable, invalid, blank, open]) expect(result).not.toHaveProperty("checked_answer");
+    for (const result of [missing, unavailable, invalid, blank, open]) {
+      expect(result).not.toHaveProperty("checked_answer");
+      expect(result).not.toHaveProperty("check_line");
+    }
     for (let round = 2; round <= 3; round += 1) {
       open = finalizeResearch(fixture({ receipts: [], round_token: open.round_token }), { secret: SECRET });
     }
     expect(open.status).toBe("stopped");
     expect(open).not.toHaveProperty("checked_answer");
+    expect(open).not.toHaveProperty("check_line");
   });
 });
 
@@ -466,14 +518,15 @@ describe("self-contained panel document", () => {
     expect(html).not.toMatch(/\bexport\s*\{/u);
     expect(() => new Script(script)).not.toThrow();
     const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/u.exec(html)![1]!;
-    expect(csp).toBe("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:");
-    expect(csp).not.toContain("connect-src");
+    expect(csp).toBe("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'");
     expect(html).toContain("p { margin: 0; white-space: pre-wrap; }");
+    expect(html).toContain("details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;");
+    expect(html.match(/details > pre \{[^}]*\}/u)?.[0]).toContain("unicode-bidi: plaintext;");
     // Schema/validation URL strings in the installed bundle are data, not resource loads.
     expect(html).not.toMatch(/\b(?:src|href|action)\s*=\s*["']?\s*(?:https?:|\/\/)/iu);
     expect(html).not.toMatch(/@import\s+(?:url\(\s*)?["']?\s*(?:https?:|\/\/)/iu);
     expect(html).not.toMatch(/\burl\(\s*["']?\s*(?:https?:|\/\/)/iu);
-    expect(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE).not.toMatch(/(?:[a-z][a-z\d+.-]*:\/\/|https?:|\/\/)/iu);
+    expect(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE).not.toMatch(/(?:[a-z][a-z\d+.-]*:\/\/|(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\()/iu);
   });
 
   it("binds App from the final export list and fails loudly on an incompatible bundle", () => {
@@ -509,7 +562,7 @@ function documentShim() {
   return { root, getElementById: (id: string) => id === "final-check-panel" ? root : null, createElement: (tag: string) => new Element(tag) };
 }
 function render(result: unknown, doc = documentShim()) {
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result, URL });
   return doc.root;
 }
 // The one fold of the panel whose closed line starts with these words. A fold the page opened by itself would carry an
@@ -519,6 +572,7 @@ function fold(root: Element, opening: string): Element {
     tagName === "details" && children[0]?.tagName === "summary" && children[0].textContent.startsWith(opening));
   expect(found).toHaveLength(1);
   expect("open" in found[0]!).toBe(false);
+  expect(found[0]!.getAttribute("open")).toBeUndefined();
   return found[0]!;
 }
 const COUNTS = (audited: number, leads: number, communities: number) => `Key studies whose methods were audited: ` +
@@ -749,7 +803,7 @@ describe("evidence explorer replay", () => {
     const result = replayExplorer(call, options);
     expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
     const root = render(result);
-    const note = fold(root, "How this answer differs from a quick answer").textContent;
+    const note = fold(root, "How the checked draft differs from a quick answer").textContent;
     const methods = `In the study's full text, AskRigor found: “${CONCLUSION}”`;
     const results = `In the study's full text, AskRigor found: “${SENTENCE}”`;
     expect(note).toContain(methods);
@@ -1015,6 +1069,31 @@ describe("evidence explorer switch and text fallback", () => {
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
+  // Owner approval 23 Dec: adjust only the base result's old closing instruction and check_line field, including
+  // the text-only transport's exact JSON copy. Do not rewrite the submitted draft or any saved evaluation record.
+  function withCheckedDraftWording(result: CallToolResult): CallToolResult {
+    const check = result.structuredContent;
+    const oldLine = check?.check_line;
+    if (typeof oldLine !== "string") return result;
+    const oldStart = check?.status === "ready" ? "Checked with AskRigor's final check."
+      : check?.status === "ready_with_limits" ? "Checked with AskRigor's final check, with the limits it found." : undefined;
+    if (oldStart === undefined || !oldLine.startsWith(oldStart)) return result;
+    const newStart = check?.status === "ready" ? "AskRigor checked a draft of this answer."
+      : "AskRigor checked a draft of this answer, with the limits it found.";
+    const line = newStart + oldLine.slice(oldStart.length).replace(
+      " Its rule checks ran on AskRigor's server; the app that ran this research made the check's AI readings.",
+      " The rule checks ran on AskRigor's server; the app that ran this research made the check's AI readings.");
+    const structured = { ...check, check_line: line };
+    const instruction = "End the answer with this line, as written (in the answer's language when the answer is not in English): ";
+    return { ...result, structuredContent: structured, content: result.content.map((block) => {
+      if (block.type !== "text") return block;
+      if (block.text === JSON.stringify(check)) return { ...block, text: JSON.stringify(structured) };
+      if (block.text === JSON.stringify(withoutGuidanceField(check!))) return { ...block, text: JSON.stringify(withoutGuidanceField(structured)) };
+      return { ...block, text: block.text.split("\n").map((text) => text === instruction + oldLine
+        ? instruction + line : text).join("\n") };
+    }) };
+  }
+
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(withoutGuidanceField(result.structuredContent ?? {}));
@@ -1123,7 +1202,7 @@ describe("evidence explorer switch and text fallback", () => {
     }
   });
 
-  async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
+  async function connector(surface: McpSurface, secret = SECRET, register = registerTools, trial?: Partial<RegisterToolsOptions>, paid = false) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     const judge = vi.fn(async (_bundle: MeaningJudgeBundle) => ({
@@ -1133,30 +1212,44 @@ describe("evidence explorer switch and text fallback", () => {
       ? { kind: "full_text", blocks: [{ text: AUDITED_SENTENCE, section: "Results" }] } : undefined);
     const abstract = vi.fn(async (pmid: string): Promise<SourceLineDocument | undefined> => pmid === ABSTRACT_PMID
       ? { kind: "abstract", blocks: [{ text: ABSTRACT_SENTENCE, section: "Results" }] } : undefined);
+    const store = new InMemoryResearchContributorAccessStore();
     const service = new ResearchContributorAccessService({
-      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 9),
+      store, identitySecret: Buffer.alloc(32, 9),
     });
-    for (const subject of ["dev", "other"]) await service.acceptFreeContributor(subject, {
+    for (const subject of ["dev", "dev2", "other"]) await service.acceptFreeContributor(subject, {
       noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
       prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true,
     });
+    if (paid) {
+      vi.spyOn(store, "hasActivePrivateEntitlement").mockResolvedValue(true);
+      await service.activatePaidPrivate("dev"); // synthetic in-memory entitlement, no billing or external call
+    }
     const account = service.accountKeyForSubject("dev");
-    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", account);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [account, service.accountKeyForSubject("dev2")].join(","));
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", undefined);
     const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
+    const windows = trial?.researchTrialWindows ?? createResearchTrialWindows();
     register({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) =>
       Promise<CallToolResult>) => handlers.set(name, execute) } as unknown as McpServer, {
       mcpSurface: surface, researchAccessRequired: false, researchContributorAccessService: service, findingsLibrary: false,
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
       meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
+      researchTrialWindows: windows, ...trial,
     });
-    const finish = (input: unknown, subject?: string) => handlers.get("finalize_research")!(input, {
+    const call = (name: string, input: unknown, subject?: string, chatgpt = false) => handlers.get(name)!(input, {
+      ...(chatgpt ? { _meta: { "openai/test": true } } : {}),
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } }),
     });
-    return { finish, account, judge, fullText, abstract };
+    const finish = (input: unknown, subject?: string, chatgpt = false) => call("finalize_research", input, subject, chatgpt);
+    const setPanelWindow = (minutes = 120, panelAnswer = true, subject = "dev") => call("manage_research_access", {
+      action: "set_research_trial", later_inputs: { researchTrial: {
+        claimAccounting: false, hrpCore: false, indirectEvidence: false, panelAnswer, minutes,
+      } },
+    }, subject, true);
+    return { finish, setPanelWindow, account, judge, fullText, abstract, windows };
   }
 
   // W94: real tool handler, synthetic receipts and fixed clock, no paid/provider I/O.
@@ -1199,6 +1292,527 @@ describe("evidence explorer switch and text fallback", () => {
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("the sources are real and the ones named (not that they support the claim),");
     console.log("W94 FULL RETURN " + key + "\n" + JSON.stringify(result, null, 2));
+  });
+
+  it("uses another app's window for this account only, and not for another development account", async () => {
+    const windows = createResearchTrialWindows();
+    const trial = { signIn: { state: "accepted" as const }, researchTrialWindows: windows };
+    const chat = await connector("/mcp", SECRET, registerTools, trial);
+    const claude = await connector("/mcp/claude", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    expect((await claude.setPanelWindow(30, true, "dev2")).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: true } });
+    expect((await chat.finish(input, "dev", true)).structuredContent).not.toHaveProperty("panel_answer");
+    expect((await chat.finish(input, "dev2", true)).structuredContent).toMatchObject({ panel_answer: { state: "checked" } });
+    expect((await claude.setPanelWindow()).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: true } });
+    expect((await chat.finish(input, "dev", true)).structuredContent).toMatchObject({ panel_answer: { state: "checked" } });
+    expect((await claude.finish(input, "dev", true)).structuredContent).not.toHaveProperty("panel_answer");
+    expect((await claude.setPanelWindow(30, true, "other")).structuredContent).toMatchObject({ ok: false, error: { code: "dev_account_required" } });
+    expect((await chat.finish(input, "other", true)).structuredContent).not.toHaveProperty("panel_answer");
+  });
+
+  // W150 B7: the three C branches use the exact same delivery machinery as ordinary checks.
+  async function panelDirections(call: () => Promise<CallToolResult>) {
+    let observed = false;
+    const result = await withGuidanceInventory((tool, raw, declared) => {
+      observed = true;
+      expect(tool).toBe("finalize_research");
+      const data = raw.structuredContent as FinalizeResearchOutput & { panel_answer: { guidance: string } };
+      const paths = serverDirectionPaths(tool);
+      expect(paths).toContain("panel_answer.guidance");
+      expect(paths).toContain("full_research_next.next_step");
+      expect(paths).not.toContain("panel_answer.disclosures.*");
+      expect(paths).not.toContain("checked_answer");
+      expect(paths).not.toContain("caveats.*");
+      expect(declared).toContain(data.panel_answer.guidance);
+      expect(serverDirectionValues(data, tool)).toContain(data.panel_answer.guidance);
+      expect(serverDirectionValues({ checked_answer: "draft only", panel_answer: { disclosures: ["disclosure only"] },
+        caveats: ["consent only"], source_lines: [{ claim: "source only" }] }, tool)).toEqual([]);
+      if (data.full_research_next) {
+        expect(declared).toContain(data.full_research_next.next_step);
+        expect(serverDirectionValues(data, tool)).toContain(data.full_research_next.next_step);
+      }
+    }, call);
+    expect(observed).toBe(true);
+    checkDelivery(result, "finalize_research");
+    return result;
+  }
+
+  it("C sends ONE fingerprinted text to the opened answer and exact copy in the signed-in synthetic call", async () => {
+    const trial = { signIn: { state: "accepted" as const } };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    input.answer_draft = ` \r\n${input.answer_draft}\nUnicode e\u0301 中文 العربية.\r\n `;
+    const canonical = input.answer_draft.trim();
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const result = await panelDirections(() => finish(input, "dev", true));
+    const checked = result.structuredContent as FinalizeResearchOutput & { panel_answer?: { fingerprint: string; guidance: string } };
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.checked_answer).toBe(canonical);
+    const receipt = verifyResearchReceipt(checked.finalization_receipt!, { secret: SECRET });
+    const fingerprint = createHash("sha256").update(canonical, "utf8").digest("hex");
+    expect(receipt).toMatchObject({ ok: true, kind: "finalization", claims: { answer: fingerprint } });
+    expect(checked.panel_answer).toMatchObject({ fingerprint, guidance: PANEL_ANSWER_GUIDANCE });
+    expect((result.content[0] as { text: string }).text).toContain(PANEL_ANSWER_GUIDANCE);
+    expect((result.content[0] as { text: string }).text).not.toContain(FIRST_PASS_GUIDANCE);
+    const root = render(checked);
+    const opened = root.children.find((child) => child.children[0]?.textContent === "Full checked answer")!;
+    expect(opened.getAttribute("open")).toBe("");
+    expect(opened.all("article")[0]!.textContent).toContain("Unicode e\u0301 中文 العربية.");
+    expect(opened.all("a").map(a => a.getAttribute("href"))).toContain("https://doi.org/10.1000/depth");
+    const raw = fold(root, "Copy exact checked draft");
+    expect(Buffer.from(raw.all("pre")[0]!.textContent)).toEqual(Buffer.from(canonical));
+    expect(checkedDraftPanelPayload({ ...checked, checked_answer: canonical + " " }, SECRET)).toBeUndefined();
+    expect(checkedDraftPanelPayload({ ...checked, checked_answer: "different" }, SECRET)).toBeUndefined();
+    expect(checkedDraftPanelPayload({ ...checked, finalization_receipt: undefined }, SECRET)).toBeUndefined();
+    for (const subject of ["other", undefined]) {
+      const off = await finish(input, subject, true);
+      expect(off.structuredContent).not.toHaveProperty("panel_answer");
+      expect((off.content[0] as { text: string }).text).not.toContain(PANEL_ANSWER_GUIDANCE);
+    }
+    expect((await finish(input, "dev", false)).structuredContent).not.toHaveProperty("panel_answer");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    expect((await finish(input, "dev", true)).structuredContent?.checked_answer).toBe(input.answer_draft);
+  });
+
+  const nextRunInstruction = "For a later answer, send the published reported_model at the top level and use " +
+    "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.";
+  function expectUncheckedRunInstruction(text: string) {
+    expect(text.split(nextRunInstruction)).toHaveLength(2);
+    for (const line of ["Run provenance.", "Run provenance:", "The surface reported model gpt-5",
+      "runner 1.2.3", "Show the protocol versions", "Distinguish details the surface did not provide",
+      "Do not add these run details", "Keep these details with the saved comparison too."]) {
+      expect(text).not.toContain(line);
+    }
+  }
+
+  it("presents unfinished full research only as unchecked in the registered trial result", async () => {
+    const { finish, setPanelWindow, account } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
+      issueResearchReceipt(kind, claims, { secret: SECRET });
+    const work = [{ kind: "key_study" as const, index: 0 }];
+    const input = withSourceReading({ ...fixture(), reported_model: "gpt-5",
+      receipts: [
+        sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, account),
+          target: researchTargetDigest(fixture().research_target), claims: [plainAnswerClaimDigest("Synthetic claim")], t: 100, fr: "1" }),
+        sign("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 }),
+      ],
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      plain_answer_comparison: [{ claim: "Synthetic claim", outcome: "not_checked" }],
+      later_inputs: { ai_readings: "caller", full_research_pending: work,
+        reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
+    }, { check: { secret: SECRET } });
+    const result = await panelDirections(() => finish(input, "dev", true));
+    const checked = result.structuredContent as FinalizeResearchOutput;
+    expect(checked.status, JSON.stringify(checked.next_steps)).toMatch(/^ready(?:_with_limits)?$/u);
+    expect(checked).toMatchObject({ full_research_next: { work }, panel_answer: { state: "unchecked" } });
+    expect(checked.finalization_receipt).toBeUndefined();
+    expect(checked).not.toHaveProperty("checked_answer");
+    expect(checked).not.toHaveProperty("check_line");
+    expect(checked).not.toHaveProperty("plain_answer_note");
+    const summary = (result.content[0] as { text: string }).text;
+    expectUncheckedRunInstruction(summary);
+    expect(summary).toContain("This check did not pass or finish.");
+    expect(summary).toContain(checked.full_research_next!.next_step);
+    expect(summary).toContain("Remaining work:");
+    expect(summary).toContain("Limit to include in your own words:");
+    expect(summary).not.toContain("the check passed:");
+    expect(summary).not.toContain("The answer passed the final check");
+    expect(summary).not.toContain("use the checked draft and report");
+    expect(summary).not.toContain("Near the end of the answer, before the check line");
+    expect(summary).toContain("even if its wording has not changed");
+    expect(summary).not.toContain("The panel lists every limit");
+    expect(summary).not.toContain(FIRST_PASS_GUIDANCE);
+    expect(summary).not.toContain(PANEL_ANSWER_GUIDANCE);
+    const root = render({ ...checked, checked_answer: "Provisional 12% draft", plain_answer_note: "Provisional comparison",
+      check_line: "AskRigor checked a draft of this answer" });
+    expect(root.textContent).toContain("This check did not pass or finish.");
+    for (const line of ["Figures in the checked draft", "What AskRigor checked", "Full checked answer",
+      "Copy exact checked draft", "How the checked draft differs", "AskRigor checked a draft of this answer"]) {
+      expect(root.textContent).not.toContain(line);
+    }
+    expect(root.all("article")).toEqual([]);
+    expect(root.all("pre")).toEqual([]);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const ordinary = await finish(input, "dev", true);
+    expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
+    expect(ordinary.structuredContent).toHaveProperty("check_line");
+    const ordinaryText = (ordinary.content[0] as { text: string }).text;
+    expect(ordinaryText).toContain("without another check");
+    expect(ordinaryText.split(nextRunInstruction)).toHaveLength(2);
+    expect(ordinaryText).toContain("The surface reported model gpt-5, reasoning high and runner 1.2.3.");
+  });
+
+  it("does not tell the model to speak on an ordinary first failed check while the trial is open", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), answer_draft: "No source link.",
+      later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const result = await panelDirections(() => finish(input, "dev", true));
+    const conditional = "If you answer without a pass, say this: " + POSSIBLE_EARLIER_PANEL_WARNING;
+    expect(result.structuredContent).toMatchObject({ status: "not_ready", panel_answer: {
+      state: "unchecked", earlier_panel: false, guidance: expect.stringContaining(conditional),
+    } });
+    const summary = (result.content[0] as { text: string }).text;
+    expect(summary).toContain(conditional);
+    expect(summary).not.toContain("Say this in chat.");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const ordinary = await finish(input, "dev", true);
+    expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
+    expect((ordinary.content[0] as { text: string }).text).not.toContain(conditional);
+  });
+
+  it("retains the stopped check's short reason alongside the unchecked panel warning on the tool wire", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), reported_model: "gpt-5",
+      later_inputs: { ai_readings: "caller", reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
+      answer_draft: "No source link.\n\n" + COMPLETE_CHECKS_TIP }, { check: { secret: SECRET } });
+    let result = await finish(input, "dev", true);
+    expect(result.structuredContent).toMatchObject({ status: "not_ready", panel_answer: { state: "unchecked" } });
+    expectUncheckedRunInstruction((result.content[0] as { text: string }).text);
+    for (let attempt = 1; attempt < 3; attempt++) {
+      result = await finish({ ...input, round_token: result.structuredContent?.round_token }, "dev", true);
+    }
+    const stopped = result.structuredContent as FinalizeResearchOutput;
+    expect(stopped).toMatchObject({ status: "stopped", panel_answer: { state: "unchecked" },
+      stopped: { short_reason: expect.any(String) } });
+    expect(stopped.stopped!.short_reason).not.toBe("");
+    const root = render(stopped);
+    expect(root.all("p").map(node => node.textContent)).toEqual(expect.arrayContaining([
+      "Not checked: " + stopped.stopped!.short_reason + ".",
+      "This check did not pass or finish. No current checked answer is available.",
+    ]));
+    expect(root.textContent).not.toContain("What AskRigor checked");
+    expect((result.content[0] as { text: string }).text).toContain(stopped.unchecked_line!);
+    expectUncheckedRunInstruction((result.content[0] as { text: string }).text);
+  });
+
+  it("counts only listed limits when a registered pass has just the correction question", async () => {
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" as const } });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const change = "The synthetic assertion is corrected.";
+    // An omitted report is a nonblocking declaration note, not another limit.
+    // This is a real limited pass whose only limit is the chat consent question.
+    const input = withSourceReading({ ...fixture({ not_relevant_basis: "emergency_before_triage",
+      answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" + change,
+      corrections: [{ retracted: "The earlier assertion was wrong.", change, by_user: true }],
+    }), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput;
+    expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
+    expect(checked).toMatchObject({ panel_answer: { state: "checked" }, limits: [CORRECTION_REPORT_OFFER] });
+    const root = render(checked);
+    expect(root.children[0]!.textContent).toBe("✓ AskRigor checked a draft of this answer. The answer in the chat may be worded differently.");
+    expect(root.textContent).not.toContain("0 limits below");
+    expect(root.textContent).not.toContain(CORRECTION_REPORT_OFFER);
+    expect((result.content[0] as { text: string }).text).toContain(CORRECTION_REPORT_OFFER);
+  });
+
+  it("shows every fixed disclosure under the answered panel and always asks the share question in chat", async () => {
+    const directory = mkdtempSync(resolve(".panel-share-fixture-"));
+    try {
+      const vault = new SharedAnswerVault({ directory, key: Buffer.alloc(32, 5) });
+      const trial = { signIn: { state: "accepted" as const },
+        sharedAnswers: { vault, allow: () => true } };
+      const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+      expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+      const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+      const result = await finish(input, "dev", true);
+      const checked = result.structuredContent as FinalizeResearchOutput & {
+        panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
+      expect(checked.status).toBe("ready_with_limits");
+      expect(checked.share_offer).toEqual(SHARE_OFFER);
+      expect(checked.panel_answer.disclosures).not.toContain(SHARE_OFFER_LINE);
+      const summary = (result.content[0] as { text: string }).text;
+      expect(summary).toContain("Always end the chat with this question as written (in the answer's language when the answer is not in English), after the three sentences and outside their count (or after the word-for-word fallback): " + SHARE_OFFER_LINE);
+      expect(summary).toContain(SHARE_OFFER.on_yes);
+      expect(summary).not.toContain("Panel disclosure: " + SHARE_OFFER_LINE);
+      // Include each of the optional lines even if this synthetic research did not save anything.
+      const settled = { ...checked, caveats: ["Fixed caveat A", "Fixed caveat B"],
+        reading_summary: { ...checked.reading_summary!, sentence: "Fixed reading summary" },
+        plain_answer_note: "Fixed comparison", saved_line: "Fixed saved line", check_line: "Fixed check line" };
+      const panel = checkedDraftPanelPayload(settled, SECRET)!;
+      expect(panel.disclosures).toEqual(["Fixed caveat A", "Fixed caveat B", "Fixed reading summary",
+        "Fixed comparison", "Fixed saved line", "Fixed check line"]);
+      const root = render({ ...settled, panel_answer: panel });
+      const answerIndex = root.children.findIndex((child) => child.children[0]?.textContent === "Full checked answer");
+      expect(answerIndex).toBeGreaterThanOrEqual(0);
+      const disclosure = root.children[answerIndex + 1]!;
+      expect(disclosure.tagName).toBe("section");
+      expect(disclosure.all("details")).toEqual([]);
+      expect(disclosure.all("p").map((node) => node.textContent)).toEqual(panel.disclosures);
+      expect(root.textContent).not.toContain(SHARE_OFFER_LINE);
+      expect(root.children[answerIndex + 2]!.children[0]!.textContent).toBe("Copy exact checked draft");
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+      const off = await finish(input, "dev", true);
+      expect(off.structuredContent).not.toHaveProperty("panel_answer");
+      expect((off.content[0] as { text: string }).text).toContain("After the check line or the unchecked line, end the answer with this question");
+      expect((off.content[0] as { text: string }).text).toContain(SHARE_OFFER_LINE);
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+
+  it("places the actual version and reported run details in the panel without asking for another check", async () => {
+    const trial = { signIn: { state: "accepted" as const }, runningVersions: { ...replayVersions, build: "abc1234" } };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), reported_model: "gpt-5",
+      later_inputs: { ai_readings: "caller", reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
+    }, { check: { secret: SECRET } });
+    const line = "Run provenance: HRP 20.0.1, Universal 20.0.2, server build abc1234. " +
+      "The surface reported model gpt-5, reasoning high and runner 1.2.3.";
+    const result = await finish(input, "dev", true);
+    const checked = result.structuredContent as FinalizeResearchOutput & {
+      panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.panel_answer.disclosures).toContain(line);
+    expect(checked.checked_answer).toBe(input.answer_draft!.trim());
+    expect(render(checked).textContent).toContain(line);
+    const text = (result.content[0] as { text: string }).text;
+    expect(text).toContain("Panel disclosure (shown separately): " + line);
+    expect(text).toContain("Do not add these run details to chat or the checked draft, or call another check for them.");
+    expect(text).not.toContain("Show the protocol versions");
+    const missing = await finish(withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } },
+      { check: { secret: SECRET } }), "dev", true);
+    const missingPanel = (missing.structuredContent as { panel_answer: { disclosures: string[] } }).panel_answer;
+    expect(missingPanel.disclosures).toContain("Run provenance: HRP 20.0.1, Universal 20.0.2, server build abc1234. " +
+      "The surface did not provide a model or a reasoning setting.");
+    const rejected = await finish(withSourceReading({ ...fixture(), reported_model: "invalid@model",
+      later_inputs: { ai_readings: "caller", reported_execution: { runner_used: true, runner_version: "1.2/invalid", reasoning: "high" } },
+    }, { check: { secret: SECRET } }), "dev", true);
+    expect(rejected.structuredContent?.status).toBe("ready_with_limits");
+    const rejectedPanel = (rejected.structuredContent as { panel_answer: { disclosures: string[] } }).panel_answer;
+    expect(rejectedPanel.disclosures).toContain("Run provenance: HRP 20.0.1, Universal 20.0.2, server build abc1234. " +
+      "The surface reported reasoning high. The surface provided a model and a runner version, which AskRigor did not accept.");
+    expect(rejectedPanel.disclosures.join(" ")).not.toContain("invalid@model");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const off = await finish(input, "dev", true);
+    expect(off.structuredContent).not.toHaveProperty("panel_answer");
+    expect((off.content[0] as { text: string }).text).toContain("Show the protocol versions, server build, runner version when used");
+  });
+
+  it("keeps generated save and correction consent questions in chat, not either panel list", async () => {
+    const trial = { signIn: { state: "accepted" as const }, findingsLibrary: true };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial, true);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const finding = "The synthetic study found a difference.";
+    const change = "The earlier statement was wrong: the synthetic result differed.";
+    const report = "Correction report: carry the corrected result through the summary.";
+    const missingRule = "Carry corrections through all rendered forms.";
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" },
+      answer_draft: [fixture().answer_draft, finding, change, report].join("\n\n"),
+      corrections: [{ retracted: "The result was identical.", change, report, by_user: true,
+        preventing_rule: "no_rule", missing_rule: missingRule }],
+      findings_card: { question: "What did the synthetic study find?", usual_answer: "The result is uncertain.",
+        findings: [{ claim: finding, answer_quote: finding, certainty: "moderate", applies_to: "Synthetic population",
+          sources: ["10.1000/depth"], why_not_usual: "Full methods audited.", tags: ["full_text_read"],
+          what_would_change_it: "A different audited result.", kind: "effect", subject: "Synthetic intervention",
+          subject_type: "practice", direction: "benefit", numbers: [] }],
+        public_value: { scope: "public", who_else: "Synthetic readers", what_it_changes: "The result differs." },
+        topic: { key: "synthetic-study", label: "Synthetic study" } },
+    }, { check: { secret: SECRET } });
+    const result = await panelDirections(() => finish(input, "dev", true));
+    const checked = result.structuredContent as FinalizeResearchOutput & {
+      panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
+    expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
+    expect(checked.findings_card, JSON.stringify(checked.findings_card.problems)).toMatchObject({ status: "checked", beyond_quick_answer: 1 });
+    const work = { studies: 1, videos: 0, absences: 0, corrections: 0 };
+    expect(checked.research_map?.status).toBe("offered");
+    const saveOffer = findingsAndMapSaveOffer(work);
+    expect(checked.caveats).toEqual(expect.arrayContaining([saveOffer, CORRECTION_REPORT_OFFER]));
+    const summary = (result.content[0] as { text: string }).text;
+    for (const line of [saveOffer, CORRECTION_REPORT_OFFER]) {
+      expect(checked.panel_answer.disclosures).not.toContain(line);
+      expect(render(checked).textContent).not.toContain(line);
+      expect(summary).toContain("Ask this consent line as written, translated when the answer is not in English, at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line);
+      expect(summary).not.toContain("Panel disclosure (shown separately): " + line);
+    }
+    expect(result.structuredContent?.ai_guidance).toEqual(expect.arrayContaining([
+      expect.stringContaining("Show the proposed correction bug report from the checked draft"),
+      expect.stringContaining("Ask this consent line as written"),
+    ]));
+    expect(serverDirectionValues(result.structuredContent, "finalize_research")).not.toContain(CORRECTION_REPORT_OFFER);
+    expect(checked.limits).toContain(CORRECTION_REPORT_OFFER); // receipt and underlying gate unchanged
+    expect(summary).toContain("Show the proposed correction bug report from the checked draft, including its preventing rule or missing rule, in chat immediately before this question.");
+    expect(checked.checked_answer).toContain(report);
+    expect(checked.panel_answer.disclosures).toContain(communitySkipCaveat(input.not_relevant_reason!));
+    const cardOnly = finalizeResearch(input, { secret: SECRET, findings: "offer", checkedDraftPanelAnswer: true });
+    const cardOnlyOffer = findingsSaveOffer(work);
+    expect(cardOnly.caveats).toContain(cardOnlyOffer);
+    // Similar-looking text and punctuation are not a consent line. Keep them as disclosures.
+    cardOnly.caveats.push("What is still uncertain?", cardOnlyOffer + " Additional disclosure.");
+    const cardOnlyPanel = checkedDraftPanelPayload(cardOnly, SECRET)!;
+    expect(cardOnlyPanel.disclosures).not.toContain(cardOnlyOffer);
+    expect(cardOnlyPanel.disclosures).toEqual(expect.arrayContaining([
+      "What is still uncertain?", cardOnlyOffer + " Additional disclosure.",
+    ]));
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const off = await finish(input, "dev", true);
+    expect(off.structuredContent).not.toHaveProperty("panel_answer");
+    for (const line of [saveOffer, CORRECTION_REPORT_OFFER]) {
+      expect((off.content[0] as { text: string }).text).toContain("Include as written, translated when the answer is not in English: " + line);
+    }
+    expect(render(off.structuredContent).textContent).toContain(CORRECTION_REPORT_OFFER);
+  });
+
+  it("gives all three trial consent questions the ordinary translation guidance for a French answer", async () => {
+    const directory = mkdtempSync(resolve(".panel-french-consent-"));
+    try {
+      const vault = new SharedAnswerVault({ directory, key: Buffer.alloc(32, 5) });
+      const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, {
+        signIn: { state: "accepted" }, findingsLibrary: true, sharedAnswers: { vault, allow: () => true },
+      }, true);
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+      expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+      const finding = "L’étude synthétique a constaté une différence.";
+      const change = "Le résultat précédemment présenté était erroné.";
+      const report = "Rapport de correction : reporter le résultat corrigé dans le résumé.";
+      const input = withSourceReading({ ...fixture(), answer_language: "fr",
+        later_inputs: { ai_readings: "caller" },
+        answer_draft: [fixture().answer_draft, finding, change, report].join("\n\n"),
+        corrections: [{ retracted: "Les résultats étaient identiques.", change, report, by_user: true,
+          preventing_rule: "no_rule", missing_rule: "Reporter les corrections dans toutes les formes." }],
+        findings_card: { question: "Quel était le résultat ?", usual_answer: "Le résultat est incertain.",
+          findings: [{ claim: finding, answer_quote: finding, certainty: "moderate", applies_to: "Population synthétique",
+            sources: ["10.1000/depth"], why_not_usual: "Méthodes examinées.", tags: ["full_text_read"],
+            what_would_change_it: "Un résultat différent.", kind: "effect", subject: "Intervention synthétique",
+            subject_type: "practice", direction: "benefit", numbers: [] }],
+          public_value: { scope: "public", who_else: "Lecteurs synthétiques", what_it_changes: "Le résultat diffère." },
+          topic: { key: "synthetic-study", label: "Étude synthétique" } },
+      }, { check: { secret: SECRET } });
+      const on = await finish(input, "dev", true);
+      const checked = on.structuredContent as FinalizeResearchOutput;
+      expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
+      const saveOffer = findingsAndMapSaveOffer({ studies: 1, videos: 0, absences: 0, corrections: 0 });
+      expect(checked.caveats).toEqual(expect.arrayContaining([saveOffer, CORRECTION_REPORT_OFFER]));
+      expect(checked.share_offer?.line).toBe(SHARE_OFFER_LINE);
+      expect(checked.checked_answer).toContain(finding);
+      const summary = (on.content[0] as { text: string }).text;
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+      const off = await finish(input, "dev", true);
+      const ordinary = (off.content[0] as { text: string }).text;
+      for (const question of [saveOffer, CORRECTION_REPORT_OFFER]) {
+        const ordinaryPhrase = "as written, translated when the answer is not in English";
+        expect(ordinary).toContain(ordinaryPhrase + ": " + question);
+        const instruction = summary.split("\n").find(line => line.endsWith(": " + question));
+        expect(instruction).toContain(ordinaryPhrase);
+        expect(instruction).toContain("after the three sentences");
+        expect(render(checked).textContent).not.toContain(question);
+      }
+      const sharePhrase = "as written (in the answer's language when the answer is not in English)";
+      expect(ordinary).toContain(sharePhrase + ": " + SHARE_OFFER_LINE);
+      expect(summary.split("\n").find(line => line.endsWith(": " + SHARE_OFFER_LINE))).toContain(sharePhrase);
+      expect(render(checked).textContent).not.toContain(SHARE_OFFER_LINE);
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+
+  it("identifies successive panels and invalidates an earlier pass on a failed later check, even after the window ends", async () => {
+    const trial = { signIn: { state: "accepted" as const } };
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const first = await finish(input, "dev", true);
+    const firstOutput = first.structuredContent as FinalizeResearchOutput;
+    expect(firstOutput.status).toBe("ready_with_limits");
+    const originalPanel = render(first.structuredContent);
+    const fingerprint = createHash("sha256").update(input.answer_draft!.trim(), "utf8").digest("hex");
+    expect(originalPanel.textContent).toContain("Check time: " + NOW.toISOString());
+    expect(originalPanel.textContent).toContain("Checked draft fingerprint: " + fingerprint.slice(0, 12));
+    const changed = { ...input, answer_draft: "Changed; missing source.", receipts: [] };
+    vi.setSystemTime(new Date(NOW.getTime() + 60000));
+    expect((await setPanelWindow(0, false)).structuredContent?.ok).toBe(true);
+    const failed = await finish({ ...changed, round_token: firstOutput.round_token }, "dev", true);
+    expect(failed.structuredContent).toMatchObject({ status: "not_ready", panel_answer: {
+      state: "unchecked", earlier_panel: true, checked_at: new Date(NOW.getTime() + 60000).toISOString(),
+    } });
+    expect((failed.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING + " Say this in chat.");
+    const laterPanel = render(failed.structuredContent);
+    expect(laterPanel.textContent).toContain(EARLIER_PANEL_WARNING);
+    expect(laterPanel.textContent).toContain("Submitted draft fingerprint (not passed): " +
+      createHash("sha256").update(changed.answer_draft).digest("hex").slice(0, 12));
+    expect(laterPanel.all("pre")).toEqual([]);
+    expect(originalPanel.textContent).toContain("Full checked answer"); // The old panel cannot be withdrawn.
+    // A later turn can carry a finalization receipt instead of the round token.
+    const laterTurn = await finish({ ...changed, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(laterTurn.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: true } });
+    // Turning the trial off cannot make an older signed panel appear current again.
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const off = await finish({ ...changed, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(off.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: true } });
+    expect((off.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING);
+    expect(render(off.structuredContent).textContent).toContain(EARLIER_PANEL_WARNING);
+    const offUnrelated = await finish({ ...changed, research_target: "another research",
+      receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(offUnrelated.structuredContent).not.toHaveProperty("panel_answer");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const unrelated = await finish({ ...changed, research_target: "another research",
+      round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(unrelated.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: false } });
+    expect((unrelated.content[0] as { text: string }).text).toContain(
+      "If you answer without a pass, say this: " + POSSIBLE_EARLIER_PANEL_WARNING);
+    expect((unrelated.content[0] as { text: string }).text).not.toContain("Say this in chat.");
+  });
+
+  it.each(["expiry", "close", "restart"] as const)("uses ordinary chat and still invalidates earlier panels after %s", async (end) => {
+    const trial = { signIn: { state: "accepted" as const } };
+    const original = await connector("/mcp", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    input.answer_draft = "  " + input.answer_draft + "  ";
+    const first = await original.finish(input, "dev", true);
+    expect(first.structuredContent?.status).toBe("ready_with_limits");
+    expect(first.structuredContent).not.toHaveProperty("panel_answer");
+    expect((await original.setPanelWindow(1)).structuredContent?.ok).toBe(true);
+    const active = await original.finish(input, "dev", true);
+    expect(active.structuredContent).toMatchObject({ status: "ready_with_limits", panel_answer: { state: "checked" } });
+    const receipt = (active.structuredContent as FinalizeResearchOutput).finalization_receipt!;
+    // A fresh connector with a fresh in-memory window store and the same account identity/signing secret models restart.
+    const next = end === "restart" ? await connector("/mcp", SECRET, registerTools, trial) : original;
+    if (end === "close") expect((await original.setPanelWindow(0, false)).structuredContent?.ok).toBe(true);
+    if (end === "expiry") vi.setSystemTime(new Date(NOW.getTime() + 61_000));
+    expect(next.windows.window(next.account)).toBeUndefined();
+    const ordinary = await next.finish(input, "dev", true);
+    expect(ordinary.structuredContent).toMatchObject({ status: "ready_with_limits", checked_answer: input.answer_draft });
+    expect(ordinary.structuredContent).not.toHaveProperty("panel_answer");
+    const text = (ordinary.content[0] as { text: string }).text;
+    expect(text).toContain(FIRST_PASS_GUIDANCE);
+    expect(text).not.toContain(PANEL_ANSWER_GUIDANCE);
+    expect(text).not.toContain(EARLIER_PANEL_WARNING);
+    const failed = await next.finish({ ...input, answer_draft: "Changed; missing source.", receipts: [receipt] }, "dev", true);
+    expect(failed.structuredContent).toMatchObject({ status: "not_ready", panel_answer: { state: "unchecked", earlier_panel: true } });
+    expect((failed.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING);
+    expect(render(failed.structuredContent).textContent).toContain(EARLIER_PANEL_WARNING);
+  });
+
+  it.each([undefined, " \t\r\n "])("rejects a missing or whitespace-only draft (%j) on the tool wire", async (draft) => {
+    const { finish } = await connector("/mcp");
+    const result = await finish(fixture({ answer_draft: draft }), "dev");
+    const checked = result.structuredContent as FinalizeResearchOutput;
+    const summary = (result.content[0] as { text: string }).text;
+    expect(checked).toMatchObject({ status: "not_ready", answer_checked: false, next_step_kinds: ["input_invalid"] });
+    expect(checked.next_steps[0]).toContain("The final check needs usable answer_draft");
+    expect(checked).not.toHaveProperty("checked_answer");
+    expect(checked).not.toHaveProperty("check_line");
+    expect(summary).toContain("AskRigor's final check has not passed: the check could not run.");
+    expect(summary).not.toContain("AskRigor checked a draft of this answer");
+    const panel = render(checked);
+    expect(panel.textContent).not.toContain("AskRigor checked a draft of this answer");
+    expect(panel.all("pre")).toEqual([]);
   });
 
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
@@ -1256,7 +1870,7 @@ describe("evidence explorer switch and text fallback", () => {
           ({ funding: _funding, funding_quote: _quote, ...source }) => source),
       };
       const result = await baseline.finish(baseCall, "dev");
-      const base = { result: withRequiredNextStepGuidance(withExpectedGuidance(result)), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withCheckedDraftWording(withRequiredNextStepGuidance(withExpectedGuidance(result))), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
@@ -1439,6 +2053,86 @@ describe("evidence explorer switch and text fallback", () => {
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
   });
+
+  it.runIf(configuredBase === "31b9ccfb64c6a3f13167b400be4c2025a22d1cab")(
+    "W150 B7 exact pre-783 parent: passing, limited, refused with C off", async () => {
+    const parent = "099425ffaaf37a87cc280c15a79fb71efe162a88";
+    const run = promisify(execFile);
+    // A hosted shallow checkout has only the PR merge ref and #855. Fetch the exact accepted
+    // first parent for this one comparison; no provider, and no working-tree checkout.
+    if (!(await git("cat-file", "-t", parent).then(() => true, () => false))) {
+      await run("git", ["fetch", "--no-tags", "--depth=1", "origin", parent]);
+    }
+    const dir = mkdtempSync(resolve(".w150-b7-before-"));
+    try {
+      const archive = join(dir, "base.tar");
+      await run("git", ["archive", "--output", archive, parent, "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
+      await run("tar", ["-xf", archive, "-C", dir]);
+      const source = join(dir, "apps/research-mcp/src");
+      const { registerTools: previous } = await import(/* @vite-ignore */ join(source, "register-tools.ts")) as typeof import("../apps/research-mcp/src/register-tools.js");
+      const { FINAL_CHECK_PANEL_RENDER_SOURCE: previousPanel } = await import(/* @vite-ignore */ join(source, "final-check-panel.ts")) as typeof import("../apps/research-mcp/src/final-check-panel.js");
+      const before = await connector("/mcp", SECRET, previous, { signIn: { state: "accepted" } });
+      const after = await connector("/mcp", SECRET, registerTools, { signIn: { state: "accepted" } });
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+      vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
+      vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+      const cases = [
+        ["ready", fixture({ not_relevant_basis: "emergency_before_triage", not_relevant_reason: "Synthetic emergency fixture.",
+          answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth)." })],
+        ["ready_with_limits", fixture({ later_inputs: { ai_readings: "caller" } })],
+        ["not_ready", fixture({ receipts: [] })],
+      ] as const;
+      for (const [status, input] of cases) {
+        const call = withSourceReading(input, { check: { secret: SECRET } });
+        for (const run of [before, after]) { run.judge.mockClear(); run.fullText.mockClear(); run.abstract.mockClear(); }
+        const old = await before.finish(call, "dev", true);
+        const current = await after.finish(call, "dev", true);
+        expect(old.structuredContent?.status).toBe(status);
+        expect(current.structuredContent?.status).toBe(status);
+        expect(current.structuredContent).not.toHaveProperty("panel_answer");
+        // Exact wire comparison: only the closing line itself and its known caller suffix may change.
+        // No token, evidence, draft, directions, extra field, or provider calls may differ.
+        expect(current).toEqual(withCheckedDraftWording(old));
+        expect(after.judge.mock.calls).toEqual(before.judge.mock.calls);
+        expect(after.fullText.mock.calls).toEqual(before.fullText.mock.calls);
+        expect(after.abstract.mock.calls).toEqual(before.abstract.mock.calls);
+        const doc = documentShim();
+        runInNewContext(previousPanel + "\nrenderFinalCheck(document, result);", { document: doc, result: old.structuredContent, URL });
+        const now = render(current.structuredContent);
+        if (status === "not_ready") {
+          expect(now.textContent).toBe(doc.root.textContent);
+          expect(now.all("pre")).toEqual([]);
+        } else {
+          const exact = fold(now, "The draft AskRigor checked, word for word");
+          expect(exact.getAttribute("open")).toBeUndefined();
+          expect(exact.all("pre")[0]!.textContent).toBe(current.structuredContent?.checked_answer);
+          // Remove only the new, closed exact-draft fold; compare every other panel child in order
+          // with the narrowly authorized wording changes, rather than discard the entire panel.
+          const approved = (text: string) => text
+            .replace("✓ Checked by AskRigor's final check.", "✓ AskRigor checked a draft of this answer. The answer in the chat may be worded differently.")
+            .replace(/✓ Checked by AskRigor's final check, with (\d+ limits? below\.)/u,
+              "✓ AskRigor checked a draft of this answer, with $1 The answer in the chat may be worded differently.")
+            .replace("the figures shown match", "the figures shown in the checked draft match")
+            .replace("compared with this one", "compared with the checked draft")
+            .replace("How this answer differs from a quick answer", "How the checked draft differs from a quick answer")
+            .replace("The answer AskRigor checked gives no figures, so any figure in the answer", "The checked draft gives no figures, so any figure in the chat answer")
+            .replace("Figures in the answer AskRigor checked:", "Figures in the checked draft:")
+            .replace("Any other figure in the answer", "Any other figure in the chat answer")
+            .replace(", and this answer's ", ", and the checked draft's ")
+            .replace("this isn't one of the answer's key sources", "this isn't one of the checked draft's key sources")
+            .replace(/(the sources? at | of )this answer's /gu, "$1the checked draft's ")
+            .replace("Other studies the answer links, as AskRigor's receipts show them:", "Other studies the checked draft links, as AskRigor's receipts show them:");
+          expect(now.children.filter(child => child !== exact).map(child => child.textContent))
+            .toEqual(doc.root.children.map(child => approved(child.textContent)));
+
+        }
+        console.log("W150_B7_OFF " + JSON.stringify({ status, oldLine: old.structuredContent?.check_line ?? null,
+          newLine: current.structuredContent?.check_line ?? null, remainingWireEqual: true,
+          previousPanel: doc.root.children.map(child => child.textContent),
+          joinedPanel: now.children.map(child => child.textContent) }));
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }, 60_000);
 
   // W139: measure the complete registered-tool response, not an isolated projection. This
   // fixture has precisely N missing funding declarations; every other declaration and receipt
@@ -1728,6 +2422,167 @@ describe("evidence explorer switch and text fallback", () => {
 
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
+describe("C's checked Markdown view", () => {
+  function formatted(text: string) {
+    const root = render({ status: "ready", checked_answer: text, answer_draft: "NOT CHECKED",
+      panel_answer: { state: "checked", fingerprint: createHash("sha256").update(text).digest("hex"),
+        checked_at: NOW.toISOString(), disclosures: [] } });
+    const view = root.all("article")[0]!;
+    expect(fold(root, "Copy exact checked draft").all("pre")[0]!.textContent).toBe(text);
+    expect(view.textContent).not.toContain("NOT CHECKED");
+    return view;
+  }
+  it("renders headings, bold, lists, tables and links from the checked bytes, labelling the URL parser's real host", () => {
+    const text = "# Heading\n\n**Important** [Trusted](https://trusted.example@actual.example:8443/a(b))" +
+      " [Books](https://bücher.example/)." +
+      " [DOI](https://doi.org/10.1016/S0140-6736(20)30183-5)" +
+      " [Escaped DOI](https://doi.org/10.1016/S0140-6736\\(20\\)30183-5).\n\n- One\n- Two\n\n3. Third\n4. Fourth\n\n" +
+      "| A | B |\n| --- | :---: |\n| left | right |";
+    const view = formatted(text);
+    expect(view.all("h1")[0]!.textContent).toBe("Heading");
+    expect(view.all("strong")[0]!.textContent).toBe("Important");
+    expect(view.all("li").map(x => x.textContent)).toEqual(["One", "Two", "Third", "Fourth"]);
+    expect(view.all("ol")[0]!.getAttribute("start")).toBe("3");
+    expect(view.all("th").map(x => x.textContent)).toEqual(["A", "B"]);
+    expect(view.all("td").map(x => x.textContent)).toEqual(["left", "right"]);
+    const links = view.all("a");
+    expect(links.map(a => a.getAttribute("href"))).toEqual([
+      "https://trusted.example@actual.example:8443/a(b)", "https://xn--bcher-kva.example/",
+      "https://doi.org/10.1016/S0140-6736(20)30183-5", "https://doi.org/10.1016/S0140-6736(20)30183-5",
+    ]);
+    expect(view.all("bdi").filter(x => x.getAttribute("class") === "checked-answer-link-host")
+      .map(x => [x.textContent, x.getAttribute("dir")])).toEqual([[" (actual.example:8443)", undefined], [" (xn--bcher-kva.example)", undefined],
+        [" (doi.org)", undefined], [" (doi.org)", undefined]]);
+    expect(finalCheckPanelHtml().match(/\.checked-answer-link-host \{[^}]*\}/u)?.[0]).toContain("direction: ltr; unicode-bidi: isolate;");
+    for (const link of links) {
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(link.getAttribute("target")).toBe("_blank");
+    }
+  });
+  it("keeps ordinary less-than comparisons literal without suppressing later links and bold", () => {
+    const view = formatted("The risk fell to <1 in 100 ([Trial](https://example.org/a)).\n\n" +
+      "Benefit was real (p<0.05, [BMJ 2019](https://example.org/b)), and **harms** were rare.\n\n" +
+      "| Group | Risk |\n| --- | --- |\n| A | <1% ([X](https://example.org/x)) |\n\n" +
+      "<5% of people ([Study](https://example.org/s)) had **pain**.\n\n" +
+      "p<0.05, [Another](https://example.org/c), >1 and **benefits**.\n\n" +
+      "Vitamin D <LLN had lower risk ([Smith 2020](https://example.org/d), **NNT 12**).\n\n" +
+      "<LLN ([Study](https://example.org/e)), **at baseline**.\n\n" +
+      "<div>[Literal tag, real Markdown](https://example.org/f) **text**</div>");
+    expect(view.all("a").map(x => x.getAttribute("href"))).toEqual([
+      "https://example.org/a", "https://example.org/b", "https://example.org/x",
+      "https://example.org/s", "https://example.org/c", "https://example.org/d",
+      "https://example.org/e", "https://example.org/f",
+    ]);
+    expect(view.all("strong").map(x => x.textContent)).toEqual(["harms", "pain", "benefits", "NNT 12", "at baseline", "text"]);
+    expect(view.textContent).toContain("<LLN");
+    expect(view.textContent).toContain("<div>");
+    expect(view.all("div").filter(x => x.getAttribute("class") !== "checked-answer-table")).toEqual([]);
+    expect(view.all("p")[0]!.textContent).toContain("<1 in 100");
+    expect(view.all("p")[1]!.textContent).toContain("p<0.05");
+    expect(view.all("td")[1]!.textContent).toContain("<1%");
+    expect(view.all("p")[2]!.textContent).toContain("<5% of people");
+    expect(view.all("p")[3]!.textContent).toContain(">1");
+  });
+  it("formats a link inside bold text without making unsafe destinations clickable", () => {
+    const view = formatted("**[Smith 2020](https://example.org/s)** found less pain. " +
+      "**[Unsafe](javascript:alert(1))** stays literal. " +
+      "**[Study](https://example.org/a**b)**, **[A**B](https://example.org/label)**, " +
+      "**Escaped \\** still bold**, **code `x**y` still bold**.");
+    const bold = view.all("strong");
+    expect(bold[0]!.all("a")[0]!.getAttribute("href")).toBe("https://example.org/s");
+    expect(bold[0]!.all("a")[0]!.textContent).toBe("Smith 2020");
+    expect(bold[0]!.textContent).toBe("Smith 2020 (example.org)");
+    expect(bold[1]!.all("a")).toEqual([]);
+    expect(bold[1]!.textContent).toBe("[Unsafe](javascript:alert(1))");
+    expect(bold[2]!.all("a")[0]?.getAttribute("href")).toBe("https://example.org/a**b");
+    expect(bold[3]!.all("a")[0]?.textContent).toBe("A**B");
+    expect(bold[4]!.textContent).toBe("Escaped \\** still bold");
+    expect(bold[5]!.all("code")[0]?.textContent).toBe("x**y");
+    expect(bold[5]!.textContent).toBe("code x**y still bold");
+  });
+  it("lets each checked draft block find its first strong letter through inline Markdown", () => {
+    const view = formatted("**العربية** نص فيه Latin ثم العربية.\n\n" +
+      "[עברית](https://example.org) ثم العربية.\n\n" +
+      "العربية مع Latin ثم `code`.\n\n# **עברית**\n\n- **العربية**\n\n" +
+      "| العربية | English |\n| --- | --- |\n| **עברית** | Latin |\n\n" +
+      "~~~\nالعربية\n~~~");
+    for (const tag of ["p", "h1", "ul", "div", "pre"]) {
+      expect(view.all(tag).length).toBeGreaterThan(0);
+      for (const block of view.all(tag)) expect(block.getAttribute("dir")).toBe("auto");
+    }
+    expect(view.all("p").slice(0, 3).map(p => p.textContent)).toEqual([
+      "العربية نص فيه Latin ثم العربية.", "עברית (example.org) ثم العربية.", "العربية مع Latin ثم code.",
+    ]);
+    for (const tag of ["span", "strong", "code", "a", "li", "th", "td", "bdi"]) {
+      for (const node of view.all(tag)) {
+        expect(node.getAttribute("dir"), tag + ": " + node.textContent).toBeUndefined();
+      }
+    }
+    // Only the generated host label (not draft text) is isolated from auto direction.
+    expect(view.all("bdi").map(node => node.getAttribute("class"))).toEqual(["checked-answer-link-host"]);
+  });
+  it("gives only the list and table containers automatic direction, not their descendants", () => {
+    const view = formatted("- العربية أولاً\n- English second\n\n" +
+      "- **العربية** مع نص\n- [مصدر](https://example.org)\n\n" +
+      "9. تسعة\n10. عشرة\n11. أحد عشر\n\n" +
+      "| **العربية** | English |\n| --- | --- |\n| [مصدر](https://example.org) | Latin |");
+    const containers = [...view.all("ul"), ...view.all("ol"), ...view.all("div")];
+    expect(containers.map(node => node.tagName)).toEqual(["ul", "ul", "ol", "div"]);
+    const descendants = (node: Element): Element[] =>
+      node.children.flatMap(child => [child, ...descendants(child)]);
+    for (const container of containers) {
+      expect(container.getAttribute("dir")).toBe("auto");
+      for (const node of descendants(container)) {
+        expect(node.getAttribute("dir"), node.tagName + ": " + node.textContent).toBeUndefined();
+      }
+    }
+    const ordered = view.all("ol")[0]!;
+    expect(ordered.getAttribute("start")).toBe("9");
+    expect(ordered.all("li").map(node => node.textContent)).toEqual(["تسعة", "عشرة", "أحد عشر"]);
+    expect(view.all("th").map(node => node.textContent)).toEqual(["العربية", "English"]);
+    expect(view.all("td").map(node => node.textContent)).toEqual(["مصدر (example.org)", "Latin"]);
+    const style = finalCheckPanelHtml().match(/\.checked-answer li, \.checked-answer th, \.checked-answer td \{[^}]*\}/u)?.[0];
+    expect(style).toContain("unicode-bidi: plaintext;");
+    expect(style).toContain("text-align: start;");
+    expect(finalCheckPanelHtml().match(/\.checked-answer :is\(li, th, td\) a \{[^}]*\}/u)?.[0])
+      .toContain("unicode-bidi: normal;");
+  });
+  it("uses auto direction for each outer block with mixed-direction cells", () => {
+    const arabic = "العنوان";
+    const japanese = "日本語の長い文章に空白がありません";
+    const view = formatted("# " + arabic + "\n\n" + japanese + "\n\n- עברית [مصدر](https://example.org)\n\n" +
+      "| العربية | English |\n| --- | --- |\n| جرعة 12 mg | ABC אבג |");
+    for (const tag of ["h1", "p", "ul", "div"]) {
+      expect(view.all(tag).length).toBeGreaterThan(0);
+      for (const node of view.all(tag)) expect(node.getAttribute("dir")).toBe("auto");
+    }
+    expect(view.all("h1")[0]!.textContent).toBe(arabic);
+    expect(view.all("p")[0]!.textContent).toBe(japanese);
+    expect(view.all("a")[0]!.textContent).toBe("مصدر");
+    for (const cell of [...view.all("th"), ...view.all("td")]) {
+      expect(cell.getAttribute("dir")).toBeUndefined();
+      expect(cell.all("bdi")).toEqual([]);
+    }
+    expect(view.all("td").map(cell => cell.textContent)).toEqual(["جرعة 12 mg", "ABC אבג"]);
+    expect(view.all("bdi").find(node => node.getAttribute("class") === "checked-answer-link-host")!.getAttribute("dir")).toBeUndefined();
+  });
+  it("keeps unsafe and unsupported destinations literal and does not construct an image or HTML", () => {
+    const literals = ["[JS](javascript:alert(1))", "[Mixed JS](JaVaScRiPt:alert(1))",
+      "[Data](data:text/html,x)", "[File](file:///tmp/example)", "[Encoded](java%73cript:alert(1))",
+      "[Backslash](https://example.org/a\\b)", "[Escaped backslash](https://example.org/a\\\\b)",
+      "![image](https://image.example/p.png)", "![inline](data:image/png;base64,AA)",
+      "<img src=x onerror=alert(1)>", "<iframe src=https://remote.example/>", "<script>alert(1)</script>"];
+    const view = formatted(literals.join(" ") + " [HTTP](http://real.example/x)");
+    expect(view.all("a").map(x => x.getAttribute("href"))).toEqual(["http://real.example/x"]);
+    for (const literal of literals) expect(view.textContent).toContain(literal);
+    for (const tag of ["img", "script", "iframe", "object", "embed"]) expect(view.all(tag)).toEqual([]);
+    const raw = formatted("<div><img src=x><a href=javascript:alert(1)>raw</a></div>");
+    expect(raw.textContent).toBe("<div><img src=x><a href=javascript:alert(1)>raw</a></div>");
+    expect(raw.all("a")).toEqual([]);
+    expect(raw.all("img")).toEqual([]);
+  });
+});
+
 describe("rendered final check result", () => {
   it("shows declared study funding counts outside the folded limits on every check status", () => {
     const count = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
@@ -1744,7 +2599,7 @@ describe("rendered final check result", () => {
     const root = render({ status: "ready_with_limits", checked_answer: "A change of 12%.", limits: [count, rest] });
     const checked = fold(root, "What AskRigor checked");
     const at = root.children.indexOf(checked);
-    expect(root.children[at - 2]!.textContent).toContain("Figures in the answer AskRigor checked: 12%");
+    expect(root.children[at - 2]!.textContent).toContain("Figures in the checked draft: 12%");
     expect(root.children[at - 1]!.textContent).toBe(count);
     expect(checked.all("li").map(({ textContent }) => textContent)).toEqual([rest]);
     expect(root.all("b")).toEqual([]);
@@ -1759,11 +2614,14 @@ describe("rendered final check result", () => {
     const limits = [...result.limits, "<b>A second limit is plain text.</b>"];
     const root = render({ ...result, limits });
     const checked = fold(root, "What AskRigor checked");
-    expect(checked.children[0]!.textContent).toBe(`What AskRigor checked, and this answer's ${limits.length} limits`);
+    expect(checked.children[0]!.textContent).toBe(`What AskRigor checked, and the checked draft's ${limits.length} limits`);
     expect(checked.all("li").map(({ textContent }) => textContent)).toEqual(limits);
     expect(root.all("b")).toEqual([]);
-    // The panel no longer repeats the checked answer (owner question 217).
-    expect(root.textContent).not.toContain(input.answer_draft);
+    // The exact returned checked answer (including existing source-reading disclosures) stays in the closed fold.
+    const draft = fold(root, "The draft AskRigor checked, word for word");
+    expect(draft.all("pre")[0]!.textContent).toBe(result.checked_answer);
+    expect(root.children.filter((element) => element !== draft).map((element) => element.textContent).join(""))
+      .not.toContain(input.answer_draft);
     expect(render({ status: "not_ready", limits, checked_answer: input.answer_draft }).textContent)
       .not.toContain("What AskRigor checked");
   });
@@ -1772,7 +2630,7 @@ describe("rendered final check result", () => {
     const notes = ["A source type was dropped.", "<script>A field was unknown.</script>"];
     const root = render({ status: "ready", notes });
     expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details"]);
-    expect(root.children[0]!.textContent).toBe("\u2713 Checked by AskRigor's final check.");
+    expect(root.children[0]!.textContent).toBe("AskRigor's final check result does not include a checked draft.");
     expect(fold(root, "Notes for the AI").textContent).toBe(`Notes for the AI (2)${notes.join("")}`);
     expect(fold(root, "Notes for the AI").all("li").map(({ textContent }) => textContent)).toEqual(notes);
     expect(root.all("script")).toEqual([]);
@@ -1791,7 +2649,7 @@ describe("rendered final check result", () => {
   it("folds the notes for the AI under one closed line at the end, under every status", () => {
     const notes = ["Give findings_card with answer_draft.", 7, "Try acquire_open_full_text for 12345678."];
     const passing = render({ status: "ready_with_limits", checked_answer: "The answer.", limits: ["A limit."], notes });
-    expect(passing.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details"]);
+    expect(passing.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details", "details"]);
     const details = passing.children.at(-1)!;
     expect(details.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
       ["summary", "Notes for the AI (2)"], ["ul", "Give findings_card with answer_draft.Try acquire_open_full_text for 12345678."]
@@ -1807,11 +2665,11 @@ describe("rendered final check result", () => {
   });
 
   it.each([
-    [{ status: "ready" }, "\u2713 Checked by AskRigor's final check.", "What AskRigor checked"],
-    [{ status: "ready_with_limits", limits: ["a", "b", "c"] }, "\u2713 Checked by AskRigor's final check, with 3 limits below.",
-      "What AskRigor checked, and this answer's 3 limits"],
-    [{ status: "ready_with_limits", limits: ["a"] }, "\u2713 Checked by AskRigor's final check, with 1 limit below.",
-      "What AskRigor checked, and this answer's 1 limit"],
+    [{ status: "ready" }, "AskRigor's final check result does not include a checked draft.", "What AskRigor checked"],
+    [{ status: "ready_with_limits", limits: ["a", "b", "c"] }, "AskRigor's final check result does not include a checked draft.",
+      "What AskRigor checked, and the checked draft's 3 limits"],
+    [{ status: "ready_with_limits", limits: ["a"] }, "AskRigor's final check result does not include a checked draft.",
+      "What AskRigor checked, and the checked draft's 1 limit"],
     [{ status: "not_ready", next_steps: ["a", "b", "c"] }, "AskRigor's final check asked for more work on this draft.", undefined],
     [{ status: "receipts_unavailable" }, "AskRigor's final check could not run here.", undefined],
     [{ status: "unknown" }, "AskRigor's final check could not run here.", undefined],
@@ -1821,6 +2679,8 @@ describe("rendered final check result", () => {
     expect(root.children.map(({ tagName }) => tagName)).toEqual(opening === undefined ? ["p"] : ["p", "details"]);
     expect(root.children[0]!.textContent).toBe(line);
     if (opening === undefined) return;
+    expect(fold(root, opening).textContent).toContain("the figures shown in the checked draft");
+    expect(fold(root, opening).textContent).toContain("compared with the checked draft.");
     const checked = fold(root, opening);
     expect(checked.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
       ["summary", opening], ["p", FINAL_CHECK_PANEL_SCOPE], ["p", COUNTS(0, 0, 0)],
@@ -1828,26 +2688,68 @@ describe("rendered final check result", () => {
     ]);
   });
 
+  it.each([
+    ["ready", [], "\u2713 AskRigor checked a draft of this answer. The answer in the chat may be worded differently."],
+    ["ready_with_limits", ["a"], "\u2713 AskRigor checked a draft of this answer, with 1 limit below. The answer in the chat may be worded differently."],
+    ["ready_with_limits", ["a", "b", "c"], "\u2713 AskRigor checked a draft of this answer, with 3 limits below. The answer in the chat may be worded differently."],
+  ])("names a checked draft only on a passing result with text: %s %j", (status, limits, line) => {
+    expect(render({ status, limits, checked_answer: "Exact draft." }).children[0]!.textContent).toBe(line);
+    for (const checked_answer of [undefined, null, "", " \n", 7, ["text"], { text: "text" }]) {
+      expect(render({ status, limits, checked_answer }).children[0]!.textContent)
+        .toBe("AskRigor's final check result does not include a checked draft.");
+    }
+  });
+
+  it.each(["not_ready", "stopped", "receipts_unavailable", "unknown"])(
+    "does not claim a passed draft check for %s even if draft text is present", (status) => {
+      const root = render({ status, checked_answer: "A draft that did not pass." });
+      expect(root.children[0]!.textContent).not.toContain("AskRigor checked a draft");
+    });
+
   // Owner answer 217b (2 Nov): "people can unfold if they want to see how the answer is different (and it should briefly
-  // explain why it's different)". The panel never repeats the checked answer.
-  it.each(["ready", "ready_with_limits"])("folds the quick-answer note as text, and never shows the checked answer, for %s", (status) => {
+  // explain why it's different)". The exact checked draft stays in its own opt-in fold.
+  it.each(["ready", "ready_with_limits"])("folds the quick-answer note and exact checked draft separately, for %s", (status) => {
     const note = ' \n<script>alert(1)</script>\n<img src=x onerror="alert(2)">\nWithout AskRigor, a quick answer would ' +
       'have said: "**not rendered**".\r\n ';
-    const root = render({ status, checked_answer: "The checked draft, not shown.", plain_answer_note: note });
-    expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details"]);
-    const difference = fold(root, "How this answer differs from a quick answer");
+    const answer = ' \n<script>alert(1)</script>\n<img src=x onerror="alert(2)">\n# Checked draft — ١٢٪ **verbatim**\r\n ';
+    const root = render({ status, checked_answer: answer, plain_answer_note: note });
+    expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details", "details"]);
+    const difference = fold(root, "How the checked draft differs from a quick answer");
     expect(root.children[1]).toBe(difference);
     expect(difference.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
-      ["summary", "How this answer differs from a quick answer"], ["p", FINAL_CHECK_PANEL_DIFFERENCE_LEAD], ["p", note],
+      ["summary", "How the checked draft differs from a quick answer"], ["p", FINAL_CHECK_PANEL_DIFFERENCE_LEAD], ["p", note],
     ]);
-    expect(root.textContent).not.toContain("The checked draft, not shown.");
+    const draft = fold(root, "The draft AskRigor checked, word for word");
+    expect(draft.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
+      ["summary", "The draft AskRigor checked, word for word"],
+      ["p", "This is the exact draft AskRigor checked. The answer in the chat may differ."],
+      ["pre", answer],
+    ]);
+    expect(root.children.filter((element) => element !== draft).map((element) => element.textContent).join(""))
+      .not.toContain(answer);
     expect(root.all("script")).toEqual([]);
     expect(root.all("img")).toEqual([]);
     for (const empty of ["", "  \n", 7, undefined]) {
-      expect(render({ status, plain_answer_note: empty }).textContent).not.toContain("How this answer differs");
+      expect(render({ status, plain_answer_note: empty }).textContent).not.toContain("How the checked draft differs");
     }
-    expect(render({ status: "not_ready", plain_answer_note: note }).textContent).not.toContain("How this answer differs");
+    expect(render({ status: "not_ready", plain_answer_note: note }).textContent).not.toContain("How the checked draft differs");
   });
+
+  it.each(["ready", "ready_with_limits"])("omits the exact checked draft fold for absent, empty or malformed text, %s", (status) => {
+    for (const checked_answer of [undefined, null, "", "  \n", 7, ["text"], { text: "text" }]) {
+      const root = render({ status, checked_answer });
+      expect(root.all("pre")).toEqual([]);
+      expect(root.all("summary").map(({ textContent }) => textContent)).toEqual(["What AskRigor checked"]);
+    }
+  });
+
+  it.each(["not_ready", "stopped", "receipts_unavailable", "unknown"])(
+    "never creates the checked-draft fold for %s even if text is present", (status) => {
+      const root = render({ status, checked_answer: "not passed", answer_draft: "not passed either" });
+      expect(root.all("pre")).toEqual([]);
+      expect(root.textContent).not.toContain("The draft AskRigor checked, word for word");
+      expect(root.textContent).not.toContain("not passed");
+    });
 
   // The owner, 8 Nov (#434): a passing check with no quick-answer note said nothing about it, so a research account's
   // person couldn't tell the comparison had failed. One line now says why; the person's own note_off shows nothing.
@@ -1855,7 +2757,7 @@ describe("rendered final check result", () => {
     for (const [plain, sentence] of Object.entries(FINAL_CHECK_PANEL_NO_COMPARISON)) {
       const root = render({ status, plain_answer: { status: plain, reason: "for the AI" } });
       expect(root.children.map(({ tagName, textContent }) => [tagName, textContent])[1]).toEqual(["p", sentence]);
-      expect(root.textContent).not.toContain("How this answer differs");
+      expect(root.textContent).not.toContain("How the checked draft differs");
       expect(root.textContent).not.toContain("for the AI");
     }
     expect(render({ status, plain_answer: { status: "note_off" } }).textContent).not.toContain("No comparison");
@@ -1864,7 +2766,7 @@ describe("rendered final check result", () => {
       expect(render({ status, plain_answer: odd }).textContent).not.toContain("No comparison");
     }
     const noted = render({ status, plain_answer: { status: "registered", claims: 1 }, plain_answer_note: "Quick: 40%." });
-    expect(noted.textContent).toContain("How this answer differs");
+    expect(noted.textContent).toContain("How the checked draft differs");
     expect(noted.textContent).not.toContain("No comparison");
     expect(render({ status: "not_ready", plain_answer: { status: "other_target" } }).textContent)
       .not.toContain("No comparison");
@@ -1876,29 +2778,29 @@ describe("rendered final check result", () => {
     const checked_answer = "1. Bacopa improved recall by 12% (95% CI 4 to 20) in 3 trials of 1,000 people [1]; " +
       "p=0.03, −0.5 SD, 12% again, 10-20 mg.\nAvoid confusing B12, COVID-19 or omega-3; see ARF-0042, PMID: 29340206, " +
       "https://doi.org/10.1159/000337947 and doi:10.5152/iao.2021.9072. En France, 12 % ; 1,5 mg ; ١٢٪.";
-    const figures = "Figures in the answer AskRigor checked: 12% · 95% · 4 · 20 · 3 · 1,000 · " +
+    const figures = "Figures in the checked draft: 12% · 95% · 4 · 20 · 3 · 1,000 · " +
       "0.03 · −0.5 · 10 · 12 % · 1,5 · ١٢٪.";
     for (const status of ["ready", "ready_with_limits"]) {
       const limits = status === "ready_with_limits" ? ["A limit."] : [];
       const checked = fold(render({ status, checked_answer, limits }), "What AskRigor checked");
       expect(checked.children.map(({ tagName, textContent }) => [tagName, textContent]).slice(1)).toEqual([
         ["p", FINAL_CHECK_PANEL_SCOPE], ["p", COUNTS(0, 0, 0)],
-        ["p", `${figures} Any other figure in the answer was added or changed after the check.`],
+        ["p", `${figures} Any other figure in the chat answer was added or changed after the check.`],
         ...(status === "ready_with_limits" ? [["ul", "A limit."]] : []),
       ]);
     }
     // The quick-answer note quotes the quick answer's own figures, which the checked answer may not have.
     const noted = fold(render({ status: "ready", checked_answer, plain_answer_note: "Without AskRigor, 40%." }),
       "What AskRigor checked");
-    expect(noted.children[3]!.textContent).toBe(`${figures} Any other figure in the answer, apart from the ` +
+    expect(noted.children[3]!.textContent).toBe(`${figures} Any other figure in the chat answer, apart from the ` +
       "quick-answer note's, was added or changed after the check.");
     expect(fold(render({ status: "ready", checked_answer: "See [2] at https://example.org/7 (PMID 42)." }),
-      "What AskRigor checked").children[3]!.textContent).toBe("The answer AskRigor checked gives no figures, so any " +
-      "figure in the answer was added after the check.");
+      "What AskRigor checked").children[3]!.textContent).toBe("The checked draft gives no figures, so any " +
+      "figure in the chat answer was added after the check.");
     for (const absent of [undefined, 7, ["12%"]]) {
       expect(fold(render({ status: "ready", checked_answer: absent }), "What AskRigor checked").children).toHaveLength(3);
     }
-    expect(render({ status: "not_ready", checked_answer }).textContent).not.toContain("Figures in the answer");
+    expect(render({ status: "not_ready", checked_answer }).textContent).not.toContain("Figures in the checked draft");
   });
 
   it.each([
@@ -1949,8 +2851,8 @@ describe("rendered final check result", () => {
       next_steps: ["A step for the model."], sources: { validated: ["10.1000/one"], lead_only: ["PMID 42"] },
       community: { communities_searched: ["Community"] }, findings_card: { status: "checked", problems: [] },
     });
-    expect(root.textContent).toBe("\u2713 Checked by AskRigor's final check, with 2 limits below." +
-      "What AskRigor checked, and this answer's 2 limits" + FINAL_CHECK_PANEL_SCOPE + COUNTS(1, 1, 1) + "onetwo");
+    expect(root.textContent).toBe("AskRigor's final check result does not include a checked draft." +
+      "What AskRigor checked, and the checked draft's 2 limits" + FINAL_CHECK_PANEL_SCOPE + COUNTS(1, 1, 1) + "onetwo");
     expect(root.all("script")).toEqual([]);
   });
 
@@ -1960,7 +2862,7 @@ describe("rendered final check result", () => {
     render({ status: "stopped", stopped: { could_not: [{ step: "an earlier step" }] } }, doc);
     render({ status: "ready" }, doc);
     expect(doc.root.children.map(({ tagName }) => tagName)).toEqual(["p", "details"]);
-    expect(doc.root.children[0]!.textContent).toBe("\u2713 Checked by AskRigor's final check.");
+    expect(doc.root.children[0]!.textContent).toBe("AskRigor's final check result does not include a checked draft.");
     for (const earlier of ["an earlier draft", "an earlier note", "an earlier step"]) {
       expect(doc.root.textContent).not.toContain(earlier);
     }
@@ -1977,8 +2879,10 @@ describe("rendered final check result", () => {
     }
     await runInNewContext(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE, { document: doc, App: TestApp });
     expect(doc.root.textContent).toBe("Waiting for AskRigor's final check");
-    app!.ontoolresult!({ structuredContent: { status: "ready" }, content: [{ type: "text", text: "Ignored prose" }] });
-    expect(doc.root.children[0]!.textContent).toBe("\u2713 Checked by AskRigor's final check.");
+    app!.ontoolresult!({ structuredContent: { status: "ready", checked_answer: "Exact checked body." },
+      content: [{ type: "text", text: "Ignored prose" }] });
+    expect(doc.root.children[0]!.textContent).toBe("\u2713 AskRigor checked a draft of this answer. The answer in the chat may be worded differently.");
+    expect(fold(doc.root, "The draft AskRigor checked, word for word").all("pre")[0]!.textContent).toBe("Exact checked body.");
     expect(doc.root.textContent).not.toContain("Ignored prose");
   });
 

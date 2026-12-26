@@ -289,6 +289,13 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("distinguishes the answer's closing line from the panel disclosure on the roadmap", async () => {
+    const roadmap = await pageHtml("site/roadmap/index.html");
+    expect(roadmap).toContain("After a pass, AskRigor's closing line says that it checked a draft. " +
+      "Where the app shows AskRigor's panel, the panel adds that the answer in the chat may be worded differently, " +
+      "and lists what was checked, every limit and the numbers it checked.");
+  });
+
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";

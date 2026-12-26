@@ -496,22 +496,22 @@ describe("1c's costs, shown", () => {
   });
 
   it("counts distinct link addresses and identifies a partial reading in the panel", () => {
-    expect(render(check())).toContain("AskRigor read part or all of the source at this answer's only link.");
+    expect(render(check())).toContain("AskRigor read part or all of the source at the checked draft's only link.");
     const unread = check({ key_sources: [], answer_draft: draft(BLOG, SEARCH_ONLY),
       later_inputs: { source_reading: [{ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }] } });
     passes(unread);
-    expect(render(unread)).toContain("AskRigor has no record of reading the source at this answer's only link.");
+    expect(render(unread)).toContain("AskRigor has no record of reading the source at the checked draft's only link.");
     const links = [BLOG, BLOG + "#part"];
     const result = check({ answer_draft: draft(STUDY, ...links, SEARCH_ONLY),
       later_inputs: withEntries(...links.map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY }))) });
-    expect(render(result)).toContain("AskRigor read part or all of the sources at 1 of this answer's 3 links.");
+    expect(render(result)).toContain("AskRigor read part or all of the sources at 1 of the checked draft's 3 links.");
   });
 
   it("speaks plainly when no linked source was read and gives bracket form even without key studies", () => {
     const result = check({ receipts: [], key_sources: [], answer_draft: draft(BLOG, SHOP, SEARCH_ONLY),
       later_inputs: { source_reading: [BLOG, SHOP].map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY })) } });
     passes(result);
-    expect(render(result)).toContain("AskRigor has no record of reading the sources at this answer's 2 links.");
+    expect(render(result)).toContain("AskRigor has no record of reading the sources at the checked draft's 2 links.");
     const blocked = check({ receipts: [], key_sources: [], answer_draft: draft(BLOG), later_inputs: {} });
     expect(held(blocked).split(BRACKET_FORM)).toHaveLength(2);
   });
@@ -564,7 +564,7 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
     });
     passes(result);
     const shown = render(result);
-    expect(shown).toContain("AskRigor read part or all of the sources at 1 of this answer's 2 links.");
+    expect(shown).toContain("AskRigor read part or all of the sources at 1 of the checked draft's 2 links.");
     const apart = shown.find((line) => line.startsWith("What the AI says it read"));
     expect(apart).toBe("What the AI says it read: " +
       `${BLOG}, part of it, examined, not audited, unseen by AskRigor.`);

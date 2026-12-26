@@ -1516,17 +1516,17 @@ function stepSink(addStep: (kind: NextStepKind, ...steps: RuleInput[]) => void, 
 // the user gets, so it cannot hold one back; the answer says itself that the check has not passed, and why, from the
 // kinds of step still open.
 export const UNCHECKED_LINE_START = "AskRigor's final check has not passed";
-const CHECK_LINE = "Checked with AskRigor's final check.";
+const CHECK_LINE = "AskRigor checked a draft of this answer.";
 /**
  * Owner answer 310a: what a passing check line adds when the caller made the AI readings, so the person reading the
  * answer knows which part ran where.
  */
-export const CALLER_READINGS_CHECK_LINE = " Its rule checks ran on AskRigor's server; the app that ran this " +
+export const CALLER_READINGS_CHECK_LINE = " The rule checks ran on AskRigor's server; the app that ran this " +
   "research made the check's AI readings.";
 /** The second reading's reason on a call that leaves the AI readings to its caller. */
 export const SECOND_READING_LEFT_TO_CALLER = "left_to_caller";
 // Owner answer 205a: the answer states only the limits that matter for the person, so the line points to none.
-const LIMITED_CHECK_LINE = "Checked with AskRigor's final check, with the limits it found.";
+const LIMITED_CHECK_LINE = "AskRigor checked a draft of this answer, with the limits it found.";
 const UNCHECKED_ANSWER_KINDS: ReadonlySet<NextStepKind> =
   new Set(["declaration", "answer_draft", "carried_state", "second_reading", "tool_list"]);
 
@@ -2048,6 +2048,8 @@ export interface FinalizeResearchOptions {
   secret: string | undefined;
   /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
   legacyMalformedInput?: boolean;
+  /** C trial: every check counts toward the same turn limit; repeat passes may not authorize unchecked edits. */
+  checkedDraftPanelAnswer?: boolean;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
    * Owner answer 310a (15 Nov 2026): the call's caller makes the check's AI readings (the review of the draft, the
@@ -2195,6 +2197,12 @@ export interface FinalizeResearchOptions {
 // confirmed, ask whether AskRigor may send a bug report about it, or whether the user wants to clarify first).
 export const CORRECTION_REPORT_OFFER = "May AskRigor send a bug report about this correction, or would you like to " +
   "clarify something first?";
+
+// Exact generated offer identity for the passing panel trial. No extra wire field or persisted state.
+const FINDINGS_SAVE_OFFERS = new WeakMap<FinalizeResearchOutput, string>();
+export function findingsSaveOfferOf(result: FinalizeResearchOutput): string | undefined {
+  return FINDINGS_SAVE_OFFERS.get(result);
+}
 
 export const MOBILE_NOTICE = "Mobile responses may be shorter and less intelligent than desktop web/app, even with " +
   "the same model and thinking level selected.";
@@ -4846,7 +4854,7 @@ export function finalizeResearch(
   }
   // Fixed sentences, or one holding a public Atlas number its schema checked: shown whole in bug reports.
   for (const caveat of atlasReuse.caveats) requireLimit(joinRules(caveat), caveat);
-  // Preserve the submitted draft for checked_answer; checks and the receipt keep their existing trimmed form.
+  // The check and receipt use this canonical trimmed draft. C displays those same bytes; legacy returns the submitted text.
   // Some reading boundaries predate requireLimit and were carried only as answer caveats.
   for (const caveat of [...caveats]) {
     if (caveat !== MOBILE_NOTICE && !limits.includes(caveat)) requireLimit(caveat);
@@ -5544,6 +5552,12 @@ export function finalizeResearch(
     kind === "youtube_video_unread" || claims.h === "format_changed" || claims.access === "rate_limited" ||
     Number(text(claims.rl)) > 0 || claims.state === "completed_with_access_boundary");
   const transportOnly = new Set(["receipts", "answer_draft", "round_token", "carried_state", "findings_ledger"]);
+  // The trial must not create unlimited passing rewrites. A subsequent check after round ten cannot present a new
+  // checked answer, even if no ordinary rule would block it. The legacy round counting remains untouched.
+  if (options.checkedDraftPanelAnswer === true && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
+    const stop = rule`The panel trial reached the check-round limit: this later draft is not checked.`;
+    checkSteps.push({ kind: "answer_draft", text: ruleText(stop), rule: ruleParts(stop) });
+  }
   // Caller-declared advisory feedback is not a research input to the stopping check.
   const comparison = compareCheckRound(callRound, options.secret, checkSteps, {
     ...(options.plainAnswer === undefined ? {} : { account: options.plainAnswer.account }),
@@ -5565,7 +5579,8 @@ export function finalizeResearch(
       ...roundOptions,
       skipFollowUp: options.skipFollowUp,
       call: callRound,
-      countRound: checkSteps.length > 0,
+      countRound: options.checkedDraftPanelAnswer === true || checkSteps.length > 0,
+      ...(options.checkedDraftPanelAnswer === true && !fullResearchPending && draft ? { panelAnswer: true } : {}),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
     }
@@ -5630,7 +5645,7 @@ export function finalizeResearch(
     // After a pass that followed a pass in this turn, the turn's last check, the change asks for no further call.
     if (repeated >= 3) notes.push(checkedBy("passing", `The draft repeats ${repeated} of the panel's limits word ` +
       "for word; the panel already lists every limit beneath the answer. Keep only those that change what this person " +
-      `should believe or do, in your own words, ${passedEarlierThisTurn ? "with no further check in this turn"
+      `should believe or do, in your own words, ${passedEarlierThisTurn && options.checkedDraftPanelAnswer !== true ? "with no further check in this turn"
         : "and call finalize_research again with the changed draft"}.`));
   }
   // Owner answer 237a: each line's quotes are looked up once the check passes, in the text its key source's verified
@@ -5887,7 +5902,7 @@ export function finalizeResearch(
   // notes asks for the check again, whichever module wrote them and whether or not an earlier check gave them (on a
   // dev account the meaning judge can raise a new concern at every pass). The notes are compared and carried as a
   // first pass words them, so the turn still gives each once.
-  const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending;
+  const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending && options.checkedDraftPanelAnswer !== true;
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const renderNote = (note: string): string => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer",
@@ -5958,7 +5973,9 @@ export function finalizeResearch(
     },
     sources: { validated: validatedSources, lead_only: leadSources },
     answer_checked: draft !== undefined,
-    ...(passed && input.answer_draft !== undefined ? { checked_answer: input.answer_draft } : {}),
+    ...(passed && draft && input.answer_draft !== undefined ? {
+      checked_answer: options.checkedDraftPanelAnswer === true && !fullResearchPending ? draft : input.answer_draft
+    } : {}),
     ...(secondReading === undefined ? {} : { second_reading: secondReading }),
     findings_card: findingsCard,
     // Owner answer 310a: the caller made the AI readings, and what the call declared for the rule checks.
@@ -5979,9 +5996,13 @@ export function finalizeResearch(
   output.round = { number: checkRound.round, limit: CHECK_ROUND_LIMIT };
   const readingsLine = callerReads ? CALLER_READINGS_CHECK_LINE : options.undeclaredDevReadings === true
     ? " Its rule checks ran on AskRigor's server; no AI readings were recorded for this check." : "";
-  if (status === "ready") output.check_line = CHECK_LINE + readingsLine;
-  else if (status === "ready_with_limits") {
-    output.check_line = LIMITED_CHECK_LINE + readingsLine;
+  if (passed) {
+    // parseFinalizeResearchInput rejects a missing or blank draft before any check can pass.
+    // Keep the closing line and checked_answer under the same nonblank condition as the panel verdict.
+    if (draft) {
+      output.check_line = (status === "ready" ? CHECK_LINE : LIMITED_CHECK_LINE) +
+        readingsLine;
+    }
   } else if (checkRound === undefined) output.unchecked_line = uncheckedLine(stepKinds);
   else {
     // A stopped check's research the next turn can do is unfinished; the research it could not do kept failing.
@@ -6181,6 +6202,7 @@ export function finalizeResearch(
       // The SHA-256 of the answer draft this check read, without leading and trailing white space (AskRigor#354):
       // whoever holds the receipt and the answer the user saw can tell whether that answer is the checked one.
       ...(draft === undefined ? {} : { answer: createHash("sha256").update(draft, "utf8").digest("hex") }),
+      ...(options.checkedDraftPanelAnswer === true && draft ? { pa: "panel" } : {}),
       // The findings library saves only the card whose digest this signs, and stamps each finding's bases with it.
       ...(findingsCard.status === "checked" && input.findings_card !== undefined
         ? {
@@ -6260,6 +6282,9 @@ export function finalizeResearch(
     output.round_token = checkRound.token;
   }
   const parsedOutput = finalizeResearchOutputSchema.parse(output);
+  if (options.checkedDraftPanelAnswer === true && saveOfferCaveat !== undefined && parsedOutput.caveats.includes(saveOfferCaveat)) {
+    FINDINGS_SAVE_OFFERS.set(parsedOutput, saveOfferCaveat);
+  }
   if (passed && draft !== undefined && explorer !== undefined && options.evidenceExplorer !== undefined) {
     const showComparison = output.plain_answer_note !== undefined;
     const sources = [
