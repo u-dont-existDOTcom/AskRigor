@@ -824,6 +824,11 @@ describe("W113 summary report", () => {
       const option = readerSummarySentences(publicationNumber, summary).find(s => s.text === shared)!;
       expect(option.key).not.toBe(personSentenceKey(shared));
       expect(readerSummarySentences(publicationNumber, summary).some(s => s.text === "Les résultats sont incertains.")).toBe(true);
+      const summaryQuery = atlasSearchQuery("résultats").query!;
+      const search = async (reader: boolean) => searchAtlasIndex(await loadAtlasSearchIndex(source, false, false, reader),
+        { search: summaryQuery }).total;
+      expect(await search(false)).toBe(0);
+      expect(await search(true)).toBe(1);
       const report = (token: string, sentence: string) => new URLSearchParams({ token, sentence, what: "Incorrect." });
       const shown = withReaderTexts({ finding }).finding;
       const first = personDisputeOf(report("record-dispute-00001", personSentenceKey(shared)), shown, "addr", now());
@@ -848,6 +853,7 @@ describe("W113 summary report", () => {
         expect(after).not.toContain(summary.title);
         expect(after).toContain(shared);
       });
+      expect(await search(true)).toBe(0);
       expect((await person.listQueue(10)).map(x => [x.sentenceKey, x.outcome])).toEqual([
         [personSentenceKey(shared), "queued"], [key, "taken_off"]]);
       await serve({ ...opts, readerPages: false }, async base => {

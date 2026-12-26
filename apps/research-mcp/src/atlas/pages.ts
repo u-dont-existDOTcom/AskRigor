@@ -2167,6 +2167,8 @@ ${text === undefined ? "" : html`<p>The plain-words summary at the top was writt
 `}<p class="meta">${joined(dates, " · ")}</p>
 `, 2, "made")}${personDisputeLine(finding)}${participation(finding.publicationNumber, participationView)}`;
   const title = text?.title ?? finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70);
+  const grade = text === undefined || finding.certainty === null ? "" :
+    `${CERTAINTY_WORDS[finding.certainty]} certainty${text.sureOf === undefined ? "" : ` that ${text.sureOf}`}. `;
   return page({
     path: findingPath(finding.publicationNumber),
     readerLayout: true,
@@ -2179,7 +2181,7 @@ ${text === undefined ? "" : html`<p>The plain-words summary at the top was writt
     reader,
     title: `${shortened(title, 90)} | AskRigor Atlas`,
     description: finding.personClaims?.neutralDescription ?? shortened(text === undefined ? finding.claim
-      : `${text.title}. ${text.howMuchLine ?? text.howMuch}`, 160),
+      : `${grade}${text.title}. ${text.howMuchLine ?? text.howMuch}`, 160),
     body,
   });
 }

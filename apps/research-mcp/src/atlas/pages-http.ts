@@ -1903,7 +1903,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const parsed = atlasSearchQuery(query.get("q"));
         try {
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
-          const index = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!,false,options.readerPages === true));
+          const index = parsed.query === null ? null : await searchIndex.get(() => loadAtlasSearchIndex(source!,false,options.readerPages === true,options.readerPages === true));
           const results = parsed.query === null || index === null ? null : searchAtlasIndex(index,
             {search:parsed.query,page:searchPage(query)});
           const page = checked({ status: 200, html: renderAtlasSearch(readerLayout({ ...parsed, results }),
@@ -1961,7 +1961,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         if (route.kind === "sitemap") {
           // Owner answer 224a: only reviewed findings and the pages that hold them, kept like a page.
           const sitemap = await cache.get(pathname, async () => ({ status: 200,
-            html: renderAtlasSitemap(await loadAtlasSitemap(source)) }));
+            html: renderAtlasSitemap(await loadAtlasSitemap(source, options.readerPages === true)) }));
           write(response, 200, "application/xml; charset=utf-8", sitemap.html);
           return true;
         }

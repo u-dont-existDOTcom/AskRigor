@@ -883,6 +883,7 @@ describe("W76 point 3: optional certainty object", () => {
     const html = page(finding({ certainty, reader: scoped }));
     const question = `How sure are we that ${scope}? <strong>${grade}</strong>`;
     expect(html).toContain(question);
+    expect(html).toContain(`name="description" content="${grade} certainty that ${scope}.`);
     expect(html.indexOf(question)).toBeGreaterThan(html.indexOf(READER_WITH_STUDIES.howMuchLine!));
     expect(html).not.toMatch(/<span class="cue /u);
     expect(html.match(new RegExp(`<strong>${grade}</strong>`, "gu"))).toHaveLength(1);

@@ -267,6 +267,11 @@ function plainPersonReading(view: PersonClaimView): boolean {
  * or the reading is current and entirely plain. The renderers then read finding.reader wherever they list or show a
  * finding. Nothing else in the model changes.
  */
+function visibleReaderText(finding: ShownFinding): AtlasReaderText | undefined {
+  return !finding.readerSummaryTakenOff && (finding.personClaims === undefined || plainPersonReading(finding.personClaims))
+    ? atlasReaderText(finding) : undefined;
+}
+
 export function withReaderTexts<T>(model: T): T {
   const walk = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(walk);
@@ -278,10 +283,8 @@ export function withReaderTexts<T>(model: T): T {
       // Re-walking a model must not preserve a reader text whose binding no longer matches (or a person mark).
       delete object.reader;
       const finding = object as unknown as ShownFinding;
-      if (!finding.readerSummaryTakenOff && (finding.personClaims === undefined || plainPersonReading(finding.personClaims))) {
-        const reader = atlasReaderText(finding);
-        if (reader !== undefined) object.reader = reader;
-      }
+      const reader = visibleReaderText(finding);
+      if (reader !== undefined) object.reader = reader;
     }
     return object;
   };
@@ -1194,7 +1197,7 @@ async function loadAtlasTopicFamily(source: AtlasPageSource, family: AtlasTopicF
     const seen = new Set<string>();
     for await (const finding of allShown(reads)) {
       if (seen.has(finding.publicationNumber)) continue;
-      const texts = foldAtlasSearchTexts(searchTextsOf(finding));
+      const texts = foldAtlasSearchTexts(searchTextsOf(finding, includeReaderText));
       if (!inTopicFamily(texts, family)) continue;
       seen.add(finding.publicationNumber);
       const section = family.sections.find((candidate) => candidate.key !== "general" &&
@@ -1300,7 +1303,7 @@ export interface AtlasSitemapEntry {
  * are kept out of search engines, so their pages carry noindex and are never listed here. The topics index, which shows
  * no finding's text, is always listed.
  */
-export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSitemapEntry[]> {
+export async function loadAtlasSitemap(source: AtlasPageSource, readerPages = false): Promise<AtlasSitemapEntry[]> {
   const { entries, personOn } = await source.read(async (reads) => {
     const reviewed: Array<ShownFinding & { status: Exclude<ShownStatus, { kind: "unreviewed" }> }> = [];
     // Atlas Release B: a page kept out of search engines for a claim about a person is never listed, nor a topic page
@@ -1327,20 +1330,24 @@ export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSi
           .map((finding) => finding.publicationNumber))) if (noindexNumbers.has(siblingNumber)) siblingOut.add(publicationNumber);
       }
     }
-    const newest = once.reduce((day, { status }) => status.checkedOn > day ? status.checkedOn : day, "");
+    const modifiedOn = (finding: typeof once[number]) => {
+      const written = readerPages ? visibleReaderText(finding)?.written : undefined;
+      return written !== undefined && written > finding.status.checkedOn ? written : finding.status.checkedOn;
+    };
+    const newest = once.reduce((day, finding) => modifiedOn(finding) > day ? modifiedOn(finding) : day, "");
     entries.push({ path: "/atlas", lastModified: newest }, { path: "/atlas/changes", lastModified: newest });
     const topics = new Map<string, string>();
     for (const finding of once) {
       if (finding.topic === null) continue;
       const day = topics.get(finding.topic.key) ?? "";
-      if (finding.status.checkedOn > day) topics.set(finding.topic.key, finding.status.checkedOn);
+      if (modifiedOn(finding) > day) topics.set(finding.topic.key, modifiedOn(finding));
     }
     for (const [key, day] of [...topics].sort(([left], [right]) => left.localeCompare(right))) {
       if (!outOfSearch.has(key)) entries.push({ path: `/atlas/topics/${key}`, lastModified: day });
     }
     for (const finding of once.sort((left, right) => numberOf(left.publicationNumber) - numberOf(right.publicationNumber))) {
       if (siblingOut.has(finding.publicationNumber)) continue;
-      entries.push({ path: `/atlas/findings/${finding.publicationNumber}`, lastModified: finding.status.checkedOn });
+      entries.push({ path: `/atlas/findings/${finding.publicationNumber}`, lastModified: modifiedOn(finding) });
     }
     return { entries, personOn };
   });
@@ -1508,20 +1515,22 @@ export async function loadAtlasChallenges(source: AtlasPageSource, options: { be
  * What search reads of a finding: the text its page shows, part by part. Never a label the pages add (kind, direction,
  * certainty), a vote or a comment, or a card's or version's text the pages leave out.
  */
-export function searchTextsOf(finding: ShownFinding): AtlasSearchText[] {
+export function searchTextsOf(finding: ShownFinding, includeReaderText = false): AtlasSearchText[] {
+  const text = includeReaderText ? visibleReaderText(finding) : undefined;
   const parts: Array<[AtlasSearchField, ReadonlyArray<string | null | undefined>]> = [
-    ["wording", [finding.claim]],
-    ["question", [finding.question]],
+    ["wording", [finding.claim, text?.title, text?.howMuchLine, text?.howMuch, text?.sureOf, text?.howSureWhy, text?.means]],
+    ["question", [finding.question, text?.question]],
     ["usual_answer", [finding.usualAnswer]],
-    ["applies_to", [finding.appliesTo]],
+    ["applies_to", [finding.appliesTo, text?.who]],
     ["subject", [finding.subject]],
     ["topic", [finding.topic?.label]],
     ["why_not_usual", [finding.whyNotUsual]],
-    ["what_would_change_it", [finding.whatWouldChangeIt]],
+    ["what_would_change_it", [finding.whatWouldChangeIt, text?.wouldChange]],
     ["numbers", finding.numbers.flatMap((entry) => [entry.outcome, entry.followUp, entry.option, entry.comparator])],
     // Owner answer 252a: the research behind it and what people report, as the page shows them.
-    ["research", finding.research.flatMap(({ lines }) => lines.flatMap(({ sentence, conclusion, against }) =>
-      [sentence, conclusion, against]))],
+    ["research", [...finding.research.flatMap(({ lines }) => lines.flatMap(({ sentence, conclusion, against }) =>
+      [sentence, conclusion, against])), text?.studied, text?.studies?.scale,
+      ...(text?.studies?.rows.flatMap(row => [row.name, row.where, ...row.results.map(result => result.group)]) ?? [])]],
     ["people", finding.forumSignal === null ? []
       : [...finding.forumSignal.communities, finding.forumSignal.mechanism, finding.forumSignal.studiesMeasured]],
     ["searches", finding.searches.map(({ query }) => query)],
@@ -1558,13 +1567,13 @@ export interface AtlasSearchIndex {
   bytes: number;
 }
 
-export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false, includeTags = false): Promise<AtlasSearchIndex> {
+export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false, includeTags = false, includeReaderText = false): Promise<AtlasSearchIndex> {
   try { return await source.read(async (reads) => {
     const entries: AtlasSearchIndex["entries"] = [];
     let bytes = 0;
     const tags = includeTags ? await projectedTopicTags(reads) : undefined;
     for await (const finding of allShown(reads, undefined, includeKept)) {
-      const texts = foldAtlasSearchTexts(searchTextsOf(finding));
+      const texts = foldAtlasSearchTexts(searchTextsOf(finding, includeReaderText));
       bytes += 1_024 + texts.reduce((sum, { text }) => sum + 4 * text.length, 0);
       const tagNames = visibleTagsFor(finding,tags)?.flatMap(namesOf);
       entries.push({ finding, texts, ...(tagNames?.length ? {tagNames} : {}) });
@@ -1574,7 +1583,7 @@ export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept 
   }); } catch (error) {
     // An optional projection failure can abort its SQL snapshot. Retry ordinary search in a new snapshot.
     if (!includeTags) throw error;
-    return await loadAtlasSearchIndex(source,includeKept,false);
+    return await loadAtlasSearchIndex(source,includeKept,false,includeReaderText);
   }
 }
 
@@ -1662,7 +1671,7 @@ export async function loadAtlasTopics(source: AtlasPageSource): Promise<AtlasTop
           }
         }
       }
-      const texts = foldAtlasSearchTexts(searchTextsOf(finding));
+      const texts = foldAtlasSearchTexts(searchTextsOf(finding, includeReaderText));
       for (const family of ATLAS_TOPIC_FAMILIES) {
         if (inTopicFamily(texts, family)) familyCounts.set(family.key, (familyCounts.get(family.key) ?? 0) + 1);
       }

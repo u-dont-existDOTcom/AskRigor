@@ -58,7 +58,8 @@ import { challengeMarker } from "../apps/research-mcp/src/atlas/challenge-review
 import {
   CHALLENGES_PATH, KEPT_FOR_RESEARCH_LINE, QUICK_ANSWER_MISSES_IT, SHOWN_AS_A_CHALLENGE, renderAtlasFinding
 } from "../apps/research-mcp/src/atlas/pages.js";
-import { loadAtlasChallenges, loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasChallenges, loadAtlasFinding, loadAtlasSitemap } from "../apps/research-mcp/src/atlas/page-data.js";
+import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { atlasPagesEnabledFromEnv, atlasShowSavedFindingsFromEnv } from "../apps/research-mcp/src/config.js";
 import {
   findingsCardDigest,
@@ -949,6 +950,24 @@ describe("search engines and the AI label (owner answer 224a)", () => {
     for (const path of ["/atlas", "/atlas/map", "/atlas/findings"]) {
       expect((await text(fresh, path)).body, path).toContain(NOINDEX);
     }
+  });
+
+  it("includes the written date only for a visible evidence-bound reader summary", async () => {
+    const { source, shown } = await fixture();
+    const finding = (await loadAtlasFinding(source, shown.edited))!.finding;
+    const catalog = ATLAS_READER_TEXTS as Record<string, AtlasReaderText>;
+    const previous = catalog[shown.edited];
+    catalog[shown.edited] = { findingDigest: readerFindingDigest(finding), evidenceDigest: readerEvidenceDigest(finding),
+      title: "An invented result", question: "What happened?", howMuch: "It was uncertain.", howSureWhy: "A small trial.",
+      who: "Adults.", studied: "An invented study.", means: "A tentative result.", wouldChange: "A bigger trial.",
+      numbersFrom: ["doi:10.5555/invented"], written: "2026-12-25", checkedBy: "Fixture." };
+    try {
+      const path = "/atlas/findings/" + shown.edited;
+      expect((await loadAtlasSitemap(source, true)).find(x => x.path === path)?.lastModified).toBe("2026-12-25");
+      expect((await loadAtlasSitemap(source, false)).find(x => x.path === path)?.lastModified).not.toBe("2026-12-25");
+      delete catalog[shown.edited]!.evidenceDigest;
+      expect((await loadAtlasSitemap(source, true)).find(x => x.path === path)?.lastModified).not.toBe("2026-12-25");
+    } finally { if (previous === undefined) delete catalog[shown.edited]; else catalog[shown.edited] = previous; }
   });
 
   it("list in the sitemap only reviewed findings and the pages that hold them", async () => {
