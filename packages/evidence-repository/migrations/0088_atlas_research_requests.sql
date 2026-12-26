@@ -129,6 +129,18 @@ AS $fn$
 DECLARE n bigint; c bigint; existing bigint; published boolean;
 BEGIN
   IF actor IS NULL OR actor !~ '^[0-9a-f]{64}$' THEN RETURN '{"ok":false}'::jsonb; END IF;
+  -- Account confirmation needs only existence, including rows not visible in the public directory.
+  IF operation='has_data' THEN
+    RETURN jsonb_build_object('ok',true,'hasData',
+      EXISTS (SELECT 1 FROM atlas_research_requests WHERE author_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_votes WHERE participant_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_comments WHERE participant_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_flags WHERE participant_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_progress WHERE participant_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_progress_flags WHERE participant_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_offers WHERE actor_key=actor)
+      OR EXISTS (SELECT 1 FROM atlas_research_request_submissions WHERE actor_key=actor));
+  END IF;
   PERFORM pg_advisory_xact_lock(hashtextextended('atlas-research-requests:' || actor,0));
   IF operation='forget' THEN
     DELETE FROM atlas_research_request_offers WHERE actor_key=actor;

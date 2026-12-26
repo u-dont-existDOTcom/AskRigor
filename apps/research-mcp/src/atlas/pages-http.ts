@@ -1373,6 +1373,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     writeRenderedPage(response, page, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
   };
 
+  // An unreadable store is not evidence that there are no request contributions to erase.
+  const hasRequestData = async (participantKey: string): Promise<boolean> =>
+    options.requestStore === undefined ? options.requestsPlugin === true
+      : options.requestStore.hasStored(participantKey).catch(() => true);
+
   const accountRoute = async (request: IncomingMessage, response: ServerResponse, runtime: AtlasParticipationRuntime,
     now: Date) => {
     const { session, clear } = await currentSession(request, runtime, now, "read-as-signed-out");
@@ -1435,7 +1440,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const rendered = renderAtlasAccount({
       ...(preferences===undefined?{}:{preferences}),
-      ...(options.requestsPlugin ? { researchRequests: true } : {}),
+      ...(session !== undefined && await hasRequestData(session.participantKey) ? { researchRequests: true } : {}),
       readings,
       // Never announce a preference save/clear if the reload cannot read the corresponding state.
       reader: preferenceNotice?.startsWith("preferences-") && !preferencesReadback ? {...reader,notice:null} : reader,
@@ -2023,7 +2028,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         case "forget": {
           if (form.get("confirm") !== "yes") {
-            await message(response, 422, "Nothing was deleted", "Confirm that you want to delete your votes, comments and reports.", back);
+            await message(response, 422, "Nothing was deleted", await hasRequestData(key)
+              ? "Confirm that you want to delete your votes, comments, reports, research requests, their comments and progress reports."
+              : "Confirm that you want to delete your votes, comments and reports.", back);
             return;
           }
           const choices = form.getAll("includeResearchRecord");

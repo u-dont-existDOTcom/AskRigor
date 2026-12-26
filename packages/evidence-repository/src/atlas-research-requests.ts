@@ -28,6 +28,7 @@ export interface AtlasResearchRequestView {
 }
 export type AtlasResearchRequestOperation = "offer"|"submit"|"vote"|"unvote"|"comment"|"delete"|"flag"|"withdraw"|"forget"|"progress"|"delete_progress"|"flag_progress";
 export interface AtlasResearchRequestStore {
+  hasStored(actor: string): Promise<boolean>;
   read(actor: string | null, target: string | null, category: string | null, newest: boolean, offset: number): Promise<AtlasResearchRequestView[]>;
   write(actor: string, operation: AtlasResearchRequestOperation, target: string | null, value?: Record<string, unknown>):
     Promise<{ok: boolean; id?: string; duplicate?: boolean}>;
@@ -58,6 +59,13 @@ export class PostgresAtlasResearchRequestStore implements AtlasResearchRequestSt
     const {rows} = await this.pool.query<{value: AtlasResearchRequestView[]}>(
       "SELECT " + this.schema + ".read_atlas_research_requests($1,$2,$3,$4,$5) AS value",[actor,target,category,newest,offset]);
     return rows[0]!.value;
+  }
+  async hasStored(actor: string): Promise<boolean> {
+    const {rows} = await this.pool.query<{value: {ok: boolean; hasData?: boolean}}>(
+      "SELECT " + this.schema + ".write_atlas_research_request($1,'has_data',NULL,'{}'::jsonb) AS value", [actor]);
+    const result = rows[0]?.value;
+    if (!result?.ok || typeof result.hasData !== "boolean") throw new Error("REQUEST_DATA_UNAVAILABLE");
+    return result.hasData;
   }
   async write(actor: string, operation: AtlasResearchRequestOperation, target: string | null, value: Record<string, unknown> = {}) {
     const {rows} = await this.pool.query<{value: {ok:boolean;id?:string;duplicate?:boolean}}>(
