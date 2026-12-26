@@ -313,6 +313,7 @@ export function forTextClients<Input, Extra>(
   tool: string,
   execute: (input: Input, extra?: Extra) => Promise<CallToolResult>,
   recording?: CallRecordingOptions,
+  acceptsGuidanceOnly = true,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
   return async (input, extra) => guidanceScope.run(new Set(), async () =>
