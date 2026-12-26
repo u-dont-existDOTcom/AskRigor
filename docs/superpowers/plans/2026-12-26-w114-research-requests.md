@@ -1,0 +1,34 @@
+# W114: checked research proposals on the accepted build
+
+Base: #830 at eed8926ac148b2f809e7b0697515bcc9d72e9062. Bring over the owner-approved feature of #623 at 09086bd38, not its old surroundings. Separate disabled-by-default setting; no public tool-list changes, provider calls, release, or new packages.
+
+## Plan (before implementation)
+
+- **Consent choices — changed:** current free/paid notice, recording and saved-findings choices remain untouched; an exact, explicit, separate yes for the public proposal, never inferred from any account setting.
+- **Privacy page — changed:** current notice is authoritative; leave its bytes alone while off, list the enabling update and all new data in the release handoff.
+- **Account deletion — changed:** current Atlas forget flow has a separate research-record choice; remove proposal/participation data independently of that choice and even with requests off. Preserve current revoke/record semantics.
+- **Account rate limits — changed:** base MCP limiter now counts signed-in accounts; use existing Atlas form buckets plus a bounded durable proposal cap and exact duplicate/replay check.
+- **Research record — changed:** private record follows existing preferences; do not use it as a public proposal or suggest that withdrawal deletes a recorded call.
+- **Saved findings — changed:** separate from the request; no dependency on the save switch or publication of a card, and don't offer while more research is required.
+- **Atlas person check — changed:** current reading/sentence marks cover findings, not arbitrary request text. Queue every new proposal, comment and progress report privately for owner reading of the exact copy before publication; refuse public display of pending text; no new automated reader/spend. Named people/companies are considered in that reading, not guessed by a word list. Owner may reject or remove; edits return to reading. Public lookup does not include request text.
+- **Page helpers — changed:** current route/context, escaping, shell, session, origin, CSRF, limits and owner check win. Keep curated page exactly as today when off.
+
+Migration 0049 is already claimed by reviewed duplicates and the loader executes SQL in a fixed list through 0086 (including installed SQL on each run); use **0088_atlas_research_requests** after 0086, leaving 0087 to #834. Verify empty and already-current schemas and repeated migration, exact access/review grants, no private table access, on hosted PostgreSQL.
+
+| Item | Public after reading | Private/owner | Take back / account forget |
+|---|---|---|---|
+| Proposal | Exact approved question, rationale, gap, design, limitations, study refs, bounded declared searches/dates | Pending exact copy; derived participant ownership, replay/offer digests only | Proposer/owner remove whole proposal and discussion; forget removes it |
+| Who sent it | Anonymous | Derived key for ownership, never shown; no account email/name | Forget deletes the key's contributions |
+| Votes | Totals (priority, not evidence) | Own vote; derived keys, owner moderation | Change/remove own; forget removes vote |
+| Comments | Anonymous exact read text and date | Pending text owner-only, ownership, flags | Author/owner delete; forget deletes |
+| Progress | Anonymous status, exact read details, optional public study reference, date; not verified/resolution | Pending text owner-only, ownership, flags | Author/owner remove; edits need reading; forget deletes |
+| Removal | No removed/pending text; other published proposals unchanged | Only necessary ownership and moderation data under feature retention | Forget leaves no proposal/participation row of that key; external copies and separately opted-in call records may remain |
+
+Abuse: cap submissions by account and existing transport limit; exact canonical title/digest and receipt replay guard, including withdrawn receipt; offer only after a passing finished check and genuine checked gap, one short final-answer sentence once per account/question, no automatic submission; require exact copy and explicit consent declaration, never claim server observes chat assent. Treat all submitted text as data (escaped HTML, never included in Atlas AI lookup); no review or publish by text instruction. Test named-person comment, deletion, on/off/on, high volume, repeat, unconfirmed/altered submission, injection and privacy/role boundaries.
+
+## Steps
+
+1. Port persistence and exact grants, private review/limits/offer guard; hosted disposable checks.
+2. Adapt finalization/account path and deletion to the current build; no tool-list changes.
+3. Port pages with review queue, read-only removal and fixed off behavior; enumerate public wording.
+4. Attack and verify exact head; record release obligations, open limits and DONE.
