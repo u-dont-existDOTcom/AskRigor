@@ -786,7 +786,9 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<rect class="bar-fill" x="0" y="0" width="3" height="8"/>');
     expect(html).toContain('<rect class="bar-fill" x="0" y="0" width="2" height="8"/>');
     expect(html).toContain("1 more in 100 with zentarine (range");
-    expect(html).toContain("its range includes no difference");
+    expect(html).toContain("No number needed to treat or harm is shown, because the range runs from ");
+    expect(html).toContain("out of 100 and so includes no difference.");
+    expect(html).toContain('class="bar-name">Estimated difference</span>');
     expect(html).toContain('<details class="fold" id="numbers-detail">\n<summary><h3>The counts, and how the range is worked out</h3></summary>');
   });
 
