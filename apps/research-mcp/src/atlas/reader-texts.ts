@@ -197,6 +197,13 @@ function moreProblems(more: unknown): string[] {
   return problems;
 }
 
+/** All authored fold strings for readers of the whole public summary. Labels are reportable/searchable,
+ * but only the prose sentences can supply a chart's required number. Safe on invalid entries during validation. */
+export function readerMoreStrings(text: AtlasReaderText, includeLabels = true): string[] {
+  return (Array.isArray(text.more) ? text.more : []).flatMap(entry =>
+    (includeLabels ? [entry?.under, entry?.text] : [entry?.text]).filter((part): part is string => typeof part === "string"));
+}
+
 /** A number as the text check reads it: its absolute value, with no sign or thousands separator. */
 const numberWords = (value: number) => String(Math.abs(value));
 
@@ -317,7 +324,7 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
     }
   }
   const sentenceNumbers = new Set([text.title, text.howMuch, text.howSureWhy, text.who, text.studied, text.means,
-    text.wouldChange].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
+    text.wouldChange, ...readerMoreStrings(text, false)].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
   if (!Array.isArray(text.numbersFrom) || text.numbersFrom.length === 0 || text.numbersFrom.length > limits.numbersFrom) {
     problems.push(`numbersFrom: 1 to ${limits.numbersFrom} identifiers`);
   } else {
@@ -1715,7 +1722,7 @@ export function readerSummarySentences(publicationNumber: string, text: AtlasRea
   if (text.held !== undefined) return [];
   const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
   const fields = [text.title, text.question, text.howMuchLine, text.howMuch, text.sureOf, text.howSureWhy,
-    text.who, text.studied, text.means, text.wouldChange, text.studies?.scale,
+    text.who, text.studied, text.means, ...readerMoreStrings(text), text.wouldChange, text.studies?.scale,
     ...(text.studies?.rows.flatMap(row => [row.name, row.where, ...row.results.map(result => result.group)]) ?? [])];
   const sentences = new Map<string, string>();
   for (const field of fields) {
@@ -1731,9 +1738,10 @@ export function readerSummarySentences(publicationNumber: string, text: AtlasRea
 }
 
 /** Every number a reader text's sentences give, as the exact checks read numbers: digits only, no separators. */
-export function readerTextNumbers(text: AtlasReaderText): ReadonlySet<string> {
+export function readerTextNumbers(text: AtlasReaderText, includeFolded = true): ReadonlySet<string> {
   return new Set([text.title, text.howMuch, text.howMuchLine, text.howSureWhy, text.who, text.studied, text.means,
-    text.wouldChange].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
+    ...(includeFolded || text.more === undefined ? [text.wouldChange] : []),
+    ...(includeFolded ? readerMoreStrings(text, false) : [])].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
 }
 
 export type ReaderFinding = Pick<ShownFinding, "publicationNumber" | "claim" | "certainty" | "sources" | "question" | "appliesTo" | "numbers" | "research">;
@@ -1748,12 +1756,17 @@ export function readerFindingDigest(finding: Pick<ReaderFinding, "claim" | "cert
 
 /** Exact public projection the summary rests on; include each number's group identity, counts, follow-up,
  * direction, harm flag and source identity. Preserve row order; source identifier order alone is immaterial. */
-export function readerEvidenceDigest(finding: ReaderFinding): string {
+export function readerEvidenceDigest(finding: ReaderFinding, text?: AtlasReaderText): string {
   const numbers = finding.numbers.map(n => [n.outcome, n.option, n.optionEvents, n.optionTotal,
     n.comparator, n.comparatorEvents, n.comparatorTotal, n.followUp, n.better, n.harmsNoneFound,
     n.source === null ? null : n.source.identifiers.map(i => `${i.scheme}:${i.value}`).sort()]);
-  return createHash("sha256").update(JSON.stringify(["atlas-reader-evidence-v2", readerFindingDigest(finding),
+  const evidence = createHash("sha256").update(JSON.stringify(["atlas-reader-evidence-v2", readerFindingDigest(finding),
     finding.appliesTo, finding.question, numbers]), "utf8").digest("hex");
+  // Old readers can only validate v2, so a bound folded summary cannot silently lose a layer on rollback.
+  // The summary key covers its ordered words, including both fold fields, and omits reviewer metadata.
+  return text?.more === undefined ? evidence : createHash("sha256").update(JSON.stringify([
+    "atlas-reader-evidence-v3-fold", evidence, readerSummaryKey(finding.publicationNumber, text), text.numbersFrom,
+  ]), "utf8").digest("hex");
 }
 
 /** Check the recorded source lifecycle, including canonical sources without a retained quote or reading. */
@@ -1785,7 +1798,7 @@ export function atlasReaderText(finding: ReaderFinding): AtlasReaderText | undef
   const text = Object.hasOwn(ATLAS_READER_TEXTS, publicationNumber) ? ATLAS_READER_TEXTS[publicationNumber] : undefined;
   if (text === undefined || text.held !== undefined) return undefined;
   if (text.findingDigest === undefined || text.findingDigest !== readerFindingDigest(finding) ||
-      text.evidenceDigest === undefined || text.evidenceDigest !== readerEvidenceDigest(finding)) {
+      text.evidenceDigest === undefined || text.evidenceDigest !== readerEvidenceDigest(finding, text)) {
     if (!reportedUnbound.has(publicationNumber)) {
       reportedUnbound.add(publicationNumber);
       console.warn(`Atlas reader text unbound or changed: ${publicationNumber}`);

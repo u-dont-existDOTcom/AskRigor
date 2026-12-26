@@ -1736,7 +1736,7 @@ const firmGrade = (certainty: ShownFinding["certainty"]) => certainty === "moder
 function peoplePicture(finding: ShownFinding): SafeHtml | "" {
   const entry = finding.numbers[0];
   if (entry === undefined || !firmGrade(finding.certainty)) return "";
-  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader)) return "";
+  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader, false)) return "";
   const [option, comparator] = binaryGroups({
     option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
     comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
@@ -2042,8 +2042,8 @@ ${nntLine(entry, option.name, comparator.name, range.clear, firmGrade(certainty)
  * over a set time), so they are drawn up front only when the words agree, and otherwise shown folded, said to be the
  * record's.
  */
-function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText): boolean {
-  const given = readerTextNumbers(text);
+function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText, includeFolded = true): boolean {
+  const given = readerTextNumbers(text, includeFolded);
   const has = (value: number) => given.has(String(value));
   const share = (events: number, total: number) =>
     given.has(outOf100(events / total)) || has(Math.round((100 * events) / total));
