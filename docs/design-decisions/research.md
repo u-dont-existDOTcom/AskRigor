@@ -98,6 +98,26 @@ Not done: a causes-first discovery lane (458 4a: no gain in tests, and it used u
 Why: the owner's 1 December 2026 request was to add the previously collected fourteen rules where absent and look for further everyday logic errors. Ten were substantively covered. Universal 20.5.47 clarifies current authoritative task/artifact state, prerequisite timing and downstream feasibility, unchanged acceptance meaning, and factual/ranking stability under irrelevant framing changes. A further comparison report sharpens the existing comparison rule: its basis and direction must agree with the values, table, prose and recommendation; a different overall criterion must be explicit. Correcting a mistaken criterion or conclusion remains allowed, with the change explained.\
 Not done: a new parallel policy module, an HRP change, a seventh blocking final check, additional paid inference, or a claim that written rules establish reliable model behavior. Deterministic checks cover source preservation and delivery; the paired behavior cases are synthetic and unexecuted. · Decided: 1 Dec 2026 (owner request); implementation and release evidence: `docs/superpowers/plans/2026-12-01-ordinary-logic-rules.md` and `docs/audits/2026-12-01-ordinary-logic-coverage.md`.
 
+<a id="research-coverage"></a>
+
+**Carry research coverage from the plan into the final check.**\
+Why: historical routes, regional products and principal specialist communities can change the answer. Give each relevant search its own task and keep unfinished searches visible beside the claims they leave open. The final check recognizes a signed plan receipt for the same account and question and asks for the coverage declaration if it is missing. It uses the same community-name matching as the rest of the final check.\
+Not done: a blocking check or a code judgment about the relevance of a source, an exposure or a search. · Decided: 1 Dec 2026 (owner answer 449).
+
+Response-size limit (draft review, 23 December): The optional registration coverage prompt can be omitted without a notice when the full prompt would displace HRP's core or held material. Even a notice takes room at the boundary; the task schema still describes the coverage input, and the registration does not claim the prompt was delivered. The exact synthetic ChatGPT fixture retains the core but lacks that prompt at target lengths 516–745 characters; it fits at 515, and the core is deferred at 746. These bounds depend on the entire response, not the target alone. This is the retained draft behavior, not a new owner decision. On an accepted research menu with a signed coverage plan, the result instructions instead stay with the plan; if the core no longer fits beside them, the plan result asks the caller to load it.
+
+<a id="written-review-counts"></a>
+
+**Use consistent written-review counts and put directly applicable evidence beside the result.**\
+Why: star ratings have their own count. A declared written-review count must agree with the number shown and how reviews were chosen before the answer can use it. Rare experiences can have a question-specific reading target and an explanation of any shortfall. In the claim-level trial, the person's AI puts the setting and comparison beside each result that could change the answer, says what applies, and gives a comparable untreated baseline for any suggested chance explanation or says the rate is unknown.\
+Not done: an AskRigor model call or a blocking check. The claim-level trial starts off and is available only to development accounts through `ASKRIGOR_EVIDENCE_MATCH` in `dev` or `trial` mode. · Decided: 1 Dec 2026 (owner answer 449).
+
+<a id="atlas-quick-answer-comparison"></a>
+
+**Keep a trace of the real Atlas quick-answer comparison.**\
+Why: the exact problem-only question and the answer from a fresh AI let an independent reviewer see what was already covered. The private record holds what each claim adds or corrects and the matching passage where there is one. It records an unavailable baseline when the real answer is missing.\
+Not done: a change to the Atlas novelty judgment or publication decision. · Decided: 1 Dec 2026 (owner answer 449).
+
 <a id="publication-integrity-screen"></a>
 
 **A retraction, withdrawal, expression of concern or correction triggers a claim-specific integrity audit; its label neither disproves the paper nor vindicates an author's rebuttal.**\

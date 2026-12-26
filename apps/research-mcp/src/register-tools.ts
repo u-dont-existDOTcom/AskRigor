@@ -169,6 +169,7 @@ import {
   healthDeclarationModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
+  evidenceMatchModeFromEnv,
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
   decisionMapModeFromEnv,
@@ -2718,6 +2719,8 @@ function defineResearchOperations(
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
       // switch: closing-comparison
       closingComparison: (accountKey, devAccount) => switchHoldsFor(options, "closingComparison", accountKey, devAccount),
+      // switch: evidence-match
+      evidenceMatch: (accountKey, devAccount) => switchHoldsFor(options, "evidenceMatch", accountKey, devAccount),
       // A dev account can set a test window for the research switches.
       researchTrial: () => ({ modes: researchSwitchModes(), windows: options.researchTrialWindows ?? researchTrialWindows }),
       // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
@@ -3272,18 +3275,22 @@ function defineResearchOperations(
     },
     async (rawInput, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, evidence-match, same-depth, health-declaration
+      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      // switch: evidence-match
+      const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
       // ordinary check answers it as any unknown later input (review finding 7, 12 Dec 2026).
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
-        senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
+        senseCheckHoldsFor(devResearcher);
       const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
-      const parsed = parseFinalizeResearchInput(input);
+      const parsed = parseFinalizeResearchInput(input, { evidenceMatch });
       const checkedInput = parsed.success ? parsed.data : undefined;
       const secret = researchReceiptSecretFromEnv();
       const redditLinks = (checkedInput?.community_searches ?? []).filter(({ platform }) => platform === "reddit")
@@ -3297,9 +3304,8 @@ function defineResearchOperations(
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
       // Nov 2026, finding 3, and its sixth review, finding 1).
       const ledgerMemory = options.findingsLedgerMemory ?? findingsLedgerMemory;
-      const ledgerKey = findingsLedgerFor(options, () => researcher !== undefined &&
-        // switch: findings-ledger
-        isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) && secret !== undefined &&
+      // switch: findings-ledger
+      const ledgerKey = findingsLedgerFor(options, () => devResearcher) && secret !== undefined &&
         checkedInput !== undefined ? findingsLedgerMemoryKey(secret, researcher?.accountKey, checkedInput.research_target)
         : undefined;
       // Codex's review of 17 Nov 2026, finding 7: the notes this tool gives after the check's own passes are findings of
@@ -3319,8 +3325,6 @@ function defineResearchOperations(
       // account: the server makes none for the call, and the rule checks run as always. Read from the raw call on its
       // own, as findings_save is.
       const aiReadings = aiReadingsMarker(input);
-      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W13, ASKRIGOR_OWN_AI_PLANNER dev only: a dev account's final check leaves the three AI readings to the app that
       // sends the call, so AskRigor's own review, second reading and meaning judge do not run for
       // it. Not on the Gemini route, which has no later inputs to declare readings with: there the check is as before.
@@ -3384,6 +3388,7 @@ function defineResearchOperations(
           ? { legacyMalformedInput: true } : {}),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
+        evidenceMatch,
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),
         ...(options.runningVersions === undefined ? {} : { runningVersions: options.runningVersions }),
@@ -3398,6 +3403,8 @@ function defineResearchOperations(
         ...(plainGuidance ? { plainGuidance: true } : {}),
         ...(ledgerKey === undefined ? {} : { findingsLedger: { account: researcher?.accountKey, deferred: true } }),
         ...(redditLinks.length === 0 ? {} : { redditThreads: await lookupRedditThreads(redditLinks) }),
+        ...(researcher === undefined || secret === undefined ? {}
+          : { researchCoverageAccount: plainAnswerAccountBinding(secret, researcher.accountKey) }),
         // Owner answer 190a: every active research account's plain answer, registered before research, is compared
         // with the answer, on the MCP connector only.
         ...(researcher !== undefined && secret !== undefined && options.mcpSurface !== "/mcp/gemini" &&
@@ -4268,13 +4275,14 @@ function researchSwitchModes(): ResearchSwitchModes {
     sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv() };
+    ownAiPlanner: ownAiPlannerModeFromEnv(),
+    evidenceMatch: evidenceMatchModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, health-declaration
   return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }

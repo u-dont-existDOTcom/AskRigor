@@ -76,7 +76,7 @@ describe("what registration hands over from AskRigor", () => {
     expect(at).toBe(3);
     expect(blocks[at + 1]).toBe(heldText(held));
     expect(blocks[at + 2]).toBe(FINALIZE_REMINDER);
-    expect(structured.next_step).toBe(`${framingNextStep(account.steering, undefined)} ${HELD_NEXT_STEP} Fill in menu_outline for your plan_research call.`);
+    expect(structured.next_step).toBe(`${framingNextStep(account.steering, undefined, false, false, true)} ${HELD_NEXT_STEP} Fill in menu_outline for your plan_research call.`);
     expect(verifyResearchReceipt(structured.research_receipt!, receiptOptions)).toMatchObject({ ok: true, kind: "plain_answer" });
   });
 
@@ -88,7 +88,7 @@ describe("what registration hands over from AskRigor", () => {
     const others = (await heldFor({ pointers: () => OWNER_POINTERS }, "How long do I boil an egg?"))!;
     expect(data(result).askrigor_holds).toEqual(others);
     expect(texts(result)[4]).toBe(heldText(others));
-    expect(data(result).next_step).toBe(`${framingNextStep(account.steering, undefined)} Fill in menu_outline for your plan_research call.`);
+    expect(data(result).next_step).toBe(`${framingNextStep(account.steering, undefined, false, false, true)} Fill in menu_outline for your plan_research call.`);
     expect(data(result).next_step).not.toContain(HELD_NEXT_STEP);
   });
 
@@ -98,13 +98,13 @@ describe("what registration hands over from AskRigor", () => {
     expect(result.isError).not.toBe(true);
     expect(data(result)).not.toHaveProperty("askrigor_holds");
     expect(texts(result)).toEqual([
-      framingGuidance(account.steering, undefined),
+      framingGuidance(account.steering, undefined, false, false, false),
       "Fill in menu_outline for your plan_research call.",
       expect.stringContaining("Plain answer registered: 1 claim, signed with the time."),
       `research_receipt: ${data(result).research_receipt}`,
       FINALIZE_REMINDER,
     ]);
-    expect(data(result).next_step).toBe(`${framingNextStep(account.steering, undefined)} Fill in menu_outline for your plan_research call.`);
+    expect(data(result).next_step).toBe(`${framingNextStep(account.steering, undefined, false, false, true)} Fill in menu_outline for your plan_research call.`);
     const empty = await fixture({ atlas: async () => [], pointers: () => [] });
     const withoutMatches = await empty.call({ action: "register_plain_answer", plainAnswer: PLAIN });
     expect(withoutMatches).toEqual(result);

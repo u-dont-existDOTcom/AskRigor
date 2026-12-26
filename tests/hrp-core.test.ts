@@ -500,6 +500,13 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
       const most = await at(fits);
       expect([data(most).hrp_core_status, data(most).hrp_core?.text, shown(most)]).toEqual(["here", CORE.text, 1]);
       expect(sizeOf(most, chatGpt)).toBeLessThanOrEqual(limit);
+      const coverage = "coverage {kind: historical_route or regional_product";
+      expect(JSON.stringify(await at(60))).toContain(coverage);
+      expect(JSON.stringify(most)).not.toContain(coverage);
+      expect(most.structuredContent!.askrigor_holds).toEqual(
+        (await (await handler({ askrigorHolds: { atlas: async () => findings(1, fits) },
+          hrpCoreFor: () => false }))(chatGpt)).structuredContent!.askrigor_holds);
+
       // A receipt's own length may differ by a character or two from one call to the next.
       expect(limit - sizeOf(most, chatGpt)).toBeLessThan(8);
       const next = await at(over);

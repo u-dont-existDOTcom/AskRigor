@@ -1,5 +1,5 @@
-// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
-// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions); where it holds,
+// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -161,12 +161,17 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
 });
 
 describe("with the switch off, nothing a model sees changes", () => {
-  it("gives every changed text exactly as main does", async () => {
+  it("keeps main’s exact wording plus the approved coverage instructions", async () => {
+    const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
+      "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
+    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
+      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text,
+    ]));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
     for (const value of [undefined, "", "off", "trial", "yes", "dev"]) {
       vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", value);
-      expect(await textCases(MODULES), String(value)).toEqual(MAIN);
+      expect(await textCases(MODULES), String(value)).toEqual(expected);
     }
   });
 
@@ -256,13 +261,24 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary.
-    for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
+    // Coverage is optional and never displaces the core; preserve the original 725 / 767 boundary.
+    for (const [targetLength, status] of [[369, "here"], [411, "here"], [515, "here"], [516, "here"], [725, "here"], [745, "here"], [746, "load_it"], [767, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
       expect(old.status).toBe(status);
       const plain = await registration("on", target);
       expect(plain.status).toBe(status);
+      expect(plain.nextStep).not.toContain("Add a task with coverage");
+      expect(plain.text.split("coverage {kind: historical_route or regional_product").length).toBeLessThanOrEqual(2);
+      // Adjacent measured boundaries for this synthetic registration: the optional guide
+      // fits through 515, is absent at 516–745 while the core remains, and the core moves
+      // to load_it at 746. Assert both response surfaces and both wording modes.
+      const coverage = "coverage {kind: historical_route or regional_product";
+      for (const result of [old, plain]) {
+        expect(result.nextStep).not.toContain(coverage);
+        if (targetLength <= 515 || targetLength >= 746) expect(result.text).toContain(coverage);
+        else expect(result.text).not.toContain(coverage);
+      }
       expect(plain.core).toEqual(old.core);
       expect(plain.claims).toEqual(old.claims);
       if (status === "here") {

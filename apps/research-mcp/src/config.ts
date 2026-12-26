@@ -532,6 +532,12 @@ export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK)
   return value?.trim() === "enabled";
 }
 
+/** Owner answer 449: claim-level review is limited to development accounts. */
+export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_MATCH): ResearchSwitchMode {
+  const mode = researchSwitchMode(value);
+  return mode === "on" ? "off" : mode;
+}
+
 /**
  * W48 table facts: ASKRIGOR_TABLE_FACTS, off (the default, and any other value), trial or dev (research-trial.ts). Where it
  * holds for the caller's account at acquisition, acquire_open_full_text reads the tables of a JATS or admitted HTML full

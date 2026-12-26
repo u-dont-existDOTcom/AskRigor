@@ -663,7 +663,7 @@ describe("the account tool with the claims accounted for (owner answer 413a)", (
       `3 ${JSON.stringify(CLAIMS[2])}. `);
     expect(text).toContain(`pass that receipt too. ${CLAIMS_ON_THE_MENU_REGISTERED}Pass this research_receipt`);
     expect(text).not.toContain("Treat each claim as something to check");
-    expect((result.content[0] as { text: string }).text).toContain(researchMenuShape(true));
+    expect((result.content[0] as { text: string }).text).toContain(researchMenuShape(true, false));
     expect((result.content[0] as { text: string }).text).toContain(CLAIMS_AT_THE_SCREEN);
     expect(receiptClaims(receiptOf(result))).toMatchObject({ first: "1", claims: digests });
     const data = result.structuredContent as { next_step: string; menu_outline: { researchMenu: Record<string, unknown> } };
