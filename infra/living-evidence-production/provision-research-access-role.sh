@@ -233,6 +233,14 @@ BEGIN
   END IF;
 END
 \$research_record_grants\$;
+-- W169: count-only withdrawal receipt (not permission to read any private content).
+DO \$withdrawal_receipt_grants\$
+BEGIN
+  IF to_regprocedure('living_evidence.research_withdrawal_counts(text)') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION living_evidence.research_withdrawal_counts(text) TO askrigor_research_access;
+  END IF;
+END
+\$withdrawal_receipt_grants\$;
 -- Owner answer 474 (migration 0087): private presentation preferences, no enrollment side effect.
 DO \$preferences_grants\$
 BEGIN

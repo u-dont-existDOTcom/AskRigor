@@ -317,7 +317,7 @@ describe("inspect's next step for an account whose research waits on the notice"
       client.callTool({ name: "manage_research_access", arguments: args });
     const warning = await call(first, { action: "revoke" });
     expect(warning.structuredContent).toMatchObject({ ok: false, error: {
-      message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
+      message: expect.stringContaining("If you have a saved research record, you can download it first at https://askrigor.com/atlas/account/research-record/all/download"),
     } });
     const words = textOf(warning);
     expect(words).toContain("Research record: AskRigor could not establish what would happen to it.");
