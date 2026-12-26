@@ -256,7 +256,10 @@ MCP when false. The research Actions and MCP use the same shared per-client toke
 bucket and 16-request concurrency pool, so the compatibility surface cannot
 double the public allowance. Both are the same transient provider-retrieval
 flow; full application request and response bodies are not logged or written to
-durable storage. Direct MCP continuation remains client-carried and stateless.
+durable storage. Current per-video MCP comment audits usually use a short handle
+pointing to the exact signed token, or the full token if the bounded memory store
+has no room; other MCP continuations remain client-carried unless separately
+documented.
 For `audit_youtube_video_community`, the Custom GPT Action stores the
 existing signed minimized continuation token in process memory and returns a
 37-character handle. The map expires entries after one hour without renewal,
