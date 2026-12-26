@@ -35,6 +35,26 @@ export const FAILED_SEARCHES_OPT_IN_DISCLOSURE = "Names in your searches are not
 export const KEEP_FAILED_SEARCHES_FIELD = "keep_failed_searches";
 export const FAILED_SEARCHES_CHOICE_NOT_SAVED =
   "Your checkbox choice for “keep my failed searches” was not saved. You can change it on your Atlas account page.";
+export const NOTICE_PREFERENCES_NOT_SAVED =
+  "Your optional choices could not be saved. Check them on your Atlas account page.";
+export const CONVERSATION_LEARNING_LABEL = "Help improve AskRigor using my follow-up questions";
+export const CONVERSATION_LEARNING_DISCLOSURE =
+  "On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, such as a missed comparison. " +
+  "Minimal (default) keeps category totals only. Balanced and Personalized also permit the name of an existing protocol rule (or no rule) and a reason chosen from a fixed list. " +
+  "No wording from your chat is sent in this contribution. The totals have no account link and cannot be removed later by account.";
+export const LEARNING_NOTICE_RESET = "A new notice ends any earlier yes to follow-up learning; you can turn it on again on your Atlas account page.";
+export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
+export const LEARNING_OFFER_FIELD = "learning_offer";
+export const LEARNING_OFFER_VERSION = "v2";
+
+/** Only the current form offers this choice. An accepted form without a tick records the choice as off.
+ * A legacy form never enables learning or changes a previously saved choice. */
+export function conversationLearningFromNoticeForm(form: URLSearchParams): boolean | undefined {
+  const offers = form.getAll(LEARNING_OFFER_FIELD);
+  if (offers.length !== 1 || offers[0] !== LEARNING_OFFER_VERSION) return undefined;
+  const values = form.getAll(CONVERSATION_LEARNING_FIELD);
+  return values.length === 1 && values[0] === "true";
+}
 
 export function keepFailedSearchesFromNoticeForm(form: URLSearchParams): boolean {
   const values = form.getAll(KEEP_FAILED_SEARCHES_FIELD);
@@ -59,12 +79,14 @@ function answerWithoutAsking(status: SignInNoticeStatus): TermsAnswer | undefine
 }
 
 /**
- * What is recorded for the account behind a verified subject, as an answer; "ask" when the notice is to be shown; not
- * recorded when the account store does not answer. Only reads.
+ * What is recorded for the account behind a verified subject. Ask when needed; every offered learning box starts unticked (owner answer 553a).
+ * Do not offer renewed consent to an account with an earlier learning choice. If the store fails, return "not recorded". Only reads.
  */
-export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string): Promise<TermsAnswer | "ask"> {
+export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string, learningAvailable = false): Promise<TermsAnswer | "ask" | "ask_learning_off"> {
   try {
-    return answerWithoutAsking(await access.signInNoticeStatus(subject)) ?? "ask";
+    if (!learningAvailable) return answerWithoutAsking(await access.signInNoticeStatus(subject)) ?? "ask";
+    const { status, account } = await access.readSignInNotice(subject);
+    return answerWithoutAsking(status) ?? (account?.conversationLearning !== undefined ? "ask_learning_off" : "ask");
   } catch {
     return { notRecorded: "account_store_unavailable" };
   }
@@ -72,7 +94,7 @@ export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: 
 
 export type NoticeDecisionResult =
   /** Accept for a notice version other than the current one: nothing recorded and the token unused; show the current one. */
-  | { kind: "show_again" }
+  | { kind: "show_again"; learningOff: boolean }
   /** The token was used for the other answer: nothing changes, and the step does not go on from here. */
   | { kind: "answered_otherwise" }
   /** The step's answer: accepted (and what is recorded), declined, or not recorded with a reason. */
@@ -88,6 +110,7 @@ export async function decideNotice(input: {
   /** The notice version the page's form carried; undefined when it carried none, or more than one. */
   noticeVersionShown: string | undefined;
   keepFailedSearches: boolean;
+  conversationLearning?: boolean;
   tokenSha256: string;
   usableUntil: Date;
   access: AccountTermsAccess;
@@ -97,7 +120,16 @@ export async function decideNotice(input: {
   const { subject, decision, access } = input;
   // A yes counts only for the notice the person was shown, as accept_free_contributor refuses an earlier version's: the
   // page is shown again with the current notice, and the token stays unused.
-  if (decision === "accept" && input.noticeVersionShown !== RESEARCH_USE_NOTICE_VERSION) return { kind: "show_again" };
+  if (decision === "accept" && input.noticeVersionShown !== RESEARCH_USE_NOTICE_VERSION) {
+    // Read the latest choice without consuming the form token. A store outage still shows the current
+    // notice unchecked, never preselected; do not claim an earlier choice unless we read one.
+    let learningOff = false;
+    try {
+      const { account } = await access.readSignInNotice(subject);
+      learningOff = account?.conversationLearning !== undefined;
+    } catch { /* The stale form records nothing. */ }
+    return { kind: "show_again", learningOff };
+  }
   let claim: TermsPageClaim;
   try {
     claim = await input.answers.claim(input.tokenSha256, decision, input.usableUntil, input.now);
@@ -114,10 +146,13 @@ export async function decideNotice(input: {
     const { status, account } = await access.readSignInNotice(subject);
     const recorded = answerWithoutAsking(status);
     if (recorded !== undefined) return { kind: "answer", answer: recorded,
-      ...(claim.claimed && input.keepFailedSearches ? { checkboxChoiceNotSaved: true } : {}) };
+      ...((claim.claimed && input.keepFailedSearches) ||
+        (input.conversationLearning !== undefined && input.conversationLearning !== account?.conversationLearning)
+        ? { checkboxChoiceNotSaved: true } : {}) };
     // Only the request that claimed the token can record the submission.
     if (!claim.claimed) return { kind: "answer", answer: { notRecorded: "already_answered" } };
-    if (!await access.acceptFreeContributorFromNotice(subject, NOTICE_AGREEMENT, account, input.keepFailedSearches)) {
+    if (!await access.acceptFreeContributorFromNotice(subject, NOTICE_AGREEMENT, account, input.keepFailedSearches,
+      input.conversationLearning)) {
       return { kind: "answer", answer: { notRecorded: "account_changed" }, checkboxChoiceNotSaved: true };
     }
   } catch {

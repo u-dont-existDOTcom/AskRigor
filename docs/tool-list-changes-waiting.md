@@ -20,3 +20,14 @@ The forum-reader build included the unified `description_only` spelling, PMID/PM
 | `finalize_research` `key_sources.read_depth`: add that `full_text_read` may also be the AI’s own declaration of an outside full reading for `lead_only` with `other_route: read` and an accepted lead. | The description is published in tools/list. | The acquisition result and final check explain the exception; it earns no AskRigor full-text or audit credit. | AskRigor#709, 16 December 2026 |
 | `finalize_research` `full_text_search`, `lab_preparation` and `intervention_identity`: say that research declared outside health and safety in `later_inputs.health_question` is not asked for them (`full_text_search` and `intervention_identity`: unless a key source is biomedical), where they now say they are required or needed when `key_sources` is non-empty, once owner answer 482c's declaration is on for every account. | It is published text. | Where `ASKRIGOR_HEALTH_DECLARATION` holds (off, not released), `inspect`'s request and the registration's result say what the final check asks. | Owner answer 482c, 9 December 2026 |
 | `acquire_open_full_text`: replace "Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures." with "Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error)." | The sentence is in the published description. | The result guidance says to report searches actually run; a declaration checks the query strings, not whether the caller ran the search. The tool list, receipt conditions and protocol are unchanged. | 16 December 2026, P281 replay follow-up |
+
+## W116 — candidate only, not released
+
+Today's four frozen lists and all pending rows above remain in force. The account-scoped candidate takes the two
+publication/visibility corrections together, the existing 250000-character forum-result metadata on non-Gemini
+surfaces, the outside full-reading exception, and the actual public-copy-search wording. The balance, claim-accounting,
+closing-comparison and health-declaration rows remain held until their named owner decisions or account-wide releases.
+Gemini's compact candidate fixes #666's deferred text (complete protocol/version/digest descriptions, final check,
+lesson wording), without adding/removing a parameter or enlarging its budget. Gemini's version-title/idempotent mark
+is still held. No setting, mandatory field or runtime check changes in this trial. The [W116 ledger](superpowers/plans/2026-12-26-w116-tool-reference.md)
+has exact current, old proposal and candidate tables, and the rollback and approval boundaries.

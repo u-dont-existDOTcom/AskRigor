@@ -2,6 +2,7 @@ import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settle
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
+import { noteFollowUp, splitFollowUp } from "./conversation-learning.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
@@ -1172,6 +1173,7 @@ export interface RegisterToolsOptions {
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
   leanCatalog?: boolean;
+  plainReferenceCatalog?: boolean;
   geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
   secondReader?: SecondReader;
@@ -1196,6 +1198,7 @@ export interface RegisterToolsOptions {
   allowedReviewerSubjects?: ReadonlySet<string>;
   additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   researchContributionReviewService?: ResearchContributionReviewService;
   /** The owner's findings actions for the Atlas: their stores, canonical reader and GitHub inbox. */
@@ -1516,10 +1519,25 @@ function defineResearchOperations(
           : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
           ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
         if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
-        if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
+        // The learning trial needs the complete names-only directory, independently of the
+        // relevant-instructions switch. Do not enable its selection guide, smaller core or scoped directory.
+        // switch: conversation-learning
+        const learningDirectory = section === "rules" && options.followUpSignals !== undefined &&
+          options.mcpSurface !== "/mcp/gemini" && !isActionCall(extra) &&
+          await withinDeadline((async () => {
+            const access = options.researchContributorAccessService;
+            if (!access) return false;
+            const account = await researchUseAccount(extra, access);
+            // switch: conversation-learning
+            if (account?.mode !== "FREE_CONTRIBUTOR" || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return false;
+            if (!await access.conversationLearningEnabled(account.accountKey)) return false;
+            const level = await access.storedResearchPrivacy(account.accountKey);
+            return level === "balanced" || level === "personalized";
+          })().catch(() => false), 600, false);
+        if (learningDirectory || (relevantInstructions && (section === "rules" || section?.startsWith("rules,")))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
-          const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
-          const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
+          const selected = new Set(section!.split(",").slice(1).map((name) => name.trim()));
+          const groups = sections.filter(({ name, runtime }) => (learningDirectory || runtime) && (!selected.size || selected.has(name)));
           if (selected.size && selected.size !== groups.length) {
             return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
           }
@@ -2676,6 +2694,7 @@ function defineResearchOperations(
       } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
+      followUpSignals: options.followUpSignals !== undefined && options.mcpSurface !== "/mcp/gemini",
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
       ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
@@ -3280,12 +3299,19 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (rawInput, extra) => {
+    async (supplied, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
       // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, evidence-match, same-depth, health-declaration
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // switch: evidence-match
       const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
+      // switch: conversation-learning
+      const connectorCall = options.followUpSignals !== undefined && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" && options.mcpSurface !== "/mcp/gemini" &&
+        (extra as ResearchOperationExtra | undefined)?.surface !== "action";
+      const followUpSplit = connectorCall && !isActionCall(extra)
+        ? splitFollowUp(supplied) : { ordinary: supplied, declaration: undefined };
+      const rawInput = followUpSplit.ordinary;
+      const followUp = connectorCall ? followUpSplit.declaration : undefined;
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
@@ -3461,7 +3487,7 @@ function defineResearchOperations(
       const newsMode = options.atlasNews?.mode ?? "off";
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
-      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
         onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
         onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
@@ -3909,6 +3935,17 @@ function defineResearchOperations(
         }
         senseText = "\n" + senseCheckText(result.sense_check);
       }
+      const signedRound = connectorCall && passing && checkedInput && !researchPending && !result.turn_already_passed &&
+        followUp !== undefined && secret && result.round_token ? readCheckRound(result.round_token, {
+          secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+        }).previous : undefined;
+      if (signedRound && !signedRound.skipFollowUp && checkedInput) {
+        const followUpNote = await noteFollowUp({
+          store: options.followUpSignals, access: options.researchContributorAccessService,
+          account: researcher, declaration: followUp,
+        });
+        if (followUpNote) result.notes = [...(result.notes ?? []), followUpNote];
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const reportedModel = checkedInput?.reported_model;
@@ -4123,7 +4160,8 @@ function defineResearchOperations(
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov
           // 2026: after a pass that followed a pass in this turn no other call is due, so the token is given only for a
           // call made despite that; it is what tells such a call that the turn had already passed.
-          (result.round_token === undefined || result.round === undefined ? "" :
+          (result.round_token === undefined ? "" : result.round === undefined
+            ? "\nOn a retry this turn, use this round_token to keep follow-up learning off: " + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
@@ -6129,7 +6167,7 @@ export function registerTools(
       ? withGeminiOpeningPreferences(handler, options) : handler;
     const execute = forTextClients(operation.name, opening, recording);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
-      const lean = leanPublication(operation, execute);
+      const lean = leanPublication(operation, execute, options.plainReferenceCatalog === true);
       register(operation.name, lean.config, withObservedToolResult(lean.withReference));
       continue;
     }
@@ -6294,7 +6332,17 @@ function collectResearchOperations(
         (options.atlasResearchRequests.enabled || options.atlasResearchRequests.readOnly)
         ? withLaterInputs(name, config.inputSchema, execute, { ...laterInputShape("manage_research_access"), ...requestAccountLaterInputs },
           { handler: "validates" }) : undefined;
+      // The manual guide's optional field is known only on an eligible development connector.
+      const learningInputs = name === "manage_research_access" && options.followUpSignals !== undefined &&
+        options.mcpSurface !== "/mcp/gemini" ? withLaterInputs(name, config.inputSchema, execute, {
+          ...laterInputShape("manage_research_access"), learn_from_conversation: z.literal(true).optional(),
+        }) : undefined;
       const accountInputs: ResearchOperationHandler = (input, extra) => {
+        if (learningInputs && input.action === "inspect" && !isActionCall(extra)) {
+          const key = callAccountKey(extra, options.researchContributorAccessService);
+          // switch: conversation-learning
+          if (key && isDevAccount(key, devAccountKeysFromEnv())) return learningInputs.execute(input, extra);
+        }
         if (requestInputs && (input.action === "submit_research_request" || input.action === "withdraw_research_request" ||
             (input.later_inputs && typeof input.later_inputs === "object" &&
               ("atlasResearchRequest" in input.later_inputs || "researchRequestNumber" in input.later_inputs)))) {

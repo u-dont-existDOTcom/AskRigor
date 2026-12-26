@@ -4,6 +4,12 @@ import { RESEARCH_USE_NOTICE_SENTENCES } from "@askrigor/evidence-repository";
 
 import { escapeHtml } from "../atlas/page-guard.js";
 import {
+  CONVERSATION_LEARNING_DISCLOSURE,
+  CONVERSATION_LEARNING_FIELD,
+  CONVERSATION_LEARNING_LABEL, LEARNING_NOTICE_RESET,
+  LEARNING_OFFER_FIELD,
+  LEARNING_OFFER_VERSION,
+  NOTICE_PREFERENCES_NOT_SAVED,
   FAILED_SEARCHES_CHOICE_NOT_SAVED,
   FAILED_SEARCHES_OPT_IN_DISCLOSURE,
   FAILED_SEARCHES_OPT_IN_LABEL,
@@ -88,9 +94,10 @@ export function wayOnHref(continueUrl: URL, state: string): string {
  * notice version shown, so a yes is recorded only for the notice the person read. changed: shown again because the
  * notice changed while the page was open.
  */
-export function noticePage(input: { token: string; state: string; noticeVersion: string; changed?: boolean }): string {
+export function noticePage(input: { token: string; state: string; noticeVersion: string; changed?: boolean; learningOff?: boolean; learningAvailable?: boolean }): string {
   return freeUseNoticePage({
     action: ACCOUNT_TERMS_PATH,
+    learningOff: input.learningOff, learningAvailable: input.learningAvailable,
     fields: [[TERMS_TOKEN_FIELD, validToken(input.token)], ["state", checkedState(input.state)]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
@@ -118,12 +125,13 @@ export function freeUseNoticePage(input: {
   noticeVersion: string;
   changed?: boolean;
   appSetupIntro?: { label: string; text: string };
+  learningOff?: boolean; learningAvailable?: boolean;
   lead?: string;
   after?: string;
 }): string {
   if (!ACTION.test(input.action) || !NOTICE_VERSION.test(input.noticeVersion) ||
     input.fields.some(([name]) => !FIELD_NAME.test(name) || name === "notice_version" || name === "decision" ||
-      name === KEEP_FAILED_SEARCHES_FIELD)) {
+      name === KEEP_FAILED_SEARCHES_FIELD || name === LEARNING_OFFER_FIELD || name === CONVERSATION_LEARNING_FIELD)) {
     throw new Error("ACCOUNT_TERMS_PAGE_INPUT_INVALID");
   }
   const notice = RESEARCH_USE_NOTICE_SENTENCES.map((sentence) => `<p>${escapeHtml(sentence)}</p>`).join("\n");
@@ -132,13 +140,19 @@ export function freeUseNoticePage(input: {
   const appSetupIntro = input.appSetupIntro === undefined ? "" :
     `<p><strong>${escapeHtml(input.appSetupIntro.label)}</strong> ${escapeHtml(input.appSetupIntro.text)} ` +
     `<a href="${SITE}/add" target="_blank" rel="noopener noreferrer">askrigor.com/add</a></p>\n`;
+  // Owner answer 553a: every offered learning box starts unticked, even on a new account.
+  const learning = !input.learningAvailable ? "" : input.learningOff
+    ? `<p>${escapeHtml(LEARNING_NOTICE_RESET)}</p>`
+    : `<input type="hidden" name="${LEARNING_OFFER_FIELD}" value="${LEARNING_OFFER_VERSION}">
+<label><input type="checkbox" name="${CONVERSATION_LEARNING_FIELD}" value="true" aria-describedby="learning-disclosure"> ${escapeHtml(CONVERSATION_LEARNING_LABEL)}</label>
+<p id="learning-disclosure">${escapeHtml(CONVERSATION_LEARNING_DISCLOSURE)} Tick the box to opt in. You can change this anytime on your Atlas account page.</p>`;
   return page("AskRigor's free-use notice", `<h1>AskRigor's free-use notice</h1>
 ${appSetupIntro}${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
-<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
+${learning ? "<p><strong>Optional settings</strong> · You can use AskRigor with both off.</p>\n" + learning + "\n" : ""}<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
 <p id="failed-searches-disclosure">${FAILED_SEARCHES_OPT_IN_DISCLOSURE}</p>
 <div class="buttons"><button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>
 <button type="submit" name="decision" value="decline">Decline</button></div>
@@ -155,13 +169,13 @@ export type AnswerPageKind = "accepted" | "declined" | "not_recorded";
  * sign-in go on with nothing more recorded. A Decline gets no such link, so it can never become a sign-in.
  */
 export function answerPage(input: { continueUrl: URL; token: string; state: string; kind: AnswerPageKind;
-  checkboxChoiceNotSaved?: boolean }): string {
+  checkboxChoiceNotSaved?: boolean; learningAvailable?: boolean }): string {
   const token = checkedToken(input.token);
   const action = wayOnHref(input.continueUrl, input.state);
   const said = input.kind === "not_recorded"
     ? `<p>AskRigor couldn't take an answer this time. ${NOTHING_RECORDED}</p>\n`
     : "";
-  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n` : "";
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${input.learningAvailable ? NOTICE_PREFERENCES_NOT_SAVED : FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n` : "";
   const wayOn = input.kind === "declined"
     ? ""
     : `<p>If Continue doesn't work, <a href="${action}">go on to your app here</a>` +

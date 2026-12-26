@@ -890,7 +890,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
+        for (const field of ["keepFailedSearches", ...(Object.hasOwn(laterShape,"learn_from_conversation") ? ["learn_from_conversation"] : []), "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

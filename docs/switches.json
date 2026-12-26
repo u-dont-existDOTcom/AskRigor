@@ -13,6 +13,46 @@
   },
   "switches": [
     {
+      "id": "conversation-learning",
+      "setting": "ASKRIGOR_CONVERSATION_LEARNING",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute unlinked follow-up categories or closed-list rule details.",
+      "owner_answer": "W124 and owner decisions 20 December and 553a",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify the static public privacy paragraph before activation as in W124 release checklist.",
+      "next_step_due": null,
+      "note": "Off by default; review only.",
+      "code": [
+        "apps/research-mcp/src/server.ts#learningAvailable",
+        "apps/research-mcp/src/register-tools.ts#registerTools",
+        "apps/research-mcp/src/atlas/pages-http.ts#atlasParticipationFromEnv"
+      ]
+    },
+    {
+      "id": "research-privacy",
+      "setting": "ASKRIGOR_RESEARCH_PRIVACY",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "A development account can choose a privacy level, choose whether optional learning may store closed-list rule details and preview its own checked saved passages.",
+      "owner_answer": "W124 and owner decisions 20 December and 553a",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify the static public privacy paragraph before activation as in W124 release checklist.",
+      "next_step_due": null,
+      "note": "Off by default; review only.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#atlasParticipationFromEnv"
+      ]
+    },
+    {
       "id": "account-preferences",
       "setting": "ASKRIGOR_ACCOUNT_PREFERENCES",
       "modes": ["dev"],
@@ -26,6 +66,27 @@
       "next_step_due": null,
       "note": "Built for a site-first trial, off by default; no change to the research checks or tool list.",
       "code": ["apps/research-mcp/src/account-preferences.ts#accountPreferencesEnabled"]
+    },
+    {
+      "id": "tool-reference-catalog",
+      "setting": "ASKRIGOR_TOOL_REFERENCE_CATALOG",
+      "modes": [
+        "account"
+      ],
+      "who": "dev",
+      "gates": "Selects the descriptive candidate list only for one verified development account whose full derived key exactly matches the separate configured key; the current list is unchanged for all other requests.",
+      "owner_answer": "W116, 26 Dec 2026: compare the new and current tool lists, one account only; no release.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Owner's later decision: configure the one exact development account, refresh only that app and compare saved runs; unset the switch to restore its old list.",
+      "next_step_due": null,
+      "note": "Default off. The account selector is request-local, never accepted from a caller field. Candidate list metadata only, no tool execution or access-policy change.",
+      "code": [
+        "apps/research-mcp/src/server.ts#ASKRIGOR_TOOL_REFERENCE_CATALOG",
+        "apps/research-mcp/src/server.ts#referenceCatalogForRequest",
+        "apps/research-mcp/src/tool-reference-catalog.ts#candidateReferenceCatalog"
+      ]
     },
     {
       "id": "relevant-instructions",
@@ -1202,26 +1263,6 @@
       ]
     },
     {
-      "id": "keep-failed-searches-default",
-      "setting": "ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
-      "modes": [
-        "enabled"
-      ],
-      "who": "everyone_by_setting",
-      "gates": "Every account outside the dev accounts starts with Keep my failed searches on; a saved preference still comes first.",
-      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions/error-log.md#failed-search-opt-in)",
-      "since": null,
-      "finished": "yes",
-      "paid": "no",
-      "next_step": null,
-      "next_step_due": null,
-      "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#error-log).",
-      "code": [
-        "apps/research-mcp/src/config.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
-        "apps/research-mcp/src/failed-search-preference.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT"
-      ]
-    },
-    {
       "id": "gemini-sign-in",
       "setting": "ASKRIGOR_GEMINI_OAUTH",
       "modes": [
@@ -1502,6 +1543,13 @@
     }
   ],
   "configuration": [
+    {
+      "setting": "ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY",
+      "what": "Exact full 64-hex derived development account key for the one-account candidate reference catalog; unset, partial, list or invalid values select no account.",
+      "code": [
+        "apps/research-mcp/src/server.ts#referenceCatalogForRequest"
+      ]
+    },
     {
       "setting": "ASKRIGOR_ACTIONS_API_KEY",
       "what": "key of the Action routes",

@@ -313,19 +313,21 @@ export interface PageFrame {
   current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
   noReferrer?: boolean;
+  referrerPolicy?: "same-origin" | "no-referrer";
   body: SafeHtml;
 }
 
 export function page(frame: PageFrame): string {
   const current = (name: PageFrame["current"]) => frame.current === name ? html` aria-current="page"` : "";
   const reader = frame.reader;
+  const referrer = frame.noReferrer ? "no-referrer" : frame.referrerPolicy;
   return html`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${frame.description}">
-${frame.noReferrer ? html`<meta name="referrer" content="no-referrer">` : ""}
+${referrer ? html`<meta name="referrer" content="${referrer}">` : ""}
 ${frame.noindex ? html`<meta name="robots" content="noindex">` : ""}
 <title>${frame.title}</title>
 ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN}${frame.path}">
@@ -337,21 +339,23 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 <a class="brand" href="/atlas">AskRigor Atlas</a>
 <nav aria-label="Atlas navigation"><ul class="nav-list">
 <li><a href="/atlas"${current("home")}>Atlas home</a></li>
+<li><a href="${CANONICAL_ORIGIN}/add">Add AskRigor to your AI</a></li>
 <li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
 <li><a href="/atlas/health"${current("health")}>Health</a></li>
 <li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
 <li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
 <li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
-${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
+${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Proposed new studies</a></li>
 ` : ""}${reader === undefined ? "" : reader.viewer === null
     ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
 ` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
       ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
 ${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
-` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
+` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor home</a></li>
 <li><a href="#help">Crisis help</a></li>
 </ul></nav>
 ${searchForm("atlas-header-query")}
+${frame.current === "search" ? "" : html`<p>This searches findings already in the Atlas. To research a new question, <a href="${CANONICAL_ORIGIN}/add">add AskRigor to your AI</a>.</p>`}
 </div></header>
 <main id="content" class="shell">
 ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
@@ -382,14 +386,14 @@ const shortened = (text: string, length: number) =>
 
 /** Queries may themselves name a forbidden card or host. Numeric entities show the exact escaped text without
  * confusing the stored-content guard with user input. No input ever becomes markup, a source URL or a log entry. */
-const queryText = (text: string) => new SafeHtml(Array.from(text,
+export const queryText = (text: string) => new SafeHtml(Array.from(text,
   (character) => `&#${character.codePointAt(0)!};`).join(""));
 const queryParameter = (text: string) => Array.from(new TextEncoder().encode(text),
   (byte) => `%${byte.toString(16).padStart(2, "0")}`).join("");
 
 function searchForm(id: string, query = ""): SafeHtml {
   return html`<form class="atlas-search" role="search" method="get" action="/atlas/search">
-<label for="${id}">Search findings</label>
+<label for="${id}">Search existing findings</label>
 <input id="${id}" name="q" type="search" maxlength="${ATLAS_SEARCH_MAX_LENGTH}" value="${queryText(query)}">
 <button type="submit">Search</button>
 </form>`;
@@ -483,10 +487,11 @@ export function renderAtlasSearch(model: { text: string; message: string | null;
     pager.push(html`<a rel="next" href="${new SafeHtml(searchPageHref(model.text, results.page + 1))}">Next results</a>`);
   }
   // Search never carries account state, a canonical query URL, form tokens or a personalized header.
-  return page({ path: null, title: "Search findings | AskRigor Atlas", current: "search", reader, noReferrer: true,
+  return page({ path: null, title: "Search existing findings | AskRigor Atlas", current: "search", reader, noReferrer: true,
     noindex: true,
     description: "Search the public findings in the AskRigor Atlas.",
-    body: html`<h1>Search findings</h1>
+    body: html`<h1>Search existing findings</h1>
+ <p>This searches findings already in the Atlas. To research a new question, <a href="${CANONICAL_ORIGIN}/add">add AskRigor to your AI</a>.</p>
  ${searchForm("atlas-query", model.text)}
 ${family === undefined ? "" : html`<p><strong>Related forms are included:</strong> this search also finds IP6 / phytate research. <a href="${topicPath(family.key)}">See the consolidated inositol overview</a>.</p>`}
 <p>Search reads each finding’s whole text: its wording, question, whom it applies to, subject, topic, numbers, searches, why it isn’t the usual answer, what would change it, its sources and its number.</p>
@@ -1672,6 +1677,9 @@ export interface AtlasAccountView {
   fullCallLog?: { enabled: boolean; csrf: string };
   preferences?: SafeHtml;
   readings?: SafeHtml;
+  researchPrivacy?: SafeHtml;
+  conversationLearning?: { enabled: boolean; csrf: string; revision?: string };
+  learningNotice?: boolean;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1740,9 +1748,19 @@ from your account, never your email address. Votes are shown only as totals; com
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>${view.researchRequests?html`<p>The same form deletes your research proposals and their discussions, your priority votes, comments and research updates. Your private research record is a separate choice.</p>`:""}
+${view.researchPrivacy}
+${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
+<h2 id="conversation-learning">Learning from conversations</h2>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send the name of an existing protocol rule (or no rule) and why the rule did not prevent the gap: no rule, not selected, selected but not received, received but not followed, or unknown. The contribution uses fixed choices only, not words from your chat. The totals have no account link or set expiry and cannot be removed later by account. A new general lesson is separate: your AI shows you the exact words and asks before sending them for private review. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
+<input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
+${view.conversationLearning.revision === undefined ? "" : html`<input type="hidden" name="revision" value="${view.conversationLearning.revision}">`}
+<p>Saved choice: <strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong></p>
+<button type="submit" name="keep" value="${view.conversationLearning.enabled ? "off" : "on"}">${view.conversationLearning.enabled ? "Turn off conversation learning" : "Turn on conversation learning"}</button>
+</form></section>`}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
-<h2 id="keep-failed-searches">Research privacy</h2>
+<h2 id="keep-failed-searches">${view.researchPrivacy ? "Failed searches" : "Research privacy"}</h2>
 <p>Allow AskRigor to keep search words from failed calls for up to 30 days to diagnose faults. Search words can include health details.</p>
 <label for="keep-failed-searches-choice">Keep my failed searches</label>
 <select name="keep" id="keep-failed-searches-choice">
@@ -1755,6 +1773,7 @@ ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
 <p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
+${view.learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this log. This covers the separate follow-up contribution, not ordinary questions or answers sent to other tool fields.</p>` : ""}
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
 ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
@@ -2174,6 +2193,10 @@ input[type="text"], input:not([type]), textarea {
   color: var(--text);
   font: inherit;
 }
+#privacy-level { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+#privacy-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; font-size: 0.9rem; }
+#privacy-labels span:nth-child(2) { text-align: center; }
+#privacy-labels span:last-child { text-align: right; }
 .name-form input { width: auto; flex: 1 1 12rem; }
 .account .forget-form { flex-basis: 100%; margin-top: 0.75rem; }
 .account .account-link { flex-basis: 100%; margin: 0; }

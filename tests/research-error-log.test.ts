@@ -415,7 +415,8 @@ describe("opt-in and final MCP response", () => {
     const dev = { ASKRIGOR_DEV_ACCOUNT_KEYS: researchAccountReference(accountKey) };
     await expect(keepFailedSearches(service, accountKey, {})).resolves.toBe(false);
     await expect(keepFailedSearches(service, accountKey, dev)).resolves.toBe(true);
-    await expect(keepFailedSearches(service, accountKey, { ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT: "enabled" })).resolves.toBe(true);
+    // The removed setting cannot turn on failed-search words for ordinary accounts.
+    await expect(keepFailedSearches(service, accountKey, { ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT: "enabled" })).resolves.toBe(false);
     await expect(keepFailedSearches(service, "no-account", dev)).resolves.toBeUndefined();
     await expect(service.setKeepFailedSearches(accountKey, false)).resolves.toBe(true);
     await expect(keepFailedSearches(service, accountKey, dev)).resolves.toBe(false);
@@ -467,7 +468,6 @@ describe("opt-in and final MCP response", () => {
   it("keeps shape only for SDK validation, raw throws without a provider attempt, and unsigned calls", async () => {
     const { service, accountKey } = await account();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
-    vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
     const entries: ResearchErrorLogEntry[] = [];
     const recordWithFailedSearchPreference = vi.fn<NonNullable<
       ConstructorParameters<typeof ResearchErrorLogTransport>[0]["recordWithFailedSearchPreference"]>>().mockResolvedValue();
@@ -514,7 +514,6 @@ describe("opt-in and final MCP response", () => {
     const record = vi.fn().mockResolvedValue(undefined);
     const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
-    vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
     vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
     await service.setKeepFailedSearches(accountKey, true);
     const fetch = vi.fn(async () => new Response(null, { status }));

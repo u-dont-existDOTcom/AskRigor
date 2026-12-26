@@ -1,0 +1,104 @@
+{
+  "task": "W134",
+  "base": "322c69784031ca6bdab03438ee27e2a6312e0964",
+  "scope": "Candidate list metadata only; version is the first 16 characters of canonical SHA-256 before version embedding. Today stays identical. This file also gives the exact word replacement for the two-case rerun.",
+  "oldPassage": "For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed.",
+  "newPassage": "For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides.",
+  "changes": {
+    "mcp": {
+      "description": {
+        "old": "Shows or changes this account's AskRigor research settings. Action inspect returns the account's research mode (free contributor, paid private, or not enrolled), the current notice and its version, the account's settings and reference, and how a research run on this account goes; it also shows why a research tool was refused. accept_free_contributor records the user's agreement to the notice version inspect returned. activate_paid_private switches on an existing verified paid entitlement, and the result says whether a price or checkout exists. revoke ends research access. register_plain_answer signs a short answer and its main claims with the time, and returns a receipt; the final check uses the receipt to compare that answer with the checked one in a note, which set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) and is refused for other accounts. Ordinary free-contributor findings publish unchecked; designated developer findings stay private until actual supervisor acceptance or edit. Developer enrollment does not grant owner-review authority. A missing cases:review scope or reviewer-subject mismatch is a configuration failure, not a reason to reconnect or retry a declined authorization; the maintainer must verify the Auth0 API permission, ChatGPT client grant and exact reviewer subject. AskRigor's results name any other action. For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed. Paid private research is not shared with another provider's reporting call.",
+        "new": "Shows or changes this account's AskRigor research settings. Action inspect returns the account's research mode (free contributor, paid private, or not enrolled), the current notice and its version, the account's settings and reference, and how a research run on this account goes; it also shows why a research tool was refused. accept_free_contributor records the user's agreement to the notice version inspect returned. activate_paid_private switches on an existing verified paid entitlement, and the result says whether a price or checkout exists. revoke ends research access. register_plain_answer signs a short answer and its main claims with the time, and returns a receipt; the final check uses the receipt to compare that answer with the checked one in a note, which set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) and is refused for other accounts. Ordinary free-contributor findings publish unchecked; designated developer findings stay private until actual supervisor acceptance or edit. Developer enrollment does not grant owner-review authority. A missing cases:review scope or reviewer-subject mismatch is a configuration failure, not a reason to reconnect or retry a declined authorization; the maintainer must verify the Auth0 API permission, ChatGPT client grant and exact reviewer subject. AskRigor's results name any other action. Paid private research is not shared with another provider's reporting call."
+      },
+      "later_inputs": {
+        "old": "Named additional inputs for this action only, as the result or loaded protocol specifies; this is not a place for unrelated conversation context. For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed. A plain_answer_receipt is the signed record of the registered answer and its digests, not the answer text; menu_digest identifies the tasks. source_first_receipt records the supplied source's check.",
+        "new": "Named additional inputs for this action only, as the result or loaded protocol specifies; this is not a place for unrelated conversation context. For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides. A plain_answer_receipt is the signed record of the registered answer and its digests, not the answer text; menu_digest identifies the tasks. source_first_receipt records the supplied source's check."
+      }
+    },
+    "claude": {
+      "description": {
+        "old": "Shows or changes this account's AskRigor research settings. Action inspect returns the account's research mode (free contributor, paid private, or not enrolled), the current notice and its version, the account's settings and reference, and how a research run on this account goes; it also shows why a research tool was refused. accept_free_contributor records the user's agreement to the notice version inspect returned. activate_paid_private switches on an existing verified paid entitlement, and the result says whether a price or checkout exists. revoke ends research access. register_plain_answer signs a short answer and its main claims with the time, and returns a receipt; the final check uses the receipt to compare that answer with the checked one in a note, which set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) and is refused for other accounts. Ordinary free-contributor findings publish unchecked; designated developer findings stay private until actual supervisor acceptance or edit. Developer enrollment does not grant owner-review authority. A missing cases:review scope or reviewer-subject mismatch is a configuration failure, not a reason to reconnect or retry a declined authorization; the maintainer must verify the Auth0 API permission, ChatGPT client grant and exact reviewer subject. AskRigor's results name any other action. For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed. Paid private research is not shared with another provider's reporting call.",
+        "new": "Shows or changes this account's AskRigor research settings. Action inspect returns the account's research mode (free contributor, paid private, or not enrolled), the current notice and its version, the account's settings and reference, and how a research run on this account goes; it also shows why a research tool was refused. accept_free_contributor records the user's agreement to the notice version inspect returned. activate_paid_private switches on an existing verified paid entitlement, and the result says whether a price or checkout exists. revoke ends research access. register_plain_answer signs a short answer and its main claims with the time, and returns a receipt; the final check uses the receipt to compare that answer with the checked one in a note, which set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) and is refused for other accounts. Ordinary free-contributor findings publish unchecked; designated developer findings stay private until actual supervisor acceptance or edit. Developer enrollment does not grant owner-review authority. A missing cases:review scope or reviewer-subject mismatch is a configuration failure, not a reason to reconnect or retry a declined authorization; the maintainer must verify the Auth0 API permission, ChatGPT client grant and exact reviewer subject. AskRigor's results name any other action. Paid private research is not shared with another provider's reporting call."
+      },
+      "later_inputs": {
+        "old": "Named additional inputs for this action only, as the result or loaded protocol specifies; this is not a place for unrelated conversation context. For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed. A plain_answer_receipt is the signed record of the registered answer and its digests, not the answer text; menu_digest identifies the tasks. source_first_receipt records the supplied source's check.",
+        "new": "Named additional inputs for this action only, as the result or loaded protocol specifies; this is not a place for unrelated conversation context. For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides. A plain_answer_receipt is the signed record of the registered answer and its digests, not the answer text; menu_digest identifies the tasks. source_first_receipt records the supplied source's check."
+      }
+    },
+    "lean": {
+      "description": {
+        "old": "Account mode, terms, preferences and run status; enrollment, existing entitlements and settings. Returns account state and available next steps. For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed. Paid private research is not shared with another provider's reporting call.",
+        "new": "Account mode, terms, preferences and run status; enrollment, existing entitlements and settings. Returns account state and available next steps. Paid private research is not shared with another provider's reporting call."
+      },
+      "later_inputs": {
+        "old": "Named additional inputs for this action only, as the result or loaded protocol specifies; this is not a place for unrelated conversation context. For plan_research, later_inputs.researchMenu.clarifying_question is the menu's one necessary clarification question in the person's language, or none. It is the same judgment as steering_choice in existing menus; the old name continues to work. The menu's question test decides whether a question is needed. A plain_answer_receipt is the signed record of the registered answer and its digests, not the answer text; menu_digest identifies the tasks. source_first_receipt records the supplied source's check.",
+        "new": "Named additional inputs for this action only, as the result or loaded protocol specifies; this is not a place for unrelated conversation context. For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides. A plain_answer_receipt is the signed record of the registered answer and its digests, not the answer text; menu_digest identifies the tasks. source_first_receipt records the supplied source's check."
+      }
+    }
+  },
+  "catalogs": {
+    "mcp": {
+      "todaySha256": "a1dbbc7c38bd74f7b551abc96bff5629cb627534c2559039e5940943f3d75d83",
+      "oldCandidateSha256": "f7046bcbb3be644e89c8da37c971357fd1218d6eb9988f4a1671b19e46058133",
+      "newCandidateSha256": "5878a4c5bf8ff921452a056f55b4f9d35e9b20de2194ab73b919ea40114ac490",
+      "todayVersion": "a1dbbc7c38bd74f7",
+      "oldCandidateVersion": "f7046bcbb3be644e",
+      "newCandidateVersion": "5878a4c5bf8ff921",
+      "jsonBytes": {
+        "current": 347567,
+        "old": 350718,
+        "new": 350401
+      }
+    },
+    "claude": {
+      "todaySha256": "82bb63a8d377377c19a662fe35ee7a7ad580cdb5d2887961353684bb6aeb8c9e",
+      "oldCandidateSha256": "f307fbb24588de7c538464157d8595e3c075ded2ffe0fc64771115b08f43be68",
+      "newCandidateSha256": "cc76c808d4de319193756d63bd9849312332e79cd996889beb3331b5bcaecc9a",
+      "todayVersion": "82bb63a8d377377c",
+      "oldCandidateVersion": "f307fbb24588de7c",
+      "newCandidateVersion": "cc76c808d4de3191",
+      "jsonBytes": {
+        "current": 410469,
+        "old": 413620,
+        "new": 413303
+      }
+    },
+    "lean": {
+      "todaySha256": "252da8e02929df874a5796855745c56e58cd0967259de468b0792f357e5619ce",
+      "oldCandidateSha256": "0bfd8ee9a4c1f98f9a8b331bf7c6516187a6caf98304d641a8df1785e6432cc6",
+      "newCandidateSha256": "b7326a0a9caf7cb2e5bbba7ff08e515babfb8baeb6a3a8c255d5dc7f448c5893",
+      "todayVersion": "252da8e02929df87",
+      "oldCandidateVersion": "0bfd8ee9a4c1f98f",
+      "newCandidateVersion": "b7326a0a9caf7cb2",
+      "jsonBytes": {
+        "current": 256457,
+        "old": 263153,
+        "new": 262836
+      }
+    },
+    "gemini": {
+      "todaySha256": "fe05d881f42d591cac53977eadece143d22c61df0f844619adb0924a43b42c84",
+      "oldCandidateSha256": "62241ebc2daaed50f3e5e667336c96872effbc9e9a18b09b66b1ce8794b0ae15",
+      "newCandidateSha256": "62241ebc2daaed50f3e5e667336c96872effbc9e9a18b09b66b1ce8794b0ae15",
+      "todayVersion": "fe05d881f42d591c",
+      "oldCandidateVersion": "62241ebc2daaed50",
+      "newCandidateVersion": "62241ebc2daaed50",
+      "jsonBytes": {
+        "current": 24688,
+        "old": 24603,
+        "new": 24603
+      }
+    },
+    "gemini-off": {
+      "todayVersion": "38b28a5cdf13b8e1",
+      "oldCandidateVersion": "f9e5c2e108f78a37",
+      "newCandidateVersion": "f9e5c2e108f78a37",
+      "jsonBytes": {
+        "current": 24484,
+        "old": 23876,
+        "new": 23876
+      },
+      "note": "No account tool or affected field. Previously hosted versions and sizes from W116 exact head; W134 hosted test prints full digests."
+    }
+  }
+}

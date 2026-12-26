@@ -94,6 +94,7 @@ import {
   ROUND_TOKEN_MAX_CHARACTERS,
   readCheckRound,
   roundBinding,
+  skipFollowUpOnRetry,
   stoppedCheckBugReport,
   turnPassedBefore,
   type CheckStep
@@ -1376,7 +1377,8 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
     ...(bug_report === undefined ? {} : { bug_report }) };
 }
 
-function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
+function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[],
+  raw: unknown): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
   const incompleteKeys = error.issues.find((issue) => issue.code === "custom" && issue.path[0] === "key_sources");
   const explanations: Readonly<Record<string, string>> = {
@@ -1391,8 +1393,15 @@ function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResear
     ? "The final check needs a call object: answer_draft is the actual answer to check; research_target is the question the research answered. Send them in a finalize_research call object."
     : `The final check needs usable ${fields.join(" and ")}: ${fields.map((field) =>
       Object.hasOwn(explanations, field) ? explanations[field] : `${field} must follow its input declaration`).join("; ")}. Fix the named fields and call finalize_research again.`);
+  const prior = raw !== null && typeof raw === "object" && "round_token" in raw ? raw.round_token : undefined;
+  const retry = options.secret === undefined ? undefined : skipFollowUpOnRetry(prior, {
+    secret: options.secret, now: options.now?.() ?? new Date(), skipFollowUp: options.skipFollowUp,
+  });
+  if (retry) notes = [...notes, "Follow-up learning is off for this turn. Use this result's round_token and " +
+    "send later_inputs.follow_up = 'off' on every retry."];
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
+    ...(retry === undefined ? {} : { round_token: retry }),
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
     ...(notes.length === 0 ? {} : { notes }),
     limits: [], caveats: [], must_report: [], receipts_verified: 0, receipts_rejected: [], answer_checked: false,
@@ -1980,6 +1989,7 @@ export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchem
 
 export interface FinalizeResearchOptions {
   researchRequest?: unknown;
+  skipFollowUp?: boolean;
   secret: string | undefined;
   /** The disabled Gemini final-check route is a byte-for-byte legacy rollback. */
   legacyMalformedInput?: boolean;
@@ -2180,7 +2190,7 @@ export function finalizeResearch(
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
     { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true,
       evidenceMatch: options.evidenceMatch === true });
-  if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
+  if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes, rawInput);
   const input = parsed.data;
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
@@ -5434,6 +5444,7 @@ export function finalizeResearch(
     checkSteps,
     {
       ...roundOptions,
+      skipFollowUp: options.skipFollowUp,
       call: callRound,
       countRound: checkSteps.length > 0,
       comparison: comparison.comparison,
@@ -5995,9 +6006,11 @@ export function finalizeResearch(
   const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.hasAgainstInterest) : [];
   let requestDigest: string | undefined;
-  // Owner review of W114: the established paid-private findings/map save offer takes priority.
-  // Do not even sign a proposal offer that this answer will not show.
-  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined && saveOfferCaveat === undefined) {
+  // Owner review of W136: no research-request offer or ineligibility note in a declared
+  // pre-triage emergency or beside the correction question. The existing save priority
+  // remains; the connector checks sharing before reservation. Do not sign a suppressed offer.
+  if (options.researchRequest !== undefined && passed && !fullResearchPending && options.plainAnswer !== undefined &&
+      !emergency && !output.caveats.includes(CORRECTION_REPORT_OFFER) && saveOfferCaveat === undefined) {
     const candidate = researchRequestCandidateSchema.safeParse(options.researchRequest);
     if (!candidate.success) output.research_request_problems = ["The proposal is incomplete."];
     else {

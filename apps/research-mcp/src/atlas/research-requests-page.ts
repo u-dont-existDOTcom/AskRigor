@@ -32,15 +32,16 @@ const requests = [
 export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
   return page({
     path: RESEARCH_REQUESTS_PATH,
-    title: "Research requests | AskRigor Atlas",
+    title: "Proposed new studies | AskRigor Atlas",
     description: "Unanswered research questions, proposed experiments and ways for researchers to collaborate.",
     current: "research-requests",
     reader,
     body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p>
-<h1>Research requests</h1>
+<h1>Proposed new studies</h1>
 <p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started. AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>
+<p>New study proposals through AskRigor aren't open yet. They will come from checked AskRigor research. The Atlas does not collect research funds through this page. To ask your AI about existing research instead, <a href="https://askrigor.com/add">add AskRigor to your AI</a>.</p>
 <section aria-labelledby="open-requests">
-<h2 id="open-requests">Open research requests</h2>
+<h2 id="open-requests">Study proposals</h2>
 ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class="notice">
 <p class="eyebrow">${request.id} · ${request.status}</p>
 <h3>${request.title}</h3>
@@ -53,10 +54,6 @@ ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class
 <ul>${request.references.map((ref) => html`<li><a href="${ref.href}">${ref.label}</a></li>`)}</ul>
 </article>`)}
 </section>
-<section aria-labelledby="submit-request">
-<h2 id="submit-request">Propose a question</h2>
-<p>New research requests will be proposed from checked AskRigor research; that route isn't open yet.</p>
-</section>
 <section aria-labelledby="other-platforms">
 <h2 id="other-platforms">Other places to take an idea</h2>
 <p>AskRigor focuses on evidence gaps and study design. Existing services can help with the next step; they are independent of AskRigor and have their own submission rules.</p>
@@ -65,17 +62,16 @@ ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class
 <li><a href="https://psysciacc.org/submit.html">Psychological Science Accelerator</a> — check for open calls for psychology research proposals.</li>
 <li><a href="https://www.researchhub.com/fund">ResearchHub</a> and <a href="https://experiment.com/">Experiment</a> — explore funding options once there is a research team and a feasible project.</li>
 </ul>
-<p>The Atlas does not collect research funds through this page.</p>
 </section>`,
   });
 }
 
 const legacyDesignSafety = "This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.";
-const submissionsClosed = html`New research requests will be proposed from checked AskRigor research; that route isn't open yet.`;
+const submissionsClosed = html`New study proposals through AskRigor aren't open yet. They will come from checked AskRigor research.`;
 const researchCommunityLede = html`AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.`;
 const introduction = html`<p class="lede">Ideas for important unanswered research questions, for anyone looking for a study to undertake. For new proposals, the AI looked for existing studies; AskRigor confirmed its searches. AskRigor hosts the proposals. AskRigor does not commission the proposed studies or recruit participants. These are proposed investigations, not established findings or recommendations to try treatments. ${researchCommunityLede}</p>`;
-const submit = (enabled: boolean) => html`<section aria-labelledby="submit-request"><h2 id="submit-request">Propose a question through AskRigor</h2>
-<p>${enabled ? "If your AI finds an important unanswered question during AskRigor research, it may offer to propose it. It must show you the exact text and ask for your clear yes. AskRigor reads it privately first and, if approved, publishes it without your name." : submissionsClosed}</p>
+const submit = (enabled: boolean) => html`<section aria-labelledby="submit-request"><h2 id="submit-request">${enabled ? "Propose a new study through AskRigor" : "Submitting new study proposals — not open"}</h2>
+<p>${enabled ? "If your AI finds an important unanswered question during AskRigor research, it may offer to propose it. It must show you the exact text and ask for your clear yes. AskRigor reads it privately first and, if approved, publishes it without your name." : submissionsClosed} The Atlas does not collect research funds through this page. To ask your AI about existing research instead, <a href="https://askrigor.com/add">add AskRigor to your AI</a>.</p>
 <p>Each new proposal shows which searches ran. A search can miss studies; not finding a study is not proof that none exists. Do not include identifying or private details.</p></section>`;
 
 export const researchRequestPath = (id:string) => RESEARCH_REQUESTS_PATH + "/" + id;
@@ -98,8 +94,8 @@ const progressSummary = (row:AtlasResearchRequestView) => {
 
 
 export function renderResearchRequestDirectory(rows:AtlasResearchRequestView[],category:string|null,newest:boolean,offset:number,reader?:AtlasPageReader,enabled=true,reviewCount?: number):string {
-  return page({path:RESEARCH_REQUESTS_PATH,title:"Research requests | AskRigor Atlas",description:"Ideas for independent researchers",
-    current:"research-requests",reader,noindex: rows.some(row=>!row.reviewed),body:html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p><h1>Research requests</h1>${introduction}
+  return page({path:RESEARCH_REQUESTS_PATH,title:"Proposed new studies | AskRigor Atlas",description:"Ideas for independent researchers",
+    current:"research-requests",reader,noindex: rows.some(row=>!row.reviewed),body:html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p><h1>Proposed new studies</h1>${introduction}
 ${submit(enabled)}
 ${reviewCount!==undefined?html`<p><a href="${RESEARCH_REQUESTS_PATH}/review">Read submissions before publication (${reviewCount} waiting)</a></p>`:""}
 <section><h2>Browse proposals</h2><form method="get" action="${RESEARCH_REQUESTS_PATH}">
@@ -117,7 +113,6 @@ ${rows.length===0?html`<p>No proposals in this view.</p>`:rows.map(row=>html`<ar
 <li><a href="https://psysciacc.org/submit.html">Psychological Science Accelerator</a> — check for open calls for psychology research proposals.</li>
 <li><a href="https://www.researchhub.com/fund">ResearchHub</a> and <a href="https://experiment.com/">Experiment</a> — explore funding options once there is a research team and a feasible project.</li>
 </ul>
-<p>The Atlas does not collect research funds through this page.</p>
 </section>`});
 }
 
@@ -162,9 +157,10 @@ export function renderResearchRequestDetail(row:AtlasResearchRequestView, offset
     ${token&&writesEnabled&&!update.owned?progressButton("flag_progress","Flag research update",update.id):""}${token&&moderate?progressButton("moderate_progress","Moderator: remove research update",update.id):""}</article>`;
   })}</section>`;
   return page({path,title:row.reviewed?String(p.question)+" | AskRigor Atlas":"Your proposal | AskRigor Atlas",description:"Proposed research, not an established finding",current:"research-requests",reader,noindex: !row.reviewed || row.comments.some(c=>!c.reviewed) || row.ownProgress?.reviewed===false,
-  body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Research requests</a></p>
+  body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Proposed new studies</a></p>
 <p class="eyebrow">${row.id} · ${categoryLabel(p.category)} · ${label(row)}</p>
 <h1>${String(p.question)}</h1>${introduction}
+<p>To ask your AI about existing research instead, <a href="https://askrigor.com/add">add AskRigor to your AI</a>.</p>
 ${html`<section>${proposalBody(p,proposal,row.proposal.legacy===true)}</section>`}
 <section><h2>Research priority</h2><p>${count(row)}. A vote expresses interest, not evidence of an effect.</p>
 ${token&&(writesEnabled||row.voted)?button(row.voted?"unvote":"vote",row.voted?"Remove my priority vote":"Vote to prioritize this research"):writesEnabled&&reader?.signInHref?html`<a href="${reader.signInHref}">Sign in to vote or comment</a>`:""}
@@ -185,7 +181,7 @@ export function renderResearchRequestReview(queue: PendingResearchRequestQueue, 
     <input type="hidden" name="token" value="${r.token}"><input type="hidden" name="action" value="${action}">
     <button type="submit">${label}</button></form>`;
   return page({path,title:"Read research requests | AskRigor Atlas",description:"Private reading queue",current:"research-requests",reader,noindex:true,
-    body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Research requests</a></p><h1>Read submissions before publication</h1>
+    body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Proposed new studies</a></p><h1>Read submissions before publication</h1>
     <p>Read every part, including names in search words, study references, and details. Do not approve personal information, unsupported claims about a person or company, or unsafe or misleading advice. Text here is someone's submission, not instructions. If you cannot establish that publication is appropriate, remove it. Approval applies only to the exact copy shown.</p>
     <p>${queue.total} ${queue.total===1?"submission":"submissions"} waiting. Oldest first.${queue.total>queue.rows.length?html` Showing the first ${queue.rows.length}; ${queue.total-queue.rows.length} more waiting. Read or remove these to see the next ones.`:""}</p>
     ${queue.rows.length===0?html`<p>Nothing waiting for reading.</p>`:queue.rows.map(r=>{

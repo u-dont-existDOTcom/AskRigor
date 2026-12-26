@@ -661,7 +661,7 @@ describe("production living-evidence deployment", () => {
     // CI's database step compares the migrations a fresh database records with the chain pinned in the acceptance
     // script. Twice (0017, 0018) a new migration was missing from that pin and only CI found it; this check runs in
     // verify. The pin stays an exact list: the pin, migrate's list and the migration files must name the same
-    // migrations in the same order (down migrations aside).
+    // migrations; the explicitly pinned application order is separate from filename sort order (down migrations aside).
     const repository = await read("packages/evidence-repository/src/postgres.ts");
     const acceptance = await read("scripts/living-evidence-task-acceptance.mts");
     const migrate = repository.slice(repository.indexOf("async migrate(): Promise<void>"));
@@ -674,7 +674,8 @@ describe("production living-evidence deployment", () => {
       .sort();
     expect(migrateList.length).toBeGreaterThanOrEqual(19);
     expect(pinned).toEqual(migrateList);
-    expect(files).toEqual(migrateList);
+    expect(files).toEqual([...migrateList].sort());
+    expect(migrateList.slice(-3)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning"]);
   });
 
   it("grants only the current five Atlas review functions, revoked from PUBLIC", async () => {
