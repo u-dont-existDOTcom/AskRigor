@@ -81,7 +81,7 @@ describe("AskRigor public site", () => {
     // The tests page, its menu item on the other ten pages and both links in the home-page trust section.
     // Support links to each app's setup steps and to the roadmap.
     // People can also share a report on the Atlas.
-    expect(result.internalLinks).toBe(181);
+    expect(result.internalLinks).toBe(184);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -113,6 +113,20 @@ describe("AskRigor public site", () => {
       expect(content).toContain("ChatGPT can still ask before actions it treats as changes.");
     },
   );
+
+  it("puts what AskRigor is and the next step before technical and fundraising material", async () => {
+    const home = await pageHtml("site/index.html");
+    const intro = home.match(/<main id="content" class="shell">\s*<section>([\s\S]*?)<\/section>/u)?.[1] ?? "";
+    expect(intro).toContain("<h1>Get better-researched answers from your AI.</h1>");
+    expect(intro).toContain("AskRigor is an app your AI uses to find and read studies");
+    expect(intro).toContain('<a href="/add">Add AskRigor to your AI</a>');
+    expect(intro).toContain('<a href="/compare">See the difference it makes</a>');
+    expect(intro.indexOf('href="/add"')).toBeLessThan(intro.indexOf('href="/support"'));
+    expect(intro.indexOf('href="/compare"')).toBeLessThan(intro.indexOf('MCP endpoint for developers'));
+    expect(home).toContain("Provider records: read-only.");
+    expect(home.indexOf("Who to trust, and how")).toBeLessThan(home.indexOf("What AskRigor retrieves"));
+    expect(home).not.toContain("before your AI answers, AskRigor checks");
+  });
 
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
@@ -147,7 +161,7 @@ describe("AskRigor public site", () => {
     const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     for (const figure of [
       "so we test it and publish what we find:",
-      "checks its sources, numbers and retractions",
+      "check a submitted draft's sources, numbers and retractions",
       "16 study reports and papers holding 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",
