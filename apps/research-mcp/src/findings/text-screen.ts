@@ -10,7 +10,7 @@ import { screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/priv
  */
 export function screenFindingsText(value: string, field = ""): PrivacyScreenReasonCode | undefined {
   const text = withoutStudyForms(withoutWrappingQuotes(value));
-  const phoneText = withoutStudyNumbers(text);
+  const phoneText = withoutStudyNumbers(withoutStudyForms(withoutWrappingQuotes(value), true));
   // Only the phone check reads the numeric exceptions; record email and handle checks read the original text.
   if (/(?:^|\.)record_citations\[/u.test(field) &&
     (contactDetailKinds(value).some(kind => kind !== "phone_number") ||
@@ -79,7 +79,7 @@ export function withoutPubMedRecordNumbers(query: string): string {
  * "YEARS", a statistic-shaped decimal "N", and an apostrophe inside a word goes. Each rule is exact and structural.
  * Other registry forms are set aside only for the phone check (withoutStudyNumbers).
  */
-export function withoutStudyForms(text: string): string {
+export function withoutStudyForms(text: string, keepDateLikeNumbers = false): string {
   return withoutSourceIdentifiers(text
     .replace(MARKDOWN_LINK, (link, label: string, target: string) => isStudyLink(target) ? label : link)
     .replace(BARE_URL, (url) => {
@@ -87,7 +87,8 @@ export function withoutStudyForms(text: string): string {
       return isStudyLink(bare) ? `${PLACEHOLDER}${url.slice(bare.length)}` : url;
     }), PLACEHOLDER)
     .replace(YEAR_RANGE, "YEARS")
-    .replace(DECIMAL, "N")
+    .replace(DECIMAL, (part, offset: number, source: string) =>
+      keepDateLikeNumbers && /(?:19|20)\d{2}-$/u.test(source.slice(0, offset)) ? part : "N")
     .replace(APOSTROPHE_IN_WORD, "");
 }
 

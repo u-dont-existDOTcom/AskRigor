@@ -35,7 +35,7 @@ const cases = [
   ["not leap", "2025-02-29", false, false],
   ["invalid month", "2026-13-26", false, false],
   ["invalid day", "31.04.2026", false, false],
-  ["mixed separator", "2026-12.26", false, false],
+  ["mixed separator", "2026-12.26", true, false],
   ["written date", "26 December 2026", true, true],
   ["slash date", "12/26/2026", true, true],
   ["Arabic date", "٢٠٢٦-١٢-٢٦", true, true],
