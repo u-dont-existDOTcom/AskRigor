@@ -34,4 +34,4 @@ jobs:
           printf '\n'
       - name: Verify regenerated catalogs (including unchanged off catalog)
         if: always() && steps.build.outcome == 'success'
-        run: npm run test:run -- tests/frozen-tool-lists.test.ts
+        run: npm run test:run -- tests/frozen-tool-lists.test.ts tests/research-record-tool-classification.test.ts tests/w140-guidance-delivery.test.ts tests/gemini-sign-in-server.test.ts tests/later-inputs.test.ts
