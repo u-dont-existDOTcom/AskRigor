@@ -4957,6 +4957,7 @@ export function finalizeResearch(
   }
   // Each registered claim with what the research found, for the note.
   let compared: ComparedClaim[] | undefined;
+  let comparisonClosing: ComparisonClosing | undefined;
   // The comparison entries the note shows with what backs them, by their place in plain_answer_comparison, which the
   // meaning judge reads (owner answer 221); an entry the note gives as not checked is not its question.
   const creditedComparison = new Set<number>();
@@ -5354,6 +5355,9 @@ export function finalizeResearch(
           const auditCount = read?.studies ?? new Set(sources.filter(auditedStudy).map((source) => comparisonIds(source)[0]!)).size;
           found.set(number, !shown ? { claim: entry.claim, outcome: "not_checked", saidChecked: true } : {
             claim: entry.claim, outcome: entry.outcome,
+            ...(options.meaningJudgment?.status === "ran" &&
+              options.meaningJudgment.comparison.some(({ item, backed }) => item === index + 1 && !backed)
+              ? { judgeDoubted: true } : {}),
             ...(entry.answer_quote === undefined ? {} : { quote: entry.answer_quote }),
             ...(workBacked || auditCount > 0 ? { work: { ...countWork([work]), studies: auditCount } } : {}),
             ...(threads.length > 0 ? { threads } : {}),
@@ -5964,9 +5968,10 @@ export function finalizeResearch(
         : { status: "note_off", claims: plainAnswer.claims.length, reason: plainAnswerReason("note_off", lastCheck) };
     // The account's setting removes the note only: the plain answer is still compared with the answer.
     if (passed && note && compared !== undefined) {
-      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true,
-        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true) +
-        researchTimeSentence(verified, options.now?.() ?? new Date());
+      const rendered = plainAnswerNote(compared, draft!, options.closingComparison === true,
+        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true);
+      output.plain_answer_note = rendered.note + researchTimeSentence(verified, options.now?.() ?? new Date());
+      comparisonClosing = rendered.closing;
     }
   }
   if (sourceLineChecks.length > 0) output.source_lines = sourceLineChecks;
@@ -6200,6 +6205,7 @@ export function finalizeResearch(
     output.round_token = checkRound.token;
   }
   const parsedOutput = finalizeResearchOutputSchema.parse(output);
+  if (comparisonClosing !== undefined) COMPARISON_CLOSINGS.set(parsedOutput, comparisonClosing);
   if (passed && draft !== undefined && explorer !== undefined && options.evidenceExplorer !== undefined) {
     const showComparison = output.plain_answer_note !== undefined;
     const sources = [
@@ -6603,6 +6609,40 @@ const SOURCE_LINE_REQUESTS = new WeakMap<FinalizeResearchOutput, SourceLineReque
 /** Where this result's source lines may be looked up: a passing check whose lines haven't been yet. */
 export function sourceLineRequestsOf(result: FinalizeResearchOutput): readonly SourceLineRequest[] | undefined {
   return SOURCE_LINE_REQUESTS.get(result);
+}
+
+// W173 proposal: keep only the renderer's choice in memory, by the exact final result object.
+interface ComparisonClosing {
+  // One-based positions of the checked points in the note, NOT their registration or input order.
+  changed: number[];
+  limited: number[];
+  confirmed: number[];
+  allConfirmed: boolean;
+}
+const COMPARISON_CLOSINGS = new WeakMap<FinalizeResearchOutput, ComparisonClosing>();
+
+/** One instruction for both delivery halves, without changing the note, incoming declarations or published tool list. */
+export function comparisonClosingGuidanceOf(result: FinalizeResearchOutput): string | undefined {
+  if (result.plain_answer_note === undefined) return undefined;
+  if (result.full_research_next !== undefined) {
+    return "The full comparison is in `plain_answer_note`; no closing comparison while research continues.";
+  }
+  const closing = COMPARISON_CLOSINGS.get(result);
+  // If no credited comparison was classified, fail closed instead of implying confirmation.
+  if (closing === undefined) return "The full comparison is in `plain_answer_note`; no closing comparison.";
+  const changes = [...(closing.changed.length ? ["changed " + closing.changed.join(",")] : []),
+    ...(closing.limited.length ? ["limited " + closing.limited.join(",")] : [])];
+  const selected = changes.length > 0 ? changes.join("; ")
+    : closing.confirmed.length > 0 ? "confirmed " + closing.confirmed.join(",") : undefined;
+  if (selected === undefined) {
+    return "No closing comparison from `plain_answer_note`: no demonstrated change or confirmation. " +
+      "Mention at most one unchecked or unbacked point as such if action depends on it, in the answer's language. No recheck.";
+  }
+  // Positions identify precisely which points to use without repeating arbitrarily long claims or quotes.
+  const opening = `Before ${result.saved_line === undefined ? "the check line" : "the saved and check lines"}, sum up only these ` +
+    "`plain_answer_note` points (in order) in 1–2 short plain sentences in the answer's language: ";
+  return opening + selected + (closing.allConfirmed ? " (all registered points). No recheck."
+    : ". Keep figure limits. One unchecked/unbacked point as such if action changes. No recheck.");
 }
 
 // The comparison's sentences a passing check asks to have looked up, by the result it returned (owner answer 416a).
@@ -7456,6 +7496,8 @@ interface ComparedClaim {
    * note counts it as not checked and says the research claims to have checked it (owner answer 413a).
    */
   saidChecked?: true;
+  /** The existing meaning-judge note asks for this credit to be taken out or substantiated. */
+  judgeDoubted?: true;
   /**
    * Owner answer 416a, where its switch holds: the studies behind it read without an audit, how many papers back it in
    * all (audited or not), and the paper's sentence AskRigor found, which the note shows.
@@ -7689,7 +7731,8 @@ function quotations(claims: readonly string[]): string {
  * a text it fetched, which the note then shows ("In the study's abstract, AskRigor found: “Z.”"), and otherwise "The AI
  * says this research confirmed that"; and a note that shows a sentence ends by saying what finding one shows.
  */
-function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false): string {
+function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false):
+  { note: string; closing: ComparisonClosing } {
   const numbers = extractUnsignedNumbers(displayedProse(draft).map(visibleText).join("\n"));
   // Array.prototype.sort is stable, so claims with one outcome keep the order registered.
   const checked = compared.filter(({ outcome }) => outcome !== "not_checked")
@@ -7699,12 +7742,23 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   const unbacked = compared.filter(({ saidChecked }) => saidChecked === true).map(({ claim }) => claim);
   const leadFirst = namedVideoFirst ? "After looking up the video you named, before the rest of the research, the quick answer" :
     "Without AskRigor, a quick answer would have";
-  const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence }, index) => {
+  // The full note still shows the original comparison. Its closing instruction cannot re-credit a point
+  // that the existing meaning-judge notes ask the answer to take back.
+  const selected: ComparisonClosing = { changed: [], limited: [], confirmed: [], allConfirmed: false };
+  const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence, judgeDoubted }, index) => {
     const lead = index === 0 ? leadFirst : namedVideoFirst ? "It also" : "It would also have";
     // Each reaches a passing note only with its checked quote. A confirmed or qualified claim whose figures the
     // checked draft does not show says so, rather than seeming to confirm them (31 Oct).
     const figuresUnchecked = outcome !== "corrected" &&
       extractUnsignedNumbers(claim).some((value) => !includesAbsoluteNumber(numbers, value));
+    const onPaper = (papers ?? 0) > 0;
+    // A development-variant point attributed only to the AI is not independently backed here.
+    // A confirmed point with unchecked figures is limited, not a complete confirmation.
+    if (!judgeDoubted && (!closing || !onPaper || ownTextSentence(sentence))) {
+      if (outcome === "corrected") selected.changed.push(index + 1);
+      else if (outcome === "qualified" || figuresUnchecked) selected.limited.push(index + 1);
+      else selected.confirmed.push(index + 1);
+    }
     if (!closing) {
       const bases = [...(work === undefined ? [] : [verifiedWorkPhrase(work)]), ...(threads === undefined ? [] : [readThreadsPhrase(threads)])];
       const from = bases.length === 0 ? "" : `, from ${bases.join(" and ")}`;
@@ -7713,7 +7767,6 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
     const parts = [...comparisonWorkParts(work ?? NO_VERIFIED_WORK, read ?? { fullTexts: 0, abstracts: 0 }),
       ...(threads === undefined ? [] : [readThreadsPhrase(threads)])];
     const from = parts.length === 0 ? "" : `, from ${joinedParts(parts)}`;
-    const onPaper = (papers ?? 0) > 0;
     const shown = sentence === undefined ? "" : ` ${shownSentenceLine(sentence, papers === 1, quotation)}`;
     return `${lead} said: ${quotation(claim)} ${comparisonVerb(outcome, onPaper, ownTextSentence(sentence))}${from}` +
       `${figuresUnchecked ? ", but not its figures" : ""}: ${quotation(quote!)}${shown}`;
@@ -7736,7 +7789,8 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   }
   // Owner answer 416a: a sentence found shows that its words are in the paper, never that they prove the point.
   if (closing && checked.some(({ sentence }) => sentence !== undefined)) lines.push(SHOWN_SENTENCES_SAY);
-  return lines.join(" ");
+  selected.allConfirmed = selected.confirmed.length === compared.length && compared.length > 0;
+  return { note: lines.join(" "), closing: selected };
 }
 
 /** No work of the kinds a findings card counts, for a point whose note names only other readings (owner answer 416a). */

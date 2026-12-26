@@ -435,6 +435,8 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
     expect(registered.isError).not.toBe(true);
     expect(registered.structuredContent).toMatchObject({ ok: true, plainAnswer: { requested: true, claims: 1 } });
     expect(text(registered)).toContain("Ask the person these questions now");
+    expect(registered.structuredContent).not.toHaveProperty("plain_answer_note");
+    expect(JSON.stringify(registered)).not.toContain("`plain_answer_note`");
     expect(text(registered)).toContain(`Research target, as signed: ${JSON.stringify(TARGET)}.`);
     // 11 Nov 2026: the next step comes first (after any tool-list notice), and as a runtime field too.
     expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing, false, false, false))).toBe(true);

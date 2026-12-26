@@ -27,6 +27,7 @@ import {
 } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
   FINALIZE_REMINDER, FINALIZE_RESEARCH_SHAPES_DESCRIPTION, TOOL_LIST_REFRESH_HINT, finalizeResearch, meaningJudgeSourceOf,
+  comparisonClosingGuidanceOf,
   finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
@@ -101,6 +102,12 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
   "This research did not check that. It says it checked one more point, but did not show what backs it: " +
   "“Vitamin D supplements prevent colds in most adults.”";
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
+const W173_NONE = "No closing comparison from `plain_answer_note`: no demonstrated change or confirmation. " +
+  "Mention at most one unchecked or unbacked point as such if action depends on it, in the answer's language. No recheck.";
+const w173Selected = (points: string) => "Before the check line, sum up only these `plain_answer_note` points (in order) " +
+  "in 1–2 short plain sentences in the answer's language: " + points +
+  ". Keep figure limits. One unchecked/unbacked point as such if action changes. No recheck.";
+
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
   it("W62a named video: only the four signed reading kinds for a named video may precede registration", () => {
@@ -113,6 +120,9 @@ describe("finalize_research compares the answer with the plain answer registered
       const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
       const result = check({ receipts: [reading(named), registered([named]), audit()] });
       expect(result.plain_answer).toMatchObject({ status: "registered" });
+      expect(comparisonClosingGuidanceOf(result)).toBe("Before the check line, sum up only these `plain_answer_note` points (in order) in 1–2 " +
+        "short plain sentences in the answer's language: changed 1. Keep figure limits. " +
+        "One unchecked/unbacked point as such if action changes. No recheck.");
       expect(result.plain_answer_note).toContain("After looking up the video you named, before the rest of the research, the quick answer said:");
       expect(result.plain_answer_note).not.toContain("Without AskRigor");
       expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
@@ -234,6 +244,8 @@ describe("finalize_research compares the answer with the plain answer registered
         comparison: [{ item: 1, backed: false, why: "The trial studied people with low levels only." }] }
     }));
     expect(again).toMatchObject({ status: result.status, turn_already_passed: true, plain_answer_note: NOTE });
+    // The note itself stays exact, but the meaning judge's explicit doubt cannot be recast as a checked change.
+    expect(comparisonClosingGuidanceOf(again)).toBe(W173_NONE);
     expect((again.notes ?? []).filter((note) => note.startsWith("The meaning judge"))).toEqual([
       "The meaning judge doubts that plain_answer_comparison[0] is backed by what it names (The trial studied people " +
         "with low levels only). Take this credit out of the answer, or name in its sources what shows this change and " +
@@ -281,6 +293,8 @@ describe("finalize_research compares the answer with the plain answer registered
       expect(result.status, advisoryNotes(result).join("\n")).toBe("ready_with_limits");
       const said = `Without AskRigor, a quick answer would have said: “${claim}”`;
       expect(result.plain_answer_note).toContain(said);
+      expect(comparisonClosingGuidanceOf(result)).toBe(outcome === "not_checked" ? W173_NONE :
+        w173Selected(outcome === "corrected" ? "changed 1" : "limited 1"));
       for (const figure of ["90.3", "24.2", "66.1", "3.73"]) expect(result.plain_answer_note).toContain(figure);
       if (outcome !== "not_checked") {
         // A confirmed or qualified claim says the research did not confirm its figures; a correction replaces them.
@@ -467,6 +481,7 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(advisoryNotes(withinTurn)).not.toContain(problem);
     // That check is the turn's repeat pass, so the line also says none of them asks for another check (13 Nov 2026).
     expect(withinTurn.turn_already_passed).toBe(true);
+    expect(comparisonClosingGuidanceOf(withinTurn)).toBe(comparisonClosingGuidanceOf(result));
     expect(advisoryNotes(withinTurn)).toContain(repeatedNotesLine(advisoryNotes(result).length, true));
     // A new turn passes the earlier state's token without the round token: that claim may have been shown.
     const later = check({ ...correction, carried_state: result.carry_forward });
@@ -893,6 +908,8 @@ describe("manage_research_access and finalize_research through the connector (ow
     const quiet = await checked();
     expect(quiet.structuredContent).toMatchObject({ status: "ready_with_limits", plain_answer: { status: "note_off" } });
     expect(quiet.structuredContent).not.toHaveProperty("plain_answer_note");
+    expect(text(quiet)).not.toContain("`plain_answer_note`");
+    expect(JSON.stringify(quiet.structuredContent?.ai_guidance ?? [])).not.toContain("`plain_answer_note`");
     expect(text(quiet)).toContain("Plain answer: This account has turned off the note comparing the answer with its " +
       "plain answer, so the answer ends without it;");
 
@@ -922,9 +939,11 @@ describe("manage_research_access and finalize_research through the connector (ow
       saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed."
     });
     const output = text(result);
-    const note = output.indexOf("\nNear the end of the answer, before the saved line and the check line, give this " +
-      "note comparing the answer with the plain answer registered before research, its quotations exactly as they are " +
-      `and its other words in the answer's language when the answer is not in English: ${NOTE}`);
+    const direction = "Before the saved and check lines, sum up only these `plain_answer_note` points (in order) in 1–2 " +
+      "short plain sentences in the answer's language: changed 1. Keep figure limits. " +
+      "One unchecked/unbacked point as such if action changes. No recheck.";
+    expect(result.structuredContent?.ai_guidance).toContain(direction);
+    const note = output.indexOf(`\n${direction}\n${NOTE}`);
     const savedLine = output.indexOf("\nJust before the check line, end the answer with this line");
     const checkLine = output.indexOf("\nEnd the answer with this line, as written");
     expect(note).toBeGreaterThan(0);

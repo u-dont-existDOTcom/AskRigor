@@ -459,9 +459,11 @@ describe("owner answer 416a through the connector: manage_research_access and fi
     const result = await finalize(call([receipt, ...research()]), "auth0|dev");
     expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
       plain_answer: { status: "registered", claims: 2 }, plain_answer_note: NOTE });
-    expect(text(result)).toContain("comparing the answer with the plain answer registered before research, its " +
-      "quotations exactly as they are and its other words in the answer's language when the answer is not in English: " +
-      NOTE);
+    const direction = "Before the check line, sum up only these `plain_answer_note` points (in order) in 1–2 short plain sentences " +
+      "in the answer's language: changed 1. Keep figure limits. " +
+      "One unchecked/unbacked point as such if action changes. No recheck.";
+    expect(text(result)).toContain(`\n${direction}\n${NOTE}`);
+    expect(result.structuredContent?.ai_guidance).toContain(direction);
     expect(fullText).toHaveBeenCalledWith(HANDLE_FULL);
     expect(abstract).toHaveBeenCalledWith(ABSTRACT_PMID);
   });
