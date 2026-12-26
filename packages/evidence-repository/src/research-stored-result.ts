@@ -237,7 +237,8 @@ function changedObject(value: unknown, map: (key: string, child: unknown) => unk
 function applyDecision(decision: StorageDecision, value: unknown, fingerprint?: ResearchInputFingerprint,
   note?: ProtectedValue, index?: number): unknown {
   if (decision === "receipt") return receipt(value, fingerprint, note);
-  if (decision === "mixed_source") return mixedSource(value, fingerprint, note);
+  if (decision === "mixed_source") return Array.isArray(value)
+    ? changedObject(value, (_key, item) => mixedSource(item, fingerprint, note)) : mixedSource(value, fingerprint, note);
   if (decision === "maybe_address") return isYoutubeAddress(value) ? noteMark("video_address", value, fingerprint, note) : value;
   if (decision === "candidate_row") return index === 0 ? noteMark("video_id", value, fingerprint, note)
     : index === 1 ? noteMark("video_address", value, fingerprint, note) : value;

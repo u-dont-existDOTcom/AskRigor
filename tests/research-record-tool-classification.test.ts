@@ -4,7 +4,7 @@ import type { Node } from "@oxc-project/types";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
-import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
+import { laterInputShape, finalizeResearchLaterShape } from "../apps/research-mcp/src/later-inputs.js";
 import { carriedStateSchema } from "../apps/research-mcp/src/carried-state.js";
 import { finalizeResearchRuntimeInputSchema, CLOSING_COMPARISON_LATER_INPUTS } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { RESEARCH_RECEIPT_KINDS, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -169,6 +169,7 @@ it("requires one storage decision for every declared input/output leaf in all fo
   add("search_youtube", "input", json(callerCandidateListSchema), "later_inputs.candidate_list");
   add("finalize_research", "input", json(finalizeResearchRuntimeInputSchema({ findingsLedger: true, closingComparison: true, evidenceMatch: true })));
   later("finalize_research", json(z.object(CLOSING_COMPARISON_LATER_INPUTS)));
+  later("finalize_research", json(z.object(finalizeResearchLaterShape(true, true))));
   add("$carried_state", "input", json(carriedStateSchema));
   // Inventory covers the strict decoded carried_state itself; it has no receipt or protected typed field.
   expect(Object.keys(researchStorageInventory.$carried_state!.input)).toEqual(["keep"]);
@@ -228,18 +229,25 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
   const plain = issueResearchReceipt("plain_answer", { source_first_id: url }, opts);
   const args = { answer_draft: prose, later_inputs: { findings_card: { findings: [{ sources: [id, paper], named_videos: [url], answer_quote: prose }] },
       plain_answer_comparison: [{ claim: prose, sources: [id, paper], source_sentence: prose }],
+      source_lines: [{ source: id, sentence: prose }], balance: { sources: [{ id, side: "benefit" }] },
+      evidence_match: [{ source_ids: [id, paper], chance: { source_ids: [id, paper] }, claim_quote: prose }],
       community_leads: [{ from: ["video:" + id, "https://example.invalid/forum"] }] }, receipts: [plain] };
   const safeArgs = storedResearchArguments("finalize_research", args, undefined, fp) as any;
   expect(safeArgs.answer_draft).toBe(prose);
   expect(safeArgs.later_inputs.findings_card.findings[0].sources).toEqual([{ fingerprint: fp("video_id", id) }, paper]);
   expect(safeArgs.later_inputs.plain_answer_comparison[0].sources).toEqual([{ fingerprint: fp("video_id", id) }, paper]);
   expect(safeArgs.later_inputs.plain_answer_comparison[0].source_sentence).toBe(prose);
+  expect(safeArgs.later_inputs.source_lines[0]).toEqual({ source: { fingerprint: fp("video_id", id) }, sentence: prose });
+  expect(safeArgs.later_inputs.balance.sources[0].id).toEqual({ fingerprint: fp("video_id", id) });
+  expect(safeArgs.later_inputs.evidence_match[0].source_ids).toEqual([{ fingerprint: fp("video_id", id) }, paper]);
+  expect(safeArgs.later_inputs.evidence_match[0].chance.source_ids).toEqual([{ fingerprint: fp("video_id", id) }, paper]);
   expect(safeArgs.later_inputs.community_leads[0].from[0]).toEqual({ fingerprint: fp("video_id", id) });
   expect(safeArgs.receipts).toEqual([{ fingerprint: fp("youtube_receipt", plain) }]);
   const saved = storedResearchArguments("save_research_findings", { findings_card: args.later_inputs.findings_card, finalization_receipt: final }, undefined, fp) as any;
   expect(saved.findings_card.findings[0].sources[1]).toBe(paper);
   expect(saved.finalization_receipt).toEqual({ fingerprint: fp("youtube_receipt", final) });
   const structuredContent = { community: { audited_videos: [id], material_videos: [id] },
+    source_lines: [{ source: id, label: "Source " + id }],
     unwatched_videos: [{ video_id: id }], finalization_receipt: final,
     next_steps: ["Read " + other + " before checking " + id, prose, "Quoted: " + JSON.stringify(prose)] };
   const result = { structuredContent, content: [
@@ -249,6 +257,7 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
   const projected = storedResearchResult("finalize_research", result, undefined, fp, args) as any;
   expect(projected.structuredContent.community.audited_videos).toEqual([{ fingerprint: fp("video_id", id) }]);
   expect(projected.structuredContent.unwatched_videos[0].video_id).toEqual({ fingerprint: fp("video_id", id) });
+  expect(projected.structuredContent.source_lines[0]).toEqual({ source: { fingerprint: fp("video_id", id) }, label: "Source " + fp("video_id", id) });
   expect(projected.structuredContent.finalization_receipt).toEqual({ fingerprint: fp("youtube_receipt", final) });
   expect(projected.structuredContent.next_steps[0]).toBe("Read " + fp("video_id", other) + " before checking " + fp("video_id", id));
   expect(projected.structuredContent.next_steps[1]).toBe(prose);
