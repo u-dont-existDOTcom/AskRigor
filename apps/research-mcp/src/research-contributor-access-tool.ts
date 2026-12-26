@@ -1415,7 +1415,7 @@ function withMenuReadingSentence(result: CallToolResult, sentence: string): Call
     : manageResearchAccessRuntimeOutputSchema.safeParse({ ...structured, problems: [...problems, sentence] });
   return {
     ...result,
-    content: [...result.content, guidanceText(sentence, "the allocation and done list go inside researchMenu")],
+    content: [...result.content, guidanceText(sentence)],
     ...(changed?.success === true ? { structuredContent: changed.data } : {}),
   };
 }
@@ -2160,7 +2160,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${guidancePart(SAFETY_LIMITS_INSPECT_SENTENCE)}` : "") +
             (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
               `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); ` +
-              guidancePart("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.")) +
+              guidancePart("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.", "If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.")) +
             (paidPrivateGuidance === undefined ? "" : ` ${guidancePart(paidPrivateGuidance)}`) +
             ` ${guidancePart(referenceGuidance)}`,
         }],
@@ -2243,7 +2243,7 @@ function listedCalls(calls: readonly ListedCall[], page: z.infer<typeof callsPag
       ? guidancePart(" This result shows none of them; call list_calls again with a smaller later_inputs.callsPage limit.")
       : ` This result shows the newest ${shown} of them; ${total === 500 ? "older ones are" : more === 1
         ? "1 older one is" : `${more} older ones are`} not shown: ` +
-        guidancePart(`for the next, call list_calls again with later_inputs.callsPage {"before": "${nextBefore}"}.`);
+        guidancePart(`for the next, call list_calls again with later_inputs.callsPage {"before": "${nextBefore}"}.`, "For the next page, call list_calls again with later_inputs.callsPage.before set to `calls_page.next_before`.");
     const text = [count + where + " Times are UTC. A call made without signing in isn't recorded. " +
       "This call itself appears from the next listing.", ...calls.slice(0, shown).map(line)].join("\n");
     return { content: [{ type: "text", text }], structuredContent: manageResearchAccessRuntimeOutputSchema.parse({

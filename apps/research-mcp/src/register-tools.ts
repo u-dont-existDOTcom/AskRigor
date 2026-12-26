@@ -233,7 +233,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
-  withCallRecord, guidanceText, guidancePart, isChatGptCall, DELIVERY_GUIDANCE_FIELD,
+  withCallRecord, guidanceText, guidancePart, guidanceField, isChatGptCall, DELIVERY_GUIDANCE_FIELD,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -1383,10 +1383,10 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
       guidancePart("\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
       "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM)) +
-    guidancePart("\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
-    "that a step still open could change, ") +
+    guidanceField("\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
+    "that a step still open could change, " +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +
-    guidancePart("and ends with this line, as written (in the answer's language when the answer is not in English): ") +
+    "and ends with this line, as written (in the answer's language when the answer is not in English): ", "unchecked_line") +
     result.unchecked_line;
 }
 
@@ -3995,11 +3995,11 @@ function defineResearchOperations(
           // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
-            ? guidancePart("\nRequired next steps (fix these before checking again):\n") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
+            ? guidanceField("\nRequired next steps (fix these before checking again):\n", "next_steps") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
           `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
-            `\n${guidancePart("Study funding limits for the panel. These need no further check:")} ${fundingLimits.join(" ")}`) +
+            `\n${guidancePart("Study funding limits for the panel. These need no further check:", "Study funding limits for the panel need no further check: the funding entries in `limits`.")} ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -4013,19 +4013,19 @@ function defineResearchOperations(
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!passing ? "Notes about the call:" : result.turn_already_passed === true
-            ? guidancePart(REPEAT_PASS_NOTES_HEADING) : guidancePart(PASSING_NOTES_HEADING)}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
+          (result.notes === undefined ? "" : `\n${!passing ? guidanceField("Notes about the call:", "notes") : result.turn_already_passed === true
+            ? guidanceField(REPEAT_PASS_NOTES_HEADING, "notes") : guidanceField(PASSING_NOTES_HEADING, "notes")}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
           (passing
-            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_LIMITS_GUIDANCE)
-              : guidancePart(PASSING_LIMITS_GUIDANCE)}\n${referenceLimits.map((limit, index) =>
+            ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidanceField(REPEAT_PASS_LIMITS_GUIDANCE, "limits")
+              : guidanceField(PASSING_LIMITS_GUIDANCE, "limits")}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\n${guidancePart("Limit to include in your own words:")} ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\n${guidanceField("Limit to include in your own words:", "limits")} ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
-            .map((caveat) => `\n${guidancePart("Include as written, translated when the answer is not in English:")} ${caveat}`).join("") +
-          result.must_report.map((lane) => `\n${guidancePart("The answer must report:")} ${lane}`).join("") +
+            .map((caveat) => `\n${guidanceField("Include as written, translated when the answer is not in English:", "caveats")} ${caveat}`).join("") +
+          result.must_report.map((lane) => `\n${guidanceField("The answer must report:", "must_report")} ${lane}`).join("") +
           // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
           onceBracketForm(
             // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
@@ -4038,14 +4038,14 @@ function defineResearchOperations(
               `\n${guidancePart(STUDY_READING_DISCLOSURE)}`)) +
           (result.source_reading === undefined && result.linked_reading === undefined &&
             result.reading_summary === undefined ? "" : `\n${guidancePart(STUDY_LINK_GUIDANCE)}`) +
-          (result.reading_summary === undefined ? "" : guidancePart("\nGive this sentence in the answer, as written (translated when " +
-            "the answer is not in English), so the reader sees how much AskRigor read: ") + result.reading_summary.sentence +
+          (result.reading_summary === undefined ? "" : guidanceField("\nGive this sentence in the answer, as written (translated when " +
+            "the answer is not in English), so the reader sees how much AskRigor read: ", "reading_summary.sentence") + result.reading_summary.sentence +
             guidancePart("\nIts counts are of every research receipt passed to this check, earlier research in this chat included.")) +
           (result.reading_summary?.bylines === undefined ? "" : `\n${registryBylineGuidance(result.reading_summary.bylines)}`) +
           (result.source_lines?.some(sourceLineConfirmed) !== true ? "" :
             `\nBoth quotes were found for ${result.source_lines.filter(sourceLineConfirmed).map(({ label }) => label).join(", ")}: ` +
               guidancePart(`beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
-              "when the answer is not in English.")) +
+              "when the answer is not in English.", "Beside each line in `source_lines` for which both quotes were found, and no other, the answer may show \"" + SOURCE_LINE_CONFIRMED + "\", translated when the answer is not in English.")) +
           // Owner answer 249a: the study map's shape, only with a passing check of an answer combining studies.
           (!passing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
             checkedInput.key_sources.length < 2 ? "" : `\n${guidancePart(STUDY_MAP_GUIDANCE)}`) +
@@ -4056,10 +4056,10 @@ function defineResearchOperations(
           (result.turn_already_passed === true || result.full_research_next !== undefined
             ? "" : `\n${guidancePart(CLOSING_QUESTIONS_GUIDANCE)}\n${guidancePart(CHECK_FIT_GUIDANCE)}`) +
           (result.plain_answer_note === undefined ? "" :
-            guidancePart(`\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
+            guidanceField(`\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
               "quotations exactly as they are and its other words in the answer's language when the answer is not in " +
-              "English: ") + result.plain_answer_note) +
+              "English: ", "plain_answer_note") + result.plain_answer_note) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           "\nRun provenance. " +
@@ -4077,11 +4077,11 @@ function defineResearchOperations(
           (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
           (result.saved_line === undefined ? "" : saveGuidance !== undefined
             ? `\n${guidancePart("Before the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead.")} ${result.saved_line}`
-            : `\n${guidancePart("Just before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English):")} ${result.saved_line}`) +
+            : `\n${guidanceField("Just before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English):", "saved_line")} ${result.saved_line}`) +
           (result.full_research_next !== undefined
             ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
             : result.check_line === undefined ? "" :
-            `\n${guidancePart("End the answer with this line, as written (in the answer's language when the answer is not in English):")} ${result.check_line}` +
+            `\n${guidanceField("End the answer with this line, as written (in the answer's language when the answer is not in English):", "check_line")} ${result.check_line}` +
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
@@ -4091,12 +4091,12 @@ function defineResearchOperations(
           // partial, and gives no ranking or verdict that a step still open could change.
           uncheckedAnswerInstructions(result) +
           (result.share_offer === undefined ? "" :
-            guidancePart("\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
-              "answer's language when the answer is not in English): ") +
+            guidanceField("\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
+              "answer's language when the answer is not in English): ", "share_offer.line") +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
-              guidancePart("so an answer given after it went out unchecked; if one did, this answer says what changed from it.")) +
+              guidancePart("so an answer given after it went out unchecked; if one did, this answer says what changed from it.", "The previous final check did not pass, so an answer given after it went out unchecked; if one did, this answer says what changed from it.")) +
           (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
             ? `\n${passing && !researchPending && cardReminder === undefined
               ? guidancePart("For a later answer, use these fields when preparing a findings card. ") : ""}${guidancePart(RECORD_CITATION_GUIDANCE)}` : "") +
@@ -4159,12 +4159,12 @@ function defineResearchOperations(
           // 2026: after a pass that followed a pass in this turn no other call is due, so the token is given only for a
           // call made despite that; it is what tells such a call that the turn had already passed.
           (result.round_token === undefined ? "" : result.round === undefined
-            ? guidancePart("\nOn a retry this turn, use this round_token to keep follow-up learning off: ") + result.round_token :
+            ? guidanceField("\nOn a retry this turn, use this round_token to keep follow-up learning off: ", "round_token") + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
                 ? guidancePart(", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
-                  "pass this as round_token: ")
-                : guidancePart(". Pass this as round_token in this turn's next finalize_research call: ")) + result.round_token);
+                  "pass this as round_token: ", "This was the turn's last check. Only if finalize_research is called again in this turn despite that, pass `round_token` as round_token.")
+                : guidancePart(". Pass this as round_token in this turn's next finalize_research call: ", "Pass `round_token` as round_token in this turn's next finalize_research call.")) + result.round_token);
       if (result.research_request_offer) {
         const auth = authorizedSubject(extra, undefined);
         await settleResearchRequestOffer(atlasResearchRequests, "error" in auth ? undefined : auth.subject, result);
@@ -4415,7 +4415,7 @@ function withHrpCoreReceipt(result: CallToolResult, sha256: string | undefined):
   if (sha256 === undefined) return result;
   const receipt = protocolCoreReceipt({ sha256 });
   return receipt === undefined ? result : { ...result, content: [...result.content,
-    guidanceText(`research_receipt: ${receipt} ${hrpCoreReceiptUse({ sha256 })}`)] };
+    guidanceText(guidancePart(`research_receipt: ${receipt} ${hrpCoreReceiptUse({ sha256 })}`, `Research receipt: ${receipt}. ${hrpCoreReceiptUse({ sha256 })}`))] };
 }
 
 /** The receipt that HRP's core was given, as load_protocol and a plan_research result that carries it give it. */

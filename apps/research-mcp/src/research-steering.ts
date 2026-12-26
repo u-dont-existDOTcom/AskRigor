@@ -1158,9 +1158,9 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
   if (plain && questions.length > 0 && steering.style !== "autonomous") {
     parts.push(`${plainAsk(steering.style, "these questions", asked)} ` + guidancePart("The reply gives just those questions in the person's " +
       "language after any urgent action, with at most one line before them on what the plain answer suggests, " +
-      "marked not yet checked") + (doubts.length === 0 ? ""
-        : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) +
-      `. ${ASK_HOLDS_RESEARCH} After their answers, ` + (doubts.length === 0
+      "marked not yet checked" + (doubts.length === 0 ? ""
+        : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) + ".") +
+      ` ${ASK_HOLDS_RESEARCH} After their answers, ` + (doubts.length === 0
         ? "register_plain_answer records the revised plain answer for the new research target if the answers change the question"
         : "register_plain_answer records the revised plain answer if the answers change the question (for the new research target) or " +
           `if ${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
@@ -1175,11 +1175,11 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
     // An ask: the doubts go in its one line, and any new registration waits for the answers. The framing isn't stored,
     // so a registration made now without it would say to screen and cancel the ask; made after the answers with it, it
     // would ask the answered questions again, so it leaves the framing out.
-    parts.push(`${guidancePart("Ask the person these questions now, before any research call:")} ${asked} ` + guidancePart("Your whole reply this turn is " +
+    parts.push(`${guidancePart("Ask the person these questions now, before any research call:", `Ask the person these questions now, before any research call: ${asked}.`)} ${asked} ` + guidancePart("Your whole reply this turn is " +
       "these questions, in the person's language, after the urgent action if the question is urgent, with at most one " +
-      "line before them on what your plain answer suggests, marked not yet checked") + (doubts.length === 0 ? ""
+      "line before them on what your plain answer suggests, marked not yet checked" + (doubts.length === 0 ? ""
         : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) +
-      "; then end your turn, with no research call. When they answer: " + (doubts.length === 0
+      "; then end your turn, with no research call.") + " When they answer: " + (doubts.length === 0
         ? "if the answers change the question, register the plain answer again for the new research target"
         : "register the plain answer again if the answers change the question (for the new research target) or if " +
           `${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
@@ -1202,7 +1202,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
     }
     parts.push(questions.length > 0
       ? guidancePart("The person chose autonomous research, so don't stop to ask: say in one line which reading you take, and " +
-        "keep these questions for your first check-back: ") + `${asked} ${guidancePart("Ask now only if one could reverse the answer.")}`
+        "keep these questions for your first check-back: ", `The person chose autonomous research, so don't stop to ask: say in one line which reading you take, and keep these questions for your first check-back: ${asked}.`) + `${asked} ${guidancePart("Ask now only if one could reverse the answer.")}`
       : guidancePart("No question could redirect the research, so go on without asking."));
   }
   // While this reply must ask first, next_step already carries the conditional later screen.
@@ -1352,7 +1352,7 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
       ? guidancePart("AskRigor checked the structure of your plan. The web searches are your report, and you decide which " +
         "rules apply. Use this menu for the next call.")
       : `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so ` +
-        guidancePart("do not screen and do not write a menu of your own."),
+        guidancePart("do not screen and do not write a menu of your own.", "AskRigor planned this research itself, so do not screen and do not write a menu of your own."),
     before !== undefined ? `What the question is about: ${JSON.stringify(planned.about)}. ${guidancePart("Disclose any unread part or unresolved meaning.")}` :
     (planned.ownAi === true ? "What the question is about: " : "What the question is about, as that call found it: ") +
       `${JSON.stringify(planned.about)}. If your plain answer or ` +
@@ -2439,7 +2439,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       // The question the menu named goes to the person as it is, whatever the reason for the ask; with none named,
       // an ask for the person's choices gets the general sentence, as before.
       `Your reply opens with, in the person's language: ${askOpening(result)} ` +
-        guidancePart("Then at most two sentences on what the first look suggests, saying it is not yet checked") +
+        guidancePart("Then at most two sentences on what the first look suggests, saying it is not yet checked", "Then give at most two sentences on what the first look suggests, saying it is not yet checked.") +
         (result.steering_choice !== undefined
           ? `; then the question you named for them, in their language: ${JSON.stringify(result.steering_choice)}`
           : result.style !== "guided" && result.steering_could_help !== false

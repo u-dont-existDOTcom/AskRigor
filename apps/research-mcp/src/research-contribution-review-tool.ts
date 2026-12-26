@@ -616,7 +616,7 @@ function sharedAnswerReview(
   if (action === "list_shared_answers") {
     const kept = vault.list();
     return result(kept.length === 0 ? "No shared answers are kept." : `${kept.length} shared answer(s) kept, newest ` +
-      "first, without their text; " + guidancePart("read_shared_answer shows one: ") + kept.map((item) =>
+      "first, without their text; " + guidancePart("read_shared_answer shows one: ", "Use read_shared_answer to show one of the answers in `sharedAnswers.kept`.") + kept.map((item) =>
         `${item.id} (shared ${item.sharedAt}, expires ${item.expiresAt}${item.build === undefined ? "" : `, build ` +
           item.build.slice(0, 12)}; ${item.characters.question} + ${item.characters.answer} characters` +
           `${item.characters.improve > 0 ? ", with what to improve" : ""})`).join("; "), { kept });

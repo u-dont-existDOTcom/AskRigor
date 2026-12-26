@@ -10,7 +10,7 @@ import {
   ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION, DEFAULT_ANSWER_PREFERENCES
 } from "@askrigor/evidence-repository";
 import {
-  guidancePart, guidanceText, forTextClients, withoutGuidanceField, withoutDeliveryGuidance,
+  guidancePart, guidanceField, guidanceText, forTextClients, withoutGuidanceField, withoutDeliveryGuidance,
   resultForClient, PROTOCOL_PAGE_IN_TEXT, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT
 } from "../apps/research-mcp/src/tool-result.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
@@ -30,10 +30,15 @@ const chatGpt = { _meta: { "openai/locale": "en-US" } };
 function checkDelivery(result: CallToolResult) {
   const directions = added(result) ?? [];
   if (result.isError) expect(directions).toEqual([]);
-  const visible = text(result).join("\n");
   const old = withoutGuidanceField(result.structuredContent ?? {});
   for (const direction of directions) {
-    expect(visible).toContain(direction);
+    expect(direction, "direction must start with a capital or quote").toMatch(/^[\p{Lu}"'“‘]/u);
+    expect(direction, "direction must not end with an empty colon").not.toMatch(/:\s*$/u);
+    for (const [, path] of direction.matchAll(/`([a-zA-Z_][a-zA-Z_0-9.]*)`/gu)) {
+      const value = path!.split(".").reduce<unknown>((parent, key) =>
+        parent !== null && typeof parent === "object" ? (parent as Record<string, unknown>)[key] : undefined, old);
+      expect(value, `Missing field ${path} in direction: ${direction}`).toBeDefined();
+    }
     expect(JSON.stringify(old)).not.toContain(JSON.stringify(direction));
   }
   expect(new Set(directions).size).toBe(directions.length);
@@ -97,6 +102,19 @@ describe("W140 delivery invariants", () => {
     expect(added(packedError)).toBeUndefined();
     expect(packedError.structuredContent).toEqual(structuredError.structuredContent);
     expect(text(packedError)).toEqual([...text(error), JSON.stringify(structuredError.structuredContent)]);
+  });
+
+  it("names an existing value and delivers a complete direction without changing its source text", async () => {
+    const run = forTextClients("example", async () => {
+      const line = guidanceField("End with this line:", "check_line");
+      const half = guidancePart("and give its link.", "Give its link.");
+      return { content: [{ type: "text" as const, text: line + " Checked. Read it " + half }],
+        structuredContent: { check_line: "Checked." } };
+    });
+    const result = await run({}, {});
+    expect(added(result)).toEqual(["End with this line: `check_line`.", "Give its link."]);
+    expect(text(result)[0]).toBe("End with this line: Checked. Read it and give its link.");
+    checkDelivery(result);
   });
 
   it("keeps request-local declarations apart across asynchronous calls", async () => {
@@ -214,7 +232,7 @@ describe("W140 delivery invariants", () => {
         expect(result.isError).not.toBe(true);
         expect(added(result)?.join(" ")).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
         expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
-        expect(added(result)?.join(" ")).toContain("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.");
+        expect(added(result)?.join(" ")).toContain("If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.");
         expect(added(result)?.some(line => line.includes("AskRigor answer preferences."))).toBe(true);
         const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });
         expect(added(ordinary)).toBeUndefined();

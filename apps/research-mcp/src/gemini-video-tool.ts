@@ -508,7 +508,7 @@ function completedResult(
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          guidancePart("and give each one's quote with its link.") + guidancePart(claimCoverageGuidance(videoId, claims, output.claim_domain)) + (broad ? "" : " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE)) +
+          guidancePart("and give each one's quote with its link.", "Check each material claim with the other tools and give each one's quote with its link.") + guidancePart(claimCoverageGuidance(videoId, claims, output.claim_domain)) + (broad ? "" : " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE)) +
           // W55 point 3 (owner answer 493): the whole-video reading's own bracket words, distinct from a moment.
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output

@@ -151,10 +151,15 @@ export function isChatGptCall(extra: unknown): boolean {
  * may cover a whole block or only the exact directions in a mixed summary. */
 const declaredGuidance = new WeakMap<object, readonly string[]>();
 // A request-local declaration for authored directions composed into mixed text.
-const guidanceScope = new AsyncLocalStorage<{ parts: Set<string>; chatGpt: boolean }>();
-export function guidancePart<T extends string | undefined>(value: T): T {
-  if (value?.trim()) guidanceScope.getStore()?.parts.add(value.trim());
+const guidanceScope = new AsyncLocalStorage<{ parts: Map<string, string>; chatGpt: boolean }>();
+export function guidancePart<T extends string | undefined>(value: T, delivery?: string): T {
+  if (value?.trim()) guidanceScope.getStore()?.parts.set(value.trim(), delivery?.trim() ?? value.trim());
   return value;
+}
+/** A heading in the original text introduces a value that is already structured.
+ * Name that field in the structured-only direction, never duplicate its value. */
+export function guidanceField<T extends string>(heading: T, field: string): T {
+  return guidancePart(heading, heading.trim() + " `" + field + "`.");
 }
 export const DELIVERY_GUIDANCE_FIELD = "ai_guidance";
 
@@ -188,7 +193,7 @@ function missingGuidance(result: CallToolResult): string[] {
   const missing: string[] = [];
   for (const block of result.content) {
     if (block.type !== "text") continue;
-    for (const declared of new Set([...(declaredGuidance.get(block) ?? []), ...(guidanceScope.getStore()?.parts ?? [])])) {
+    for (const [declared, delivery] of new Map([...(declaredGuidance.get(block) ?? []).map(value => [value.trim(), value.trim()] as const), ...(guidanceScope.getStore()?.parts ?? [])])) {
       const text = declared.trim();
       // A decorator can remove or replace a block. Only deliver a direction that
       // actually stands in the text, not one from an earlier state of the result.
@@ -196,6 +201,10 @@ function missingGuidance(result: CallToolResult): string[] {
       const already = (part: string) => values.some(value => value.includes(part)) ||
         missing.some(value => value.includes(part));
       if (already(text)) continue;
+      if (delivery !== text) {
+        if (!already(delivery)) missing.push(delivery);
+        continue;
+      }
       const parts = [...sentences.segment(text)].map(({ segment }) => segment.trim()).filter(Boolean);
       const newParts = parts.filter(part => !already(part));
       if (newParts.length === parts.length) missing.push(text);
@@ -316,7 +325,7 @@ export function forTextClients<Input, Extra>(
   recording?: CallRecordingOptions,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
-  return async (input, extra) => guidanceScope.run({ parts: new Set(), chatGpt: isChatGptCall(extra) }, async () =>
+  return async (input, extra) => guidanceScope.run({ parts: new Map(), chatGpt: isChatGptCall(extra) }, async () =>
     resultForClient(tool, await recorded(input, extra), isChatGptCall(extra)));
 }
 
