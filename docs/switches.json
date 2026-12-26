@@ -1202,26 +1202,6 @@
       ]
     },
     {
-      "id": "keep-failed-searches-default",
-      "setting": "ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
-      "modes": [
-        "enabled"
-      ],
-      "who": "everyone_by_setting",
-      "gates": "Every account outside the dev accounts starts with Keep my failed searches on; a saved preference still comes first.",
-      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions/error-log.md#failed-search-opt-in)",
-      "since": null,
-      "finished": "yes",
-      "paid": "no",
-      "next_step": null,
-      "next_step_due": null,
-      "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#error-log).",
-      "code": [
-        "apps/research-mcp/src/config.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
-        "apps/research-mcp/src/failed-search-preference.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT"
-      ]
-    },
-    {
       "id": "gemini-sign-in",
       "setting": "ASKRIGOR_GEMINI_OAUTH",
       "modes": [

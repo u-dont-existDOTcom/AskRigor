@@ -3206,7 +3206,7 @@ The coordinator date-window command omits the sign-in diagnostic fields
 
 The weekly report holds only counts over the preceding seven days, grouped by UTC day, tool, outcome, kind, source and app. The server keeps the latest report in a root-only file. The coordinator can read that report through the same command and copy the aggregate counts to the daily bug checker's private GitHub input. The weekly query selects no paper identifiers, argument shapes, or search words.
 
-When a person accepts the free-use notice, ticking the notice page's box, which starts unticked, or an explicit yes in chat sets the account preference to true. Accepting without opting in preserves the stored preference, including a null that uses the server default. The Atlas account page can turn it on or off.
+When a person accepts the free-use notice, ticking the notice page's box, which starts unticked, or an explicit yes in chat sets the account preference to true. Accepting without opting in preserves the stored preference. With no saved choice, only development accounts start on; everyone else starts off. The Atlas account page can turn it on or off. The unused general default has been removed in the 26 December source candidate (not a deployment).
 
 ## Opt-in full MCP call log (owner decision, 5 December 2026)
 
