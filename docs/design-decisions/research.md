@@ -404,6 +404,7 @@ Not done: a blanket "non-drug first" rule. · Decided: 15 Oct 2026 (owner answer
 **Say how sure, plainly: keep a bottom line when the evidence is weak, say doubt in the first person, and give results as people out of 100 with a one-word evidence grade.**\
 Why: studies show "out of 100" counts with a grade are understood best, a personal "I'm not sure" helps while a vague hedge doesn't, and dropping the bottom line hurts when evidence is uncertain.\
 Not done: a relative figure or a number needed to treat on its own; on the Atlas, a number needed to treat for a difference that could be zero. · Decided: 4 Nov 2026 (owner answer 239 a1); Atlas numbers, 2 Nov (225a).
+W118 wording proposal (owner approval still due): name the estimated difference, give the calculated range in its own words, and explain why no number needed to treat or harm is shown when it includes zero; distinguish AskRigor’s count-based interval from the paper’s own interval.
 
 <a id="study-funding-disclosure"></a>
 

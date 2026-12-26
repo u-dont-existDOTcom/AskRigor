@@ -1,3 +1,5 @@
+import { tagsOf, type TopicTag } from "./classification.js";
+import { matchAtlasOtherNames } from "./search.js";
 import type {
   AtlasForumSignalStudies,
   CheckedAtlasRecordCitation,
@@ -13,6 +15,7 @@ import type {
   AtlasPageOwnComment,
   AtlasPageOwnVote,
   AtlasPageParticipation,
+  AtlasPagePlacement,
   AtlasPageChangeKind,
   AtlasPageFinding,
   AtlasPagePublication,
@@ -32,6 +35,7 @@ import {
   ATLAS_NAMED_VIDEO_LINK,
   ATLAS_NAMED_VIDEOS_PER_FINDING, ATLAS_OWN_COMMENTS_PER_PAGE, ATLAS_OWN_VOTES_PER_PAGE } from "@askrigor/evidence-repository";
 
+import { atlasPlaceOf, type AtlasPlace } from "./health-tree.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import { opensYouTube, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { claimStrength, type ClaimStrength } from "./strength.js";
@@ -49,6 +53,7 @@ import {
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
 import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personDigestOf, personSentencesOf, personTopicSentences, relevantRemovalNumbers, foldedPersonNameMatches,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
+import { atlasReaderText, type AtlasReaderText } from "./reader-texts.js";
 
 /**
  * What the public Atlas pages show (decision 171, section 4C; plan
@@ -112,6 +117,9 @@ export interface ShownSource {
   identifiers: AtlasPageSourceIdentifiers;
   title: string | null;
   year: number | null;
+  /** Status of the canonical source check; date only when it is actually recorded. */
+  retraction?: string | null;
+  retractionRecordedOn?: string | null;
 }
 
 /** One backing line of the research behind a finding: the paper's own words, found word for word (owner answer 252a). */
@@ -239,6 +247,53 @@ export interface ShownFinding {
    * scorecard row's texts), read with it like its other texts (Codex's second review of B).
    */
   ownerTexts?: Array<{ path: string; text: string }>;
+  /**
+   * The finding said for a reader (atlas/reader-texts.ts; the owner's direction 350a, 18 Nov 2026), attached by the pages
+   * only while ASKRIGOR_ATLAS_READER_PAGES is on (withReaderTexts). With the person mark on, the current reading must
+   * be finished and entirely plain before the reader text can be attached.
+   */
+  reader?: AtlasReaderText;
+  /** The exact summary version has been taken off; the research record is unaffected. */
+  readerSummaryTakenOff?: true;
+}
+
+/** The shared sentence gate for reader texts and tags. The view's read state already binds its reading to the
+ * current finding and relevant removals (applyPersonClaims); the content digest alone does not include those removals. */
+function plainPersonReading(view: PersonClaimView): boolean {
+  return view.state === "read" && view.readingDigest !== null && view.banner === null && !view.noindex &&
+    view.sentences.every(sentence => !sentence.disputed && sentence.verdict === "plain" &&
+      (sentence.label === "none" || sentence.label === null));
+}
+
+/**
+ * A page's model with each shown finding's reader text attached, for ASKRIGOR_ATLAS_READER_PAGES (the owner's direction
+ * 350a, 18 Nov 2026; 1 Dec 2026). It walks the model's plain objects and arrays and gives every finding in it (an object
+ * with a publication number, a claim and a status) its reader text, when it has one and either the person mark is off
+ * or the reading is current and entirely plain. The renderers then read finding.reader wherever they list or show a
+ * finding. Nothing else in the model changes.
+ */
+function visibleReaderText(finding: ShownFinding): AtlasReaderText | undefined {
+  return !finding.readerSummaryTakenOff && (finding.personClaims === undefined || plainPersonReading(finding.personClaims))
+    ? atlasReaderText(finding) : undefined;
+}
+
+export function withReaderTexts<T>(model: T): T {
+  const walk = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(walk);
+    if (value === null || typeof value !== "object" || Object.getPrototypeOf(value) !== Object.prototype) return value;
+    const entries = Object.entries(value).map(([key, child]): [string, unknown] => [key, walk(child)]);
+    const object = Object.fromEntries(entries) as Record<string, unknown>;
+    if (typeof object.publicationNumber === "string" && typeof object.claim === "string" &&
+      object.status !== null && typeof object.status === "object" && Array.isArray(object.sources)) {
+      // Re-walking a model must not preserve a reader text whose binding no longer matches (or a person mark).
+      delete object.reader;
+      const finding = object as unknown as ShownFinding;
+      const reader = visibleReaderText(finding);
+      if (reader !== undefined) object.reader = reader;
+    }
+    return object;
+  };
+  return walk(model) as T;
 }
 
 /** A finding's challenge mark as its pages show it: never who marked it. */
@@ -281,6 +336,7 @@ export interface AtlasHomeModel {
    */
   strongestChecked: ShownFinding[];
   contested: AtlasContestedPair[];
+  readerLayout?: boolean;
 }
 
 export const TOPIC_SECTIONS = [
@@ -301,12 +357,62 @@ export interface AtlasTopicModel {
   connections: Array<{ from: ShownRelated; to: ShownRelated; relation: AtlasPageFinding["links"][number]["relation"] }>;
   /** A curated, cross-topic research collection: forms grouped without treating one isomer as another. */
   family?: { intro: string; unfinishedResearch: string; groups: Array<{ key: string; heading: string; summary: string; findings: ShownFinding[] }> };
+  /** ASKRIGOR_ATLAS_READER_PAGES: the topic page also lists the sites that track its research (atlas/trackers.ts). */
+  readerLayout?: boolean;
+}
+
+export interface AtlasReaderPlacement {
+  home: AtlasPlace;
+  alsoIn: AtlasPlace[];
+  /** A declaration did not resolve to a known place; keep general safety wording. */
+  hasUnknownPlace?: true;
+}
+
+export function findingPlacementNumbers(finding: ShownFinding): string[] {
+  return [finding.publicationNumber, ...(finding.status.kind === "unreviewed" ? [] : [finding.status.atlasNumber])];
+}
+
+/** A valid publication placement takes precedence over the accepted finding's placement. */
+export function atlasReaderPlacement(numbers: readonly string[], placements: ReadonlyMap<string, AtlasPagePlacement>):
+  AtlasReaderPlacement | undefined {
+  let hasUnknownPlace = false;
+  for (const number of numbers) {
+    const stored = placements.get(number);
+    if (stored === undefined) continue;
+    if (stored.cleared) return undefined;
+    hasUnknownPlace ||= [stored, ...(stored.alsoIn ?? [])].some(({ categoryKey, subcategoryKey }) =>
+      atlasPlaceOf(categoryKey, subcategoryKey, true) === undefined);
+    const unknown = hasUnknownPlace ? { hasUnknownPlace: true as const } : {};
+    if (stored.automatic) {
+      const places = [stored, ...(stored.alsoIn ?? [])].flatMap(({categoryKey,subcategoryKey}) => {
+        const place = atlasPlaceOf(categoryKey,subcategoryKey,true);
+        return place === undefined ? [] : [place];
+      });
+      const [home,...alsoIn] = places;
+      return home === undefined ? undefined : { home, alsoIn, ...unknown };
+    }
+    const home = atlasPlaceOf(stored.categoryKey, stored.subcategoryKey, true);
+    if (home === undefined) continue;
+    const alsoIn = (stored.alsoIn ?? []).flatMap(({ categoryKey, subcategoryKey }) => {
+      const place = atlasPlaceOf(categoryKey, subcategoryKey, true);
+      return place === undefined || place.path === home.path ? [] : [place];
+    });
+    return { home, alsoIn, ...unknown };
+  }
+  return undefined;
 }
 
 export interface AtlasFindingModel {
   finding: ShownFinding;
+  placement?: AtlasReaderPlacement;
+  topicTagLinks?: string[];
   /** The other findings the pages show from the same card, in number order. */
   siblings: ShownFinding[];
+  /**
+   * ASKRIGOR_ATLAS_READER_PAGES (the owner's direction 350a, 18 Nov 2026; 1 Dec 2026): the page leads with the finding
+   * said for a reader, at a glance, and keeps the research record below it.
+   */
+  readerLayout?: boolean;
   /**
    * Votes and comments (decision 171, section 4E): the totals, the comments that show and the signed-in viewer's own;
    * null when votes and comments are switched off, and then nothing of them renders.
@@ -536,7 +642,8 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
     })),
     sources: published.sources.flatMap((source) => {
       const shown = shownSource(source);
-      return shown === null ? [] : [shown];
+      const retraction = published.source_details?.find(detail => detail.source === source)?.retraction;
+      return shown === null ? [] : [{ ...shown, ...(retraction === undefined ? {} : { retraction }) }];
     }),
     whyNotUsual: published.why_not_usual,
     whatWouldChangeIt: published.what_would_change_it,
@@ -1175,6 +1282,7 @@ export interface AtlasFindingsModel {
   findings: ShownFinding[];
   before: string | null;
   filter: AtlasFindingFilter;
+  tag?: {from:string;name:string};
 }
 export interface AtlasTopicsModel {
   topics: Array<{ key: string; label: string; count: number }>;
@@ -1207,7 +1315,7 @@ export interface AtlasSitemapEntry {
  * are kept out of search engines, so their pages carry noindex and are never listed here. The topics index, which shows
  * no finding's text, is always listed.
  */
-export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSitemapEntry[]> {
+export async function loadAtlasSitemap(source: AtlasPageSource, readerPages = false): Promise<AtlasSitemapEntry[]> {
   const { entries, personOn } = await source.read(async (reads) => {
     const reviewed: Array<ShownFinding & { status: Exclude<ShownStatus, { kind: "unreviewed" }> }> = [];
     // Atlas Release B: a page kept out of search engines for a claim about a person is never listed, nor a topic page
@@ -1234,20 +1342,24 @@ export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSi
           .map((finding) => finding.publicationNumber))) if (noindexNumbers.has(siblingNumber)) siblingOut.add(publicationNumber);
       }
     }
-    const newest = once.reduce((day, { status }) => status.checkedOn > day ? status.checkedOn : day, "");
+    const modifiedOn = (finding: typeof once[number]) => {
+      const written = readerPages ? visibleReaderText(finding)?.written : undefined;
+      return written !== undefined && written > finding.status.checkedOn ? written : finding.status.checkedOn;
+    };
+    const newest = once.reduce((day, finding) => modifiedOn(finding) > day ? modifiedOn(finding) : day, "");
     entries.push({ path: "/atlas", lastModified: newest }, { path: "/atlas/changes", lastModified: newest });
     const topics = new Map<string, string>();
     for (const finding of once) {
       if (finding.topic === null) continue;
       const day = topics.get(finding.topic.key) ?? "";
-      if (finding.status.checkedOn > day) topics.set(finding.topic.key, finding.status.checkedOn);
+      if (modifiedOn(finding) > day) topics.set(finding.topic.key, modifiedOn(finding));
     }
     for (const [key, day] of [...topics].sort(([left], [right]) => left.localeCompare(right))) {
       if (!outOfSearch.has(key)) entries.push({ path: `/atlas/topics/${key}`, lastModified: day });
     }
     for (const finding of once.sort((left, right) => numberOf(left.publicationNumber) - numberOf(right.publicationNumber))) {
       if (siblingOut.has(finding.publicationNumber)) continue;
-      entries.push({ path: `/atlas/findings/${finding.publicationNumber}`, lastModified: finding.status.checkedOn });
+      entries.push({ path: `/atlas/findings/${finding.publicationNumber}`, lastModified: modifiedOn(finding) });
     }
     return { entries, personOn };
   });
@@ -1265,13 +1377,99 @@ export async function loadAtlasSitemap(source: AtlasPageSource): Promise<AtlasSi
   return entries.filter(({ path }) => !out.has(path));
 }
 
+/** Read only projected tags, validate them again, and use the exact current public sentence view.
+ * A marked/unread/withdrawn/kept publication never contributes even a shared name. */
+function eligibleTagFinding(finding: ShownFinding): boolean {
+  return !finding.kept && finding.personClaims !== undefined && plainPersonReading(finding.personClaims);
+}
+interface ProjectedTags { tags: TopicTag[]; digest?: string }
+function exactTags(raw: unknown): TopicTag[] | undefined {
+  const problems: string[] = [];
+  const tags = tagsOf(raw, problems);
+  return problems.length === 0 ? tags : undefined;
+}
+async function projectedTopicTags(reads:AtlasPageReads): Promise<Map<string,ProjectedTags>> {
+  const map = new Map<string,ProjectedTags>();
+  const person = reads.personClaims;
+  if (person === undefined) return map;
+  const rows = await reads.listTopicTags?.() ?? [];
+  const memory = await person.listTakenOffMemory();
+  const readings = new Map<string, AtlasPersonReading>();
+  for (let start = 0; start < rows.length; start += READ_CHUNK) {
+    for (const reading of await person.readReadings(rows.slice(start,start+READ_CHUNK).map(row=>row.itemNumber)))
+      readings.set(reading.publicationNumber,reading);
+  }
+  for (const row of rows) {
+    const declaration = exactTags(row.topicTags);
+    // An explicit clear wins, including a reviewer's empty override. A later nonempty declaration cannot
+    // alter the exact list previously read; malformed declarations never supply public wording.
+    if (declaration === undefined || declaration.length === 0) continue;
+    const reading = readings.get(row.itemNumber);
+    const corrected = row.correctedAt != null;
+    const tags = corrected ? declaration : reading?.tagReading?.label === "none" ? exactTags(reading.tagReading.tags) : undefined;
+    if (!tags?.length || (!corrected && reading?.digest == null)) continue;
+    const folded = tags.flatMap(namesOf).map(name=>name.folded);
+    if (memory.some(removal => removal.foldedNames.some(name =>
+      folded.some(candidate=>foldedPersonNameMatches(candidate, name))) &&
+      (!corrected || removal.changedAt === undefined || Date.parse(row.correctedAt!) <= Date.parse(removal.changedAt)))) continue;
+    map.set(row.itemNumber,corrected ? {tags} : {tags,digest:reading!.digest!});
+  }
+  return map;
+}
+function visibleTagsFor(finding: ShownFinding, projected: ReadonlyMap<string,ProjectedTags> | undefined): TopicTag[] | undefined {
+  const row = projected?.get(finding.publicationNumber);
+  return row !== undefined && eligibleTagFinding(finding) &&
+    (row.digest === undefined || finding.personClaims?.readingDigest === row.digest) ? row.tags : undefined;
+}
+const namesOf = (tag:TopicTag) => [tag.name,...tag.other_names].map(name=>({name,folded:atlasSearchFold(name)}));
+function sharesTag(tag:TopicTag, tags:readonly TopicTag[]): boolean {
+  const names = new Set(namesOf(tag).map(n=>n.folded));
+  return tags.some(other=>namesOf(other).some(n=>names.has(n.folded)));
+}
+/** One snapshot; only tag-bearing publications need a current person/visibility read. */
+async function taggedFindings(reads:AtlasPageReads, anchor: {from:string;name?:string;onlyLinks?:boolean}) {
+  const projected = await projectedTopicTags(reads);
+  const tags = new Map<string,TopicTag[]>();
+  const origin = projected.get(anchor.from)?.tags.filter(t=>
+    anchor.name === undefined || atlasSearchFold(t.name)===atlasSearchFold(anchor.name));
+  if (!origin?.length) return {tags,findings:[]};
+  const numbers = [...projected.keys()].filter(number=>number===anchor.from ||
+    origin.some(tag=>sharesTag(tag,projected.get(number)?.tags ?? [])));
+  const i=numbers.indexOf(anchor.from);
+  if(i>0) numbers.unshift(...numbers.splice(i,1));
+  const findings:ShownFinding[] = [];
+  for (let start=0;start<numbers.length;start+=READ_CHUNK) {
+    const chunk = numbers.slice(start,start+READ_CHUNK);
+    for (const finding of await shownFindings(reads,await reads.listPublications({publicationNumbers:chunk,limit:chunk.length}))) {
+      const eligible = visibleTagsFor(finding,projected);
+      if (eligible?.length) { tags.set(finding.publicationNumber,eligible); findings.push(finding); }
+    }
+    if (!tags.has(anchor.from)) return {tags:new Map<string,TopicTag[]>(),findings:[]};
+    if (anchor.onlyLinks && origin.every(tag=>findings.some(other=>other.publicationNumber!==anchor.from &&
+        sharesTag(tag,tags.get(other.publicationNumber) ?? [])))) break;
+  }
+  return { tags, findings };
+}
+
 /** Every shown publication, including leads and earlier findings; filters never use private or stale card wording. */
 export async function loadAtlasFindings(source: AtlasPageSource, options: {
-  before?: string; filter?: AtlasFindingFilter; topicKey?: string;
+  before?: string; filter?: AtlasFindingFilter; topicKey?: string; tag?: {from:string;name:string};
   /** The research lookup reads the findings kept for research too (owner answers 229a and 231a); the pages never do. */
   includeKept?: boolean;
 } = {}): Promise<AtlasFindingsModel> {
-  return await source.read(async (reads) => {
+  return source.read(async (reads) => {
+    if (options.tag !== undefined) {
+      const {from,name} = options.tag, {tags,findings} = await taggedFindings(reads,{from,name});
+      const origin = findings.find(f=>f.publicationNumber===from);
+      const tag = origin && tags.get(from)?.find(t=>atlasSearchFold(t.name)===atlasSearchFold(name));
+      const matched = tag === undefined ? [] : findings.filter(f=>f.publicationNumber!==from &&
+        sharesTag(tag,tags.get(f.publicationNumber) ?? []))
+        .sort((a,b)=>numberOf(b.publicationNumber)-numberOf(a.publicationNumber))
+        .filter(f=>options.before===undefined || numberOf(f.publicationNumber)<numberOf(options.before));
+      const visible = matched.slice(0,ATLAS_FINDINGS_PER_PAGE);
+      return {findings:visible,filter:"all",before: matched.length>visible.length?visible.at(-1)!.publicationNumber:null,
+        ...(tag === undefined ? {tag:{from,name:""}} : {tag:{from,name:tag.name}})};
+    }
     const filter = options.filter ?? "all";
     const findings: ShownFinding[] = [];
     for await (const finding of allShown(reads, options.before, options.includeKept === true)) {
@@ -1329,20 +1527,22 @@ export async function loadAtlasChallenges(source: AtlasPageSource, options: { be
  * What search reads of a finding: the text its page shows, part by part. Never a label the pages add (kind, direction,
  * certainty), a vote or a comment, or a card's or version's text the pages leave out.
  */
-export function searchTextsOf(finding: ShownFinding): AtlasSearchText[] {
+export function searchTextsOf(finding: ShownFinding, includeReaderText = false): AtlasSearchText[] {
+  const text = includeReaderText ? visibleReaderText(finding) : undefined;
   const parts: Array<[AtlasSearchField, ReadonlyArray<string | null | undefined>]> = [
-    ["wording", [finding.claim]],
-    ["question", [finding.question]],
+    ["wording", [finding.claim, text?.title, text?.howMuchLine, text?.howMuch, text?.sureOf, text?.howSureWhy, text?.means]],
+    ["question", [finding.question, text?.question]],
     ["usual_answer", [finding.usualAnswer]],
-    ["applies_to", [finding.appliesTo]],
+    ["applies_to", [finding.appliesTo, text?.who]],
     ["subject", [finding.subject]],
     ["topic", [finding.topic?.label]],
     ["why_not_usual", [finding.whyNotUsual]],
-    ["what_would_change_it", [finding.whatWouldChangeIt]],
+    ["what_would_change_it", [finding.whatWouldChangeIt, text?.wouldChange]],
     ["numbers", finding.numbers.flatMap((entry) => [entry.outcome, entry.followUp, entry.option, entry.comparator])],
     // Owner answer 252a: the research behind it and what people report, as the page shows them.
-    ["research", finding.research.flatMap(({ lines }) => lines.flatMap(({ sentence, conclusion, against }) =>
-      [sentence, conclusion, against]))],
+    ["research", [...finding.research.flatMap(({ lines }) => lines.flatMap(({ sentence, conclusion, against }) =>
+      [sentence, conclusion, against])), text?.studied, text?.studies?.scale,
+      ...(text?.studies?.rows.flatMap(row => [row.name, row.where, ...row.results.map(result => result.group)]) ?? [])]],
     ["people", finding.forumSignal === null ? []
       : [...finding.forumSignal.communities, finding.forumSignal.mechanism, finding.forumSignal.studiesMeasured]],
     ["searches", finding.searches.map(({ query }) => query)],
@@ -1360,7 +1560,7 @@ export function searchTextsOf(finding: ShownFinding): AtlasSearchText[] {
 
 /** The deepest results page a search answers: the first 2,000 matches are listed, and a narrower search finds the rest. */
 export const ATLAS_SEARCH_MAX_PAGE = 100;
-export interface AtlasSearchResult { finding: ShownFinding; foundIn: AtlasSearchField[]; relatedForm?: boolean }
+export interface AtlasSearchResult { finding: ShownFinding; foundIn: AtlasSearchField[]; relatedForm?: boolean; alsoCalled?: string[] }
 export interface AtlasSearchModel {
   results: AtlasSearchResult[];
   /** How many findings match in all. */
@@ -1375,21 +1575,28 @@ export interface AtlasSearchModel {
  * roughly how much memory that takes (two bytes a character, for the folded text and the finding's own).
  */
 export interface AtlasSearchIndex {
-  entries: Array<{ finding: ShownFinding; texts: AtlasSearchText[] }>;
+  entries: Array<{ finding: ShownFinding; texts: AtlasSearchText[]; tagNames?: Array<{name:string;folded:string}> }>;
   bytes: number;
 }
 
-export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false): Promise<AtlasSearchIndex> {
-  return await source.read(async (reads) => {
+export async function loadAtlasSearchIndex(source: AtlasPageSource, includeKept = false, includeTags = false, includeReaderText = false): Promise<AtlasSearchIndex> {
+  try { return await source.read(async (reads) => {
     const entries: AtlasSearchIndex["entries"] = [];
     let bytes = 0;
+    const tags = includeTags ? await projectedTopicTags(reads) : undefined;
     for await (const finding of allShown(reads, undefined, includeKept)) {
-      const texts = foldAtlasSearchTexts(searchTextsOf(finding));
+      const texts = foldAtlasSearchTexts(searchTextsOf(finding, includeReaderText));
       bytes += 1_024 + texts.reduce((sum, { text }) => sum + 4 * text.length, 0);
-      entries.push({ finding, texts });
+      const tagNames = visibleTagsFor(finding,tags)?.flatMap(namesOf);
+      entries.push({ finding, texts, ...(tagNames?.length ? {tagNames} : {}) });
+      bytes += tagNames?.reduce((sum,n)=>sum+2*(n.name.length+n.folded.length),0) ?? 0;
     }
     return { entries, bytes };
-  });
+  }); } catch (error) {
+    // An optional projection failure can abort its SQL snapshot. Retry ordinary search in a new snapshot.
+    if (!includeTags) throw error;
+    return await loadAtlasSearchIndex(source,includeKept,false,includeReaderText);
+  }
 }
 
 function searchPageOf(page: number | undefined): number {
@@ -1412,8 +1619,9 @@ export function searchAtlasIndex(index: AtlasSearchIndex, options: {
   const reach = page * ATLAS_FINDINGS_PER_PAGE;
   const groups: AtlasSearchResult[][] = Array.from({ length: 8 }, () => []);
   const related: AtlasSearchResult[] = [];
+  const aliases: AtlasSearchResult[] = [];
   let total = 0;
-  for (const { finding, texts } of index.entries) {
+  for (const { finding, texts, tagNames } of index.entries) {
     if (options.topicKey !== undefined && finding.topic?.key !== options.topicKey) continue;
     const match = matchFoldedAtlasSearch(search, texts);
     if (match !== undefined) {
@@ -1429,13 +1637,19 @@ export function searchAtlasIndex(index: AtlasSearchIndex, options: {
       if (alias !== undefined) {
         total += 1;
         related.push({ finding, foundIn: alias.foundIn, relatedForm: true });
+        continue;
       }
+    }
+    if (match === undefined && tagNames?.length) {
+      const alsoCalled = matchAtlasOtherNames(search,texts,tagNames);
+      if (alsoCalled) {total++;aliases.push({finding,foundIn:[],alsoCalled});}
     }
   }
   for (const group of groups) group.sort((left, right) => byStrength(left.finding, right.finding));
   related.sort((left, right) => byStrength(left.finding, right.finding));
+  aliases.sort((left,right)=>byStrength(left.finding,right.finding));
   return {
-    results: [...groups.flat(), ...related].slice(reach - ATLAS_FINDINGS_PER_PAGE, reach),
+    results: [...groups.flat(), ...related, ...aliases].slice(reach - ATLAS_FINDINGS_PER_PAGE, reach),
     total,
     page,
     pages: Math.min(ATLAS_SEARCH_MAX_PAGE, Math.max(1, Math.ceil(total / ATLAS_FINDINGS_PER_PAGE))),
@@ -1604,7 +1818,7 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
  * A finding page; undefined when the publication does not show. With participation, its votes and comments are read in
  * the same snapshot, with the signed-in viewer's own when a participant key is given.
  */
-type AtlasFindingLoadOptions = { inspectClaimSources?: boolean; participation?: { participantKey: string | null; before?: number }; now?: Date };
+type AtlasFindingLoadOptions = { inspectClaimSources?: boolean; participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean; includeTags?: boolean };
 
 export async function loadAtlasFinding(
   source: AtlasPageSource,
@@ -1620,7 +1834,7 @@ export async function loadAtlasFindingPage(
   publicationNumber: string,
   options: AtlasFindingLoadOptions & { checkPending?: boolean } = {},
 ): Promise<{ model?: AtlasFindingModel; pending?: true }> {
-  return await source.read(async (reads) => {
+  try { return await source.read(async (reads) => {
     // A finding kept for research keeps its own page (owner answers 229a and 231a).
     const [publication] = await reads.listPublications({ publicationNumbers: [publicationNumber], limit: 1, includeKept: true });
     if (publication === undefined) return {};
@@ -1648,8 +1862,23 @@ export async function loadAtlasFindingPage(
         .sort((left, right) => numberOf(left.publicationNumber) - numberOf(right.publicationNumber));
     const participation = options.participation === undefined ? null
       : await reads.readParticipation(publicationNumber, options.participation.participantKey, options.participation.before);
-    return { model: { finding: shown, siblings, participation } };
-  });
+    const items = findingPlacementNumbers(shown);
+    const placement = options.includePlacement === true && !shown.kept
+      ? atlasReaderPlacement(items, new Map((await reads.listPlacements({ alsoIn: true, items }))
+        .map((row) => [row.itemNumber, row]))) : undefined;
+    let topicTagLinks: string[] | undefined;
+    if (options.includeTags && eligibleTagFinding(shown)) {
+      const {tags,findings} = await taggedFindings(reads,{from:publicationNumber,onlyLinks:true});
+      if (findings.some(f=>f.publicationNumber===publicationNumber)) {
+        topicTagLinks = tags.get(publicationNumber)?.filter(tag=>findings.some(other=>
+          other.publicationNumber!==publicationNumber && sharesTag(tag,tags.get(other.publicationNumber) ?? []))).map(t=>t.name);
+      }
+    }
+    return { model: { finding: shown, siblings, participation, ...(topicTagLinks?.length ? {topicTagLinks} : {}), ...(placement === undefined ? {} : { placement }) } };
+  }); } catch (error) {
+    if (!options.includeTags) throw error;
+    return await loadAtlasFindingPage(source,publicationNumber,{...options,includeTags:false});
+  }
 }
 
 /**

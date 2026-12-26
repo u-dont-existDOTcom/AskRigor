@@ -988,6 +988,26 @@
       ]
     },
     {
+      "id": "atlas-reader-pages",
+      "setting": "ASKRIGOR_ATLAS_READER_PAGES",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Use the reviewed reader layout only when explicitly enabled; otherwise keep the existing Atlas pages.",
+      "owner_answer": "Owner answers 340c, 350a and 451c (docs/design-decisions/atlas.md#atlas-reader-pages)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Complete the draft gates and obtain the owner's separate release decision.",
+      "next_step_due": null,
+      "note": "Off by default; not released or enabled.",
+      "code": [
+        "apps/research-mcp/src/config.ts#atlasReaderPagesEnabledFromEnv",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_READER_PAGES"
+      ]
+    },
+    {
       "id": "atlas-participation",
       "setting": "ASKRIGOR_ATLAS_PARTICIPATION",
       "modes": [

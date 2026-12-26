@@ -1,3 +1,4 @@
+import { isLegacyHealthPlace, isReaderProblem } from "./atlas-reader-place-keys.js";
 import type { Pool } from "pg";
 
 import { assertSafeAtlasSchema, atlasPool, type PostgresAtlasStoreOptions } from "./atlas-findings.js";
@@ -17,6 +18,7 @@ export const ATLAS_GLANCE_SOURCES_MAX = 10;
 export interface AtlasGlanceRowInput {
   categoryKey: string;
   subcategoryKey: string;
+  readerProblem?: string;
   rowClass: AtlasGlanceClass;
   what: string;
   result: string;
@@ -46,7 +48,7 @@ export interface AtlasGlanceStore {
   propose(row: AtlasGlanceRowInput, at: string): Promise<string>;
   /** Null when no row has that id. */
   setState(publicId: string, state: "shown" | "withdrawn", at: string): Promise<AtlasGlanceState | null>;
-  inspect(state: AtlasGlanceState, after: number | undefined, limit: number): Promise<AtlasGlanceRow[]>;
+  inspect(state: AtlasGlanceState, after: number | undefined, limit: number, readerPlaces?: boolean): Promise<AtlasGlanceRow[]>;
 }
 
 const KEY = /^[a-z][a-z0-9-]{0,59}$/u;
@@ -63,7 +65,9 @@ function checkRow(row: AtlasGlanceRowInput, at: string): void {
     within(row.limits, ATLAS_GLANCE_LIMITS.limits) && Array.isArray(row.sources) &&
     row.sources.length >= 1 && row.sources.length <= ATLAS_GLANCE_SOURCES_MAX &&
     row.sources.every((source) => within(source, ATLAS_GLANCE_LIMITS.source)) &&
-    typeof row.namesAPerson === "boolean" && Number.isFinite(Date.parse(at));
+    typeof row.namesAPerson === "boolean" && Number.isFinite(Date.parse(at)) &&
+    (row.readerProblem === undefined || (row.categoryKey === "health" && isLegacyHealthPlace(row.subcategoryKey) &&
+      isReaderProblem(row.readerProblem)));
   if (!valid) throw new AtlasGlanceError("INPUT_INVALID");
 }
 
@@ -72,12 +76,21 @@ const glanceId = (number: number) => `G-${number}`;
 /** Glance rows in memory, with migration 0027's semantics. */
 export class InMemoryAtlasGlanceRows implements AtlasGlanceStore {
   private readonly rows = new Map<number, AtlasGlanceRow>();
+  private readonly readerProblems = new Map<number,string>();
+
+  private view(row: AtlasGlanceRow, readerPlaces: boolean): AtlasGlanceRow {
+    const copy = structuredClone(row);
+    const key = readerPlaces ? this.readerProblems.get(Number(row.publicId.slice(2))) : undefined;
+    return key === undefined ? copy : {...copy,subcategoryKey:key};
+  }
   private next = 1001;
 
   async propose(row: AtlasGlanceRowInput, at: string): Promise<string> {
     checkRow(row, at);
     const number = this.next++;
-    this.rows.set(number, { ...row, sources: [...row.sources], publicId: glanceId(number), state: "proposed",
+    const {readerProblem,...legacy}=row;
+    if (readerProblem !== undefined) this.readerProblems.set(number,readerProblem);
+    this.rows.set(number, { ...legacy, sources: [...row.sources], publicId: glanceId(number), state: "proposed",
       proposedAt: new Date(at).toISOString(), shownAt: null });
     return glanceId(number);
   }
@@ -90,20 +103,21 @@ export class InMemoryAtlasGlanceRows implements AtlasGlanceStore {
     if (row === undefined) return null;
     if (row.state === "withdrawn") throw new AtlasGlanceError("WITHDRAWN");
     row.state = state;
+    if (state === "withdrawn") this.readerProblems.delete(Number(publicId.slice(2)));
     row.shownAt = state === "shown" ? row.shownAt ?? new Date(at).toISOString() : null;
     return row.state;
   }
 
-  async inspect(state: AtlasGlanceState, after: number | undefined, limit: number): Promise<AtlasGlanceRow[]> {
+  async inspect(state: AtlasGlanceState, after: number | undefined, limit: number, readerPlaces = false): Promise<AtlasGlanceRow[]> {
     if (!(ATLAS_GLANCE_STATES as readonly string[]).includes(state) || !Number.isSafeInteger(limit) || limit < 1 ||
       limit > 50) throw new AtlasGlanceError("INPUT_INVALID");
     return [...this.rows.entries()].filter(([number, row]) => row.state === state && (after === undefined || number > after))
-      .sort(([left], [right]) => left - right).slice(0, limit).map(([, row]) => structuredClone(row));
+      .sort(([left], [right]) => left - right).slice(0, limit).map(([, row]) => this.view(row,readerPlaces));
   }
 
   /** The shown rows, for the in-memory pages. */
-  shownRows(): AtlasGlanceRow[] {
-    return [...this.rows.values()].filter((row) => row.state === "shown").map((row) => structuredClone(row));
+  shownRows(readerPlaces = false): AtlasGlanceRow[] {
+    return [...this.rows.values()].filter((row) => row.state === "shown").map((row) => this.view(row,readerPlaces));
   }
 }
 
@@ -158,11 +172,13 @@ export class PostgresAtlasGlanceStore implements AtlasGlanceStore {
 
   async propose(row: AtlasGlanceRowInput, at: string): Promise<string> {
     checkRow(row, at);
+    const readerProblem = row.readerProblem;
     const [result] = await call<{ row_public_id: string }>(this.pool,
-      `SELECT row_public_id FROM ${this.schema}.propose_atlas_glance_row($1::jsonb, $2::timestamptz)`,
+      `SELECT row_public_id FROM ${this.schema}.${readerProblem === undefined ? "propose_atlas_glance_row" : "propose_atlas_glance_row_with_reader_place"}
+        ($1::jsonb, $2::timestamptz${readerProblem === undefined ? "" : ", $3::text"})`,
       [JSON.stringify({ category: row.categoryKey, subcategory: row.subcategoryKey, rowClass: row.rowClass, what: row.what,
         result: row.result, comparison: row.comparison, followUp: row.followUp, limits: row.limits, sources: row.sources,
-        namesAPerson: row.namesAPerson }), at]);
+        namesAPerson: row.namesAPerson }), at, ...(readerProblem === undefined ? [] : [readerProblem])]);
     return result!.row_public_id;
   }
 
@@ -173,9 +189,9 @@ export class PostgresAtlasGlanceStore implements AtlasGlanceStore {
     return rows[0]?.row_state ?? null;
   }
 
-  async inspect(state: AtlasGlanceState, after: number | undefined, limit: number): Promise<AtlasGlanceRow[]> {
+  async inspect(state: AtlasGlanceState, after: number | undefined, limit: number, readerPlaces = false): Promise<AtlasGlanceRow[]> {
     return (await call<GlanceRowRecord>(this.pool,
-      `SELECT * FROM ${this.schema}.inspect_atlas_glance_rows($1::text, $2::bigint, $3::integer)`,
+      `SELECT * FROM ${this.schema}.${readerPlaces ? "inspect_atlas_glance_rows_reader_places" : "inspect_atlas_glance_rows"}($1::text, $2::bigint, $3::integer)`,
       [state, after ?? null, limit])).map(atlasGlanceRowOf);
   }
 }

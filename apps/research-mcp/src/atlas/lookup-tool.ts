@@ -11,6 +11,7 @@ import { machineFinding } from "./person-claims.js";
 import { personMarkSinceFromEnv } from "./person-reading.js";
 import { atlasSearchQuery } from "./search.js";
 import { atlasPageUrl, atlasReceiptFinding } from "./reuse.js";
+import { trackersForTopic } from "./trackers.js";
 
 // The lookup's structured content, at most. Claude Code shows a result inline up to 50,000 characters, counted in the
 // part it shows, and a client that reads only text gets the tool's line and this JSON again (lesson #59), so it stays
@@ -53,12 +54,17 @@ export const atlasLookupOutputSchema = z.object({
   }).strict()).max(20),
   trails_have_more: z.boolean(), limitations: z.array(z.string()), research_receipt: z.string().optional(),
 }).strict();
+/** Keep the published tool schema fixed (owner answer 189a); the alias reason is runtime-only. */
+export const atlasLookupRuntimeOutputSchema = atlasLookupOutputSchema.extend({
+  findings:z.array(findingSchema.extend({also_called:z.array(z.string()).optional()})).max(20),
+});
 export interface AtlasLookupDependencies {
   source?: AtlasPageSource;
   reader?: ResearchFrontierReader & ResearchFrontierCatalogReader;
   receipt?: ResearchReceiptOptions;
   now?: () => Date;
   origin?: string;
+  readerPages?: boolean;
 }
 export function configuredAtlasLookupSource(env: NodeJS.ProcessEnv = process.env): AtlasPageSource | undefined {
   try {
@@ -89,12 +95,12 @@ function publicFinding(finding: ShownFinding, origin: string): z.output<typeof f
     sources: finding.sources.map(({ identifiers }) => identifiers), links: finding.links,
     page_url: atlasPageUrl(finding.publicationNumber, origin) };
 }
-export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDependencies = {}): Promise<z.output<typeof atlasLookupOutputSchema>> {
+export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDependencies = {}): Promise<z.output<typeof atlasLookupRuntimeOutputSchema>> {
   const input = atlasLookupInputSchema.parse(raw);
   const now = dependencies.now ?? (() => new Date());
   const origin = atlasOrigin(dependencies.origin ?? process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN);
   const query = input.query === undefined ? undefined : atlasSearchQuery(input.query).query!;
-  const output: z.output<typeof atlasLookupOutputSchema> = {
+  const output: z.output<typeof atlasLookupRuntimeOutputSchema> = {
     record_type: "atlas_lookup", retrieved_at: now().toISOString(), status: "complete", query_words: query?.words ?? [],
     topic_key: input.topic_key ?? null, findings: [], has_more: false, topic_leads: [], open_trails: [],
     trails_have_more: false, limitations: [
@@ -124,18 +130,23 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
     const topicKey = input.topic_key === undefined ? {} : { topicKey: input.topic_key };
     // The search page's order (best matches first) or, for a topic alone, the newest first.
     let findings: ShownFinding[];
+    const alsoCalled = new Map<string,string[]>();
     if (query === undefined) {
       const page = await loadAtlasFindings(dependencies.source, { includeKept: true, ...topicKey });
       findings = page.findings.slice(0, input.limit);
       output.has_more = page.before !== null || page.findings.length > input.limit;
     } else {
-      const index = await loadAtlasSearchIndex(dependencies.source, true);
+      const index = await loadAtlasSearchIndex(dependencies.source,true,dependencies.readerPages === true);
       noteSearchAttempt("atlas");
       const search = searchAtlasIndex(index, { search: query, ...topicKey });
-      findings = search.results.slice(0, input.limit).map(({ finding }) => finding);
+      findings = search.results.slice(0, input.limit).map(({ finding, alsoCalled: names }) => {
+        if (names?.length) alsoCalled.set(finding.publicationNumber,names);
+        return finding;
+      });
       output.has_more = search.total > findings.length;
     }
-    output.findings = findings.map((finding) => publicFinding(finding, origin));
+    output.findings = findings.map((finding) => ({...publicFinding(finding, origin),
+      ...(alsoCalled.has(finding.publicationNumber) ? {also_called:alsoCalled.get(finding.publicationNumber)!} : {})}));
     const topics = [...new Set([...(input.topic_key === undefined ? [] : [input.topic_key]),
       ...findings.flatMap(({ topic }) => topic === null ? [] : [topic.key])])];
     // Topic leads do not need to contain the query's words; they are open leads of the matched topic.
@@ -221,13 +232,30 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       output.open_trails.pop(); output.trails_have_more = true;
     } else if (!dropFinding()) break;
   }
-  return atlasLookupOutputSchema.parse(output);
+  return atlasLookupRuntimeOutputSchema.parse(output);
 }
+/**
+ * The sites that already track the research on the lookup's topics (atlas/trackers.ts; the owner, 1 Dec 2026: "as a
+ * resource for askrigor ... it could help our research go faster and deeper, building on what's already done"), as a
+ * line of the result's text: the asked topic and the topics of the findings it returned, by exact key. The structured
+ * output keeps its fixed shape (owner answer 189a); guidance goes in the result's words.
+ */
+export function atlasTrackersLine(output: Pick<z.infer<typeof atlasLookupOutputSchema>, "topic_key" | "findings" | "topic_leads">): string {
+  const keys = [output.topic_key, ...output.findings.map(({ topic }) => topic?.key ?? null),
+    ...output.topic_leads.map(({ topic_key }) => topic_key)];
+  const trackers = [...new Map(keys.flatMap((key) => trackersForTopic(key)).map((tracker) => [tracker.id, tracker])).values()];
+  if (trackers.length === 0) return "";
+  return " Other sites already track this topic's research; use their study lists to find studies faster and aim the " +
+    "search, then read and judge each study you rely on yourself, and never take their pooled results or verdicts as " +
+    `your own: ${trackers.map((tracker) => `${tracker.name} (${tracker.url}): ${tracker.what} ${tracker.use}`).join(" ")}`;
+}
+
 export async function atlasLookupToolResult(input: unknown, dependencies: AtlasLookupDependencies): Promise<CallToolResult> {
   const output = await lookupAtlas(input, dependencies);
   return { content: [{ type: "text", text: `Atlas lookup: ${output.status}; ${output.findings.length} matching findings and ${output.open_trails.length} open research trails. ` +
     "Before research, build on the returned findings and leads; pass the research_receipt to finalize_research and declare each finding in atlas_reuse. " +
-    (output.research_receipt === undefined ? "No lookup receipt was issued." : `research_receipt: ${output.research_receipt}`) }],
+    (output.research_receipt === undefined ? "No lookup receipt was issued." : `research_receipt: ${output.research_receipt}`) +
+    atlasTrackersLine(output) }],
     // A failed lookup that signed its attempt receipt is not an error result: clients keep a result's receipt only then.
     structuredContent: output,
     ...(["error", "inaccessible"].includes(output.status) && output.research_receipt === undefined ? { isError: true } : {}) };

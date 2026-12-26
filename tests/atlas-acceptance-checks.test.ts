@@ -7,7 +7,7 @@ import {
   type AtlasNumberEntry as AtlasNumber
 } from "@askrigor/evidence-repository";
 
-import { atlasNumbersProblems, binaryContrast, differenceRange, figureShown } from "../apps/research-mcp/src/binary-results.js";
+import { atlasNumbersProblems, binaryContrast, differenceRange, differenceWords, zeroInclusiveRangeReason, figureShown } from "../apps/research-mcp/src/binary-results.js";
 import {
   atlasBasesOf,
   atlasLinkProblems,
@@ -337,15 +337,27 @@ describe("numbers against the wording (owner answers 149a and 153b)", () => {
       .toEqual(["numbers[0] group_figure_not_shown"]);
   });
 
+  it("keeps exact zero and tiny nonzero directions distinct in the range wording", () => {
+    expect(zeroInclusiveRangeReason(-0.2, 0)).toBe("the range runs from 20 fewer to 0 out of 100 and so includes no difference");
+    expect(zeroInclusiveRangeReason(0, 0.2)).toBe("the range runs from 0 to 20 more out of 100 and so includes no difference");
+    expect(differenceWords(-0.000001)).toBe("0.0001 fewer");
+    expect(differenceWords(0.000001)).toBe("0.0001 more");
+    expect(differenceWords(0)).toBe("no difference");
+    expect(zeroInclusiveRangeReason(-0.2, 0.000001, "offices")).toBe("the range runs from 20 fewer to 0.0001 more out of 100 offices and so includes no difference");
+  });
+
   it("refuses a number needed to treat or harm when the difference is not clear (owner answer 225a)", () => {
     // 30 of 120 against 18 of 120: Newcombe's 95% range runs from -0.2 to 20 points, which includes no difference.
     const unclear = { ...tremor, option_events: 30, option_total: 120, comparator_events: 18, comparator_total: 120 };
     const wording = "Over 12 weeks, the tremor score halved in 30 of 120 adults on zentarine and 18 of 120 on placebo, " +
       "a number needed to treat of 10.";
     expect(codes([unclear], wording)).toEqual(["numbers[0] difference_not_clear"]);
-    expect(atlasNumbersProblems([unclear], wording)[0]!.message).toBe("numbers[0] gives nnt, but the difference between " +
-      "the groups is not clear: its 95% range runs from -0.2 to 20 percentage points, which includes no difference. " +
-      "Leave nnt out and say there was no clear difference.");
+    expect(atlasNumbersProblems([unclear], wording)[0]!.message).toBe("numbers[0] gives nnt. AskRigor estimated a difference of " +
+      "10 more out of 100 (option compared with comparator). AskRigor worked out the 95% interval from the two groups' " +
+      "counts using Newcombe's score method, treating the groups as independent. Report the estimate and identify this " +
+      "interval as AskRigor's calculation from the counts. If the study reports its own interval for this comparison, " +
+      "give that interval too and label which is which. Leave nnt out because the range runs from 0.2 fewer to 20 more " +
+      "out of 100 and so includes no difference.");
     // Left out, the figure stands, and no harms are asked for beside it.
     expect(codes([{ ...unclear, nnt: undefined }], wording.replace(", a number needed to treat of 10", ""))).toEqual([]);
     // Newcombe's published examples (Statistics in Medicine 1998, method 10).

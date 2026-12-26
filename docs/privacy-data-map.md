@@ -2480,8 +2480,45 @@ people's own reports of what they tried for a health problem and what happened, 
 - **The check.** An AI working for AskRigor (a Claude session on the owner's plan; no API) reads each received report
   through the owner-only review tool and records one verdict: publish, publish with an AI warning, hold for the owner,
   or refuse. The model judges meaning; the server checks the verdict's shape exactly.
-- **Where items sit** (migration 0025, `atlas_placements`): one subcategory under Health per publication, accepted
-  finding or report, by item number. Nothing about a person.
+- **Where items sit** (migrations 0025 and 0052): one home in `atlas_placements` and up to two additional places in
+  `atlas_also_in` per publication, accepted finding or report. The rows hold item numbers and category keys. Removing
+  the home removes the additional places. The reader uses these keys to build the category pages and breadcrumbs.
+- **Reader places for reports and rows at a glance** (draft, migration 0081): a published report may have a
+  separate problem and/or kind key; a proposed glance row may have a separate problem key. The existing
+  legacy place stays in its original field for older readers. The new reader sees only the keys for published
+  reports and shown rows, with reader pages on; the review role sets these through the existing review decisions
+  and can read the private proposed row's place. No additional report or row text is stored, and no existing
+  report or row is classified. An explicit review move or removal supersedes the report's new keys. Taking down
+  or forgetting the report deletes its keys; withdrawing a glance row deletes its separate key.
+- **AI declarations of places and tags** (draft, migration 0079): after a confirmed card save, a separate
+  `atlas_classifications` row holds the checked card digest, its private card number, its kept finding ordinal,
+  declared place keys, short reasons or suggested names, optional tag names and alternate names, structural fault
+  paths (not the refused input), and declaration time. The existing card, receipt, publication and canonical finding
+  JSON are unchanged. Reviewers may read the declaration and faults; for places the reader role can read the effective
+  keys of visible, non-kept publications without a manual placement, not the raw place declarations. A marker
+  records a reviewer's explicit placement or removal. Migration 0080 also grants the reader role access to the
+  worker's effective raw tag lists (AI declarations or reviewer corrections, including those of findings kept for
+  research), without their private card identity. The public projection is limited to eligible, non-kept, non-erased
+  publications; the public runtime applies the W57 list-verdict gate below. The public finding displays a tag only if another shown finding shares a folded
+  name; the list uses that exact relation. Search may show the actual matching alternate name after ordinary results.
+  The reader checks current visibility, including the Release B sentence view, when loading pages and the search index.
+  The same change signal clears both after writes in this process; the 60-second lifetime bounds changes elsewhere. An authorized
+  reviewer can replace or explicitly clear one finding's tags independently of places and subsequent declarations;
+  its separate P override is erased with the publication texts or card forget. An accepted finding's F override
+  follows that exact canonical finding across publications and is erased when its last non-erased, non-forgotten
+  publication is gone. No existing findings are tagged by this migration. A finding read before reader pages are
+  switched on shows no AI-declared tags until it is read again; an explicit reviewer correction follows the W57
+  rules below. With reader pages off the runtime does not read the tag projection, display or search tags. If the full HRP core leaves
+  no room for the classification guide, this process remembers only the SHA-256 of the verified plain-answer receipt
+  and its delivery bit, at most 4,096 entries, valid only within the 24-hour receipt lifetime, to offer the guide
+  once on a later planning result. Expired entries are swept on the next write to this in-memory map, and all entries
+  are lost on process restart. No raw receipt, research text, identity or database row is kept.
+  The sidecar is removed on card forget or publication text erasure. Valid declarations can be saved with reader
+  pages off. These words are screened for recognizable contact details, links, prohibited control characters and
+  page-guard patterns; this cannot establish that a name is not a person's name, that an alias means the same thing,
+  or identify every disguised contact or bare non-Latin host. The AI is instructed not to include personal details.
+  The declaration itself sends no additional request to another service; see W57 below for the list included in
+  the ordinary person reading. The existing call-recording rules remain unchanged.
 - **Rows at a glance** (migration 0027, `atlas_glance_rows`; the owner, 3 Nov, on GPT's practitioner scorecard): a
   problem's curated rows (a controlled result, a named practitioner's published outcome series, a programme's
   outcomes, a historical lead, or what failed or harmed), each with its result, comparison, follow-up, limits and
@@ -2500,6 +2537,28 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   its sources' titles, identifiers and check states, its kept backing quotes with their sections, whether forum threads
   or videos are named (never their content or posters), and the taken-off sentences whose folded names its text holds.
   The reply is labels only; the server writes every public word. No dispute, email address or reader data is sent.
+- **Topic tags (W57, migration 0080; draft, not released).** When the reader pages and the person mark are on,
+  an ordinary publication reading can include its exact normalized topic-tag names grouped with their other names.
+  A separate whole-list verdict (none, person, organization, unsure) is returned alongside the sentence labels.
+  The exact list and verdict are stored on the existing reading row with its digest. A body-only save or a
+  missing/malformed list verdict keeps an existing verdict at the same digest without discarding valid sentence
+  labels; a different digest drops the old verdict. A report does not send a list again at the same digest after
+  it was cleared or when it matches a held list; a different declaration after a held list may accompany the report.
+  One durable combined-attempt
+  digest is set in the ordinary claim transaction before the call; if that call fails or crashes, three ordinary
+  body-only attempts remain. The same spend reservation, hint limit and lease apply; a combined reservation refused
+  by the cap can fall back to the ordinary call. There is no tag-only reading, no extra queue, and no call on a tag
+  change. A separate read-only input projection supplies the worker, including kept findings; the owner-only
+  inspection function can return a held list and its verdict. Erasure clears the stored list and overrides.
+  The public runtime uses only a cleared exact list at the current body digest or an explicit reviewer correction,
+  on an otherwise eligible finding with the mark on. A finding read before reader pages are switched on has no
+  AI-declared tags until it is read again. A later nonempty AI declaration does not replace the cleared list at
+  that digest; an empty declaration, a matching taken-off name, digest mismatch or reviewer override hides it.
+  If the AI later declares a nonempty list again, the previously cleared list may show again. A reviewer correction may
+  restore a matching list only when later than the latest matching removal. The same gate is used for tag links,
+  partners, filters, other names, search and research lookup. Page and search caches can retain the last snapshot
+  for up to 60 seconds. Failed optional tag reads fall back to body-only work, finding pages without tags or
+  ordinary search; a failed tag-filtered list answers 503 rather than caching an empty result.
 - **Tables (migration 0042),** each row keyed by a general subject (`subject_kind`, `subject_id`): a publication now,
   a news item later with no table change (the Atlas news design v3, 3.8). `atlas_person_readings` (per publication: the digest read, a label per sentence with
   the names as written, folded), `atlas_person_removals` (per disputed sentence: its key, state, folded names, date):
@@ -2525,7 +2584,9 @@ Off until `ASKRIGOR_ATLAS_PERSON_MARK` names the instant it was switched on (des
   server date and any end date/reason. The pages' reader can read these; the note does not change the verdict.
   `atlas_claim_source_details` holds the reviewer's exact confirming words, their place and exact part of the sentence,
   linked by record number; the public reader cannot SELECT it. Only the main reviewer uses the three review functions;
-  no provider or model call. Replacement/removal retains history, identical input keeps the first date.
+  no provider or model call. The review tool lists bounded short rows, and supplies private confirming detail only for
+  a requested P-number, in exact bounded pages if needed. The page marker binds the current view; a changed view
+  requires restarting. The database list function and stored data are unchanged. Replacement/removal retains history, identical input keeps the first date.
   A removal anywhere or a stored dispute of a person's sentence ends the record in the same transaction. An erased
   publication deletes both tables' rows, even ended records, and cannot get another record. The dispute retention job
   deletes the private confirming details and empties the folded names 90 days after a record ends, leaving its other

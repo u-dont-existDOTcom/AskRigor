@@ -2,6 +2,7 @@ import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
+import { ATLAS_CLASSIFICATION_GUIDANCE } from "./atlas/classification-guidance.js";
 import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -200,7 +201,7 @@ import {
   type ReportRefusalCode,
 } from "./atlas/report-door.js";
 import {
-  RESEARCH_RECEIPT_MAX_CHARACTERS,
+  RESEARCH_RECEIPT_MAX_CHARACTERS, RESEARCH_RECEIPT_MAX_AGE_MS,
   plainAnswerAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -363,6 +364,7 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  atlas_classification_guidance: z.string().optional(),
   owner_dossier: z.record(z.string(), z.unknown()).optional(),
   conversation_learning: z.boolean().optional(),
   follow_up_sharing: z.enum(["off", "counts", "rule_details"]).optional(),
@@ -828,6 +830,7 @@ export interface ResearchContributorToolOptions {
   askrigorHolds?: AskRigorHoldsOptions;
   /** AskRigor#477 stage 1: research dossiers are saved (ASKRIGOR_RESEARCH_DOSSIERS), so plan_research may ask for one. */
   researchDossiers?: boolean;
+  atlasClassification?: boolean;
   /**
    * AskRigor#477 stage 2: public dossiers are on (ASKRIGOR_PUBLIC_DOSSIERS), so the dossier's shape asks for stage 2's
    * declarations too; otherwise it is stage 1's as released.
@@ -1447,6 +1450,16 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
     "This confirmation lasts 15 minutes.");
 }
 
+// Only a digest of a verified registration and a delivery bit, never its text or account.
+// Bounded to one process and the lifetime of the existing signed receipt.
+type DeferredClassification = Map<string,{ expires: number; sent: boolean }>;
+const deferredClassification: DeferredClassification = new Map();
+function rememberClassification(state: DeferredClassification, key: string, expires: number, sent: boolean): void {
+  for (const [id, entry] of state) if (entry.expires < Date.now()) state.delete(id);
+  if (state.size >= 4096 && !state.has(key)) state.delete(state.keys().next().value!);
+  state.set(key,{expires,sent});
+}
+
 function manageResearchAccess(options: ResearchContributorToolOptions) {
   // A proposal is not a write. Short-lived, one-use, account-bound, with the exact proposed revision and patch.
   // A process restart or a request routed to another process can only refuse, never apply an unconfirmed edit.
@@ -1874,7 +1887,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3325,6 +3338,8 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  atlasClassification = false,
+  deferredClassification: DeferredClassification = new Map(),
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
 ): Promise<CallToolResult> {
@@ -3475,12 +3490,18 @@ async function planResearchAction(
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  const classificationAllowed = atlasClassification && account.mode === "FREE_CONTRIBUTOR" &&
+    account.findingsSave && !callSavingOff && result.lane !== "light";
+  const classificationKey = classificationAllowed && read?.target === researchTargetDigest(plan.research_target) &&
+    plan.plain_answer_receipt !== undefined ? createHash("sha256").update(plan.plain_answer_receipt).digest("hex") : undefined;
+  const deferred = classificationKey === undefined ? undefined : deferredClassification.get(classificationKey);
+  const classificationRequest = classificationAllowed && firstMenu && deferred?.sent !== true;
   // The signed target remains the comparison target; use only the post-reading menu for this local lookup.
   const held = read?.before !== undefined && firstMenu && read.target === researchTargetDigest(plan.research_target)
     ? await heldFor(holds, [plan.provisional_answer, ...plan.tasks.map(task => task.task)].filter(Boolean).join(" ")).catch(() => undefined)
     : undefined;
   const resultWithHeld = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
-    held?: AskRigorHolds): CallToolResult => {
+    held?: AskRigorHolds, includeClassification = classificationRequest): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied");
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
@@ -3514,6 +3535,7 @@ async function planResearchAction(
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
+        ...(includeClassification ? { atlas_classification_guidance: ATLAS_CLASSIFICATION_GUIDANCE } : {}),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
         ...(upFront ? { what_stops: whatStops() } : {}),
@@ -3527,13 +3549,22 @@ async function planResearchAction(
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
-  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
+    includeClassification = classificationRequest): CallToolResult => {
     for (const candidate of heldVariants(held)) {
-      const response = resultWithHeld(status, core, slip, plain, candidate);
+      const response = resultWithHeld(status, core, slip, plain, candidate, includeClassification);
       if (candidate === undefined || planningResultFits(hrp?.shown(response, plain) ?? response, chatGpt)) return response;
     }
-    return resultWithHeld(status, core, slip, plain);
+    return resultWithHeld(status, core, slip, plain, undefined, includeClassification);
   };
+  if (!firstMenu && deferred !== undefined && !deferred.sent && deferred.expires >= Date.now()) {
+    const candidate = fittingCoreResult(plain => resultWith(undefined,undefined,undefined,plain,true),
+      hrp?.shown ?? (r => r),chatGpt,plainGuidance);
+    if (candidate !== undefined) {
+      rememberClassification(deferredClassification,classificationKey!,deferred.expires,true);
+      return candidate;
+    }
+  }
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
   if (read.hrpCore === undefined) return resultWith();
@@ -3545,8 +3576,21 @@ async function planResearchAction(
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);
-  return fittingCoreResult((plain) => resultWith("here", core, slip, plain), hrp.shown, chatGpt, plainGuidance) ??
-    resultWith("load_it");
+  const fit = (includeClassification: boolean) =>
+    fittingCoreResult((plain) => resultWith("here", core, slip, plain, includeClassification), hrp.shown, chatGpt, plainGuidance);
+  // HRP's core wins. If the combined result cannot fit, the next menu can carry the guide once.
+  const combined = classificationRequest ? fit(true) : undefined;
+  if (combined !== undefined) {
+    if (classificationKey !== undefined && deferred !== undefined)
+      rememberClassification(deferredClassification,classificationKey,deferred.expires,true);
+    return combined;
+  }
+  const coreOnly = fit(false);
+  if (coreOnly !== undefined && classificationRequest && classificationKey !== undefined) {
+    rememberClassification(deferredClassification,classificationKey,
+      Date.parse(read.issuedAt)+RESEARCH_RECEIPT_MAX_AGE_MS,false);
+  }
+  return coreOnly ?? resultWith("load_it");
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */

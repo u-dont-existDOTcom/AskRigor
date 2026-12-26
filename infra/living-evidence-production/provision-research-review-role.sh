@@ -125,6 +125,24 @@ GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements(jsonb, timestampt
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_placements()
   TO askrigor_research_review;
+-- Migration 0052 adds the secondary places. Keep the two 0025 functions for the previous image.
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_also_in(jsonb, timestamptz)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_placements_with_also_in()
+  TO askrigor_research_review;
+-- Migration 0079: saving AI declarations and explicit reviewer overrides.
+GRANT EXECUTE ON FUNCTION living_evidence.save_atlas_classification(integer,text,smallint,jsonb,text[],jsonb,jsonb,timestamptz)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_classifications(timestamptz,timestamptz,text,smallint,integer)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_effective_places() TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_override(jsonb,timestamptz)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.correct_atlas_topic_tags(text,jsonb,timestamptz) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_tag_readings(integer,text,integer,text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.save_atlas_person_reading_with_tags(text,text,text,jsonb,text,timestamptz,jsonb) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.claim_atlas_person_reading_with_tags(text,text,text,boolean,timestamptz,integer,integer,boolean) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.fail_atlas_person_reading_with_tags(text,text,text,text,timestamptz,integer) TO askrigor_research_review;
 -- Owner answer 229a (migration 0026): the check's queue and its verdicts on people's reports.
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_reports(text, bigint, integer)
   TO askrigor_research_review;
@@ -136,6 +154,13 @@ GRANT EXECUTE ON FUNCTION living_evidence.propose_atlas_glance_row(jsonb, timest
 GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_glance_row_state(text, text, timestamptz)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_glance_rows(text, bigint, integer)
+  TO askrigor_research_review;
+-- Reader places for reports and glance rows; never grant the underlying sidecars.
+GRANT EXECUTE ON FUNCTION living_evidence.decide_atlas_report_with_reader_places(text,text,text,text,jsonb,text,text,timestamptz,text,text)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.propose_atlas_glance_row_with_reader_place(jsonb,timestamptz,text)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_glance_rows_reader_places(text,bigint,integer)
   TO askrigor_research_review;
 -- The owner, 6 Nov (migration 0030): findings that challenge the usual view, marked and cleared by P number.
 GRANT EXECUTE ON FUNCTION living_evidence.mark_atlas_challenges(text[], text, text, text, text, text, timestamptz)

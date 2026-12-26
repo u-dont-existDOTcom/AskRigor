@@ -22,6 +22,7 @@ import {
   prepareAtlasFindingIntent,
   sha256,
   type AtlasResearch,
+  type AtlasClassificationStore,
 } from "@askrigor/evidence-repository";
 
 import type { ForumPage } from "@askrigor/sources";
@@ -29,6 +30,9 @@ import { loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/at
 import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest } from "../apps/research-mcp/src/forum-thread-links.js";
+import { tagsOf } from "../apps/research-mcp/src/atlas/classification.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsCardDigest, laterFindingsCardSchema, storedCardWithoutYouTubeFindings, type StoredFindingsCard } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
@@ -142,7 +146,7 @@ interface Reply {
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
 function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
-  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore } = {}) {
+  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -168,6 +172,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     ...(publications === undefined ? {} : { publications }),
     store: review,
     reader: canonical,
+    ...(options.classifications && {classifications:options.classifications,atlasReaderPages:true}),
     ...(options.publications && { publications: options.publications,
       placements: { listPlacements: async () => [], setPlacements: vi.fn() } }),
     inbox: new GitHubFindingsReview({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -199,6 +204,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     publicationsSettled: () => library.publicationsSettled(),
     canonical,
     later: (minutes: number) => { instant += minutes * 60_000; },
+    async callRaw(input: Record<string, unknown>, auth: unknown = owner()) { return handler(input, auth as never); },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
       const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
@@ -2184,4 +2190,92 @@ describe("claim-specific retraction use through Atlas review and promotion (ARL-
     const intents = await h.review.inspectIntents(["F-1001"]);
     expect(JSON.stringify(intents)).not.toContain('"integrityAssessment"');
   });
+});
+
+
+it("W57 gives the owner the exact held tag list and its verdict during finding inspection",async()=>{
+  await stubProviders();
+  const list=[{name:"Invented withheld name",other_names:["Invented alias"]}];
+  const h=harness({classifications:{save:async()=>{},effective:async()=>[],inspect:async()=>[],
+    inspectTagReadings:async()=>[{findingNumber:1,publicationNumber:"P-1001",declared:list,reading:{tags:list,label:"person"},override:null}]} as AtlasClassificationStore});
+  await h.save(DOI_CARD);
+  const result=await h.call({action:"inspect_finding",card:"ARF-0042",finding:1});
+  expect(result.text).toContain("Invented withheld name");
+  expect(result.text).toContain("Invented alias");
+  expect(result.text).toContain("verdict: person");
+});
+
+it("W113 G: measures the largest valid five-finding tag inspection at the client wire boundary", async () => {
+  await stubProviders();
+  // Valid distinct four-byte Han characters, exercising the code-point limits, not merely ASCII.
+  let cp = 0x20000;
+  const name = (length: number) => String.fromCodePoint(cp++).repeat(length);
+  const list = () => Array.from({ length: 5 }, () => ({ name: name(40),
+    other_names: Array.from({ length: 10 }, () => name(60)) }));
+  const rows = Array.from({ length: 5 }, (_, i) => ({ findingNumber: i + 1, publicationNumber: `P-${990001+i}`,
+    declared: list(), reading: { tags: list(), label: "person" }, override: list() }));
+  for (const row of rows) for (const tags of [row.declared, row.reading.tags, row.override]) {
+    const problems: string[] = [];
+    expect(tagsOf(tags, problems)).toEqual(tags);
+    expect(problems).toEqual([]);
+  }
+  const h = harness({ classifications: { save: async () => {}, effective: async () => [], inspect: async () => [],
+    inspectTagReadings: async () => rows } as AtlasClassificationStore });
+  const card = { ...DOI_CARD, findings: Array.from({ length: 5 }, (_, i) => ({ ...DOI_CARD.findings[0]!,
+    claim: `Invented distinct result ${String.fromCharCode(65+i)} in a synthetic trial.` })) };
+  await h.save(card);
+  const selector = { card: "ARF-0042" };
+  const maxes: Array<{chatGpt:boolean; pages:number; visible:number; wire:number}> = [];
+  for (const chatGpt of [true,false]) {
+    const auth = {...owner(), ...(chatGpt ? {_meta:{"openai/test":true}} : {})};
+    let request: Record<string,unknown> = {action:"inspect_finding",...selector};
+    let start = 0, view = "", pages = 0, visible = 0, wire = 0;
+    const fragments: string[] = [];
+    for (;;) {
+      const raw = await h.callRaw(request,auth);
+      const data = researchContributionReviewRuntimeOutputSchema.parse(raw.structuredContent);
+      expect(data.ok).toBe(true);
+      expect(data.outcome).toBe("finding_inspected");
+      expect(data.canonicalEvidenceChangedByThisCall).toBe(false);
+      const page = data.inspectionPage!;
+      expect(page).toBeDefined();
+      visible = Math.max(visible,clientResultBytes(raw));
+      wire = Math.max(wire,Buffer.byteLength(JSON.stringify(resultForClient("review_research_contribution",raw,chatGpt))));
+      expect(visible).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES-1024);
+      expect(wire).toBeLessThanOrEqual(chatGpt ? MCP_RESULT_MAX_BYTES-1024 : 150_000);
+      expect(page.byteStart).toBe(start);
+      if (pages === 0) view=page.viewSha256;
+      expect(page.viewSha256).toBe(view);
+      expect(Buffer.byteLength(page.json)).toBe(page.byteEndExclusive-start);
+      fragments.push(page.json);
+      start=page.byteEndExclusive;
+      pages++;
+      expect(pages).toBeLessThan(30);
+      if (page.nextCall === undefined) {expect(start).toBe(page.totalBytes);break;}
+      const {later_inputs,...ordinary}=page.nextCall;
+      expect(ordinary).toEqual({action:"inspect_finding",...selector});
+      request={...ordinary,...later_inputs};
+      if(pages===1) {
+        const bad=await h.callRaw({...request,reviewPage:{...later_inputs.reviewPage,byteStart:start+1}},auth);
+        expect(bad.isError).toBe(true);
+        const original=rows[0]!.declared[0]!.name;
+        rows[0]!.declared[0]!.name=name(40);
+        try {
+          const stale=await h.callRaw(request,auth);
+          expect(stale.structuredContent?.error).toMatchObject({code:"payload_mismatch"});
+        } finally {rows[0]!.declared[0]!.name=original;}
+      }
+    }
+    const joined=fragments.join("");
+    expect(sha256(joined)).toBe(view);
+    const {selector: selected,result:raw}=JSON.parse(joined);
+    expect(selected).toEqual(selector);
+    expect(raw.structuredContent.outcome).toBe("finding_inspected");
+    expect(raw.structuredContent.card.items.filter((item:{item:string})=>item.item==="finding")).toHaveLength(5);
+    const text=raw.content[0].text;
+    for(const row of rows) for(const tags of [row.declared,row.reading.tags,row.override]) expect(text).toContain(JSON.stringify(tags));
+    expect(clientResultBytes(raw)).toBeGreaterThan(MCP_RESULT_MAX_BYTES);
+    maxes.push({chatGpt,pages,visible,wire});
+  }
+  console.info("W113 G paged largest inspection",JSON.stringify(maxes));
 });
