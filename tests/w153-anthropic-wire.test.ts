@@ -79,6 +79,14 @@ it("records byte-exact bodies from four SDK paths and the separate second reader
     expect(requests.slice(0, 4).map(r => r.path)).toEqual(Array(4).fill("/v1/messages"));
     expect(requests.slice(0, 4).map(r => r.workspace)).toEqual(Array(4).fill("wrkspc_01ABCDEFGH"));
     expect(requests[4]!.path).toBe("/chat/completions");
+    // Byte-for-byte baseline from SDK 1.18.0, hosted run 51974507750 (synthetic bodies only).
+    expect(requests.map(r => createHash("sha256").update(r.body).digest("hex"))).toEqual([
+      "f2d41d913be293645baa813bb81145e8e11ba5c2c4bb1d792938bab6d0d8ab82",
+      "075fa5855bcd8c0b76b7ddde19bc1ad854b392738b268d22e1f772aaad632a3b",
+      "0244a26a8a8ab311f8b84c631ddeb37553c03f798621fc76b8f0ffc5cddc9bf9",
+      "09f5962015593491955391fde5d7d55c6e9cfbad8e1d6d6bc6e958cb7e948910",
+      "1f92938d1ef193305f31e80ddc115c2f9dc062c243cf8039b078fb8566f13171",
+    ]);
     for (const [i, name] of ["planner", "reviewer", "meaning", "person", "second"].entries()) {
       const { body, path, workspace, beta } = requests[i]!;
       expect(body).not.toContain(KEY);

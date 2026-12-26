@@ -931,8 +931,10 @@ export function fallbackModelOf(message: Anthropic.Beta.BetaMessage): string | u
 
 /** A refusal's category as the API names it (bio, cyber, ...), when it is a class; never its explanation. */
 export function refusalCategoryOf(message: Anthropic.Beta.BetaMessage): string | undefined {
-  return typeof message.stop_details?.category === "string" && /^[a-z_]{1,40}$/u.test(message.stop_details.category)
-    ? message.stop_details.category : undefined;
+  const details = message.stop_details;
+  // Since SDK 1.25.0 stop_details is a union; only the refusal variant has category.
+  return details !== null && typeof details === "object" && "category" in details &&
+    typeof details.category === "string" && /^[a-z_]{1,40}$/u.test(details.category) ? details.category : undefined;
 }
 
 /** A structured reply's text: the last text block, since with searches earlier blocks hold their calls and results. */

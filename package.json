@@ -73,7 +73,7 @@
     "account-cli:acceptance": "tsx scripts/accept-account-cli.mts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.18.0",
+    "@anthropic-ai/sdk": "1.25.0",
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.3",
     "fast-xml-parser": "5.12.1",
