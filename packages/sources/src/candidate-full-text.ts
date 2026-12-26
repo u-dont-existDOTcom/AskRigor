@@ -7,7 +7,7 @@ import { extractAuditablePdf, verifiedPdfParts } from "./unpaywall-full-text.js"
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
-import { workingPaperConflict } from "./working-paper-identity.js";
+import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 
 export interface CandidateFullTextRuntime {
   fetchDocument?: typeof fetchCandidateDocument;
@@ -217,13 +217,14 @@ function inspectCandidateText(
     identity_verification: verification ?? "not_verified",
     ...(verification === undefined ? {} : { sections_observed: admission.sections_observed, completeness: admission.completeness }) };
   if (verification === undefined || record.state !== "FULL_TEXT_READABLE") return { candidate: record };
+  const version = matchedWorkingVersion ?? workingPaperVersionForJournal(identity.doi, declarationText, citationDoi);
   const index = auditableDocumentIndexSchema.parse({
     source: { provider: record.retrieval_provider === "client_search_index" ? "client_supplied" : "direct_candidate",
       primary_identifier: identity.doi ?? identity.pmcid ?? identity.pmid, canonical_url: record.url,
       ...(identity.doi === undefined ? {} : { doi: identity.doi }),
       ...(identity.pmcid === undefined ? {} : { pmcid: identity.pmcid }), ...(identity.pmid === undefined ? {} : { pmid: identity.pmid }),
       ...(identity.title === undefined ? {} : { title: identity.title }),
-      ...(matchedWorkingVersion === undefined ? {} : { version: matchedWorkingVersion }), format,
+      ...(version === undefined ? {} : { version }), format,
       content_sha256: hash, document_completeness: "full_text_with_body", identity_verification: verification },
     blocks, section_paths: [...new Map(blocks.map((block) => [JSON.stringify(block.section_path), block.section_path])).values()]
   });

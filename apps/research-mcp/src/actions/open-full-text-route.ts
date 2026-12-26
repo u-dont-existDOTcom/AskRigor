@@ -482,13 +482,15 @@ export function createOpenFullTextExecutor(
         : data.access_boundary;
       const version = data.document_index.source.version;
       // These are the exact version labels produced by the three paper-recovery paths.
+      const journalWorkingCopy = version?.startsWith("Working paper ") === true;
       const namedVersion = version !== undefined && (version.startsWith("SSRN working paper (") ||
-        version.startsWith("NBER working paper (") || version.startsWith("Original print ("));
+        version.startsWith("NBER working paper (") || version.startsWith("Original print (") || journalWorkingCopy);
       const versionBoundary = namedVersion
         ? "Version of the admitted copy: " + version + ". " +
           (data.document_index.source.provider === "client_supplied"
             ? "This is text supplied by the AI from its public search; AskRigor did not fetch this copy. "
             : "") +
+          (journalWorkingCopy ? "Numbers can differ from the published article. " : "") +
           "Keep the audit tied to this version; do not describe it as a different edition."
         : undefined;
       const accessBoundary = [bodyBoundary, versionBoundary].filter((note) => note !== undefined).join(" ") || undefined;

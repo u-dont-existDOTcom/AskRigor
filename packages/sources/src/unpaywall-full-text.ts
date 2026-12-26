@@ -1,7 +1,7 @@
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { matchPrintArticle, type PrintArticleLookup } from "./print-article.js";
 import { matchNberWorkingPaper, type NberLookup } from "./nber-working-paper.js";
-import { workingPaperConflict } from "./working-paper-identity.js";
+import { workingPaperConflict, workingPaperVersionForJournal } from "./working-paper-identity.js";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
@@ -314,6 +314,7 @@ export async function extractAuditablePdf(
         frontPages, undefined, { pdf: true }));
       return undefined;
     }
+    version = workingPaperVersionForJournal(input.doi ?? input.identity?.doi, frontPages) ?? version;
     input.onIdentity?.(identity);
     let indexed = indexPdfText(pageTexts.map((text, i) => ({ text, pageNumber: i + 1 })));
     if (indexed.blocks.length === 0) return undefined;

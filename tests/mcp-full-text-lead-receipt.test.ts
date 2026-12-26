@@ -88,6 +88,27 @@ describe("MCP full-text lead receipts", () => {
     else process.env.ASKRIGOR_YOUTUBE_CONTINUATION_SECRET = previous;
   });
 
+  it("W144 journal request names a readable working-paper copy and explains the difference in both halves", async () => {
+    const version = "Working paper SSRN 9417801; not the journal article";
+    const title = "A long invented title with a known first author";
+    const article = syntheticArticleText(title + "\nAvery Sample\nElectronic copy available at: https://ssrn.com/abstract=9417801");
+    const registry = vi.fn(async () => { throw new Error("unexpected registry request"); });
+    vi.stubGlobal("fetch", registry);
+    const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
+    acquire.mockImplementationOnce((input) => actual.acquireOpenFullText(input, undefined, {
+      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        accessStatus: "complete", pagination: { exhausted: true }, returned: 1,
+        data: [{ source: "MED", id: "9990001", doi: DOI, title, authors: ["Sample"] }] })
+    }));
+    const result = await acquireOnce({ doi: DOI, candidate_texts: [{ url: "https://example.test/paper", text: article,
+      retrieved_via: "client_search_index" }] });
+    expect(result.text).toContain(version);
+    expect(result.text).toContain("Numbers can differ from the published article.");
+    expect(result.output).toMatchObject({ structuredContent: { source: { version, provider: "client_supplied" },
+      access_boundary: expect.stringContaining("Numbers can differ from the published article.") } });
+    expect(registry).not.toHaveBeenCalled();
+  });
+
   it("W144 delivers the supplied working-paper version and a differing-date refusal in both result halves", async () => {
     const doi = "10.2139/ssrn.9417805";
     const title = "Trial notes fixture";

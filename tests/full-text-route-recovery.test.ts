@@ -770,17 +770,41 @@ describe("W144 baseline: paper identity and structural refusals", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
-  it("journal with the same long title cannot silently accept an own SSRN working-paper record", async () => {
-    const identity = { doi: "10.1234/synthetic.journal", title: "A long invented title with the same authors", first_author: "Sample", year: "2020" };
-    const text = suppliedArticle(header.replace(ssrn.title, identity.title));
-    const rt = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+  it.each([
+    ["manuscript without a series line", "", undefined],
+    ["NBER cover with number and address", "\nWorking Paper 9417806\nhttps://www.nber.org/papers/w9417806", "Working paper NBER 9417806; not the journal article"],
+    ["NBER cover with its own DOI", "\nWorking Paper 9417806\nhttps://www.nber.org/papers/w9417806\nDOI 10.3386/w9417806", "Working paper NBER 9417806; not the journal article"],
+    ["SSRN line under authors", "\n" + footer, "Working paper SSRN 9417801; not the journal article"],
+    ["published DOI printed with SSRN line", "\nDOI 10.1234/synthetic.journal\n" + footer, undefined]
+  ])("journal with the same long title cannot silently accept an own working-paper record: %s", async (_name, extra, expectedVersion) => {
+    // No independently matching year: the baseline title/first-author check
+    // must be met unless the requested DOI itself is printed.
+    const identity = { doi: "10.1234/synthetic.journal", title: "A long invented title with the same authors", first_author: "Sample" };
+    const front = identity.title + "\nAvery Sample" + extra;
     const fetchRegistry = vi.fn(async () => { throw new Error("unexpected registry request"); });
     vi.stubGlobal("fetch", fetchRegistry);
     try {
-      const rejected = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
-        candidate_texts: [suppliedText(text)] }, CONFIG, rt);
-      expect(rejected.data.document_index).toBeUndefined();
-      expect(rejected.data.candidates?.map((candidate) => candidate.state)).toEqual(["IDENTITY_MISMATCH", "IDENTITY_MISMATCH"]);
+      const text = syntheticArticleText(front);
+      const rt = runtime(syntheticPdf(text), { identity, type: "application/pdf" });
+      for (const input of [{ candidate_urls: [{ url: URL }] }, { candidate_texts: [suppliedText(text)] }]) {
+        const accepted = await acquireOpenFullText({ doi: identity.doi, ...input }, CONFIG, rt);
+        expect(accepted.data.candidates?.map((candidate) => candidate.state)).toEqual(["FULL_TEXT_READABLE"]);
+        expect(accepted.data.document_index?.source.version).toBe(expectedVersion);
+        const executor = createOpenFullTextExecutor({ acquire: (value) => acquireOpenFullText(value, CONFIG, rt), unpaywallConfig: CONFIG });
+        const output = await executor.acquire({ doi: identity.doi, ...input });
+        if (expectedVersion !== undefined) {
+          expect(output).toMatchObject({ source: { version: expectedVersion }, access_boundary: expect.stringContaining("Numbers can differ from the published article.") });
+        }
+      }
+      // The printed exact journal DOI has always sufficed even without byline
+      // evidence. A genuine negative therefore changes that DOI too.
+      const wrong = syntheticArticleText(front.replace("Avery Sample", "Avery Different")
+        .replace("DOI " + identity.doi, "DOI 10.1234/synthetic.other"));
+      const badRt = runtime(syntheticPdf(wrong), { identity, type: "application/pdf" });
+      const refused = await acquireOpenFullText({ doi: identity.doi, candidate_urls: [{ url: URL }],
+        candidate_texts: [suppliedText(wrong)] }, CONFIG, badRt);
+      expect(refused.data.document_index).toBeUndefined();
+      expect(refused.data.candidates?.map((candidate) => candidate.state)).toEqual(["IDENTITY_MISMATCH", "IDENTITY_MISMATCH"]);
       expect(fetchRegistry).not.toHaveBeenCalled();
     } finally { vi.unstubAllGlobals(); }
   });
