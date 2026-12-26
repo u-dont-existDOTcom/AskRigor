@@ -794,6 +794,7 @@ export async function getYoutubeCommentsByIds(
     "rate_limited" | "not_found" | "error";
   comments: YoutubeComment[];
   limitations: string[];
+  missing_comment_ids?: string[];
 }> {
   const videoId = parseYoutubeVideoId(videoIdInput);
   if (
@@ -811,7 +812,7 @@ export async function getYoutubeCommentsByIds(
   }
 
   const comments: YoutubeComment[] = [];
-  let missingRequestedIdentifier = false;
+  const missingCommentIds: string[] = [];
   const now = runtime.now ?? Date.now;
   const startedAt = now();
   const maxElapsedMs = runtime.max_elapsed_ms ?? DEFAULT_MAX_ELAPSED_MS;
@@ -838,14 +839,16 @@ export async function getYoutubeCommentsByIds(
         return {
           access_status: "partial",
           comments,
-          limitations: ["Comment-ID refetch reached its per-call elapsed-time budget."]
+          limitations: ["Comment-ID refetch reached its per-call elapsed-time budget."],
+          ...(missingCommentIds.length === 0 ? {} : { missing_comment_ids: missingCommentIds })
         };
       }
       if (providerRequests >= maxProviderRequests) {
         return {
           access_status: "partial",
           comments,
-          limitations: ["Comment-ID refetch reached its per-call provider-request budget."]
+          limitations: ["Comment-ID refetch reached its per-call provider-request budget."],
+          ...(missingCommentIds.length === 0 ? {} : { missing_comment_ids: missingCommentIds })
         };
       }
       const batch = pendingBatches.shift()!;
@@ -869,7 +872,7 @@ export async function getYoutubeCommentsByIds(
           error.reason === "commentNotFound"
         ) {
           if (batch.length === 1) {
-            missingRequestedIdentifier = true;
+            missingCommentIds.push(batch[0]!);
           } else {
             const midpoint = Math.ceil(batch.length / 2);
             pendingBatches.unshift(batch.slice(midpoint));
@@ -897,9 +900,7 @@ export async function getYoutubeCommentsByIds(
         returned.add(item.id);
         comments.push(normalizeComment(item, videoId, parentId ?? item.id, parentId !== undefined));
       }
-      if (returned.size !== batch.length) {
-        missingRequestedIdentifier = true;
-      }
+      for (const id of batch) if (!returned.has(id)) missingCommentIds.push(id);
     }
   } catch (error) {
     if (error instanceof UpstreamHttpError) {
@@ -909,16 +910,18 @@ export async function getYoutubeCommentsByIds(
           ? "inaccessible"
           : failure.access_status,
         comments,
-        limitations: failure.limitations
+        limitations: failure.limitations,
+        ...(missingCommentIds.length === 0 ? {} : { missing_comment_ids: missingCommentIds })
       };
     }
     return invalidCommentIdRefetch(comments);
   }
-  if (missingRequestedIdentifier) {
+  if (missingCommentIds.length > 0) {
     return {
       access_status: "partial",
       comments,
-      limitations: ["YouTube no longer exposed every requested sampled comment identifier."]
+      limitations: ["YouTube no longer exposed every requested sampled comment identifier."],
+      missing_comment_ids: missingCommentIds
     };
   }
   return {

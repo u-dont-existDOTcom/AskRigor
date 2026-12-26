@@ -32,7 +32,7 @@ import {
   type YoutubeVideoAuditContinuationState
 } from "./youtube-audit-continuation.js";
 
-import { targetCommentWordsSchema, targetedCommentResultSchema, matchTargetedComments, unsearchedComments, VIDEO_PEOPLE_GUIDANCE } from "./youtube-targeted-comments.js";
+import { targetCommentWordsSchema, targetedCommentResultSchema, carryTargetedComments, deferredTargetedComments, finishTargetedComments, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_NOTE } from "./youtube-targeted-comments.js";
 
 const TOKEN_LIFETIME_MS = 3_600_000;
 const MIN_SECRET_BYTES = 32;
@@ -138,10 +138,11 @@ export const youtubeVideoCommunityAuditOutputSchema = z.object({
   continuation_token: z.string().max(65_536).optional(),
   comment_reading_guidance: z.literal(VIDEO_PEOPLE_GUIDANCE).optional(),
   targeted_comments: targetedCommentResultSchema.optional(),
-  next_call: z.union([z.object({ continuation_token: z.string().max(65_536),
+  next_call: z.union([z.object({
     product_identity: productIdentitySchema.optional(),
-    later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict()
-  }).strict(), z.object({ continuation_token: z.string().max(65_536),
+    later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict(),
+    run: z.string().optional()
+  }).strict(), z.object({
     product_identity: productIdentitySchema.optional(), comment_search_words: targetCommentWordsSchema,
     run: z.string().optional()
   }).strict()]).optional(),
@@ -294,6 +295,7 @@ export async function auditYoutubeVideoCommunity(
   let state: YoutubeVideoAuditContinuationState;
   let targeted = unsearchedComments();
   const words = parsedInput.data.comment_search_words;
+  let carried: ReturnType<typeof carryTargetedComments> | undefined;
   try {
     state = advanceYoutubeAuditState(
       baseState,
@@ -308,13 +310,19 @@ export async function auditYoutubeVideoCommunity(
       },
       segment.next_cursor ?? resumeCursor ?? { thread_offset: 0, top_level_emitted: false },
       identity === undefined ? undefined : (comment) => classifyProductComment(identity, productClass!, comment.text),
-      words === undefined ? undefined : (accepted) => { targeted = matchTargetedComments(accepted, words); }
+      words === undefined ? undefined : (accepted) => { carried = carryTargetedComments(accepted, words,
+        baseState.targeted_identifiers ?? [], baseState.targeted_counts); }
     );
   } catch (error) {
     if (error instanceof YoutubeAuditIdentifierMembershipBoundaryError) {
       throw new YoutubeAuditIdentifierMembershipBoundaryError(error.message, error.snapshot, metadataVideo?.channel_id);
     }
     throw error;
+  }
+
+  if (carried !== undefined) {
+    targeted = carried.result;
+    state = { ...state, targeted_identifiers: carried.ids, targeted_counts: carried.counts };
   }
 
   const mismatchBlock = state.reply_count_mismatches.length > 0;
@@ -373,6 +381,11 @@ export async function auditYoutubeVideoCommunity(
     segment.error === undefined &&
     segment.next_cursor !== undefined;
   const canIssueContinuation = canAutoContinue || retryLater;
+  // Do not expose the sought list merely because a cursor cannot be issued.
+  const revealTargets = topLevelPaginationExhausted && !mismatchBlock && !canIssueContinuation;
+  const targetIds = revealTargets && carried !== undefined ? carried.ids : [];
+  let targetRefetched: YoutubeComment[] = [];
+  let targetMissing: string[] = [];
 
   let sample: YoutubeVideoCommunityAuditOutput["sample"];
   let sampleFailure: string | undefined;
@@ -393,6 +406,10 @@ export async function auditYoutubeVideoCommunity(
           ? DEFAULT_ANALYSIS_LIMIT
           : state.analysis_limit);
       const sampleIdSet = new Set(sampleIds);
+      // Preserve the blind IDs and their order. Add only missing target IDs;
+      // the provider helper batches 50, so at most one additional normal batch.
+      const refetchIds = [...new Set([...sampleIds, ...targetIds])];
+      const refetchIdSet = new Set(refetchIds);
       const setSample = (records: YoutubeComment[], bounded: boolean) => {
         const comments = chronological(records).map((comment) => ({
           ...comment, ...unreadYoutubeCommentContent(comment.text),
@@ -409,7 +426,7 @@ export async function auditYoutubeVideoCommunity(
       };
       const refetched = await dependencies.get_comments_by_ids(
         videoId,
-        sampleIds,
+        refetchIds,
         config.youtube,
         {
           max_elapsed_ms: remainingElapsed(clock, nowMs, maxElapsedMs),
@@ -421,15 +438,25 @@ export async function auditYoutubeVideoCommunity(
           "The bounded analysis sample could not be materialized from the retrieved partial corpus.";
       } else {
         const returnedIds = refetched.comments.map(({ comment_id }) => comment_id);
-        if (refetched.access_status === "error" || returnedIds.length === 0 ||
-            new Set(returnedIds).size !== returnedIds.length || returnedIds.some((id) => !sampleIdSet.has(id)) ||
-            refetched.comments.some(({ video_id }) => video_id !== videoId)) {
+        const validRefetch = refetched.access_status !== "error" &&
+            new Set(returnedIds).size === returnedIds.length && returnedIds.every(id => refetchIdSet.has(id)) &&
+            refetched.comments.every(({ video_id }) => video_id === videoId);
+        const blindRecords = refetched.comments.filter(c => sampleIdSet.has(c.comment_id));
+        if (validRefetch) {
+          targetRefetched = refetched.comments;
+          targetMissing = refetched.missing_comment_ids ?? [];
+        }
+        if (!validRefetch || blindRecords.length === 0) {
           sampleFailure =
             "The deterministic analysis sample could not be completely refetched; restart the audit from the video ID.";
         } else {
-          sampleRefetchLimitations = refetched.limitations;
-          setSample(refetched.comments, refetched.access_status !== "api_visible_complete" ||
-            returnedIds.length !== sampleIds.length);
+          // An added sought ID may be missing or time out after the blind
+          // selection was fully returned. That must not change blind coverage.
+          const extraIds = refetchIds.length > sampleIds.length;
+          const blindBounded = blindRecords.length !== sampleIds.length ||
+            (!extraIds && refetched.access_status !== "api_visible_complete");
+          sampleRefetchLimitations = blindBounded || !extraIds ? refetched.limitations : [];
+          setSample(blindRecords, blindBounded);
         }
       }
       // Pagination can use the entire time budget before the sample refetch starts. On an ongoing audit, keep the
@@ -472,6 +499,11 @@ export async function auditYoutubeVideoCommunity(
         throw error;
       }
     }
+  }
+  if (targeted.status === "searched_this_step") {
+    targeted = revealTargets
+      ? finishTargetedComments(targeted, targetIds, targetRefetched, targetMissing)
+      : deferredTargetedComments(targeted, state.provider_reported_comments, state.records_retrieved_cumulative, continuationToken !== undefined);
   }
   const blockers = completionState === "incomplete"
     ? uniqueStrings([
@@ -588,10 +620,11 @@ export async function auditYoutubeVideoCommunity(
     continuation_recommended: canAutoContinue && continuationToken !== undefined,
     ...(continuationToken === undefined ? {} : { continuation_token: continuationToken }),
     comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE,
-    targeted_comments: targeted,
+    targeted_comments: continuationToken !== undefined && targeted.status === "searched_this_step"
+      ? { ...targeted, note: targeted.note + TARGET_NEXT_CALL_NOTE } : targeted,
     ...(continuationToken === undefined || words === undefined ? {} : { next_call: {
-      continuation_token: continuationToken, ...(identity === undefined ? {} : { product_identity: identity }),
-      later_inputs: { comment_search_words: words }
+      ...(identity === undefined ? {} : { product_identity: identity }),
+      comment_search_words: words
     } }),
     ...(sample === undefined ? {} : { sample }),
     receipt: {

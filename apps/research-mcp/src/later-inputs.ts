@@ -972,7 +972,11 @@ export function withLaterInputs(
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
+      // The audit repeats the words in the form actually supplied, not the
+      // shape of the merged parser output or the client's advertised list.
+      const nextExtra = tool === "audit_youtube_video_community" && !Object.hasOwn(raw, "comment_search_words") &&
+        additions.has("comment_search_words") ? { ...extra, youtubeAuditWordsInLaterInputs: true } : extra;
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, nextExtra);
     },
   };
 }

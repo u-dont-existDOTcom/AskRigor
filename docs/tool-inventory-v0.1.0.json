@@ -1730,7 +1730,7 @@
             "additionalProperties": true
           },
           "repository_study_audit": {
-            "oneOf": [
+            "anyOf": [
               {
                 "type": "object",
                 "properties": {
@@ -2196,7 +2196,7 @@
             "additionalProperties": true
           },
           "repository_study_audit": {
-            "oneOf": [
+            "anyOf": [
               {
                 "type": "object",
                 "properties": {
@@ -7693,7 +7693,7 @@
     },
     {
       "name": "audit_youtube_video_community",
-      "description": "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text. When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.",
+      "description": "Retrieves one material YouTube video's unfiltered API-visible top-level comments and independently paginated replies through authenticated stateless continuation. Optional product_identity admits matching provider metadata, refuses other products or variants, and classifies each comment and reply. Identity continuations require the same declaration; only its digest is retained. Returns exact retrieved-versus-analyzed counts and a separate receipt covering this video only; the comment sample comes with the last page (or when the chain stops), for bounded review; no medical conclusions are generated. Sample records are compact: id, reply_to, a per-video pseudonymous author key for counting distinct people, date, likes, text. When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7749,7 +7749,7 @@
               "minLength": 1,
               "maxLength": 80
             },
-            "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+            "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
           },
           "video_id_or_url": {
             "type": "string",
@@ -8055,7 +8055,7 @@
             "type": "string"
           },
           "targeted_comments": {
-            "oneOf": [
+            "anyOf": [
               {
                 "type": "object",
                 "properties": {
@@ -8111,13 +8111,65 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
-                    "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                    "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
                   },
                   "note": {
                     "type": "string"
                   },
                   "guidance": {
                     "type": "string"
+                  },
+                  "matched_so_far": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "matched_by_word": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "word": {
+                          "type": "string"
+                        },
+                        "matched_this_step": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "matched_so_far": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "searched_steps": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "word",
+                        "matched_this_step",
+                        "matched_so_far",
+                        "searched_steps"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "comments_still_unread": {
+                    "type": "string"
+                  },
+                  "no_longer_there": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "refetch_unresolved": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "matches": {
                     "maxItems": 12,
@@ -8173,10 +8225,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "continuation_token": {
-                    "type": "string",
-                    "maxLength": 65536
-                  },
                   "product_identity": {
                     "type": "object",
                     "properties": {
@@ -8234,17 +8282,19 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
-                        "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                        "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
                       }
                     },
                     "required": [
                       "comment_search_words"
                     ],
                     "additionalProperties": true
+                  },
+                  "run": {
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "continuation_token",
                   "later_inputs"
                 ],
                 "additionalProperties": true
@@ -8252,10 +8302,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "continuation_token": {
-                    "type": "string",
-                    "maxLength": 65536
-                  },
                   "product_identity": {
                     "type": "object",
                     "properties": {
@@ -8310,14 +8356,13 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
-                    "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                    "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
                   },
                   "run": {
                     "type": "string"
                   }
                 },
                 "required": [
-                  "continuation_token",
                   "comment_search_words"
                 ],
                 "additionalProperties": true
