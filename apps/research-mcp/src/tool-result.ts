@@ -145,36 +145,113 @@ export function isChatGptCall(extra: unknown): boolean {
   return typeof value === "string" && value.startsWith(CHATGPT_USER_AGENT_PREFIX);
 }
 
+/** A text block's explicitly declared, server-authored directions. No wire metadata, no
+ * string matching against user/provider content to decide what is guidance. A declaration
+ * may cover a whole block or only the exact directions in a mixed summary. */
+const declaredGuidance = new WeakMap<object, readonly string[]>();
+export const DELIVERY_GUIDANCE_FIELD = "ai_guidance";
+
+export function guidanceText(text: string, ...directions: (string | undefined)[]): { type: "text"; text: string } {
+  const block = { type: "text" as const, text };
+  declaredGuidance.set(block, directions.length === 0 ? [text] : directions.filter((value): value is string => !!value));
+  return block;
+}
+
+/** Add declarations to a mixed result without changing even one byte of its existing text. */
+export function withGuidance(result: CallToolResult, ...directions: (string | undefined)[]): CallToolResult {
+  const content = result.content.map(block => {
+    if (block.type !== "text") return block;
+    const found = directions.filter((value): value is string => !!value && block.text.includes(value.trim()));
+    if (!found.length) return block;
+    return guidanceText(block.text, ...declaredGuidance.get(block) ?? [], ...found);
+  });
+  return { ...result, content };
+}
+
+/** The only comparison is exact presence of a declared sentence in the actual result.
+ * Never segment arbitrary source or user text. */
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+function missingGuidance(result: CallToolResult): string[] {
+  const values: string[] = [];
+  function collect(value: unknown) {
+    if (typeof value === "string") values.push(value);
+    else if (value !== null && typeof value === "object") Object.values(value).forEach(collect);
+  }
+  collect(result.structuredContent);
+  const missing: string[] = [];
+  for (const block of result.content) {
+    if (block.type !== "text") continue;
+    for (const declared of declaredGuidance.get(block) ?? []) {
+      const text = declared.trim();
+      // A decorator can remove or replace a block. Only deliver a direction that
+      // actually stands in the text, not one from an earlier state of the result.
+      if (!text || !block.text.includes(text)) continue;
+      const already = (part: string) => values.some(value => value.includes(part)) ||
+        missing.some(value => value.includes(part));
+      if (already(text)) continue;
+      const parts = [...sentences.segment(text)].map(({ segment }) => segment.trim()).filter(Boolean);
+      const newParts = parts.filter(part => !already(part));
+      if (newParts.length === parts.length) missing.push(text);
+      else missing.push(...newParts);
+    }
+  }
+  return missing;
+}
+
+export function guidanceStructuredContent(result: CallToolResult): CallToolResult["structuredContent"] {
+  const guidance = missingGuidance(result);
+  if (!guidance.length) return result.structuredContent;
+  return { ...result.structuredContent, [DELIVERY_GUIDANCE_FIELD]: guidance };
+}
+
+/** Delivery-only fields must not add a second stored copy to either private history. */
+export function withoutDeliveryGuidance(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const result = value as Record<string, unknown>;
+  const structured = result.structuredContent;
+  if (structured === null || typeof structured !== "object" || !Object.hasOwn(structured, DELIVERY_GUIDANCE_FIELD)) return value;
+  const { [DELIVERY_GUIDANCE_FIELD]: _guidance, ...fields } = structured as Record<string, unknown>;
+  return { ...result, structuredContent: Object.keys(fields).length ? fields : undefined };
+}
+
+export function withoutGuidanceField(value: Record<string, unknown>): Record<string, unknown> {
+  const { [DELIVERY_GUIDANCE_FIELD]: _guidance, ...fields } = value;
+  return fields;
+}
+
 /**
  * The result as this client receives it. For ChatGPT, the result as the tool built it, with one sentence added to a
  * protocol page's summary saying the bytes are in structuredContent. For every other client, the same content blocks
  * first, then the payload as text: for a protocol page, the result's other fields as JSON and then the page's exact
  * canonical bytes, raw, so a client that reads only text can hash them against scope_sha256; for a registration that
  * hands over HRP's core (owner answer 412a), the same with the core's bytes; for every other result with structured
- * content, error results included, its JSON. structuredContent itself is never changed.
+ * content, error results included, its JSON. Canonical structured fields are never changed; missing explicitly declared guidance is delivered separately.
  */
 export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
   const structured = result.structuredContent;
-  if (structured === undefined || structured === null) return result;
-  const protocolPage = tool === PROTOCOL_PAGE_TOOL && result.isError !== true && structured.ok === true &&
+  const protocolPage = tool === PROTOCOL_PAGE_TOOL && result.isError !== true && structured?.ok === true &&
     typeof structured.text === "string";
   if (chatGpt) {
     return protocolPage ? { ...result, content: withSummarySentence(result.content, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT) }
       : result;
   }
+  const delivered = guidanceStructuredContent(result);
+  const packed = delivered === structured ? result : { ...result, structuredContent: delivered };
+  // Keep the original JSON mirror: every added direction is already in the
+  // original text. This prevents duplicate guidance in the text-only view.
+  if (structured === undefined || structured === null) return packed;
   const core = tool === HRP_CORE_TOOL && result.isError !== true ? structured.hrp_core : undefined;
   if (core !== null && typeof core === "object" && typeof (core as Record<string, unknown>).text === "string") {
-    // Owner answer 412a: the core's exact canonical bytes last, raw, as the result's own text says.
     const { text, ...fields } = core as { text: string } & Record<string, unknown>;
-    return { ...result, content: [...result.content, { type: "text", text: JSON.stringify({ ...structured, hrp_core: fields }) },
+    return { ...packed, content: [...result.content, { type: "text", text: JSON.stringify({ ...structured, hrp_core: fields }) },
       { type: "text", text }] };
   }
   if (!protocolPage) {
-    return { ...result, content: [...result.content, { type: "text", text: JSON.stringify(structured) }] };
+    return { ...packed, content: [...result.content, { type: "text", text: JSON.stringify(structured) }] };
   }
   const { text, ...fields } = structured as { text: string } & Record<string, unknown>;
   return {
-    ...result,
+    ...packed,
     content: [
       ...withSummarySentence(result.content, PROTOCOL_PAGE_IN_TEXT),
       { type: "text", text: JSON.stringify(fields) },
@@ -202,7 +279,7 @@ function withSummarySentence(content: CallToolResult["content"], sentence: strin
 }
 
 /** Wraps one tool's MCP handler so each result reaches the calling client as resultForClient shapes it. */
-export function forTextClients<Input, Extra>(
+export function withCallRecord<Input, Extra>(
   tool: string,
   execute: (input: Input, extra?: Extra) => Promise<CallToolResult>,
   recording?: CallRecordingOptions,
@@ -218,16 +295,26 @@ export function forTextClients<Input, Extra>(
     }
     const inspectWrite = finish?.(result);
     if (inspectWrite !== undefined) await withinDeadline(inspectWrite, INSPECT_REMINDER_WAIT_MS, undefined);
-    return resultForClient(tool, result, isChatGptCall(extra));
+    return result;
   };
+}
+
+export function forTextClients<Input, Extra>(
+  tool: string,
+  execute: (input: Input, extra?: Extra) => Promise<CallToolResult>,
+  recording?: CallRecordingOptions,
+): (input: Input, extra?: Extra) => Promise<CallToolResult> {
+  const recorded = withCallRecord(tool, execute, recording);
+  return async (input, extra) => resultForClient(tool, await recorded(input, extra), isChatGptCall(extra));
 }
 
 export function successfulToolResult(
   text: string,
-  structuredContent: Record<string, unknown>
+  structuredContent: Record<string, unknown>,
+  ...guidance: (string | undefined)[]
 ): CallToolResult {
   return {
-    content: [{ type: "text", text }],
+    content: [guidanceText(text, ...guidance.length ? guidance : [undefined])],
     structuredContent
   };
 }

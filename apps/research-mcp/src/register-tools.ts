@@ -233,6 +233,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
+  withCallRecord, guidanceText, withGuidance,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -4417,7 +4418,7 @@ function withHrpCoreReceipt(result: CallToolResult, sha256: string | undefined):
   if (sha256 === undefined) return result;
   const receipt = protocolCoreReceipt({ sha256 });
   return receipt === undefined ? result : { ...result, content: [...result.content,
-    { type: "text", text: `research_receipt: ${receipt} ${hrpCoreReceiptUse({ sha256 })}` }] };
+    guidanceText(`research_receipt: ${receipt} ${hrpCoreReceiptUse({ sha256 })}`)] };
 }
 
 /** The receipt that HRP's core was given, as load_protocol and a plan_research result that carries it give it. */
@@ -5392,7 +5393,7 @@ function withResearchReceipt(
     content: [
       ...result.content,
       { type: "text", text: `research_receipt: ${receipt}` },
-      { type: "text", text: FINALIZE_REMINDER }
+      guidanceText(FINALIZE_REMINDER)
     ],
     // An error result without structured content gets none: clients check any they receive against the tool's output
     // schema, which describes a result that completed, so its receipt goes in the text only.
@@ -6165,15 +6166,15 @@ export function registerTools(
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const opening = options.mcpSurface === "/mcp/gemini" && operation.name === "load_protocol"
       ? withGeminiOpeningPreferences(handler, options) : handler;
-    const execute = forTextClients(operation.name, opening, recording);
+    const execute = withCallRecord(operation.name, opening, recording);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
       const lean = leanPublication(operation, execute, options.plainReferenceCatalog === true);
-      register(operation.name, lean.config, withObservedToolResult(lean.withReference));
+      register(operation.name, lean.config, withObservedToolResult(forTextClients(operation.name, lean.withReference)));
       continue;
     }
-    register(operation.name, operation.mcpConfig, withObservedToolResult(options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
+    register(operation.name, operation.mcpConfig, withObservedToolResult(forTextClients(operation.name, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
-      : execute));
+      : execute)));
   }
 }
 
@@ -6247,7 +6248,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
     if (activeRun === undefined) return result;
     const receipt = signGeminiResult(binding, activeRun, evidenceFor(result, issued, freshToken === undefined ? started : issued));
     if (receipt === undefined) return { ...result, content: [...result.content,
-      { type: "text", text: "AskRigor could not sign evidence for this result. Check the run expiry before relying on it." }] };
+      guidanceText("AskRigor could not sign evidence for this result. Check the run expiry before relying on it.")] };
     return withGeminiReceipt(result, receipt, freshToken);
   };
 }
@@ -6259,7 +6260,7 @@ function withGeminiReceipt(result: CallToolResult, receipt: string, freshToken?:
       block.text !== FINALIZE_REMINDER_PLAIN));
   return {
     ...result,
-    content: freshToken === undefined ? content : [...content, { type: "text", text: GEMINI_RUN_GUIDANCE }],
+    content: freshToken === undefined ? content : [...content, guidanceText(GEMINI_RUN_GUIDANCE)],
     structuredContent: { ...fields, gemini_receipt: receipt, ...(freshToken === undefined ? {} : { run: freshToken }) },
   };
 }
@@ -6272,12 +6273,12 @@ function geminiFullProtocolApplies(extra: ResearchOperationExtra | undefined, op
     switchHoldsFor(options, "fullProtocol", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
-/** Append after forTextClients, so any text copy of structured content stays where it was. */
+/** Append before the final packer so both model views receive the direction. */
 function withGeminiFullProtocol(execute: ResearchOperationHandler, options: RegisterToolsOptions): ResearchOperationHandler {
   return async (input, extra) => {
     const result = await execute(input, extra);
     if (result.isError === true || !geminiFullProtocolApplies(extra, options)) return result;
-    return { ...result, content: [...result.content, { type: "text", text: FULL_PROTOCOL_GEMINI }] };
+    return { ...result, content: [...result.content, guidanceText(FULL_PROTOCOL_GEMINI)] };
   };
 }
 
