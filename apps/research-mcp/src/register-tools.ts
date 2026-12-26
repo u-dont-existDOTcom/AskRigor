@@ -1527,6 +1527,7 @@ function defineResearchOperations(
             const access = options.researchContributorAccessService;
             if (!access) return false;
             const account = await researchUseAccount(extra, access);
+            // switch: conversation-learning
             if (account?.mode !== "FREE_CONTRIBUTOR" || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return false;
             if (!await access.conversationLearningEnabled(account.accountKey)) return false;
             const level = await access.storedResearchPrivacy(account.accountKey);
