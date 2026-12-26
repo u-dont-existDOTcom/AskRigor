@@ -73,14 +73,23 @@ export const youtubeArgumentPaths: Readonly<Record<string, readonly string[]>> =
     "not_material_videos.*.video_ids.*"],
 });
 const receiptFields = new Set(["receipts", "research_receipt", "gemini_receipt", "source_first_receipt", "finalization_receipt",
-  "lookup_receipt", "read_receipt", "receipt", "full_text_receipt"]);
+  "lookup_receipt", "read_receipt", "receipt", "full_text_receipt", "plain_answer_receipt"]);
 
 function inputMarker(value: unknown): value is InputMarker {
   const item = fields(value);
   return (Object.keys(item).length === 1 && typeof item.fingerprint === "string" &&
     /^[a-z_]+:v1:[a-f0-9]{64}$/u.test(item.fingerprint)) ||
     (Object.keys(item).length === 3 && item.omitted === "youtube_input" &&
-      typeof item.kind === "string" && ["incomplete_or_invalid", "fingerprint_key_unavailable"].includes(String(item.reason)));
+      typeof item.kind === "string" && /^[a-z_]+$/u.test(item.kind) && ["incomplete_or_invalid", "fingerprint_key_unavailable"].includes(String(item.reason)));
+}
+
+function isYoutubeAddress(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      (url.hostname === "youtu.be" || url.hostname === "youtube.com" || url.hostname.endsWith(".youtube.com"));
+  } catch { return false; }
 }
 
 function mark(kind: string, value: unknown, fingerprint?: ResearchInputFingerprint): unknown {
@@ -91,7 +100,9 @@ function mark(kind: string, value: unknown, fingerprint?: ResearchInputFingerpri
   if (kind === "video_id_or_url") kind = typeof value === "string" && /^[A-Za-z0-9_-]{11}$/u.test(value) ? "video_id" : "video_address";
   if (typeof value !== "string" || !value.length ||
       (kind === "video_id" && !/^[A-Za-z0-9_-]{11}$/u.test(value)) ||
-      (kind === "channel_id" && !/^UC[A-Za-z0-9_-]{22}$/u.test(value))) {
+      (kind === "channel_id" && !/^UC[A-Za-z0-9_-]{22}$/u.test(value)) ||
+      (kind === "video_address" && !isYoutubeAddress(value)) ||
+      (kind === "video_claim_id" && !/^[A-Za-z0-9_-]{11}(?::other)?#[1-9][0-9]{0,3}$/u.test(value))) {
     return { omitted: "youtube_input", kind, reason: "incomplete_or_invalid" };
   }
   return fingerprint ? { fingerprint: fingerprint(kind, value) } : { omitted: "youtube_input", kind, reason: "fingerprint_key_unavailable" };
@@ -149,7 +160,9 @@ function projectArguments(tool: string, args: unknown, fingerprint?: ResearchInp
       const kind = key === "0" ? "video_id" : key === "1" ? "video_address" : inputKinds[key as keyof typeof inputKinds];
       return mark(kind, value, fingerprint);
     }
-    if (name && receiptFields.has(name)) return receipt(value, fingerprint);
+    if (name && receiptFields.has(name)) { const projected = receipt(value, fingerprint); if (projected !== value || typeof value !== "object") return projected; }
+    if (tool === "manage_research_access" && (slot === "source_first_id" || slot === "later_inputs.source_first_id") && isYoutubeAddress(value))
+      return mark("video_address", value, fingerprint);
     if ((name === "later_inputs" || name === "candidate_list") && typeof value === "string") {
       try { const parsed = JSON.parse(value); const safe = visit(parsed, path); return safe === parsed ? value : JSON.stringify(safe); }
       catch { return mark(name, null, fingerprint); }
@@ -226,7 +239,7 @@ export function storedResearchResult(tool: string, result: unknown, errorCode?: 
       if (["video_ids", "material_video_ids", "videos_reviewed"].includes(key) && Array.isArray(child)) {
         return changedObject(child, (_key, id) => mark("video_id", id, fingerprint));
       }
-      if (key === "canonical_url" && typeof child === "string" && /^https?:\/\/(?:[a-z]+\.)?(?:youtube\.com|youtu\.be)\//iu.test(child))
+      if (key === "canonical_url" && isYoutubeAddress(child))
         return mark("video_address", child, fingerprint);
       return visit(child);
     });

@@ -1,3 +1,4 @@
+import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload } from "./research-full-call-log.js";
 import { researchInputFingerprint } from "./research-input-fingerprint.js";
 import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
 import type { Pool } from "pg";
@@ -186,11 +187,16 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
         page.limit ?? null, page.offset ?? 0, ids ?? null]);
     const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, accountKey);
-    return rows.map(({ arguments_text, result_text, disconnected, ...step }) => ({
-      ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}),
-      arguments: storedResearchArguments(step.tool, JSON.parse(arguments_text), undefined, fingerprint),
-      result: storedResearchResult(step.tool, JSON.parse(result_text), undefined, fingerprint),
-    }));
+    return rows.map(({ arguments_text, result_text, disconnected, ...step }) => {
+      const result = JSON.parse(result_text);
+      const cut = step.cut && typeof result === "string" && result.endsWith(FULL_CALL_LOG_TRUNCATED)
+        ? readYoutubeFullCallPayload(step.tool, result, fingerprint) : undefined;
+      return {
+        ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}),
+        arguments: storedResearchArguments(step.tool, cut ? cut.arguments : JSON.parse(arguments_text), undefined, fingerprint),
+        result: storedResearchResult(step.tool, cut ? cut.result ?? { omitted: "incomplete_full_call_payload" } : result, undefined, fingerprint),
+      };
+    });
   }
 
   async deleteConfirmed(accountKey: string, groupId: string, expectedGroups: { id: string; stepCount: number }[]): Promise<boolean> {
