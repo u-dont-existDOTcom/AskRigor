@@ -5,6 +5,7 @@ import {
   ATLAS_VERIFIED_BASES,
   hasReadAtlasRecord,
   hasAtlasSearchOnlyBasis,
+  ATLAS_SEARCH_KIND,
   hasStoredAtlasSearchScope,
   type AtlasLinkRelation,
 } from "@askrigor/evidence-repository";
@@ -121,7 +122,8 @@ export function communityState(
   finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" |
     "record_citations" | "kind" | "direction" | "searches">
 ): AtlasCommunityCheck {
-  if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined) && !finding.record_citations?.length) {
+  if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined) &&
+      !(finding.kind !== ATLAS_SEARCH_KIND && finding.record_citations?.length)) {
     const noComments = (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
       !(finding.verified_bases ?? []).includes("comment_audit");
     const search = { kind: finding.kind, direction: finding.direction,

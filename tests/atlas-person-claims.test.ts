@@ -100,6 +100,8 @@ describe("record citations do not bypass the person-claim reading", () => {
     };
     const raw = personFinding({ recordCitations: [record] });
     const sentences = personSentencesOf(raw);
+    expect(personBundleOf(raw, []).sources).toEqual([]);
+    expect(personBundleOf(raw, []).cited).toEqual([]);
     for (const field of ["identifier", "edition_or_version", "issuer", "locator", "passage", "claim"]) {
       expect(sentences.some(s => s.paths.includes(`recordCitations.0.${field}`)), field).toBe(true);
     }

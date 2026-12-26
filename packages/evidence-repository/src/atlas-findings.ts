@@ -487,6 +487,7 @@ const storedAcceptIntentSchema = z.object({
 export const atlasAcceptIntentSchema = storedAcceptIntentSchema.superRefine((intent, context) => {
   const c = intent.content;
   if (intent.sources.length === 0 && intent.leadOrigin !== "open_lead" &&
+      !(c.kind !== ATLAS_SEARCH_KIND && c.research?.record_citations !== undefined) &&
       !(c.research?.forum_signal && c.verifiedBases.includes("forum_read")) &&
       !hasAtlasSearchOnlyBasis({ kind: c.kind, direction: c.direction, searches: c.searchScope, verifiedBases: c.verifiedBases })) {
     context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
@@ -502,6 +503,7 @@ export function atlasRevisionConflict(
   if (before !== undefined && (content.kind === undefined ||
       (before === ATLAS_SEARCH_KIND) !== (content.kind === ATLAS_SEARCH_KIND))) return "kind";
   if (sourceCount === 0 && latest.bindings.length > 0 && finding.leadOrigin !== "open_lead" &&
+      !(content.kind !== ATLAS_SEARCH_KIND && content.research?.record_citations !== undefined) &&
       !(content.research?.forum_signal && content.verifiedBases.includes("forum_read")) &&
       !hasAtlasSearchOnlyBasis({ kind: content.kind, direction: content.direction,
         searches: content.searchScope, verifiedBases: content.verifiedBases })) return "sources";

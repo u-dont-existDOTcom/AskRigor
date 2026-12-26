@@ -7,6 +7,7 @@ import {
   ATLAS_FINDING_DIRECTIONS,
   ATLAS_FINDING_KINDS,
   ATLAS_SEARCH_DATABASES,
+  ATLAS_SEARCH_KIND,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -264,6 +265,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
 /** Apply current admission only to new publication drafts. */
 export const atlasPublishedFindingSchema = storedAtlasPublishedFindingSchema.superRefine((published, context) => {
   if (published.sources.length === 0 &&
+      !(published.kind !== ATLAS_SEARCH_KIND && published.record_citations !== undefined) &&
       !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 && published.forum_signal !== undefined) &&
       !hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
         searches: published.searches, verifiedBases: published.verified_bases })) {

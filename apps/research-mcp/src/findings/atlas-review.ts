@@ -3747,7 +3747,7 @@ function evidenceProblem(name: string, check: AtlasCommunityCheck) {
   if (check.state === "zero_record_proof_missing") {
     return { code: check.state,
       message: `${name} lacks proof that all declared searches returned zero records. ` +
-        "A new acceptance without a study source requires that proof from the final check." };
+        "A new source-free search finding requires that proof from the final check." };
   }
   return {
     code: "community_only" as const,
@@ -3757,7 +3757,7 @@ function evidenceProblem(name: string, check: AtlasCommunityCheck) {
 }
 
 function communityConfirmation(): string {
-  return "the finding also rested on audited comments, which the Atlas does not store, so only its study sources are " +
+  return "the finding also rested on audited comments, which the Atlas does not store, so only its other eligible sources are " +
     "kept (4a)";
 }
 

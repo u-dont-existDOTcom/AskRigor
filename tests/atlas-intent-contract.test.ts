@@ -114,6 +114,16 @@ describe("Atlas intent payloads", () => {
           edition_or_version: "First edition", passage: "The reading room opened in May.",
           claim: "The reading room opened in spring.", evidence }] } }),
     }));
+    expect(() => prepareAtlasFindingIntent(accept({
+      sources: [], content: content("The reading room search returned nothing.", {
+        kind: "nothing_found", subject: "Zentarine", subjectType: "supplement", direction: "descriptive",
+        searchScope: [{ database: "pubmed", query: "synthetic model" }], numbers: [],
+        tags: ["documented_absence"], verifiedBases: ["bounded_absence"],
+        research: { record_citations: [{ kind: "archival_record", identifier: "Cedar Register", locator: "Page 2",
+          edition_or_version: "First edition", passage: "The reading room opened in May.",
+          claim: "The reading room opened in spring.", evidence }] },
+      }),
+    }))).toThrow("missing proof of a zero-record search");
     const capabilities: unknown[] = [];
     const client = { async query(sql: string, params: unknown[] = []) {
       if (sql.includes("INSERT INTO claim_versions")) capabilities.push(params[5]);
