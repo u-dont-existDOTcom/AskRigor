@@ -1006,6 +1006,24 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     for (const field of ["ai_readings", "meaning_judge", "second_reading", "finalization_receipt"]) {
       expect(checked.structuredContent).not.toHaveProperty(field);
     }
+    // Compact Gemini's separate two-check contract has run/receipts and no full-check round_token
+    // or later_inputs. The full finalizer's recovery plan must never bleed into it.
+    const compactBlocked = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [...receipts, paperReceipt], sections: names,
+      key_sources: [{ id: pmid, url, depth: "audited", quote }],
+      answer_draft: quote + " [The record](" + url + ")",
+    } });
+    expect(compactBlocked.structuredContent).toMatchObject({ status: "blocked", problems: expect.arrayContaining([
+      { check: 2, source: 1, code: "reading_depth_unsupported" },
+    ]), instruction: "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line." });
+    expect(compactBlocked.structuredContent).not.toHaveProperty("repair_plan");
+    expect(JSON.stringify(compactBlocked)).not.toMatch(/round_token|later_inputs\.source_reading|manage_research_access/);
+    const compactFixed = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [...receipts, paperReceipt], sections: names,
+      key_sources: [{ id: pmid, url, depth: "abstract", quote }],
+      answer_draft: quote + " [The record](" + url + ")",
+    } });
+    expect(compactFixed.structuredContent).toEqual(checked.structuredContent);
     const refused = await gemini.callTool({ name: "finalize_research", arguments: {
       run: "forged", receipts: [], sections: [], key_sources: [], answer_draft: "Private draft fixture.",
     } });

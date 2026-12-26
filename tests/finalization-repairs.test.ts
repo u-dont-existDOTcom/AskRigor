@@ -247,6 +247,15 @@ describe("repairing a not_ready final check", () => {
         expect(result.content[0]).toMatchObject({ text: expect.stringContaining("For source_reading give later_inputs.source_reading entries {source, reading, quote}; copy quote from answer_draft.") });
       }
       expect(text.content).toContainEqual({ type: "text", text: JSON.stringify(text.structuredContent) });
+      const leanHandlers = new Map<string, Handler>();
+      registerTools({ registerTool: (name: string, _config: unknown, execute: Handler) => leanHandlers.set(name, execute) } as
+        unknown as McpServer, { mcpSurface: "/mcp", leanCatalog: true, researchAccessRequired: false, findingsLibrary: false });
+      const leanFinish = leanHandlers.get("finalize_research")!;
+      const lean = await leanFinish(input, {});
+      expect(lean.structuredContent?.repair_plan).toEqual(text.structuredContent?.repair_plan);
+      expect(JSON.stringify(lean.structuredContent?.repair_plan)).not.toContain("manage_research_access");
+      expect(lean.content[0]).toMatchObject({ text: expect.stringContaining(check({ later_inputs: malformed }).repair_plan!.guidance) });
+
     } finally {
       vi.unstubAllEnvs();
     }

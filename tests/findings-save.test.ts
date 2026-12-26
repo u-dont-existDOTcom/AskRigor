@@ -249,7 +249,7 @@ describe("findings library save", () => {
         receipt_invalid: "Recover the valid finalization_receipt for the exact checked card from this run",
         receipt_expired: "This receipt is more than 24 hours old: check the same draft and card again with finalize_research now, " +
           "then save with the new receipt.",
-        card_not_in_receipt: "Call finalize_research on the same draft once with the findings_card included",
+        card_not_in_receipt: "Call finalize_research with findings_card on the same draft once",
         card_changed: "Restore the exact checked card and its matching valid finalization_receipt",
       };
       expect(message).toContain(next[reason]);
@@ -342,13 +342,16 @@ describe("findings library save", () => {
       structuredContent: { status: "personal_only", retryable: false },
       isError: true,
     });
-    expect(findingsSaveToolResult({ status: "card_not_checked", retryable: false, reason_code: "public_value_missing" })
-      .content).toEqual([{
-        type: "text",
-        text: "Not saved: the card does not say whom its findings would help, so check it again with finalize_research, " +
-          "with public_value in the card. Save the card exactly as the last finalize_research call checked it, with " +
-          "the finalization_receipt it returned.",
-      }]);
+    const missingValue = findingsSaveToolResult({ status: "card_not_checked", retryable: false, reason_code: "public_value_missing" });
+    expect(missingValue.isError).toBe(true);
+    expect(missingValue.content[0]).toMatchObject({ type: "text", text: expect.stringContaining(
+      "Not saved: the card does not say whom its findings would help, so check it again with finalize_research, with public_value in the card.") });
+    expect(missingValue.structuredContent).toMatchObject({
+      status: "card_not_checked", retryable: false, reason_code: "public_value_missing",
+      recovery_guidance: (missingValue.content[0] as { text: string }).text,
+    });
+    expect(missingValue.structuredContent?.recovery_guidance).toContain("Save only after a pass, with permission for this card and saving enabled.");
+    expect(missingValue.structuredContent?.recovery_guidance).not.toContain("rr1~");
   });
 
   it("stores the card's public-value declaration and shows each save's in the owner's review", async () => {

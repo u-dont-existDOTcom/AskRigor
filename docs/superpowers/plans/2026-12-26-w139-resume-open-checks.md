@@ -484,3 +484,17 @@ HUNK 1
 - [ ] Carry only own delta; compile-complete labels and structured guidance.
 - [ ] Hosted controls, exact passing/tool-list parity, eight negative safeguards and measurements.
 - [ ] Scope readback, final head and cleanup.
+
+## Hosted checkpoint (7812551f6)
+
+The exact-base hosted replay measured the complete CallToolResult (JSON string length, Claude surface, synthetic missing-funding steps; same clock, inputs, receipts, provider mocks and job):
+
+| Open steps | #841 | Candidate | Added | Passing #841 = candidate |
+|---:|---:|---:|---:|---:|
+| 1 | 16,245 | 17,851 | 1,606 | 17,532 |
+| 3 | 18,655 | 20,269 | 1,614 | 19,211 |
+| 8 | 24,644 | 26,278 | 1,634 | 22,416 |
+
+The passing results compared byte for byte, not just length. The four assertion failures were old wording contracts in three suites, not failed label/position, passing-replay, tool-list, or measurement controls. Keep W74's explicit cause/field/action requirements: invalid names the exact prior card/receipt and checks an unfinished round only; expired names the 24-hour reason and the approved immediate recheck; absent card retains the accepted “Call finalize_research with findings_card” direction once on the same draft and identifies the new input; changed card names restoring the exact checked pair or checking the intended change; missing public value retains the accepted next call with that field. These are distinct cases, not permission to save. An old assertion requiring a less specific action phrase is replaced with a more specific assertion, not removed.
+
+The compact Gemini check uses its own run and receipts, not full-gate round tokens or later_inputs; a compact blocked/fixed control and the lean registered-handler control pin the boundary. The eight independent original breaks are exercised in a temporary hosted archive only, with original assertions and each separately mutated source. No production source is mutated in the checkout, and the regular regressions remain enabled on all bases.

@@ -37,8 +37,8 @@ const RECOVER_RECEIPT: Record<"receipt_invalid" | "receipt_expired" | "card_not_
   receipt_invalid: RECOVER_INVALID_RECEIPT,
   receipt_expired: "This receipt is more than 24 hours old: check the same draft and card again with finalize_research now, " +
     "then save with the new receipt.",
-  card_not_in_receipt: "Call finalize_research on the same draft once with the findings_card included, using its matching receipts. " +
-    "Adding the card is a new input, not a repeat of the same check. Use the returned receipt only if it checks that card.",
+  card_not_in_receipt: "Call finalize_research with findings_card on the same draft once, using its matching receipts. " +
+    "Adding the card is a new input, not a repeat of the same check. Save only the checked card with its finalization_receipt.",
   card_changed: "Restore the exact checked card and its matching valid finalization_receipt in save_research_findings. " +
     "If the changed card is intended, check it first with finalize_research and obtain permission for that card."
 };
@@ -101,7 +101,7 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
         return receipt("Not saved: " + accepted + " " + RECOVER_RECEIPT[reason] + SAVE_RECOVERY_CAUTION, result, true);
       }
       if (reason === "public_value_missing") return receipt(
-        "Not saved: " + NOT_CHECKED.public_value_missing + ". Give the card public_value, check the draft and card once with finalize_research, then save only after a pass and permission." + SAVE_RECOVERY_CAUTION,
+        "Not saved: " + NOT_CHECKED.public_value_missing + "." + SAVE_RECOVERY_CAUTION,
         result, true);
       const recovery = NOT_CHECKED_RECOVERY[reason];
       if (recovery !== undefined) return receipt("Not saved: " + recovery, result, true);
