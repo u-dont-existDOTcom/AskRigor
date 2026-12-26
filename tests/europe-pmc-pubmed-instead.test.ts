@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -97,7 +98,7 @@ async function until(happened: () => boolean): Promise<void> {
 function expectAsBefore(result: Awaited<ReturnType<typeof search>>["result"], code = "europe_pmc_unreachable"): void {
   expect(result.isError).toBe(true);
   expect(builtContent(result)).toEqual([{ type: "text", text: TODAY }]);
-  expect(Object.keys(result.structuredContent as object).sort()).toEqual(["access_status", "data", "error", "limitations",
+  expect(Object.keys(withoutGuidanceField(result.structuredContent as Record<string, unknown>)).sort()).toEqual(["access_status", "data", "error", "limitations",
     "pagination", "provider", "query", "record_type", "retrieved_at", "source_identity"]);
   expect(result.structuredContent).toMatchObject({ provider: "europe_pmc", access_status: "error", error: { code }, data: [] });
 }

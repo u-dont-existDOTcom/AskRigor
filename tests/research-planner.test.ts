@@ -1954,9 +1954,9 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
           { type: "text", text: heldText(held) },
           { type: "text", text: `research_receipt: ${structured.research_receipt} Keep it only in case the person ` +
             "asks for the research after all." },
-          { type: "text", text: JSON.stringify(structured) },
+          { type: "text", text: JSON.stringify(withoutGuidanceField(structured)) },
         ]);
-        expect(structured).toEqual({
+        expect(withoutGuidanceField(structured)).toEqual({
           ok: true,
           plainAnswer: { requested: true, note: true, claims: 1 },
           research_receipt: structured.research_receipt,
@@ -2209,7 +2209,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
     const on = await call(learn(true));
     expect(on.isError, words(on)).not.toBe(true);
     expect(first(on)).toBe(LEARN_MODE_ON);
-    expect(on.structuredContent).toEqual({ ok: true, steering: { ...STORED_DEFAULT_STEERING, learnMenuChoices: true } });
+    expect(withoutGuidanceField(on.structuredContent as Record<string, unknown>)).toEqual({ ok: true, steering: { ...STORED_DEFAULT_STEERING, learnMenuChoices: true } });
     const both = await call(learn(false, { style: "guided" }));
     expect(first(both)).toBe("Research style: guided (asks you at the start and before every long task), checking " +
       "back after 10 minutes; for what key observational studies adjusted for, only adjustments that look doubtful " +
@@ -2229,7 +2229,7 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
     const offAnyway = await call(learn(false), "auth0|person");
     expect(offAnyway.isError, words(offAnyway)).not.toBe(true);
     expect(first(offAnyway)).toBe(LEARN_MODE_OFF);
-    expect(offAnyway.structuredContent).toEqual({ ok: true, steering: { style: "balanced", checkBackMinutes: 10,
+    expect(withoutGuidanceField(offAnyway.structuredContent as Record<string, unknown>)).toEqual({ ok: true, steering: { style: "balanced", checkBackMinutes: 10,
       adjustmentDetail: "flagged" } });
     expect((await service.activeAccount("auth0|person")).steering).toEqual(STORED_DEFAULT_STEERING);
     // Its style alone is changed as before, and its result names no learn mode.

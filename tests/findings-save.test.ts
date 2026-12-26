@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -1232,13 +1233,13 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(JSON.stringify(authorized.content)).toContain("other owner-only actions remain unavailable");
     expect(JSON.stringify(inspected.content)).toContain("Findings-card saving is on for this dev account.");
     const off = await manage({ action: "set_findings_save", findingsSave: false }, "auth0|free");
-    expect(off.structuredContent).toEqual({ ok: true, findingsSave: false });
+    expect(withoutGuidanceField(off.structuredContent!)).toEqual({ ok: true, findingsSave: false });
     expect(off.isError).not.toBe(true);
     expect(JSON.stringify(off.content)).toContain("Findings-card saving is off for this dev account");
     expect((await manage({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({ findingsSave: false });
     await expect(service.activeAccount("auth0|paid")).resolves.toMatchObject({ findingsSave: true });
     const on = await manage({ action: "set_findings_save", findingsSave: true }, "auth0|free");
-    expect(on.structuredContent).toEqual({ ok: true, findingsSave: true });
+    expect(withoutGuidanceField(on.structuredContent!)).toEqual({ ok: true, findingsSave: true });
     expect((await manage({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({ findingsSave: true });
 
     for (const input of [{ action: "set_findings_save" }, { action: "inspect", findingsSave: false }]) {
@@ -1915,7 +1916,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       const refused = await save({ findings_card: CHECKED_CARD, finalization_receipt: result.finalization_receipt,
         user_consent: "yes_to_this_save" }, subject);
       expect(refused.isError).toBe(true);
-      expect(refused.structuredContent).toEqual({ status: "call_saving_off", retryable: false });
+      expect(withoutGuidanceField(refused.structuredContent!)).toEqual({ status: "call_saving_off", retryable: false });
       expect(builtContent(refused)).toEqual([{ type: "text", text: "Not saved: the finalize_research call that checked " +
         "this card was marked findings_save \"off\", as a test run is, so its card is never saved." }]);
     }
@@ -2006,8 +2007,8 @@ describe("finalize_research, save_research_findings and the findings library", (
       const signed = verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET });
       expect(signed.claims).toMatchObject({ fs: "off" });
       expect(signed.claims).not.toHaveProperty("ar");
-      expect((await save({ findings_card: CHECKED_CARD, finalization_receipt: output.finalization_receipt,
-        user_consent: "yes_to_this_save" }, subject)).structuredContent).toEqual({ status: "call_saving_off", retryable: false });
+      expect(withoutGuidanceField((await save({ findings_card: CHECKED_CARD, finalization_receipt: output.finalization_receipt,
+        user_consent: "yes_to_this_save" }, subject)).structuredContent!)).toEqual({ status: "call_saving_off", retryable: false });
     }
     // Invalid cards used to be kept as private copies; no additional card is kept on an unmarked dev call.
     const malformed = { ...CHECKED_CARD, findings: [{}] };
@@ -2402,7 +2403,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     // Asked anyway, the save is refused by the declaration the final check signed, and nothing is stored.
     const refused = await save({ findings_card: PERSONAL_CARD, finalization_receipt: receipt, user_consent: "yes_to_this_save" }, "auth0|paid");
     expect(refused.isError).toBe(true);
-    expect(refused.structuredContent).toEqual({ status: "personal_only", retryable: false });
+    expect(withoutGuidanceField(refused.structuredContent!)).toEqual({ status: "personal_only", retryable: false });
     expect(builtContent(refused)).toEqual([{
       type: "text",
       text: "Not saved: the card declares its findings personal only, and AskRigor's findings library keeps only " +

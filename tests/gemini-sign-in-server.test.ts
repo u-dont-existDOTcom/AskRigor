@@ -358,7 +358,7 @@ describe("Gemini's sign-in on the HTTP server", () => {
 
       const accepted = await report(await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept")));
       expect(accepted.isError).not.toBe(true);
-      expect(accepted.structuredContent).toEqual(receipt);
+      expect(withoutGuidanceField(accepted.structuredContent as Record<string, unknown>)).toEqual(receipt);
       expect(text(accepted)).toContain("Lesson saved for review");
       expect(submit).toHaveBeenCalledExactlyOnceWith(candidate, { detailedReports: false });
     } finally {
