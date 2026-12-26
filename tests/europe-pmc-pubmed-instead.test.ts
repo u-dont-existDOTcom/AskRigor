@@ -299,7 +299,7 @@ describe("a search Europe PMC doesn't answer is answered from PubMed (the owner'
     const { result, structured } = await search({ query: QUERY });
     expect(asked.pubmed).toEqual([]);
     expect(result.isError).not.toBe(true);
-    const { retrieved_at: _at, research_receipt: receipt, ...rest } = structured;
+    const { retrieved_at: _at, research_receipt: receipt, ai_guidance: _delivery, ...rest } = structured;
     expect(rest).toEqual({ provider: "europe_pmc", record_type: "europe_pmc_search_result", query: { query: QUERY },
       source_identity: {}, pagination: { page_size: 20, returned: 1, exhausted: true }, access_status: "complete",
       limitations: [], raw_metadata: { hit_count: 1 },
@@ -325,7 +325,7 @@ describe("what each kind of app reads of a search answered from PubMed (tool-res
     const { result, structured } = await search({ query: QUERY });
     expect(result.isError).not.toBe(true);
     const texts = textOnly(result);
-    expect(JSON.parse(texts.at(-1)!)).toEqual(structured);
+    expect(JSON.parse(texts.at(-1)!)).toEqual(withoutGuidanceField(structured));
     facts(texts.join("\n"), structured.research_receipt as string);
   });
 
@@ -359,10 +359,10 @@ describe("what each kind of app reads of a search answered from PubMed (tool-res
     providers(unreachable, { count: 3 });
     const { structured } = await search({ query: QUERY });
     const operation = RESEARCH_OPERATIONS.find(({ name }) => name === "search_europe_pmc")!;
-    expect(operation.runtimeOutputSchema.safeParse(structured).error?.issues ?? []).toEqual([]);
+    expect(operation.runtimeOutputSchema.safeParse(withoutGuidanceField(structured)).error?.issues ?? []).toEqual([]);
     // Nothing else is let in beside it.
-    expect(operation.runtimeOutputSchema.safeParse({ ...structured, pubmed_search_elsewhere: {} }).success).toBe(false);
-    expect(operation.runtimeOutputSchema.safeParse({ ...structured, pubmed_search_instead: {
+    expect(operation.runtimeOutputSchema.safeParse({ ...withoutGuidanceField(structured), pubmed_search_elsewhere: {} }).success).toBe(false);
+    expect(operation.runtimeOutputSchema.safeParse({ ...withoutGuidanceField(structured), pubmed_search_instead: {
       ...structured.pubmed_search_instead, provider: "europe_pmc" } }).success).toBe(false);
   });
 });

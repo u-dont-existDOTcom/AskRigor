@@ -335,8 +335,15 @@ describe("where the switch holds", () => {
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
     const result = await (await server()).register();
-    expect(texts(result).join("\n")).toContain(READ_AND_FOLLOW_W45);
-    expect(result.structuredContent?.next_step).toContain(hrpCore.HRP_CORE_NEXT_STEP_PLAIN);
+    if (result.structuredContent?.hrp_core === undefined) {
+      // The non-ChatGPT structured projection also has a budget; send the existing
+      // load-first direction rather than a partial core if the complete core no longer fits.
+      expect(texts(result).join("\n")).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
+      expect(result.structuredContent?.hrp_core_status).toBe("load_it");
+    } else {
+      expect(texts(result).join("\n")).toContain(READ_AND_FOLLOW_W45);
+      expect(result.structuredContent?.next_step).toContain(hrpCore.HRP_CORE_NEXT_STEP_PLAIN);
+    }
     expect(result.structuredContent?.next_step).not.toContain(hrpCore.HRP_CORE_NEXT_STEP);
   });
 

@@ -1,4 +1,4 @@
-import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
+import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -213,7 +213,20 @@ function replaceOneWireText(wire: string, before: string, after: string): string
   return wire.replace(fragment, () => encoded(after));
 }
 
+// Keep the raw parent digest comparison; the only removed JSON fragment is W140's
+// delivery-only array. Independently require all those words in the original text.
+function canonicalWire(wire: string): string {
+  const result = JSON.parse(wire).result;
+  const added = result.structuredContent?.ai_guidance as string[] | undefined;
+  if (!added) return wire;
+  for (const direction of added) expect(result.content.some((block: { type: string; text?: string }) =>
+    block.type === "text" && block.text?.includes(direction))).toBe(true);
+  const fragment = ',"ai_guidance":' + JSON.stringify(added);
+  expect(wire.split(fragment)).toHaveLength(2);
+  return wire.replace(fragment, "");
+}
 function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
+  wire = canonicalWire(wire);
   wire = replaceOneWireText(wire, R9_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
   let mainWire = replaceOneWireText(wire, "Only seven checks can return", "Only six checks can return");
   mainWire = replaceOneWireText(mainWire, "the seven blocking checks", "the six blocking checks");
@@ -463,16 +476,18 @@ describe("the full-protocol line on /mcp/gemini", () => {
     for (const [index, request] of successful.entries()) {
       const result = await gemini.callTool(request);
       expect(result.content, request.name).toBeInstanceOf(Array);
-      const blocks = result.content as unknown[];
-      expect(blocks.at(-1)).toEqual({ type: "text", text: FULL_PROTOCOL_GEMINI });
-      expect(JSON.stringify({ ...result, content: blocks.slice(0, -1) })).toBe(JSON.stringify(baseline[index]));
+      const blocks = result.content as { type: string; text?: string }[];
+      expect(blocks.filter(block => block.type === "text" && block.text === FULL_PROTOCOL_GEMINI)).toHaveLength(1);
+      expect((result.structuredContent as { ai_guidance?: string[] }).ai_guidance?.join(" ")).toContain(FULL_PROTOCOL_GEMINI);
+      expect(withoutDeliveryGuidance({ ...result, content: blocks.filter(block => block.text !== FULL_PROTOCOL_GEMINI) }))
+        .toEqual(withoutDeliveryGuidance(baseline[index]));
     }
     for (const [index, [client, request]] of untouched.entries()) {
       expect(JSON.stringify(await client.callTool(request)), request.name).toBe(JSON.stringify(before[index]));
     }
 
     const geminiLine = { type: "text", text: FULL_PROTOCOL_GEMINI };
-    const manifestLast = async () => ((await gemini.callTool(manifest)).content as unknown[]).at(-1);
+    const manifestLast = async () => ((await gemini.callTool(manifest)).content as { type: string; text?: string }[]).find(block => block.text === FULL_PROTOCOL_GEMINI);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
     expect(await manifestLast()).toEqual(geminiLine);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
@@ -528,9 +543,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
     // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
     // in these bytes changed (it was 3f520e14…464777d).
-    expect(createHash("sha256").update(baselineResearch).digest("hex"))
+    expect(createHash("sha256").update(canonicalWire(baselineResearch)).digest("hex"))
       .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
-    expect(createHash("sha256").update(baselineWithRun).digest("hex"))
+    expect(createHash("sha256").update(canonicalWire(baselineWithRun)).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "dev");
@@ -673,7 +688,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(wire, mode).toContain(current);
       expect(wire, mode).not.toContain(previous);
       // Preserve both parent wire results except for their independently specified guidance additions.
-      expectLegacyFundingWire(wire.replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
+      expectLegacyFundingWire(canonicalWire(wire).replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
         "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", mode);
     }
   });

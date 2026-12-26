@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -190,7 +191,7 @@ describe("free contributor notice v6 on both connector surfaces", () => {
 
       const off = await setSaving(false);
       expect(off.isError).not.toBe(true);
-      expect(off.structuredContent).toEqual({ ok: true, findingsSave: false });
+      expect(withoutGuidanceField(off.structuredContent!)).toEqual({ ok: true, findingsSave: false });
       expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V5, findingsSave: false })]);
 
       const on = await setSaving(true);

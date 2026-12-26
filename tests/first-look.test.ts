@@ -701,7 +701,7 @@ describe("register_plain_answer when the planning call was not used (owner answe
           expect(result.structuredContent?.research_plan_not_used).toBe(reason);
           expect(result.structuredContent).not.toHaveProperty("research_plan");
           expect(words(result)).toContain(FINALIZE_REMINDER);
-          expect(manageResearchAccessRuntimeOutputSchema.safeParse(result.structuredContent).success).toBe(true);
+          expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(result.structuredContent!)).success).toBe(true);
           expect(readBytes(result, chatGpt)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
           replies.push(JSON.stringify(result));
         }
@@ -732,7 +732,7 @@ describe("inspect (text D)", () => {
       const dev = await on.call({ action: "inspect" }, "auth0|dev", chatGpt);
       expect(words(dev).startsWith(`${FIRST_LOOK_INSPECT} `)).toBe(true);
       expect(String(dev.structuredContent?.next_step).startsWith(`${FIRST_LOOK_INSPECT} `)).toBe(true);
-      expect(manageResearchAccessRuntimeOutputSchema.safeParse(dev.structuredContent).success).toBe(true);
+      expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(dev.structuredContent!)).success).toBe(true);
       // Another account, and the switch off: as before.
       const person = await on.call({ action: "inspect" }, "auth0|person", chatGpt);
       expect(words(person)).not.toContain(FIRST_LOOK_INSPECT);

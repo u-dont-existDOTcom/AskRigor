@@ -2976,14 +2976,14 @@ describe("the open discovery search from the plan to the go-ahead (AskRigor#527)
     expect(menu.tasks.map(({ task, discovery }) => [task.slice(0, 20), discovery])).toEqual([
       ["Find what is being t", true], ["Search trials compar", undefined]]);
     expect(menu.discovery_searches).toEqual(DISCOVERY_REPLY.discovery_searches);
-    expect(manageResearchAccessRuntimeOutputSchema.safeParse(registered.structuredContent).success).toBe(true);
+    expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(registered.structuredContent!)).success).toBe(true);
     // A balanced first menu goes on; its go-ahead names the discovery task and its searches.
     const planned = await call({ action: "plan_research", later_inputs: { researchMenu: menu } });
     expect(planned.isError, words(planned)).not.toBe(true);
     const content = planned.structuredContent as { next_step: string; researchMenu: Record<string, unknown> };
     expect(content.researchMenu).toMatchObject({ next: "go_on", tasks: [{ n: 1, discovery: true }, { n: 2 }],
       discovery_searches: DISCOVERY_REPLY.discovery_searches });
-    expect(manageResearchAccessRuntimeOutputSchema.safeParse(planned.structuredContent).success).toBe(true);
+    expect(manageResearchAccessRuntimeOutputSchema.safeParse(withoutGuidanceField(planned.structuredContent!)).success).toBe(true);
     for (const text of [words(planned), content.next_step]) {
       expect(text).toContain(`Task 1 ${DISCOVERY_GO_AHEAD} Its searches, as AskRigor's plan wrote them: PubMed ` +
         `(search_pubmed) "condition stage outcome", later_inputs.sort date; ClinicalTrials.gov (search_clinical_trials) ` +

@@ -351,7 +351,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const output = result.structuredContent as FinalizeResearchOutput;
       const direct = finalizeResearch(input, { secret: SECRET, findings: "closed" });
       // Separate calls start separate random turns; the signed state must still match the exact readable result.
-      expect(output).toEqual({
+      expect(withoutGuidanceField(output as unknown as Record<string, unknown>)).toEqual({
         ...direct, carry_forward: expect.any(String), round_token: expect.any(String),
         carried: { ...direct.carried, turn: expect.stringMatching(/^[0-9a-f]{16}$/u) }
       });

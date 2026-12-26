@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -616,7 +617,7 @@ describe("AskRigor MCP tools", () => {
           sayBeside("If the answer cites one of the videos whose comments are shown here", "some of its comments read, not audited")
       });
       expectCommunityRemindersInTextOnly(result);
-      expect(result.structuredContent).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(result.structuredContent));
+      expect(withoutGuidanceField(result.structuredContent!)).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(withoutGuidanceField(result.structuredContent!)));
       // MCP gets compact records: a per-video pseudonymous author key, never
       // the commenter's display name or channel ID.
       const comments = (result.structuredContent as {
@@ -718,7 +719,7 @@ describe("AskRigor MCP tools", () => {
         receipt: { comment_retrieval_state: "api_visible_complete", video_comments_lock: "pass" }
       });
       expectCommunityRemindersInTextOnly(result, true);
-      expect(result.structuredContent).toStrictEqual(mcpYoutubeVideoCommunityAuditOutputSchema.parse(result.structuredContent));
+      expect(withoutGuidanceField(result.structuredContent!)).toStrictEqual(mcpYoutubeVideoCommunityAuditOutputSchema.parse(withoutGuidanceField(result.structuredContent!)));
       expect((result.structuredContent as { research_receipt?: string }).research_receipt).toEqual(expect.any(String));
       // Cut to fit, and filled close to the budget.
       const returned = (result.structuredContent as { records_returned_for_analysis: number }).records_returned_for_analysis;
@@ -963,7 +964,7 @@ describe("AskRigor MCP tools", () => {
           sayBeside("If the answer cites a video from this search alone", "only a search result")
       }]);
       expectCommunityRemindersInTextOnly(result);
-      const { research_receipt: _receipt, ...surveyContent } = result.structuredContent!;
+      const { research_receipt: _receipt, ...surveyContent } = withoutGuidanceField(result.structuredContent!);
       expect(surveyContent).toStrictEqual(youtubeCommunitySurveyOutputSchema.parse(surveyContent));
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
