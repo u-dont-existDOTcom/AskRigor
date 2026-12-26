@@ -2729,11 +2729,11 @@ function defineResearchOperations(
       // Owner answer 482c: the health-and-safety declaration, on an account that has it.
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
-      // switch: context-and-seller-trial
       contextAndSellerTrial: (accountKey, devAccount) => contextAndSellerModeFromEnv() === "trial" &&
+        // switch: context-and-seller-trial
         options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
-      // switch: context-and-seller-trial
       contextAndSellerShort: (accountKey, devAccount) => contextAndSellerModeFromEnv() === "short" &&
+        // switch: context-and-seller-trial
         options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
