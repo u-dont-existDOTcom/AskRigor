@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { FINDINGS_SAVE_OFFER, FINDINGS_AND_MAP_SAVE_OFFER } from "../findings/card.js";
 import { PostgresAtlasResearchRequestStore, type AtlasResearchRequestStore } from "@askrigor/evidence-repository";
 import { researchContributorAccessConfigFromEnv, researchContributionReviewConfigFromEnv } from "../config.js";
 import { researchReceiptSecretFromEnv } from "../research-receipts.js";
@@ -66,14 +67,19 @@ export async function reserveResearchRequestOffer(door: AtlasResearchRequestDoor
   } catch { return false; }
 }
 
+/** The existing findings-save offer is an exact server-produced caveat, not a judgment of the answer's language. */
+export function findingsSaveOfferTakesPriority(caveats:readonly string[]): boolean {
+  return caveats.some(c=>c.includes(FINDINGS_SAVE_OFFER)||c.includes(FINDINGS_AND_MAP_SAVE_OFFER));
+}
+
 /** A sharing offer added by the connector also takes priority, before any reservation. */
 export async function settleResearchRequestOffer(
   door: AtlasResearchRequestDoor | undefined,
   subject: string | undefined,
-  result: { research_request_offer?: { proposal: ResearchRequestProposal }; finalization_receipt?: string; share_offer?: unknown },
+  result: { research_request_offer?: { proposal: ResearchRequestProposal }; finalization_receipt?: string; share_offer?: unknown; caveats?: readonly string[] },
 ): Promise<void> {
   if (!result.research_request_offer) return;
-  if (result.share_offer !== undefined || !door || !subject || !result.finalization_receipt ||
+  if (result.share_offer !== undefined || findingsSaveOfferTakesPriority(result.caveats??[]) || !door || !subject || !result.finalization_receipt ||
       !await reserveResearchRequestOffer(door, subject, result.research_request_offer.proposal)) {
     delete result.research_request_offer;
   }

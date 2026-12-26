@@ -1,4 +1,4 @@
-import { atlasResearchRequestDoorFromEnv, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
@@ -3800,7 +3800,8 @@ function defineResearchOperations(
         }
       }
       // Owner answer 200a: a research account's answer ends with the offer to share a de-identified copy of it.
-      if (!researchPending && sharing !== undefined && researcher !== undefined) result.share_offer = { ...SHARE_OFFER };
+      if (!researchPending && sharing !== undefined && researcher !== undefined &&
+          !(atlasResearchRequests?.enabled && findingsSaveOfferTakesPriority(result.caveats))) result.share_offer = { ...SHARE_OFFER };
       // Owner answer 301a: the review's one note, after every other part of the result is settled, so no later pass of
       // the check can drop it and nothing else of the result depends on it.
       if (reviewing !== undefined) {

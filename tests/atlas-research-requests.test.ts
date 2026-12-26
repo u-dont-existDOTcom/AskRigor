@@ -52,7 +52,7 @@ describe("research request publication",()=>{
 });
 
 
-import { reserveResearchRequestOffer, settleResearchRequestOffer, submitResearchRequest, type AtlasResearchRequestDoor } from "../apps/research-mcp/src/atlas/research-request-door.js";
+import { reserveResearchRequestOffer, findingsSaveOfferTakesPriority, settleResearchRequestOffer, submitResearchRequest, type AtlasResearchRequestDoor } from "../apps/research-mcp/src/atlas/research-request-door.js";
 import { splitResearchRequest } from "../apps/research-mcp/src/atlas/research-request-contract.js";
 it("only extracts the later declaration on the enabled path, reserves a single offer, and never sends it automatically", async () => {
   const raw={answer_draft:quote,later_inputs:{researchRequest:candidate,other:"original"}};
@@ -85,7 +85,7 @@ it("gives a paid-private findings save priority over an otherwise eligible resea
       answer_quote:quote,sources:[],why_not_usual:"The exact comparison was checked against focused searches.",
       tags:["documented_absence"],what_would_change_it:"A trial testing the exact comparison.",
       kind:"nothing_found",subject:"Masked stimulus awareness",subject_type:"practice",direction:"descriptive",numbers:[],
-      searches:searches.map(({database,query})=>({database,query}))}],
+      searches:searches.filter(s=>s.database!=="openalex").map(({database,query})=>({database,query}))}],
     public_value:{scope:"public",who_else:"Researchers studying masked stimulus awareness",what_it_changes:"Identifies a comparison still worth testing."},
     topic:{key:"masked-stimulus-awareness",label:"Masked stimulus awareness"},open_leads:[],
   };
@@ -94,12 +94,16 @@ it("gives a paid-private findings save priority over an otherwise eligible resea
   expect(paid.status).toMatch(/^ready/);
   expect(paid.findings_card).toMatchObject({status:"checked",beyond_quick_answer:1,public_value:"public"});
   expect(paid.caveats).toContain(save);
+  expect(findingsSaveOfferTakesPriority(paid.caveats)).toBe(true);
   expect(paid.research_request_offer).toBeUndefined();
   const paidReceipt=verifyResearchReceipt(paid.finalization_receipt!,{secret,now:()=>now});
   expect(paidReceipt.ok&&paidReceipt.claims.rqd).toBeUndefined();
   const write=vi.fn(async()=>({ok:true}));
   const door:AtlasResearchRequestDoor={enabled:true,secret,publicOrigin:"https://example.test",participantKeyFor:()=>account,store:{read:vi.fn(),write}};
   await settleResearchRequestOffer(door,"subject",paid);
+  const suppressed={...paid,research_request_offer:finalizeResearch(input,options).research_request_offer};
+  await settleResearchRequestOffer(door,"subject",suppressed);
+  expect(suppressed.research_request_offer).toBeUndefined();
   expect(write).not.toHaveBeenCalled();
   const ordinary=finalizeResearch(input,options);
   const sharing={...ordinary,share_offer:{line:"Existing closing offer",on_yes:"Existing route"}};
@@ -130,7 +134,7 @@ it("an ineligible proposal is a note only; a passing answer stands with no extra
 import { afterEach } from "vitest";
 import type { AtlasResearchRequestStore, AtlasResearchRequestModeration, AtlasResearchRequestView } from "@askrigor/evidence-repository";
 import { fixture, closeAtlasServers, tokenFor, OWNER } from "./helpers/atlas-participation-fixture.js";
-import { renderResearchRequestDetail } from "../apps/research-mcp/src/atlas/research-requests-page.js";
+import { renderResearchRequestDetail, renderResearchRequestReview } from "../apps/research-mcp/src/atlas/research-requests-page.js";
 import { readFileSync } from "node:fs";
 afterEach(closeAtlasServers);
 
@@ -216,4 +220,24 @@ it("requires explicit form consent, protects review, escapes instructions and ke
   expect((await ro.post(review,{...reviewFields,csrf:tokenFor(roQueue.body,review)},{cookie:roOwner})).status).toBe(422);
   expect((await ro.post(review,{...reviewFields,action:"remove",csrf:tokenFor(roQueue.body,review)},{cookie:roOwner})).status).toBe(303);
   expect(moderation.moderate).toHaveBeenCalledWith(row.id,"1");
+});
+
+
+it("lays out the exact checked proposal and update in the same readable sections, with searches beneath",()=>{
+  const checked=checkResearchRequest(candidate,evidence);
+  if(!checked.ok) throw Error("fixture must qualify");
+  const proposal=checked.proposal;
+  const queue=renderResearchRequestReview({total:2,rows:[
+    {kind:"proposal",request:row.id,id:"1001",waitingSince:now.toISOString(),copy:proposal,token:"a".repeat(64)},
+    {kind:"progress",request:row.id,id:"2",waitingSince:now.toISOString(),copy:{stage:"completed",body:"Synthetic results",reference:"NCT01234567",updatedAt:now.toISOString()},token:"b".repeat(64)}
+  ]},undefined,"form-token",true);
+  const publicPage=renderResearchRequestDetail({...row,proposal},0);
+  for(const text of [proposal.question,proposal.importance,proposal.design,proposal.limitations,"Searches confirmed","PubMed","OpenAlex","ClinicalTrials.gov","0 results found; the AI says it looked through 0 of them.",searches[0]!.query]){
+    expect(queue).toContain(text);
+    expect(publicPage).toContain(text);
+  }
+  expect(queue.indexOf("Proposed study design")).toBeLessThan(queue.indexOf("Searches confirmed"));
+  expect(queue).toContain("Research completed — reported");
+  expect(queue).toContain("NCT01234567");
+  expect(queue).not.toContain("<pre>");
 });
