@@ -3,6 +3,8 @@ import { checkDelivery } from "./helpers/w140-delivery.js";
 import { withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { servedToolList } from "../scripts/freeze-tool-lists.mts";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -33,9 +35,12 @@ import { registerTools, type McpSurface } from "../apps/research-mcp/src/registe
 import {
   COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
+  plainAnswerClaimDigest,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { issueGeminiRun, openGeminiRun, signGeminiResult, GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { geminiResultEvidence } from "../apps/research-mcp/src/gemini-result-evidence.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
@@ -948,7 +953,7 @@ describe("evidence explorer switch and text fallback", () => {
     "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
     "(edition when known), and its full-text receipt also goes in receipts.";
 
-  function decemberLessonGuidance(result: CallToolResult): string[] {
+  function decemberLessonGuidance(result: CallToolResult, fromBase = false): string[] {
     const check = result.structuredContent;
     const passing = check?.status === "ready" || check?.status === "ready_with_limits";
     const provenance = "Run provenance. " + (passing
@@ -958,8 +963,24 @@ describe("evidence explorer switch and text fallback", () => {
         "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. "
       : "") + "For a later answer, send the published reported_model at the top level and use " +
       "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
-      (passing && check?.plain_answer_note !== undefined ? " Keep these details with the saved comparison too." : "");
+      (passing && check?.plain_answer_note !== undefined ? (fromBase ? " Keep these details with the saved comparison too."
+        : " Keep these details if saving the full comparison.") : "");
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
+  }
+
+  function oldComparisonHeading(result: CallToolResult) {
+    return `Near the end of the answer, before ${result.structuredContent?.saved_line === undefined ? "" : "the saved line and "}the ` +
+      "check line, give this note comparing the answer with the plain answer registered before research, its " +
+      "quotations exactly as they are and its other words in the answer's language when the answer is not in English: ";
+  }
+  function withOldComparisonText(result: CallToolResult, text: string) {
+    const note = result.structuredContent?.plain_answer_note;
+    if (note === undefined) return text;
+    const guidance = (result.structuredContent?.ai_guidance as string[]).filter(line => line.includes("`plain_answer_note`"));
+    expect(guidance).toHaveLength(1);
+    const replacement = `\n${guidance[0]}\n${note}`;
+    expect(text).toContain(replacement);
+    return text.replace(replacement, `\n${oldComparisonHeading(result)}${note}`);
   }
 
   // Apply W36's two summary edits and the explicitly reviewed missing-state wording only to the expected base text.
@@ -1123,7 +1144,8 @@ describe("evidence explorer switch and text fallback", () => {
     }
   });
 
-  async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
+  async function connector(surface: McpSurface, secret = SECRET, register = registerTools,
+    overrides: { leanCatalog?: boolean; geminiFinalCheckEnabled?: boolean } = {}) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     const judge = vi.fn(async (_bundle: MeaningJudgeBundle) => ({
@@ -1151,8 +1173,10 @@ describe("evidence explorer switch and text fallback", () => {
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
       meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
+      ...overrides,
     });
-    const finish = (input: unknown, subject?: string) => handlers.get("finalize_research")!(input, {
+    const finish = (input: unknown, subject?: string, extra = {}) => handlers.get("finalize_research")!(input, {
+      ...extra,
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } }),
     });
@@ -1282,7 +1306,7 @@ describe("evidence explorer switch and text fallback", () => {
       const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
         // for everything else, including every other text block and every provider call.
-        const guidance = decemberLessonGuidance(run.result);
+        const guidance = decemberLessonGuidance(run.result, fromBase);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
         const beforeFunding = run === off && baseFundingGuidance === undefined && expectedCount !== undefined;
         const withoutOwnReading = withoutPanel(fromBase ? withDeferredMissingSentenceNotes(run.result) : run.result, "own_reading");
@@ -1295,7 +1319,7 @@ describe("evidence explorer switch and text fallback", () => {
           guidance.push(retry);
         }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: block.text.split("\n")
+          ? { ...block, text: (fromBase ? block.text : withOldComparisonText(result, block.text)).split("\n")
             .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
         // W140 permits only the delivery field to differ from the base.
@@ -1438,6 +1462,243 @@ describe("evidence explorer switch and text fallback", () => {
   });
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
+  });
+
+  // W173: actual served handlers, fixed signed receipts, no provider calls. Pin the complete comparison
+  // and all other result bytes to the accepted base; the selected positions are in note order, not input order.
+  const W173_BASE = "81bb697e4a40f608b19ba5bb23551be75e8b191a";
+  const W173_NONE = "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+    "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+    "No new check is needed.";
+  const W173_CONTINUE = "The full comparison is in `plain_answer_note`; no closing comparison while research continues.";
+  const W173_SELECTED = (list: string, all = false) =>
+    "Before the check line, say in one or two short, plain sentences in the answer's language " +
+    (all ? "that this research confirmed all registered points of the quick answer" :
+      list.startsWith("confirmed") ? "that this research confirmed the following points of the registered quick answer" :
+      "what this research changed compared with the registered quick answer") +
+    ". Use only these points of `plain_answer_note`, in its order: " + list + ". " +
+    (all ? "Don't copy the note or its quotations. " : "Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. ") +
+    "This needs no new final check.";
+  const W173_FIRST = (result: CallToolResult) => {
+    const block = result.content[0];
+    if (block?.type !== "text") throw Error("No text result");
+    return block.text;
+  };
+  function w173Assert(result: CallToolResult, expected: string, chatgpt = false) {
+    expect(result.structuredContent?.status).toMatch(/^ready(?:_with_limits)?$/);
+    const note = result.structuredContent?.plain_answer_note;
+    expect(typeof note).toBe("string");
+    const text = W173_FIRST(result);
+    expect(text).toContain(`\n${expected}\n${note}`);
+    expect(text).not.toContain(oldComparisonHeading(result));
+    expect(text.split(expected)).toHaveLength(2);
+    const directions = (result.structuredContent?.ai_guidance as string[] | undefined ?? [])
+      .filter(line => line.includes("`plain_answer_note`"));
+    expect(directions).toEqual(chatgpt ? [] : [expected]);
+    expect(expected.split(/\s+/u).length).toBeLessThanOrEqual(expected === W173_NONE ? 40 : 90);
+    const end = expected === W173_CONTINUE ? text.indexOf("Remaining work:") : text.indexOf("\nEnd the answer with this line, as written");
+    expect(end).toBeGreaterThan(text.indexOf(expected));
+  }
+  function w173Compare(before: CallToolResult, after: CallToolResult, direction: string | undefined, label: string) {
+    const oldData = before.structuredContent ?? {};
+    const newData = after.structuredContent ?? {};
+    // The folded panel, full note, receipts, check state and every other structured field are identical.
+    expect(withoutGuidanceField(newData), label).toEqual(withoutGuidanceField(oldData));
+    const oldProvenance = "Keep these details with the saved comparison too.";
+    const newProvenance = "Keep these details if saving the full comparison.";
+    const oldHeading = oldComparisonHeading(before);
+    const note = oldData.plain_answer_note;
+    const content = before.content.map((block, index) => index === 0 && block.type === "text" && direction !== undefined
+      ? { ...block, text: block.text.replace(`\n${oldHeading}${note}`, `\n${direction}\n${note}`)
+          .replace(oldProvenance, newProvenance) } : block);
+    const expected = { ...before, content, structuredContent: oldData.ai_guidance === undefined ? oldData : {
+      ...oldData, ai_guidance: (oldData.ai_guidance as string[]).map(line =>
+        line === oldHeading.trim() + " `plain_answer_note`." && direction !== undefined ? direction
+          : line === oldProvenance && direction !== undefined ? newProvenance : line),
+    } };
+    expect(after, label).toEqual(expected);
+    const size = (result: CallToolResult) => Buffer.byteLength(JSON.stringify(result), "utf8");
+    console.log("W173_MEASUREMENT " + JSON.stringify({ case: label, before: size(before), after: size(after) }));
+    // The coordinator prefers complete sentences to the byte ceiling for selected points. Every other byte
+    // was required to match above; the no-credit, continuation and no-comparison branches still do not grow.
+    if (direction === undefined || direction === W173_NONE || direction === W173_CONTINUE)
+      expect(size(after), label).toBeLessThanOrEqual(size(before));
+  }
+  type W173Comparison = NonNullable<FinalizeResearchInput["plain_answer_comparison"]>;
+  const w173Point = (index: 0 | 1, outcome: "corrected" | "qualified" | "confirmed", sentence = false): W173Comparison[number] =>
+    ({ claim: CLAIMS[index], outcome, answer_quote: index === 0 ? QUOTES.slower : QUOTES.daily, sources: [AUDITED],
+      ...(sentence ? { source_sentence: AUDITED_SENTENCE } : {}) }) as W173Comparison[number];
+  const w173Unchecked = (index: 0 | 1): W173Comparison[number] => ({ claim: CLAIMS[index], outcome: "not_checked" });
+  const w173Cases: { name: string; comparison: W173Comparison; expected: string; dev?: boolean }[] = [
+    { name: "changed and confirmed, reversed input", comparison: [w173Point(1, "confirmed"), w173Point(0, "corrected")],
+      expected: W173_SELECTED("corrected 1") },
+    { name: "changed and limited, reversed input", comparison: [w173Point(0, "qualified"), w173Point(1, "corrected")],
+      expected: W173_SELECTED("corrected 1; limited 2") },
+    { name: "limited", comparison: [w173Unchecked(0), w173Point(1, "qualified")], expected: W173_SELECTED("limited 1") },
+    { name: "some confirmed", comparison: [w173Unchecked(0), w173Point(1, "confirmed")], expected: W173_SELECTED("confirmed 1") },
+    { name: "all confirmed", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed")],
+      expected: W173_SELECTED("confirmed 1 and 2", true) },
+    { name: "all unchecked", comparison: [w173Unchecked(0), w173Unchecked(1)], expected: W173_NONE },
+    { name: "unbacked claimed confirmation", comparison: [{ claim: CLAIMS[0], outcome: "confirmed" }, w173Unchecked(1)],
+      expected: W173_NONE },
+    { name: "dev AI-only attribution", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed")],
+      expected: W173_NONE, dev: true },
+    { name: "dev second point has own text", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed", true)],
+      expected: W173_SELECTED("confirmed 2"), dev: true },
+    { name: "dev both points have own text", comparison: [w173Point(0, "confirmed", true), w173Point(1, "confirmed", true)],
+      expected: W173_SELECTED("confirmed 1 and 2", true), dev: true },
+  ];
+  const w173Surfaces = [
+    { name: "ChatGPT", surface: "/mcp", chatgpt: true, lean: false },
+    { name: "generic text", surface: "/mcp", chatgpt: false, lean: false },
+    { name: "Claude", surface: "/mcp/claude", chatgpt: false, lean: false },
+    { name: "lean", surface: "/mcp", chatgpt: true, lean: true },
+  ] as const;
+  it.each(w173Surfaces)("W173 selected comparison, exact wire on $name", async ({ name, surface, chatgpt, lean }) => {
+    const runtime = await connector(surface, SAVED_SECRET, registerTools, { leanCatalog: lean });
+    const exactBase = configuredBase === W173_BASE;
+    const baseline = exactBase && mainRegister !== undefined
+      ? await connector(surface, SAVED_SECRET, mainRegister, { leanCatalog: lean }) : undefined;
+    if (exactBase) expect(baseline).toBeDefined();
+    const extra = chatgpt ? { _meta: { "openai/locale": "fr" } } : {};
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "dev");
+    for (const test of w173Cases) {
+      vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", test.dev ? "dev" : "off");
+      const seed = comparisonCall(["audited"], test.dev ? undefined : test.comparison);
+      const call = test.dev ? { ...seed, later_inputs: { ...seed.later_inputs as object, plain_answer_comparison: test.comparison } } : seed;
+      const result = await runtime.finish(bindPlainAnswer(call, runtime.account), "dev", extra);
+      w173Assert(result, test.expected, chatgpt);
+      checkDelivery(result);
+      expect(W173_FIRST(result)).toContain("Keep these details if saving the full comparison.");
+      if (test.name === "dev AI-only attribution") expect(result.structuredContent?.plain_answer_note).toContain("The AI says");
+      if (baseline !== undefined) {
+        const old = await baseline.finish(bindPlainAnswer(call, baseline.account), "dev", extra);
+        w173Compare(old, result, test.expected, name + ": " + test.name);
+      }
+      if (test.name === "all unchecked") {
+        // Deliberately replace the selected direction in *both* delivered halves: good delivery cannot hide a wrong choice.
+        const wrong = W173_SELECTED("confirmed 1 and 2", true);
+        const mutant = { ...result,
+          content: result.content.map((block, index) => index === 0 && block.type === "text"
+            ? { ...block, text: block.text.replace(test.expected, wrong) } : block),
+          structuredContent: result.structuredContent?.ai_guidance === undefined ? result.structuredContent : {
+            ...result.structuredContent, ai_guidance: (result.structuredContent.ai_guidance as string[])
+              .map(line => line === test.expected ? wrong : line),
+          },
+        };
+        expect(() => w173Assert(mutant, W173_NONE, chatgpt)).toThrow();
+      }
+    }
+  });
+
+  it("W173 measures the maximum five-point mixed list on ChatGPT", async () => {
+    const runtime = await connector("/mcp", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const extra = { _meta: { "openai/locale": "en" } };
+    const labels = ["alpha", "beta", "gamma", "delta", "epsilon"];
+    const claims = labels.map(label => `The synthetic ${label} result is strong.`);
+    const quotes = labels.map(label => `The synthetic ${label} result is uncertain.`);
+    const comparison: W173Comparison = claims.map((claim, index) => ({ claim,
+      outcome: index === 4 ? "qualified" : "corrected", answer_quote: quotes[index]!, sources: [AUDITED] }));
+    const seed = comparisonCall(["audited"], comparison, {
+      answer_draft: `[Audited trial](https://doi.org/${AUDITED}) was audited in full.\n\n${quotes.join(" ")}`,
+    });
+    const call = (account: string) => {
+      const receipt = verifyResearchReceipt(RECEIPTS.plain, SAVED_OPTIONS);
+      if (!receipt.ok) throw Error("Fixture receipt did not verify");
+      return { ...seed, receipts: [issueResearchReceipt("plain_answer", { ...receipt.claims,
+        acct: plainAnswerAccountBinding(SAVED_SECRET, account), claims: claims.map(plainAnswerClaimDigest),
+        text: createHash("sha256").update(claims.join(" ")).digest("hex") }, SAVED_OPTIONS), RECEIPTS.audited] };
+    };
+    const after = await runtime.finish(call(runtime.account), "dev", extra);
+    const expected = W173_SELECTED("corrected 1, 2, 3 and 4; limited 5");
+    w173Assert(after, expected, true);
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(call(baseline.account), "dev", extra), after, expected, "ChatGPT maximum list");
+    }
+  });
+
+  it("W173 an authorized unfinished pass is not a closing comparison", async () => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const seed = comparisonCall(["abstract"], [w173Unchecked(0), w173Unchecked(1)]);
+    const granted = (account: string) => {
+      const call = bindPlainAnswer(seed, account);
+      const receipt = verifyResearchReceipt((call.receipts as string[])[0]!, SAVED_OPTIONS);
+      if (!receipt.ok) throw Error("Fixture receipt did not verify");
+      return { ...call, receipts: [issueResearchReceipt("plain_answer", { ...receipt.claims, fr: "1" }, SAVED_OPTIONS),
+        ...(call.receipts as string[]).slice(1)], later_inputs: { ...seed.later_inputs as object,
+        full_research_pending: [{ kind: "key_study", index: 0 }] } };
+    };
+    const result = await runtime.finish(granted(runtime.account), "dev");
+    expect(result.structuredContent?.full_research_next).toBeDefined();
+    w173Assert(result, W173_CONTINUE);
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(granted(baseline.account), "dev"), result, W173_CONTINUE, "authorized pending");
+    }
+  });
+
+  it("W173 legacy Gemini has no registered comparison and no closing direction", async () => {
+    const runtime = await connector("/mcp/gemini", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const call = comparisonCall(["audited"], [w173Unchecked(0), w173Unchecked(1)]);
+    const result = await runtime.finish(bindPlainAnswer(call, runtime.account), "dev");
+    expect(result.structuredContent?.status).toMatch(/^ready(?:_with_limits)?$/);
+    expect(result.structuredContent).not.toHaveProperty("plain_answer_note");
+    expect(JSON.stringify(result)).not.toContain("`plain_answer_note`");
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp/gemini", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(bindPlainAnswer(call, baseline.account), "dev"), result, undefined, "Gemini legacy");
+    }
+  });
+
+  it("W173 slim Gemini's successful text-only check has no comparison", async () => {
+    const oldConfig = { geminiFinalCheckEnabled: true };
+    const runtime = await connector("/mcp/gemini", SAVED_SECRET, registerTools, oldConfig);
+    const binding = { secret: SAVED_SECRET, account: "dev", route: GEMINI_RUN_ROUTE } as const;
+    const now = NOW.getTime() - 1_000;
+    const run = issueGeminiRun(binding, now);
+    const opened = openGeminiRun(binding, run, now)!;
+    const url = `https://pubmed.ncbi.nlm.nih.gov/${ABSTRACT_PMID}/`;
+    const evidence = geminiResultEvidence("fetch_pubmed_record", {}, {
+      access_status: "complete", data: { pmid: ABSTRACT_PMID, doi: ABSTRACT_DOI, abstract: ABSTRACT_SENTENCE },
+    }, false);
+    const receipt = signGeminiResult(binding, opened, { ...evidence, tool: "fetch_pubmed_record",
+      started: now + 100, issued: now + 101 })!;
+    const quote = "I read the abstract.";
+    const input = { answer_draft: `${quote} [Study](${url}).`, run, receipts: [receipt],
+      key_sources: [{ id: `PMID:${ABSTRACT_PMID}`, url, depth: "abstract", quote }], sections: [] };
+    const result = await runtime.finish(input, "dev");
+    expect(result.structuredContent?.status).toBe("passed");
+    expect(JSON.stringify(result)).not.toContain("`plain_answer_note`");
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp/gemini", SAVED_SECRET, mainRegister, oldConfig);
+      w173Compare(await baseline.finish(input, "dev"), result, undefined, "Gemini slim");
+    }
+  });
+
+  it("W173 all five served lists are byte-for-byte the accepted base", async () => {
+    if (configuredBase !== W173_BASE) return; // This comparison is pinned to the accepted head, not a moving main.
+    expect(baseDirectory).toBeDefined();
+    const { createAskRigorServer: baseServer }: typeof import("../apps/research-mcp/src/server.js") =
+      await import(/* @vite-ignore */ join(baseDirectory!, "apps/research-mcp/src/server.ts"));
+    for (const [name, surface, lean, gemini] of [
+      ["ChatGPT", "/mcp", false, "off"], ["lean", "/mcp", true, "off"],
+      ["Claude", "/mcp/claude", false, "off"], ["Gemini legacy", "/mcp/gemini", false, "off"],
+      ["Gemini slim", "/mcp/gemini", false, "on"],
+    ] as const) {
+      const mode = surface === "/mcp/gemini" ? "gemini" : "standard";
+      const options = { mcpSurface: surface, leanCatalog: lean, geminiFinalCheckMode: gemini };
+      const before = JSON.stringify(await servedToolList(baseServer(mode, options)));
+      const after = JSON.stringify(await servedToolList(createAskRigorServer(mode, options)));
+      expect(after, name).toBe(before);
+      console.log("W173_TOOL_LIST " + JSON.stringify({ name, bytes: Buffer.byteLength(after),
+        sha256: createHash("sha256").update(after).digest("hex") }));
+    }
   });
 
   // W139: measure the complete registered-tool response, not an isolated projection. This
