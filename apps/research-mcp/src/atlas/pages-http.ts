@@ -1989,7 +1989,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const rows=(await store.read(session?.participantKey??null,id,id===null&&category.success?category.data:null,newest,offset))
             .filter(row=>row.reviewed||(session!==undefined&&row.owned));
           if(id!==null&&rows.length===0){fail(404,"Proposal not found","This proposal is no longer listed.");return true;}
-          const rendered=id===null?renderResearchRequestDirectory(rows,category.success?category.data:null,newest,offset,reader,!options.requestsReadOnly,isOwner(session)&&options.requestModeration!==undefined)
+          const reviewCount = id===null && isOwner(session) && options.requestModeration
+            ? (await options.requestModeration.pending()).total : undefined;
+          const rendered=id===null?renderResearchRequestDirectory(rows,category.success?category.data:null,newest,offset,reader,!options.requestsReadOnly,reviewCount)
             :renderResearchRequestDetail(rows[0]!,offset,reader,runtime&&session?csrfToken(runtime.settings,session,"research-request:"+id):undefined,isOwner(session)&&options.requestModeration!==undefined,!options.requestsReadOnly);
           const page=checked({status:200,html:rendered});
           writeRenderedPage(response,page,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);

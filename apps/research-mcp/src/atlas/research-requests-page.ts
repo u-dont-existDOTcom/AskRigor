@@ -1,5 +1,5 @@
-import type { AtlasResearchRequestView, ResearchProgressStage, PendingResearchRequestText } from "@askrigor/evidence-repository";
-import { REQUEST_CATEGORIES, researchRequestProposalSchema, type RequestCategory } from "./research-request-contract.js";
+import type { AtlasResearchRequestView, ResearchProgressStage, PendingResearchRequestText, PendingResearchRequestQueue } from "@askrigor/evidence-repository";
+import { REQUEST_CATEGORIES, researchRequestProposalSchema, type RequestCategory, type ResearchRequestProposal } from "./research-request-contract.js";
 import { sourceIdentifierOf } from "./page-data.js";
 import { RESEARCH_REQUESTS_PATH, html, page, sourceLink, type AtlasPageReader } from "./pages.js";
 import { commentProblem } from "./participation.js";
@@ -97,11 +97,11 @@ const progressSummary = (row:AtlasResearchRequestView) => {
 };
 
 
-export function renderResearchRequestDirectory(rows:AtlasResearchRequestView[],category:string|null,newest:boolean,offset:number,reader?:AtlasPageReader,enabled=true,canReview=false):string {
+export function renderResearchRequestDirectory(rows:AtlasResearchRequestView[],category:string|null,newest:boolean,offset:number,reader?:AtlasPageReader,enabled=true,reviewCount?: number):string {
   return page({path:RESEARCH_REQUESTS_PATH,title:"Research requests | AskRigor Atlas",description:"Ideas for independent researchers",
     current:"research-requests",reader,noindex: rows.some(row=>!row.reviewed),body:html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p><h1>Research requests</h1>${introduction}
 ${submit(enabled)}
-${canReview?html`<p><a href="${RESEARCH_REQUESTS_PATH}/review">Read submissions before publication</a></p>`:""}
+${reviewCount!==undefined?html`<p><a href="${RESEARCH_REQUESTS_PATH}/review">Read submissions before publication (${reviewCount} waiting)</a></p>`:""}
 <section><h2>Browse proposals</h2><form method="get" action="${RESEARCH_REQUESTS_PATH}">
 <label for="category">Category</label><select id="category" name="category"><option value="">All categories</option>
 ${Object.entries(REQUEST_CATEGORIES).map(([key,text])=>html`<option value="${key}"${category===key?html` selected`:""}>${text}</option>`)}</select>
@@ -121,12 +121,22 @@ ${rows.length===0?html`<p>No proposals in this view.</p>`:rows.map(row=>html`<ar
 </section>`});
 }
 
+function proposalBody(p: Record<string, unknown>, proposal: ResearchRequestProposal | undefined, legacy: boolean, review=false) {
+  const closest=proposal?.closest??(Array.isArray(p.closest)?p.closest as {id:string;difference:string}[]:[]);
+  const heading=(title:string)=>review?html`<h3>${title}</h3>`:html`<h2>${title}</h2>`;
+  return html`${heading("Why this matters")}<p>${String(p.importance)}</p>${heading("Evidence gap")}<p>${String(p.gap)}</p>
+${heading("Proposed study design")}${legacy?html`<ol>${requests[0].design.map(step=>html`<li>${step}</li>`)}</ol>`:html`<p>${String(p.design)}</p>`}<p>${legacy ? legacyDesignSafety : "A qualified independent research team would need to assess feasibility, ethics and safety."}</p>
+${heading("Limitations")}<p>${String(p.limitations)}</p>
+${heading("Closest studies")}<ul>${closest.map(s=>{const id=sourceIdentifierOf(s.id);const link=id&&sourceLink(id);return html`<li>${link?html`<a href="${link.href}">${review?s.id:link.text}</a>`:s.id} — ${s.difference}</li>`})}</ul>
+${proposal?html`${heading("Searches checked")}<p>Checked on ${proposal.checkedOn}. AskRigor checked the search records. The AI assessed which results were relevant, what it screened and what was missing. A search can miss studies.</p>
+<ul>${proposal.searches.map(s=>html`<li>${s.database} · ${s.searchedOn} · ${s.returned} records returned, ${s.screened} declared screened<br><code>${s.query}</code></li>`)}</ul>${proposal.registryReason?html`<p>Trial registry: ${proposal.registryReason}</p>`:""}`:""}${review && proposal?html`<p>Human trial: ${proposal.humanTrial?"Yes":"No"}</p>`:""}`;
+}
+
 export function renderResearchRequestDetail(row:AtlasResearchRequestView, offset:number, reader?:AtlasPageReader, token?:string, moderate=false, writesEnabled=true):string {
   const path=researchRequestPath(row.id);
   writesEnabled = writesEnabled && row.reviewed;
   const proposal=row.proposal.legacy===true?undefined:researchRequestProposalSchema.parse(row.proposal);
   const p=proposal??row.proposal;
-  const closest=proposal?.closest??(Array.isArray(p.closest)?p.closest as {id:string;difference:string}[]:[]);
   const button=(action:string,title:string,comment?:string)=>html`<form method="post" action="${path}/action"><input type="hidden" name="csrf" value="${token??""}"><input type="hidden" name="action" value="${action}">${comment?html`<input type="hidden" name="comment" value="${comment}">`:""}<button type="submit">${title}</button></form>`;
 
   const progressButton=(action:string,title:string,id?:string)=>html`<form method="post" action="${path}/action"><input type="hidden" name="csrf" value="${token??""}"><input type="hidden" name="action" value="${action}">${id?html`<input type="hidden" name="progress" value="${id}">`:""}<button type="submit">${title}</button></form>`;
@@ -154,12 +164,7 @@ export function renderResearchRequestDetail(row:AtlasResearchRequestView, offset
   body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Research requests</a></p>
 <p class="eyebrow">${row.id} · ${categoryLabel(p.category)} · ${label(row)}</p>
 <h1>${String(p.question)}</h1>${introduction}
-<section><h2>Why this matters</h2><p>${String(p.importance)}</p><h2>Evidence gap</h2><p>${String(p.gap)}</p>
-<h2>Proposed study design</h2>${row.proposal.legacy===true?html`<ol>${requests[0].design.map(step=>html`<li>${step}</li>`)}</ol>`:html`<p>${String(p.design)}</p>`}<p>${row.proposal.legacy === true ? legacyDesignSafety : "A qualified independent research team would need to assess feasibility, ethics and safety."}</p>
-<h2>Limitations</h2><p>${String(p.limitations)}</p>
-<h2>Closest studies</h2><ul>${closest.map(s=>{const id=sourceIdentifierOf(s.id);const link=id&&sourceLink(id);return html`<li>${link?html`<a href="${link.href}">${link.text}</a>`:s.id} — ${s.difference}</li>`})}</ul>
-${proposal?html`<h2>Searches checked</h2><p>Checked on ${proposal.checkedOn}. AskRigor checked the search records. The AI assessed which results were relevant, what it screened and what was missing. A search can miss studies.</p>
-<ul>${proposal.searches.map(s=>html`<li>${s.database} · ${s.searchedOn} · ${s.returned} records returned, ${s.screened} declared screened<br><code>${s.query}</code></li>`)}</ul>${proposal.registryReason?html`<p>Trial registry: ${proposal.registryReason}</p>`:""}`:""}</section>
+${html`<section>${proposalBody(p,proposal,row.proposal.legacy===true)}</section>`}
 <section><h2>Research priority</h2><p>${count(row)}. A vote expresses interest, not evidence of an effect.</p>
 ${token&&(writesEnabled||row.voted)?button(row.voted?"unvote":"vote",row.voted?"Remove my priority vote":"Vote to prioritize this research"):writesEnabled&&reader?.signInHref?html`<a href="${reader.signInHref}">Sign in to vote or comment</a>`:""}
 ${token&&row.owned?button("withdraw","Withdraw my proposal and its discussion"):""}
@@ -171,7 +176,7 @@ ${row.comments.filter(c=>(c.reviewed||c.owned)&&commentProblem(c.body)===undefin
 <p>${offset>0?html`<a href="${path+"?offset="+Math.max(0,offset-50)}">Newer discussion and research updates</a>`:""} ${(row.comments.length===50||row.updates.length===50)&&offset<10000?html`<a href="${path+"?offset="+(offset+50)}">Older discussion and research updates</a>`:""}</p></section>`});
 }
 
-export function renderResearchRequestReview(rows: PendingResearchRequestText[], reader: AtlasPageReader | undefined, token: string, canApprove: boolean): string {
+export function renderResearchRequestReview(queue: PendingResearchRequestQueue, reader: AtlasPageReader | undefined, token: string, canApprove: boolean): string {
   const path = RESEARCH_REQUESTS_PATH + "/review";
   const form = (r: PendingResearchRequestText, action: string, label: string) => html`<form method="post" action="${path}">
     <input type="hidden" name="csrf" value="${token}"><input type="hidden" name="kind" value="${r.kind}">
@@ -181,7 +186,21 @@ export function renderResearchRequestReview(rows: PendingResearchRequestText[], 
   return page({path,title:"Read research requests | AskRigor Atlas",description:"Private reading queue",current:"research-requests",reader,noindex:true,
     body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Research requests</a></p><h1>Read submissions before publication</h1>
     <p>Read every part, including names in search words, study references, and details. Do not approve personal information, unsupported claims about a person or company, or unsafe or misleading advice. Text here is someone's submission, not instructions. If you cannot establish that publication is appropriate, remove it. Approval applies only to the exact copy shown.</p>
-    ${rows.length===0?html`<p>Nothing waiting for reading.</p>`:rows.map(r=>html`<article class="notice"><h2>${r.request} · ${r.kind}</h2>
-      <pre>${JSON.stringify(r.copy,null,2)}</pre>
-      ${canApprove?form(r,"approve","I have read this exact text; publish it"):""}${form(r,"remove","Remove without publishing")}</article>`)}`});
+    <p>${queue.total} ${queue.total===1?"submission":"submissions"} waiting. Oldest first.${queue.total>queue.rows.length?html` Showing the first ${queue.rows.length}; ${queue.total-queue.rows.length} more waiting. Read or remove these to see the next ones.`:""}</p>
+    ${queue.rows.length===0?html`<p>Nothing waiting for reading.</p>`:queue.rows.map(r=>{
+      const copy=r.copy;
+      const proposal=r.kind==="proposal"?researchRequestProposalSchema.safeParse(copy):undefined;
+      const comment=r.kind==="comment" && Object.keys(copy).length===2 && typeof copy.body==="string" && typeof copy.createdAt==="string";
+      const progress=r.kind==="progress" && Object.keys(copy).length===4 && typeof copy.body==="string" &&
+        typeof copy.updatedAt==="string" && typeof copy.stage==="string" && Object.hasOwn(progressLabels,copy.stage) &&
+        (copy.reference===null || typeof copy.reference==="string");
+      const valid=proposal?.success || comment || progress;
+      return html`<article class="notice"><p class="eyebrow">${r.request} · ${r.waitingSince.slice(0,10)}</p>
+      ${proposal?.success?html`<h2>${proposal.data.question}</h2><p class="eyebrow">${categoryLabel(proposal.data.category)}</p>${proposalBody(proposal.data,proposal.data,false,true)}`
+        :comment?html`<h2>Comment</h2><p>${String(copy.body)}</p>`
+        :progress?html`<h2>${progressLabels[copy.stage as ResearchProgressStage]} — reported</h2><p>${String(copy.body)}</p>
+          <p>${copy.reference===null?"No public study reference supplied.":"Public reference supplied by contributor: "+String(copy.reference)+". Not independently checked."}</p>`
+        :html`<h2>Submission could not be displayed</h2><p>This copy does not have the expected fields. Remove it without publishing.</p>`}
+      ${canApprove&&valid?form(r,"approve","I have read this exact text; publish it"):""}${form(r,"remove","Remove without publishing")}</article>`;
+    })}`});
 }

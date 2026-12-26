@@ -38,9 +38,11 @@ export interface PendingResearchRequestText {
   id: string;
   copy: Record<string, unknown>;
   token: string;
+  waitingSince: string;
 }
+export interface PendingResearchRequestQueue { total: number; rows: PendingResearchRequestText[]; }
 export interface AtlasResearchRequestModeration {
-  pending(): Promise<PendingResearchRequestText[]>;
+  pending(): Promise<PendingResearchRequestQueue>;
   approve(kind: PendingResearchRequestText["kind"], id: string, token: string): Promise<boolean>;
   moderate(target: string, comment: string | null): Promise<boolean>;
   moderateProgress(target: string, progress: string): Promise<boolean>;
@@ -63,7 +65,7 @@ export class PostgresAtlasResearchRequestStore implements AtlasResearchRequestSt
     return rows[0]!.value;
   }
   async pending() {
-    const {rows} = await this.pool.query<{value: PendingResearchRequestText[]}>(
+    const {rows} = await this.pool.query<{value: PendingResearchRequestQueue}>(
       "SELECT " + this.schema + ".pending_atlas_research_requests() AS value");
     return rows[0]!.value;
   }

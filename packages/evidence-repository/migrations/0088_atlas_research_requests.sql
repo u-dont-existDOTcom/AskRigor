@@ -266,21 +266,24 @@ CREATE OR REPLACE FUNCTION pending_atlas_research_requests()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $fn$
-  SELECT coalesce(jsonb_agg(jsonb_build_object('kind',kind,'request',request,'id',id,'copy',copy,
-    'token',encode(sha256(convert_to(copy::text,'UTF8')),'hex')) ORDER BY kind,id),'[]'::jsonb)
-  FROM (
-    SELECT 'proposal' AS kind,'RR-'||number::text AS request,number::text AS id,
-      proposal AS copy FROM atlas_research_requests WHERE reviewed_at IS NULL
+  WITH pending AS (
+    SELECT 'proposal' AS kind,'RR-'||number::text AS request,number AS id,
+      proposal AS copy, created_at AS waiting_since FROM atlas_research_requests WHERE reviewed_at IS NULL
     UNION ALL
-    SELECT 'comment','RR-'||CASE WHEN request_number=1 THEN '0001' ELSE request_number::text END,number::text,
-      jsonb_build_object('body',body,'createdAt',created_at)
+    SELECT 'comment','RR-'||CASE WHEN request_number=1 THEN '0001' ELSE request_number::text END,number,
+      jsonb_build_object('body',body,'createdAt',created_at), created_at
       FROM atlas_research_request_comments WHERE reviewed_at IS NULL
     UNION ALL
-    SELECT 'progress','RR-'||CASE WHEN request_number=1 THEN '0001' ELSE request_number::text END,number::text,
-      jsonb_build_object('stage',stage,'body',body,'reference',reference,'updatedAt',updated_at)
+    SELECT 'progress','RR-'||CASE WHEN request_number=1 THEN '0001' ELSE request_number::text END,number,
+      jsonb_build_object('stage',stage,'body',body,'reference',reference,'updatedAt',updated_at), updated_at
       FROM atlas_research_request_progress WHERE reviewed_at IS NULL
-    ORDER BY kind,id LIMIT 100
-  ) pending;
+  ), first_rows AS (
+    SELECT * FROM pending ORDER BY waiting_since,kind,id LIMIT 100
+  )
+  SELECT jsonb_build_object('total',(SELECT count(*) FROM pending),'rows',coalesce(
+    (SELECT jsonb_agg(jsonb_build_object('kind',kind,'request',request,'id',id::text,'copy',copy,
+      'waitingSince',waiting_since,'token',encode(sha256(convert_to(copy::text,'UTF8')),'hex'))
+      ORDER BY waiting_since,kind,id) FROM first_rows),'[]'::jsonb));
 $fn$;
 
 CREATE OR REPLACE FUNCTION approve_atlas_research_request(kind text, item text, token text)
