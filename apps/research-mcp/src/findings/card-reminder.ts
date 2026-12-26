@@ -1,5 +1,6 @@
 import { containsSecretLikeData } from "../lessons/privacy-screen.js";
-import { OFFICIAL_WARNINGS_REQUEST, screenFindingsCard, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
+import { ambiguousCountOnly } from "./text-screen.js";
+import { cardTexts, OFFICIAL_WARNINGS_REQUEST, screenFindingsCard, screenFindingsText, type FindingsCard, type FindingsPrivacyProblem } from "./card.js";
 
 /**
  * AskRigor#475 (the owner's report, 15 Nov 2026): a serious-adverse-event imbalance from a randomized trial and a forum
@@ -72,9 +73,19 @@ export function invalidSourceIsPrivate(value: string): boolean {
   return !publicPageShape(value) && screenFindingsText(value) !== undefined;
 }
 
+export const COUNT_FORM_GUIDANCE = "If this is a genuine aggregate count supported by the evidence, words such as " +
+  "500 million can express it without changing the value. Do not disguise a phone number or other private detail as a " +
+  "count. Keep exact quotes verbatim; choose a different exact supporting sentence if one exists.";
+
+export function cardAmbiguousCountProblem(card: FindingsCard, problem: FindingsPrivacyProblem): boolean {
+  if (problem.reasonCode !== "direct_identifier" || problem.field.includes(".record_citations[")) return false;
+  const value = cardTexts(card).find(([field]) => field === problem.field)?.[1];
+  return value !== undefined && ambiguousCountOnly(value, problem.field);
+}
+
 export function cardHasPrivacyRefusal(card: FindingsCard): boolean {
   return screenFindingsCard(card).some(problem => {
-    if (problem.reasonCode !== "not_a_source_identifier") return !recordIdentifierLinkProblem(card, problem);
+    if (problem.reasonCode !== "not_a_source_identifier") return !recordIdentifierLinkProblem(card, problem) && !cardAmbiguousCountProblem(card, problem);
     const at = /^findings\[(\d+)\]\.sources\[(\d+)\]$/u.exec(problem.field);
     const value = at && card.findings[Number(at[1])]?.sources[Number(at[2])];
     return typeof value === "string" && invalidSourceIsPrivate(value);

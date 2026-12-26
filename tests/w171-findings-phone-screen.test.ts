@@ -73,6 +73,12 @@ describe("W171 A: before and after, phone exceptions only", () => {
     expect(screenFindingsText(value) === undefined).toBe(newPass);
   });
 
+  it("a 3-3-3 aggregate count is refused but the suggested equivalent form passes", () => {
+    expect(screenFindingsText("500 000 000 people")).toBe("direct_identifier");
+    expect(screenFindingsText("500 million people")).toBeUndefined();
+    expect(screenFindingsText("500 million people; tel 0301234567")).toBe("direct_identifier");
+  });
+
   it("the record surface keeps its other contact checks and strict bare-number check", () => {
     const field = "findings[0].record_citations[0].edition_or_version";
     expect(screenFindingsText("Edition not identified by the page; web page as read 2026-12-26", field)).toBeUndefined();

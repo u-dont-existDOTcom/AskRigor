@@ -3748,7 +3748,7 @@ export function createSubmitResearchContributionHandler(
         error.code === "PAID_PRIVATE_DOES_NOT_CONTRIBUTE"
       ) {
         return mapFailure(proposalError("paid_private_does_not_contribute", `${error.message} The finalizationReceipt sent ` +
-          `does not count: ${offer.reason}`);
+          `does not count: ${offer.reason}`));
       }
       return mapFailure(mappedProposalError(error));
     }

@@ -1027,7 +1027,7 @@ export function recordTextsForScreen(record: AtlasRecordCitation, prefix: string
     ? { ...record, identifier: "ISBN" } : record, prefix);
 }
 
-function cardTexts(card: FindingsCard): Array<[string, string]> {
+export function cardTexts(card: FindingsCard): Array<[string, string]> {
   // The public-value declaration's words are stored with a saved card (owner answer 156a), so they are screened too,
   // whatever its scope; so are the Atlas fields' words (phase 3): the subject, each figure's labels, each search's
   // query, and the topic's label and key (the key read as words).

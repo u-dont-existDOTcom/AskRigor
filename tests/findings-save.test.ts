@@ -58,7 +58,7 @@ import {
 import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
 import { unsavedCardNote } from "../apps/research-mcp/src/findings/unsaved-card.js";
 import {
-  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, LIBRARY_HOUSEKEEPING_GUIDANCE, findingsCardReminder,
+  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, LIBRARY_HOUSEKEEPING_GUIDANCE, COUNT_FORM_GUIDANCE, findingsCardReminder,
 } from "../apps/research-mcp/src/findings/card-reminder.js";
 import type { LessonAttemptLimiter } from "../apps/research-mcp/src/lessons/rate-limit.js";
 import {
@@ -2059,6 +2059,31 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(result.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
     expect(resultText(refused)).not.toMatch(/synthetic@example\.test|word that differently|rewrite it in general/u);
     expect(calls).toEqual([]);
+  });
+
+  it("W171 A: a genuine ambiguous grouped count gets a field-specific safe form, not a phone exemption", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    const lead = "The registry covers 500 000 000 people.";
+    const card = { ...CHECKED_CARD, open_leads: [lead] };
+    const first = await finalize(request({ findings_card: card }), "auth0|free");
+    const one = first.structuredContent as unknown as FinalizeResearchOutput;
+    expect(one.findings_card.status).toBe("rejected");
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining("findings_card.open_leads[0]"));
+    expect(one.findings_card.problems).toContainEqual(expect.stringContaining(COUNT_FORM_GUIDANCE));
+    expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+    expect(calls).toEqual([]);
+    const second = await finalize(request({ findings_card: { ...card, open_leads: ["The registry covers 500 million people."] },
+      round_token: one.round_token, carried_state: one.carry_forward }), "auth0|free");
+    expect(second.structuredContent).toMatchObject({ findings_card: { status: "checked", saved: { status: "saved" } } });
+    expect(calls).toHaveLength(1);
+    const privateCard = { ...card, open_leads: [lead + " Contact synthetic@example.test."] };
+    const privateResult = await finalize(request({ findings_card: privateCard }), "auth0|free");
+    expect((privateResult.structuredContent as unknown as FinalizeResearchOutput).findings_card.problems)
+      .not.toContainEqual(expect.stringContaining(COUNT_FORM_GUIDANCE));
+    expect(calls).toHaveLength(1);
   });
 
   it("W171 B: a public page in sources or identifier gets the right field names, not a request to invent a citation", async () => {

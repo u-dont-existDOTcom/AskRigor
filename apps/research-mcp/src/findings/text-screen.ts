@@ -48,6 +48,22 @@ function withoutStudyNumbers(text: string): string {
       /(?:[+\d][ .()-]*)$/u.test(source.slice(0, offset)) ? whole : "COUNT");
 }
 
+/**
+ * Guidance only, never an exemption. A 3-3-3 group can be a count or a phone. If removing that exact
+ * shape leaves another privacy problem, it is not a count-only ambiguity. In every case the original
+ * field still fails the privacy screen. The assistant must not disguise a contact as a count.
+ */
+export function ambiguousCountOnly(value: string, field: string): boolean {
+  const groups = /(?<![\p{L}\p{N}_+.(\-])[1-9]\d{2}([ .])\d{3}\1\d{3}(?![\p{L}\p{N}_+-]|[ .()-]*\d)/gu;
+  let found = false;
+  const rest = value.replace(groups, (whole, _separator, offset: number, source: string) => {
+    if (/[+\d][ .()-]*$/u.test(source.slice(0, offset))) return whole;
+    found = true;
+    return "COUNT";
+  });
+  return found && screenFindingsText(rest, field) === undefined;
+}
+
 // A link's destination may hold one level of parentheses, as many DOIs do.
 export const MARKDOWN_LINK = /\[([^[\]\n]{0,500})\]\(((?:[^\s()[\]]|\([^\s()[\]]{0,200}\)){1,2048})\)/gu;
 export const BARE_URL = /https?:\/\/(?:[^\s<>()[\]{}]|\([^\s<>()[\]{}]{0,200}\)){1,2048}/gu;

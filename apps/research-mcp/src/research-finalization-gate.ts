@@ -1,4 +1,4 @@
-import { invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
+import { cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { visualDepth } from "./actions/visual-audit.js";
@@ -7530,6 +7530,10 @@ function findingsCardCheck(
     if (reasonCode === "not_a_source_identifier") continue;
     if (recordIdentifierLinkProblem(card, problem)) {
       problems.push(rule`findings_card.${field} holds the record's page link: the link goes in url with its exact read_receipt; identifier takes the name or number the issuer gives the record. Do not invent an identifier or use a private link.`);
+      continue;
+    }
+    if (cardAmbiguousCountProblem(card, problem)) {
+      problems.push(joinRules(rule`findings_card.${field} looks like a phone number or grouped count; the field is refused. `, COUNT_FORM_GUIDANCE));
       continue;
     }
     if (reasonCode === "record_video_link") {
