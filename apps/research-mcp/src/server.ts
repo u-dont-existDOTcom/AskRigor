@@ -219,6 +219,7 @@ export interface AskRigorMcpServerOptions {
 export function createAskRigorServer(
   profile: McpToolCatalogProfile = "standard",
   options: AskRigorMcpServerOptions = {},
+  shareDeclarationJson = false,
 ): McpServer {
   const running = options.runningVersions;
   const server = new McpServer(
@@ -232,7 +233,7 @@ export function createAskRigorServer(
   );
   const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
   registerTools(server, profile === "gemini"
-    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options, shareDeclarationJson);
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -719,7 +720,7 @@ export function createAskRigorHttpServer(
     let version = toolListVersions.get(catalog);
     if (version === undefined) {
       version = Promise.resolve()
-        .then(() => toolListVersionOf(createAskRigorServer(profile, { ...serverOptions, signIn: undefined })))
+        .then(() => toolListVersionOf(createAskRigorServer(profile, { ...serverOptions, signIn: undefined }, true)))
         .catch(() => undefined);
       toolListVersions.set(catalog, version);
     }
@@ -1073,7 +1074,7 @@ export function createAskRigorHttpServer(
               ? "on" : "off";
           }
           const toolListVersion = await toolListVersionFor(profile, serverOptions);
-          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion }, true);
         }
         const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined
