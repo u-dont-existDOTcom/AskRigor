@@ -1133,6 +1133,44 @@ describe("the findings actions' calls", () => {
     } finally { log.mockRestore(); }
   });
 
+  it("logs real code positions and bounded diagnostic names, never multiline error or cause messages", async () => {
+    const h = harness();
+    const fakeFrame = "    at syntheticSecret (/synthetic-secret.ts:123:4)";
+    const cause = Object.assign(new Error("synthetic cause\n" + fakeFrame, { cause: new Error("synthetic deeper cause") }), { code: "CAUSE_TEST" });
+    const error = Object.assign(new Error("synthetic private sentence\n" + fakeFrame + "\nsynthetic tail", { cause }), {
+      name: "synthetic private class sentence", code: "synthetic private code sentence",
+    });
+    expect(error.stack).toContain(fakeFrame);
+    vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(error);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const result = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(result.text).toContain("error log");
+      const diagnostic = log.mock.calls.find(c => c[0] === "Atlas review error:")?.[3];
+      expect(diagnostic).toMatchObject({
+        name: "other", code: "other",
+        positions: expect.arrayContaining([expect.objectContaining({
+          file: expect.stringContaining("atlas-review-tool.test.ts"), line: expect.any(Number),
+        })]),
+        cause: { name: "Error", code: "CAUSE_TEST", positions: expect.arrayContaining([
+          expect.objectContaining({ file: expect.stringContaining("atlas-review-tool.test.ts"), line: expect.any(Number) }),
+        ]) },
+      });
+      expect(diagnostic.positions.length).toBeLessThanOrEqual(5);
+      expect(diagnostic.cause.positions.length).toBeLessThanOrEqual(5);
+      expect(diagnostic.cause).not.toHaveProperty("cause");
+      const logged = JSON.stringify(log.mock.calls);
+      for (const text of ["synthetic private", "synthetic cause", "synthetic tail", "syntheticSecret", "synthetic-secret.ts", "synthetic deeper"]) {
+        expect(logged).not.toContain(text);
+        expect(result.text).not.toContain(text);
+      }
+      error.stack = "unexpected stack prefix\n" + fakeFrame;
+      vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(error);
+      await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(log.mock.calls.filter(c => c[0] === "Atlas review error:").at(-1)?.[3]).toMatchObject({ positions: [] });
+    } finally { log.mockRestore(); }
+  });
+
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
     const closed = harness({ enabled: false });
     const unconfigured = harness({ configured: false });

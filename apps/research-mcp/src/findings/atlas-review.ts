@@ -4808,6 +4808,40 @@ function reviewReadAfterError(action: AtlasReviewRequest["action"]): string {
     " before any repeat; if it cannot be confirmed, stop.";
 }
 
+type ReviewErrorPosition = { function: string; file: string; line: number };
+type ReviewErrorDiagnostic = { name: string; code: string; positions: ReviewErrorPosition[]; cause?: ReviewErrorDiagnostic };
+
+function diagnosticName(value: unknown): string {
+  return typeof value === "string" && /^[A-Za-z0-9_]{1,40}$/u.test(value) ? value : "other";
+}
+
+/** The stack may contain arbitrary message lines before its actual frames. Never scan that prefix. */
+function reviewErrorPositions(error: Error): ReviewErrorPosition[] {
+  const prefix = error.name + ": " + error.message + "\n";
+  const stack = error.stack;
+  if (typeof stack !== "string" || !stack.startsWith(prefix)) return [];
+  const positions: ReviewErrorPosition[] = [];
+  const location = /^(?<file>(?:file:\/\/\/|\/|node:|[A-Za-z]:[\\/])[A-Za-z0-9_./\\@+-]+):(?<line>[1-9][0-9]{0,8}):[0-9]+$/u;
+  for (const frame of stack.slice(prefix.length).split("\n")) {
+    const entry = /^\s+at (?:async |new )?(?:(?<fn>[A-Za-z0-9_.$<>\[\]-]{1,120}) \((?<named>[^()\r\n]+)\)|(?<bare>[^()\r\n]+))$/u.exec(frame);
+    if (!entry?.groups) break;
+    const position = location.exec(entry.groups.named ?? entry.groups.bare ?? "")?.groups;
+    if (position) positions.push({ function: entry.groups.fn ?? "anonymous", file: position.file!, line: Number(position.line) });
+    if (positions.length === 5) break;
+  }
+  return positions;
+}
+
+function reviewErrorDiagnostic(error: unknown, includeCause = true): ReviewErrorDiagnostic {
+  const object = error !== null && typeof error === "object" ? error as { code?: unknown; cause?: unknown } : undefined;
+  return {
+    name: diagnosticName(error instanceof Error ? error.name : undefined),
+    code: diagnosticName(object?.code),
+    positions: error instanceof Error ? reviewErrorPositions(error) : [],
+    ...(includeCause && object?.cause !== undefined ? { cause: reviewErrorDiagnostic(object.cause, false) } : {}),
+  };
+}
+
 function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewResult {
   const recovery = reviewReadAfterError(request.action);
   if (error instanceof AtlasPublicationError) {
@@ -4846,9 +4880,8 @@ function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewRe
     store_refusal: "An Atlas store refused the review in an unrecognized way.",
     unexpected_fault: "The Atlas review hit an unexpected fault.",
   }[category];
-  // An operator can locate the action and fixed failure category in the server error log.
-  // Do not log error.message, stack, request fields, or arbitrary error codes.
-  console.error("Atlas review error:", request.action, category);
+  // Log only bounded structural diagnostics, never message text, request fields or the raw stack.
+  console.error("Atlas review error:", request.action, category, reviewErrorDiagnostic(error));
   return errorOf("review_service_unavailable", words + " The server error log holds the diagnostic details. " + recovery);
 }
 
