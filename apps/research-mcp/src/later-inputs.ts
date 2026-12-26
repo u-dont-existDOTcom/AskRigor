@@ -1,3 +1,5 @@
+import { traditionItemSchema } from "@askrigor/evidence-repository";
+import { traditionEditSchema } from "./atlas/traditions-review.js";
 import { splitAtlasClassificationCall } from "./atlas/classification.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
@@ -504,6 +506,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    traditionPreview:traditionItemSchema.optional().describe("list_traditions: exact current public P-number to inspect."),
+    traditionEdit:traditionEditSchema.optional().describe("label_traditions: revision, exact binding and one reviewed label set and/or comparison list."),
     tagCorrection: z.object({item:z.string().trim().toUpperCase().regex(/^[PF]-[1-9][0-9]{3,}$/u),
       topic_tags:z.unknown()}).strict().optional()
       .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
@@ -869,6 +873,11 @@ export function withLaterInputs(
       if (tool === "manage_research_access") {
         for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
+      }
+      if (tool === "review_research_contribution") {
+        for (const field of ["traditionPreview", "traditionEdit"]) {
+          if (Object.hasOwn(raw, field)) return inputError([field + ": give this input only in later_inputs."]);
         }
       }
       // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.

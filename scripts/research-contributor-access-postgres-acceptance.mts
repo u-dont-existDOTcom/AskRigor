@@ -184,7 +184,7 @@ export async function verifyLateAtlasMigrations(adminUrl: string, admin: Pool, c
     "0078_dossier_reader", "0082_research_record_deletion_speed", "0083_atlas_claim_sources", "0086_atlas_queue_dependencies",
   ];
   const lateIds = ["0052_atlas_also_in", "0079_atlas_classification", "0080_atlas_topic_tags",
-    "0081_atlas_report_glance_reader_places"];
+    "0081_atlas_report_glance_reader_places", "0089_atlas_traditions"];
   const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
   const client = await admin.connect();
   const ledger = async () => (await client.query(`SELECT migration_id, migration_sha256, applied_at::text
@@ -3457,6 +3457,7 @@ const ATLAS_MODERATION_FUNCTIONS = [
   "set_atlas_home_picks",
 ] as const;
 // Owner answers 229a and 231a: migration 0024's two functions for findings kept for research.
+const ATLAS_TRADITION_FUNCTIONS = ["inspect_atlas_traditions", "set_atlas_traditions"] as const;
 const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_publications"] as const;
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
 const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
@@ -5082,6 +5083,42 @@ export async function verifyAtlasPublications(context: {
     const [matched] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006) });
     assert(matched?.outcome === "reviewed_duplicate" && matched.publicationNumber === prior?.publicationNumber &&
       matched.cardNumber === 9006, "ATLAS_LEGACY_ADOPTION_FAILED");
+
+    // W121: an actual canonical publication, not a fabricated F-number.
+    const traditionIdentity = (await admin.query<{ item: string; atlasNumber: string; version: number; changed: Date }>(
+      'SELECT p.publication_number AS item,p.atlas_number AS "atlasNumber",f.latest_version_number AS version,' +
+      'p.state_changed_at AS changed FROM ' + schema + '.atlas_publications p JOIN ' + schema +
+      '.atlas_finding_current f ON f.public_number=p.atlas_number WHERE p.publication_number=$1',
+      [matched!.publicationNumber])).rows[0];
+    assert(traditionIdentity !== undefined, "ATLAS_TRADITION_FIXTURE_MISSING");
+    const traditionChange = {item:traditionIdentity.item,atlasNumber:traditionIdentity.atlasNumber,
+      version:traditionIdentity.version,publicationChangedAt:traditionIdentity.changed.toISOString(),
+      binding:atlasHex("invented-tradition-binding"),
+      labels:[{section:"tcm",tradition:"Invented paste for an invented use; a powder was tested.",group:"useful"}]};
+    await asRole("askrigor_research_review", async client => {
+      const read = await client.query<{ state: { revision: number } }>("SELECT inspect_atlas_traditions() AS state");
+      const revision = read.rows[0]!.state.revision;
+      const changed = await client.query<{ changed: boolean }>(
+        "SELECT set_atlas_traditions($1,$2::jsonb,NULL) AS changed", [revision,JSON.stringify(traditionChange)]);
+      assert(changed.rows[0]?.changed === true,"ATLAS_TRADITION_NOT_SET");
+      const stale = await client.query<{ changed: boolean }>(
+        "SELECT set_atlas_traditions($1,$2::jsonb,NULL) AS changed", [revision,JSON.stringify(traditionChange)]);
+      assert(stale.rows[0]?.changed === false,"ATLAS_TRADITION_STALE_REVISION");
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const visible = await client.query<{label_set:unknown}>("SELECT label_set FROM atlas_tradition_sets WHERE atlas_number=$1",
+        [traditionChange.atlasNumber]);
+      assert(isDeepStrictEqual(visible.rows[0]?.label_set,traditionChange),"ATLAS_TRADITION_READER_ROW");
+    });
+    for (const change of [{...traditionChange,version:traditionChange.version+1},
+      {...traditionChange,labels:[...traditionChange.labels,...traditionChange.labels]}]) {
+      await expectMessage(() => asRole("askrigor_research_review", client=>client.query(
+        "SELECT set_atlas_traditions((inspect_atlas_traditions()->>'revision')::int,$1::jsonb,NULL)",
+        [JSON.stringify(change)])),"ATLAS_TRADITION_INPUT_INVALID");
+    }
+    await expectPermissionDenied(() => asRole("askrigor_reader", client=>client.query(
+      "SELECT set_atlas_traditions(0,NULL,'[]'::jsonb)")));
+    await expectPermissionDenied(() => asRole("askrigor_research_review", client=>client.query("SELECT * FROM atlas_tradition_sets")));
+    checks.push("atlas_traditions_review_revision_publication_binding_and_reader_role");
     await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
     checks.push("atlas_legacy_decision_requires_matching_inspection_without_a_publication_digest");
 
@@ -7762,7 +7799,7 @@ export async function verifyAtlasStorage(context: {
     assert(
       executable.rows.map(({ proname }) => proname).join() ===
         [...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, ...ATLAS_MODERATION_FUNCTIONS,
-          ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS, ...ATLAS_REPORT_GLANCE_READER_FUNCTIONS,
+          ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_TRADITION_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS, ...ATLAS_REPORT_GLANCE_READER_FUNCTIONS,
           ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS,
           ...CONTRIBUTION_REVIEW_FUNCTIONS, ...HELD_REVIEW_FUNCTIONS, ...DOSSIER_REVIEW_FUNCTIONS,
           ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...DOSSIER_PUBLICATION_REVIEW_FUNCTIONS].sort().join(),

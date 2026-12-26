@@ -1,3 +1,4 @@
+import { atlasTraditionsSchema } from "./atlas/traditions-review.js";
 import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -139,6 +140,11 @@ export const researchContributionReviewInputSchema = z.object({
     (value.action !== "move_publication" || value.topicKey === undefined || value.topicLabel === undefined)) {
     context.addIssue({ code: "custom", path: ["topicPrivacyReview"],
       message: "topicPrivacyReview goes only with a move_publication request that sets a topic" });
+  }
+  const tradition = value as {traditionEdit?:unknown;traditionPreview?:unknown};
+  if ((value.action === "label_traditions") !== (tradition.traditionEdit !== undefined) ||
+      (tradition.traditionPreview !== undefined && value.action !== "list_traditions")) {
+    context.addIssue({code:"custom",message:"traditionEdit goes only with label_traditions; traditionPreview only with list_traditions."});
   }
   if (isAtlasReviewAction(value.action)) {
     // Owner answers 229a and 231a: later_inputs.items goes only with keep_for_research and show_on_pages, and, since
@@ -411,6 +417,7 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
   kept: atlasKeptSchema.optional(),
   // Owner answer 229a: place_items and list_unplaced, runtime-only (owner answer 189a).
   placements: atlasPlacementsSchema.optional(),
+  traditions: atlasTraditionsSchema.optional(),
   // Owner answer 229a: list_reports, check_report and decide_report, runtime-only (owner answer 189a).
   reports: atlasReportsSchema.optional(),
   // The owner, 3 Nov: a problem's rows at a glance, runtime-only.
@@ -1022,6 +1029,7 @@ function atlasToolResult(result: AtlasReviewResult): CallToolResult {
     ...(result.participation === undefined ? {} : { participation: result.participation }),
     ...(result.kept === undefined ? {} : { kept: result.kept }),
     ...(result.placements === undefined ? {} : { placements: result.placements }),
+    ...(result.traditions === undefined ? {} : { traditions: result.traditions }),
     ...(result.reports === undefined ? {} : { reports: result.reports }),
     ...(result.glance === undefined ? {} : { glance: result.glance }),
     ...(result.challenges === undefined ? {} : { challenges: result.challenges }),
