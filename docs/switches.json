@@ -13,6 +13,46 @@
   },
   "switches": [
     {
+      "id": "conversation-learning",
+      "setting": "ASKRIGOR_CONVERSATION_LEARNING",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute unlinked follow-up categories or closed-list rule details.",
+      "owner_answer": "W124 and owner decisions 20 December and 553a",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify the static public privacy paragraph before activation as in W124 release checklist.",
+      "next_step_due": null,
+      "note": "Off by default; review only.",
+      "code": [
+        "apps/research-mcp/src/server.ts#learningAvailable",
+        "apps/research-mcp/src/register-tools.ts#registerTools",
+        "apps/research-mcp/src/atlas/pages-http.ts#atlasParticipationFromEnv"
+      ]
+    },
+    {
+      "id": "research-privacy",
+      "setting": "ASKRIGOR_RESEARCH_PRIVACY",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "A development account can choose a privacy level, choose whether optional learning may store closed-list rule details and preview its own checked saved passages.",
+      "owner_answer": "W124 and owner decisions 20 December and 553a",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Keep off until owner approves separate activation after history scrub live; verify the static public privacy paragraph before activation as in W124 release checklist.",
+      "next_step_due": null,
+      "note": "Off by default; review only.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#atlasParticipationFromEnv"
+      ]
+    },
+    {
       "id": "account-preferences",
       "setting": "ASKRIGOR_ACCOUNT_PREFERENCES",
       "modes": ["dev"],

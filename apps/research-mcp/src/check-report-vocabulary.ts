@@ -2617,6 +2617,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "route_module_applicability",
   "route_or_form",
   "rubric_incompatible",
+  "rule_details",
   "rule_or_approval_change",
   "rules",
   "run",

@@ -410,6 +410,15 @@ describe("AskRigor public site", () => {
     expect(html).not.toMatch(/(?:api[_-]?key|secret|token)\s*[:=]\s*["'][^"']{8,}/i);
   });
 
+  it("discloses the optional development trial on a plain static privacy page", async () => {
+    const html = await pageHtml("site/privacy/index.html");
+    const caddy = await pageHtml("ops/public-site/Caddyfile.site");
+    expect(caddy).toMatch(/handle \/privacy \{\s*rewrite \* \/privacy\/index\.html/u);
+    expect(html).not.toMatch(/\{\{[^}]+\}\}/u);
+    expect(html).toContain("In a trial limited to AskRigor's development accounts, when conversation learning is available and you turn it on");
+    expect(html).toContain("fixed choices, not words from your chat");
+  });
+
   it("discloses the complete privacy processing boundary", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [

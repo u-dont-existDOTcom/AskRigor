@@ -1,3 +1,4 @@
+import { liveFollowUpRuleNames } from "./conversation-learning.js";
 import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
@@ -176,6 +177,7 @@ export interface AskRigorMcpServerOptions {
   leanCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
   researchDossiers?: ResearchDossierStore;
@@ -299,6 +301,7 @@ export interface AskRigorHttpServerOptions {
   researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   /** Replaces the research dossiers' store, for tests; otherwise ASKRIGOR_RESEARCH_DOSSIERS decides. */
   researchDossiers?: ResearchDossierStore;
@@ -591,12 +594,21 @@ export function createAskRigorHttpServer(
   // exists only beside the primary OAuth resource (its settings refuse to load without it). Gemini can't show the
   // free-use notice in its chat, so its sign-in shows it on AskRigor's own page to an account whose yes doesn't cover
   // the current notice, recording a yes as the terms page does (owner answer 419a; the owner, 27 Nov 2026).
+  const learningAvailable = (subject: string) => {
+    try {
+      // switch: conversation-learning, research-privacy
+      return atlasPagesHandler.learningControlsConfigured === true && process.env.ASKRIGOR_CONVERSATION_LEARNING === "dev" &&
+        process.env.ASKRIGOR_RESEARCH_PRIVACY === "dev" && researchContributorAccessService !== undefined &&
+        // switch: conversation-learning
+        isDevAccount(researchContributorAccessService.accountKeyForSubject(subject), devAccountKeysFromEnv());
+    } catch { return false; }
+  };
   const geminiSignIn = options.geminiSignIn === null
     ? undefined
     : options.geminiSignIn ?? geminiSignInFromEnv(researchAccessStore?.geminiSignInRows(), process.env,
       researchContributorAccessService === undefined || termsPageAnswers === undefined
         ? {}
-        : { notice: { access: researchContributorAccessService, answers: termsPageAnswers } });
+        : { notice: { access: researchContributorAccessService, answers: termsPageAnswers, learningAvailable } });
   const geminiLinks = geminiSignIn?.links;
   const researchContributionReviewConfig =
     options.researchContributionReviewService === undefined
@@ -633,6 +645,10 @@ export function createAskRigorHttpServer(
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });
+  // A rollback can leave research online but remove the only account opt-out. Withhold the writer
+  // from both connectors, including calls from chats that received guidance before the restart.
+  const followUpSignals = atlasPagesHandler.learningControlsConfigured === true
+    ? options.followUpSignals ?? researchAccessStore?.followUpSignalStore(liveFollowUpRuleNames) : undefined;
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
   // Auth0's /continue. It records a yes on the connector's research accounts, keeps each token's one answer on the same
   // database, and answers 503 without them or while ASKRIGOR_AUTH0_TERMS_SECRET is unset.
@@ -640,6 +656,7 @@ export function createAskRigorHttpServer(
     settings: accountTermsSettingsFromEnv(),
     access: researchContributorAccessService,
     answers: termsPageAnswers,
+    learningAvailable,
     rateLimiter: createTokenBucketLimiter(PUBLIC_RATE_LIMIT),
   });
   const researchAccessRequired = oauthResourceServer !== undefined;
@@ -666,6 +683,7 @@ export function createAskRigorHttpServer(
   );
   const mcpServerOptions = (profile?: McpToolCatalogProfile, signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
+    followUpSignals,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
@@ -691,6 +709,7 @@ export function createAskRigorHttpServer(
   });
   const claudeMcpServerOptions = (signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
+    followUpSignals,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),

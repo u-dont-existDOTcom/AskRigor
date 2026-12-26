@@ -20,6 +20,7 @@ import {
   PostgresAtlasReportStore,
   PostgresResearchContributorAccessStore,
   ResearchContributorAccessService,
+  RESEARCH_PRIVACY_LEVELS,
   researchAccountKeyForSubject,
   PostgresPublicDossierPageSource,
   PUBLIC_DOSSIER_TOPIC_LABEL_LIMIT,
@@ -119,6 +120,10 @@ import {
   RECORD_PATH, RECORD_ALL_DOWNLOAD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
+import { selectedPassages, suggestPassages } from "./research-preview.js";
+import {
+  PRIVACY_PATH, PREVIEW_PATH, SELECTION_PATH, TOPIC_LIMIT, previewSnapshot, privacySection, renderPreview, renderSelection,
+} from "./research-privacy-pages.js";
 import { researchRecordAttachment } from "./research-record-download.js";
 import { renderAtlasResearchRequests, renderResearchRequestDirectory, renderResearchRequestDetail, renderResearchRequestReview, researchRequestPath } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
@@ -332,6 +337,7 @@ export type AtlasRoute =
   | { kind: "keep-full-call-log" }
   | { kind: "preferences-save" | "preferences-clear" | "preferences-time" }
   | { kind: "reader-pair" | "reader-revoke" }
+  | { kind: "research-privacy" | "research-preview" | "research-select" | "conversation-learning" }
   | { kind: "record-preference" | "record-delete-all" }
   | { kind: "record-steps" | "record-download"; groupId: string }
   | { kind: "record-delete"; groupId: string }
@@ -351,10 +357,10 @@ export type AtlasRoute =
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
   "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "preferences-save" | "preferences-clear" | "preferences-time" | "reader-pair" | "reader-revoke" | "record-preference" | "record-delete-all" |
-  "record-delete" | "report-answer" | "take-down-report" }>;
+  "research-privacy" | "research-preview" | "research-select" | "conversation-learning" | "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
   "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "preferences-save", "preferences-clear", "preferences-time", "reader-pair", "reader-revoke", "record-preference", "record-delete-all",
-  "record-delete", "report-answer", "take-down-report"]);
+  "research-privacy", "research-preview", "research-select", "conversation-learning", "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
 /** Whether a path is the Atlas's: /atlas or below it. */
@@ -416,6 +422,10 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === PREFERENCES_PATH) return { kind: "preferences-save" };
   if (pathname === PREFERENCES_PATH+"/clear") return { kind: "preferences-clear" };
   if (pathname === PREFERENCES_PATH+"/time") return { kind: "preferences-time" };
+  if (pathname === "/atlas/account/conversation-learning") return { kind: "conversation-learning" };
+  if (pathname === PRIVACY_PATH) return { kind: "research-privacy" };
+  if (pathname === PREVIEW_PATH) return { kind: "research-preview" };
+  if (pathname === SELECTION_PATH) return { kind: "research-select" };
   if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
   if (pathname === RECORD_ALL_DOWNLOAD_PATH) return { kind: "record-download", groupId: "all" };
   if (pathname === `${RECORD_PATH}/delete-all`) return { kind: "record-delete-all" };
@@ -582,6 +592,7 @@ export interface AtlasPagesDispatchOptions {
 }
 
 export interface AtlasPagesHandler {
+  learningControlsConfigured?: boolean;
   /** Answers an /atlas path, and returns whether it did. */
   dispatch(request: IncomingMessage, response: ServerResponse, options: AtlasPagesDispatchOptions): Promise<boolean>;
   /** Answers 404, with the pages' headers, a raw /atlas target the server refuses before routing. */
@@ -611,6 +622,12 @@ export interface AtlasParticipationRuntime {
     service: Pick<ResearchContributorAccessService, "readAnswerPreferences" | "saveAnswerPreferences" |
       "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "activeAccountByKey">;
     enabled(accountKey:string):boolean;
+  };
+  privacyChoiceRevision?: (key: string) => Promise<string | undefined>;
+  conversationLearning?: { available?(key: string): boolean; read(key: string): Promise<boolean | undefined>; write(key: string, enabled: boolean, expected?: boolean, revision?: string): Promise<boolean> };
+  researchPrivacy?: {
+    read: ResearchContributorAccessService["storedResearchPrivacy"];
+    write: ResearchContributorAccessService["setResearchPrivacy"];
   };
   researchRecord?: AtlasResearchRecord;
   /** The owner's private page; without it, no one is the owner, and the page answers every signed-in reader 404. */
@@ -741,6 +758,8 @@ const NOTICES: Readonly<Record<string, string>> = {
   "preferences-saved": "Your answer preferences are saved.",
   "preferences-cleared": "Cleared. AskRigor will use the defaults.",
   "preferences-time-saved": "Your check-back time is saved.",
+  "conversation-learning-saved": "Your conversation learning choice is saved.",
+  "research-privacy-saved": "Your research privacy level is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
   "forgotten-record-kept": "Your votes, comments and reports have been deleted. Your saved research record stays in your account.",
   "forgotten-with-record": "Your votes, comments, reports and saved research record have been deleted.",
@@ -1300,9 +1319,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
+    // Read this first: if the row changes before its values are read, the save refuses.
+    const privacyRevision = typeof key === "string" ? await runtime.privacyChoiceRevision?.(key).catch(() => undefined) : undefined;
+    const revisionAvailable = !runtime.privacyChoiceRevision || privacyRevision !== undefined;
+    const [preference, fullLog, privacy, learning, recordView, readings] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
+      runtime.researchPrivacy?.read(key).catch(() => null),
+      runtime.conversationLearning?.read(key).catch(() => null),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
       ]).then(async ([enabled, { groups, notices }]) => {
@@ -1314,7 +1338,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const contextOnly = groups.length > 0 && !groups.some(group => group.id === "ungrouped") &&
           (await record.ungroupedTimelineIds(key, { limit: 1 })).length > 0;
         return {
-          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes }, token, deletion, contextOnly),
+          hasSavedRecords: groups.some(group => group.finalized && /^[a-f0-9]{64}$/u.test(group.id)),
+          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes, learningNotice: runtime.conversationLearning?.available?.(key) === true }, token, deletion, contextOnly),
           forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
@@ -1356,6 +1381,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
+      learningNotice: typeof key === "string" && runtime.conversationLearning?.available?.(key) === true,
+      conversationLearning: typeof learning === "boolean" && revisionAvailable ? { enabled: learning, csrf: token("conversation-learning"), revision: privacyRevision } : undefined,
+      researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(revisionAvailable ? privacy : null, token,
+        typeof learning === "boolean" && revisionAvailable ? learning ? "on" : "off" : learning === null ? "unavailable" : "not-offered",
+        !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty", privacyRevision),
       ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
@@ -1607,9 +1637,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return;
     }
     const { session, clear } = await currentSession(request, runtime, now);
+    const privacyForm = route.kind === "conversation-learning" || route.kind === "research-privacy" || route.kind === "research-preview" || route.kind === "research-select";
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
     const back = route.kind === "reader-pair" || route.kind === "reader-revoke" ||
-      route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+      route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" || privacyForm ||
       route.kind === "preferences-save" || route.kind === "preferences-clear" || route.kind === "preferences-time" ||
       route.kind === "record-preference" || route.kind === "record-delete" || route.kind === "record-delete-all" ? ACCOUNT_PATH
       : route.kind === "vote" && route.publicationNumber !== undefined &&
@@ -1653,7 +1684,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const purpose = route.kind === "record-delete" || route.kind === "record-delete-all"
       ? `record-delete:${route.kind === "record-delete" ? route.groupId : "all"}:${form.get("snapshot")}`
-      : route.kind === "record-preference" || route.kind === "reader-pair" || route.kind === "reader-revoke" ? route.kind
+      : route.kind === "research-select" ? `research-select:${form.get("snapshot")}`
+      : route.kind === "record-preference" || privacyForm || route.kind === "reader-pair" || route.kind === "reader-revoke" ? route.kind
       : route.kind === "vote" ? `vote:${route.publicationNumber}`
       : route.kind === "comment" ? `comment:${route.publicationNumber}`
         : route.kind === "delete-comment" ? `delete:${route.publicId}`
@@ -1663,6 +1695,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             route.kind === "preferences-save" || route.kind === "preferences-clear" || route.kind === "preferences-time" ? route.kind
             : route.kind === "rename" ? "name" : route.kind === "forget" ? "forget"
             : route.kind === "sign-out-everywhere" ? "sign-out-everywhere" : "sign-out";
+    if (privacyForm && form.getAll("csrf").length !== 1) return expired();
     if (!validCsrfToken(settings, session, purpose, form.get("csrf"))) return expired();
     const key = session.participantKey;
     const at = now.toISOString();
@@ -1829,6 +1862,73 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
                 "Your preferences were not saved. Check your choices and try again.",back);
           }
         }
+        case "conversation-learning": {
+          const keep = form.get("keep"), previous = form.get("previous");
+          const revision = form.get("revision") ?? undefined;
+          if (runtime.privacyChoiceRevision && (form.getAll("revision").length !== 1 || !/^[0-9]{1,18}$/u.test(revision ?? "")))
+            return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          if (form.getAll("keep").length !== 1 || form.getAll("previous").length !== 1 ||
+              (keep !== "on" && keep !== "off") || (previous !== "on" && previous !== "off")) {
+            return message(response, 400, "Preference not saved", "Choose on or off.", back);
+          }
+          if (!session.accountKey || !await runtime.conversationLearning?.write(session.accountKey, keep === "on", previous === "on", revision)) {
+            return message(response, 409, "Preference not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          }
+          return done("conversation-learning-saved", route.kind);
+        }
+        case "research-privacy": {
+          const revision = form.get("revision") ?? undefined;
+          if (runtime.privacyChoiceRevision && (form.getAll("revision").length !== 1 || !/^[0-9]{1,18}$/u.test(revision ?? "")))
+            return message(response, 409, "Privacy level not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          const levels = form.getAll("level");
+          const expected = RESEARCH_PRIVACY_LEVELS.find(level => level === form.get("previous"));
+          const choice = RESEARCH_PRIVACY_LEVELS.find((_, index) => String(index + 1) === levels[0]);
+          if (levels.length !== 1 || choice === undefined || !expected || form.getAll("previous").length !== 1) {
+            return message(response, 400, "Privacy level not saved", "Choose one privacy level.", back);
+          }
+          if (session.accountKey === null || !await runtime.researchPrivacy?.write(session.accountKey, choice, expected, revision)) {
+            return message(response, 409, "Privacy level not saved", "The setting changed or is unavailable. Reload and choose again.", back);
+          }
+          return done("research-privacy-saved", route.kind);
+        }
+        case "research-preview":
+        case "research-select": {
+          const account = session.accountKey;
+          const record = runtime.researchRecord;
+          if (account === null || await runtime.researchPrivacy?.read(account) !== "personalized") {
+            return message(response, 403, "Preview unavailable", "Save Personalized to preview passages.", back);
+          }
+          if (!record) return message(response, 404, "Preview unavailable", "Your research record is unavailable.", back);
+          const topics = form.getAll("topic");
+          const topic = topics[0];
+          if (topics.length !== 1 || !topic?.trim() || topic.length > TOPIC_LIMIT || /[\u0000\r\n]/u.test(topic)) {
+            return message(response, 400, "Check your topic", `Enter a topic of up to ${TOPIC_LIMIT} characters.`, back);
+          }
+          // Never trust posted text or a posted account. Read the current record on both submissions.
+          const suggestions = await suggestPassages(record, account, topic);
+          const snapshot = previewSnapshot(topic, suggestions);
+          const reader = await readerFor(runtime, ACCOUNT_PATH, session);
+          let rendered: string;
+          if (route.kind === "research-preview") {
+            rendered = renderPreview(reader, topic, suggestions, snapshot, csrfToken(settings, session, `research-select:${snapshot}`));
+          } else {
+            if (form.getAll("snapshot").length !== 1 || form.get("snapshot") !== snapshot) {
+              return message(response, 409, "Preview changed", "Preview these passages again before choosing.", back);
+            }
+            const ids = form.getAll("passage");
+            const text = selectedPassages(suggestions, ids);
+            if (text === undefined) {
+              return message(response, 400, "Check your selection", "Select one or more passages from this preview.", back);
+            }
+            rendered = renderSelection(reader, text);
+          }
+          if (await runtime.researchPrivacy?.read(account) !== "personalized") return message(response, 403, "Preview unavailable", "Save Personalized to preview passages.", back);
+          if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
+          // Preserve the same-origin POST's Origin header for the selection form. Nothing leaves this origin.
+          write(response, 200, HTML, rendered, { "cache-control": PRIVATE, vary: "Cookie", "x-robots-tag": "noindex, nofollow",
+            "referrer-policy": route.kind === "research-preview" ? "same-origin" : "no-referrer" }, clear);
+          return;
+        }
         case "keep-failed-searches":
         case "keep-full-call-log": {
           const full = route.kind === "keep-full-call-log";
@@ -1907,6 +2007,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   };
 
   const handler: AtlasPagesHandler = {
+    learningControlsConfigured: participation?.conversationLearning !== undefined && participation.researchPrivacy !== undefined,
     refuseTarget(request: IncomingMessage, response: ServerResponse): boolean {
       if (!isAtlasTarget(request.url)) return false;
       write(response, 404, TEXT, "Not found\n");
@@ -2260,6 +2361,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     },
   };
   return Object.freeze({
+    learningControlsConfigured: handler.learningControlsConfigured,
     refuseTarget: handler.refuseTarget,
     dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
       atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),
@@ -2276,7 +2378,7 @@ export interface AtlasPagesSharedParts {
   researchAccess?: AtlasFeaturesRuntime["research"] &
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches" |
       "fullCallLogPreference" | "setKeepFullCallLog" | "readAnswerPreferences" | "saveAnswerPreferences" |
-      "clearAnswerPreferences" | "setCheckBackMinutesByKey">>;
+      "clearAnswerPreferences" | "setCheckBackMinutesByKey" | "storedResearchPrivacy" | "setResearchPrivacy" | "conversationLearningPreference" | "setConversationLearning" | "privacyChoiceRevision">>;
   /** The research-access database's two aggregates for the public user count, on the connector's pool. */
   userCounts?: ResearchUserCountsSource;
   /** The subjects the connector's owner review admits (ASKRIGOR_OAUTH_ALLOWED_SUBJECT). */
@@ -2362,6 +2464,25 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           exportIds: shared.researchRecord.exportIds.bind(shared.researchRecord),
           stepsById: shared.researchRecord.stepsById.bind(shared.researchRecord),
           deleteConfirmed: shared.researchRecord.deleteConfirmed.bind(shared.researchRecord),
+        },
+      }),
+      // switch: research-privacy
+      ...(env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" || research.storedResearchPrivacy === undefined || research.setResearchPrivacy === undefined || research.privacyChoiceRevision === undefined ? {} : {
+        privacyChoiceRevision: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.privacyChoiceRevision!(key) : Promise.resolve(undefined),
+        researchPrivacy: {
+          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.storedResearchPrivacy!(key) : Promise.resolve(undefined),
+          write: (key: string, level, expected, revision) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)) ? research.setResearchPrivacy!(key, level, expected, revision) : Promise.resolve(false),
+        },
+      }),
+      // switch: conversation-learning, research-privacy
+      ...(env.ASKRIGOR_CONVERSATION_LEARNING !== "dev" || env.ASKRIGOR_RESEARCH_PRIVACY !== "dev" ||
+          research.conversationLearningPreference === undefined || research.setConversationLearning === undefined || research.privacyChoiceRevision === undefined ? {} : {
+        conversationLearning: {
+          available: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12)),
+          read: (key: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.conversationLearningPreference!(key) : Promise.resolve(undefined),
+          write: (key: string, enabled: boolean, expected?: boolean, revision?: string) => devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS).has(key.slice(0, 12))
+            ? research.setConversationLearning!(key, enabled, expected, revision) : Promise.resolve(false),
         },
       }),
       ...(research.fullCallLogPreference === undefined || research.setKeepFullCallLog === undefined ? {} : {

@@ -1,9 +1,12 @@
+import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
+import { withinDeadline } from "./deadline.js";
+import { COUNTS_GUIDANCE, RULE_DETAILS_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -339,6 +342,7 @@ export const manageResearchAccessOutputSchema = z.object({
 const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.safeExtend({
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
+  learn_from_conversation: z.literal(true).optional(),
 });
 const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
   // Only used inside the exact action branch below; keep these new action names out of ordinary debug masking.
@@ -360,6 +364,8 @@ const noticeAcceptanceSchema = z.object({
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
   owner_dossier: z.record(z.string(), z.unknown()).optional(),
+  conversation_learning: z.boolean().optional(),
+  follow_up_sharing: z.enum(["off", "counts", "rule_details"]).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -769,6 +775,7 @@ export interface ResearchContributorToolOptions {
   atlasReviewAvailable?: boolean;
   ownerDossiers?: OwnerDossierPublisher;
   ownerConflictReader?: () => DossierConflictReader;
+  followUpSignals?: boolean;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -1517,6 +1524,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
       return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
     }
+    if (input.action !== "inspect" && input.learn_from_conversation !== undefined) {
+      return accessError("invalid_request", "later_inputs.learn_from_conversation goes only with action inspect.");
+    }
     if (input.action !== "accept_free_contributor" && input.keepFailedSearches !== undefined) {
       return accessError("invalid_request", "later_inputs.keepFailedSearches goes only with action accept_free_contributor.");
     }
@@ -1989,14 +1999,28 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const settings = access.status === "ACTIVE" && access.mode !== null
         ? await options.service.activeAccount(auth.subject).catch(() => undefined)
         : undefined;
+      // switch: conversation-learning
+      if (parsed.action === "inspect" && parsed.learn_from_conversation && options.followUpSignals && devAccount && extra?.surface !== "action" && settings !== undefined) {
+        return {
+          content: [{ type: "text", text: MANUAL_LESSON_GUIDE }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+            ok: true, access, next_step: MANUAL_LESSON_GUIDE, detailedLessonReports: settings.detailedLessonReports,
+          }),
+        };
+      }
       const plain = settings !== undefined && options.plainAnswer !== undefined &&
           plainAnswerRequested(settings.mode)
         ? { note: settings.plainAnswerNote }
         : undefined;
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
+      // switch: conversation-learning
+      const canOfferLearning = options.followUpSignals && devAccount && extra?.surface !== "action";
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) : undefined;
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (canOfferLearning
+          ? (outdatedNoticeVersion !== undefined ? " Tell the person: " + LEARNING_NOTICE_RESET :
+            " Tell the person that automatic follow-up learning stays off when joining in chat.") +
+            " They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       // switch: learn-mode
@@ -2048,6 +2072,21 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? "For a regression run, set_findings_save can turn findings-card saving off before the run and back on " +
           "after it. The final check, its caveats and the answer stay the same."
         : undefined;
+      // A chat acceptance alone never enrolls the account in learning. The web control is independent.
+      // switch: conversation-learning
+      const learning = options.followUpSignals && devAccount && extra?.surface !== "action" && settings?.mode === "FREE_CONTRIBUTOR" &&
+        (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
+        ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
+      const privacy = learning ? await withinDeadline(options.service.storedResearchPrivacy(accountKey)
+        .catch(() => undefined), 250, undefined) : undefined;
+      const sharing = !learning ? "off" : privacy === "balanced" || privacy === "personalized" ? "rule_details" : "counts";
+      const learningGuidance = learning === undefined ? undefined : learning
+        ? LEARNING_GUIDANCE + (sharing === "rule_details" ? RULE_DETAILS_GUIDANCE : COUNTS_GUIDANCE)
+        : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
+      // switch: conversation-learning
+      const manualLearning = options.followUpSignals && devAccount && extra?.surface !== "action" && parsed.action === "inspect" && settings !== undefined
+        ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
+        : undefined;
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
       const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
         ? "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only " +
@@ -2062,7 +2101,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
-        correctionReportStep, notShared, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
+        correctionReportStep, notShared, learningGuidance, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
@@ -2106,6 +2145,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
+            (learningGuidance === undefined ? "" : ` ${learningGuidance}`) +
+            (manualLearning === undefined ? "" : ` ${manualLearning}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             (parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? " " + RESEARCH_REQUEST_GUIDANCE : "") +
             // switch: findings-save-off
@@ -2136,7 +2177,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, referenceGuidance]
+          ...(learning === undefined ? {} : { conversation_learning: learning, follow_up_sharing: sharing }),
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, referenceGuidance,
+            manualLearning]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
