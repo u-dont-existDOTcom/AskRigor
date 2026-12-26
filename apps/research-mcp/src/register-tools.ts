@@ -2678,7 +2678,7 @@ function defineResearchOperations(
       } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
-      followUpSignals: options.followUpSignals !== undefined,
+      followUpSignals: options.followUpSignals !== undefined && options.mcpSurface !== "/mcp/gemini",
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
       ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
@@ -6317,7 +6317,16 @@ function collectResearchOperations(
         (options.atlasResearchRequests.enabled || options.atlasResearchRequests.readOnly)
         ? withLaterInputs(name, config.inputSchema, execute, { ...laterInputShape("manage_research_access"), ...requestAccountLaterInputs },
           { handler: "validates" }) : undefined;
+      // The manual guide's optional field is known only on an eligible development connector.
+      const learningInputs = name === "manage_research_access" && options.followUpSignals !== undefined &&
+        options.mcpSurface !== "/mcp/gemini" ? withLaterInputs(name, config.inputSchema, execute, {
+          ...laterInputShape("manage_research_access"), learn_from_conversation: z.literal(true).optional(),
+        }) : undefined;
       const accountInputs: ResearchOperationHandler = (input, extra) => {
+        if (learningInputs && input.action === "inspect" && !isActionCall(extra)) {
+          const key = callAccountKey(extra, options.researchContributorAccessService);
+          if (key && isDevAccount(key, devAccountKeysFromEnv())) return learningInputs.execute(input, extra);
+        }
         if (requestInputs && (input.action === "submit_research_request" || input.action === "withdraw_research_request" ||
             (input.later_inputs && typeof input.later_inputs === "object" &&
               ("atlasResearchRequest" in input.later_inputs || "researchRequestNumber" in input.later_inputs)))) {

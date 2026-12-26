@@ -341,6 +341,7 @@ export const manageResearchAccessOutputSchema = z.object({
 const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.safeExtend({
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
+  learn_from_conversation: z.literal(true).optional(),
 });
 const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
   // Only used inside the exact action branch below; keep these new action names out of ordinary debug masking.
@@ -1998,7 +1999,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? await options.service.activeAccount(auth.subject).catch(() => undefined)
         : undefined;
       // switch: conversation-learning
-      if (parsed.action === "inspect" && parsed.learn_from_conversation && options.followUpSignals && devAccount && settings !== undefined) {
+      if (parsed.action === "inspect" && parsed.learn_from_conversation && options.followUpSignals && devAccount && extra?.surface !== "action" && settings !== undefined) {
         return {
           content: [{ type: "text", text: MANUAL_LESSON_GUIDE }],
           structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
@@ -2014,7 +2015,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // the text too, for an app that shows the model a tool's text alone.
       // switch: conversation-learning
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (options.followUpSignals && devAccount
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (options.followUpSignals && devAccount && extra?.surface !== "action"
           ? " Tell the person that automatic follow-up learning stays off when joining in chat. " +
             "They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
@@ -2070,7 +2071,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : undefined;
       // A chat acceptance alone never enrolls the account in learning. The web control is independent.
       // switch: conversation-learning
-      const learning = options.followUpSignals && devAccount && settings?.mode === "FREE_CONTRIBUTOR" &&
+      const learning = options.followUpSignals && devAccount && extra?.surface !== "action" && settings?.mode === "FREE_CONTRIBUTOR" &&
         (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
         ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
       const privacy = learning ? await withinDeadline(options.service.storedResearchPrivacy(accountKey)
@@ -2080,7 +2081,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? LEARNING_GUIDANCE + (sharing === "suggestions" ? SUGGESTION_GUIDANCE : COUNTS_GUIDANCE)
         : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
       // switch: conversation-learning
-      const manualLearning = options.followUpSignals && devAccount && parsed.action === "inspect" && settings !== undefined
+      const manualLearning = options.followUpSignals && devAccount && extra?.surface !== "action" && parsed.action === "inspect" && settings !== undefined
         ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
         : undefined;
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
