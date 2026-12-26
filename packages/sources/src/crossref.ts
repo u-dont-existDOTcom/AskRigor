@@ -1,3 +1,4 @@
+import type { RegistryByline } from "./registry-byline.js";
 import { createHash } from "node:crypto";
 
 import {
@@ -115,6 +116,8 @@ export type RetractionStatus =
   | "no_retraction_record_found"
   | "unknown";
 export interface CrossrefCandidate { doi: string; title?: string; first_author?: string; year?: string; landing_url?: string; }
+const BYLINES = new WeakMap<CrossrefCandidate, RegistryByline>();
+export const crossrefRegistryByline = (candidate: CrossrefCandidate): RegistryByline | undefined => BYLINES.get(candidate);
 export interface ResolveDoiData { resolved_doi: string | null; candidates: CrossrefCandidate[]; }
 export interface RetractionEvidence { type: MarkerType; doi: string | null; date: string | null; source: string | null; raw_label: string; }
 export interface RetractionStatusData { doi: string | null; status: RetractionStatus; evidence: RetractionEvidence[]; sources_checked: ["crossref"]; }
@@ -528,7 +531,14 @@ const candidateFromMessage = (message: Message): CrossrefCandidate => {
   const firstAuthor = message.author?.[0]?.family?.trim();
   const year = publicationYear(message);
   const landingUrl = landingUrlFromResource(message.resource);
-  return { doi, ...(title === undefined ? {} : { title }), ...(firstAuthor === undefined || firstAuthor.length === 0 ? {} : { first_author: firstAuthor }), ...(year === undefined ? {} : { year }), ...(landingUrl === undefined ? {} : { landing_url: landingUrl }) };
+  const candidate = { doi, ...(title === undefined ? {} : { title }), ...(firstAuthor === undefined || firstAuthor.length === 0 ? {} : { first_author: firstAuthor }), ...(year === undefined ? {} : { year }), ...(landingUrl === undefined ? {} : { landing_url: landingUrl }) };
+  const first = message.author?.[0];
+  const family = firstAuthor || undefined;
+  const group = family === undefined && typeof first?.name === "string" && first.name.trim() !== "";
+  BYLINES.set(candidate, { ...(group ? { group: true as const } : family === undefined ? {} : { family }),
+    ...((group || family !== undefined) ? { more: message.author!.length > 1 } : {}),
+    ...(year === undefined ? {} : { year }) });
+  return candidate;
 };
 
 const landingUrlFromResource = (resource: unknown): string | undefined => {
