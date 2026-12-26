@@ -3283,7 +3283,7 @@ function defineResearchOperations(
       const { ordinary: senseInput, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
       // switch: context-and-seller-trial
-      const contextSeller = researcher !== undefined && extra?.surface !== "action" &&
+      const contextSeller = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", researcher.accountKey,
           isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) ? splitContextAndSeller(senseInput) : undefined;
       const input = contextSeller?.ordinary ?? senseInput;
@@ -4268,7 +4268,7 @@ function researchSwitchModes(): ResearchSwitchModes {
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration, context-and-seller-trial
   return ((name !== "sameDepth" && name !== "contextAndSeller") || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }
@@ -4278,6 +4278,7 @@ async function contextAndSellerForCall(options: RegisterToolsOptions, extra: Res
   if (contextAndSellerModeFromEnv() !== "trial" || extra?.surface === "action" ||
       options.mcpSurface === GEMINI_RUN_ROUTE) return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  // switch: context-and-seller-trial
   if (accountKey === undefined || !switchHoldsFor(options, "contextAndSeller", accountKey,
       isDevAccount(accountKey, devAccountKeysFromEnv()))) return false;
   return (await researchUseAccount(extra, options.researchContributorAccessService)) !== undefined;

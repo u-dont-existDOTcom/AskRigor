@@ -33,7 +33,7 @@ export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): bo
 
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration, context-and-seller-trial
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 
@@ -194,7 +194,7 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
     : (name !== "geminiFinalCheck" || modes[name] === "trial") &&
       (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration, context-and-seller-trial
     const on = switchHolds(modes[name] ?? "off", true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -228,7 +228,7 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
   const { sameDepth, geminiFinalCheck, tableFacts, contextAndSeller, ...switches } =
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration, context-and-seller-trial
     eachSwitch((name) => switchHolds(modes[name] ?? "off", true, window?.[name] === true));
   return {
     ...switches,

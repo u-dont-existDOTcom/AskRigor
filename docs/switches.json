@@ -139,6 +139,30 @@
       ]
     },
     {
+      "id": "context-and-seller-trial",
+      "setting": "ASKRIGOR_CONTEXT_AND_SELLER_TRIAL",
+      "modes": [
+        "off",
+        "trial"
+      ],
+      "who": "dev",
+      "gates": "Risk and benefit comparisons and named health-product seller regulator-record checks, by the person's own AI, while the account's trial window is open.",
+      "owner_answer": "Owner answers 427a and 428b, 27 Nov 2026 (docs/design-decisions/research.md#context-and-seller-trial)",
+      "since": null,
+      "finished": "no",
+      "paid": "no additional call",
+      "next_step": "Measure the paired questions on the owner's AI plan before any release question.",
+      "next_step_due": null,
+      "note": "Draft only, default off. Trial is the only enabled mode; independently scoped to an active development account in its current test window, not Actions or Gemini.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_CONTEXT_AND_SELLER_TRIAL",
+        "apps/research-mcp/src/register-tools.ts#contextAndSellerForCall",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/context-and-seller-trial.ts#contextAndSellerLimits"
+      ]
+    },
+    {
       "id": "health-declaration",
       "setting": "ASKRIGOR_HEALTH_DECLARATION",
       "modes": [

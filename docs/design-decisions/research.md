@@ -1,5 +1,13 @@
 ## Research and sources
 
+<a id="context-and-seller-trial"></a>
+
+**Put the size of a health risk or benefit in context; check named health-product sellers' official record before pointing someone to them.**
+
+The two rules accepted 27 November 2026 (427a and 428b) are preserved as exact XML blocks from the earlier drafts. The caller's own AI searches, reads, and judges applicability in any language. One bounded comparison search is attached beside the first menu when the AI declares it applicable; use its result on replans. It never limits other required research. The seller's legal company, aliases, manufacturer where known, and regulator/product text are searched by the caller. An empty search is not clearance. No new paid call, lookup, blacklist, migration or blocking check.
+
+Draft only: the canonical public HRP remains 20.6.59 on the pinned line; 20.6.61 is reserved if the rules later enter canonical HRP. The existing account-specific test window and default-off trial-only mode deliver the full supplemental text via the existing HRP loading operation on supported MCP surfaces. The supplemental result is deliberately not a canonical page or core receipt. No public catalog change. Final-check declarations are separated from ordinary evaluation; missing context or an incomplete seller declaration is a limit, not a step. The check tests only reported shape and copied displayed text, not factual accuracy or whether every applicable seller or comparison was declared. The earlier drafts remain untouched. Measurement and release require a later decision. Details: docs/superpowers/plans/2026-12-26-context-and-seller-up-to-date.md.
+
 <a id="findings-card-figure-meaning"></a>
 
 **Keep the meaning of a figure in the findings card.**
