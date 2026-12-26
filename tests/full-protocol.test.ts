@@ -39,7 +39,7 @@ const TRIAL = { claimAccounting: false, hrpCore: false, indirectEvidence: false,
 const PLAN_TARGET = "Whether a synthetic example has enough supporting evidence to verify its conclusion";
 const accessSentence = "AskRigor research access is active in free contributor mode.";
 // W55 point 4 (owner answer 493): the first results also give the bracket's form, after what each source added.
-const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, do your best to fix everything AskRigor's checks ask you to fix. Until the check passes or stops, run it again after each correction, or after new evidence that could settle an open problem. When it stops, or no useful repair or evidence step remains, give only the part the research supports, as the check's result says to present it, and say what you could not verify. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, do your best to fix everything AskRigor's checks ask you to fix, without inventing evidence. Recheck an open final check after a correction or new evidence that could settle an open problem, not just to repeat it. When no useful repair or evidence step remains, or the check stops, give only the part the research supports, as the check's result says to present it, and say what you could not verify. Follow the passing or stopped result's own instructions. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
   "In the answer's language, say how each source was read in parentheses right after its name or citation, at " +
   "its first use as evidence (in its row in a table, in a short phrase when speaking): all of it; part of it, " +
   "saying which part; only a summary of it or a search result, saying which; or not read for this answer. Name " +
@@ -271,7 +271,7 @@ describe("the full-protocol inspect line", () => {
 
 it("pins the complete Gemini message", () => {
   expect(FULL_PROTOCOL_GEMINI).toBe(
-    `AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this conversation does not hold yet, index first. Load each further section the question needs before the step that uses it (HRP ProtocolExecutionAndComplianceGate), and only those. ` +
+    `AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent action first. If the final check has stopped or is the turn’s last check, follow that result now; the remaining research instructions are for work before that point. Otherwise, call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this conversation does not hold yet, index first. Load each further section the question needs before the step that uses it (HRP ProtocolExecutionAndComplianceGate), and only those. ` +
       expectedResearchDepthGuidance,
   );
 });

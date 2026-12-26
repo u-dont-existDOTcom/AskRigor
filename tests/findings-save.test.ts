@@ -955,7 +955,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(text(first)).toContain(`\n${CLOSING_QUESTIONS_GUIDANCE}\n`);
     expect(text(first)).toContain(` ${restore} For a later question, register its plain answer before researching it.\n`);
     expect(text(first)).toContain(`\n${FIRST_PASS_GUIDANCE}\n`);
-    expect(text(first)).toMatch(/\nThis was round 1 of 10 in this turn\. Pass this as round_token in this turn's next finalize_research call: cr2~\S+$/u);
+    expect(text(first)).toMatch(/\nThis was round 1 of 10 in this turn\. If this result calls for another check, pass this as round_token: cr2~\S+$/u);
 
     // The same turn, the check passing again, and a new concern from the judge.
     const again = await tool(doubting("Its claim names no group of people."))(

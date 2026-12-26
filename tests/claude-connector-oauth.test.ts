@@ -178,7 +178,7 @@ describe("Claude custom-connector surface", () => {
     expect(other.contents[0]?.text).toContain("What did AskRigor read?");
   });
 
-  it("keeps the original round-token instruction after a failed check on /mcp/claude", async () => {
+  it("describes the conditional round token without the main-address repair paragraph on /mcp/claude", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-claude-final-check-secret");
     const { access, base, sign } = await start({ claude: true });
     const subject = "auth0|claude-check-fixture";
@@ -202,12 +202,11 @@ describe("Claude custom-connector surface", () => {
       next_steps: expect.arrayContaining([expect.stringContaining(`Key source ${doi} has no receipt`)]),
     });
     const text = (result.content as Array<{ text?: string }>).map(({ text }) => text ?? "").join("\n");
-    expect(text).toContain("This was round 1 of 10 in this turn. Pass this as round_token in this turn's next " +
-      `finalize_research call: ${result.structuredContent?.round_token}`);
+    expect(text).toContain("This was round 1 of 10 in this turn. If a correction or new evidence warrants another check this turn, " +
+      `pass this as round_token: ${result.structuredContent?.round_token}`);
     expect(text).not.toContain("Do your best to fix each listed problem");
     expect(text).not.toContain("Recheck after a correction or new evidence");
     expect(text).not.toContain("give the best supported partial answer now");
-    expect(text).not.toContain("If a correction or new evidence warrants another check");
   });
 
   it("allows owner case review for the owner subject only", async () => {

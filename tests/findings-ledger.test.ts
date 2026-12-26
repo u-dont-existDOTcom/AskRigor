@@ -1125,7 +1125,7 @@ describe("through the MCP tool", () => {
       };
       const first = await call(fixture());
       expect(first.output.check_findings!.ledger).toBe("new");
-      expect(first.text).toContain(`Pass this as later_inputs.findings_ledger in this research's next finalize_research call: ${first.output.findings_ledger}`);
+      expect(first.text).toContain(`If you check this research again, pass this as later_inputs.findings_ledger in the call: ${first.output.findings_ledger}`);
       const id = warningFinding(first.output)!.id;
       expect(first.text).toContain(`- ${id} (note; open): `);
       // The same chat, carrying its state but not the ledger (Fable's check of 17 Nov 2026: another chat, carrying none

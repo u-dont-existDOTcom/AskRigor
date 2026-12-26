@@ -310,6 +310,6 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     notes: { sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
       failed_routes: failed, externally_supplied_full_text: receipts.some(({ fullText }) => fullText?.external === true) },
     instruction: passed ? "Send the checked draft and relay the check line. Disclose material limits in the answer."
-      : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
+      : "Do your best to fix each problem with the evidence available, without inventing evidence or making a correction the evidence contradicts. Check the revised draft after a correction or new evidence, not just to repeat the check. If no useful repair or evidence step remains, give the supported part, state what you could not verify and relay the failure line.",
   });
 }
