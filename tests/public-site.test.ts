@@ -162,6 +162,21 @@ describe("AskRigor public site", () => {
     expect(support).toContain("Leave out names, health details and private links.");
   });
 
+  it("makes the historical comparison and incomplete final check explicit at both timings", async () => {
+    const example = await pageHtml("site/compare/free-chatgpt/index.html");
+    const hero = example.match(/<section class="hero">([\s\S]*?)<\/section>/u)?.[1] ?? "";
+    expect(hero).toContain("Better health information shouldn't depend on what you pay.");
+    expect(hero).toContain("5 November 2026");
+    expect(hero).toContain("Today, free ChatGPT can't add AskRigor; it needs the app listing. Some paid plans can in developer mode.");
+    expect(hero).toContain("ChatGPT's usage limits still apply; some plans use credits.");
+    expect(hero).toContain('<p class="time">Seconds</p>');
+    expect(hero).toContain('<p class="time">5 min 50 s</p>');
+    expect(hero).toContain("Preliminary: AskRigor's final check hadn't finished.");
+    expect(example).toContain("<span>Worked for 5 min 50 s</span><span>Final check hadn't finished</span>");
+    expect(example).not.toContain("checks its answer before you see it");
+    expect(example).toContain("<b>To be fair:</b>");
+  });
+
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
     const howTo = await pageHtml("site/how-to-research/index.html");
