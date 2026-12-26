@@ -115,7 +115,7 @@ it("W145: a passing first-pass wire keeps an existing community gap, repair note
     { id: retry, answer_marker: "Retry paper", status: "lead_only", funding: "lesser_tie", read_depth: "partial_text" });
   input.answer_draft += `\n\n[Unopened paper](https://doi.org/${unopened}) and [Retry paper](https://doi.org/${retry}) remain leads, not audited evidence.`;
   const syntheticPrivate = "Invented private name Rowan Example and an invented personal report";
-  const longPrivate = syntheticPrivate + " " + "private example ".repeat(9);
+  const longPrivate = syntheticPrivate + " " + "private example ".repeat(7);
   const leads = [
     { direction: "community" as const, topic: "Unreached Example Forum", why: "Could alter the account of reports." },
     { direction: "studies" as const, topic: "Unopened paper", why: "Could overturn the comparison." },

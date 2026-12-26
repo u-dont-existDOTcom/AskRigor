@@ -1,0 +1,43 @@
+name: W145 temporary hosted size comparison
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: w145-size-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  size:
+    if: github.event.pull_request.head.ref == 'gpt/f17-w145-first-pass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact W145 head
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Check out exact pre-W145 baseline
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: b0d47dd55df922aaaec0854c33e7b5240aeb1065
+          path: baseline
+          persist-credentials: false
+      - name: Set up exact Node runtime
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: candidate/.nvmrc
+      - name: Compare identical offline fixture before and after
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp candidate/tests/w145-first-pass-size.test.ts baseline/tests/w145-first-pass-size.test.ts
+          cd baseline
+          git rev-parse HEAD
+          npm ci
+          ASKRIGOR_W145_BASELINE=1 npm run test:run -- tests/w145-first-pass-size.test.ts
+          cd ../candidate
+          git rev-parse HEAD
+          npm ci
+          npm run test:run -- tests/w145-first-pass-size.test.ts
