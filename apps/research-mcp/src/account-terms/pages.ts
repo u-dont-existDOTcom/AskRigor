@@ -107,7 +107,8 @@ const ACTION = /^\/[A-Za-z0-9_-]{1,64}(?:\/[A-Za-z0-9_-]{1,64}){0,5}$/u;
 /**
  * The free-use notice's page wherever AskRigor shows it while a person signs in: the current notice, word for word, one
  * sentence per paragraph, the Terms and Privacy links, the failed-search opt-in and the two buttons. They post to
- * `action` (a path on this server) with the step's own fields and the notice version shown. lead and after: the step's own plain
+ * `action` (a path on this server) with the step's own fields and the notice version shown. Optional app setup guidance
+ * precedes the notice; lead and after are the step's own plain
  * sentences, above the notice and below the buttons (Gemini's sign-in says why it shows the notice there, and what
  * Decline does). Every value is escaped; a field's name, the action and the version are checked first.
  */
@@ -116,6 +117,7 @@ export function freeUseNoticePage(input: {
   fields: readonly NoticeFormField[];
   noticeVersion: string;
   changed?: boolean;
+  appSetupIntro?: { label: string; text: string };
   lead?: string;
   after?: string;
 }): string {
@@ -127,8 +129,11 @@ export function freeUseNoticePage(input: {
   const notice = RESEARCH_USE_NOTICE_SENTENCES.map((sentence) => `<p>${escapeHtml(sentence)}</p>`).join("\n");
   const fields = input.fields.map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}">\n`)
     .join("");
+  const appSetupIntro = input.appSetupIntro === undefined ? "" :
+    `<p><strong>${escapeHtml(input.appSetupIntro.label)}</strong> ${escapeHtml(input.appSetupIntro.text)} ` +
+    `<a href="${SITE}/add" target="_blank" rel="noopener noreferrer">askrigor.com/add</a></p>\n`;
   return page("AskRigor's free-use notice", `<h1>AskRigor's free-use notice</h1>
-${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
+${appSetupIntro}${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
 <form method="post" action="${input.action}">

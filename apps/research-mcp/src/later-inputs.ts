@@ -1,3 +1,4 @@
+import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -44,6 +45,7 @@ import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
+import { documentaryEvidenceSchema } from "./documentary-evidence.js";
 import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
   SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
@@ -330,6 +332,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "limited (with reason, a few words), unresolved, or not_addressed. AskRigor checks the ids against this " +
         "call's extraction receipts; a claim with no status or not_addressed is a note, and the answer then calls " +
         "itself partial."),
+    documentary_evidence: documentaryEvidenceSchema.optional().describe(
+      "For any affirmative financial relationship claim, declare the source's kind, scope, link and exact words; " +
+      "copy the visible answer quote and its relationship word or phrase, then declare the kind and scope that " +
+      "word asserts (not a relationship the answer denies). AskRigor checks these declarations and visible wording " +
+      "exactly, not the meaning or authenticity of the source. Notes only."),
     // The free Claude test of 5 Nov 2026: a test run's cards are never saved. It can only turn saving off.
     findings_save: findingsSaveMarkerSchema
       .describe("off: save no findings card from this call, whatever the account's setting, as a test run does. It " +
@@ -482,6 +489,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With register_plain_answer, when inspect asks for it: the person's own words about this question, " +
         "word for word and in order: their question, and after it any answer they gave to a question of yours " +
         "about it; as one text, or as a list with one message each."),
+    answerPreferences: answerPreferencesPatchSchema.optional(),
+    preferencesConfirmation: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     researchSteering: researchSteeringInputSchema.optional()
       .describe("With set_research_steering, when the person asks: style, checkBackMinutes and adjustmentDetail, any " +
         "of them."),
@@ -881,7 +890,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

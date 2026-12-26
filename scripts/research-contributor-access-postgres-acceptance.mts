@@ -209,6 +209,35 @@ async function verify(
     assert(migrationRows.rowCount === 1, "MIGRATION_0009_NOT_APPLIED");
     checks.push("migration_0009_applied");
 
+    // A newly signed-in account need not have a research-use row to save preferences.
+    const prefKey = service.accountKeyForSubject("auth0|synthetic-W109-pre-enrollment");
+    const prefOther = service.accountKeyForSubject("auth0|synthetic-W109-other");
+    const defaults = {terms:"plain",length:"standard",layout:"automatic",subjects:{}} as const;
+    const saved = await service.saveAnswerPreferences(prefKey,null,{...defaults,length:"concise",subjects:{statistics:["median"]}});
+    assert(saved !== null, "W109_PREFS_SAVE_FAILED");
+    assert(isDeepStrictEqual(await service.readAnswerPreferences(prefKey),saved), "W109_PREFS_READBACK_FAILED");
+    assert(await service.readAnswerPreferences(prefOther) === null, "W109_PREFS_CROSS_ACCOUNT");
+    for (const choices of [{...defaults,subjects:{statistics:"median"}},{...defaults,subjects:{statistics:["private words"]}},
+      {...defaults,privateText:"forbidden"},{...defaults,terms:null}]) {
+      let refused=false;
+      try {
+        await restricted.query(`INSERT INTO ${SCHEMA}.account_preferences (account_key,revision,choices) VALUES($1,$2,$3::jsonb)`,
+          [prefOther,"11111111-1111-4111-8111-111111111111",JSON.stringify(choices)]);
+      } catch (error) { refused=(error as {code?:string}).code==="23514"; }
+      assert(refused,"W109_PREFS_DB_VALIDATION");
+    }
+    assert(await service.saveAnswerPreferences(prefKey,null,defaults) === null, "W109_PREFS_STALE_INSERT");
+    assert((await service.inspectByAccountKey(prefKey)).status === "UNENROLLED", "W109_PREFS_ENROLLED_ACCOUNT");
+    await expectPermissionDenied(() => reviewRestricted.query(`SELECT * FROM ${SCHEMA}.account_preferences`));
+    for (const role of ["public","askrigor_reader","askrigor_research_review"]) {
+      assert((await admin.query("SELECT has_table_privilege($1,$2,'SELECT') AS allowed",[role,`${SCHEMA}.account_preferences`])).rows[0]?.allowed === false,
+        "W109_PREFS_ROLE_LEAK:"+role);
+    }
+    assert(!await service.clearAnswerPreferences(prefKey,"11111111-1111-4111-8111-111111111111"), "W109_PREFS_STALE_CLEAR");
+    assert(await service.clearAnswerPreferences(prefKey,saved!.revision), "W109_PREFS_CLEAR_FAILED");
+    assert(await service.readAnswerPreferences(prefKey) === null, "W109_PREFS_CLEAR_READBACK");
+    checks.push("account_preferences_private_pre_enrollment_compare_and_clear");
+
     const canonicalBefore = await canonicalCounts(admin);
     const freeView = await service.acceptFreeContributor(FREE_SUBJECT, {
       noticeVersion: RESEARCH_USE_NOTICE_VERSION,
@@ -218,6 +247,13 @@ async function verify(
       paidPrivateAlternativeAcknowledged: true,
     });
     assert(freeView.mode === "FREE_CONTRIBUTOR", "FREE_MODE_NOT_ACTIVE");
+    const w109FreeKey = service.accountKeyForSubject(FREE_SUBJECT);
+    assert(await service.setCheckBackMinutesByKey(w109FreeKey,10,11), "W109_CHECK_BACK_WRITE_FAILED");
+    assert((await service.activeAccountByKey(w109FreeKey)).steering.checkBackMinutes === 11, "W109_CHECK_BACK_READ_FAILED");
+    assert(!await service.setCheckBackMinutesByKey(w109FreeKey,10,12), "W109_CHECK_BACK_STALE");
+    assert(await service.setCheckBackMinutesByKey(w109FreeKey,11,10), "W109_CHECK_BACK_RESTORE");
+    checks.push("account_preferences_check_back_preserves_existing_control");
+
 
     const frontier = researchFrontierFixture("research-access-postgres");
     const partialPass = frontier.frontier.passes[0]!;
@@ -5903,7 +5939,8 @@ export async function verifyAtlasParticipation(context: {
         "expire_research_full_call_log", "valid_research_sign_in_facts",
         "append_research_record", "set_research_record_preference", "note_research_record_failure", "list_research_record",
         "read_research_record_steps", "delete_research_record",
-        ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS].sort().join(),
+        ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS,
+        "read_atlas_research_requests", "write_atlas_research_request"].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,
     );
     const migration0022Functions: readonly string[] = [...ATLAS_PARTICIPATION_FUNCTIONS, ...ATLAS_MODERATION_FUNCTIONS,
@@ -7368,7 +7405,9 @@ export async function verifyAtlasStorage(context: {
           ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
           ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS,
           ...CONTRIBUTION_REVIEW_FUNCTIONS, ...HELD_REVIEW_FUNCTIONS, ...DOSSIER_REVIEW_FUNCTIONS,
-          ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...DOSSIER_PUBLICATION_REVIEW_FUNCTIONS].sort().join(),
+          ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...DOSSIER_PUBLICATION_REVIEW_FUNCTIONS,
+          "moderate_atlas_research_request", "moderate_atlas_research_request_progress",
+          "pending_atlas_research_requests", "approve_atlas_research_request"].sort().join(),
       `ATLAS_REVIEW_ROLE_FUNCTIONS_MISMATCH ${executable.rows.map(({ proname }) => proname).join()}`,
     );
     const now = tick();

@@ -39,6 +39,12 @@ export const NOTICE_STEP_LEAD = "Google Gemini can't show this notice in its cha
 export const NOTICE_STEP_AFTER = "Either answer goes on to that choice. If you decline, nothing is recorded, and " +
   "AskRigor's research tools won't run for this account until the notice is accepted or paid private access is active.";
 
+const APP_SETUP_INTRO = {
+  label: "Before you start:",
+  text: "in Gemini, AskRigor runs with fewer of its tools, so its research may be less thorough here than in ChatGPT " +
+    "or Claude. To see how to add AskRigor in those apps too:",
+};
+
 /**
  * The free-use notice for an account whose yes doesn't cover the current notice (owner answer 419a), after the person
  * signed in and before the consent step: AskRigor's terms page's own notice and buttons (account-terms/pages.ts), posting
@@ -52,6 +58,7 @@ export function noticeStepPage(input: { uid: string; formToken: string; noticeVe
     fields: [["form_token", input.formToken]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
+    appSetupIntro: APP_SETUP_INTRO,
     lead: NOTICE_STEP_LEAD,
     after: NOTICE_STEP_AFTER,
   });

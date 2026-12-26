@@ -1,3 +1,6 @@
+import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
+import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -11,6 +14,8 @@ import {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   ADJUSTMENT_DETAILS,
+  DEFAULT_ANSWER_PREFERENCES,
+  type AnswerPreferences,
   CONTRIBUTION_PROBLEM_LIMITS,
   CONTRIBUTION_PROBLEM_RULES,
   NOTICE_ACCEPTED_BY,
@@ -239,6 +244,8 @@ export const manageResearchAccessInputSchema = z.object({
     "take_down_report",
     // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
     "set_research_steering",
+    "prepare_answer_preferences",
+    "confirm_answer_preferences",
     "plan_research",
     "list_calls",
     // The owner, 14 Nov 2026 (runtime only): one of the owner's pointers, by the id a registration's result lists.
@@ -333,6 +340,11 @@ const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.s
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
 });
+const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
+  // Only used inside the exact action branch below; keep these new action names out of ordinary debug masking.
+  action: z.string(),
+  ...requestAccountLaterInputs,
+});
 
 /**
  * An active free account's yes, as inspect returns it at runtime (the owner, 6 November 2026; owner answer 189a keeps the
@@ -389,6 +401,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   sharedAnswerDeleted: z.boolean().optional(),
   // Owner answer 229a: the report sent to the Atlas, or taken down.
   atlasReport: atlasReportResultSchema.optional(),
+  researchRequest: z.object({id:z.string(), page:z.string().nullable(), duplicate:z.boolean().optional()}).optional(),
   // The owner's report of 6 Nov 2026 (runtime only, owner answer 189a): inspect's next step for an account whose research
   // waits on the free-use notice; since 11 Nov, register_plain_answer's and plan_research's too, for an app that hands its
   // model only the structured content.
@@ -789,6 +802,7 @@ export interface ResearchContributorToolOptions {
   sharedAnswers?: SharedAnswers & { versions: () => Promise<SharedAnswerVersions> };
   /** People's reports to the Atlas (owner answer 229a); undefined while the Atlas takes none. */
   atlasReports?: AtlasReportDoor;
+  atlasResearchRequests?: AtlasResearchRequestDoor;
   /** The secret plan_research keys its menu digest with (the review of 12 Nov 2026); undefined: no digest. */
   menuDigestSecret?: () => string | undefined;
   /** AskRigor's own planning call (owner answer 298b), for dev accounts; undefined or not enabled: every account plans as before. */
@@ -1278,7 +1292,15 @@ export function createManageResearchAccessHandler(
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
     const plain = options.plainGuidance?.(extra) === true;
-    return withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    const result = withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    if (options.service === undefined || input.action !== "inspect" || result.isError === true || result.structuredContent?.steering === undefined) return result;
+    const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
+    if ("error" in auth) return result;
+    const key = options.service.accountKeyForSubject(auth.subject);
+    // switch: account-preferences
+    if (!accountPreferencesEnabled(key)) return result;
+    const saved = await options.service.readAnswerPreferences(key).catch(() => null);
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null, true));
   };
 }
 
@@ -1419,6 +1441,16 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
 }
 
 function manageResearchAccess(options: ResearchContributorToolOptions) {
+  // A proposal is not a write. Short-lived, one-use, account-bound, with the exact proposed revision and patch.
+  // A process restart or a request routed to another process can only refuse, never apply an unconfirmed edit.
+  const pendingPreferences = new Map<string,{key:string;revision:string|null;choices:AnswerPreferences;expires:number}>();
+  const labels = {
+    terms: {plain:"Plain words",more:"More explanation"},
+    length: {concise:"Concise",standard:"Standard",detailed:"Detailed"},
+    layout: {automatic:"Automatic",paragraphs:"Prefer paragraphs",bullets:"Prefer bullets"},
+  } as const;
+  const summary = (v:AnswerPreferences)=>[labels.terms[v.terms],labels.length[v.length],labels.layout[v.layout]].join("; ");
+  const editResult = (text:string):CallToolResult=>({content:[{type:"text",text}],structuredContent:{ok:true}});
   return async (
     input: Record<string, unknown>,
     extra: ResearchOperationExtra | undefined,
@@ -1426,6 +1458,42 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
   ): Promise<CallToolResult> => {
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
     if ("error" in auth) return auth.error;
+    if ((input.action === "prepare_answer_preferences") !== (input.answerPreferences !== undefined) ||
+        (input.action === "confirm_answer_preferences") !== (input.preferencesConfirmation !== undefined)) {
+      return accessError("invalid_request","Use later_inputs.answerPreferences only with prepare_answer_preferences, and later_inputs.preferencesConfirmation only with confirm_answer_preferences.");
+    }
+    if ((input.action === "prepare_answer_preferences" || input.action === "confirm_answer_preferences") &&
+        Object.keys(input).some(k=>!["action","answerPreferences","preferencesConfirmation","tool_list_version"].includes(k))) {
+      return accessError("invalid_request","Give only the proposed preference choices or the confirmation for this action.");
+    }
+    const requests = options.atlasResearchRequests;
+    if (requests && (requests.enabled || requests.readOnly)) {
+      const submitting = input.action === "submit_research_request";
+      const withdrawing = input.action === "withdraw_research_request";
+      if (submitting || withdrawing || input.atlasResearchRequest !== undefined || input.researchRequestNumber !== undefined) {
+        const parsed = manageResearchAccessWithRequests.safeParse(input);
+        if (!parsed.success || submitting !== (input.atlasResearchRequest !== undefined) ||
+            withdrawing !== (input.researchRequestNumber !== undefined) ||
+            Object.keys(input).some(k => !["action","atlasResearchRequest","researchRequestNumber","tool_list_version"].includes(k))) {
+          return accessError("invalid_request", "Send the exact research proposal only after the person agrees, or name your own request to withdraw.");
+        }
+        if (!options.service || (submitting && !requests.enabled)) return accessError("sharing_unavailable", "Research requests are closed. Nothing was sent.");
+        try {
+          if (submitting) await options.service.activeAccount(auth.subject);
+          const result = submitting
+            ? await submitResearchRequest(requests, auth.subject, options.service.accountKeyForSubject(auth.subject), parsed.data.atlasResearchRequest!)
+            : await requests.store.write(requests.participantKeyFor(auth.subject), "withdraw", parsed.data.researchRequestNumber!);
+          if (!result.ok) return accessError("share_refused", "Nothing changed. A proposal needs a current checked question, the exact copy and the person's clear yes. Only your own request can be withdrawn.");
+          const id = submitting ? result.id! : parsed.data.researchRequestNumber!;
+          const page = submitting ? requests.publicOrigin + "/atlas/research-requests/" + id : null;
+          return { content: [{ type: "text", text: submitting
+            ? (result.duplicate ? "This question is already listed or waiting for review: " : "Sent privately for reading before publication: ") + page +
+                ". It is an idea for independent researchers, not research funded or carried out by AskRigor. You can withdraw your own proposal on its page."
+            : id + " was withdrawn." }],
+            structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ok:true,researchRequest:{id,page,duplicate:result.duplicate}}) };
+        } catch { return accessError("share_refused", "Research requests are unavailable. Nothing was sent or withdrawn."); }
+      }
+    }
     // Owner answer 482c: the health-and-safety declaration goes with the registration alone, whatever the switch says.
     if (input.health_question !== undefined && input.action !== "register_plain_answer") {
       return accessError("invalid_request", HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
@@ -1723,6 +1791,33 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
           health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
       }
+      if (parsed.action === "prepare_answer_preferences" || parsed.action === "confirm_answer_preferences") {
+        const key = options.service.accountKeyForSubject(auth.subject);
+        // switch: account-preferences
+        if (!accountPreferencesEnabled(key)) return accessError("dev_account_required","Answer preferences are unavailable for this account.");
+        await options.service.activeAccount(auth.subject);
+        const now = Date.now();
+        for (const [code,pending] of pendingPreferences) if (pending.expires <= now) pendingPreferences.delete(code);
+        if (parsed.action === "prepare_answer_preferences") {
+          const current = await options.service.readAnswerPreferences(key);
+          const before = current?.choices ?? DEFAULT_ANSWER_PREFERENCES;
+          const choices = {...before,...parsed.answerPreferences!};
+          if (summary(before) === summary(choices)) return editResult("Your answer preferences already have these choices: "+summary(before)+". No change was saved.");
+          if (pendingPreferences.size >= 512) return accessError("invalid_request","Too many pending preference changes. Try again later or use your Preferences page.");
+          const code = randomBytes(16).toString("hex");
+          pendingPreferences.set(code,{key,revision:current?.revision??null,choices,expires:now+10*60_000});
+          return editResult("Proposed change for future answers. Before: "+summary(before)+". After: "+summary(choices)+
+            ". Subjects and check-back time stay unchanged. Nothing has been saved. Show the person the change and ask them to confirm. Only if they agree, call manage_research_access with action confirm_answer_preferences and later_inputs: {\"preferencesConfirmation\":\""+code+"\"}. This confirmation lasts 10 minutes.");
+        }
+        const code = parsed.preferencesConfirmation!, pending = pendingPreferences.get(code);
+        if (!pending || pending.key!==key) return accessError("invalid_request","There is no current confirmation for this account. Nothing was saved. Prepare the change again.");
+        pendingPreferences.delete(code);
+        const saved = await options.service.saveAnswerPreferences(key,pending.revision,pending.choices);
+        if (!saved) return accessError("invalid_request","Your preferences changed after the proposal. Nothing was overwritten. Review the current choices and prepare the change again.");
+        const readback = await options.service.readAnswerPreferences(key);
+        if (readback?.revision!==saved.revision) return accessError("invalid_request","AskRigor could not confirm the saved choices. Review your Preferences page.");
+        return editResult("Your answer preferences are saved: "+summary(readback.choices)+". Subjects and check-back time were not changed.");
+      }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
         // ASKRIGOR_OWN_AI_PLANNER dev has the account's own AI plan (its planning request then carries the choices). A test
@@ -1967,7 +2062,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
-        correctionReportStep, notShared].filter(Boolean).join(" ");
+        correctionReportStep, notShared, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
@@ -2012,6 +2107,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
+            (parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? " " + RESEARCH_REQUEST_GUIDANCE : "") +
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +

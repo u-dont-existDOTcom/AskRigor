@@ -31,6 +31,8 @@ Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
 
+*Addition, 26 Dec 2026 (port of #629):* The Add page and Gemini's sign-in explain that its tool set is smaller than ChatGPT's or Claude's, so research may be less thorough. This is supported by the current catalog and frozen tool lists. The sign-in guidance precedes, and does not change, the shared free-use notice. Historical limits and comparative search performance are not asserted without current evidence.
+
 <a id="chatgpt-guide-permissions"></a>
 
 **The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
@@ -66,3 +68,7 @@ Decided: 5 Nov 2026 (the owner); comments open with the Atlas, email until then.
 **Site and Atlas pages run no scripts and no inline styles, under a strict content security policy.**\
 Why: not recorded.\
 Decided: by 25 Oct 2026 (the Atlas pages' security headers); topic maps drawn without scripts, 26 Oct (183b).
+
+<a id="account-preferences"></a>
+
+**Account preferences (owner answer 474 and W109, 26 December 2026).** One site editor first, common chat edits later. Plain words or more explanation; concise/standard/detailed; automatic/paragraphs/bullets; eight fixed subjects with five ordered example terms each, none ticked initially. Send both known and unknown examples, and let the AI judge other terms by their difficulty; a term the decision hangs on still gets a few words unless ticked. No dated expiry, no grade. Nothing saved or all defaults is exactly the existing result. The existing check-back number is its own form. No setting changes research obligations, checks, material limits, harms, money or safety. Leave folded notes and the quick-answer switch unchanged. Off until the owner enables `ASKRIGOR_ACCOUNT_PREFERENCES=dev`; trial only. A saved choice may be cleared even when inactive or off. No new published tool fields.

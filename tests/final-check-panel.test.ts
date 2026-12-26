@@ -1412,7 +1412,10 @@ describe("evidence explorer switch and text fallback", () => {
       { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
     ]);
     if (declared.success && declared.data[0]?.funding === "no_stake_found") {
-      ({ FUNDING_DECLARATION_GUIDANCE: baseFundingGuidance } = await import(/* @vite-ignore */ join(source, "study-funding.ts")));
+      // A base such as accepted #833 already has the full funding input guidance, not just
+      // the earlier declaration prefix. Normalize both wires to the actual base version.
+      const baseFunding = await import(/* @vite-ignore */ join(source, "study-funding.ts"));
+      baseFundingGuidance = baseFunding.FUNDING_INPUT_GUIDANCE ?? baseFunding.FUNDING_DECLARATION_GUIDANCE;
     }
   });
   afterAll(() => {

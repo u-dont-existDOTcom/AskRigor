@@ -188,7 +188,11 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     expect(isNoticePage(page.html)).toBe(true);
     expect(isConsentPage(page.html)).toBe(false);
     // Why it is shown here, then the notice every AI app is given, one sentence per paragraph, and nothing added to it.
-    expect(page.html).toContain(`<h1>AskRigor's free-use notice</h1>\n<p class="lead">${escaped(NOTICE_STEP_LEAD)}</p>\n`);
+    expect(page.html).toContain("<h1>AskRigor's free-use notice</h1>\n" +
+      "<p><strong>Before you start:</strong> in Gemini, AskRigor runs with fewer of its tools, so its research may " +
+      "be less thorough here than in ChatGPT or Claude. To see how to add AskRigor in those apps too: " +
+      '<a href="https://askrigor.com/add" target="_blank" rel="noopener noreferrer">askrigor.com/add</a></p>\n' +
+      `<p class="lead">${escaped(NOTICE_STEP_LEAD)}</p>\n`);
     const notice = page.html.slice(page.html.indexOf('<p class="lead">'), page.html.indexOf('<p class="links">'));
     const sentences = [...notice.matchAll(/<p>([^<]*)<\/p>/gu)].map(([, sentence]) => unescape(sentence!));
     expect(sentences.join(" ")).toBe(RESEARCH_USE_NOTICE);

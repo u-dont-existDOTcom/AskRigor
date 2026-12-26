@@ -10,15 +10,17 @@ const root = new URL("../", import.meta.url);
  * Its codes (statuses, reasons, metrics, methods, cell forms) stay out of the report vocabulary, so the final check's
  * stopped report and bug report keep or mask exactly the values they did before the field existed.
  */
-const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures", "study_checks"]);
+// W109: presentation preferences and the two account-edit actions are outside the final check too.
+const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures", "study_checks", "answerPreferences", "preferencesConfirmation", "research_request_offer", "research_request_problems", "researchRequest"]);
+const ACCOUNT_EDIT_ACTIONS_OUTSIDE_REPORTS = new Set(["prepare_answer_preferences","confirm_answer_preferences"]);
 const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
   "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts",
-  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts"]);
+  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts", "research-request-contract.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {
   const inventory = JSON.parse(await readFile(new URL("docs/tool-inventory-v0.1.0.json", root), "utf8"));
   const codes = new Set<string>();
-  const code = (value: unknown) => { if (typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]*$/u.test(value)) codes.add(value); };
+  const code = (value: unknown) => { if (typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]*$/u.test(value) && !ACCOUNT_EDIT_ACTIONS_OUTSIDE_REPORTS.has(value)) codes.add(value); };
   const walk = (node: unknown): void => {
     if (typeof node !== "object" || node === null) return;
     if (Array.isArray(node)) { for (const child of node) walk(child); return; }
