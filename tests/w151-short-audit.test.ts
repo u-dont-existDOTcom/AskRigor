@@ -20,7 +20,7 @@ function fakeAudit() {
   const pages = counts.map((count, page) => Array.from({ length: count }, (_, i) =>
     row(hash("comment:" + page + ":" + i).slice(0, 27),
       i === 0 && page < 3 ? words[page]! : "A reader describes an invented lantern experiment. ".repeat(3),
-      "person-" + page + "-" + i)));
+      "UC" + hash("person:" + page + ":" + i).slice(0, 22))));
   const all = pages.flat();
   const fixture = deps(pages[0]!);
   vi.mocked(fixture.get_video).mockImplementation(async () => ({
@@ -45,7 +45,7 @@ function fakeAudit() {
     comments: all.filter(c => ids.includes(c.comment_id)), access_status: "api_visible_complete" as const, limitations: []
   }));
   vi.spyOn(audit, "auditYoutubeVideoCommunity").mockImplementation(async input =>
-    actual(input, config, { dependencies: fixture, now: () => clock }));
+    actual(input, config, { dependencies: fixture, now: () => clock }).catch(error => { console.info("W151_FIXTURE_ERROR", String(error)); throw error; }));
   return { fixture, targetIds: pages.slice(0, 3).map(p => p[0]!.comment_id) };
 }
 
@@ -62,7 +62,7 @@ async function walk(server: ReturnType<typeof createAskRigorServer>) {
         ...(token === undefined ? { video_id_or_url: video } : { continuation_token: token }),
         comment_search_words: words
       } }) as CallToolResult;
-      expect(r.isError).not.toBe(true);
+      expect(r.isError, "step " + (step + 1) + ": " + JSON.stringify(r.structuredContent?.error ?? r.content)).not.toBe(true);
       result.push(r);
       token = r.structuredContent?.continuation_token as string | undefined;
       expect(r.structuredContent?.records_retrieved_cumulative).toBe([298, 596, 894, 900][step]);
@@ -151,7 +151,7 @@ it("the registered operation binds a short value to the verified subject and rep
   const identity = { names: ["lantern"], maker_names: [], other_variant_names: [] };
   const later_inputs = { comment_search_words: words };
   const first = await operation.execute({ video_id_or_url: video, product_identity: identity, later_inputs }, a);
-  expect(first.isError).not.toBe(true);
+  expect(first.isError, JSON.stringify(first.structuredContent?.error ?? first.content)).not.toBe(true);
   const token = first.structuredContent?.continuation_token;
   expect(token).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
   const input = { continuation_token: token, product_identity: identity, later_inputs };
@@ -170,7 +170,7 @@ it("the registered operation binds a short value to the verified subject and rep
   expect(resumeCalls[0]).toBe(resumeCalls[1]);
   expect(resumeCalls[0]!.length).toBeGreaterThan(300);
   for (const result of repeated) {
-    expect(result.isError).not.toBe(true);
+    expect(result.isError, JSON.stringify(result.structuredContent?.error ?? result.content)).not.toBe(true);
     expect(result.structuredContent).toMatchObject({ records_retrieved_cumulative: 596, next_call: { product_identity: identity, later_inputs } });
     expect(result.structuredContent?.continuation_token).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
   }

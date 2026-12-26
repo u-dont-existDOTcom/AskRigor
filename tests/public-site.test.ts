@@ -492,7 +492,7 @@ describe("AskRigor public site", () => {
       "A signed-in handle is tied to the account.",
       "A signed-out handle is not tied to a network address; keep it private.",
       "If the memory limit is reached, the app gets the full signed continuation instead.",
-      "The Custom GPT Action keeps its existing separate short handle.",
+      "The Custom GPT Action keeps its own separate short handle and its provider cursor in bounded process memory for at most one hour.",
       "is swept within one hour after expiry",
       "released immediately after successful report finalization",
       "hourly sweep removes expired files",
