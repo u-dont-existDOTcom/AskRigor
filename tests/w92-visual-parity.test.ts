@@ -12,6 +12,12 @@ vi.mock("@askrigor/sources", async (importOriginal) => ({
   ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
 }));
 import { writeFileSync } from "node:fs";
+import { finalizeResearch, type FinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { withSourceReading } from "./helpers/source-reading.js";
+import { communitySkipCaveat } from "./helpers/community-skip.js";
+import { finalizeGeminiResearch } from "../apps/research-mcp/src/gemini-final-check.js";
+import { geminiResultEvidence } from "../apps/research-mcp/src/gemini-result-evidence.js";
+import { GEMINI_RUN_ROUTE, issueGeminiRun, openGeminiRun, signGeminiResult, type RunBinding } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { STUDY_METHOD_AUDIT_DOMAINS, type StudyMethodAuditSubmission } from "../apps/research-mcp/src/actions/study-method-audit.js";
 vi.mock("../apps/research-mcp/src/actions/open-full-text-handle-store.js", async (original) => {
   const actual = await original<typeof import("../apps/research-mcp/src/actions/open-full-text-handle-store.js")>();
@@ -138,7 +144,50 @@ it("W92 captures complete off-switch tool returns, without normalizing returned 
   const refused = await client.callTool({name:"validate_study_method_audit",arguments:{
     document_handle:coverage.document_handle,audit:{...studyAudit(index),source_content_sha256:"0".repeat(64)}
   }});
-  const result = JSON.stringify([jats,first,audited,refused],null,2)+"\n";
+  // Compare the full finalization gate with the same actual reading/audit receipts.
+  const declaration = {status:"not_applicable" as const, reason:"Synthetic fixture isolates reading checks."};
+  const input = {receipts:[String(first.structuredContent?.research_receipt),String(audited.structuredContent?.research_receipt)],
+    research_target:"Synthetic reading checks",research_depth:"deep",treatment_choice:"not_compared",
+    community_evidence:"not_relevant",not_relevant_basis:"no_real_world_outcome",question_about:"other",
+    not_relevant_reason:"Synthetic fixture isolates reading checks.",
+    commercial_review_applicability:declaration,intervention_identity:declaration,lab_preparation:declaration,
+    full_text_search:{status:"not_needed",reason:"Synthetic figure fixture."},
+    key_sources:[{id:DOI,status:"validated",read_depth:"full_text_audited",answer_marker:"Paper"}],
+    absence_claims:[],scale_results:[],binary_results:[],user_observations:[],proposed_tests:[],safety_claims:[],
+    safety_question:false,key_terms:[],mechanism_claims:[],recommendations:[],
+    answer_draft:`[Paper](https://doi.org/${DOI}) was audited.\n\n${communitySkipCaveat("Synthetic fixture isolates reading checks.")}`
+  } satisfies FinalizeResearchInput;
+  const fullCheck = finalizeResearch(withSourceReading(input,{check:{secret:SECRET}}),{secret:SECRET});
+  // Gemini's slim audit evidence and returned check are also compared unchanged.
+  const binding:RunBinding = {secret:SECRET,account:"fixture",route:GEMINI_RUN_ROUTE};
+  const now = 1798243200000;
+  const token = issueGeminiRun(binding,now);
+  const run = openGeminiRun(binding,token,now)!;
+  const firstEvidence = geminiResultEvidence("acquire_open_full_text",{},first.structuredContent ?? {},false);
+  const auditEvidence = geminiResultEvidence("validate_study_method_audit",{},audited.structuredContent ?? {},false);
+  const geminiReceipts = [
+    signGeminiResult(binding,run,{...firstEvidence,tool:"acquire_open_full_text",started:now+1,issued:now+2})!,
+    signGeminiResult(binding,run,{...auditEvidence,tool:"validate_study_method_audit",started:now+3,issued:now+4})!
+  ];
+  const quote = "I audited the study.";
+  const url = index.source.canonical_url;
+  const slimCheck = await finalizeGeminiResearch({answer_draft:`${quote} [Paper](${url}).`,run:token,receipts:geminiReceipts,
+    key_sources:[{id:DOI,url,depth:"audited",quote}],sections:[]},binding,now+1000);
+  expect(slimCheck.structuredContent?.status).toBe("passed");
+  // And a genuinely paginated full-text reading.
+  acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic method-rich source paragraph. ".repeat(4000))));
+  let page = await client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}});
+  const pages = [page];
+  for (let i=0;i<100;i++) {
+    const current = page.structuredContent?.coverage_receipt as {exhausted:boolean;document_handle:string};
+    if (current.exhausted) break;
+    page = await client.callTool({name:"continue_open_full_text",arguments:{document_handle:current.document_handle}});
+    expect(page.isError).not.toBe(true);
+    pages.push(page);
+  }
+  expect(pages.length).toBeGreaterThan(1);
+  expect(page.structuredContent?.coverage_receipt).toMatchObject({exhausted:true});
+  const result = JSON.stringify([jats,first,audited,refused,fullCheck,slimCheck,pages],null,2)+"\n";
   if (process.env.W92_PARITY_OUTPUT) writeFileSync(process.env.W92_PARITY_OUTPUT,result);
   console.log("W92 OFF audit",JSON.stringify(audited.content));
 });
