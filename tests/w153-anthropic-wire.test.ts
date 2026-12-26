@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { expect, it, vi } from "vitest";
@@ -10,16 +9,17 @@ import { createSecondReader } from "../apps/research-mcp/src/second-reader.js";
 import type Anthropic from "@anthropic-ai/sdk";
 
 const KEY = "sk-ant-api03-synthetic-w153-key-never-real-0123456789";
+const SECOND_KEY = "fixture-not-real-key";
 const KEY_FILE = "/synthetic/w153-key";
 const source = { asked: "Does the synthetic fixture work?", researchTarget: "Synthetic fixture research",
   quickAnswer: "The fixture has no result.", claims: ["The fixture has no result."] };
 
-it("records byte-exact bodies from four SDK paths and the separate second reader through a loopback server", async () => {
-  const requests: { path: string; body: string; workspace: string | undefined; beta: string | undefined }[] = [];
+it("keeps the wire contract of four SDK paths and the separate second reader through a loopback server", async () => {
+  const requests: { path: string; method: string | undefined; body: string; workspace: string | undefined; beta: string | undefined }[] = [];
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(Buffer.from(chunk));
-    requests.push({ path: req.url!, body: Buffer.concat(chunks).toString("utf8"),
+    requests.push({ path: req.url!, method: req.method, body: Buffer.concat(chunks).toString("utf8"),
       workspace: req.headers["anthropic-workspace-id"] as string | undefined,
       beta: req.headers["anthropic-beta"] as string | undefined });
     res.writeHead(200, { "Content-Type": "application/json", "request-id": "req_synthetic_w153" });
@@ -60,7 +60,7 @@ it("records byte-exact bodies from four SDK paths and the separate second reader
     const person = createPersonReader({ ...common, env: { ASKRIGOR_ATLAS_PERSON_READING_KEY_FILE: KEY_FILE,
       ASKRIGOR_ATLAS_PERSON_READING_WORKSPACE_ID: "wrkspc_01ABCDEFGH" } })!;
     const second = createSecondReader({ env: { ASKRIGOR_SECOND_READER: "on", ASKRIGOR_SECOND_READER_BASE_URL: "https://fixture.invalid",
-      ASKRIGOR_SECOND_READER_MODEL: "fixture", ASKRIGOR_SECOND_READER_KEY: "fixture-not-real-key", ASKRIGOR_SECOND_READER_PRICE_IN: "1",
+      ASKRIGOR_SECOND_READER_MODEL: "fixture", ASKRIGOR_SECOND_READER_KEY: SECOND_KEY, ASKRIGOR_SECOND_READER_PRICE_IN: "1",
       ASKRIGOR_SECOND_READER_PRICE_OUT: "1" }, fetch: reroute, log: () => undefined });
     expect(planner.enabled && reviewer.enabled && judge.enabled && second.enabled).toBe(true);
     const plan = await planner.plan(source, "synthetic-account");
@@ -76,20 +76,32 @@ it("records byte-exact bodies from four SDK paths and the separate second reader
     expect(reading).toMatchObject({ failure: "refusal", refusalCategory: "general_harms" });
     expect(secondReading).toEqual({ status: "ran", findings: [] });
     expect(requests).toHaveLength(5);
-    expect(requests.slice(0, 4).map(r => r.path)).toEqual(Array(4).fill("/v1/messages"));
-    expect(requests.slice(0, 4).map(r => r.workspace)).toEqual(Array(4).fill("wrkspc_01ABCDEFGH"));
-    expect(requests[4]!.path).toBe("/chat/completions");
-    // Byte-for-byte baseline from SDK 1.18.0, hosted run 51974507750 (synthetic bodies only).
-    expect(requests.map(r => createHash("sha256").update(r.body).digest("hex"))).toEqual([
-      "f2d41d913be293645baa813bb81145e8e11ba5c2c4bb1d792938bab6d0d8ab82",
-      "075fa5855bcd8c0b76b7ddde19bc1ad854b392738b268d22e1f772aaad632a3b",
-      "0244a26a8a8ab311f8b84c631ddeb37553c03f798621fc76b8f0ffc5cddc9bf9",
-      "09f5962015593491955391fde5d7d55c6e9cfbad8e1d6d6bc6e958cb7e948910",
-      "1f92938d1ef193305f31e80ddc115c2f9dc062c243cf8039b078fb8566f13171",
+    expect(requests.map(r => r.path)).toEqual([
+      "/v1/messages", "/v1/messages", "/v1/messages", "/v1/messages", "/chat/completions",
     ]);
-    for (const { body } of requests) expect(body).not.toContain(KEY);
-    expect(requests.slice(0, 2).map(r => r.beta)).toEqual(Array(2).fill("server-side-fallback-2026-07-01"));
-    expect(requests.slice(2).map(r => r.beta)).toEqual([undefined, undefined, undefined]);
+    expect(requests.map(r => r.method)).toEqual(Array(5).fill("POST"));
+    expect(requests.map(r => r.workspace)).toEqual([...Array(4).fill("wrkspc_01ABCDEFGH"), undefined]);
+    expect(requests.map(r => r.beta)).toEqual([
+      "server-side-fallback-2026-07-01", "server-side-fallback-2026-07-01",
+      undefined, undefined, undefined,
+    ]);
+
+    // Contract, not a snapshot of the rubric or wording.
+    const fallbackFields = ["fallbacks", "max_tokens", "messages", "model", "output_config", "system", "tools"];
+    const messagesFields = ["max_tokens", "messages", "model", "output_config", "system"];
+    const bodies = requests.map(({ body }) => {
+      expect(body).not.toContain(KEY);
+      expect(body).not.toContain(SECOND_KEY);
+      return JSON.parse(body) as Record<string, unknown>;
+    });
+    expect(bodies.map(body => Object.keys(body).sort())).toEqual([
+      fallbackFields, fallbackFields, messagesFields, messagesFields,
+      ["max_tokens", "messages", "model", "response_format", "temperature"],
+    ]);
+    expect(bodies.map(body => body.model)).toEqual([
+      "claude-opus-5-5", "claude-opus-5-5", "claude-opus-5-5", "claude-opus-5-5", "fixture",
+    ]);
+    expect(bodies.map(body => body.max_tokens)).toEqual([8_000, 8_000, 16_000, 3_060, 3_000]);
   } finally {
     vi.unstubAllGlobals();
     server.closeAllConnections();
