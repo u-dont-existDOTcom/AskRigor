@@ -574,6 +574,19 @@ describe("AskRigor public site", () => {
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("Paid private mode submits"));
   });
 
+  it("discloses the signed paper lookup byline receipts next to the saved call and record disclosure", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    const paragraph = "<p>Signed paper lookup receipts may include the public first author's family name, whether more authors are listed, " +
+      "and the year, or a group-author flag. Your AI can read them, and the final check can repeat these details to help it cite a paper correctly. " +
+      "If you keep your full call log or research record, those copies can include the same details.</p>";
+    const start = privacy.indexOf('<section id="research-record">');
+    const section = privacy.slice(start, privacy.indexOf("</section>", start));
+    expect(privacy.split(paragraph)).toHaveLength(2);
+    expect(section.indexOf(paragraph)).toBeGreaterThan(section.indexOf("<strong>Your research record.</strong>"));
+    expect(section.indexOf(paragraph)).toBeGreaterThan(section.indexOf("The record and the full call log hold what your AI sent to a tool"));
+    expect(section.indexOf(paragraph)).toBeLessThan(section.indexOf("In a trial limited to AskRigor"));
+  });
+
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
