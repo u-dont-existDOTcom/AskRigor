@@ -261,11 +261,14 @@ state, including partial, blocked, and open-gap counts. The caller then uses
 writes the request, assesses freshness, or turns repository metadata into
 evidence or a health conclusion.
 
-## ChatGPT Developer Mode connection
+## ChatGPT custom MCP server connection
 
-The production MCP endpoint is `https://mcp.askrigor.com/mcp`. In ChatGPT,
-enable developer mode for unverified connectors, create a connector using that
-endpoint, and retain the generated technical connection ID.
+On the web, go to [Plugins](https://chatgpt.com/plugins), select the plus button,
+then **Add custom MCP server**. Use the production endpoint
+`https://mcp.askrigor.com/mcp`. We've added AskRigor on free ChatGPT
+(26 December 2026); OpenAI's help page describes business plans, not a guarantee
+for every account. See the [Add guide](https://askrigor.com/add) for setup.
+For local testing, retain the generated technical connection ID.
 
 Local or workspace testing may map that exact `asdk_app_...` connection ID in a
 root `.app.json`. The mapping file is deliberately git-ignored because
