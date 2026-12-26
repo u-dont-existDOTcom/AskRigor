@@ -81,7 +81,8 @@ describe("AskRigor public site", () => {
     // The tests page, its menu item on the other ten pages and both links in the home-page trust section.
     // Support links to each app's setup steps and to the roadmap.
     // People can also share a report on the Atlas.
-    expect(result.internalLinks).toBe(184);
+    // The explanation of ChatGPT's risk warning on Add AskRigor links to the Privacy Notice.
+    expect(result.internalLinks).toBe(185);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
