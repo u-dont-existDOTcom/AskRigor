@@ -3,42 +3,42 @@
   "scope": "Current exact catalog receipts after W146 and its review repairs, with the W134 two-string comparison retained; Gemini off unchanged.",
   "catalogs": {
     "mcp": {
-      "todaySha256": "4a2558b078341949bbeca8380191c2f5e91b30c9555aa50680a6c807d75364f0",
-      "oldCandidateSha256": "083956c76d596832daad77304bdb926ac41eba53a6b2fc112c254e1177b69af9",
-      "newCandidateSha256": "42e2c9855d8bcbf45c06e2d8769276912517eddd9bb05656a96f77bbc83b3f5c",
-      "todayVersion": "4a2558b078341949",
-      "oldCandidateVersion": "083956c76d596832",
-      "newCandidateVersion": "42e2c9855d8bcbf4",
+      "todaySha256": "c84e1f101a43de40de2e5b0d29280a8561bc8788d258a66974312854aa437642",
+      "oldCandidateSha256": "f1e7397e1c819959391676e3aebe8c36413664a8d125b9f87ebecd55aa2c9601",
+      "newCandidateSha256": "24d4ed6e27a195bd4a155b197b592c6076cf617fd486f3e0f57342054af4eafb",
+      "todayVersion": "c84e1f101a43de40",
+      "oldCandidateVersion": "f1e7397e1c819959",
+      "newCandidateVersion": "24d4ed6e27a195bd",
       "jsonBytes": {
-        "current": 354248,
-        "old": 357399,
-        "new": 357082
+        "current": 354964,
+        "old": 358115,
+        "new": 357798
       }
     },
     "claude": {
-      "todaySha256": "cc8767b39419520de309a56051678a8f8b0b7ced135d93bb525164453446506b",
-      "oldCandidateSha256": "4515597e573a30fe6ba80af22771e2f143652b6d6e52e8f7d5d72fa9190bf82b",
-      "newCandidateSha256": "2ab41050f803a0536b478eb817e26cd2f2aca76a98f3e60a8e86dc51ff615e8e",
-      "todayVersion": "cc8767b39419520d",
-      "oldCandidateVersion": "4515597e573a30fe",
-      "newCandidateVersion": "2ab41050f803a053",
+      "todaySha256": "ace86ec96348b2ffd15b2e0a3926e1889b0cd4838a9bc02f0b69e925ecfd5a5a",
+      "oldCandidateSha256": "8654488e1898651cc4ed9c40c64be9a69ca96ec16f3d16009a2ee9452ca1a5f3",
+      "newCandidateSha256": "6a39f8622f100c169382b9b9483a1473a36876163bba3dd1a23e69ca30be6248",
+      "todayVersion": "ace86ec96348b2ff",
+      "oldCandidateVersion": "8654488e1898651c",
+      "newCandidateVersion": "6a39f8622f100c16",
       "jsonBytes": {
-        "current": 417150,
-        "old": 420301,
-        "new": 419984
+        "current": 417866,
+        "old": 421017,
+        "new": 420700
       }
     },
     "lean": {
-      "todaySha256": "b9b76f2818e8954788cf8a7579b9b37ad579dfbecf0af80acd3683811583002e",
-      "oldCandidateSha256": "84dbb68b41a762581d8818a319a08e29865c81128b05e5387430e7228b600b79",
-      "newCandidateSha256": "cb5b5d6a37fcab915debf0f36dc51479b378cb0bf0ef140a018995e10e6e6645",
-      "todayVersion": "b9b76f2818e89547",
-      "oldCandidateVersion": "84dbb68b41a76258",
-      "newCandidateVersion": "cb5b5d6a37fcab91",
+      "todaySha256": "8bd5e787c85df6436b469b505cff88dba1a3713d84aa0b4f84cf8498c4a005ad",
+      "oldCandidateSha256": "f7dcacb3349ba58aa9d59c9a506e5ded6ead47e7f4b3ee5e0f4779a05b240518",
+      "newCandidateSha256": "aae53ad6a65e19b70fe1eab6ffa89b05732d933a80739d9d60d83f1dbdb8d746",
+      "todayVersion": "8bd5e787c85df643",
+      "oldCandidateVersion": "f7dcacb3349ba58a",
+      "newCandidateVersion": "aae53ad6a65e19b7",
       "jsonBytes": {
-        "current": 261751,
-        "old": 268447,
-        "new": 268130
+        "current": 262467,
+        "old": 269163,
+        "new": 268846
       }
     },
     "gemini": {

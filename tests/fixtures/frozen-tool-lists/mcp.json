@@ -8116,6 +8116,58 @@
                 "guidance": {
                   "type": "string"
                 },
+                "matched_so_far": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "matched_by_word": {
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "word": {
+                        "type": "string"
+                      },
+                      "matched_this_step": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "matched_so_far": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "searched_steps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "word",
+                      "matched_this_step",
+                      "matched_so_far",
+                      "searched_steps"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "comments_still_unread": {
+                  "type": "string"
+                },
+                "no_longer_there": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "refetch_unresolved": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
                 "matches": {
                   "maxItems": 12,
                   "type": "array",

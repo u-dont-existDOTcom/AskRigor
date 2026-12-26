@@ -83,7 +83,7 @@ describe("W146 literal comment leads", () => {
     expect(bytes(long)).toBeLessThanOrEqual(TARGETED_MAX_BYTES);
   });
 
-  it("finds a rare literal hit omitted by the blind ranking without another provider call or different corpus digest", async () => {
+  it("finds a rare literal hit omitted by the blind ranking by combining the refetch with the blind selection without changing corpus digest", async () => {
     const corpus = rows(523);
     const rare = [...corpus].sort((a,b) => rankYoutubeCommentIdentifier(b.comment_id).localeCompare(rankYoutubeCommentIdentifier(a.comment_id)))[0]!;
     rare.text = "a brighter lantern after an invented trial";
@@ -95,9 +95,11 @@ describe("W146 literal comment leads", () => {
     expect(targeted.sample?.comments.map(c => c.comment_id)).not.toContain(rare.comment_id);
     expect(targeted.receipt).toEqual(plain.receipt);
     expect(targeted.corpus_rolling_sha256).toBe(plain.corpus_rolling_sha256);
-    for (const key of ["get_video", "get_segment", "get_comments_by_ids"] as const) {
+    for (const key of ["get_video", "get_segment"] as const) {
       expect(vi.mocked(targetDeps[key]).mock.calls).toEqual(vi.mocked(plainDeps[key]).mock.calls);
     }
+    expect(vi.mocked(targetDeps.get_comments_by_ids).mock.calls).toHaveLength(1);
+    expect(vi.mocked(targetDeps.get_comments_by_ids).mock.lastCall?.[1]).toEqual([...vi.mocked(plainDeps.get_comments_by_ids).mock.lastCall![1], rare.comment_id]);
     expect(targeted.targeted_comments).toMatchObject({ matched: 1, shown: 1, matches: [{ id: rare.comment_id }] });
     const bare = { ...plain }; delete bare.targeted_comments;
     const old = compactYoutubeAuditForMcp(bare, 40_000, "bounded");
@@ -116,21 +118,21 @@ describe("W146 literal comment leads", () => {
     expect(action.targeted_comments).toMatchObject({ matched: 1, shown: 1 });
   });
 
-  it("repeats the words in a continuing call, never grows the token, never counts a repeated record twice", async () => {
+  it("repeats the words, carries sought IDs, and never counts a repeated record twice", async () => {
     const first = [row("earlier","brighter lantern"), ...rows(24)];
     const later = [first[0]!, row("later","worse lantern")];
     const d = deps(first, later), baseline = deps(first, later);
     const start = await auditYoutubeVideoCommunity({ video_id_or_url: video, comment_search_words: words }, config, { now, dependencies: d });
     const plain = await auditYoutubeVideoCommunity({ video_id_or_url: video }, config, { now, dependencies: baseline });
-    expect(start.continuation_token).toBe(plain.continuation_token);
+    expect(start.continuation_token).not.toBe(plain.continuation_token);
     expect(start.extraction_coverage).toBe("partial");
     const view = compactYoutubeAuditForMcp(start, 40_000, "bounded");
     expect(view.sample).toBeUndefined();
     expect(view.records_returned_for_analysis).toBe(0);
     expect(view.next_call).toEqual({ later_inputs: { comment_search_words: words } });
-    expect(view.targeted_comments).toMatchObject({ matched: 1, shown: 1, matches: [{ id: "earlier" }] });
+    expect(view.targeted_comments).toMatchObject({ matched: 1, shown: 0, matches: [] });
     const next = await auditYoutubeVideoCommunity({ continuation_token: start.continuation_token, comment_search_words: words }, config, { now, dependencies: d });
-    expect(next.targeted_comments).toMatchObject({ readable_inspected: 1, matched: 1, matches: [{ id: "later" }] });
+    expect(next.targeted_comments).toMatchObject({ readable_inspected: 1, matched: 1, matched_so_far: 2, matches: expect.arrayContaining([expect.objectContaining({ id: "earlier" }), expect.objectContaining({ id: "later" })]) });
     expect(next.records_retrieved_this_call).toBe(1);
     const forgotten = await auditYoutubeVideoCommunity({ continuation_token: plain.continuation_token }, config, { now, dependencies: baseline });
     expect(forgotten.targeted_comments).toMatchObject({ status: "not_searched", note: "The comments of this step were not searched for any words." });
@@ -138,11 +140,11 @@ describe("W146 literal comment leads", () => {
     expect(vi.mocked(d.get_comments_by_ids).mock.calls).toEqual(vi.mocked(baseline.get_comments_by_ids).mock.calls);
   });
 
-  it("keeps a sought record as a retrieval-time lead even if the existing blind refetch cannot find it", async () => {
+  it("does not show a sought record when refetch cannot find it", async () => {
     const corpus = [row("deleted-id", "brighter lantern"), row("still-there", "other")];
     const audit = await auditYoutubeVideoCommunity({ video_id_or_url: video, comment_search_words: words }, config,
       { now, dependencies: deps(corpus, undefined, "deleted-id") });
-    expect(audit.targeted_comments).toMatchObject({ matched: 1, matches: [{ id: "deleted-id" }] });
+    expect(audit.targeted_comments).toMatchObject({ matched: 1, matches: [], refetch_unresolved: 1 });
     expect(audit.sample?.comments.map(c => c.comment_id)).not.toContain("deleted-id");
     expect(audit.extraction_coverage).not.toBe("api_visible_complete");
   });

@@ -1,4 +1,4 @@
-import { TARGETED_WORDS_GUIDANCE, TARGETED_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE } from "./youtube-targeted-comments.js";
+import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE } from "./youtube-targeted-comments.js";
 import { atlasResearchRequestDoorFromEnv, findingsSaveOfferTakesPriority, settleResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
@@ -6936,7 +6936,7 @@ function targetedCommentText(result: { targeted_comments?: YoutubeVideoCommunity
   if (target === undefined) return "";
   if (target.status === "not_searched") return " " + target.note + " " + guidancePart(target.guidance, "See targeted_comments.guidance.");
   if (target.note.includes(TARGET_NEXT_CALL_FALLBACK_NOTE.trim())) guidancePart(TARGET_NEXT_CALL_FALLBACK_NOTE);
-  return ` ${target.note} ${target.readable_inspected} readable records inspected; ${target.matched} matched; ${target.shown} shown in targeted_comments. ${guidancePart(TARGETED_GUIDANCE, "See targeted_comments.guidance.")}`;
+  return ` ${guidancePart(target.guidance, target.comments_still_unread === undefined ? "See targeted_comments.guidance." : target.guidance.split(" The number is based")[0]!)} ${target.note} ${target.readable_inspected} readable records inspected this step; ${target.matched} matched this step; ${target.shown} shown in targeted_comments.`;
 }
 
 function youtubeVideoCommunityAuditFailure(
