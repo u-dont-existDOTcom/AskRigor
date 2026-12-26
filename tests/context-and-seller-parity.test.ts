@@ -6,9 +6,10 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import type { ResearchOperationHandler } from "../apps/research-mcp/src/research-operation.js";
 import { comparisonCall, NOW, RECEIPTS, SECRET } from "./helpers/closing-comparison-cases.js";
-import { FROZEN_TOOL_LIST_SURFACES, frozenSurfaceServer, frozenToolListPath, servedToolList }
+import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer, frozenToolListPath, servedToolList }
   from "../scripts/freeze-tool-lists.mts";
 
 vi.mock("node:crypto", async (importOriginal) => ({
@@ -25,6 +26,8 @@ vi.mock("../apps/research-mcp/src/askrigor-holds.js", async (importOriginal) => 
 // Complete serialized MCP output digests from detached current line at 26cfd3b61783dda6f3c41ef3d11febf36183bf47, with the same fixed clock and entropy.
 const FIXTURE = new URL("./fixtures/context-and-seller-current-line-off.json", import.meta.url);
 const SURFACES = ["/mcp", "/mcp/claude"] as const;
+// The process singleton captures Date.now at import time, before fake time is installed. Supply its own fixed clock.
+const fixedWindows = createResearchTrialWindows(() => NOW);
 const DEV = "test|trial-dev";
 const OTHER = "test|trial-other";
 const QUESTION = "How much does night-shift work contribute to insomnia?";
@@ -77,6 +80,7 @@ async function connector(mode: string | undefined, surface: typeof SURFACES[numb
     mcpSurface: surface,
     researchAccessRequired: true,
     researchContributorAccessService: service,
+    researchTrialWindows: fixedWindows,
     findingsLibrary: false,
     runningVersions: { hrp: "fixture-hrp", universal: "fixture-universal", build: "fixture-build" },
   });
@@ -163,7 +167,7 @@ describe("the context and seller trial", () => {
 
   it("keeps every frozen public tool catalog unchanged during the trial", async () => {
     vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
-    for (const surface of FROZEN_TOOL_LIST_SURFACES) {
+    for (const surface of FROZEN_FIXTURE_SURFACES) {
       expect(await servedToolList(frozenSurfaceServer(surface))).toEqual(
         JSON.parse(readFileSync(frozenToolListPath(surface), "utf8")));
     }
@@ -211,18 +215,12 @@ describe("what the person's AI receives, before any paid run", () => {
     const directPlan = await call("manage_research_access", plan(QUESTION));
     expect(directPlan.structuredContent?.next_step).toContain("context_and_seller_trial");
     expect(directPlan.structuredContent?.researchMenu).not.toHaveProperty("context_task");
-    // The two clients get the same instruction; one full actual Claude result is enough to print that shared text.
-    if (surface === "/mcp/claude") console.log("W95_GUIDE=" + JSON.stringify({ guide,
-      inspect_next_step: inspect.structuredContent?.next_step,
-      index_trial_pointer: index.structuredContent?.context_and_seller_guidance,
-      core_trial_pointer: core.structuredContent?.context_and_seller_guidance,
-      direct_plan_next_step: directPlan.structuredContent?.next_step }));
-    for (const [id, question, contextApplies, research] of cases) {
+    for (const [id, question, contextApplies] of cases) {
       expect((await load("context_and_seller_trial")).structuredContent?.context_and_seller_guidance).toBe(guidance);
       const registration = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: {
         researchTarget: question, text: "Synthetic placeholder, not an answer.", claims: ["Synthetic placeholder, not an answer."],
       } });
-      expect(registration.isError).not.toBe(true);
+      expect(registration.isError, id).not.toBe(true);
       expect(registration.structuredContent?.next_step).toContain("context_and_seller_trial");
       // A lookup needs no extra menu at all; check the false-declaration path separately without claiming the AI used it.
       const menu = await call("manage_research_access", plan(question, contextApplies));
@@ -230,8 +228,6 @@ describe("what the person's AI receives, before any paid run", () => {
       if (contextApplies) {
         expect(menu.structuredContent?.researchMenu).toMatchObject({ context_task: expect.stringContaining("make one context search") });
       } else expect(menu.structuredContent?.researchMenu).not.toHaveProperty("context_task");
-      if (surface === "/mcp/claude") console.log("W95_CASE=" + JSON.stringify({ id, question, contextApplies,
-        registration, menu: research ? menu : undefined, lookup_no_extra_task: research ? undefined : true }));
     }
     await call("manage_research_access", { action: "set_research_trial", later_inputs: {
       researchTrial: { minutes: 0, claimAccounting: false, hrpCore: false, indirectEvidence: false, contextAndSeller: true },

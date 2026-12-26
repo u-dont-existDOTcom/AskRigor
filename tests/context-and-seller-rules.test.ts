@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { contextAndSellerLimits, splitContextAndSeller, CONTEXT_DECLARATION_LIMIT, CONTEXT_MISSING_LIMIT, CONTEXT_QUOTE_LIMIT, SELLER_UNCHECKED_LIMIT, SELLER_NO_RECORD_LIMIT, SELLER_SECOND_HAND_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
+import { contextAndSellerLimits, splitContextAndSeller, CONTEXT_DECLARATION_LIMIT, CONTEXT_MISSING_LIMIT, CONTEXT_QUOTE_LIMIT, SELLER_DECLARATION_LIMIT, SELLER_UNCHECKED_LIMIT, SELLER_NO_RECORD_LIMIT, SELLER_SECOND_HAND_LIMIT } from "../apps/research-mcp/src/context-and-seller-trial.js";
 import { describe, expect, it } from "vitest";
 import { SIZEINCONTEXTOFALTERNATIVES, NAMEDSELLERRECORDCHECK } from "../apps/research-mcp/src/context-and-seller-rules.js";
 
@@ -45,4 +45,27 @@ describe("caller-declared comparison and seller limits", () => {
     const str = { later_inputs: JSON.stringify(call.later_inputs) };
     expect(splitContextAndSeller(str).ordinary).toEqual({ later_inputs: '{"findings_save":"off"}' });
   });
+});
+
+it("keeps an ordinarily ready check ready when both trial declarations are missing or incomplete", async () => {
+  const { finalizeResearch } = await import("../apps/research-mcp/src/research-finalization-gate.js");
+  const { OFF_CASES, OPTIONS } = await import("./helpers/closing-comparison-cases.js");
+  const call = OFF_CASES.find(item => item.name === "audited")!.call;
+  const control = finalizeResearch(call, OPTIONS);
+  expect(control).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+  const missing = finalizeResearch(call, { ...OPTIONS, contextAndSeller: {} });
+  expect(missing).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+  expect(missing.next_step_kinds).toEqual(control.next_step_kinds);
+  expect(missing.limits).toEqual(expect.arrayContaining([...control.limits, CONTEXT_DECLARATION_LIMIT, SELLER_DECLARATION_LIMIT]));
+  const incomplete = finalizeResearch(call, { ...OPTIONS, contextAndSeller: {
+    context: { status: "none_found" }, sellers: [{ seller: "Meadow Example" }],
+  } });
+  expect(incomplete).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+  expect(incomplete.next_step_kinds).toEqual(control.next_step_kinds);
+  expect(incomplete.limits).toEqual(expect.arrayContaining([...control.limits, CONTEXT_MISSING_LIMIT, SELLER_UNCHECKED_LIMIT]));
+  const complete = finalizeResearch(call, { ...OPTIONS, contextAndSeller: {
+    context: { status: "not_applicable" }, sellers: [],
+  } });
+  expect(complete.limits).toEqual(control.limits);
+  expect(complete.next_steps).toEqual(control.next_steps);
 });
