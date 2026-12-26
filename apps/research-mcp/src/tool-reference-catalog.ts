@@ -160,6 +160,11 @@ const GEMINI_REFERENCE: Readonly<Record<string, string>> = {
   "audit_youtube_video_community.input.run": "Run ID"
 };
 
+/** Full reference used when a short-catalog call returns a recoverable error. */
+export function candidateFullReferenceText(path: string, original: string): string {
+  return FULL_REFERENCE[path] ?? original;
+}
+
 /** Exact metadata only: no inferred meaning, no change to signed or caller-provided values. */
 export function candidateReferenceCatalog(current: readonly Tool[], surface: ToolReferenceSurface,
   geminiFinalCheck: boolean, version?: string): Tool[] {

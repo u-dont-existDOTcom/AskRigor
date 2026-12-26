@@ -6,6 +6,9 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, DEFAULT_RESEARCH_STEERING } from "@askrigor/evidence-repository";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { candidateFullReferenceText } from "../apps/research-mcp/src/tool-reference-catalog.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { planResearch, readResearchMenu, researchMenuSchema } from "../apps/research-mcp/src/research-steering.js";
@@ -198,6 +201,25 @@ describe("W116 reference catalog, not a new runtime contract", () => {
       await once(server, "close");
     }
   }, 60000);
+
+  it("short-catalog error references use the candidate text only for the selected account", async () => {
+    const operation = RESEARCH_OPERATIONS.find(op => op.name === "finalize_research")!;
+    const old = (operation.mcpConfig as { description: string }).description;
+    const revised = candidateFullReferenceText(operation.name, old);
+    expect(revised).not.toBe(old);
+    const error = { content: [{ type: "text" as const, text: "Synthetic refused call" }], isError: true };
+    const success = { content: [{ type: "text" as const, text: "Synthetic successful call" }] };
+    const withError = async () => error;
+    const withSuccess = async () => success;
+    const ordinary = await leanPublication(operation, withError).withReference({});
+    const candidate = await leanPublication(operation, withError, true).withReference({});
+    expect(ordinary.content).toContainEqual({ type: "text", text: expect.stringContaining(old) });
+    expect(candidate.content).toContainEqual({ type: "text", text: expect.stringContaining(revised) });
+    expect(candidate.content).toContainEqual({ type: "text", text: expect.stringContaining("It earns no AskRigor full-text or audit credit.") });
+    expect(candidate.content).not.toContainEqual({ type: "text", text: expect.stringContaining(old) });
+    expect(await leanPublication(operation, withSuccess, true).withReference({})).toBe(success);
+    expect(await leanPublication(operation, withSuccess).withReference({})).toBe(success);
+  });
 
   it("metadata trial never changes runtime refusals or calls save/lesson storage without the user's agreement", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-reference-test-not-a-real-secret-46");

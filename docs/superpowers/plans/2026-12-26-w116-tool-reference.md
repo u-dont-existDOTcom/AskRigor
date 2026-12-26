@@ -98,3 +98,13 @@ For the later saved-run comparison, label each run by the actual list version fr
 surface, and time window; no change to retained call-record schema was needed. The call log alone does not mark the
 variant. The same old list is immediately recovered when the switch is unset, with one app refresh for the selected
 account only. The full-account selector is a deployment-time decision for the owner; this draft changes no setting.
+
+## Attack follow-through
+
+The compact list deliberately moves longer descriptions into a reference attached to rejected calls. A candidate caller
+could therefore see the old publication or reading-depth wording after receiving a refusal. The candidate's error reference
+now uses the same full reference map as ordinary/Claude, including displaced input descriptions; the untouched short list
+keeps its original reference, and successful calls retain exactly the same results. The hosted test covers both.
+The menu examples and correction payloads can still use the legacy spelling; both names are deliberately valid, and a saved
+run must show whether the app actually chooses the plainer alias. Neither name changes menu admission or consent. A live
+comparison, including whether any first question is unnecessary or omitted, remains the owner's next step.
