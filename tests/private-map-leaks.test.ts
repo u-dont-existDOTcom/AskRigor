@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mapFilesFrom, MAPS_VARIABLE } from "../scripts/check-private-map-leaks.mts";
 import {
   buildIndex,
+  DEFAULT_SCAN_OPTIONS,
   MAPS_JSON_SCHEMA,
   numbersIn,
   parsePrivateMaps,
@@ -14,6 +16,8 @@ import {
   redact,
   scanDiff,
 } from "../scripts/lib/private-map-leaks.mts";
+import { parseYearLines, readYearLines, YEAR_LINES_FILE, yearLineDigest, yearLineKey } from "../scripts/lib/private-map-year-lines.mts";
+import { compareYears, YEAR_INDEX, YEAR_MAPS_JSON, YEAR_VIDEO_ONE, yearDiff } from "../scripts/replay-private-map-years.mts";
 
 // Every figure and ID below is invented, and was compared with the owner's private pages and found on none of them.
 const VIDEO_ONE = "Aq7_Zv-Lm3k";
@@ -279,6 +283,156 @@ describe("finding the private maps", () => {
   });
 });
 
+
+const exactDigest = (bytes: string) => createHash("sha256").update(Buffer.from(bytes, "utf8")).digest("hex");
+const entryFor = (path: string, bytes: string) => ({ path, sha256: exactDigest(bytes), date: "2051-12-29", reader: "Invented reader" });
+const approvalsFor = (path: string, bytes: string) => parseYearLines(JSON.stringify([entryFor(path, bytes)]));
+
+describe("private year-line approvals (invented maps only)", () => {
+  const path = "docs/a.md";
+  const scan = async (files: Record<string, string[]>, approvedYearLines: ReadonlySet<string> = new Set(), message?: string) =>
+    scanDiff(yearDiff(files, message), YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines, collectYearLines: true });
+  const totals = (result: Awaited<ReturnType<typeof scan>>) =>
+    result.findings.filter((finding) => finding.kind === "comment-total").map((finding) => [finding.path, finding.line]);
+
+  it("compares strict and reviewed outcomes on the ordinary and leak cases, using the union of ordinary approvals", async () => {
+    const { rows } = await compareYears();
+    expect(rows.filter((row) => !row.leak)).toHaveLength(25);
+    expect(rows.filter((row) => row.leak)).toHaveLength(23);
+    expect(rows.filter((row) => !row.leak && row.strict)).toHaveLength(23);
+    expect(rows.filter((row) => !row.leak && row.reviewed).map((row) => row.label)).toEqual([
+      "ordinary commit message", "ordinary filename",
+    ]);
+    expect(rows.find((row) => row.label === "ordinary two year-shaped numbers")).toMatchObject({ reviewed: false, passed: 1 });
+    expect(rows.find((row) => row.label === "leak two distinct matched totals")).toMatchObject({ reviewed: true, passed: 0 });
+    expect(rows.filter((row) => row.leak && !row.strict)).toEqual([]);
+    expect(rows.filter((row) => row.leak && !row.reviewed)).toEqual([]);
+  });
+
+  it("requires the private digest, exact path and exact bytes, not citation syntax", async () => {
+    for (const line of [
+      "J Invent Med 1987;160:301–310", "Smith 1987 (note 2) used", "3 July 1987.",
+      "Compare 1987 and 1999.", "Compare 1999 and 1987.",
+      "<li>Study published 1987; declared", "山田（１９８７）による研究。", "الباحث (١٩٨٧) درس ذلك.",
+    ]) {
+      const strict = await scan({ [path]: [line] });
+      expect(totals(strict)).toEqual([[path, 1]]);
+      expect(strict.yearLineCandidates).toEqual([{ path, sha256: exactDigest(line + "\n") }]);
+      const approved = approvalsFor(path, line + "\n");
+      const result = await scan({ [path]: [line], "docs/b.md": [line], "Docs/a.md": [line] }, approved);
+      expect(totals(result)).toEqual([["docs/b.md", 1], ["Docs/a.md", 1]]);
+      expect(result.yearLinesPassed).toBe(1);
+      expect(totals(await scan({ [path]: [line + " "] }, approved))).toEqual([[path, 1]]);
+      expect(totals(await scan({ [path]: ["X" + line] }, approved))).toEqual([[path, 1]]);
+    }
+  });
+
+  it("preserves an exact Unicode path without normalizing unrelated digits", async () => {
+    const original = "docs/第２章.md";
+    const different = "docs/第2章.md";
+    const line = "Smith (1987)";
+    const approved = approvalsFor(original, line + "\n");
+    const result = await scan({ [original]: [line], [different]: [line] }, approved);
+    expect(result.yearLinesPassed).toBe(1);
+    expect(totals(result)).toEqual([[different, 1]]);
+  });
+
+  it("hashes LF, CRLF, no final newline, and Unicode spelling separately", async () => {
+    const line = "Étude (1987)";
+    const lf = exactDigest(line + "\n");
+    expect(yearLineDigest(line, true)).toBe(lf);
+    expect(yearLineDigest(line + "\r", true)).toBe(exactDigest(line + "\r\n"));
+    expect(yearLineDigest(line, false)).toBe(exactDigest(line));
+    expect(new Set([lf, yearLineDigest(line + "\r", true), yearLineDigest(line, false), yearLineDigest(line.normalize("NFD"), true)]).size).toBe(4);
+    const approved = approvalsFor(path, line + "\n");
+    expect(totals(await scan({ [path]: [line + "\r"] }, approved))).toEqual([[path, 1]]);
+    expect(totals(await scan({ [path]: [line.normalize("NFD")] }, approved))).toEqual([[path, 1]]);
+    const noNewline = [...yearDiff({ [path]: [line] }), "\\ No newline at end of file"];
+    const result = await scanDiff(noNewline, YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approved, collectYearLines: true });
+    expect(totals(result)).toEqual([[path, 1]]);
+    expect(result.yearLineCandidates).toEqual([{ path, sha256: exactDigest(line) }]);
+    expect((await scanDiff(noNewline, YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, line) })).findings).toEqual([]);
+    expect(yearLineDigest("1987\uFFFD", true)).toBeNull();
+    expect(yearLineDigest("\uD800", true)).toBeNull();
+  });
+
+  it("never excepts grouped, repeated or multiple matched totals", async () => {
+    for (const line of [
+      ...["1,987", "1.987", "1 987", "1_987", "1 987", "1 987", "1 987", "１,９８７", "١,٩٨٧"].map((value) => "Smith (" + value + ")"),
+      "Smith (1987); total 1987.", "Smith (1987); 2051 comments", "Smith (2051); 1987 comments", "Smith (1987); 1,987 comments",
+    ]) {
+      const result = await scan({ [path]: [line] }, approvalsFor(path, line + "\n"));
+      expect(totals(result).length, line).toBeGreaterThan(0);
+      expect(result.yearLinesPassed, line).toBe(0);
+      expect(result.yearLineCandidates, line).toEqual([]);
+    }
+    const outside = "Total 7413";
+    const result = await scanDiff(yearDiff({ [path]: [outside] }), index, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, outside + "\n") });
+    expect(totals(result)).toEqual([[path, 1]]);
+  });
+
+  it("keeps file-name, message, video and count matches independent of approval", async () => {
+    const line = "Smith (1987) " + YEAR_VIDEO_ONE + " 613; 97";
+    const result = await scan({ [path]: [line] }, approvalsFor(path, line + "\n"));
+    expect(result.yearLinesPassed).toBe(1);
+    expect(result.findings.map((finding) => finding.kind).sort()).toEqual(["counts", "video-id"]);
+    const known = await scanDiff(yearDiff({ [path]: [line] }), YEAR_INDEX,
+      { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, line + "\n") }, () => true);
+    expect(known.findings.map((finding) => finding.kind)).toEqual(["counts"]);
+    const privatePath = "docs/corpus-1987.md";
+    const filename = await scan({ [privatePath]: ["Smith (1987)"] }, approvalsFor(privatePath, "Smith (1987)\n"), "Smith (1987)");
+    expect(totals(filename)).toEqual([["(commit message)", 1], [privatePath, 0], [privatePath, 1]]);
+    expect(filename.yearLineCandidates).toEqual([]);
+    expect(filename.yearLinesPassed).toBe(0);
+    expect(() => approvalsFor("(commit message)", "Smith (1987)\n")).toThrow();
+    const quoted = yearDiff({ [path]: ["Smith (1987)"] }).map((row) => row.startsWith("+++ ") ? '+++ "b/docs/a.md"' : row);
+    expect((await scanDiff(quoted, YEAR_INDEX, { ...DEFAULT_SCAN_OPTIONS, approvedYearLines: approvalsFor(path, "Smith (1987)\n") })).findings).toHaveLength(1);
+  });
+
+  it("makes the remaining trust boundary explicit: a wrongly approved lone total and exact same-file reuse pass", async () => {
+    const line = "1987 comments";
+    const approved = approvalsFor(path, line + "\n");
+    expect(totals(await scan({ [path]: [line] }))).toEqual([[path, 1]]);
+    expect((await scan({ [path]: [line] }, approved)).findings).toEqual([]);
+    const reused = await scan({ [path]: ["Different context", line, line] }, approved);
+    expect(reused.findings).toEqual([]);
+    expect(reused.yearLinesPassed).toBe(2);
+    expect(totals(await scan({ "docs/b.md": [line] }, approved))).toEqual([["docs/b.md", 1]]);
+    expect(redact(line, YEAR_INDEX)).toBe("[private total] comments");
+  });
+
+  it("rejects any unknown or malformed entry, with no partial parsing", () => {
+    const valid = entryFor(path, "Smith (1987)\n");
+    expect(parseYearLines(JSON.stringify([valid]))).toEqual(new Set([yearLineKey(path, valid.sha256)]));
+    for (const bad of [
+      { ...valid, total: "invented" }, { ...valid, sha256: "x" }, { ...valid, reader: "" },
+      { ...valid, date: "2051-02-29" }, { ...valid, path: "../docs/a.md" },
+      { ...valid, path: "/docs/a.md" }, { ...valid, path: "docs//a.md" }, { ...valid, path: "docs\\a.md" },
+      { path, sha256: valid.sha256, date: valid.date },
+    ]) expect(() => parseYearLines(JSON.stringify([valid, bad]))).toThrow();
+    expect(() => parseYearLines(JSON.stringify({ entries: [valid] }))).toThrow();
+    expect(() => parseYearLines("not JSON")).toThrow();
+  });
+
+  it("disables all approvals if a list beside any map is unreadable or malformed", () => {
+    const folder = mkdtempSync(join(tmpdir(), "askrigor-year-list-"));
+    try {
+      const a = join(folder, "a");
+      const b = join(folder, "b");
+      mkdirSync(a); mkdirSync(b);
+      const files = [join(a, "comment-maps.json"), join(b, "comment-maps.json")];
+      expect(readYearLines(files)).toEqual({ approved: new Set(), invalid: false });
+      const valid = entryFor(path, "Smith (1987)\n");
+      writeFileSync(join(a, YEAR_LINES_FILE), JSON.stringify([valid]));
+      expect(readYearLines(files)).toEqual({ approved: new Set([yearLineKey(path, valid.sha256)]), invalid: false });
+      writeFileSync(join(b, YEAR_LINES_FILE), JSON.stringify([{ ...valid, unknown: true }]));
+      expect(readYearLines(files)).toEqual({ approved: new Set(), invalid: true });
+      rmSync(join(b, YEAR_LINES_FILE)); mkdirSync(join(b, YEAR_LINES_FILE));
+      expect(readYearLines(files)).toEqual({ approved: new Set(), invalid: true });
+    } finally { rmSync(folder, { recursive: true, force: true }); }
+  });
+});
+
 describe("the check as a command and a pre-push hook", () => {
   const repoRoot = join(import.meta.dirname, "..");
   const script = join(repoRoot, "scripts", "check-private-map-leaks.mts");
@@ -384,6 +538,52 @@ describe("the check as a command and a pre-push hook", () => {
     for (const value of [VIDEO_ONE, VIDEO_TWO, "7413", "7,413", "350", "53", "41", "187", "36", "24"]) {
       expect(text.includes(value), `the output holds a private value (${value.length} characters)`).toBe(false);
     }
+  });
+
+
+  it("the helper is read-only, emits exact candidate digests, and the command rechecks line endings", () => {
+    const folder = join(work, "year-maps");
+    mkdirSync(folder);
+    writeFileSync(join(folder, "comment-maps.json"), YEAR_MAPS_JSON);
+    const list = join(folder, YEAR_LINES_FILE);
+    const path = "docs/study.md";
+    const line = "J Invent Med 1987;160:301–310";
+    const repo = repoWith("year-lines", { "README.md": "hello\n" });
+    git(repo, "config", "core.autocrlf", "false");
+    env[MAPS_VARIABLE] = folder;
+    try {
+      commit(repo, { [path]: line + "\n" });
+      const helper = check(repo, "year-lines", "HEAD~1..HEAD");
+      expect(helper.status).toBe(1);
+      expect(helper.stdout.trim(), helper.stderr).not.toBe("");
+      expect(JSON.parse(helper.stdout.trim())).toEqual({ path, sha256: exactDigest(line + "\n") });
+      expect(existsSync(list)).toBe(false);
+      expect(printed({ stdout: "", stderr: helper.stderr })).not.toContain("1987");
+      writeFileSync(list, JSON.stringify([entryFor(path, line + "\n")]));
+      const pass = check(repo, "range", "HEAD~1..HEAD");
+      expect(pass.status, pass.stderr).toBe(0);
+      expect(pass.stderr).toContain("1 listed year-line occurrence(s) excepted");
+      expect(check(repo, "year-lines", "HEAD~1..HEAD").stdout).toBe("");
+      commit(repo, { [path]: line + "\r\n" });
+      const crlf = check(repo, "year-lines", "HEAD~1..HEAD");
+      expect(crlf.status).toBe(1);
+      expect(crlf.stdout.trim(), crlf.stderr).not.toBe("");
+      expect(JSON.parse(crlf.stdout.trim())).toEqual({ path, sha256: exactDigest(line + "\r\n") });
+      writeFileSync(list, JSON.stringify([entryFor(path, line + "\r\n")]));
+      expect(check(repo, "range", "HEAD~1..HEAD").status).toBe(0);
+      commit(repo, { [path]: line });
+      const noLf = check(repo, "year-lines", "HEAD~1..HEAD");
+      expect(noLf.status).toBe(1);
+      expect(noLf.stdout.trim(), noLf.stderr).not.toBe("");
+      expect(JSON.parse(noLf.stdout.trim())).toEqual({ path, sha256: exactDigest(line) });
+      writeFileSync(list, JSON.stringify([entryFor(path, line)]));
+      expect(check(repo, "range", "HEAD~1..HEAD").status).toBe(0);
+      writeFileSync(list, JSON.stringify([{ ...entryFor(path, line), unknown: "x" }]));
+      const invalid = check(repo, "range", "HEAD~1..HEAD");
+      expect(invalid.status).toBe(1);
+      expect(invalid.stderr).toContain("invalid year-line list; no approvals used");
+      expect(check(repo, "year-lines", "--output=" + join(work, "not-written")).status).toBe(2);
+    } finally { env[MAPS_VARIABLE] = mapsFolder; }
   });
 
   it("refuses when maps are present but none is recognized, because it could not protect them", () => {

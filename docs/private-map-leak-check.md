@@ -13,7 +13,7 @@ For each map, in the added lines of every pushed commit, in the names of the fil
 | Rule | A match is |
 |---|---|
 | Video ID | the map's video ID, unless the remote's branches already hold it. A mapped video's ID is a test fixture and a registry entry, so only a new appearance is news. |
-| Comment total | the map's comment total when it has four digits or more, written with any common group separator (`7413`, `7,413`, `7.413`, `7 413`, `7_413`, no-break spaces) or in other scripts' digits. |
+| Comment total | the map's comment total when it has four digits or more, written with any common group separator (`7413`, `7,413`, `7.413`, `7 413`, `7_413`, no-break spaces) or in other scripts' digits. Only a privately approved exact line, described below, can except a single bare year-shaped match. |
 | Counts | at least three different counts of two digits or more from one map (sample, total, the numbers of its "Tried it" line), or all of that line's numbers, within 8 lines of each other in the new file, when they are at least 60% of the numbers of two digits or more there. |
 
 Small numbers alone pass: a sample of 400 or 20 people is ordinary code. A table, a SQL parameter list or a run of audit
@@ -23,6 +23,42 @@ Limits. It compares digits. Words ("four hundred"), rounded or derived figures (
 pass. A merge commit's own conflict resolution is not read. Percentages are not compared. A coincidence is possible,
 mostly among invented two-digit numbers in a fixture; the fix is to change an invented number, as the owner's rule for
 fixtures asks (invent numbers that match no private map).
+
+## When a reader has verified a year
+
+There is no automatic exception for years. For an invented total such as 1987, a match in a citation, title,
+date, table, code or data is still refused unless an authorized person has read the exact line and added it
+to the private year-line list. Only the owner or a person the owner names may add an entry. Never put the
+list in this repository.
+
+The optional file `comment-map-year-lines.json` sits beside the private maps. It is a JSON array of entries,
+each with exactly four fields: `path` (exact repository-relative file path), `sha256` (64 lowercase hexadecimal
+characters), `date` (the review date in ISO YYYY-MM-DD form), and `reader` (who made the decision). The entry
+does not hold the number. A missing list leaves the strict rule unchanged. An unreadable or invalid list,
+including an unknown field, disables all approvals; it does not make an otherwise refused line pass.
+
+Run `npm run check:private-maps -- year-lines origin/main..HEAD` privately. It performs the usual check and
+also prints one JSON object with the path and SHA-256 of each distinct, eligible refused line on standard
+output; the ordinary refusal locations and status remain on standard error. Use those locations to read the
+source line. If and only if it holds a year rather than a private total, copy the path and digest into the
+private array, adding the date and reader yourself. The helper writes nothing. Keep the list and helper
+output private. Paths that themselves match a private value or are ambiguous are never offered for approval.
+
+The check compares the exact path and UTF-8 bytes of the added line in the Git blob, including LF, CRLF,
+or absence of a final newline. Changing one space, letter, Unicode spelling, line ending or path invalidates
+the entry. Moving the same bytes within the same file does not; a rename needs a new entry. Quoted or
+undecodable paths and undecodable lines cannot qualify. Only one matched comment-total occurrence, ungrouped
+and between 1900 and 2099, may pass on such a line. Other years that do not match a map total do not block
+approval. A second matched total (even the same number twice) cannot qualify; the list does not say which is the year.
+File names and commit messages cannot qualify. Every video ID and count-cluster check still runs with all
+tokens, including the number on an approved line. The normal output counts how many listed line occurrences
+were excepted from the total rule, not how many lines were cleared of every possible match.
+
+A digest verifies bytes, not meaning, identity, or context. A careless authorized reader can approve a
+line that really gives an isolated bare total, and a previously approved byte-identical line copied to
+another place in the same file can acquire a different meaning. The check cannot prevent either case with
+this list; a person must review the use, not just a number that looks like a year. Existing limits above
+still apply.
 
 ## Where the maps are
 
@@ -50,4 +86,5 @@ the real pages on a machine that has them and fails if a map no longer has a sam
 ## Evidence for the settings
 
 `docs/superpowers/plans/2026-11-03-private-map-leak-check.md` records the replay of this repository's history and the
-trials of the numbers above.
+trials of the numbers above. To repeat the synthetic year-line case comparison and history timing, use
+`node scripts/replay-private-map-years.mts` on a full checkout with `origin/main`; it does not read private maps.
