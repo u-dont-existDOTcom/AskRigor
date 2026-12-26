@@ -625,6 +625,7 @@ async function verifyInputCleanup({ adminUrl, checks }: Context): Promise<void> 
       // Wait for the real cleanup transaction to contend on the account; erasure commits first.
       let waiting = false;
       for (let i = 0; i < 100; i++) {
+        await blocker.query("SELECT pg_stat_clear_snapshot()");
         const { rows: [row] } = await blocker.query(`SELECT EXISTS (SELECT FROM pg_stat_activity WHERE wait_event_type='Lock'
           AND query LIKE '%w137_fingerprint_cleanup.research_use_accounts%FOR UPDATE%' AND pid<>pg_backend_pid()) AS waiting`);
         if (row?.waiting) { waiting = true; break; }
@@ -633,11 +634,11 @@ async function verifyInputCleanup({ adminUrl, checks }: Context): Promise<void> 
       await blocker.query(`SELECT ${schema}.delete_research_record($1,'all')`, [erased]);
       await blocker.query("COMMIT");
       const counts = await cleanup;
-      assert.equal(waiting, true);
-      assert.equal(counts.disappeared, 1);
-      assert.equal(counts.steps_changed, 3);
-      assert.equal(counts.logs_changed, 2);
-      assert.equal(counts.results_removed, 2);
+      assert.equal(waiting, true, "W137 cleanup waited for the account erasure lock");
+      assert.equal(counts.disappeared, 1, "W137 skipped the erased row");
+      assert.equal(counts.steps_changed, 3, "W137 changed three steps");
+      assert.equal(counts.logs_changed, 2, "W137 changed two log rows");
+      assert.equal(counts.results_removed, 2, "W137 removed two unreferenced results");
     } finally { await blocker.query("ROLLBACK").catch(() => undefined); blocker.release(); }
     const after = await pool.query(`SELECT id,call_id,received_at,receipts,verified_receipts,cut FROM ${schema}.research_record_steps WHERE account_key=$1 ORDER BY id`, [key]);
     assert.deepEqual(after.rows, before.rows);
