@@ -13,13 +13,14 @@
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header"><div class="shell masthead">
     <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
-    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
+    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/atlas">Atlas findings</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
   </div></header>
   <main id="content" class="shell">
     <h1>How well AskRigor catches errors</h1>
     <p class="lede">No source is right every time, and AskRigor isn't either. So we test it, and we publish every test here: what we tested, with which AI and settings, what it found, and what the test can't show. Each result is from the date given. AIs change often, so we run the tests again and add the new results here.</p>
     <section>
       <h2>Errors in studies (21 October 2026)</h2>
+      <p>All 14 known errors were caught in a small test of 16 answers. We did not test the same AI without AskRigor.</p>
       <p><strong>What we tested:</strong> whether answers made with AskRigor catch a known error in a study they are given.</p>
       <ul>
         <li><strong>Planted errors:</strong> 11 invented study reports. Nine had one planted error and two had none. The errors sat in a table that disagrees with the summary (two reports), in a table pasted as flat text (two), in a baseline table, in a table that disagrees with the methods, in a figure sent as an image, in a supplement, and in an instruction to AI summarizers hidden in the text.</li>
@@ -33,9 +34,9 @@
         <li><strong>The rest:</strong>
           <ul>
             <li>no false alarm on the two reports without an error;</li>
-            <li>of the 51 problems the answers reported, none was found false;</li>
-            <li>of the 217 numbers they quoted, none was found wrong;</li>
-            <li>1 of those problems and 6 of those numbers could not be checked. The trial registry was unavailable and the second reader lacked some sources.</li>
+            <li>of the 51 problems the answers reported, 1 could not be checked; none was found false;</li>
+            <li>of the 217 numbers they quoted, 6 could not be checked; none was found wrong;</li>
+            <li>The trial registry was unavailable and the second reader lacked some sources.</li>
           </ul>
         </li>
       </ul>
@@ -52,6 +53,7 @@
     </section>
     <section>
       <h2>Faults in AskRigor's own long answers (9 December 2026)</h2>
+      <p>The experimental second reading missed most of the 30 known faults. This was a small test of six long answers.</p>
       <p><strong>What we tested:</strong> AskRigor can read an answer a second time before you see it, looking for what the answer left out or got wrong. For now this runs only on our own accounts, while we test it. Today it skips answers longer than about 24,000 characters. We tested ways for it to read them.</p>
       <p><strong>How:</strong></p>
       <ul>
@@ -79,7 +81,7 @@
     </section>
     <section>
       <h2>What this means for you</h2>
-      <p>AskRigor reads what is in front of it carefully. But even a well-researched answer can carry faults that only a careful reader finds, and some errors are in places AskRigor doesn't read, such as supplements and figure images. Treat an answer as a well-documented lead. Open the sources for the claims you'll act on. <a href="/how-to-research">How to research</a> shows what to look for.</p>
+      <p>The final check sees the draft and research details your AI sends it, not what the AI writes after that check. It checks reported sources and how they were read, declared calculations and harm searches, retractions and other required details. Passing does not establish that all studies were found or every claim is right. Even a well-researched answer can carry faults that only a careful reader finds, and some errors are in places AskRigor doesn't read, such as supplements and figure images. Treat an answer as a well-documented lead. Open the sources for the claims you'll act on. <a href="/how-to-research">How to research</a> shows what to look for.</p>
     </section>
     <p class="meta">AskRigor is a product operated by Mayan Roots LLC.</p>
   </main>

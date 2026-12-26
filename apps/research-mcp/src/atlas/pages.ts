@@ -339,21 +339,23 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 <a class="brand" href="/atlas">AskRigor Atlas</a>
 <nav aria-label="Atlas navigation"><ul class="nav-list">
 <li><a href="/atlas"${current("home")}>Atlas home</a></li>
+<li><a href="${CANONICAL_ORIGIN}/add">Add AskRigor to your AI</a></li>
 <li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
 <li><a href="/atlas/health"${current("health")}>Health</a></li>
 <li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
 <li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
 <li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
-${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
+${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Proposed new studies</a></li>
 ` : ""}${reader === undefined ? "" : reader.viewer === null
     ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
 ` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
       ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
 ${reader.viewer.owner === true ? html`<li><a href="${PRIVATE_PAGES_PATH}"${current("private")}>Your private pages</a></li>
-` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor</a></li>
+` : ""}`}<li><a href="${CANONICAL_ORIGIN}/">AskRigor home</a></li>
 <li><a href="#help">Crisis help</a></li>
 </ul></nav>
 ${searchForm("atlas-header-query")}
+${frame.current === "search" ? "" : html`<p>This searches findings already in the Atlas. To research a new question, <a href="${CANONICAL_ORIGIN}/add">add AskRigor to your AI</a>.</p>`}
 </div></header>
 <main id="content" class="shell">
 ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p>
@@ -391,7 +393,7 @@ const queryParameter = (text: string) => Array.from(new TextEncoder().encode(tex
 
 function searchForm(id: string, query = ""): SafeHtml {
   return html`<form class="atlas-search" role="search" method="get" action="/atlas/search">
-<label for="${id}">Search findings</label>
+<label for="${id}">Search existing findings</label>
 <input id="${id}" name="q" type="search" maxlength="${ATLAS_SEARCH_MAX_LENGTH}" value="${queryText(query)}">
 <button type="submit">Search</button>
 </form>`;
@@ -485,10 +487,11 @@ export function renderAtlasSearch(model: { text: string; message: string | null;
     pager.push(html`<a rel="next" href="${new SafeHtml(searchPageHref(model.text, results.page + 1))}">Next results</a>`);
   }
   // Search never carries account state, a canonical query URL, form tokens or a personalized header.
-  return page({ path: null, title: "Search findings | AskRigor Atlas", current: "search", reader, noReferrer: true,
+  return page({ path: null, title: "Search existing findings | AskRigor Atlas", current: "search", reader, noReferrer: true,
     noindex: true,
     description: "Search the public findings in the AskRigor Atlas.",
-    body: html`<h1>Search findings</h1>
+    body: html`<h1>Search existing findings</h1>
+ <p>This searches findings already in the Atlas. To research a new question, <a href="${CANONICAL_ORIGIN}/add">add AskRigor to your AI</a>.</p>
  ${searchForm("atlas-query", model.text)}
 ${family === undefined ? "" : html`<p><strong>Related forms are included:</strong> this search also finds IP6 / phytate research. <a href="${topicPath(family.key)}">See the consolidated inositol overview</a>.</p>`}
 <p>Search reads each finding’s whole text: its wording, question, whom it applies to, subject, topic, numbers, searches, why it isn’t the usual answer, what would change it, its sources and its number.</p>

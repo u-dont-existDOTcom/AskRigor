@@ -82,12 +82,15 @@ describe("what the privacy page and the data map say of the reading (owner answe
   // the data map quotes the page and names the setting, the model and the key the reading uses.
   const SENTENCE = "Before a research dossier is stored, its text (never your chat or anything about you) is checked " +
     "for personal details by an AI model from Anthropic, on AskRigor’s own account.";
-  it("says it on the privacy page and in the data map's dossier row, in the same words", async () => {
+  const CANDIDATE = "Before a research dossier is stored, its text (not your raw chat; identifying details are meant to be excluded) " +
+    "is checked for personal details by an AI model from Anthropic, on AskRigor’s own account. Screening can miss personal details.";
+  it("preserves the owner’s prior words in the data map and pins the candid W122 notice in both places", async () => {
     const page = await readFile(new URL("../site/privacy/index.html", import.meta.url), "utf8");
     const map = await readFile(new URL("../docs/privacy-data-map.md", import.meta.url), "utf8");
     expect(page).not.toContain("How dossiers are checked without a paired reader.");
     expect(page.indexOf("Using your reader for a private dossier.")).toBeGreaterThan(page.indexOf("Paid private mode submits"));
-    expect(page).toContain(SENTENCE);
+    expect(page).toContain(CANDIDATE);
+    expect(page).not.toContain(SENTENCE);
     for (const source of [page, map]) {
       expect(source).toContain("If you pair your reader, AskRigor temporarily keeps the whole dossier for up to seven days while it waits for a privacy check.");
       expect(source).toContain("We do not encrypt the waiting text ourselves.");
@@ -95,6 +98,7 @@ describe("what the privacy page and the data map say of the reading (owner answe
     }
     const row = map.split("\n").find((line) => line.startsWith("| Private research dossier"))!;
     expect(row).toContain(`"${SENTENCE}"`);
+    expect(row).toContain(`"${CANDIDATE}"`);
     for (const fact of ["ASKRIGOR_DOSSIER_PRIVACY_READING=on", "owner answer 334a", "`claude-haiku-5-5`",
       "never its identifiers, the chat or the answer", "a dossier the reading does not pass is not stored"]) {
       expect(row).toContain(fact);
@@ -947,3 +951,4 @@ describe("the signed-in reader section", () => {
     expect(ended).not.toContain("send it again");
   });
 });
+

@@ -9,7 +9,8 @@
  * this release, as main's showing left it, with no route recorded (every finding on the pages today). Then every public page a
  * signed-out reader can open, and the lookup tool, are read. Each answer is reduced to its status, whether it is kept
  * out of search engines, how often it says the quick-answer test found that a quick AI answer misses a finding, and a
- * digest of its body with the only sentences Release A means to change (how findings reach the pages) taken out.
+ * digest of its body with the only sentences Release A means to change (how findings reach the pages) taken out,
+ * plus the exact later reviewed shared-layout wording changes.
  */
 import { createHash } from "node:crypto";
 import type { AddressInfo } from "node:net";
@@ -27,6 +28,7 @@ import { lookupAtlas } from "../../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler } from "../../apps/research-mcp/src/atlas/pages-http.js";
 import { AtlasCardPublisher, planCardPublication } from "../../apps/research-mcp/src/atlas/publication.js";
 import { createAskRigorHttpServer } from "../../apps/research-mcp/src/server.js";
+import { beforeW122AtlasWording } from "./w122-atlas-wording.js";
 import { recordOf } from "./atlas-participation-fixture.js";
 import { VELMOR_CARD, VELMOR_TOPIC } from "./atlas-scenario.js";
 
@@ -70,7 +72,7 @@ const FREE = { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERS
 const count = (text: string, part: string) => text.split(part).length - 1;
 const digestOf = (text: string) => {
   // The test's sentence goes with the space after it, as a finding's status gives it (atlas/pages.ts, quickAnswerWords).
-  let reduced = text.replaceAll(`${REACH_TEST_SENTENCE} `, "").replaceAll(REACH_TEST_SENTENCE, "");
+  let reduced = beforeW122AtlasWording(text).replaceAll(`${REACH_TEST_SENTENCE} `, "").replaceAll(REACH_TEST_SENTENCE, "");
   for (const sentence of REACH_HOME_SENTENCES) reduced = reduced.replaceAll(sentence, "[routes]");
   // The footer's support link now reads "Support AskRigor", where main's read "Support".
   reduced = reduced.replaceAll(">Support AskRigor</a>", ">Support</a>");
@@ -159,3 +161,4 @@ export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
   }
   return { publications: numbers, pages, lookup };
 }
+

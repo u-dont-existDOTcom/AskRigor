@@ -14,7 +14,7 @@
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header"><div class="shell masthead">
     <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
-    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
+    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/atlas">Atlas findings</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
   </div></header>
   <main id="content" class="shell add-page">
     <section class="hero">
@@ -32,9 +32,9 @@
       <h2 id="first">The first time you use it</h2>
       <p>You need an AskRigor account as well as your AI app's account. You'll sign in and choose how your research is used.</p>
       <p>To use AskRigor for free, you agree to let it save and share research that meets its sharing rules.</p>
-      <p>With free use, findings that pass AskRigor's automatic checks can appear in the public Atlas before anyone has read them. They show the general question, findings, how certain they are, public sources and community summaries, without naming you. Your chat itself isn't shared. Findings held back aren't published.</p>
+      <p>With free use, findings that pass AskRigor's automatic checks can appear in the public Atlas before anyone has read them. They show the general question, findings, how certain they are, public sources and community summaries, without naming you. Your chat itself isn't shared. Findings held back aren't published. Someone may still recognize you from the general question or details. The Privacy Notice explains other records and what you can turn off.</p>
       <p>Other research, such as the searches and studies found, may be sent for private review if it meets those rules.</p>
-      <p>Paid private use is only available to accounts that already have paid access; you can't buy it on the site yet. With paid use, AskRigor shares no research without a separate yes; it asks before sharing a copy of an answer, sending feedback or saving findings.</p>
+      <p>Paid private use is only available to accounts that already have paid access; you can't buy it on the site yet. Paid research isn't automatically contributed. Sharing an exact copy of an answer, sending feedback, saving findings or sending a research map for review each requires your separate yes. Other records and transfers described in the Privacy Notice still apply.</p>
       <p>Read the <a href="/privacy">Privacy Notice</a> and <a href="/terms">Terms</a>. For help, see <a href="/support">Support</a>. <a href="/compare">See the difference it makes</a>.</p>
       <p>Before allowing all tools, read <a href="#chatgpt-permissions">what the tools can save, send, publish, delete or change</a>.</p>
     </section>
@@ -47,7 +47,7 @@
         <li>Choose <b>Add custom connector</b>.</li>
         <li>Name it <b>AskRigor</b> and paste this address: <code>https://mcp.askrigor.com/mcp/claude</code></li>
         <li>Sign in to AskRigor when Claude asks.</li>
-        <li>When Claude asks whether AskRigor may use a tool, choose <b>Always allow</b>, or set it in the connector's settings. One piece of research makes dozens of calls, and asking each time slows it down.</li>
+        <li>When Claude asks whether to let your AI call an AskRigor tool, <a href="#chatgpt-permissions">read what the tools can do</a>. Choose <b>Always allow</b>, or set it in the connector's settings, only if you're comfortable letting your AI call those tools without another Claude prompt. Some calls can save, send, publish, delete or change AskRigor data under your agreement. You can keep the approval prompts instead. AskRigor's own separate consent requirements still apply. One piece of research makes dozens of calls, so asking each time can slow it down.</li>
       </ol>
       <p>Then ask your question as usual and mention AskRigor, for example: "Use AskRigor: what are the health benefits and toxicity of this plant?" Give it a few minutes. If Claude answers without it, check that AskRigor is switched on in the tools menu under the message box, and ask again. Anthropic's help article explains custom connectors: <a href="https://support.claude.com/en/articles/11175166">Getting started with custom connectors</a>.</p>
     </section>
@@ -58,7 +58,7 @@
       <ol class="steps">
         <li>In Gemini's settings, add AskRigor as a custom connector. Use <code>https://mcp.askrigor.com/mcp/gemini</code> as the server address.</li>
         <li>Sign in with your AskRigor account.</li>
-        <li>If AskRigor shows its free-use notice, read it. <b>Accept and continue</b> enables free research; without consent, paid access is needed.</li>
+        <li>If AskRigor shows its free-use notice, read it. <b>Accept and continue</b> enables free research. If you decline, you can still allow the Gemini connection, but research won't run until you accept the notice or paid private access is active.</li>
         <li>If Gemini asks whether to let it connect to AskRigor, allow it.</li>
       </ol>
       <p>If Gemini says the connection failed, remove AskRigor in Gemini's settings and add it again. <a href="/sign-in-help">If Gemini shows a sign-in error</a>.</p>
@@ -93,14 +93,14 @@
       </ul>
       <h3 id="chatgpt-permissions">Approval prompts in ChatGPT</h3>
       <p>Open <b>Settings → Apps</b> (or <b>Plugins</b>), choose <b>AskRigor</b> and open <b>Permissions</b>. <b>Allow all tools</b>, if offered, may reduce prompts during research, including when opening papers and PDFs. Choose it only if you're comfortable with the actions below. With <b>Allow read-only tools</b>, where available, ChatGPT can still ask before actions it treats as changes.</p>
-      <p>With <b>Allow all tools</b>, ChatGPT can also call the following tools without a separate ChatGPT approval.</p>
+      <p>With <b>Allow all tools</b>, ChatGPT can also call the following tools without a separate ChatGPT approval. That's permission to call a tool, not agreement to free-use sharing or a separate yes to save paid-private findings, send a research map or feedback, or confirm an exact copy of your answer. AskRigor's own agreements and separate confirmations still apply.</p>
       <ul>
         <li><b>Check the final answer.</b> This can save eligible findings and validated study or review audits from free contributors. Eligible findings may appear in the public Atlas.</li>
         <li><b>Save checked findings.</b> This can save a paid-private user's findings for review when they agree to share them.</li>
         <li><b>Submit a research contribution.</b> This sends eligible structured research progress for review under the free-contributor agreement.</li>
         <li><b>Send feedback.</b> This sends approved feedback or a bug report for private review.</li>
         <li><b>Manage research access and sharing.</b> This can change settings for detailed bug reports and for keeping failed search words for up to 30 days. It can also share or remove a report in the Atlas or send or delete a copy of an answer you agreed to share.</li>
-        <li><b>Review contributions.</b> AskRigor's owner can approve, publish or withdraw findings.</li>
+        <li><b>Review contributions.</b> AskRigor's owner can approve, publish or withdraw findings. Allowing all tools does not give you the owner's review powers.</li>
       </ul>
       <p>Keeping failed search words requires a separate yes when you accept AskRigor's notice.</p>
     </section>
