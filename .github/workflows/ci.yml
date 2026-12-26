@@ -48,6 +48,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Capture W129 guide (temporary review evidence)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net --fork bash -c 'ip link set lo up; exec runuser -u "$1" -- env -i PATH="$2" HOME="$3" GITHUB_SHA="$4" "$5" scripts/capture-w129-guide.mjs "$6"' _ "$(id -un)" "$PATH" "$HOME" "$GITHUB_SHA" "$(command -v node)" "$RUNNER_TEMP/w129-pictures"
+
       - name: Run deterministic verification
         run: npm run verify
 
