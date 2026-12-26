@@ -2730,7 +2730,11 @@ function defineResearchOperations(
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
       // switch: context-and-seller-trial
-      contextAndSellerTrial: (accountKey, devAccount) => options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
+      contextAndSellerTrial: (accountKey, devAccount) => contextAndSellerModeFromEnv() === "trial" &&
+        options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
+      // switch: context-and-seller-trial
+      contextAndSellerShort: (accountKey, devAccount) => contextAndSellerModeFromEnv() === "short" &&
+        options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
@@ -3284,7 +3288,7 @@ function defineResearchOperations(
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
       const { ordinary: senseInput, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
-      const contextSeller = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+      const contextSeller = contextAndSellerModeFromEnv() === "trial" && researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: context-and-seller-trial
         options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", researcher.accountKey, isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) ? splitContextAndSeller(senseInput) : undefined;
       const input = contextSeller?.ordinary ?? senseInput;
@@ -4263,7 +4267,8 @@ function researchSwitchModes(): ResearchSwitchModes {
     sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv(), contextAndSeller: contextAndSellerModeFromEnv() };
+    // Both arms offer the same existing test-window control; this is not a selector of rule content.
+    ownAiPlanner: ownAiPlannerModeFromEnv(), contextAndSeller: contextAndSellerModeFromEnv() === "off" ? "off" : "trial" };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -6215,7 +6220,7 @@ function collectResearchOperations(
       const accountInputs: ResearchOperationHandler = trialInputs === undefined && ownAiInputs === undefined
         ? evolving.execute : async (input, extra) => {
         if (trialInputs !== undefined && input.action === "set_research_trial" &&
-            contextAndSellerModeFromEnv() === "trial" && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            contextAndSellerModeFromEnv() !== "off" && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
             options.mcpSurface !== GEMINI_RUN_ROUTE) {
           const accountKey = callAccountKey(extra, options.researchContributorAccessService);
           // switch: context-and-seller-trial

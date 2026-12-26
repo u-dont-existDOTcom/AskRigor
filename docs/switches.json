@@ -143,7 +143,8 @@
       "setting": "ASKRIGOR_CONTEXT_AND_SELLER_TRIAL",
       "modes": [
         "off",
-        "trial"
+        "trial",
+        "short"
       ],
       "who": "dev",
       "gates": "Risk and benefit comparisons and named health-product seller regulator-record checks, by the person's own AI, while the account's trial window is open.",
@@ -153,7 +154,7 @@
       "paid": "no additional call",
       "next_step": "Measure the paired questions on the owner's AI plan before any release question.",
       "next_step_due": null,
-      "note": "Draft only, default off. Trial is the only enabled mode; independently scoped to an active development account in its current test window, not Actions or Gemini.",
+      "note": "Draft only, default off. Trial gives the unchanged long rules; short gives only two conditional directions at a research go-ahead. Both are scoped to an active development account in its current test window, not Actions or Gemini.",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_CONTEXT_AND_SELLER_TRIAL",
         "apps/research-mcp/src/register-tools.ts#contextAndSellerForCall",

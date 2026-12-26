@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { SHORT_SELLER_GUIDANCE, SHORT_CONTEXT_GUIDANCE } from "../apps/research-mcp/src/context-and-seller-trial.js";
+import { contextAndSellerModeFromEnv } from "../apps/research-mcp/src/config.js";
 import * as researchReceipts from "../apps/research-mcp/src/research-receipts.js";
 import type { ResearchOperationHandler } from "../apps/research-mcp/src/research-operation.js";
 import { comparisonCall, NOW, RECEIPTS, SECRET } from "./helpers/closing-comparison-cases.js";
@@ -51,10 +53,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-type SeedWindow = "none" | "other" | "context";
+type SeedWindow = "none" | "other" | "context" | "expired";
+type TestSurface = typeof SURFACES[number] | "/mcp/gemini";
 
-async function connector(mode: string | undefined, surface: typeof SURFACES[number] = "/mcp/claude",
-  seedWindow: SeedWindow = "none") {
+async function connector(mode: string | undefined, surface: TestSurface = "/mcp/claude",
+  seedWindow: SeedWindow = "none", action = false) {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   // The real receipt issuer uses a process-wide increasing order even when time is frozen. As in
@@ -82,16 +85,17 @@ async function connector(mode: string | undefined, surface: typeof SURFACES[numb
   const devKey = service.accountKeyForSubject(DEV);
   vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", devKey);
   // Isolate every arm's state; the process singleton captured real Date.now before fake time was installed.
-  const fixedWindows = createResearchTrialWindows(() => NOW.getTime());
+  const fixedWindows = createResearchTrialWindows(() => Date.now());
   if (seedWindow !== "none") {
     fixedWindows.set(devKey, {
       minutes: 10, claimAccounting: false, hrpCore: seedWindow === "other", indirectEvidence: false,
-      ...(seedWindow === "context" ? { contextAndSeller: true } : {}),
+      ...(seedWindow === "context" || seedWindow === "expired" ? { contextAndSeller: true } : {}),
     });
     expect(fixedWindows.window(devKey)).toMatchObject({
       hrpCore: seedWindow === "other", until: NOW.getTime() + 600_000,
     });
-    expect(fixedWindows.window(devKey)?.contextAndSeller === true).toBe(seedWindow === "context");
+    expect(fixedWindows.window(devKey)?.contextAndSeller === true).toBe(seedWindow === "context" || seedWindow === "expired");
+    if (seedWindow === "expired") vi.setSystemTime(NOW.getTime() + 600_001);
   }
   const handlers = new Map<string, ResearchOperationHandler>();
   registerTools({ registerTool: (name: string, _config: unknown, handler: ResearchOperationHandler) => {
@@ -106,6 +110,7 @@ async function connector(mode: string | undefined, surface: typeof SURFACES[numb
   });
   return async (name: string, input: Record<string, unknown>, user: string | null = DEV) => {
     const result = await handlers.get(name)!(structuredClone(input), { ...(surface === "/mcp" ? { _meta: { "openai/locale": "en-US" } } : {}),
+      ...(action ? { surface: "action" as const } : {}),
       ...(user === null ? {} : { authInfo: {
       token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: user },
@@ -212,10 +217,12 @@ function expectSameResults<T>(expected: Map<string, T>, actual: Map<string, T>, 
 }
 
 describe("the context and seller trial", () => {
-  it.each(INACTIVE_SURFACES)("matches absent and trial on %s / %s", async (surface, label, user, seedWindow) => {
+  it.each(INACTIVE_SURFACES)("matches absent, trial and short on %s / %s", async (surface, label, user, seedWindow) => {
     const absent = await ordinaryResults(undefined, surface, user, seedWindow);
-    const trial = await ordinaryResults("trial", surface, user, seedWindow);
-    expectSameResults(absent, trial, surface + " / " + label);
+    for (const mode of ["trial", "short"]) {
+      const trial = await ordinaryResults(mode, surface, user, seedWindow);
+      expectSameResults(absent, trial, surface + " / " + label + " / " + mode);
+    }
   });
 
   it.each(INACTIVE_SURFACES)("matches absent, off and an invalid setting for the window control on %s / %s",
@@ -228,10 +235,12 @@ describe("the context and seller trial", () => {
     });
 
   it("keeps every frozen public tool catalog unchanged during the trial", async () => {
-    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
-    for (const surface of FROZEN_FIXTURE_SURFACES) {
-      expect(await servedToolList(frozenSurfaceServer(surface))).toEqual(
-        JSON.parse(readFileSync(frozenToolListPath(surface), "utf8")));
+    for (const mode of ["trial", "short"]) {
+      vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", mode);
+      for (const surface of FROZEN_FIXTURE_SURFACES) {
+        expect(await servedToolList(frozenSurfaceServer(surface))).toEqual(
+          JSON.parse(readFileSync(frozenToolListPath(surface), "utf8")));
+      }
     }
   });
 });
@@ -294,5 +303,156 @@ describe("what the person's AI receives, before any paid run", () => {
     await call("manage_research_access", { action: "set_research_trial", later_inputs: {
       researchTrial: { minutes: 0, claimAccounting: false, hrpCore: false, indirectEvidence: false, contextAndSeller: true },
     } });
+  });
+});
+
+
+// W177 compares complete results, not just the added string. The only permitted change in a
+// successful research go-ahead is the two exact spans (seller only in the light lane).
+type Result = Awaited<ReturnType<Awaited<ReturnType<typeof connector>>>>;
+const SHORT_SPANS = [SHORT_SELLER_GUIDANCE, SHORT_CONTEXT_GUIDANCE] as const;
+function count(haystack: string, needle: string): number { return haystack.split(needle).length - 1; }
+function textOf(result: Result): string {
+  return result.content.filter(block => block.type === "text").map(block => block.text).join("\n");
+}
+function expectShort(result: Result, seller: boolean, context: boolean, surface: TestSurface) {
+  const visible = textOf(result);
+  const structured = JSON.stringify(result.structuredContent ?? {});
+  for (const [index, span] of SHORT_SPANS.entries()) {
+    const occurrences = (index === 0 ? seller : context) ? 1 : 0;
+    expect(count(visible, span), surface + " text / " + span).toBe(occurrences);
+    expect(count(structured, span), surface + " structured / " + span).toBe(occurrences);
+  }
+  if (seller) {
+    expect(result.structuredContent?.next_step).toContain(SHORT_SELLER_GUIDANCE);
+    if (surface === "/mcp/claude") {
+      // The pinned base mirrors structuredContent as one final text block. Don't duplicate in free text.
+      const last = result.content.at(-1);
+      expect(last).toMatchObject({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(result.content.slice(0, -1).map(block => block.type === "text" ? block.text : "").join("\n"))
+        .not.toContain(SHORT_SELLER_GUIDANCE);
+    }
+  }
+}
+function withoutShort(result: Result): string {
+  // Exact removal only from these server-authored spans; the synthetic test inputs contain neither.
+  return SHORT_SPANS.reduce((serialized, span) => serialized.replaceAll(" " + span, ""), JSON.stringify(result));
+}
+function expectOnlyShort(before: Result, after: Result, surface: TestSurface, seller: boolean, context: boolean) {
+  expectShort(after, seller, context, surface);
+  expect(withoutShort(after)).toBe(JSON.stringify(before));
+}
+
+describe("W177 — only the short directions in the existing window", () => {
+  it("admits exactly off, trial and short for this switch", () => {
+    for (const value of ["off", "trial", "short"] as const) expect(contextAndSellerModeFromEnv(value)).toBe(value);
+    for (const value of ["", "on", "dev", "enabled", "SHORT"]) expect(contextAndSellerModeFromEnv(value)).toBe("off");
+    expect(contextAndSellerModeFromEnv(" short ")).toBe("short");
+  });
+
+  it.each(SURFACES)("all ordinary active-account results are exact off parity except the approved directions on %s", async surface => {
+    const before = await ordinaryResults("off", surface, DEV, "context");
+    const after = await ordinaryResults("short", surface, DEV, "context");
+    let goAheads = 0;
+    for (const [label, result] of before) {
+      const current = after.get(label)!;
+      const menu = current.structuredContent?.researchMenu as { next?: string; lane?: string; target_matches_plain_answer?: boolean } | undefined;
+      const applicable = current.isError !== true && menu?.next === "go_on" && menu.target_matches_plain_answer !== false;
+      expectOnlyShort(result, current, surface, applicable, applicable && menu?.lane !== "light");
+      if (applicable) goAheads++;
+    }
+    expect(goAheads).toBeGreaterThan(0);
+    expectShort(after.get("plan asks")!, false, false, surface);
+    expectShort(after.get("approved plan")!, true, true, surface);
+    // The actual replan's ordinary result determines whether it goes on or waits, not the presence of a done list.
+    expect(after.get("trial section")?.isError).toBe(true);
+    expect(after.get("finalize with trial fields")).toEqual(before.get("finalize with trial fields"));
+  });
+
+  it.each(SURFACES)("admits the existing window, then refuses to send directions when closed, expired or unenrolled on %s", async surface => {
+    const call = await connector("short", surface);
+    expectShort(await call("manage_research_access", plan()), false, false, surface);
+    const set = (minutes: number, user: string = DEV) => call("manage_research_access", { action: "set_research_trial", later_inputs: {
+      researchTrial: { minutes, claimAccounting: false, hrpCore: false, indirectEvidence: false, contextAndSeller: true },
+    } }, user);
+    expect((await set(10, OTHER)).isError).toBe(true);
+    expect((await set(10)).structuredContent?.researchTrial).toMatchObject({ contextAndSeller: true });
+    expectShort(await call("manage_research_access", plan()), true, true, surface);
+    expectShort(await call("manage_research_access", plan(), "test|unenrolled"), false, false, surface);
+    await set(0);
+    expectShort(await call("manage_research_access", plan()), false, false, surface);
+    const expired = await connector("short", surface, "expired");
+    expectShort(await expired("manage_research_access", plan()), false, false, surface);
+  });
+
+  it.each(SURFACES)("seller only in the light lane, none on a wrong target/refused menu on %s", async surface => {
+    const light = { action: "plan_research", later_inputs: { researchMenu: {
+      research_target: "Which line names the fictitious Fern Hill maker in the invented registry?",
+      lane: "light", steering_choice: "none",
+      tasks: [{ task: "Open the named registry page and quote its relevant line", kind: "other", could_change: "conclusion" }],
+    } } };
+    const off = await connector("off", surface, "context");
+    const before = await off("manage_research_access", light);
+    expect(before.structuredContent?.researchMenu).toMatchObject({ lane: "light", next: "go_on" });
+    const short = await connector("short", surface, "context");
+    expectOnlyShort(before, await short("manage_research_access", light), surface, true, false);
+    const registration = await short("manage_research_access", REGISTRATION);
+    const receipt = registration.structuredContent?.research_receipt;
+    expect(typeof receipt).toBe("string");
+    const mismatch = plan("A different invented research target");
+    const wrong = await short("manage_research_access", { ...mismatch, later_inputs: {
+      researchMenu: { ...mismatch.later_inputs.researchMenu, plain_answer_receipt: receipt },
+    } });
+    expect(wrong.structuredContent?.researchMenu).toMatchObject({ target_matches_plain_answer: false });
+    expectShort(wrong, false, false, surface);
+    const refused = await short("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {} } });
+    expect(refused.isError).toBe(true);
+    expectShort(refused, false, false, surface);
+  });
+
+  it.each([["/mcp", true], ["/mcp/gemini", false]] as const)("no short arm on excluded surface %s (Action=%s)", async (surface, action) => {
+    const off = await connector("off", surface, "context", action);
+    const before = await off("manage_research_access", plan());
+    const short = await connector("short", surface, "context", action);
+    const after = await short("manage_research_access", plan());
+    expect(after).toEqual(before);
+    expectShort(after, false, false, surface);
+    expect((await short("manage_research_access", WINDOW_CALLS[0][2])).isError).toBe(true);
+  });
+
+  it.each(SURFACES)("captures whole synthetic seller and context plan results on %s, all three arms", async surface => {
+    // These questions are invented for this proof; not the private model-trial questions.
+    const cases = [
+      ["seller", "Is the fictitious Linden Finch brand safe to buy if its invented regulator register shows no warning?", false],
+      ["context", "How large is the risk of sleep disruption from an invented night-work schedule beside other causes?", true],
+    ] as const;
+    for (const [kind, question, applies] of cases) {
+      let baseline: Result | undefined;
+      for (const mode of ["off", "trial", "short"] as const) {
+        const call = await connector(mode, surface, "context");
+        const planned = plan(question, mode === "trial" ? applies : undefined);
+        const result = await call("manage_research_access", { ...planned, later_inputs: { ...planned.later_inputs,
+          researchMenu: { ...planned.later_inputs.researchMenu, tasks: [kind === "seller"
+            ? { task: "Check the invented official register for the named brand and any warning", kind: "other", could_change: "conclusion" }
+            : { task: "Read evidence of the sleep risk and compare the main causes if the evidence permits", kind: "study_search", could_change: "conclusion" }] },
+        } });
+        expect(result.isError).not.toBe(true);
+        expect(result.structuredContent?.researchMenu).toMatchObject({ next: "go_on" });
+        if (mode === "off") baseline = result;
+        if (mode === "short") expectOnlyShort(baseline!, result, surface, true, true);
+        if (mode === "trial") {
+          expectShort(result, false, false, surface);
+          if (applies) expect(result.structuredContent?.researchMenu).toHaveProperty("context_task");
+        }
+        // A single complete machine-readable line for every returned result in hosted CI, including
+        // content block boundaries and the structured half. Byte counts are UTF-8, not character counts.
+        const bytes = {
+          text: result.content.reduce((sum, block) => sum + (block.type === "text" ? Buffer.byteLength(block.text) : 0), 0),
+          structured: Buffer.byteLength(JSON.stringify(result.structuredContent ?? {})),
+          wire: Buffer.byteLength(JSON.stringify(result)),
+        };
+        if (process.env.CI) console.log("W177_CAPTURE " + JSON.stringify({ kind, question, surface, mode, bytes, result }));
+      }
+    }
   });
 });
