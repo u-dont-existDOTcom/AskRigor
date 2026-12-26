@@ -4,8 +4,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  ACCOUNT_MCP_CONCURRENCY_LIMIT,
-  ACCOUNT_RATE_LIMIT,
+  MCP_REQUEST_LIMITS,
   BEARER_MCP_CONCURRENCY_LIMIT,
   PUBLIC_MCP_CONCURRENCY_LIMIT,
   PUBLIC_RATE_LIMIT,
@@ -14,6 +13,7 @@ import {
   createJwtOAuthResourceServer,
   type AskRigorOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { createAccountRequestLimiter } from "../apps/research-mcp/src/account-request-limit.js";
 import { createConcurrencyLimiter, createTokenBucketLimiter } from "../apps/research-mcp/src/rate-limit.js";
 import {
   createAskRigorHttpServer,
@@ -24,8 +24,12 @@ import {
 const issuerUrl = new URL("https://issuer.example/");
 const mainResource = new URL("https://mcp.example/mcp");
 const claudeResource = new URL("https://mcp.example/mcp/claude");
-const LIMITED = '{"jsonrpc":"2.0","error":{"code":-32000,"message":"rate_limit_exceeded"},"id":null}';
-const FULL = '{"jsonrpc":"2.0","error":{"code":-32000,"message":"concurrency_limit_exceeded"},"id":null}';
+const refusal = (code: string, message: string, retryAfterSeconds: number) =>
+  JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: code,
+    data: { message, retryAfterSeconds } }, id: null });
+const LIMITED = refusal("rate_limit_exceeded", "Too many requests from this address. Wait 60 seconds, then repeat this step. Nothing is lost.", 60);
+const ACCOUNT_LIMITED = refusal("rate_limit_exceeded", "Too many requests from this account. Wait 1 second, then repeat this step. Nothing is lost.", 1);
+const FULL = refusal("concurrency_limit_exceeded", "Too many requests are running at once. Wait 2 seconds, then repeat this step. Nothing is lost.", 2);
 
 let resourceServer: (resourceUrl: URL) => AskRigorOAuthResourceServer;
 let tokenFor: (sub: string, resourceUrl?: URL, expires?: string) => Promise<string>;
@@ -70,6 +74,11 @@ async function start(options: AskRigorHttpServerOptions = {}) {
 const fixedLimiter = (capacity: number) =>
   createTokenBucketLimiter({ capacity, refillTokensPerMinute: 0, maxKeys: 10, idleTtlMs: 60_000 });
 
+const fixedAccountLimiter = (capacity: number) => createAccountRequestLimiter({
+  now: () => 0,
+  policies: { ...MCP_REQUEST_LIMITS, free: { ...MCP_REQUEST_LIMITS.free, capacity, refillTokensPerMinute: 60 } },
+});
+
 /** An address limiter that refuses everything: a request that passes wasn't counted by address. */
 const closedLimiter = { size: 0, consume: () => false };
 
@@ -92,7 +101,7 @@ describe("signed-in requests are counted by account", () => {
 
   it("keeps two accounts behind one address apart, and leaves the address count alone", async () => {
     const rateLimiter = fixedLimiter(1);
-    const send = await start({ rateLimiter, accountRateLimiter: fixedLimiter(2) });
+    const send = await start({ rateLimiter, accountRequestLimiter: fixedAccountLimiter(2) });
     const first = "Bearer " + await tokenFor("first");
     const second = "Bearer " + await tokenFor("second");
 
@@ -100,7 +109,8 @@ describe("signed-in requests are counted by account", () => {
     expect((await send(first)).status).toBe(406);
     const over = await send(first);
     expect(over.status).toBe(429);
-    expect(await over.text()).toBe(LIMITED);
+    expect(over.headers.get("retry-after")).toBe("1");
+    expect(await over.text()).toBe(ACCOUNT_LIMITED);
     expect((await send(second)).status).toBe(406);
 
     expect(rateLimiter.size).toBe(0);
@@ -109,8 +119,31 @@ describe("signed-in requests are counted by account", () => {
     expect((await send(second)).status).toBe(406);
   });
 
+  it("sends the exact retry wait for both account buckets and admits at that time", async () => {
+    let now = 0;
+    const policy = { ...MCP_REQUEST_LIMITS.free, capacity: 1, refillTokensPerMinute: 60, dailyCapacity: 2 };
+    const send = await start({ accountRequestLimiter: createAccountRequestLimiter({
+      now: () => now, policies: { ...MCP_REQUEST_LIMITS, free: policy },
+    }) });
+    const token = "Bearer " + await tokenFor("wait");
+    expect((await send(token)).status).toBe(406);
+    const short = await send(token);
+    expect(short.status).toBe(429);
+    expect(short.headers.get("retry-after")).toBe("1");
+    expect(await short.text()).toBe(ACCOUNT_LIMITED);
+    now = 1000;
+    expect((await send(token)).status).toBe(406);
+    const daily = await send(token);
+    expect(daily.status).toBe(429);
+    expect(daily.headers.get("retry-after")).toBe("43199");
+    expect(await daily.text()).toBe(refusal("rate_limit_exceeded",
+      "This account has reached its daily request limit. Wait 43199 seconds, then repeat this step. Nothing is lost.", 43199));
+    now += 43_199_000;
+    expect((await send(token)).status).toBe(406);
+  });
+
   it("counts one account once across the ChatGPT and Claude addresses", async () => {
-    const send = await start({ rateLimiter: closedLimiter, accountRateLimiter: fixedLimiter(2) });
+    const send = await start({ rateLimiter: closedLimiter, accountRequestLimiter: fixedAccountLimiter(2) });
     const main = "Bearer " + await tokenFor("person");
     const claude = "Bearer " + await tokenFor("person", claudeResource);
 
@@ -129,15 +162,15 @@ describe("requests without an accepted sign-in stay limited by address", () => {
     ["an expired token", async () => "Bearer " + await tokenFor("person", mainResource, "-5m")],
     ["a token for another address", async () => "Bearer " + await tokenFor("person", claudeResource)],
   ])("%s", async (_name, authorization) => {
-    const accountRateLimiter = fixedLimiter(10);
-    const send = await start({ rateLimiter: fixedLimiter(1), accountRateLimiter });
+    const accountRequestLimiter = fixedAccountLimiter(10);
+    const send = await start({ rateLimiter: fixedLimiter(1), accountRequestLimiter });
     const header = await authorization();
 
     expect((await send(header)).status).not.toBe(429);
     const over = await send(header);
     expect(over.status).toBe(429);
     expect(await over.text()).toBe(LIMITED);
-    expect(accountRateLimiter.size).toBe(0);
+    expect(accountRequestLimiter.size).toBe(0);
   });
 
   it("shares one count between requests with a refused token and with none", async () => {
@@ -153,7 +186,7 @@ describe("requests that carry a token have their own slots", () => {
     taken.tryAcquire();
     const send = await start({
       rateLimiter: closedLimiter,
-      accountRateLimiter: fixedLimiter(2),
+      accountRequestLimiter: fixedAccountLimiter(2),
       concurrencyLimiter: taken,
       bearerConcurrencyLimiter: createConcurrencyLimiter(1),
       createMcpServer: () => createAskRigorServer(),
@@ -171,7 +204,7 @@ describe("requests that carry a token have their own slots", () => {
     const bearerSlots = createConcurrencyLimiter(1);
     const seen: number[][] = [];
     const send = await start({
-      rateLimiter: fixedLimiter(3), accountRateLimiter: fixedLimiter(10),
+      rateLimiter: fixedLimiter(3), accountRequestLimiter: fixedAccountLimiter(10),
       concurrencyLimiter: publicSlots, bearerConcurrencyLimiter: bearerSlots,
       createMcpServer: () => {
         seen.push([publicSlots.inFlight, bearerSlots.inFlight]);
@@ -191,6 +224,7 @@ describe("requests that carry a token have their own slots", () => {
     try {
       const busy = await send(refused);
       expect(busy.status).toBe(503);
+      expect(busy.headers.get("retry-after")).toBe("2");
       expect(await busy.text()).toBe(FULL);
       expect([publicSlots.inFlight, bearerSlots.inFlight]).toEqual([1, 0]);
       const over = await send(refused);
@@ -214,7 +248,7 @@ describe("requests that carry a token have their own slots", () => {
     expect((await send()).status).toBe(406);
   });
 
-  it("reserves eight of 32 bearer slots for another account, across both MCP surfaces", async () => {
+  it("caps a free account at twelve across both MCP surfaces and keeps the bearer pool bounded", async () => {
     const bearerSlots = createConcurrencyLimiter(32);
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
@@ -238,21 +272,23 @@ describe("requests that carry a token have their own slots", () => {
     const a = "Bearer " + await tokenFor("account-a");
     const aClaude = "Bearer " + await tokenFor("account-a", claudeResource);
     const b = "Bearer " + await tokenFor("account-b");
+    const c = "Bearer " + await tokenFor("account-c");
     const pending: Promise<Response>[] = [];
     try {
-      for (let i = 0; i < 24; i++) pending.push(i % 2 === 0 ? send(a) : send(aClaude, "/mcp/claude"));
-      await expect.poll(() => waiting, { timeout: 20_000 }).toBe(24);
+      for (let i = 0; i < 12; i++) pending.push(i % 2 === 0 ? send(a) : send(aClaude, "/mcp/claude"));
+      await expect.poll(() => waiting, { timeout: 20_000 }).toBe(12);
       // If the cap is absent the extra request finishes instead of hanging the red run.
       hold = false;
       const over = await send(a);
       expect(over.status).toBe(503);
       expect(await over.text()).toBe(FULL);
-      expect(bearerSlots.inFlight).toBe(24);
+      expect(bearerSlots.inFlight).toBe(12);
       hold = true;
-      for (let i = 0; i < 8; i++) pending.push(send(b));
+      for (let i = 0; i < 12; i++) pending.push(send(b));
+      for (let i = 0; i < 8; i++) pending.push(send(c));
       await expect.poll(() => waiting, { timeout: 20_000 }).toBe(32);
       expect(bearerSlots.inFlight).toBe(32);
-      const full = await send(b);
+      const full = await send(c);
       expect(full.status).toBe(503);
       expect(await full.text()).toBe(FULL);
     } finally {
@@ -267,7 +303,12 @@ describe("requests that carry a token have their own slots", () => {
 
   it("keeps the documented numbers", () => {
     expect(PUBLIC_RATE_LIMIT).toMatchObject({ capacity: 60, refillTokensPerMinute: 60 });
-    expect(ACCOUNT_RATE_LIMIT).toMatchObject({ capacity: 600, refillTokensPerMinute: 600, maxKeys: 10_000 });
-    expect([PUBLIC_MCP_CONCURRENCY_LIMIT, BEARER_MCP_CONCURRENCY_LIMIT, ACCOUNT_MCP_CONCURRENCY_LIMIT]).toEqual([16, 32, 24]);
+    expect(MCP_REQUEST_LIMITS).toEqual({
+      anonymous: { capacity: 60, refillTokensPerMinute: 60, concurrency: 16, dailyCapacity: null },
+      free: { capacity: 240, refillTokensPerMinute: 120, concurrency: 12, dailyCapacity: 5_000 },
+      paid: { capacity: 480, refillTokensPerMinute: 240, concurrency: 24, dailyCapacity: 20_000 },
+      dev: { capacity: 600, refillTokensPerMinute: 600, concurrency: 24, dailyCapacity: null },
+    });
+    expect([PUBLIC_MCP_CONCURRENCY_LIMIT, BEARER_MCP_CONCURRENCY_LIMIT]).toEqual([16, 32]);
   });
 });

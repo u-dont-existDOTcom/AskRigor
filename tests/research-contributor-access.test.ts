@@ -262,6 +262,26 @@ describe("research contributor access", () => {
     expect(store.allProposals()).toHaveLength(0);
   });
 
+  it("classifies only active paid mode with a live stored entitlement, without writing the account", async () => {
+    const store = new InMemoryResearchContributorAccessStore();
+    let now = NOW;
+    const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET, now: () => now });
+    const key = service.accountKeyForSubject(SUBJECT);
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(false);
+    store.grantPrivateEntitlement({
+      entitlementId: "88888888-8888-4888-a888-888888888888", accountKey: key, status: "ACTIVE",
+      source: "OWNER_GRANTED", externalReferenceSha256: null, grantedAt: "2026-08-31T00:00:00.000Z",
+      expiresAt: "2026-09-02T00:00:00.000Z", revokedAt: null,
+    });
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(false);
+    await service.activatePaidPrivate(SUBJECT);
+    const before = await store.getAccount(key);
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(true);
+    now = "2026-09-02T00:00:00.000Z";
+    expect(await service.hasActivePaidPrivateAccess(key)).toBe(false);
+    expect(await store.getAccount(key)).toEqual(before);
+  });
+
   it("fails paid-private mode closed without an entitlement and never contributes with one", async () => {
     const { store, service } = fixture();
     await expect(service.activatePaidPrivate(SUBJECT)).rejects.toMatchObject({

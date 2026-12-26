@@ -13,6 +13,25 @@
   },
   "switches": [
     {
+      "id": "account-request-limits",
+      "setting": null,
+      "modes": null,
+      "who": "dev",
+      "gates": "The existing development-account list selects the higher request ceiling without a database lookup; all other verified accounts receive their server-determined free or active paid-private ceiling.",
+      "owner_answer": "Owner direction on 26 Dec 2026, replacing 579b; question 586 asks the proposed numbers (docs/design-decisions/releases.md#request-limits-by-account-kind).",
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": "Confirm the proposed numbers with the owner before release.",
+      "next_step_due": "awaiting owner date",
+      "note": "Draft only, intentionally different account ceilings, not a trial or a new setting. The existing development list is unchanged.",
+      "code": [
+        "apps/research-mcp/src/server.ts#accountKinds",
+        "apps/research-mcp/src/config.ts#MCP_REQUEST_LIMITS",
+        "apps/research-mcp/src/account-request-limit.ts#createAccountKindCache"
+      ]
+    },
+    {
       "id": "relevant-instructions",
       "setting": "ASKRIGOR_RELEVANT_INSTRUCTIONS",
       "modes": ["dev"],
