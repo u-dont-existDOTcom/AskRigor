@@ -13,9 +13,9 @@ import { protocolSections } from "../packages/protocol/src/index.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  isChatGptCall, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT, PROTOCOL_PAGE_IN_TEXT, resultForClient, withoutGuidanceField,
+  isChatGptCall, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT, PROTOCOL_PAGE_IN_TEXT, resultForClient, withoutGuidanceField, withoutDeliveryGuidance,
 } from "../apps/research-mcp/src/tool-result.js";
-import { FROZEN_TOOL_LIST_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
+import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer } from "../scripts/freeze-tool-lists.mts";
 import {
   builtContent,
   CLAUDE_APP_RESULT_CHARACTERS,
@@ -313,7 +313,7 @@ async function sweepFetch(input: RequestInfo | URL): Promise<Response> {
 }
 
 describe("every registered tool (sweep)", () => {
-  it.each(FROZEN_TOOL_LIST_SURFACES)("carries the payload in text on %s, except for ChatGPT's calls", async (surface) => {
+  it.each(FROZEN_FIXTURE_SURFACES)("carries the payload in text on %s, except for ChatGPT's calls", async (surface) => {
     vi.stubEnv("NCBI_TOOL", "askrigor-text-only-tests");
     vi.stubEnv("NCBI_EMAIL", "maintainer@example.test");
     vi.stubEnv("YOUTUBE_API_KEY", "");
@@ -322,17 +322,22 @@ describe("every registered tool (sweep)", () => {
     const { tools } = await client.listTools();
     expect(tools.length).toBeGreaterThan(0);
     const structured: string[] = [];
+    const growth: Record<string, number> = {};
     for (const { name } of tools) {
       const args = SWEEP_ARGUMENTS[name];
       expect(args, `${name} needs sweep arguments`).toBeDefined();
       const plain = await client.callTool({ name, arguments: args });
       const chatGpt = await client.callTool({ name, arguments: args, _meta: CHATGPT_META });
+      growth[name] = Buffer.byteLength(JSON.stringify(plain)) -
+        Buffer.byteLength(JSON.stringify(withoutDeliveryGuidance(plain)));
+      const directions = (plain.structuredContent as Record<string, unknown> | undefined)?.ai_guidance as string[] | undefined;
+      for (const direction of directions ?? []) expect(textOnly(plain).join("\n"), name).toContain(direction);
       if (plain.structuredContent === undefined) {
         expect(chatGpt.structuredContent, name).toBeUndefined();
         expect(plain.content, name).toEqual(chatGpt.content);
         continue;
       }
-      structured.push(name);
+      if (Object.keys(withoutGuidanceField(plain.structuredContent as Record<string, unknown>)).length) structured.push(name);
       // Without ChatGPT's signals the payload follows what the tool built; with them, nothing follows.
       const built = builtContent(plain, name);
       expect(chatGpt.content, name).toHaveLength(built.length);
@@ -344,6 +349,7 @@ describe("every registered tool (sweep)", () => {
     }
     // The sweep reaches the payload of most tools with these fixtures (27 of 35 on /mcp and /mcp/claude, 19 of 22 on
     // /mcp/gemini); the rest refuse their synthetic input before any structured result, which the loop checks too.
+    console.log("W140_FIXTURE_TOOL_BYTES " + JSON.stringify({ surface, growth }));
     expect(structured.length, structured.join(", ")).toBeGreaterThanOrEqual(Math.ceil(tools.length * 0.75));
   }, 120_000);
 });

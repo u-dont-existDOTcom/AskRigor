@@ -3995,11 +3995,11 @@ function defineResearchOperations(
           // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
-            ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
-          `\n${noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION}` +
-          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
+            ? guidancePart("\nRequired next steps (fix these before checking again):\n") + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
+          `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} ${guidancePart("(For the panel; no further check.)")}`) +
           (fundingLimits.length === 0 ? "" :
-            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
+            `\n${guidancePart("Study funding limits for the panel. These need no further check:")} ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -4021,7 +4021,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_LIMITS_GUIDANCE)
               : guidancePart(PASSING_LIMITS_GUIDANCE)}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\n${guidancePart("Limit to include in your own words:")} ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\n${guidancePart("Include as written, translated when the answer is not in English:")} ${caveat}`).join("") +

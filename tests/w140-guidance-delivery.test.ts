@@ -155,7 +155,9 @@ describe("W140 delivery invariants", () => {
     vi.stubEnv("NCBI_EMAIL", "test@example.test");
     await service.saveAnswerPreferences(key, null, { ...DEFAULT_ANSWER_PREFERENCES, length: "concise" });
     const body = await readFile(new URL("fixtures/pubmed/efetch-record.xml", import.meta.url), "utf8");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 200 })));
+    const search = await readFile(new URL("fixtures/pubmed/esearch-page-1.json", import.meta.url), "utf8");
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => new Response(
+      String(input).includes("esearch.fcgi") ? search : body, { status: 200 })));
     const extra = { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1000) + 600, extra: { subject } } };
     const handlers = new Map<string, (input: Record<string, unknown>, extra?: unknown) => Promise<CallToolResult>>();
@@ -173,20 +175,28 @@ describe("W140 delivery invariants", () => {
       ["get_protocol_manifest", { protocol: "hrp" }],
       ["load_protocol", { protocol: "hrp", section: "index" }],
       ["load_protocol", { protocol: "universal", section: "core" }],
+      ["manage_research_access", { action: "register_plain_answer", plainAnswer: {
+        researchTarget: "Arithmetic example", text: "Two plus two is four.", claims: ["Two plus two is four."] } }],
+      ["search_pubmed", { query: "synthetic example", page_size: 2 }],
       ["fetch_pubmed_record", { pmid: "40123456" }],
       ["finalize_research", { receipts: [], community_evidence: "not_relevant", question_about: "other",
         not_relevant_basis: "no_real_world_outcome", not_relevant_reason: "Synthetic arithmetic fixture.",
         treatment_choice: "not_compared", research_target: "Arithmetic example", answer_draft: "Two plus two is four.",
+        plain_answer_comparison: [{ claim: "Two plus two is four.", outcome: "confirmed", answer_quote: "Two plus two is four." }],
         intervention_identity: { status: "not_applicable", reason: "Synthetic arithmetic fixture." },
         key_sources: [], absence_claims: [], scale_results: [], binary_results: [], user_observations: [],
         proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [] }],
     ];
     const report: Array<{ tool: string; bytes: number; guidance: string[] }> = [];
+    const receipts: string[] = [];
+    let finalStatus: unknown;
     for (const [tool, args] of calls) {
-      const result = await handlers.get(tool)!(args, extra);
+      const result = await handlers.get(tool)!(tool === "finalize_research" ? { ...args, receipts } : args, extra);
+      if (typeof result.structuredContent?.research_receipt === "string") receipts.push(result.structuredContent.research_receipt);
+      if (tool === "finalize_research") finalStatus = result.structuredContent?.status;
       checkDelivery(result);
       report.push({ tool, bytes: size(result), guidance: added(result) ?? [] });
-      if (tool === "manage_research_access") {
+      if (tool === "manage_research_access" && args.action === "inspect") {
         expect(result.isError).not.toBe(true);
         expect(added(result)?.join(" ")).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
         expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
@@ -197,7 +207,7 @@ describe("W140 delivery invariants", () => {
       }
     }
     console.log("W140_FIXTURE_SEQUENCE " + JSON.stringify({ total: report.reduce((sum, row) => sum + row.bytes, 0),
-      calls: report.map(({ tool, bytes: growth }) => ({ tool, bytes: growth })) }));
+      finalStatus, receipts: receipts.length, calls: report.map(({ tool, bytes: growth }) => ({ tool, bytes: growth })) }));
   }, 60_000);
 });
 
