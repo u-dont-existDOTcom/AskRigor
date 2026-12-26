@@ -7,7 +7,7 @@ export const traditionItemSchema = z.string().regex(/^P-[1-9][0-9]{3,}$/u);
 const findingNumber = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 export const traditionBindingSchema = z.string().regex(/^[a-f0-9]{64}$/u);
 export const traditionLineSchema = (max: number) => z.string().min(1).refine(text =>
-  text === text.trim() && Array.from(text).length <= max && !/[\r\n\u0000-\u001f\u007f\u2028\u2029]/u.test(text),
+  text === text.trim() && Array.from(text).length <= max && !/[\r\n\u0000-\u001f\u007f\u2028\u2029\p{Cf}]/u.test(text),
   "Give one plain line within the character limit.");
 export const storedTraditionLabelSchema = z.object({
   section: z.string().regex(/^[a-z][a-z0-9-]{0,59}$/u),

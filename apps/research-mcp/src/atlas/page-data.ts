@@ -399,6 +399,7 @@ export function atlasReaderPlacement(numbers: readonly string[], placements: Rea
 
 export interface AtlasFindingModel {
   finding: ShownFinding;
+  traditionLabels?: Array<{section:string;tradition:string}>;
   placement?: AtlasReaderPlacement;
   topicTagLinks?: string[];
   /** The other findings the pages show from the same card, in number order. */
@@ -1806,7 +1807,7 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
  * A finding page; undefined when the publication does not show. With participation, its votes and comments are read in
  * the same snapshot, with the signed-in viewer's own when a participant key is given.
  */
-type AtlasFindingLoadOptions = { inspectClaimSources?: boolean; participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean; includeTags?: boolean };
+type AtlasFindingLoadOptions = { readTraditions?: (reads: AtlasPageReads) => Promise<import("./traditions-data.js").TraditionCatalog>; inspectClaimSources?: boolean; participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean; includeTags?: boolean };
 
 export async function loadAtlasFinding(
   source: AtlasPageSource,
@@ -1821,7 +1822,7 @@ export async function loadAtlasFindingPage(
   source: AtlasPageSource,
   publicationNumber: string,
   options: AtlasFindingLoadOptions & { checkPending?: boolean } = {},
-): Promise<{ model?: AtlasFindingModel; pending?: true }> {
+): Promise<{ model?: AtlasFindingModel; pending?: true; traditions?: import("./traditions-data.js").TraditionCatalog }> {
   try { return await source.read(async (reads) => {
     // A finding kept for research keeps its own page (owner answers 229a and 231a).
     const [publication] = await reads.listPublications({ publicationNumbers: [publicationNumber], limit: 1, includeKept: true });
@@ -1862,7 +1863,13 @@ export async function loadAtlasFindingPage(
           other.publicationNumber!==publicationNumber && sharesTag(tag,tags.get(other.publicationNumber) ?? []))).map(t=>t.name);
       }
     }
-    return { model: { finding: shown, siblings, participation, ...(topicTagLinks?.length ? {topicTagLinks} : {}), ...(placement === undefined ? {} : { placement }) } };
+    // The direct finding and labels share the exact same public read snapshot. A failure in
+    // the optional tradition projection must not make an ordinary finding unavailable.
+    const traditions = await options.readTraditions?.(reads).catch(()=>undefined);
+    const traditionLabels = traditions?.sections.flatMap(({entries})=>entries.filter(entry=>
+      entry.finding.publicationNumber===publicationNumber).map(entry=>({section:entry.label.section,tradition:entry.label.tradition})));
+    return { ...(traditions===undefined?{}:{traditions}), model: { finding: shown, siblings, participation,
+      ...(traditionLabels?.length ? {traditionLabels} : {}), ...(topicTagLinks?.length ? {topicTagLinks} : {}), ...(placement === undefined ? {} : { placement }) } };
   }); } catch (error) {
     if (!options.includeTags) throw error;
     return await loadAtlasFindingPage(source,publicationNumber,{...options,includeTags:false});

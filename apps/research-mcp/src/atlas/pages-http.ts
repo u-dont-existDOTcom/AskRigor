@@ -1,3 +1,6 @@
+import { atlasTraditionsContext, loadTraditionCatalog, readTraditionCatalog, traditionCatalogKey } from "./traditions-data.js";
+import { renderAtlasTraditions, renderAtlasTradition } from "./traditions-pages.js";
+import { traditionsPath, traditionSectionOf } from "./traditions-tree.js";
 import { readerTrial } from "../findings/dossier.js";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -299,6 +302,8 @@ export type AtlasRoute =
   // after: AskRigor#477 stage 2, while dossiers show, the topics after this label and key (?after=&after_label=).
   | { kind: "topics"; after?: { label: string; key: string } }
   | { kind: "health" }
+  | { kind: "traditions" }
+  | { kind: "tradition"; key: string }
   | { kind: "society-and-history" }
   | { kind: "subcategory"; subcategoryKey: string }
   | { kind: "map" }
@@ -367,7 +372,7 @@ export function isAtlasTarget(target: string | undefined): boolean {
  * exist only while votes and comments are switched on. Research requests have their own switch.
  */
 export function atlasRouteOf(pathname: string, participation = false, researchRequests = false,
-  readerPages = false): AtlasRoute | undefined {
+  readerPages = false, traditions = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css" || atlasStylesheetAt(pathname) !== undefined) return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -375,6 +380,11 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === CHALLENGES_PATH) return { kind: "challenges" };
   if (pathname === "/atlas/topics") return { kind: "topics" };
   if (pathname === "/atlas/health") return { kind: "health" };
+  if (readerPages && traditions) {
+    if (pathname === traditionsPath()) return {kind:"traditions"};
+    const section = /^\/atlas\/traditions\/([a-z][a-z0-9-]*)$/u.exec(pathname);
+    if (section && traditionSectionOf(section[1]!) !== undefined) return {kind:"tradition",key:section[1]!};
+  }
   if (readerPages && pathname === SOCIETY_AND_HISTORY_PATH) return { kind: "society-and-history" };
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
@@ -624,6 +634,8 @@ export interface CreateAtlasPagesHandlerOptions {
    * their research. Off, the pages are as before.
    */
   readerPages?: boolean;
+  /** ASKRIGOR_ATLAS_TRADITIONS=enabled, and only with the reader layout. */
+  traditions?: boolean;
   /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
@@ -817,6 +829,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const readerLayout = <T extends object>(model: T): T & { readerLayout?: boolean } =>
     options.readerPages === true ? { ...withReaderTexts(model), readerLayout: true } : model;
   const researchRequests = options.researchRequests === true;
+  const traditions = options.readerPages === true && options.traditions === true;
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
@@ -947,11 +960,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const findingPage = async (source: AtlasPageSource, publicationNumber: string, session: AtlasSession | undefined,
     now: Date, extras: { status?: 200 | 403 | 422; notice?: string | null; signedOut?: boolean; error?: string | null;
       draft?: { body: string; displayName: string } | null; before?: number } = {}): Promise<RenderedAtlasPage> => {
-    const { model, pending } = await loadAtlasFindingPage(source, publicationNumber, {
+    const { model, pending, traditions: detailTraditions } = await loadAtlasFindingPage(source, publicationNumber, {
+      ...(traditions ? {readTraditions:readTraditionCatalog} : {}),
       now, includePlacement: options.readerPages === true, includeTags: options.readerPages === true, checkPending: extras.status === undefined,
       ...(participation === undefined ? {} : { participation: { participantKey: session?.participantKey ?? null,
         ...(extras.before === undefined ? {} : { before: extras.before }) } }),
     });
+    const traditionContext = atlasTraditionsContext.getStore();
+    if (traditionContext !== undefined) traditionContext.catalog = detailTraditions;
     if (pending === true) return checked({ status: 503, html: renderAtlasFindingUpdating() });
     if (model === undefined) return checked({ status: 404, html: renderAtlasNotFound(participation === undefined ? undefined
       : await readerFor(participation, findingPath(publicationNumber), session)) });
@@ -999,7 +1015,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     });
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
-    "topics" | "health" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
+    "topics" | "health" | "traditions" | "tradition" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
   reader?: AtlasPageReader): Promise<RenderedAtlasPage> => {
     switch (route.kind) {
       case "research-requests":
@@ -1033,6 +1049,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return checked({ status: 200, html: fitted });
         }
         return checked({ status: 200, html: renderAtlasTopics(model, reader) });
+      }
+      case "traditions":
+      case "tradition": {
+        const catalog=atlasTraditionsContext.getStore()?.catalog;
+        if (catalog===undefined) return checked({status:503,html:renderAtlasUnavailable(reader)});
+        const html=route.kind==="traditions" ? (catalog.sections.length ? renderAtlasTraditions(catalog,reader) : undefined)
+          : renderAtlasTradition(catalog,route.key,reader);
+        return checked(html===undefined ? {status:404,html:renderAtlasNotFound(reader)} : {status:200,html});
       }
       case "health":
         return checked({ status: 200, html: renderAtlasHealth(await loadAtlasHealth(source, options.readerPages === true), reader) });
@@ -1863,7 +1887,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, options.readerPages === true);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, options.readerPages === true, traditions);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
@@ -1895,6 +1919,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return true;
       }
       const source = options.source;
+      // After the ordinary request admission. Only label-bearing publications are read;
+      // a failed optional catalogue never prevents an ordinary Atlas page from loading.
+      const traditionContext = atlasTraditionsContext.getStore();
+      if (traditionContext !== undefined && source !== undefined && method !== "POST" && route.kind!=="sitemap") {
+        traditionContext.catalog = await loadTraditionCatalog(source).catch(()=>undefined);
+      }
       if (route.kind === "search") {
         // Queries are transient: no cache key, cached HTML, session inspection, account data, query log or write. The
         // search index they match against holds only the pages' public text. This still uses the common address
@@ -1994,7 +2024,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return true;
         }
         let pageRoute = route as Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" |
-          "challenges" | "topics" | "health" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
+          "challenges" | "topics" | "health" | "traditions" | "tradition" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
         let cacheKey = pathname;
         if (pageRoute.kind === "findings") {
           const query = queryOf(request);
@@ -2046,8 +2076,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             dossierCache = false;
           }
         }
+        // A withdrawal, new hold, retraction, person mark or label edit changes the visible
+        // catalogue key immediately, even across processes. Detail reads are not cached in
+        // this mode: its labels and finding must share a snapshot.
         const cachedPage = (key: string, make: () => Promise<RenderedAtlasPage>) =>
-          dossierCache ? cache.get(key, make) : make();
+          dossierCache && !(traditions && pageRoute.kind==="finding") ? cache.get(
+            traditions ? key+"#traditions="+traditionCatalogKey(traditionContext?.catalog) : key,make) : make();
         if (participation !== undefined) {
           const { session, clear: stale } = await currentSession(request, participation, now, "read-as-signed-out");
           const query = queryOf(request);
@@ -2082,7 +2116,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     refuseTarget: handler.refuseTarget,
     dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
       atlasReaderLayout.run(options.readerPages === true, () =>
-        atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions)),
+        atlasResearchRequests.run(researchRequests, () => traditions ? atlasTraditionsContext.run({},handler.dispatch,request,response,dispatchOptions) : handler.dispatch(request,response,dispatchOptions))),
   });
 }
 
@@ -2272,6 +2306,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   return createAtlasPagesHandler({
     enabled: true,
     readerPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
+    traditions: env.ASKRIGOR_ATLAS_TRADITIONS === "enabled",
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret: proxySecretFrom(env),

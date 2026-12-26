@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { AtlasPageReads, AtlasPageSource, AtlasTraditionSet, AtlasTraditionLabel,
   AtlasTraditionDisagreement, AtlasTraditionState } from "@askrigor/evidence-repository";
 import { shownFindings, visibleReaderText, type ShownFinding } from "./page-data.js";
@@ -78,3 +79,13 @@ export async function readTraditionCatalog(reads: AtlasPageReads): Promise<Tradi
   return { sections, comparisons };
 }
 export const loadTraditionCatalog = (source: AtlasPageSource) => source.read(readTraditionCatalog);
+
+/** Per HTTP request, after rate limiting. Never used when the switch is off. */
+export const atlasTraditionsContext = new AsyncLocalStorage<{ catalog?: TraditionCatalog }>();
+export function traditionCatalogKey(catalog: TraditionCatalog | undefined): string {
+  if (catalog === undefined) return "unavailable";
+  return createHash("sha256").update(JSON.stringify([
+    catalog.sections.map(({section,entries})=>[section.key,entries.map(e=>[e.finding.publicationNumber,e.binding,e.label,e.finding])]),
+    catalog.comparisons.map(e=>e.row),
+  ])).digest("hex");
+}

@@ -1,3 +1,5 @@
+import { atlasTraditionsContext } from "./traditions-data.js";
+import { traditionsPath, traditionSectionOf } from "./traditions-tree.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 
@@ -334,7 +336,7 @@ export interface PageFrame {
   noindex?: boolean;
   title: string;
   description: string;
-  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
+  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests" | "traditions";
   reader?: AtlasPageReader;
   readerLayout?: boolean;
   readerFinding?: boolean;
@@ -351,7 +353,8 @@ export function page(frame: PageFrame): string {
 <li><a href="/atlas"${current("home")}>Atlas home</a></li>
 <li><a href="/atlas/findings"${current("findings")}>All findings</a></li>
 <li><a href="/atlas/health"${current("health")}>Health</a></li>
-<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
+${atlasTraditionsContext.getStore()?.catalog?.sections.length ? html`<li><a href="${traditionsPath()}"${current("traditions")}>Traditions</a></li>
+` : ""}<li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
 <li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
 <li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
 ${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
@@ -568,7 +571,7 @@ function listCertainty(finding: ShownFinding): SafeHtml | "" {
     : html`How sure that ${finding.reader.sureOf}: ${CERTAINTY_WORDS[finding.certainty]}`;
 }
 
-function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml {
+export function findingItem(finding: ShownFinding, extra: SafeHtml | "" = "", tradition?: {tradition:string;harm:boolean}): SafeHtml {
   const facts: SafeHtml[] = [];
   const rating = listCertainty(finding);
   if (rating !== "") facts.push(rating);
@@ -581,12 +584,13 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
   }
   // ASKRIGOR_ATLAS_READER_PAGES: a finding with a reader text is listed by its takeaway (the owner's direction 350a), with
   // its how-much line and the fixed word for how sure beside it.
-  const howMuchLine = finding.reader?.howMuchLine;
-  return html`<li class="finding">
+  const howMuchLine = finding.reader?.howMuchLine ?? (tradition === undefined ? undefined : finding.reader?.howMuch);
+  return html`<li class="finding${tradition?.harm ? " error-line" : ""}">
 ${badge(finding)}
 ${questionLine(finding)}
 <p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.reader?.title ?? finding.claim}</a></p>
-${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${finding.reader?.sureOf === undefined ? certaintyCue(finding.certainty) : ""}${howMuchLine}</p>
+${tradition===undefined ? "" : html`<p>${tradition.tradition}</p>
+`}${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${finding.reader?.sureOf === undefined ? certaintyCue(finding.certainty) : ""}${howMuchLine}</p>
 `}${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
@@ -1112,6 +1116,10 @@ ${topic.findings.map((entry) => {
  * at once, one the test showed with another verdict, and one whose route isn't recorded say nothing of the test,
  * whatever the settings are now (Codex's review of 17 Nov 2026, finding 4, its re-review and its third review).
  */
+export function quickAnswerMisses(finding: ShownFinding): boolean {
+  return !finding.kept && (finding.challenge!==null ? finding.challenge.verdict==="pass" :
+    finding.shownBy==="quick_answer_test" && finding.shownTestVerdict==="pass");
+}
 function quickAnswerWords(finding: ShownFinding): string {
   if (finding.kept) return "";
   if (finding.challenge !== null) {
@@ -2148,7 +2156,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${text === undefined ? "" : readerSummaryNotices(finding, text).map(notice => html`<p class="error-line" role="note">${notice}</p>`)}${wideContext(tags)}
-${labelLine(finding)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).map(label=>html`<p><a href="${traditionsPath(label.section)}">${traditionSectionOf(label.section)?.label ?? label.section}</a>: ${label.tradition}</p>`)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>

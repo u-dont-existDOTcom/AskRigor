@@ -726,13 +726,13 @@ describe("production living-evidence deployment", () => {
     expect(granted.filter((name) => name!.includes("atlas")))
       .toEqual([...current, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic",
         "atlas_published_positions", ...ATLAS_MODERATION_FUNCTIONS,
-        ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_ALSO_IN_FUNCTIONS, ...ATLAS_CLASSIFICATION_FUNCTIONS, "correct_atlas_topic_tags", "inspect_atlas_tag_readings", "save_atlas_person_reading_with_tags",
+        ...ATLAS_KEPT_FUNCTIONS, "inspect_atlas_traditions", "set_atlas_traditions", ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_ALSO_IN_FUNCTIONS, ...ATLAS_CLASSIFICATION_FUNCTIONS, "correct_atlas_topic_tags", "inspect_atlas_tag_readings", "save_atlas_person_reading_with_tags",
         "claim_atlas_person_reading_with_tags", "fail_atlas_person_reading_with_tags", ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS, ...ATLAS_REPORT_GLANCE_READER_FUNCTIONS,
         ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS]);
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B), 0043's three news functions and 0079's four declaration/override functions, plus the reader-holds-copy, 0080 tag-correction and 0081 report/row grants, and 0083’s three claim-source functions.
-    expect(granted).toHaveLength(90);
+    expect(granted).toHaveLength(92);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;

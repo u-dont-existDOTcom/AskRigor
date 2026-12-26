@@ -881,6 +881,25 @@
       ]
     },
     {
+      "id": "atlas-traditions",
+      "setting": "ASKRIGOR_ATLAS_TRADITIONS",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Both Traditions and reader pages enabled; at least three distinct eligible public reader findings per section. Reviewer-only labels do not publish findings.",
+      "owner_answer": "Owner answers 403 (1b, 2a), 406 and 407b (docs/design-decisions/atlas.md#atlas-traditions)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Obtain the owner's separate release decision after first findings are reviewed, bound and labelled.",
+      "next_step_due": null,
+      "note": "Off by default; no production labels or settings changed.",
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_TRADITIONS"
+      ]
+    },
+    {
       "id": "atlas-participation",
       "setting": "ASKRIGOR_ATLAS_PARTICIPATION",
       "modes": [
