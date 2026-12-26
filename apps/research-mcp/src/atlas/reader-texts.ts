@@ -346,6 +346,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1283": {
     findingDigest: "5cdc991ef4b782874b63d56b9427f4863c1b146acc25382bad071d68961d8c97",
+    evidenceDigest: "11cf7b547bf9010d647d3f22675bf1b8600c69a7f9bd215a614267bafaa8b772",
     title: "California-to-Alaska hunter-gatherers: more aquatic food linked to more inequality",
     question: "What went with inequality, such as ranks within kin groups and slavery, among hunter-gatherers from California to Alaska?",
     howMuch: "Groups, not people, were scored: each of 89 got 0 to 3, one point each for unequal sharing of food and goods, ranks within kin groups, and slavery. The 34 Northwest Coast groups averaged 2.7 (diet about 80% aquatic, mainly salmon), the 55 California groups 0.5 (about 23%), though California was more crowded (0.62 against 0.36 people per square kilometer). Diet shares are estimates from old records.",
@@ -366,6 +367,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1279": {
     findingDigest: "89bbe06b71e6d117e4dea48fbc555ad6717b379ae1d42f7936dc5d3a241a38d7",
+    evidenceDigest: "a90c189ddcd80776318ef4ea701c537431c6217fe99bafda86bc4f6d2067d3a2",
     title: "Past settlements ranked largest locally tended to have more unequal house sizes",
     question: "Were house sizes more unequal in past settlements ranked largest in their area than in those ranked smallest?",
     howMuch: "Houses, not people: 1,173 sites scored 0 (all the same size) to 1 (most unequal); average 0.30, or 0.22 at the 121 where farming wasn't common. Our example: nine in ten houses alike, the tenth six times as big, gives 0.30; four times as big, about 0.20. From early farming to empires, sites ranked largest in their area averaged about 0.10 above the smallest. The gap tended to grow; other differences may explain some.",
@@ -386,6 +388,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1276": {
     findingDigest: "306a30b0244198fa68117acfa1ec2f5e697964c0302f8f652bc46a75892eaff1",
+    evidenceDigest: "d9d5050026b7bcbf7c9446be8b4a8913207f07516e890e269b0ef2cb3da109c3",
     title: "In one test, saying visitors were donors got more top-level congressional meetings",
     question: "Does telling a US House office that visitors are campaign donors get them a meeting with the member or chief of staff?",
     howMuch: "All visitors were local campaign donors. At random, offices were told so (64) or told only that they were constituents (127). A meeting with the member of Congress or chief of staff took place at 8 of the 64 (12.5 in 100) and 3 of the 127 (2.4 in 100): 10.1 more in 100. With so few, the true gap could be 2.7 to 20.5 (AskRigor's sum). About half of all offices gave some meeting, mostly with less senior staff.",
@@ -406,6 +409,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1251": {
     findingDigest: "ef6203fee9fec0ee8dc4f24e3e7f56d6e9f58b4b11e0067515c9467adc4575dc",
+    evidenceDigest: "41b5e2b20e8f91f2fb0980c89f988d5630356ee9f89bf2bf5a1517fdd60765d5",
     title: "Emotional awareness and expression therapy eased older veterans' pain more than CBT",
     question: "Does emotional awareness and expression therapy ease chronic pain more than CBT?",
     howMuch: "Larger veteran trial: pain reduced by at least 30% in 63 in 100 on emotional awareness and expression therapy (EAET) vs 17 on cognitive behavioral therapy (CBT, usual talk therapy for pain); 6 months later, 40 vs 14. Average pain fell 2.2 out of 10 vs 0.6; at 6 months 1.3 vs 0.3. In fibromyalgia, EAET didn't clearly beat CBT on average pain or 30% relief.",
@@ -568,6 +572,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1242": {
     findingDigest: "05deb94ff357d42090889070d1ad4bb5a8cd93b6d8d70f608e39aadf5d4b0aa5",
+    evidenceDigest: "ce60a9ac0f6e62a9a421697a244198488b06417d62ac4a748d5049645fd8c940",
     title: "Stool-test or colonoscopy invitations: similar bowel cancer deaths; under half took part",
     question: "Does inviting people to stool tests prevent as many bowel cancer deaths as inviting them to colonoscopy?",
     howMuch: "Estimated bowel cancer deaths in 10 years per 1,000 invited, allowing for shorter follow-ups: 2.4 with a stool test every 2 years (60 deaths among 26,719), 2.2 with one colonoscopy (55 among 26,332). That is 0.2 more with stool tests; plausibly 0.6 fewer to 1.0 more. The trial called under 1.6 extra per 1,000 \"no worse\", a wide limit. About 40 in 100 took the stool test, about 20 in 100 the colonoscopy.",
@@ -588,6 +593,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1238": {
     findingDigest: "a99667490071a3d4d0d4ed304a94850de595041d78c4b6d66c01c20307501018",
+    evidenceDigest: "34d6d7fb51c1a2aa64b8148eee2dbb970243625ccdd08d027ccc453e33c4e070",
     title: "Fewer bowel cancers among people invited to colonoscopy, though most didn't go",
     question: "Does being invited to one colonoscopy, a camera check of the bowel, lower the chance of getting or dying of bowel cancer?",
     howMuch: "Over 13 years (measured): bowel cancer in 1.46 in 100 invited vs 1.80 not invited: 3.4 fewer in 1,000 (likely 1.7–5.4). Only 42 in 100 invited went. Bowel cancer deaths: 0.41 vs 0.47 in 100 (1.6 fewer to 0.4 more in 1,000); no clear drop. If all went, authors estimate 1.00 in 100: 8 fewer in 1,000 (likely 3.3–12.4), not measured.",
@@ -610,6 +616,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1227": {
     findingDigest: "1f43ff5147727e21e08f3cbdf75aa3779b0482a1730d157efda454c03df888c4",
+    evidenceDigest: "e4c8438d72be1a4a20c55e70194d44e37f3beb906117f433117e8bbbed4b7d27",
     title: "Scyllo-inositol went with more serious medical problems in two Alzheimer's trials",
     question: "Did scyllo-inositol, a form of inositol tested as an Alzheimer's drug, cause serious harm?",
     howMuch: "This isn't the usual inositol supplement. Second trial, 12 weeks: a serious medical problem, any cause, in 17 of 175 on it, 5 of 175 on dummy pills (about 10 and 3 in 100); no deaths. First trial, up to 78 weeks: 22–23 in 100 on each dose, 13 on dummies; maybe chance. The 2 higher doses stopped early, so their counts may be low. Deaths: 4 of 91 on 2,000 mg, 5 of 89 on 1,000 mg, 1 of 88 on 250 mg, 0 of 83 on dummies.",
@@ -628,6 +635,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1224": {
     findingDigest: "6706c824dc91cb621185dc511b08029591a0af6d53c91c3997abfb6f27e88c37",
+    evidenceDigest: "8b9cc8fd40f98aea5af1646dbeeb8df49e1353a8cd5e57b4205f65a12d4d65d4",
     title: "Resveratrol-copper wasn't shown to cut chemotherapy side effects in one small study",
     question: "Do resveratrol and copper supplements (called the Mittra protocol) reduce chemotherapy side effects?",
     howMuch: "23 of 30 takers (77 in 100) had a severe side effect; the study had hoped for 70 in 100, not the expected 90. Per 100, takers vs 208 earlier patients: severe diarrhoea 10 vs 18, moderate or severe hand-foot reactions (sore, red palms and soles) 13 vs 23, maybe chance; a severe drop in infection-fighting white blood cells 60 vs 19, fever with it 30 vs 8, too much for chance, but the groups differed in other ways too.",
@@ -650,6 +658,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1223": {
     findingDigest: "285028cecf70232a7ba85259cd5be7ac048e6218c76346f40a860496a43e7db4",
+    evidenceDigest: "409d940d949e9b5c26241782a6f104199f0ac30382cbff6d07db939be92d1b6c",
     title: "One small study found less chemotherapy drug in the blood with resveratrol-copper",
     question: "Could the supplements resveratrol and copper weaken chemotherapy by lowering the drug level in the blood?",
     howMuch: "The study measured how much docetaxel, a chemotherapy drug given into a vein, was in the blood over the 12 hours after a dose. With resveratrol-copper (30 people were in the study) it averaged 42% less than in 12 patients on chemotherapy alone in the first round of treatment (58% of their amount) and 35% less in the second (65%). Whether this weakens the treatment wasn't fairly tested, so it isn't known.",
@@ -668,6 +677,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1221": {
     findingDigest: "54af6e5d57aee300e40d74396cc3a8ffe36deb8a4d680eb9460f66c93401b9e4",
+    evidenceDigest: "ae5dacbe395a4977db66b96aa9cc3ee83c03e1114e0377a55b20937cdf93e26d",
     title: "Tiny trial hints at better wellbeing during chemotherapy with IP6 plus inositol",
     question: "Does a supplement of IP6 (phytic acid, found in plants) and inositol, a related substance, help women through breast-cancer chemotherapy?",
     howMuch: "End-of-treatment questionnaire averages out of 100, not women helped (7 per group): wellbeing 78 with IP6 plus inositol vs 48 with vitamin C, daily function 88 vs 56 (higher better), symptoms 14 vs 34 (authors interpret lower as better). No starting scores. White blood cell counts fell 42% with vitamin C, barely changed with the mix; platelets for clotting didn't clearly differ.",
@@ -688,6 +698,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1220": {
     findingDigest: "51a486b7ff0b8381682b7333adb0c5dbafdf65846b8da974d3f86c2c8dd85edc",
+    evidenceDigest: "391e007546eb20fd224e4a9cb59c9590bb6f490e9821aade002d99132d0d5096",
     title: "One small diabetes trial: IP6 capsules lowered sugar-damaged proteins; health benefit untested",
     question: "Do capsules of IP6 (phytate, found in beans, whole grains and nuts) improve blood sugar control in type 2 diabetes?",
     howMuch: "Averages, not people helped. After 12 weeks on IP6, AGEs (sugar-damaged blood proteins) fell about a quarter; HbA1c, the long-term sugar test (percent of a blood protein with sugar stuck to it), went from 7.8% to 7.5%. Without IP6, AGEs stayed level and HbA1c went from 7.9% to 8.0%. Fasting blood sugar didn't clearly change. The authors think IP6 cut the sticking, so HbA1c can fall without lower blood sugar.",
@@ -708,6 +719,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1219": {
     findingDigest: "8f689e5dc28bafeeb991d95b884ec988f12a7809a0447f915ec5708e1d3d4aa7",
+    evidenceDigest: "c9a111d67debd043ce42943adceb7ed9796522f4d53aae8065f95a681d684b9e",
     title: "Phytate-rich meals cut iron or zinc absorption in most studies lasting days",
     question: "Does phytate (IP6), found in grains and beans, reduce how much iron and zinc the body absorbs?",
     howMuch: "One review lists less iron or zinc absorbed in 10 of 14 studies, no change in 3 and more in 1; at least 2 of those verdicts are wrong. Of the 8 shortest (8 days or less) it lists 7 as less; of the other 6, only 3. It gives no average. An older review of zinc studies in adults does: with meals or diets high in phytate for their zinc, people absorbed about half as much zinc, 14 fewer of every 100 units.",
@@ -759,6 +771,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1216": {
     findingDigest: "5f17086fd35684abd3957a45b1b83d307ade25725ec85ebcfb66bd94b7aa8628",
+    evidenceDigest: "db05a1b53057d416a168bc904beba323c4ed628353fe40c86d5b11837e80b6bf",
     title: "Testosterone rose in men taking D-chiro-inositol, but the studies can't show why",
     question: "Does the supplement D-chiro-inositol raise men's testosterone?",
     howMuch: "Neither study had untreated men. In 10 men aged 30 to 55 with normal testosterone, it rose 23% in a month (we can't check this figure). In 10 aged 65 to 75 with low levels, the average rose 18%, from 223 to 263 ng/dL (amount in the blood; normal there starts at 270). They also gripped a bit harder and reported slightly better erections. Oestradiol, an oestrogen, fell in the older men; in the younger it may be chance.",
@@ -809,6 +822,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1183": {
     findingDigest: "5215bb6664a1edf105988a9c2d794e558680c2be70edf84773eca7a0cf8b636f",
+    evidenceDigest: "786d306dad85daedc587c1e7dab190944a05e9706bf60086fbf07fe48617007c",
     title: "In rats, injected THC worsened absence seizures; injected CBD eased them",
     question: "Do THC and CBD in cannabis make absence seizures (brief blank spells) worse or better?",
     howMuch: "Rats, not people. Injected THC raised the brain-wave bursts that mark absence seizures, more so at higher doses, to over 200% of their starting level: more than double. Injected CBD cut them by about 50%. The summary doesn't say whether they got fewer or shorter. High-THC cannabis smoke raised them too; high-CBD smoke made no clear difference, the authors think because too little CBD reached the rats' blood.",
@@ -829,6 +843,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1181": {
     findingDigest: "ccd68cf1e6ac153571342cd39336d8411b2b38ed832566abb322ba32c8855bbf",
+    evidenceDigest: "e5ece62ac0b8cf56c5f17e950e74123fa5332cb631ab8409663a8219dd3fefd5",
     title: "One trial: probiotic eased long COVID fatigue; sold versions lower-dose, untested",
     question: "Does SIM01, a probiotic with added fiber, ease long COVID fatigue, and do the versions on sale match the dose that was tested?",
     howMuch: "Of people with fatigue at the start, 123 of 196 (63 in 100) on the probiotic SIM01 said by 6 months it had eased enough to help daily activities, against 86 of 202 (43 in 100) on a dummy: 20 more in 100. The trial gave 20 billion live bacteria a day (10 billion twice). The maker's shop versions list the same kinds of ingredients, one sachet a day: 2 billion (G-NiiB Immunity+) or 6 billion (Immunity Elite).",
@@ -848,6 +863,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1177": {
     findingDigest: "800c69d6e36eaece287ae8cac9f3fea8f02635a7e5639a50198b7c9cbf4e8696",
+    evidenceDigest: "488e5a90f82574204b75e4900d8b358c19eeaf4847801d5141f7b289ab9e5f5a",
     title: "One maker-funded trial: fewer night bathroom trips on Urox herbs; unconfirmed",
     question: "Does the Urox herbal blend cut how often people get up at night to urinate?",
     howMuch: "Average trips a night, a main measure, fell in 8 weeks from 4.0 to 2.2 with Urox and from 3.4 to 3.1 with dummy capsules. All began with two or more, the Urox group higher. Down to one or none: 17 of 70 on Urox (24 in 100), against 1 of 60 on the dummy (under 2 in 100), about 23 more in 100 (allowing for chance, 11.5 to 33.9 more). That count may have been picked later.",
@@ -866,6 +882,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1176": {
     findingDigest: "99c2aacd8ecf34420aceba4d2740c88e9b6bc7879815420190e9eb8a10e20f49",
+    evidenceDigest: "1fb8f1a52d232f7f47364011123d3492a1856253edb0e78f66c264b7bffa598f",
     title: "One epilepsy study: ylang-ylang smell didn't reliably reduce brain-wave spikes",
     question: "Does smelling a scent calm or trigger epileptic brain activity in temporal lobe epilepsy?",
     howMuch: "Spikes are brief abnormal brain-wave bursts between seizures, not seizures. Of 55 people with temporal lobe epilepsy, 28 had fewer spikes during a first 3-minute smell of ylang-ylang oil than their usual range in the 30 minutes before, 20 stayed in it, 7 had more. In the next 15 minutes, 18 had more and 9 fewer. During a second smell, 26 had fewer and 14 more; one person had a seizure, possibly set off by it.",
@@ -915,6 +932,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1168": {
     findingDigest: "1b143177123462d11fbc006ed597bf44a7bcfa7e303cb528e1ab9d1a0d44b01d",
+    evidenceDigest: "4ce42b261056768205b0eacb66957b00c6b2171c8df683837eba20b7545cce6b",
     title: "Small ME/CFS trial: lying-down yoga group reported less fatigue",
     question: "Can yoga done lying down ease fatigue in people with ME/CFS?",
     howMuch: "On a fatigue questionnaire (0 to 33, higher is worse), the planned main result, scores fell 5.1 points with yoga, 1.8 with usual care alone; the paper doesn't say if people notice such a gap. Doctors who knew the groups rated daily functioning (0 healthy, 9 worst): it improved 1.1 against 0.3, not a planned main result. Those rated severe (7 or 8) went from 14 to 9 of 24 with yoga, 13 to 12 without: maybe chance.",
@@ -933,6 +951,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1157": {
     findingDigest: "52af46f059f9161449a3f0c68b2d0c40d68d479c7515592f518fade0193c3f5c",
+    evidenceDigest: "ff8eac3e87251f53e2a1bf969d20db917b3dd0ba162cdda19ce171ac1515bc8c",
     title: "One small study can't show whether black tea compresses help facial eczema",
     question: "Do black tea compresses help eczema on the face?",
     howMuch: "In 22 adults (21 by day 6), the middle itch score fell from 4.25 out of 10 to 0: at least half had no itch by then, some still did. Doctors' middle severity rating fell from 4 out of 5 (severe) to 0.5 (clear to nearly clear). By day 3, 8 of the 22 had improved by over three quarters on all four scores. We found no count of people clearly better by day 6. A cream followed each compress; there was no comparison group.",
@@ -984,6 +1003,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1152": {
     findingDigest: "5b877c21d4c850c28d32836ba305e8a35038eb963cd0b82497f73a47f4547ada",
+    evidenceDigest: "1012de0d425fa894d77354979ecd14cbc393ca34a44d548a5e2b20b200dd4a83",
     title: "One trial hints guar fiber slightly eases IBS bloating",
     question: "Does Sunfiber, a partially hydrolyzed (broken-down) guar gum fiber, ease IBS symptoms?",
     howMuch: "After 12 weeks, the average bloating diary score (0–70) had fallen 4.1 with fiber and 1.2 with dummy powder: about 3 points apart. The gap was 3 after 1 month, 7 after 2; why it shrank isn't explained. Over all 3 months together, chance wouldn't easily explain the gap; at week 12 alone, by our sums, it could. The paper doesn't say how many felt better or whether 3 points is noticeable.",
@@ -1002,6 +1022,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1145": {
     findingDigest: "d748b7daa463eac46f0d50f2e7b81fcc94bb50b1d14c74a9250271e8865ffd1f",
+    evidenceDigest: "e9028664414f1887537b50a7c8109861d1897b2a56d27cad252619266caad39d",
     title: "Constipated women with urine leaks: one trial favoured biofeedback over ankle stimulation",
     question: "For women with both hard-to-empty bowels and urine leaks when they cough or strain, does biofeedback training or electrical stimulation at the ankle help more?",
     howMuch: "After 15 sessions, average constipation score (0–30, lower better) fell from about 17 in each group: to 6 with biofeedback (a probe in the anus shows muscles at work, teaching relaxation when pushing), to 16 with ankle stimulation and to 7 with both. The paper doesn't say how many women improved, how noticeable the scores were or what happened later.",
@@ -1058,6 +1079,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1081": {
     findingDigest: "8a6783822643cdb7ade8df1a2805b5e25c5f5443914a63e8a4cb2fde0917a4cf",
+    evidenceDigest: "83eb697b328819ab04f71545f32d1f39fe118e4558ce6a3f556924ebc4855ef3",
     title: "One trial: diet advice may cut symptom days in cold-prone toddlers",
     question: "Can eating green vegetables, beef, whole milk and butter help toddlers who keep catching colds?",
     howMuch: "In the last 3 months, half in the advice group had at most 4.8 days a month with 2 or more symptoms; half in the other group at most 7.7: about 3 fewer, over a third. Over 6 months the number of colds (5.7 against 6.8) didn't clearly differ. Antibiotics: 17 in 100 with advice, 45 without; parents knew their group and may have asked less.",
@@ -1076,6 +1098,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1041": {
     findingDigest: "05e1c3be5db1fbfe3757aa5d837c2f9192bd82b4331014a9983476bf60d729a8",
+    evidenceDigest: "27c40faf6c7c9bf220b8283f2dbd11bbac7bf20968e14b53763a46963d383f2e",
     title: "No Clinacanthus cream we found is confirmed to match the shingles trials",
     question: "Can I buy the same Clinacanthus nutans (phaya yo, or bi phaya yaw) cream that was tested on shingles?",
     howMuch: "The 1996 report says '5%' cream, but not 5% of what or how it was made. The 1995 summary gives no strength; a 2011 review calls that product a 5% cream, a 2018 Thai journal a 2% lotion. The Thai state drug maker's cream has about 4.3 grams of extract per 100 grams; without the trials' recipes that can't be compared with 5%. Use differs too: 5 times a day in 1995, 3 in 1996, 4 on that maker's label.",
@@ -1097,6 +1120,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1040": {
     findingDigest: "651f887a6b3c7f66deb4c56b856bc9f6ec72ea9e9141a8dae042bbe2933ee768",
+    evidenceDigest: "469c0a28bf08fc7e4bdee670908ee14f2117cd3ac94cb1cdd671130c1100d2b6",
     title: "Herbal shingles cream unproven to prevent lasting pain or clear the virus",
     question: "Does cream made from Clinacanthus nutans (Sabah snake grass) prevent lasting pain after shingles, clear the virus, or help when used with antiviral medicine?",
     howMuch: "We found no patient study of the cream together with antiviral medicine, or of whether it clears the virus. On lasting pain, a 1996 trial counted those who came back at 2 months: 3 of 40 on the cream still had pain (about 8 in 100), against 7 of 33 on a dummy cream (about 21 in 100). That gap could be chance, and 47 of the 120 people who joined have no result.",
@@ -1117,6 +1141,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1039": {
     findingDigest: "fed1a483a8fe750b2aeb551062edc18ab072c48e8356088b08bf966501640146",
+    evidenceDigest: "bfc3f11fcacd5a64fa7cedb5208424274177f9b57a42f8fbd48162798f9e4808",
     title: "Herb cream might speed shingles skin healing; evidence weak",
     question: "Does Clinacanthus nutans (bi phaya yaw) cream help shingles blisters heal faster?",
     howMuch: "Larger trial (1996): skin healed in 14 days on average on cream vs 18 on dummy, probably not chance. Blisters scabbed in 6.5 vs 7.7 days, within 3 days in 11 of 40 vs 3 of 35 (28 vs 9 in 100); both gaps could be chance. Smaller trial (1995): 25 of 28 scabbed within 3 days, 22 of 28 healed within 7 (89 and 79 in 100); neither happened in any of 23 on dummy.",
@@ -1233,6 +1258,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1006": {
     findingDigest: "9145adcefb5b85c9832d107455854fb9d2d01ba0870ab2998c4223c6c4c2ad71",
+    evidenceDigest: "c294c74765214a4fea1b913affc1465241fee3a234176ecaef317710b1a57e6f",
     title: "One small company-linked trial reports better erections with herb tablet",
     question: "Does an eight-herb tablet with Tribulus and ashwagandha improve men's erections?",
     howMuch: "After 90 days, about 60 in 100 men on the tablet reported no erection problems (how this was judged isn't stated), against 17 in 100 on dummy pills. On an erection score up to 30, both groups began near 13; they ended at 24.7 on the tablet and 17.5 on dummy pills. Only the 85 who finished are counted: 7 on the tablet and 6 on dummy pills dropped out, no reasons given.",
@@ -1256,6 +1282,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1008": {
     findingDigest: "badca8c25c4ffee560b33d07e84131dadecd33122257627bd4aac4ba4dfa33fe",
+    evidenceDigest: "be87662d9295d6fefad60d5f043a4f4a80d6695415c063943c17627648a2510d",
     title: "The unnamed herbal erection tablet tested in India was probably SAVA's Mussk",
     question: "Which tablet did the eight-herb erection trial test, and has it been on sale?",
     howMuch: "This page checks which tablet was tested, not whether it works. Mussk's pack lists the trial paper's eight herbs, seven in the same amount; white musli root is 60 mg in the paper, 50 mg on the pack. The pack gives the tested dose, two tablets twice a day. SAVA's 2025 shop page said one or two, and sold it for sperm quality too (not tested here); that shop is now closed. No tablet on sale is known to match.",
@@ -1274,6 +1301,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1154": {
     findingDigest: "d2a373d6adc1ae02af4265db33de1ee9b7517a0a62b6f5aafcf97e0afa626dc0",
+    evidenceDigest: "b84c4b48025dd7a041d9d4e9fc3f5fc50c959a7af415a1216a578ff460779f9f",
     title: "Maker's trials report asafoetida capsules ease indigestion; cooking spice untested",
     question: "Does asafoetida (hing) ease long-lasting indigestion?",
     howMuch: "2018: the average indigestion score (15 no trouble, 105 worst) went from about 44 to 19 in 30 days on Asafin, the maker's capsules, against 45 to 39 on dummies. That gap of about 20 points is unusually large for an herb, and doubtful: some of the paper's own figures don't fit each other. Its main text doesn't say how many on dummies felt clearly better, so the groups can't be compared on that.",
@@ -1296,6 +1324,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1194": {
     findingDigest: "eec5b91146082747c6d57de137d92c08776dbc098ebc7cf72837a789370db37b",
+    evidenceDigest: "259fc15629263cea9587d47051d1e1de0ba4208e1a136e04c6a8941b5fa9614a",
     title: "Obesity: tirzepatide left 46% with little or no sleep apnea, placebo 15%",
     question: "How well does tirzepatide (Zepbound) work for sleep apnea, and can it replace a CPAP breathing mask?",
     howMuch: "“Little or no” means no apnea, or mild without daytime sleepiness. After a year, 42 in 100 people not using CPAP had that on tirzepatide, 16 on placebo (a dummy). CPAP users, after 7 days off the mask: 50 against 14. Both trials: 46 against 15. No apnea (under 5 breathing stops or shallow breaths an hour, the mildest not counted; on treatment only): 24 in 100 without CPAP, 36 in 100 CPAP users, 4 in 100 on placebo.",
@@ -1318,6 +1347,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1228": {
     findingDigest: "12c87a50f143ffcf045f501df05c434aabfec9a0f9ca268e49dbdd928d50ce16",
+    evidenceDigest: "50405d0aadf461e2bd03c87a2b5425d1ddf2007893247670b193f1c4df736c47",
     title: "Unverified online account blames inositol for lastingly worse depression; cause unproven",
     question: "Can the supplement inositol cause depression, anxiety or poor sleep that lasts after you stop?",
     howMuch: "Posts can't show how common harm is: people who feel harmed post more. In two Reddit threads, 12 people said what inositol did to them: 6 felt worse (three wrote within two weeks of taking it), 4 both better and worse, 2 better. Only one clearly described trouble lasting months: nearly 3 years after stopping 18 to 24 g a day (high: some trials gave 12 to 18 g), they apparently weren't back to how they had been.",
@@ -1338,6 +1368,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1233": {
     findingDigest: "f379598f9a2d35b36c1759925b19276071726b355f0196c67009a2a696514b6c",
+    evidenceDigest: "4e474b1d87be561a280d63fe92a97c43d8b99bc95b42d502c5409db690cfffb7",
     title: "Fibre powder \"ur gut\": no clear extra IBS benefit over psyllium",
     question: "Does ur gut fibre (psyllium seed husk plus resistant, or hard-to-digest, starch) ease irritable bowel syndrome (IBS)? Would a home-made mix?",
     howMuch: "Both groups took the same psyllium; ur gut adds a special starch, the other ordinary maize flour. On a 0 to 500 symptom score (higher is worse), the average fell 6 with ur gut, 8 with the other. Improving meant a fall over 50; the paper doesn't say how many did. In a daily diary, where the groups started apart, ur gut went from 139 to 173 (worse), the other from 186 to 181. Only 26 people: both gaps may be chance.",
@@ -1358,6 +1389,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1341": {
     findingDigest: "ab1b0a4823040760eeeebe69e6980afc2acb4d3abb591aea59539b0e3bf35f4b",
+    evidenceDigest: "35548a644a0d4e1d9ce6d22e7b6cdfbec25f178e313936dd1a2f621a554f1883",
     title: "Small MDMA trial: fatigue was common even without reported jaw trouble",
     question: "If someone mentions no jaw clenching after taking MDMA (ecstasy), does that mean they have no other complaints, such as fatigue?",
     howMuch: "In the week after either of two sessions, 12 of 13 on MDMA mentioned fatigue. Only 1 didn't, so at least 4 of the 5 who never mentioned jaw trouble in those weeks mentioned fatigue. On placebo (dummy drug), 3 of 5 mentioned fatigue. Too few people to show MDMA caused it.",
@@ -1377,6 +1409,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1342": {
     findingDigest: "0427f7cba051c1660d8ceaa262966f0b8ec4943f5b917a60fcdc115bdce13806",
+    evidenceDigest: "fb300e3ace5e0a969ed737013005db1c38b322989a33296bdd108f74301a4a04",
     title: "No reported jaw clenching on MDMA doesn't rule out later fatigue",
     question: "If someone on MDMA (ecstasy) reports no jaw clenching, does that rule out fatigue in the week after?",
     howMuch: "In this trial, 13 of 26 people reported no jaw trouble in the sessions. In the week after, all but 3 of the 26 reported fatigue, so at least 10 of those 13 did; the trial doesn't say who had both. On 30 mg (a low dose, for comparison), none of 7 reported jaw trouble and 6 fatigue; on 75 mg, 4 of 7 jaw trouble and all 7 fatigue; on 125 mg, 9 of 12 jaw trouble and 10 fatigue.",
@@ -1396,6 +1429,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1343": {
     findingDigest: "0f9dbe39f0f12bfd7852d19a5762aafaa22d2c712ad2b375ee18cc9694bf9fee",
+    evidenceDigest: "69f14df87b8f8b1fbdf10eda1a46e84b576486579be10473f8abb8d950dcbe63",
     title: "MDMA trial table says 18 reported jaw clenching; dose groups total 15",
     question: "How many people in a 2018 trial of MDMA (the drug in ecstasy) for post-traumatic stress disorder (PTSD) reported jaw clenching?",
     howMuch: "Unsettled: table total says 18 of 28 (64 in 100) volunteered a jaw-clenching complaint on session days. Dose groups sum to 15 (54 in 100): 2 of 6 on 40 mg, 5 of 9 on 100 mg, 8 of 13 on 125 mg. Both can't be right: all together (64 in 100) can't exceed the highest group (62 in 100). Nothing found says which is wrong.",
@@ -1415,6 +1449,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1347": {
     findingDigest: "2f70d037046fa888ed749edcd389230245df47a3e4e00d680440dcf8a1f28f55",
+    evidenceDigest: "3f58fd55572282c1447f8944ef9204abcc4b93847994ff9ea9d076cea2f492ec",
     title: "Cramp relief with magnesium spray isn't proof magnesium got through the skin",
     question: "If a magnesium spray eases cramps, does that show the magnesium got into the body?",
     howMuch: "6 people used the spray for 6 weeks. By week 3, 5 said their cramps had eased or gone. By week 6, blood magnesium had clearly risen in 2 of those 5: by more than 0.10 mmol/L, the study's own mark for a rise, not a normal level (below 0.66 counts as low). In the other 3 it changed less: up 0.08, up 0.03 and down 0.07. In the one person without relief it rose 0.05. Too few people for a rate out of 100.",
@@ -1434,6 +1469,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1348": {
     findingDigest: "ffc30affb59f4f5f1697083dff9503d84d6082e4e71b62eaa66b392dd9508949",
+    evidenceDigest: "6c4c2dc110ffa0b74761fe2863b7f115878a738d313370bcb0f13b43e8437c9f",
     title: "Small study: after a sad film, men's pulse signals recovered before women's",
     question: "After a sad film, whose pulse signals return to resting level sooner, men's or women's?",
     howMuch: "After the film, men's pulse signals (travel time and strength, not heart rate or feelings) were back in their own resting range after 31.8 seconds on average, women's after 52.6: about 21 seconds sooner, in 72 people. The gap could be 2 to 40 seconds (AskRigor's estimate). Sex explained only about 5% of the spread in times; the groups overlapped a lot. The paper doesn't say how many of each sex recovered sooner.",
@@ -1454,6 +1490,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1349": {
     findingDigest: "a3c084de9b34c206fa6c280d9725d37ea18da51a11cdbc58a8cd50c5c427fbc1",
+    evidenceDigest: "b4ecd377f486ac92d1562e500e863503173b7949a6bebe49852f7412559abb2d",
     title: "Two stress tests didn't show whether men or women recover sooner",
     question: "After a stressful test, who gets back to normal sooner, men or women?",
     howMuch: "On 10% carbon dioxide, pulse rose from 79 to 95 beats a minute in women, 79 to 85 in men; over the next 10 minutes it dropped by about 1.4 beats each minute in women, 0.4 in men. After a mock job interview, men's cortisol, a stress hormone, rose more and fell faster, but in blood was still further above its start than women's after half an hour (later, no clear gap). Neither study counted who recovered sooner.",
@@ -1477,6 +1514,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1350": {
     findingDigest: "e37d3da93330422fa962205da09dcbf3bce72eb591381a6774b4268728491e69",
+    evidenceDigest: "bdf5b82423d7bc8ca4c47e6ff319731326ca4772b997631132e1dafd1896150f",
     title: "In speeches, women's heart rate variability was slightly below men's; studies differ",
     question: "Under the same stress, does heart rate variability differ between men and women, and who recovers sooner?",
     howMuch: "Heart rate variability is how much time between heartbeats varies, not how calm someone feels. From the review's small score gap, a randomly paired man's variability is estimated higher than a woman's in about 58 of 100 pairs during speeches (50 = even); no pairs were actually tested this way. Afterwards about 53 of 100, possibly chance. Those are levels, not speed of recovery.",
@@ -1500,6 +1538,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1351": {
     findingDigest: "628e0c5fca9c91ba3298afb4a93cb46508ae4ee517a9b8c9d151d9cc7188d413",
+    evidenceDigest: "36c4b6c2a7aad4079d306ad3d33efdd75f73d884b701cc58dfb65d0b2df7843f",
     title: "It's unclear whether reinterpreting upsetting events helps men or women more",
     question: "Does seeing an upsetting event in a better light ease distress more in men or in women?",
     howMuch: "100 young adults rated distress from upsetting pictures (1–4). Seeing them in a better light vs just looking cut women's average 0.46 (2.35 to 1.89), men's 0.31 (2.29 to 1.98); no clear sex gap when other tasks were pooled. In a 21,644-person trial, reinterpreting helped, more in women on four of six feeling ratings. Main text doesn't give size; big trials detect tiny gaps. Neither counts people helped.",
@@ -1523,6 +1562,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1352": {
     findingDigest: "071a4e9eeb6f14512f0ddb08ab1ca6e48fd7fd747ce3a54414dc03b8af913465",
+    evidenceDigest: "7536c98310897bce7c96b42a29e14ad961a7ec886bcdcb157e0f352cf784f0d5",
     title: "Trouble managing emotions goes with suicidal thoughts, less consistently with suicide attempts",
     question: "Is trouble managing emotions linked to suicidal thoughts and attempts?",
     howMuch: "By our count of the review's table, trouble managing emotions went with suicidal thoughts in 30 of the 32 studies that give a separate result (2 mixed), and with suicide attempts in 15 of 26 (3 mixed, 8 no link); 24 of its 44 studies covered both. These are studies, not people. The review calls the link with thoughts weak to moderate, gives no strength for attempts. Some links vanished once depression was counted in.",
@@ -1541,6 +1581,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1354": {
     findingDigest: "1bafd4d551e19a878be787c41f97b18dc027f2b6be9042a0c231a3e05c84b0f7",
+    evidenceDigest: "c5e1fa73c40ee7b0317791fdc3d873c646f2295bc20b2d27cb2329d0278d8a2d",
     title: "PubMed search found no titles or summaries naming these four SCENAR devices",
     question: "Are there studies of the exact SCENAR devices (electrical pulses through the skin, used for pain) sold as Sport D, Pro Plus C, Super Pro V2 and FORCE?",
     howMuch: "0 records on 20 December 2026, and again on 24 December: the titles and summaries in PubMed, a large index of medical papers, were searched for \"SCENAR\" followed by Sport D, Pro Plus C, Super Pro V2 or FORCE. Other spellings or names could escape it. This counts papers, not patients.",
@@ -1561,6 +1602,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
   "P-1355": {
     findingDigest: "231b79867f7bdef6a7cb4a25287c5018610f237b6c1902adbb0c5cf59e32526d",
+    evidenceDigest: "f33e2fa261a9cadaaa41bb5b9d5ea1bf49500d6363a9e4ad00be6b3a0ce29daf",
     title: "Some studies link more sexual partners to more anxiety; cause isn't shown",
     question: "Does having more sexual partners over a lifetime go with worse mental health?",
     howMuch: "In a US survey, 11 in 100 took anxiety medicine, its measure of anxiety. Among people who first had sex at the same age, each extra lifetime partner went with about 1 more in 1,000 taking it (range 0 to 2). The study also linked gene differences tied to partner count with anxiety, depression, ADHD, bipolar disorder and PTSD (no head count). After it tried to allow for early sex, only the anxiety link stayed clear.",

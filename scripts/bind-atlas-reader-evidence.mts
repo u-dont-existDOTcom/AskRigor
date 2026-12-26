@@ -1,6 +1,8 @@
 // Offline only: JSON is the exact corrected PUBLIC ShownFinding projection used for the legacy digests.
 // Run with npx tsx scripts/bind-atlas-reader-evidence.mts public-projection.json [--write].
 // Never fetch, infer missing counts from prose, or bind a legacy-unbound entry. Print only P numbers and outcomes.
+// Public pages strip a final full stop from outcomes, group names and follow-up. If the underlying
+// record contains that punctuation, its exact evidence digest will differ and the summary stays hidden.
 import { readFileSync, writeFileSync } from "node:fs";
 import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, type ReaderFinding } from "../apps/research-mcp/src/atlas/reader-texts.js";
 
