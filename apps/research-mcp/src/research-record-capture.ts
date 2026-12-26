@@ -2,7 +2,7 @@ import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
+import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, type ResearchInputFingerprint, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
@@ -178,7 +178,7 @@ export class ResearchRecordCapture {
   private sweep?: Promise<void>;
 
   constructor(private readonly store: Pick<ResearchRecordStore, "preference" | "append" | "noteFailure">,
-    private readonly options: { failureDirectory?: string; env?: NodeJS.ProcessEnv; deadlineMs?: number } = {}) {}
+    private readonly options: { failureDirectory?: string; env?: NodeJS.ProcessEnv; deadlineMs?: number; fingerprint?: (key: string) => ResearchInputFingerprint | undefined } = {}) {}
 
   private wait<T>(work: Promise<T>): Promise<T> {
     return bounded(work, this.options.deadlineMs ?? 2_000);
@@ -297,11 +297,10 @@ export class ResearchRecordCapture {
       if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
       }
-      if (omitResult) {
-        clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
-          args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)));
-      }
-      clean.result = storedResearchResult(call.tool, clean.result, attempt?.errorCode);
+      const fingerprint = this.options.fingerprint?.(accountKey);
+      clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
+        args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)), fingerprint);
+      clean.result = storedResearchResult(call.tool, clean.result, attempt?.errorCode, fingerprint);
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (attempt?.replyState === "completed_after_disconnect") {
         // An erased pending row must stay erased. A genuine write error goes through the catch below.

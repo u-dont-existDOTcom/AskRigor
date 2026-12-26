@@ -22,6 +22,7 @@ import {
   type TopicLinkContribution,
 } from "./contracts.js";
 import { sha256 } from "./hash.js";
+import { researchInputFingerprint, type ResearchInputFingerprint } from "./research-input-fingerprint.js";
 import {
   prepareContribution,
   prepareFrontierContribution,
@@ -569,6 +570,10 @@ export class ResearchContributorAccessService {
         return [];
       }
     }));
+  }
+
+  storageFingerprint(accountKey: string): ResearchInputFingerprint {
+    return researchInputFingerprint(this.identitySecret, accountKey);
   }
 
   accountKeyForSubject(subject: string): string {
@@ -1345,6 +1350,7 @@ implements ResearchContributorAccessStore {
 
 export interface PostgresResearchContributorAccessStoreOptions extends AccountPostgresPoolOptions {
   schema?: string;
+  storageFingerprintSecret?: Uint8Array;
 }
 
 export class PostgresResearchContributorAccessStore
@@ -1352,9 +1358,11 @@ implements ResearchContributorAccessStore {
   readonly schema: string;
   private readonly pool: Pool;
   private readonly foregroundPool?: Pool;
+  private readonly storageFingerprintSecret?: Uint8Array;
 
   constructor(options: PostgresResearchContributorAccessStoreOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
+    this.storageFingerprintSecret = options.storageFingerprintSecret;
     const pools = createAccountPostgresPools(options, "research_access");
     this.pool = pools.pool;
     this.foregroundPool = pools.foregroundPool;
@@ -1389,11 +1397,11 @@ implements ResearchContributorAccessStore {
   }
 
   researchRecordStore(): PostgresResearchRecordStore {
-    return new PostgresResearchRecordStore(this.pool, this.schema, this.reads);
+    return new PostgresResearchRecordStore(this.pool, this.schema, this.reads, this.storageFingerprintSecret);
   }
 
   fullCallLogStore(): PostgresResearchFullCallLogStore {
-    return new PostgresResearchFullCallLogStore(this.pool, this.schema);
+    return new PostgresResearchFullCallLogStore(this.pool, this.schema, this.storageFingerprintSecret);
   }
 
   async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {

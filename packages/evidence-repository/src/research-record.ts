@@ -1,3 +1,4 @@
+import { researchInputFingerprint } from "./research-input-fingerprint.js";
 import { storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
 import type { Pool } from "pg";
 
@@ -101,7 +102,7 @@ const SAVE_RETRY_DELAYS_MS = [40, 80, 160] as const;
 
 export class PostgresResearchRecordStore implements ResearchRecordStore {
   constructor(private readonly pool: Pick<Pool, "query">, private readonly schema = "living_evidence",
-    private readonly reads: Pick<Pool, "query"> = pool) {
+    private readonly reads: Pick<Pool, "query"> = pool, private readonly storageFingerprintSecret?: Uint8Array) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
   }
 
@@ -121,9 +122,10 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
     const deadline = performance.now() + SAVE_RETRY_WINDOW_MS;
     const sql = "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved";
+    const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, entry.accountKey);
     const values = [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool,
-      entry.outcome, JSON.stringify(storedResearchArguments(entry.tool, entry.arguments) ?? null),
-      JSON.stringify(storedResearchResult(entry.tool, entry.result) ?? null), storedResearchRecordGrouping(entry.grouping)];
+      entry.outcome, JSON.stringify(storedResearchArguments(entry.tool, entry.arguments, undefined, fingerprint) ?? null),
+      JSON.stringify(storedResearchResult(entry.tool, entry.result, undefined, fingerprint) ?? null), storedResearchRecordGrouping(entry.grouping)];
     for (let attempt = 0; ; attempt++) {
       try {
         const { rows } = await this.pool.query<{ saved: boolean }>(sql, values);
@@ -183,10 +185,11 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
       this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
         page.limit ?? null, page.offset ?? 0, ids ?? null]);
+    const fingerprint = this.storageFingerprintSecret && researchInputFingerprint(this.storageFingerprintSecret, accountKey);
     return rows.map(({ arguments_text, result_text, disconnected, ...step }) => ({
       ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}),
-      arguments: storedResearchArguments(step.tool, JSON.parse(arguments_text)),
-      result: storedResearchResult(step.tool, JSON.parse(result_text)),
+      arguments: storedResearchArguments(step.tool, JSON.parse(arguments_text), undefined, fingerprint),
+      result: storedResearchResult(step.tool, JSON.parse(result_text), undefined, fingerprint),
     }));
   }
 
