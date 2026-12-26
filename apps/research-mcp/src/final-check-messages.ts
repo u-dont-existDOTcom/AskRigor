@@ -50,7 +50,7 @@ export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer
   "statements have a " +
   "named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered " +
   "before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the " +
-  "account turned its note off); and each key source declares who paid. " + FUNDING_INPUT_GUIDANCE +
+  "account turned its note off); and key-study funding. " + FUNDING_INPUT_GUIDANCE +
   " All other diagnostics are notes " +
   "for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing " +
   "checked answer, so that answer states in the model's own words only the limits that change what the person should " +

@@ -36,6 +36,11 @@ const entry = (reading: string) => ", and give finalize_research, from its first
 describe("each result about a source says how it was read, in its bracket's words", () => {
   it("R9: gives the complete funding declaration in the final check, including the recommendation and registry fields", () => {
     expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(FUNDING_INPUT_GUIDANCE);
+    // One funding field instruction, not a second request to declare "who paid" in the check list.
+    // The adjacent StudyReadDepthDisclosure still requires the reader-facing disclosure beside the result.
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION).not.toContain("each key source declares who paid");
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION.split(FUNDING_INPUT_GUIDANCE)).toHaveLength(2);
+    expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain("and key-study funding. ");
     for (const field of ["funding_recommendations", "against_interest", "search_query: exact query", "ended_without_results"])
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(field);
   });

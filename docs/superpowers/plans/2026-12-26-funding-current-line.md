@@ -13,3 +13,15 @@ Target `26cfd3b61783dda6f3c41ef3d11febf36183bf47` is green: all nine named check
 5. [ ] Attack result: adversarial maker trial, adverse-to-payer valid trial and a tiny underpowered null; publicly funded same-field ties versus maker's ties; unresolved/unstated funding; French non-medical example and an adequate independent study; record what was and wasn't actually exercised. Keep public Atlas enum-only, no raw funding declarations outside opted-in private stores. Push each point and comment with exact heads and next step. Leave draft open, no main/release/paid calls/settings.
 
 **Attack of the plan before build.** The tempting “deduplication” is to regard a source named on an Atlas card or a paper's statement of no outside funding as independence. Neither is an independence assessment. Conversely, the existing table about missing disclosures is a factual explanatory page, not a reason to distrust an otherwise sound adverse result. The risky duplicate is the final check's already-present sentence about who paid plus another instruction to declare the same information; keep the existing reader-facing disclosure in the same place, let the new runtime fields request only the declaration shape and extra ties, and don't drop the target's source-reading instructions. A second risk is treating “funding switch off” as an existing configuration when it isn't; that would fake a baseline. Compare raw unchanged paths with new funding absent where physically possible and explicitly enumerate the intended differences. The rule's words are fixed; a new switch or a scientific reinterpretation is not silently invented. Last, a public card flag cannot prove a payer's intent; declaration-only checks remain distinct from the model's meaning judgment.
+
+## Merge and duplicate-removal readback
+
+The full exact merge is 9bfdefaef, with twelve resolved conflicts. Core 39,995 → 39,134 UTF-8 bytes. No database migration: the optional enum is validated within the existing publication JSON.
+
+The final check's list previously repeated the instruction to declare who paid directly before the exact declaration shape. The list now names its seventh check, “key-study funding,” once and leaves the exact field instruction next. The existing StudyReadDepthDisclosure line remains: it tells the model what to tell the reader, not merely what field to submit. The public page about payment declarations and the verified claim-source note remain as they were on the current line. Neither establishes independence. Short reading pointers and full-read detail stay as reviewed. The separate panel note about funding limits needs no extra call.
+
+| Old wording | New wording |
+| --- | --- |
+| account turned its note off); and each key source declares who paid. | account turned its note off); and key-study funding. |
+
+The sentence change is runtime guidance, not a change to the owner-approved XML. The exact funding field declaration immediately follows in both versions. The two baseline comparisons remove the same intentional clause and no other new output.

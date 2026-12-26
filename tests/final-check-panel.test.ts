@@ -1021,7 +1021,7 @@ describe("evidence explorer switch and text fallback", () => {
       .replaceAll("the seven blocking checks", "the six blocking checks")
       .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
-      .replaceAll(`); and each key source declares who paid. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
+      .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(withBaseFundingWordings(draft), times),

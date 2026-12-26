@@ -218,7 +218,7 @@ function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest
   mainWire = replaceOneWireText(mainWire,
     "The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.");
   mainWire = replaceOneWireText(mainWire,
-    `); and each key source declares who paid. ${FUNDING_GUIDANCE_631} All other diagnostics`, "). All other diagnostics");
+    `); and key-study funding. ${FUNDING_GUIDANCE_631} All other diagnostics`, "). All other diagnostics");
   expect(createHash("sha256").update(mainWire).digest("hex"), mode).toBe(mainDigest);
 
   // The funding parent did not yet have W55's unseen-source clause or W36's check-fit line. No other
