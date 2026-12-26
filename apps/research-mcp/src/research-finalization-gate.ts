@@ -5556,7 +5556,8 @@ export function finalizeResearch(
   // checked answer, even if no ordinary rule would block it. The legacy round counting remains untouched.
   if (options.checkedDraftPanelAnswer === true && (callRound.previous?.n ?? 0) >= CHECK_ROUND_LIMIT) {
     const stop = rule`The panel trial reached the check-round limit: this later draft is not checked.`;
-    checkSteps.push({ kind: "answer_draft", text: ruleText(stop), rule: ruleParts(stop) });
+    // At the round limit the tracker always stops, so this internal repair label is never returned.
+    checkSteps.push({ kind: "answer_draft", text: ruleText(stop), rule: ruleParts(stop), repair: "correct_call_inputs" });
   }
   // Caller-declared advisory feedback is not a research input to the stopping check.
   const comparison = compareCheckRound(callRound, options.secret, checkSteps, {

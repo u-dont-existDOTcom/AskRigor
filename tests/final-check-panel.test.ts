@@ -401,6 +401,10 @@ describe("panel-as-answer trial rechecks", () => {
       round_token: result.round_token }, options);
     expect(stopped.status).toBe("stopped");
     expect(stopped.round?.number).toBe(10);
+    expect(stopped.next_steps).toEqual([]);
+    expect(stopped).not.toHaveProperty("repair_plan");
+    expect(JSON.stringify(stopped)).not.toContain("correct_call_inputs");
+    expect(stopped.stopped?.could_not).toContainEqual({ kind: "answer_draft", step: "The panel trial reached the check-round limit: this later draft is not checked." });
     expect(stopped).not.toHaveProperty("checked_answer");
     expect(stopped).not.toHaveProperty("finalization_receipt");
     expect(PANEL_ANSWER_GUIDANCE).toContain("Any change to the answer's text, however small");
@@ -2131,6 +2135,34 @@ describe("evidence explorer switch and text fallback", () => {
           previousPanel: doc.root.children.map(child => child.textContent),
           joinedPanel: now.children.map(child => child.textContent) }));
       }
+      // A signed round at the limit, using the parent's own tracker so both builds accept the
+      // identical token (without the C-only marker). The draft otherwise passes.
+      const priorRounds = await import(/* @vite-ignore */ join(source, "check-rounds.ts")) as typeof import("../apps/research-mcp/src/check-rounds.js");
+      const input = fixture({ answer_draft: fixture().answer_draft + "\nChanged again." });
+      const roundOptions = { secret: SECRET, bind: priorRounds.roundBinding(input.research_target), now: NOW };
+      let token: string | undefined;
+      for (let number = 1; number <= 10; number++) {
+        const round = priorRounds.advanceCheckRound([], { ...roundOptions,
+          call: priorRounds.readCheckRound(token, roundOptions), countRound: true });
+        expect(round).toMatchObject({ status: "open", round: number });
+        if (round.status !== "open") throw new Error("Could not prepare the signed prior round");
+        token = round.token;
+      }
+      const call = withSourceReading({ ...input, round_token: token }, { check: { secret: SECRET } });
+      const old = await before.finish(call, "dev", true);
+      const off = await after.finish(call, "dev", true);
+      expect(old.structuredContent).toMatchObject({ status: "ready_with_limits", round: { number: 10, limit: 10 },
+        turn_already_passed: true, next_steps: [] });
+      expect(off).toEqual(withCheckedDraftWording(old));
+      vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+      expect((await after.setPanelWindow()).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: true } });
+      const stopped = await after.finish(call, "dev", true);
+      expect(stopped.structuredContent).toMatchObject({ status: "stopped", round: { number: 10, limit: 10 }, next_steps: [] });
+      expect(stopped.structuredContent).not.toHaveProperty("repair_plan");
+      expect(JSON.stringify(stopped)).not.toContain("correct_call_inputs");
+      console.log("W150_B7_ROUND_LIMIT " + JSON.stringify({ offMatchesParentExceptApprovedWording: true,
+        previousStatus: old.structuredContent?.status, offStatus: off.structuredContent?.status,
+        onStatus: stopped.structuredContent?.status, labelAbsent: true }));
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }, 60_000);
 
