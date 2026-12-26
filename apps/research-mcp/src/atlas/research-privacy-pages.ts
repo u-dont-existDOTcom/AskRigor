@@ -43,6 +43,7 @@ ${displayed === level ? "" : html`<p>For your account right now, ${names[level]}
 ${learningChoice ? html`<li><strong>Balanced</strong> also lets AskRigor keep, if conversation learning is on, the name of an existing protocol rule (or no rule) and why it did not prevent the gap, from fixed choices.</li>` : ""}
 ${hasPreview ? html`<li><strong>Personalized</strong> ${learningChoice ? "also lets" : "lets"} you privately search recent saved answers and choose passages to copy into a future question. Nothing is added automatically.</li>` : ""}
 </ul>
+${learningChoice ? html`<p>With learning on at Balanced or Personalized, your AI reads a list of rule names when a follow-up changes an answer, using a little of your own AI allowance.</p>` : ""}
 ${learning === "off" ? html`<p>Conversation learning is off. Minimal and Balanced keep the same amount unless you turn learning on below.</p>` : ""}
 ${records === "empty" && learningChoice ? html`<p>You have no saved research to preview, so Personalized is not offered here.</p>` :
   records === "unavailable" && learningChoice ? html`<p>Your research record is unavailable, so passage preview is not offered here.</p>` : ""}

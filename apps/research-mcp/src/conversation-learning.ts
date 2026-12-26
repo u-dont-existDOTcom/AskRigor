@@ -18,7 +18,8 @@ export const LEARNING_GUIDANCE = "Automatic follow-up learning is on. " +
   "Use the latest round_token on each retry. Account choice: " + LEARNING_SETTINGS + ".";
 
 export const RULE_DETAILS_GUIDANCE =
-  " Also send rule and reason inside follow_up: rule is the exact name of an existing rule from the live protocol, or no_rule. " +
+  ' Only after giving the original answer and finding that a follow-up really changed it, load the complete names-only lists with load_protocol(section: "rules") for hrp and universal; send rule and reason inside follow_up only if both full lists are in this chat, otherwise send just gap and effect, which is a complete contribution. ' +
+  "rule is the exact name of an existing rule from the live protocol, or no_rule. " +
   "reason: " + Object.keys(FOLLOW_UP_REASONS).join("|") + ". Use no_rule with no_rule or unknown; if a relevant rule is known, name it. " +
   "Do not send any wording, example or proposed rule. A new general lesson requires the person's approval of its exact words on the separate manual route.";
 
@@ -78,7 +79,7 @@ const INVALID_SIGNAL = "No follow-up counted. The gap and effect must use the na
 const UNCONFIRMED_SIGNAL = "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
 const SAVED_RULE_DETAIL = "Follow-up counted with the rule and reason privately for review. No rule changed.";
 const COUNTED_SIGNAL = "Follow-up counted by category only. No rule changed.";
-const INVALID_DETAIL = COUNTED_SIGNAL + " Rule details were absent, unavailable or not from the closed lists.";
+const INVALID_DETAIL = COUNTED_SIGNAL + " Rule details were incomplete, unavailable or not from the closed lists.";
 const privateNotes = new Set([INVALID_SIGNAL, UNCONFIRMED_SIGNAL, SAVED_RULE_DETAIL, COUNTED_SIGNAL, INVALID_DETAIL]);
 const notesHeadings = new Set(["Notes about the call:", PASSING_NOTES_HEADING, REPEAT_PASS_NOTES_HEADING]);
 
@@ -139,5 +140,5 @@ export async function noteFollowUp(input: {
   if (recorded === false) return;
   if (recorded === undefined) return UNCONFIRMED_SIGNAL;
   if (recorded === "rule_detail") return SAVED_RULE_DETAIL;
-  return detailed && !detail ? INVALID_DETAIL : COUNTED_SIGNAL;
+  return detailed && (rule !== undefined || reason !== undefined) && !detail ? INVALID_DETAIL : COUNTED_SIGNAL;
 }

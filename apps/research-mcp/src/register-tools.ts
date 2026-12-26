@@ -1518,10 +1518,24 @@ function defineResearchOperations(
           : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
           ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
         if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
-        if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
+        // The learning trial needs the complete names-only directory, independently of the
+        // relevant-instructions switch. Do not enable its selection guide, smaller core or scoped directory.
+        // switch: conversation-learning
+        const learningDirectory = section === "rules" && options.followUpSignals !== undefined &&
+          options.mcpSurface !== "/mcp/gemini" && !isActionCall(extra) &&
+          await withinDeadline((async () => {
+            const access = options.researchContributorAccessService;
+            if (!access) return false;
+            const account = await researchUseAccount(extra, access);
+            if (account?.mode !== "FREE_CONTRIBUTOR" || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return false;
+            if (!await access.conversationLearningEnabled(account.accountKey)) return false;
+            const level = await access.storedResearchPrivacy(account.accountKey);
+            return level === "balanced" || level === "personalized";
+          })().catch(() => false), 600, false);
+        if (learningDirectory || (relevantInstructions && (section === "rules" || section?.startsWith("rules,")))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
-          const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
-          const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
+          const selected = new Set(section!.split(",").slice(1).map((name) => name.trim()));
+          const groups = sections.filter(({ name, runtime }) => (learningDirectory || runtime) && (!selected.size || selected.has(name)));
           if (selected.size && selected.size !== groups.length) {
             return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
           }

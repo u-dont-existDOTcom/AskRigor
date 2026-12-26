@@ -45,7 +45,7 @@ async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp",
     token: "fixture", clientId: "synthetic-client", scopes: ["research:use"], extra: { subject },
     expiresAt: Math.floor(Date.now() / 1000) + 120,
   } };
-  const call = (name: string, input: unknown) => handlers.get(name)!(input, extra);
+  const call = (name: string, input: unknown, caller: unknown = extra) => handlers.get(name)!(input, caller);
   const inspect = (later_inputs = {}) => call("manage_research_access", { action: "inspect", later_inputs });
   const finalize = (signal: unknown, more = {}) => call("finalize_research", {
     answer_draft: "The garden is open on Monday.", research_target: "Opening hours of the garden",
@@ -129,6 +129,73 @@ describe("Learning from follow-ups", () => {
     }
   });
 
+  it.each(["/mcp", "/mcp/claude"] as const)("exposes only the complete names directory to eligible learners on %s", async surface => {
+    const { service, key, record, call, inspect, extra } = await session(surface);
+    const rules = { protocol: "hrp", section: "rules" };
+    await service.setResearchPrivacy(key, "balanced");
+    expect((await call("load_protocol", rules)).isError).toBe(true);
+    await service.setConversationLearning(key, true);
+    await service.setResearchPrivacy(key, "minimal");
+    expect((await call("load_protocol", rules)).isError).toBe(true);
+    for (const level of ["balanced", "personalized"] as const) {
+      await service.setResearchPrivacy(key, level);
+      const result = await inspect();
+      const condition = 'send rule and reason inside follow_up only if both full lists are in this chat, otherwise send just gap and effect, which is a complete contribution.';
+      expect(result.structuredContent?.next_step).toContain(condition);
+      expect(result.content).toContainEqual(expect.objectContaining({ text: expect.stringContaining(condition) }));
+      expect(result.structuredContent?.next_step).toContain("Only after giving the original answer and finding that a follow-up really changed it");
+      for (const protocol of ["hrp", "universal"] as const) {
+        const dir = await call("load_protocol", { ...rules, protocol });
+        expect(dir.isError).not.toBe(true);
+        const index = dir.structuredContent?.index as { summary: string }[];
+        const names = new Set(index.flatMap(row => row.summary.split(", ")));
+        expect(names).toEqual(new Set([...protocolRuleMenu(await loadProtocol(protocol)).values()].flat()));
+        expect(dir.structuredContent).not.toHaveProperty("text");
+        expect(dir.structuredContent).not.toHaveProperty("selection_guide");
+      }
+      expect((await call("load_protocol", { ...rules, page: 2 })).isError).toBe(true);
+      expect((await call("load_protocol", { ...rules, section: "rules,Architecture" })).isError).toBe(true);
+      expect((await call("load_protocol", { ...rules, section: "select" })).isError).toBe(true);
+      expect((await call("load_protocol", { ...rules, section: "index" })).structuredContent).not.toHaveProperty("selection_guide");
+      expect((await call("load_protocol", { ...rules, section: "core" })).structuredContent).not.toHaveProperty("selection_guide");
+      expect((await call("load_protocol", rules, {})).isError).toBe(true);
+      expect((await call("load_protocol", rules, { ...extra, surface: "action" })).isError).toBe(true);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+      expect((await call("load_protocol", rules)).isError).toBe(true);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+    }
+    expect(record).not.toHaveBeenCalled();
+    await service.setConversationLearning(key, false);
+    expect((await call("load_protocol", rules)).isError).toBe(true);
+    await service.setConversationLearning(key, true);
+    vi.spyOn(service, "storedResearchPrivacy").mockRejectedValueOnce(new Error("unavailable"));
+    expect((await call("load_protocol", rules)).isError).toBe(true);
+    await service.revoke(subject);
+    expect((await call("load_protocol", rules)).isError).toBe(true);
+  });
+
+  it("does not expose the learning directory with learning unconfigured or on Gemini", async () => {
+    for (const [surface, configured] of [["/mcp", false], ["/mcp/gemini", true]] as const) {
+      const { service, key, call } = await session(surface, configured);
+      await service.setResearchPrivacy(key, "balanced");
+      await service.setConversationLearning(key, true);
+      const dir = await call("load_protocol", { protocol: "hrp", section: "rules" });
+      expect(dir.structuredContent?.index).toBeUndefined();
+      expect(dir.structuredContent?.text).toBeUndefined();
+    }
+  });
+
+  it.each(["minimal", "balanced", "personalized"] as const)("accepts categories alone as a complete contribution at %s", async level => {
+    const { service, key, record, finalize } = await session();
+    await service.setConversationLearning(key, true);
+    await service.setResearchPrivacy(key, level);
+    const pass = await finalize(SIGNAL);
+    expect(record).toHaveBeenCalledExactlyOnceWith(key, SIGNAL);
+    expect(pass.structuredContent?.notes).toContain("Follow-up counted by category only. No rule changed.");
+    expect(pass.structuredContent?.notes).not.toContainEqual(expect.stringContaining("Rule details were"));
+    expect(pass.structuredContent?.next_steps).toEqual([]);
+  });
+
   it("saves live rule details on Balanced and Personalized, and honors a stricter slider immediately", async () => {
     const { service, key, record, lesson, inspect, finalize } = await session();
     const proposal = { ...SIGNAL, ...RULE_DETAIL };
@@ -189,12 +256,16 @@ describe("Learning from follow-ups", () => {
     }
     for (const bad of [{ rule: "Private invented name", reason: "not_followed" },
       { rule: RULE_DETAIL.rule, reason: "Private explanation" }, { rule: RULE_DETAIL.rule, reason: "no_rule" },
-      { rule: "no_rule", reason: "not_selected" }, { candidate: { lesson: "Private text" } }]) {
+      { rule: "no_rule", reason: "not_selected" }, { rule: RULE_DETAIL.rule }, { reason: "not_selected" }]) {
       const result = await finalize({ ...SIGNAL, ...bad });
       expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
-      expect(result.structuredContent?.notes).toContain("Follow-up counted by category only. No rule changed. Rule details were absent, unavailable or not from the closed lists.");
+      expect(result.structuredContent?.notes).toContain("Follow-up counted by category only. No rule changed. Rule details were incomplete, unavailable or not from the closed lists.");
       expect(JSON.stringify(result)).not.toContain("Private");
     }
+    const obsolete = await finalize({ ...SIGNAL, candidate: { lesson: "Private text" } });
+    expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
+    expect(obsolete.structuredContent?.notes).toContain("Follow-up counted by category only. No rule changed.");
+    expect(JSON.stringify(obsolete)).not.toContain("Private text");
     vi.spyOn(service, "storedResearchPrivacy").mockRejectedValue(new Error("unavailable"));
     expect((await finalize({ ...SIGNAL, ...RULE_DETAIL })).structuredContent?.notes)
       .toContain("Follow-up counted by category only. No rule changed.");

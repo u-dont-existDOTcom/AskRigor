@@ -82,6 +82,7 @@ describe("Personalized research on the private account page", () => {
   it("shows only meaningful choices, including when learning can be chosen but starts off", async () => {
     const offered = await setup(false,false);
     expect(offered.page).toContain("Minimal and Balanced keep the same amount unless you turn learning on below.");
+    expect(offered.page).toContain("With learning on at Balanced or Personalized, your AI reads a list of rule names when a follow-up changes an answer, using a little of your own AI allowance.");
     expect(offered.page).toContain('min="1" max="3" step="1"');
     expect(offered.page).toContain('label="Balanced"');
     offered.saved.delete(key);
@@ -94,6 +95,7 @@ describe("Personalized research on the private account page", () => {
     expect(noLearning.page).toContain('min="1" max="3" step="2"');
     expect(noLearning.page).not.toContain('label="Balanced"');
     expect(noLearning.page).not.toContain("Conversation learning is off.");
+    expect(noLearning.page).not.toContain("using a little of your own AI allowance.");
     noLearning.saved.delete(key);
     const neither = (await noLearning.get(account,noLearning.cookie)).body;
     expect(neither).not.toContain('id="privacy-level"');
