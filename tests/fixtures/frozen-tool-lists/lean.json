@@ -8070,7 +8070,7 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
-                  "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                  "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
                 },
                 "note": {
                   "type": "string"
@@ -8189,7 +8189,7 @@
                         "minLength": 1,
                         "maxLength": 80
                       },
-                      "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                      "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
                     }
                   },
                   "required": [
@@ -8260,7 +8260,7 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
-                  "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
+                  "description": "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step."
                 },
                 "run": {
                   "type": "string"

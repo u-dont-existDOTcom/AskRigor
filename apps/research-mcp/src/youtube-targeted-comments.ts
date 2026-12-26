@@ -4,7 +4,7 @@ import { z } from "zod";
 import { rankYoutubeCommentIdentifier } from "./youtube-audit-continuation.js";
 
 export const TARGETED_WORDS_GUIDANCE =
-  "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases for benefit, harm and no change in the languages the commenters use (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.";
+  "When a particular experience matters, give comment_search_words (or later_inputs.comment_search_words on an older list that has later_inputs): a few literal words or phrases: first, words that mark the person's own situation or group, as commenters would write them, in the languages they use, not the video's own subject, which nearly every comment has; then words for benefit, harm and no change (examples only: 'helped', 'worse', 'no change'). Matches are deliberately sought leads, never a measure of how common an experience is. Repeat the words on every step.";
 export const VIDEO_PEOPLE_GUIDANCE = "Count people, not comments; leave out promotion and jokes. One person's repeated reports count once within this video. A missing channel identity gives a separate key per comment, so different keys alone do not prove different people.";
 export const TARGETED_GUIDANCE =
   "This list was searched for on purpose. Use it for individual leads, never a share, direction, or how common an experience is. Count people, not comments; leave out promotion and jokes. Group by the author key within this video; without a channel identity, independence is unknown. An excerpt does not show the rest of that comment.";
