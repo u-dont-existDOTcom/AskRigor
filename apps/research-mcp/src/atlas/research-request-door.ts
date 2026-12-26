@@ -25,7 +25,8 @@ export function atlasResearchRequestDoorFromEnv(env: NodeJS.ProcessEnv = process
     return {
       enabled: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN === "enabled" &&
         env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled" &&
-        env.ASKRIGOR_ATLAS_PAGES === "enabled" && env.ASKRIGOR_ATLAS_PARTICIPATION === "enabled" && secret !== undefined,
+        env.ASKRIGOR_ATLAS_PAGES === "enabled" && env.ASKRIGOR_ATLAS_PARTICIPATION === "enabled" && secret !== undefined &&
+        researchContributionReviewConfigFromEnv(env) !== undefined,
       readOnly: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN === "read-only" &&
         env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled" && env.ASKRIGOR_ATLAS_PAGES === "enabled",
       store: new PostgresAtlasResearchRequestStore({connectionString:access.connectionString,schema:access.schema,ssl:access.ssl}),
