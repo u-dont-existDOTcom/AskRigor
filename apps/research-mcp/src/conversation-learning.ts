@@ -69,7 +69,6 @@ export function splitFollowUp<T extends Record<string, unknown>>(raw: T): { ordi
   return { ordinary: (Object.keys(rest).length ? { ...fields, later_inputs: rest } : fields) as T, declaration };
 }
 
-export { withoutFollowUpForLogs } from "./follow-up-log-input.js";
 
 const PROPOSE = " A single well-founded exception deserves review. If the check could help in another field, " +
   "show a short general lesson with a fictional example and a case where it should be skipped. " +

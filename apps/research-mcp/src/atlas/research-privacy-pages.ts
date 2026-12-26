@@ -31,11 +31,11 @@ ${hiddenFields(token("research-privacy"), ACCOUNT_PATH)}
     html`<option value="${i + 1}" label="${names[choice]}"></option>`)}</datalist>
 <div id="privacy-labels">${RESEARCH_PRIVACY_LEVELS.map((choice, i) => html`<span>${i + 1} ${names[choice]}</span>`)}</div>
 <ol>
-<li><strong>Minimal</strong> (default) leaves earlier menu choices out of planning. If conversation learning is on, AskRigor keeps only category totals.</li>
-<li><strong>Balanced</strong> lets the optional planner use earlier menu choices if Learn Mode is on. If conversation learning is on, AskRigor may also keep a screened general check, a fictional example and when to skip it.</li>
+<li><strong>Minimal</strong> (default) lets AskRigor keep only category totals if conversation learning is on.</li>
+<li><strong>Balanced</strong> lets AskRigor also keep, if conversation learning is on, a screened general check, a fictional example and when to skip it.</li>
 <li><strong>Personalized</strong> also lets you privately search recent saved answers and choose passages to copy into this question. Nothing is added automatically.</li>
 </ol>
-<p>Your full call log, research record, failed searches, shared answers and public findings have separate choices. This level does not turn any of them on, grant access, or publish anything. It does not stop the AI or existing research tools from receiving the question you send them.</p>
+<p>Your full call log, research record, failed searches, shared answers, public findings and Learn Mode for earlier menu choices have separate choices. This level does not turn any of them on, grant access, or publish anything. It does not stop the AI or existing research tools from receiving the question you send them.</p>
 <button type="submit">Save privacy level</button>
 </form>
 ${level !== "personalized" ? "" : html`<h3>Find related passages</h3>

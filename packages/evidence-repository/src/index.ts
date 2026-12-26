@@ -198,8 +198,6 @@ export {
   RESEARCH_ACCOUNT_REFERENCE_CHARACTERS,
   ResearchAccessError,
   ResearchContributionRejectedError,
-  RESEARCH_PRIVACY_LEVELS,
-  type ResearchPrivacy,
   ResearchContributorAccessService,
   prepareResearchContributionProposal,
   researchAccountKeyForSubject,
