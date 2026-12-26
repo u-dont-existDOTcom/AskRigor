@@ -4,12 +4,22 @@
 
 **When a check, tool instruction or protocol rule assumes something the question and its answer cannot involve, the answer says so in one plain sentence and offers one report, shown first and sent only after the person's yes; a check written for that kind of question, or naming it where it accepts "not applicable", is not wrong.**\
 Why: in a theoretical-physics research the final check's notes asked for health declarations; the AI tried to satisfy them and never said they did not fit, and the fault reached no one until the person noticed (lesson 129). The owner chose "A rule, and a line in the final check's result: when a check or rule seems wrong for the question, the AI says so in the answer, and offers to file a report; it files only if the person says yes." The rule sits in Universal's corrections_and_calibration after the correction-report paragraph, whose form, privacy and yes it reuses, and the final check repeats it in one line in every result except a pass after a pass in the same turn, or a result that sends the AI on to full research first. A check that accepts "not applicable" still counts when it was written for another kind of question; otherwise the original case would have passed silently. Red-teamed by a Claude session and, in three rounds, by Gemini.\
-Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); a seventh blocking check; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); in a draft, not released.
+Not done: filing without the person's yes, or a standing consent for the account (AskRigor#547); an added blocking check under this decision; a new tool or input (a structured declaration of misfits could come with a later tool-list change); judging fit in code or by a word list; changing which checks the server asks of research outside health (owner answer 482c, separate). · Decided: 9 Dec 2026 (owner answer 483a); in a draft, not released.
+
+<a id="hosted-check-continuity"></a>
+
+**A hosted final check reports continuity separately from the answer checks.**\
+A valid AskRigor signature establishes the submitted state's origin. Automatic forwarding requires the client to verify the signed-in account and the exact conversation. Preserve the last verified state when that link is unavailable. The hosted request paths treat the answer checks separately, and a failed state signature issues no replacement. · Decided: 1 Dec 2026.
+
+<a id="final-answer-target-alignment"></a>
+
+**The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
+Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
 
 <a id="caller-sense-check"></a>
 
 **The sense check is read by the person's own AI: a fresh reader and a reader at another company read the draft that passed, and AskRigor only checks their readings in code.**\
-Why: the owner, 30 Nov 2026: "yes build sense check"; and 8 Dec 2026: "we don't need to use venice for now". AskRigor checks that each reading was given the exact draft and question, that each quotation is in the draft once and that the two companies differ. The draft requires a fix or a reasoned dispute only when both readers identify the same kind of problem. Other findings appear in notes. This rule awaits the owner's decision before activation. Each account, research target and rubric gets one initial reading and one repair in an hour, kept as hashes, IDs and outcome codes in one process. The six checks still decide the status. `ASKRIGOR_SENSE_CHECK` is `off` (default), `dev` (development accounts) or `on` (every active account); no deployment sets it.\
+Why: the owner, 30 Nov 2026: "yes build sense check"; and 8 Dec 2026: "we don't need to use venice for now". AskRigor checks that each reading was given the exact draft and question, that each quotation is in the draft once and that the two companies differ. The draft requires a fix or a reasoned dispute only when both readers identify the same kind of problem. Other findings appear in notes. This rule awaits the owner's decision before activation. Each account, research target and rubric gets one initial reading and one repair in an hour, kept as hashes, IDs and outcome codes in one process. The existing blocking checks still decide the status. `ASKRIGOR_SENSE_CHECK` is `off` (default), `dev` (development accounts) or `on` (every active account); no deployment sets it.\
 Not done: a reader on AskRigor's side (a request for one gets a sentence saying the person's own AI must supply the readings); a route for apps that cannot start a subagent. · Decided: 30 Nov 2026 (build); 8 Dec 2026 (no Venice); rebuilt without a server reader 10 Dec 2026. [How it works](../final-check.md#sense-check-read-by-the-persons-own-ai).
 
 <a id="source-reading-at-first-use"></a>
@@ -32,9 +42,9 @@ approved protocol text, or published tool list.
 
 <a id="six-blocking-checks"></a>
 
-**Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\
+**Only seven checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, a claim-by-claim comparison with the quick answer, and a funding declaration for each key source.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
-Not done: a seventh stopping check, asked for several times (a quote not found, a trial counted twice). · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b).
+Not done: additional stopping checks for a quote not found or a trial counted twice. · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b); the seventh, 3 Dec (467b), built in draft #631 with the wider [stake and funding rules](research.md#results-that-favour-a-party-with-a-stake), not yet released.
 
 <a id="advisory-notes"></a>
 
@@ -83,7 +93,7 @@ only by its own call's declaration; where a key study comes from a biomedical in
 were searched and what each study tested. The harm screen still triggers for safety statements or a safety question;
 the long-term-medicine trigger may be absent when the now-optional recommendations are omitted, but still applies
 to supplied long-term recommendations.\
-Not done: a word list or model call deciding the scope (the AI declares it, in any language); a seventh blocking check;
+Not done: a word list or model call deciding the scope (the AI declares it, in any language); an added blocking check under this decision;
 going by the registration's declaration when the final check has none (research can turn out to touch health); a limit
 in every such answer (the panel shows it instead); any protocol change, which waits for the owner's decisions on the
 core's redesign. · Decided: 9 Dec 2026, under owner answer 482c; built behind `ASKRIGOR_HEALTH_DECLARATION`; released
@@ -100,7 +110,7 @@ Not done: a model check on other people's answers before payments and a privacy 
 
 **When a model's own safety rules limited a research step, the answer says so: which step, who observed it, what was left out in neutral words and whether it was examined, whether another model did it again and recovered it, and what it could change; AskRigor's final check lists each one as a limit saying who reports it, and shows a line above the panel's fold.**\
 Why: the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from considering something at your max intelligence", after his app asked him for the first time to switch models because of a guardrail; on 19 Nov he asked that conflicts of interest and misconduct stay stateable.\
-Not done: rewording, splitting or disguising a request to get past a model's rules, or pointing readers to what a model declined to give (no links in an entry; no retrieval directions or prompts in the limits note); a blocking check (the six stay six); judging in code whether a safety rule did it, or vouching for a report of it; asking for a declaration of none (the check never says there was none: a model often can't see its own guardrail); the HRP sentence that asks the AI to declare it (the owner's question). · Requested: 21 Nov 2026 (promise P69); corrected after Codex's red team the same day. Decided: 22 Nov 2026 (owner answer 400a): HRP 20.6.44's LimitsNote asks every AI for it, and the release turns `ASKRIGOR_SAFETY_LIMITS` on; not yet released.
+Not done: rewording, splitting or disguising a request to get past a model's rules, or pointing readers to what a model declined to give (no links in an entry; no retrieval directions or prompts in the limits note); a blocking check (the existing blocking checks stay unchanged); judging in code whether a safety rule did it, or vouching for a report of it; asking for a declaration of none (the check never says there was none: a model often can't see its own guardrail); the HRP sentence that asks the AI to declare it (the owner's question). · Requested: 21 Nov 2026 (promise P69); corrected after Codex's red team the same day. Decided: 22 Nov 2026 (owner answer 400a): HRP 20.6.44's LimitsNote asks every AI for it, and the release turns `ASKRIGOR_SAFETY_LIMITS` on; not yet released.
 
 <a id="account-for-audit-areas"></a>
 
@@ -120,7 +130,7 @@ marked area. Missing entries give notes and consume no round. Built in draft W49
 
 **Show how many key sources were read in full on benefits and on harms.**
 
-Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing six checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
+Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing blocking checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
 
 The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision. In production at `trial` since 17 Dec 2026 (owner answer 532 1a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`): it holds only for a development account inside a test window.
 

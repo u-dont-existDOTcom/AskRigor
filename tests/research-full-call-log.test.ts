@@ -251,6 +251,63 @@ it("captures a finished signed-in call when only the private research record is 
   });
 });
 
+it("keeps rich funding declarations only in the separately enabled private stores", async () => {
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-funding-log-receipt-secret-32-bytes");
+  const record = privateRecordFixture(false);
+  const { call, fullRows, fullWrites, key, service, tokenFor } = await setup(true, undefined, record.store, undefined, true);
+  expect(await fullCallLogPreference(service, key)).toBe(false);
+  const bearer = await tokenFor();
+  const study = "10.1000/synthetic-private-funding";
+  const quote = "A synthetic funder paid for this fictional paper.";
+  const registryCount = { registry: "ctgov", search_query: "synthetic private funder registry query",
+    party: "Synthetic Funding Party", found: 83, with_results: 31, ended_without_results: 11, set_aside: 41 };
+  const keySources = [{ id: study, status: "validated", read_depth: "full_text_audited",
+    funding: "interested_party", funding_quote: quote + " " + subject }];
+  const recommendations = [{ recommendation: "the synthetic option", sources: [study],
+    against_interest: [], independent_search: "none_found", registry_count: registryCount }];
+  const argumentsFor = (target: string) => ({
+    research_target: target, answer_draft: "An invented answer.", receipts: [],
+    community_evidence: "researched", treatment_choice: "not_compared",
+    key_sources: keySources.map(({ funding: _funding, funding_quote: _quote, ...source }) => source),
+    later_inputs: { key_sources: keySources, funding_recommendations: recommendations,
+      ai_readings: "caller", findings_save: "off" },
+  });
+  const recordTargets: string[] = [], logTargets: string[] = [];
+  for (const [recordOn, logOn, target] of [
+    [false, false, "Both private stores off"],
+    [true, false, "Private research record only"],
+    [false, true, "Private diagnostic log only"],
+    [true, true, "Both private stores on"],
+    [false, false, "Explicitly turned both stores off"],
+  ] as const) {
+    record.preference.mockResolvedValue(recordOn);
+    expect(await service.setKeepFullCallLog(key, logOn)).toBe(true);
+    const body = await call(bearer, "finalize_research", argumentsFor(target));
+    expect(body).toContain('"status":"not_ready"');
+    // Require an actual receipt decision about this declared study, not an input-schema refusal.
+    expect(body).toContain("Key source " + study + " has no receipt");
+    if (recordOn) recordTargets.push(target);
+    if (logOn) logTargets.push(target);
+    await vi.waitFor(() => {
+      expect(record.rows.map(row => (row.arguments as ReturnType<typeof argumentsFor>).research_target)).toEqual(recordTargets);
+      expect(fullRows.map(row => JSON.parse(row.payload).arguments.research_target)).toEqual(logTargets);
+    });
+  }
+  expect(record.append).toHaveBeenCalledTimes(2);
+  expect(fullWrites).toHaveBeenCalledTimes(2);
+  for (const { arguments: args, result } of [
+    ...record.rows, ...fullRows.map(row => JSON.parse(row.payload)),
+  ]) {
+    expect(args).toMatchObject({ later_inputs: {
+      key_sources: [{ ...keySources[0], funding_quote: quote + " [auth omitted]" }],
+      funding_recommendations: recommendations,
+    } });
+    expect(result).toMatchObject({ structuredContent: { status: "not_ready" } });
+    for (const secret of [subject, bearer, clientId]) expect(JSON.stringify({ args, result })).not.toContain(secret);
+  }
+});
+
 it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
   const { rows, store } = privateRecordFixture();
   const { call, fullRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);

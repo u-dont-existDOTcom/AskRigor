@@ -89,7 +89,7 @@ function packageFor(
     shopping: { status: "not_requested" },
     treatment_choice: "not_compared",
     intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-    key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }],
+    key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }],
     principal_communities: [{ name: REDDIT.community, platform: REDDIT.platform }, { name: FORUM.community, platform: FORUM.platform }],
     community_searches: [REDDIT, FORUM],
     answer_draft: "[Study](https://doi.org/10.1002/art.41142)\n\n" + [paragraph(REDDIT), paragraph(FORUM), paragraph(REVIEWS)].join("\n\n"),
@@ -116,6 +116,84 @@ afterEach(() => {
 });
 
 describe("finalize_research product review requirement", () => {
+  const ratingsMistakenForWrittenReviews = () => packageFor(withReviews({
+    review_corpora: [{ ...REVIEWS.review_corpora![0]!, ratings_shown: 893, reviews_shown: 12, reviews_read: 893,
+      item_identity: { exact_product: 893, variant_unresolved: 0, other_variant_excluded: 0 } }]
+  }));
+
+  it("flags a star-rating count submitted as the number of written reviews read", () => {
+    const result = checked(ratingsMistakenForWrittenReviews());
+    expect(advisoryNotes(result)).toContain("community_searches for Local Health Reviews gives review counts " +
+      "that do not fit (Green Tea Extract 200 mg capsules): reviews_read cannot exceed reviews_shown, and " +
+      "selection all means every review shown was read.");
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("leaves rejected counts out of the answer instructions and preview limits", () => {
+    const invalid = { ...REVIEWS.review_corpora![0]!, product: "青葉茶粉末", ratings_shown: 893, reviews_shown: 12,
+      reviews_read: 893, outcome_search: undefined, outcome_search_boundary: "no_text_search" as const,
+      item_identity: { exact_product: 893, variant_unresolved: 0, other_variant_excluded: 0 } };
+    const result = checked(packageFor(withReviews({ review_corpora: [invalid, REVIEWS.review_corpora![0]!] })));
+    expect(result.must_report.join(" ")).not.toContain("893");
+    expect(result.limits.join(" ")).not.toContain("893");
+    expect(result.must_report.join(" ")).toContain("12 written reviews shown; 12 reviews read");
+    expect(advisoryNotes(result).join(" ")).toContain("青葉茶粉末");
+  });
+
+  it("reports a question-specific target against the written reviews reached", () => {
+    const target = { community: REVIEW_SITE.name, product: REVIEWS.review_corpora![0]!.product,
+      target: 20, shortfall: "The listing held only twelve written reviews." };
+    const complete = checked(packageFor({ ...withReviews(), review_reading_targets: [target] }));
+    expect(complete.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community} and 12 were reported read. ${target.shortfall}`);
+    const invalid = checked({ ...ratingsMistakenForWrittenReviews(), review_reading_targets: [target] });
+    expect(invalid.limits.join(" ")).toContain("the number reached is unconfirmed");
+    expect(invalid.limits.join(" ")).not.toContain("893");
+    expect(invalid.next_steps).toEqual([]);
+  });
+
+  it("flags two matching review counts instead of counting the same reviews twice", () => {
+    const corpus = REVIEWS.review_corpora![0]!;
+    const target = { community: REVIEW_SITE.name, product: corpus.product, target: 20 };
+    const result = checked(packageFor({
+      ...withReviews({ review_corpora: [corpus, { ...corpus }] }), review_reading_targets: [target],
+    }));
+    expect(advisoryNotes(result)).toContain(
+      `Give one combined written-review count for ${target.product} in ${target.community} so a review is counted once.`);
+    expect(result.limits.join(" ")).not.toContain("24 were reported read");
+    expect(result.must_report.join(" ")).not.toContain("12 reviews read");
+    expect(result.must_report.join(" ")).not.toContain("12 exact-product review(s)");
+    expect(result.must_report.join(" ")).not.toContain("12 review(s) of ");
+    expect(result.must_report.join(" ")).toContain(`written-review count unconfirmed for ${target.product}`);
+    expect(result.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community}, but the distinct number reached is unconfirmed.`);
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("does not instruct the answer to report a targeted count without a read entry", () => {
+    const corpus = REVIEWS.review_corpora![0]!;
+    const result = checked(packageFor({
+      ...withReviews({ threads_read: [], url: "https://reviews.example/products/egcg/reviews/",
+        access_boundary: "blocked", review_corpora: [corpus] }),
+      review_reading_targets: [{ community: REVIEW_SITE.name, product: corpus.product, target: 20 }],
+    }));
+    expect(result.limits.join(" ")).toContain("the number reached is unconfirmed");
+    expect(result.must_report.join(" ")).not.toContain("12 reviews read");
+    expect(result.must_report.join(" ")).not.toContain("12 exact-product review(s)");
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("does not report contradictory targets for the same written-review corpus", () => {
+    const corpus = REVIEWS.review_corpora![0]!;
+    const target = { community: REVIEW_SITE.name, product: corpus.product, target: 20 };
+    const repeated = checked(packageFor({ ...withReviews(), review_reading_targets: [target, target] }));
+    expect(repeated.limits.filter((line) => line.includes("aimed to read 20 written reviews"))).toHaveLength(1);
+    const conflict = checked(packageFor({ ...withReviews(), review_reading_targets: [target, { ...target, target: 10 }] }));
+    expect(advisoryNotes(conflict)).toContain(`Give one written-review reading target and shortfall for ${target.product} in ${target.community}.`);
+    expect(conflict.limits).toContain(`The declared written-review reading targets or shortfall reasons for ${target.product} in ${target.community} disagree; intended coverage is unconfirmed.`);
+    expect(conflict.must_report.join(" ")).not.toContain("aimed to read");
+    expect(conflict.limits.join(" ")).not.toContain("aimed to read");
+    expect(conflict.next_steps).toEqual([]);
+  });
+
   it("blocks the EGCG regression when Reddit and forums omit buyer reviews", () => {
     const result = checked(packageFor());
     expect(result.status).toBe("ready_with_limits");
@@ -179,12 +257,15 @@ describe("finalize_research product review requirement", () => {
     expect(result.finalization_receipt).toBeDefined();
   });
 
-  it("reuses the existing missing-corpus message without duplication", () => {
+  it("names written-review reading targets and their fields in the single missing-corpus note", () => {
     const result = checked(packageFor(withReviews({ review_corpora: undefined })));
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
       "community_searches for Local Health Reviews lists reviews read on a review site: give review_corpora, " +
-        "with each product, how many reviews the site shows, how many you read and how you chose them."
+        "with each product, how many reviews the site shows, how many you read and how you chose them. " +
+        "When rare experiences matter, give later_inputs.review_reading_targets as a list of " +
+        "{community, product, target, shortfall}: name the review site and exact product, give the number of written " +
+        "reviews you aimed to read, and explain any shortfall."
     ]);
   });
 
@@ -282,14 +363,17 @@ describe("finalize_research product review requirement", () => {
       await server.connect(serverTransport);
       await client.connect(clientTransport);
       const input = packageFor({}, { secret: SECRET });
-      const call = async (request: FinalizeResearchInput) => {
+      const call = async (request: FinalizeResearchInput, proof?: string) => {
         const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...request }) });
         expect(result.isError).not.toBe(true);
+        if (proof !== undefined) console.log(`W92 returned text: ${proof}\n` +
+          (result.content as { type: string; text?: string }[]).filter(block => block.type === "text").map(block => block.text).join("\n") +
+          "\nW92 end returned text");
         return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
       };
-      const withCaveats = async (request: FinalizeResearchInput) => {
+      const withCaveats = async (request: FinalizeResearchInput, proof?: string) => {
         const first = await call(request);
-        return call({ ...request, answer_draft: `${request.answer_draft}\n\n${first.caveats.join(" ")}` });
+        return call({ ...request, answer_draft: `${request.answer_draft}\n\n${first.caveats.join(" ")}` }, proof);
       };
       const missing = await withCaveats(input);
       expect(missing.status).toBe("ready_with_limits");
@@ -303,6 +387,14 @@ describe("finalize_research product review requirement", () => {
       expect(verifyResearchReceipt(supplied.finalization_receipt!, { secret: SECRET })).toMatchObject({
         ok: true, kind: "finalization", claims: { status: "ready_with_limits" }
       });
+      const invalid = { ...ratingsMistakenForWrittenReviews(), receipts: input.receipts, review_reading_targets: [
+        { community: REVIEW_SITE.name, product: REVIEWS.review_corpora![0]!.product,
+          target: 20, shortfall: "The listing held only twelve written reviews." },
+      ] };
+      const review = await withCaveats(invalid, "written-review count and reading target");
+      expect(review.must_report.join(" ")).not.toContain("893");
+      expect(review.limits.join(" ")).toContain("the number reached is unconfirmed");
+      expect(review.next_steps).toEqual([]);
       expect(fetch).toHaveBeenCalled();
     } finally {
       await client.close();

@@ -46,7 +46,7 @@ export type FindingsSaveInput = z.output<typeof findingsSaveInputSchema>;
  */
 export const STORED_WITHOUT = [
   "youtube_video_ids_and_links", "youtube_comment_findings", "youtube_comment_declarations", "backing_quotes_not_kept",
-  "forum_thread_links", "named_video_links_as_given",
+  "forum_thread_links", "named_video_links_as_given", "record_citations_as_given",
 ] as const;
 export type StoredWithout = typeof STORED_WITHOUT[number];
 

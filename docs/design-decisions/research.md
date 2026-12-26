@@ -57,6 +57,24 @@ Decided on 10 December 2026 (491a and 496a). The owner approved the first wordin
 **Trial optional maps of analytical choices inside existing audits.**\
 Memo 17 in the separate unmerged draft #640 proposed recording the choices behind different estimates. The draft uses `later_inputs.audit` for study maps and the ordinary top-level review audit beside `later_inputs.review_decision_map` for review maps, without expanding the tool list. A map records declared judgments and sources, without a robustness score or a new blocking check. The owner approved a draft and a comparison of answers on 8 Dec 2026. Release remains open.
 
+<a id="atlas-record-citations"></a>
+
+**Atlas findings can cite a report, book or archival record with a passage and an evidence label.**\
+The finding gives the source’s identifier, edition or version, locator, passage and the claim it is cited for. AskRigor can match the passage against the unchanged text of a public page its reader signed. An issuer, edition or locator that cannot be checked can still be supplied with its limits visible. These checks govern the card only. The privacy screen runs before storage, and a finding with a record citation goes public after the owner accepts it. · Decided: 2 Dec 2026. See [the plan](../superpowers/plans/2026-12-02-atlas-verified-record-citations.md).
+
+The record passage check also accepts complete consecutive lines, or a passage starting at a line boundary and ending at a sentence boundary, independently of a heading’s name or language. A reader’s line break may be a wrap, so a match alone does not establish the context or meaning of the words. A cut final line is not treated as complete. The public label reports the absence of a whole-line or whole-sentence match, not the absence of the words themselves. The separate paper and news checks keep their whole-sentence rules.
+
+Owner decision 464a, 3 Dec 2026. Keep the existing record-citation behavior. The edition match is textual, not semantic: an edition of a bare year can match a line containing that year alone (or followed by a period). A found passage can support a finding labelled “Edition or version unverified” and “Issuer and record identity unverified”. The finding stays private until the owner accepts it.
+
+On 20 December 2026 the owner chose to hold the whole card if a retained record field contains a YouTube link. Ask for an exact passage that supports the same claim without the link, then check the whole card again. Saving the other findings immediately would leave an incomplete card. Removing an address from inside a quotation would change the evidence. The separate rule for a video the person named still applies only to its signed link.
+
+When a recheck brings the total above three distinct record citations, the current finding shows passages AskRigor matched first. Within each group, the new submission comes before the earlier version. Ties in one submission follow the order supplied. A new receipt for the same citation does not take a second place. In the current implementation a prior found passage wins over a newer page-changed or unread result even when there is room for both, because they are the same citation; the saved historical match remains, not a claim that the page still matches today. The choice of showing the later state instead is reserved for the release decision. Distinct editions, locators and passages can still be cited separately. This keeps three unread records from displacing the only match. A match shows what the source said. It does not establish that the claim is true. Decided 20 December 2026.
+
+<a id="confidential-support-comparison"></a>
+
+**Compare confidentiality by jurisdiction, role and setting.**\
+For each equivalent setting, check confidentiality, compelled testimony and mandatory reporting separately. Give conclusions conditionally when a material fact is missing. · Decided: 1 Dec 2026.
+
 <a id="later-inputs-and-provenance"></a>
 
 **Tell apps how to send later inputs and make run provenance, source coverage, save visibility and missing fields explicit.**\
@@ -79,6 +97,26 @@ Not done: a causes-first discovery lane (458 4a: no gain in tests, and it used u
 **Add missing ordinary-reasoning protections at their existing owner, preserving legitimate exceptions.**\
 Why: the owner's 1 December 2026 request was to add the previously collected fourteen rules where absent and look for further everyday logic errors. Ten were substantively covered. Universal 20.5.47 clarifies current authoritative task/artifact state, prerequisite timing and downstream feasibility, unchanged acceptance meaning, and factual/ranking stability under irrelevant framing changes. A further comparison report sharpens the existing comparison rule: its basis and direction must agree with the values, table, prose and recommendation; a different overall criterion must be explicit. Correcting a mistaken criterion or conclusion remains allowed, with the change explained.\
 Not done: a new parallel policy module, an HRP change, a seventh blocking final check, additional paid inference, or a claim that written rules establish reliable model behavior. Deterministic checks cover source preservation and delivery; the paired behavior cases are synthetic and unexecuted. · Decided: 1 Dec 2026 (owner request); implementation and release evidence: `docs/superpowers/plans/2026-12-01-ordinary-logic-rules.md` and `docs/audits/2026-12-01-ordinary-logic-coverage.md`.
+
+<a id="research-coverage"></a>
+
+**Carry research coverage from the plan into the final check.**\
+Why: historical routes, regional products and principal specialist communities can change the answer. Give each relevant search its own task and keep unfinished searches visible beside the claims they leave open. The final check recognizes a signed plan receipt for the same account and question and asks for the coverage declaration if it is missing. It uses the same community-name matching as the rest of the final check.\
+Not done: a blocking check or a code judgment about the relevance of a source, an exposure or a search. · Decided: 1 Dec 2026 (owner answer 449).
+
+Response-size limit (draft review, 23 December): The optional registration coverage prompt can be omitted without a notice when the full prompt would displace HRP's core or held material. Even a notice takes room at the boundary; the task schema still describes the coverage input, and the registration does not claim the prompt was delivered. The exact synthetic ChatGPT fixture retains the core but lacks that prompt at target lengths 516–745 characters; it fits at 515, and the core is deferred at 746. These bounds depend on the entire response, not the target alone. This is the retained draft behavior, not a new owner decision. On an accepted research menu with a signed coverage plan, the result instructions instead stay with the plan; if the core no longer fits beside them, the plan result asks the caller to load it.
+
+<a id="written-review-counts"></a>
+
+**Use consistent written-review counts and put directly applicable evidence beside the result.**\
+Why: star ratings have their own count. A declared written-review count must agree with the number shown and how reviews were chosen before the answer can use it. Rare experiences can have a question-specific reading target and an explanation of any shortfall. In the claim-level trial, the person's AI puts the setting and comparison beside each result that could change the answer, says what applies, and gives a comparable untreated baseline for any suggested chance explanation or says the rate is unknown.\
+Not done: an AskRigor model call or a blocking check. The claim-level trial starts off and is available only to development accounts through `ASKRIGOR_EVIDENCE_MATCH` in `dev` or `trial` mode. · Decided: 1 Dec 2026 (owner answer 449).
+
+<a id="atlas-quick-answer-comparison"></a>
+
+**Keep a trace of the real Atlas quick-answer comparison.**\
+Why: the exact problem-only question and the answer from a fresh AI let an independent reviewer see what was already covered. The private record holds what each claim adds or corrects and the matching passage where there is one. It records an unavailable baseline when the real answer is missing.\
+Not done: a change to the Atlas novelty judgment or publication decision. · Decided: 1 Dec 2026 (owner answer 449).
 
 <a id="publication-integrity-screen"></a>
 
@@ -372,6 +410,37 @@ Not done: a relative figure or a number needed to treat on its own; on the Atlas
 **Say who paid for each key study, and whether its authors work for the maker, or that the paper doesn't say.**\
 Why: people rank conflicts of interest just behind medical training, and "no outside funding" can sit beside a study the maker paid for.\
 Decided: 21 Oct 2026 (owner answer 130a); every key study, 4 Nov (239 a1).
+
+<a id="maker-funded-results"></a>
+
+**State maker support beside the result and give it less weight when it lacks independent confirmation.**\
+On 3 Dec 2026 the owner said, "i'm sitll seeing answers that are coming from studies that are done by the vendors, treated as if that's nota  reason to distrust them". His 9 Oct direction (question 58) was "weight independent outcomes over sponsor-funded trials". Naming funding alone still let a maker-backed result determine the ranking. The draft puts the full rule beside study-reading disclosure and a short rule in the always-loaded core. The final check requires a funding declaration for each key source as its seventh blocking check. Funding quotes are compared with the text already held, and any resulting evidence limits appear under a passing answer. The draft reviewer asks whether the funding changed how the answer weighed the result. The Atlas shows a short funding label where the card's cited support warrants it. **Owner-approved, question 467 (3 December 2026): 467b.** The newer decision below supersedes the maker-only wording.
+
+<a id="results-that-favour-a-party-with-a-stake"></a>
+
+**Treat a result found only by the parties it favours as a lead.** Owner answer 471 (4 December 2026): 1a, a lead is weak evidence and counts for more than none. 2a, only a separate study of the claim by parties without the stake or with the opposite stake can confirm it. 3b, a decision that commits a whole government gives its agencies and funders the stake.
+
+The owner's notes of 4 December added five points. Advice on a lead weighs what the person risks either way. A practitioner who depends on providing what was studied has a stake, salaried or not. Who designed, analysed and wrote the study determines whose it is, and greater involvement by tied people lowers its weight. The search for studies without a stake starts with the plan. A party's record can earn or lose trust. A fair result against a backer's stake carries more weight, and a lead behind a recommendation or main conclusion calls for a count of relevant registered trials.
+
+The draft puts the four rules beside study-reading disclosure. The final check keeps the seventh block under 467b and shows the search and registry declarations as limits. The approved core sentence replaces the maker-only one in `EvidenceLayers`, word for word; it fits because the always-loaded sections lost their indentation ([the always-loaded protocol page](#always-loaded-protocol-page)), not any words. [Exact text and build notes](../superpowers/plans/2026-12-05-funding-rule-471.md).
+
+The owner's directions of 8 December covered who has a stake and what to check when a result favours or goes against that party. A requirement to publish explains why a result became public. Claude drew the unresolved-link wording from the approved rules for two cases. When a paper does not say who paid, or when you cannot tell which result a party wanted, the study cannot count as one without a stake. The release question shows the owner this wording. An unresolved link cannot confirm a lead. Use `funder_stake_unclear` when the funder's link is unresolved and no known tie determines the declaration. The AI declares the relationship and the program checks its declared value. Disclose funding and author payments from companies in the same field and explain any link to this result. On 12 December 2026 the owner decided that when no cost to the company from a possible result can be named, its same-field funding or payment is a lesser tie and lowers the study's weight (answer 520b). He accepted that most large trials in medicine would then carry this mark. On the same day he decided what the same field covers: a company that works on the condition, technology or practice the study is about, or that sells the same kind of product or service, for a study of a drug any drug company (answer 522b).
+
+<a id="lesser-ties-separate-studies"></a>
+
+**Lesser ties in separate studies (23 December 2026; revised wording held for release).** After a second model challenged the proposed funding sentence, the owner decided to add the sentence to `InterestedPartyResultsAreLeads`. Claude supplied the revised wording, not an owner decision on that wording. The draft preserves the first, approved sentence beside Claude's revised one for the owner's comparison at release. The revision asks how many separate studies would have confirmed the result but for a lesser tie to a party that does not gain by it, names their ties, says that none free of ties has confirmed it, and weighs them rather than treating who stands behind the evidence as sufficient grounds to advise against it. Two worked cases distinguish lesser ties to other companies from ties to the interested party itself. The revised rule, accompanying always-loaded sentence and examples are held for the owner, not approved for release by this record.
+
+<a id="funding-declarations-private-capture"></a>
+
+**Funding declarations and private capture (owner decision, 21 December 2026).** The newer, separately controlled research record and full-call log supersede the older request-only retention promise in the funding plan. Where either private store is enabled under its existing account preference or owner-authorized developer-only default, it may retain the scrubbed funding arguments and returned evidence limits under its own retention and access rules. Ordinary accounts start off unless they opt in, and an explicit off choice wins for either kind of account. The structured details are not submitted as new outside-reader inputs or saved as public Atlas data: only the fixed, signed per-finding funding flag is stored on the findings card. This changes neither scientific method nor any logging, publication or access switch; see [privacy data map](../privacy-data-map.md).
+
+<a id="different-standards-comparable-cases"></a>
+
+**Different standards can count against a party even when it gives a reason.** Under owner answer 476c (10 December 2026), different standards for comparable cases count against the party “where it gave no reason or its stated reasoning does not account for the difference, as you judge it, saying how sure you are”. Gemini reviewed the clause and proposed this wording. Two cases show how to judge the explanation, including one where reasonable readers can disagree. Apply the same check to the other side. This replaces "without saying why". The owner accepted that verdicts can differ between runs or models and that comparable evidence can be hard to find. The other options were to present the pair without weighing it, to count a difference only when no reason was given, or to require the party's own figures to contradict its reason.
+
+<a id="always-loaded-protocol-page"></a>
+
+**The seven always-loaded HRP sections carry no indentation.** Their bytes count against the 40,000-byte page that `load_protocol` serves for section "core" (`PROTOCOL_PAGE_MAX_BYTES`). The review of draft #631 (8 December 2026) removed the leading spaces from every line inside `Purpose`, `Architecture`, `CoreHierarchy`, `SafetyAndScopeGate`, `EpistemicSafetyRules`, `EvidenceLayers` and `HeterodoxEpistemology`, and nowhere else, to make room for the approved funding sentence without cutting or changing a word. Line breaks and blank lines stay. That freed 1,089 bytes: the page went from 39,991 bytes (40,054 with the new sentence) to 38,965. A formatter must not restore the indentation; `tests/hrp-core.test.ts` fails if a line of those sections starts with whitespace.
 
 <a id="independent-evidence"></a>
 

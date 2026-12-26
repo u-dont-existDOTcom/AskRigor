@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { undoFundingRule471 } from "./undo-funding-rule-471.js";
 
 // Owner answer 577 (3a, 25 Dec 2026): rewind the trial-scoped wording to the reviewed 20.6.58 bytes.
 type Delta = { from: { version: string; sha256: string }; to: { version: string; sha256: string };
@@ -9,6 +10,7 @@ const record = (): { hrp: Delta } => JSON.parse(readFileSync(new URL(
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
 export function undoCardWords577Hrp(text: string): string {
+  text = undoFundingRule471(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.59" revisionDate="2026-12-25"')) return text;
   const { hrp } = record();
   if (hash(text) !== hrp.to.sha256) throw new Error("CARD_WORDS_577_CURRENT_SHA_MISMATCH");

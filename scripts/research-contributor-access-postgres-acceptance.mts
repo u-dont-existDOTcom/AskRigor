@@ -4101,6 +4101,65 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         Number(counted.versions) >= 2, `ATLAS_ROLLBACK_CHECK_MISMATCH ${JSON.stringify({ accepts, counted })}`);
       checks.push("the_runbooks_rollback_check_counts_the_accept_and_recheck_intents_and_versions_an_earlier_image_cannot_parse");
 
+      // A found record alone is a basis in the PostgreSQL write, not only in the in-memory projection.
+      const recordWording = "An invented reading room opened in the spring.";
+      const citation = {
+        kind: "archival_record", identifier: "Synthetic Juniper Room Register", edition_or_version: "First edition",
+        locator: "Opening dates", passage: "The Juniper reading room opened on the first Monday of spring.",
+        claim: recordWording, evidence: { passage: "found", edition_as_stated_on_page: true,
+          locator_matches_section: false, receipt: { receipt_sha256: atlasHex("synthetic-record-receipt"),
+            page_digest: atlasHex("synthetic-record-page").slice(0, 16),
+            text_digest: atlasHex("synthetic-record-text").slice(0, 32) } },
+      };
+      const recordOnly = await decide(9006, {
+        ...atlasAccept({ wording: recordWording, bases: [], sources: [] }),
+        content: { ...atlasContent(recordWording, []), research: { record_citations: [citation] } },
+      });
+      assert(isDeepStrictEqual((await contentOf(recordOnly))[0]?.research?.record_citations, [citation]),
+        "ATLAS_RECORD_CITATION_READ_BACK_MISMATCH");
+      const followupCitation = { ...citation, identifier: "Synthetic Juniper Room Supplement",
+        passage: "The Juniper reading room opened to visitors in the spring." };
+      const recordRecheck = prepareAtlasFindingIntent({
+        schema: "askrigor.atlas-finding-intent.v1", kind: "recheck", publicNumber: recordOnly,
+        cardWordingKey: atlasWordingKey(ATLAS_QUESTION, recordWording), verifiedBases: [],
+        sources: [], recordCitations: [followupCitation], researchCheckedOn: "2026-11-05", madeWith: ATLAS_MADE_WITH,
+      });
+      await review.decide({ reviewerRole: "primary", cardNumber: 9007, itemKind: "finding", itemNumber: 1,
+        decision: "rechecked", cardSha256: atlasCardSha256(9007), ownerReason: null, decidedAt: tick(),
+        intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:9007`), ...recordRecheck },
+        recheckedPublicNumber: recordOnly });
+      const recordPromoted = await runner.promoteAccepted();
+      assert(recordPromoted.failed.length === 0 && recordPromoted.result.status === "promoted",
+        "ATLAS_RECORD_RECHECK_NOT_PROMOTED");
+      const recordVersions = await contentOf(recordOnly);
+      assert(recordVersions.length === 2 &&
+        isDeepStrictEqual(recordVersions[1]?.research?.record_citations, [followupCitation, citation]),
+        "ATLAS_RECORD_RECHECK_READ_BACK_MISMATCH");
+      const recordCapabilities = await admin.query<{ capability_state: string }>(
+        `SELECT claim.capability_state FROM ${schema}.claim_versions claim
+           JOIN ${schema}.atlas_finding_versions version ON version.claim_version_id = claim.version_id
+           JOIN ${schema}.atlas_findings finding ON finding.finding_id = version.finding_id
+          WHERE finding.public_number = $1 ORDER BY version.version_number`, [recordOnly]);
+      assert(recordCapabilities.rows.length === 2 &&
+        recordCapabilities.rows.every(({ capability_state }) => capability_state === "can_support"),
+        "ATLAS_RECORD_ONLY_CAPABILITY_NOT_CAN_SUPPORT");
+      const recordIntentRows = async () => (await admin.query<{ payload_json: unknown }>(
+        `SELECT payload_json FROM ${schema}.atlas_finding_intents WHERE public_number = $1`, [recordOnly])).rows;
+      assert(JSON.stringify(await recordIntentRows()).includes(followupCitation.passage),
+        "ATLAS_RECORD_RECHECK_INTENT_NOT_STORED");
+      await recordFor(recordOnly, "withdraw", { schema: "askrigor.atlas-finding-intent.v1", kind: "withdraw",
+        publicNumber: recordOnly, version: 2, note: "Synthetic erasure exercise.", decidedWith: ATLAS_DECIDED_WITH });
+      await recordFor(recordOnly, "erase", { schema: "askrigor.atlas-finding-intent.v1", kind: "erase",
+        publicNumber: recordOnly, version: 3, scope: "all_versions", reasonCode: "could_identify_a_person",
+        decidedWith: ATLAS_DECIDED_WITH });
+      const erasedRecords = await contentOf(recordOnly);
+      const erasedIntents = JSON.stringify(await recordIntentRows());
+      assert(erasedRecords.length >= 2 && erasedRecords.every(({ research }) => research === undefined) &&
+        !erasedIntents.includes(citation.passage) && !erasedIntents.includes(followupCitation.passage) &&
+        !erasedIntents.includes(citation.identifier) && !erasedIntents.includes(followupCitation.identifier),
+        "ATLAS_RECORD_CITATIONS_LEFT_AFTER_ERASURE");
+      checks.push("atlas_record_only_finding_can_support_read_back_and_recheck_erasure");
+
       // A second migrate on the populated database changes nothing.
       const before = await atlasMigrationSnapshot(admin, schema);
       const again = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });

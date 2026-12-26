@@ -4,12 +4,15 @@ import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
   InMemoryAtlasPublicationStore,
   InMemoryAtlasPageSource,
+  InMemoryAtlasCanonicalStore,
   PostgresAtlasPublicationStore,
   RESEARCH_USE_NOTICE_VERSION,
   type AtlasIntentView,
   type AtlasPublicationStore,
 } from "@askrigor/evidence-repository";
 
+import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import {
   AtlasCardPublisher,
   QUICK_ANSWER_TEST_WAITING,
@@ -115,6 +118,26 @@ describe("what the Atlas publishes of a finding", () => {
     expect(publishedFindingOf(older, 1, ownerTopic)?.topic).toEqual(ownerTopic);
     expect(publishedFindingOf(record, 1, ownerTopic)?.topic).toEqual(declared);
     expect(older.card).not.toHaveProperty("topic");
+  });
+
+  it("keeps an ISBN ending in X on a decided card when the owner adds a topic", () => {
+    const record = recordOf(VELMOR_CARD);
+    const { topic: _topic, ...card } = record.card;
+    const identifier = "ISBN 0-8044-2957-X";
+    const book = { kind: "book" as const, identifier, edition_or_version: "Second edition", locator: "page 14",
+      passage: "The reading room opened in spring.", claim: "The reading room opened in spring.",
+      evidence: { passage: "unread" as const } };
+    const publish = (issuer: string) => planCardPublication({
+      record: { ...record, card: { ...card, findings: [
+        { ...card.findings[0]!, record_citations: [{ ...book, issuer }] },
+      ] } },
+      setAside: false, route: { route: "owner", paidPrivate: false },
+      ownerTopic: { key: "reading-rooms", label: "Reading rooms" },
+      decided: new Map([[1, { state: "accepted" as const, atlasNumber: "F-1001" }]]),
+    }).drafts[0];
+    expect(publish("Cedar Press")).toMatchObject({ state: "accepted", heldBecause: null,
+      published: { record_citations: [{ identifier }] } });
+    expect(publish("Cedar Press 555-123-4567")).toMatchObject({ state: "held", heldBecause: ["phone_number"] });
   });
 
   it("projects the card's topic and the finding's fields, with raw counts, and nothing that ties it to a person", () => {
@@ -395,6 +418,49 @@ describe("publishing at the save", () => {
     expect(markerOf(h.github.issue(42).body)).not.toHaveProperty("paid_private");
   });
 
+  it("shows the signed funding flag on the Atlas card and stores only the fixed value", async () => {
+    const publications = new InMemoryAtlasPublicationStore();
+    const h = harness(publications);
+    await expect(h.save(VELMOR_CARD, FREE, "1", { ff: ["1:interested_party_only", "2:funding_not_checked"] }))
+      .resolves.toMatchObject({ status: "saved" });
+    await h.service.publicationsSettled();
+    const stored = JSON.parse(/(`{3,})json\n([\s\S]*?)\n\1/u.exec(h.github.issue(42).body)![2]!) as FindingsRecord;
+    expect(stored.card.findings.map((finding) => finding.funding_flag)).toEqual(["interested_party_only", "funding_not_checked"]);
+    const privateQuote = "Synthetic private funding quote";
+    const privateRegistry = { search_query: "Synthetic private query", party: "Synthetic Funding Party" };
+    // The caller-facing card schema cannot smuggle the private declarations or a caller-chosen flag into a card.
+    for (const extra of [{ funding_quote: privateQuote }, { funding_recommendations: [privateRegistry] },
+      { funding_flag: "interested_party_only" }]) {
+      expect(findingsCardSchema.safeParse({
+        ...VELMOR_CARD, findings: [{ ...VELMOR_CARD.findings[0], ...extra }],
+      }).success).toBe(false);
+    }
+    expect(findingsCardSchema.safeParse({ ...VELMOR_CARD, funding_recommendations: [privateRegistry] }).success).toBe(false);
+    const rows = await publications.inspect({});
+    expect(rows.map(row => row.published?.funding_flag).sort()).toEqual(["funding_not_checked", "interested_party_only"]);
+    for (const omitted of ["funding_quote", "funding_recommendations", "registry_count", "against_interest", "independent_search"]) {
+      expect(JSON.stringify(stored.card)).not.toContain(omitted);
+      expect(JSON.stringify(rows.map(row => row.published))).not.toContain(omitted);
+    }
+    const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
+    for (const [number, expected] of [["P-1001", "Only studies from interested parties"], ["P-1002", "Who paid wasn't checked"]]) {
+      const finding = (await loadAtlasFinding(source, number!))!;
+      const html = renderAtlasFinding(finding);
+      expect(html).toContain(expected!.replaceAll("'", "&#39;"));
+      for (const value of [privateQuote, privateRegistry.search_query, privateRegistry.party]) expect(html).not.toContain(value);
+    }
+  });
+
+  it("shows that independence was not established for a finding signed independence_unconfirmed", async () => {
+    const publications = new InMemoryAtlasPublicationStore();
+    const h = harness(publications);
+    await h.save(VELMOR_CARD, FREE, "1", { ff: ["1:independence_unconfirmed"] });
+    await h.service.publicationsSettled();
+    const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
+    const finding = (await loadAtlasFinding(source, "P-1001"))!;
+    expect(renderAtlasFinding(finding)).toContain("No study shown to be independent");
+  });
+
   it("looks the card's sources up for their titles once, and publishes without them when the lookup fails", async () => {
     const asked: string[][] = [];
     const titled = new InMemoryAtlasPublicationStore();
@@ -564,6 +630,27 @@ describe("publishing at the save", () => {
       expect(line).not.toContain("https://");
     }
     expect((await h.store.inspect({})).map(({ publicationNumber }) => publicationNumber)).toEqual(["P-1001"]);
+  });
+
+  it("reports a pending record as awaiting review while keeping it off public pages", async () => {
+    const record = recordOf(VELMOR_CARD);
+    record.card.findings[0]!.record_citations = [{
+      kind: "book", identifier: "Invented library history", edition_or_version: "First edition",
+      locator: "Chapter two", passage: "The reading room opened in May.", claim: "The room opened in spring.",
+      evidence: { passage: "unread" },
+    }];
+    record.card.findings[1] = { ...record.card.findings[1]!, tags: ["community_checked"] };
+    const rows: unknown[] = [];
+    const store = new InMemoryAtlasPublicationStore();
+    await new AtlasCardPublisher({ store, showOnPages: true }).afterSave({
+      record, issueNumber: 42, kind: "created", setAside: false, replacedCards: [], account: FREE,
+      onNotPublished: (values) => rows.push(...values)
+    });
+    expect(await store.inspect({})).toEqual([]);
+    expect(rows).toEqual([
+      { findingNumber: 1, reason: "supervisor_review_required" },
+      { findingNumber: 2, reason: "youtube_comments" },
+    ]);
   });
 
   it("reports the plan's left-out position apart from published rows", async () => {

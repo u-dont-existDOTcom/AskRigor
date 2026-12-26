@@ -155,6 +155,8 @@ import {
 } from "./research-steering.js";
 import { OWN_READING_PLAN } from "./source-reading.js";
 import { discoverySearchSchema } from "./open-discovery.js";
+import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
+import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
 import {
@@ -191,6 +193,7 @@ import {
 } from "./atlas/report-door.js";
 import {
   RESEARCH_RECEIPT_MAX_CHARACTERS,
+  plainAnswerAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
   type ResearchReceiptClaims,
@@ -410,6 +413,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     }).strict()),
     // AskRigor#527 (runtime only): the open discovery search's searches, as AskRigor's own plan wrote them.
     discovery_searches: z.array(discoverySearchSchema).optional(),
+    coverage_plan: researchCoveragePlanSchema.optional(),
+    coverage_receipt: z.string().optional(),
     recommended: z.array(z.object({ task: z.number().int(), minutes: z.number() }).strict()),
     recommended_minutes: z.tuple([z.number(), z.number()]),
     next: z.enum(["ask", "go_on"]),
@@ -569,7 +574,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "its shape, and what keeps it truthful."),
   // Enforcing HRP, stage 1 (runtime only): what can stop the answer, here as well as in the text.
   what_stops: whatStopsSchema.optional()
-    .describe("With plan_research, while AskRigor keeps a findings ledger: the six checks that stop a whole answer, " +
+    .describe("With plan_research, while AskRigor keeps a findings ledger: the seven checks that stop a whole answer, " +
       "each in its scope, once the call gives a usable answer_draft and research_target; everything else is a note to " +
       "fix or dispute."),
   // Owner answer 395b (runtime only): when a dev account's paused planning call starts again; null once none runs. Only
@@ -595,6 +600,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     healthDeclaration: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
+    evidenceMatch: z.boolean().optional(),
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
@@ -809,7 +815,7 @@ export interface ResearchContributorToolOptions {
   /**
    * Enforcing HRP, stage 1 (design-v2 of 17 Nov 2026): while the findings ledger is on for the account (whether it is
    * one of the owner's development accounts is given), plan_research says up front what can stop an answer at the final
-   * check (the owner's note on question 338): the six whole-answer stops.
+   * check (the owner's note on question 338): the seven whole-answer stops.
    */
   findingsLedger?: (devAccount: boolean) => boolean;
   /**
@@ -846,6 +852,8 @@ export interface ResearchContributorToolOptions {
    * account (closing-comparison.ts), which the registration's result then says. Undefined or false: it is as before.
    */
   closingComparison?: (accountKey: string, devAccount: boolean) => boolean;
+  /** Whether the caller gets the trial's claim-level evidence review instructions. */
+  evidenceMatch?: (accountKey: string, devAccount: boolean) => boolean;
   /** The switches' modes and the test windows (research-trial.ts), for set_research_trial; undefined: none offered. */
   researchTrial?: () => { modes: ResearchSwitchModes; windows: ResearchTrialWindows };
   /**
@@ -1657,7 +1665,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // gives it to the account's own AI (the trial's own_ai arm, or dev). Any other account's later_inputs.asked is
         // read only for the YouTube videos the person named (owner answer 307b), and not kept.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
-        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, named-question, same-depth, health-declaration
+        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, evidence-match, named-question, same-depth, health-declaration
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         const trialArm = plannerTrialArm(options, accountKey, devAccount);
         if (parsed.own_ai_plan !== undefined && trialArm !== "own_ai") {
@@ -1752,6 +1760,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             extra?.surface !== "action" && findingsReviewAccess(extra, options).authorized),
           options.findingsLedger?.(devAccount) === true, isChatGptCall(extra),
           options.claimAccounting?.(accountKey, devAccount) === true,
+          options.evidenceMatch?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
@@ -2462,7 +2471,7 @@ async function registerPlainAnswer(
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
   // becomes of HRP's core. Its receipt, its menu and its outline are the ones made for it.
   const resultWith = (held: AskRigorHolds | undefined, status: HrpCoreStatus | undefined,
-    review?: Review, omitTrialRequest = false, plain = plainGuidance): CallToolResult => {
+    review?: Review, omitTrialRequest = false, plain = plainGuidance, coverageInstruction = true): CallToolResult => {
   const handed = status === "here" ? unheldCore : undefined;
   const improved = review?.improvement;
   const added = improved?.details;
@@ -2490,11 +2499,11 @@ async function registerPlainAnswer(
   const request = plannerTrial?.status === "pending" && !omitTrialRequest
     ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
-  const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
+  const markedScreen = (coverage: boolean) => before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
     sourceReading(before) + "After that, honor the person’s research style: ask for confirmation in guided research, " +
     "or ask only a remaining redirecting question when their style calls for it. Do not ask a question the source answered. " +
     "If their answer changes the target, register anew with the prior source_first_receipt. " +
-    screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
+    screenFirst(accounting, plain, true, coverage) + " Give later_inputs.source_first beside researchMenu as " +
     SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
   const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);
   const isFallback = callerFallback || omitTrialRequest;
@@ -2509,14 +2518,14 @@ async function registerPlainAnswer(
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const sourceFallback = (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " The source or term check is recorded. " +
-    "Disclose any reading gap or unresolved ambiguity; screen only the meaning it leaves open. " + screenFirst(accounting, plain, true);
+  const sourceFallback = (coverage: boolean) => (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " The source or term check is recorded. " +
+    "Disclose any reading gap or unresolved ambiguity; screen only the meaning it leaves open. " + screenFirst(accounting, plain, true, coverage);
   const plannedSource = before !== undefined && made !== undefined ? (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) +
     " The source or term result is signed. Use the meaning in research_plan.about, keep the original signed research target. " +
     "If the person clarifies, register anew with the prior receipt in later_inputs.source_first_receipt. " : undefined;
   const firstStep = request !== undefined ? markedRegister : made !== undefined
     ? (plannedSource ?? "") + plannedGuidance(framing, made, review?.compact !== true, before)
-    : (sourceResult === undefined ? markedScreen : sourceFallback) ?? framingGuidance(account.steering, framing, accounting, plain);
+    : (sourceResult === undefined ? markedScreen(coverageInstruction && chatGpt) : sourceFallback(coverageInstruction && chatGpt)) ?? framingGuidance(account.steering, framing, accounting, plain, coverageInstruction && chatGpt);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2583,7 +2592,7 @@ async function registerPlainAnswer(
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
       next_step: `${(request !== undefined ? markedRegister : made !== undefined ? (plannedSource ?? "") + plannedNextStep(framing, made, before)
-        : `${(sourceResult === undefined ? markedScreen : sourceFallback) ?? framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+        : `${(sourceResult === undefined ? markedScreen(coverageInstruction && !chatGpt) : sourceFallback(coverageInstruction && !chatGpt)) ?? framingNextStep(account.steering, framing, accounting, plain, coverageInstruction && !chatGpt)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
         (isFallback ? (before === undefined ? ` ${OWN_AI_FALLBACK}` : " AskRigor made no paid planning call; use your own menu after the source or term check.") : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
@@ -2643,14 +2652,20 @@ async function registerPlainAnswer(
     // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
     // exists nowhere else in the conversation (the review of 24 Nov 2026, F4). W45: the original wording decides.
     if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
-      const result = fittingCoreResult((plain) => resultWith(heldAll, "here", candidate, false, plain), shown, chatGpt,
-        plainGuidance);
-      if (result !== undefined) return result;
+      // The optional coverage instructions never displace HRP's core. Fit the original registration first,
+      // then try one copy on the surface that the client reads, using the same byte limits.
+      const result = fittingCoreResult((plain) => resultWith(heldAll, "here", candidate, false, plain, false), shown,
+        chatGpt, plainGuidance);
+      if (result !== undefined) return fittingCoreResult(
+        (plain) => resultWith(heldAll, "here", candidate, false, plain, true), shown, chatGpt, plainGuidance) ?? result;
     }
     for (const held of variants) {
       const result = resultWith(held, coreElsewhere, candidate);
-      if (callerPlan !== undefined || plannerTrial?.status === "pending" ? fits(result)
-        : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES) return result;
+      const useful = (candidateResult:CallToolResult) => callerPlan !== undefined || plannerTrial?.status === "pending"
+        ? fits(candidateResult) : clientResultBytes(candidateResult) <= MCP_RESULT_MAX_BYTES;
+      if (useful(result)) return result;
+      const original = resultWith(held, coreElsewhere, candidate, false, plainGuidance, false);
+      if (useful(original)) return original;
     }
   }
   if (callerPlan !== undefined) {
@@ -3157,6 +3172,7 @@ async function planResearchAction(
   chatGpt = false,
   // Owner answer 413a: the menu accounts for the plain answer's claims on this account.
   accounting = false,
+  evidenceMatch = false,
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined; relevantInstructions?: boolean;
@@ -3291,6 +3307,14 @@ async function planResearchAction(
       () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims, additions),
       learningNow.log);
   }
+  const coverage = result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false && digestSecret
+    ? issueResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
+    : undefined;
+  const coverageStep = coverage === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
+  const researchReview = evidenceMatch && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false
+    ? ` ${EVIDENCE_MATCH_GUIDE}` : "";
   // An allocation not used is the first thing the text and next_step say, as a stop; the structured content also
   // names it first among its problems. The result is the ask again (or the menu that goes on), not an error.
   const reportedProblems = result.person_steered_problem === undefined ? problems : [result.person_steered_problem, ...problems];
@@ -3317,9 +3341,12 @@ async function planResearchAction(
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
-      content: [{ type: "text", text: text + sourceCarry },
+      content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
+        ...(coverage === undefined ? [] : [{ type: "text" as const,
+          text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
+            `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []
@@ -3335,10 +3362,10 @@ async function planResearchAction(
         ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
-        researchMenu: result,
+        researchMenu: { ...result, ...coverage },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
-          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry,
+          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry + coverageStep + researchReview,
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),

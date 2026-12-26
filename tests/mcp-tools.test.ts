@@ -1,3 +1,4 @@
+import { FUNDING_READING_POINTER } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -999,7 +1000,7 @@ describe("AskRigor MCP tools", () => {
           research_target: "Adults with hip osteoarthritis comparing treatment programs",
           answer_draft: "Synthetic answer awaiting receipt verification.",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated" }]
+          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "lesser_tie" as const }]
         }
       });
       expect(unsupported.isError).not.toBe(true);
@@ -1074,6 +1075,23 @@ describe("AskRigor MCP tools", () => {
       expect(verifyResearchReceipt(permit, {
         secret: "mcp-continuation-secret-value-32-bytes"
       })).toMatchObject({ ok: true, kind: "finalization", claims: { status: "ready_with_limits" } });
+
+      const state = (declined.structuredContent as { carry_forward?: string }).carry_forward;
+      expect(state).toEqual(expect.any(String));
+      const continuation = await client.callTool({
+        name: "finalize_research",
+        arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
+      });
+      expect(continuation.isError).not.toBe(true);
+      const continuity = "The supplied state has a valid AskRigor signature. An AI in the same signed-in chat uses the state returned in this chat, never from another. A client carrying state between requests must verify the signed-in account and conversation match. If that provenance is uncertain, keep the last verified state and report that continuity could not be verified. If the supplied state belongs to this conversation, pass the carry_forward value returned here as carried_state in this conversation's next permitted finalize_research call, in this turn or a later one. An answer check and a continuation check each report their own result.";
+      expect(continuation.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        carry_forward: expect.any(String),
+        carry_forward_note: continuity
+      });
+      const shown = continuation.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
+      expect(shown).toContain(continuity);
+      expect(shown).toContain("carry_forward: cs2~");
 
       // The server knows the canonical protocols' rule names, so an answer
       // that shows one goes back, as the option A rerun's did.
@@ -2729,7 +2747,7 @@ describe("AskRigor MCP tools", () => {
         "\"abstract only, not audited\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
         "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
         "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        `holds back an answer that cites this study as a key source without saying how it was read. ${BRACKET_FORM}`);
+        `holds back an answer that cites this study as a key source without saying how it was read. ${BRACKET_FORM} ${FUNDING_READING_POINTER}`);
       // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so its sentence stops at the answer's words.
       const gemini = createAskRigorServer("gemini");
       const geminiClient = new Client({ name: "askrigor-gemini-record-test", version: "0.1.0" });
@@ -3121,6 +3139,8 @@ describe("AskRigor MCP tools", () => {
   });
 
   it("returns a deterministic normalized ClinicalTrials.gov search result without provider URLs or bodies", async () => {
+    const secret = "synthetic-registry-search-signing-test-secret";
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const { client, server } = await createInMemoryClient();
     const [searchBody, versionBody] = await Promise.all([
       clinicalFixture("search-page-1.json"),
@@ -3140,11 +3160,11 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(result.isError).not.toBe(true);
-      expect(builtContent(result)).toEqual([{
+      expect(builtContent(result)).toEqual(expect.arrayContaining([{
         type: "text",
         text: "ClinicalTrials.gov search returned 1 study record(s); access status complete." +
           sayBeside("If the answer cites a trial from this search alone", "only a search result")
-      }]);
+      }]));
       expect(result.structuredContent).toMatchObject({
         provider: "clinicaltrials_gov",
         record_type: "clinical_trial_search_result",
@@ -3153,8 +3173,14 @@ describe("AskRigor MCP tools", () => {
         data: [{ nct_id: "NCT01234567" }]
       });
       expect(JSON.stringify(result)).not.toContain("https://clinicaltrials.gov");
+      expect(verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret })).toMatchObject({
+        ok: true, kind: "literature_search", claims: {
+          src: "ctgov", qe: createHash("sha256").update("example intervention").digest("hex"),
+        },
+      });
     } finally {
       await server.close();
+      vi.unstubAllEnvs();
     }
   });
 

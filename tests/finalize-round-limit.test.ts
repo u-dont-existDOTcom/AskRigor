@@ -50,7 +50,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the round limit." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth). Try it.\n\n" +
@@ -83,7 +83,7 @@ describe("approved full research after a limited passing check", () => {
     ...fixture({
       receipts,
       community_evidence: "researched",
-      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only", funding: "lesser_tie" }],
       ...overrides,
     }),
     later_inputs: { full_research_pending: work }
@@ -139,6 +139,7 @@ describe("approved full research after a limited passing check", () => {
     expect(first.status).toBe("ready_with_limits");
     expect(first.next_steps).toEqual([]);
     expect(first.full_research_next?.work).toEqual(work);
+    expect(first.full_research_next?.next_step).toContain("seven rules");
     expect(first.full_research_next?.next_step).toContain("without another check");
     expect(first.finalization_receipt).toBeUndefined();
 
@@ -299,6 +300,19 @@ describe("repeated final check diagnosis", () => {
     expect(duplicate.status).toBe("ready_with_limits");
     expect(duplicate.check_delta?.summary).toContain("This draft needs no further check");
     expect(duplicate.check_delta?.summary).not.toContain("Use an available alternative");
+  });
+
+  it("does not count a coverage plan receipt as newly recorded research on a retry", () => {
+    const call = fixture();
+    const first = check(call);
+    const plan = issueResearchReceipt("research_coverage", {
+      acct: "synthetic-binding", target: researchTargetDigest(call.research_target), rows: "a".repeat(64),
+    }, { secret: SECRET, now: at(0) });
+    const repeat = check({ ...call, receipts: [...call.receipts, plan], round_token: first.round_token,
+      carried_state: first.carry_forward });
+    expect(repeat.receipts_verified).toBe(first.receipts_verified + 1);
+    expect(repeat.check_delta?.inputs_changed).toEqual([]);
+    expect(repeat.check_delta?.summary).toContain("This draft needs no further check");
   });
 
   it("distinguishes identical retries, changed inputs and a recorded access boundary", () => {

@@ -391,6 +391,17 @@ describe("numbers against the wording (owner answers 149a and 153b)", () => {
 });
 
 describe("the privacy screen on the texts the Atlas would store", () => {
+  it("checks citation contact details again during owner review", () => {
+    expect(screenAtlasTexts({
+      "record_citations[0].issuer": "Cedar Press @cedar_archive",
+      "record_citations[1].passage": "The archive lists ５５５-１２３-４５６７.",
+      "record_citations[2].locator": "Page 35",
+    })).toEqual([
+      { field: "record_citations[0].issuer", reasonCode: "direct_identifier" },
+      { field: "record_citations[1].passage", reasonCode: "direct_identifier" },
+    ]);
+  });
+
   it("passes study summaries and names each field that fails, with every rule it breaks", () => {
     expect(screenAtlasTexts({
       wording: "In one trial (doi:10.0000/synthetic-a; PMID 40123456), tremor halved: odds ratio 1.23 (1.05-1.44), " +

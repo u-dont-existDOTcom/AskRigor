@@ -663,7 +663,7 @@ describe("the account tool with the claims accounted for (owner answer 413a)", (
       `3 ${JSON.stringify(CLAIMS[2])}. `);
     expect(text).toContain(`pass that receipt too. ${CLAIMS_ON_THE_MENU_REGISTERED}Pass this research_receipt`);
     expect(text).not.toContain("Treat each claim as something to check");
-    expect((result.content[0] as { text: string }).text).toContain(researchMenuShape(true));
+    expect((result.content[0] as { text: string }).text).toContain(researchMenuShape(true, false));
     expect((result.content[0] as { text: string }).text).toContain(CLAIMS_AT_THE_SCREEN);
     expect(receiptClaims(receiptOf(result))).toMatchObject({ first: "1", claims: digests });
     const data = result.structuredContent as { next_step: string; menu_outline: { researchMenu: Record<string, unknown> } };
@@ -1068,7 +1068,7 @@ describe("the final check's numbering of the claims (owner answer 413a)", () => 
     not_relevant_basis: "no_real_world_outcome", question_about: "other", not_relevant_reason: "Synthetic fixture.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.`,

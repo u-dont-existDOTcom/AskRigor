@@ -12,6 +12,7 @@ import {
   ATLAS_THREAD_LINK,
   ATLAS_VERIFIED_BASES,
   atlasPublishedFindingSchema,
+  recheckedAtlasRecords,
   atlasResearchSchema,
   researchUseNoticeCovered,
   withoutFormatCharacters,
@@ -27,7 +28,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { containsCardReference } from "../findings/acceptance-checks.js";
-import { isYouTubeVideoId, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
+import { isYouTubeVideoId, recordTextsForScreen, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
 import { sourceIdKey } from "../findings/research-behind.js";
 import type {
   FindingsCardPublisher,
@@ -126,6 +127,15 @@ export function drawnFromYouTubeComments(finding: StoredFinding): boolean {
     finding.draws_on_youtube_comments === true;
 }
 
+// Keep the order of a first submission. A repeated citation with a different receipt
+// gets one place, just as it will on a later recheck. The saved card stays intact.
+function firstRecordCitations(finding: StoredFinding) {
+  const records = finding.record_citations;
+  if (records === undefined) return {};
+  const selected = recheckedAtlasRecords([], records);
+  return { record_citations: selected.length === records.length ? records : selected };
+}
+
 /**
  * What the Atlas publishes of a card's finding (findingNumber from 1): the card's topic, or the owner's when the card
  * declares none (owner answer 191b); the finding's claim, certainty, applies_to, kind, subject, subject type, direction,
@@ -190,6 +200,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
       ...(search.date_range === undefined ? {} : { date_range: { start: search.date_range.start, end: search.date_range.end } }),
     })),
     sources: finding.sources.filter((source) => !isYouTubeVideoId(source)),
+    ...firstRecordCitations(finding),
     why_not_usual: plain(finding.why_not_usual),
     what_would_change_it: plain(finding.what_would_change_it),
     verified_bases: ATLAS_VERIFIED_BASES.filter((basis) => (finding.verified_bases ?? []).includes(basis)),
@@ -200,6 +211,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
     ...(callerMadeAiReadings(record) ? { ai_readings: ATLAS_AI_READINGS_CALLER } : {}),
+    ...(finding.funding_flag === undefined ? {} : { funding_flag: finding.funding_flag }),
   };
 }
 
@@ -219,7 +231,7 @@ const YOUTUBE_REFERENCE = /(?:youtube(?:-nocookie)?\.com|youtu\.be)/iu;
  * Every text a publication shows, by field: the topic (its key read as words, as the card's privacy screen reads it),
  * the claim, whom it applies to, the subject, each figure's labels, each search's query, why it is not the usual answer
  * and what would change it; with version 2, the card's question and usual answer and each source's title. Source
- * identifiers are identifiers, not text.
+ * identifiers are identifiers, not text. A checked ISBN is represented by its label for screening only.
  */
 export function publishedTexts(published: AtlasPublishedFinding): Array<[string, string]> {
   return [
@@ -242,6 +254,7 @@ export function publishedTexts(published: AtlasPublishedFinding): Array<[string,
     ...(published.question === undefined ? [] : [["question", published.question] as [string, string]]),
     ...(published.usual_answer === undefined ? [] : [["usual_answer", published.usual_answer] as [string, string]]),
     ...(published.source_details ?? []).map(({ title }, at): [string, string] => [`source_details[${at}].title`, title]),
+    ...(published.record_citations ?? []).flatMap((record, at) => recordTextsForScreen(record, `record_citations[${at}]`)),
     // Version 3 (owner answer 252a): the quotes and where they were found, the strongest thing against each, and the
     // forum signal's communities, links and words.
     ...(published.backing ?? []).flatMap((line, at): Array<[string, string]> => [
@@ -370,6 +383,7 @@ export function canonicalResearchOf(finding: StoredFinding, numbers: readonly At
     ...(research?.forum_signal === undefined ? {} : { forum_signal: research.forum_signal }),
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
+    ...firstRecordCitations(finding),
     ...readings,
   });
   return parsed.success ? parsed.data : readings;
@@ -392,6 +406,7 @@ export function researchKeeping(research: AtlasResearch, keeps: (source: string)
     // Owner answer 307b: a named video is no source, so no dropped source takes it with it.
     ...(research.named_videos === undefined ? {} : { named_videos: research.named_videos }),
     ...(research.ai_readings === undefined ? {} : { ai_readings: research.ai_readings }),
+    ...(research.record_citations === undefined ? {} : { record_citations: research.record_citations }),
   };
   return Object.keys(kept).length === 0 ? undefined : kept;
 }
@@ -555,6 +570,11 @@ export function planCardPublication(input: {
       leftOut.push({ findingNumber, reason: "rejected" });
       return;
     }
+    // Record citations wait for the owner's decision, including when automatic showing is enabled.
+    if (finding.record_citations !== undefined && decided === undefined) {
+      leftOut.push({ findingNumber, reason: "not_publishable" });
+      return;
+    }
     // Owner answer 252a: a finding resting on its forum signal alone has no source, so it makes no version 1 and is
     // published in its card's context only, as version 3. A decided finding goes the same way (the review of 5
     // November, finding 3), so an accepted forum-only finding gets its page too.
@@ -668,7 +688,14 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         route: { route: "save", account: saved.account },
         sourceTitles: await cardSourceTitles(saved.record, this.options.sourceTitles),
       });
-      if (plan.leftOut.length > 0) reportNotPublished(plan.leftOut);
+      if (plan.leftOut.length > 0) {
+        // At save there are no owner decisions. A citation waits for review and can still be published later.
+        reportNotPublished(plan.leftOut.map((row) =>
+          row.reason === "not_publishable" &&
+            saved.record.card.findings[row.findingNumber - 1]?.record_citations !== undefined
+            ? { findingNumber: row.findingNumber, reason: "supervisor_review_required" as const }
+            : row));
+      }
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.

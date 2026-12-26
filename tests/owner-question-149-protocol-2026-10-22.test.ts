@@ -1,3 +1,4 @@
+import { withoutIndentation } from "./helpers/core-layout.js";
 import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -190,7 +191,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
       const [span, ...others] = protocolNamedElements(text, RULE.name);
       expect(others).toEqual([]);
       const canonical = bytes.subarray(span!.byte_start, span!.byte_end_exclusive).toString("utf8");
-      expect(canonical).toBe(RULE_XML.trimStart());
+      expect(canonical).toBe(withoutIndentation(RULE_XML));
       const served = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: RULE.name } });
       expect(served.isError).not.toBe(true);
       expect(served.structuredContent).toMatchObject({ ok: true, complete: true, text: canonical });
@@ -201,7 +202,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
-      expect(core.split(RULE_XML)).toHaveLength(2);
+      expect(core.split(withoutIndentation(RULE_XML))).toHaveLength(2);
       expect(normalize(core)).toContain(RULE.text);
     } finally {
       await client.close();

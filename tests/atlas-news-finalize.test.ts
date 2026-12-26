@@ -13,7 +13,7 @@ import {
 import { newsCardDigest, newsCardSchema } from "../apps/research-mcp/src/news/card.js";
 import { newsPubmedFallback, type NewsPubmedSource } from "../apps/research-mcp/src/news/pubmed-fallback.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
-import { finalizeResearchInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { finalizeResearchRuntimeInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
@@ -100,7 +100,7 @@ describe("finalize_research stages the owner's news check's own card (Atlas news
   }
 
   const call = (laterInputs: Record<string, unknown>, extraReceipts: string[] = [], secondSource = false) => ({
-    ...finalizeResearchInputSchema.parse({
+    ...finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the news card's staging." },
       receipts: [issueResearchReceipt("study_audit", {
@@ -114,9 +114,9 @@ describe("finalize_research stages the owner's news check's own card (Atlas news
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" },
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const },
         ...(secondSource ? [{ read_depth: "abstract_only" as const, answer_marker: "Second", id: "33333333",
-          status: "validated" }] : [])],
+          status: "validated", funding: "lesser_tie" as const }] : [])],
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
       safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
       answer_draft: `${QUOTE}\n\n[Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10518852/)` +
@@ -249,7 +249,7 @@ describe("finalize_research stages the owner's news check's own card (Atlas news
     const base = call({ news_card: NEWS_ITEM_CARD, findings_save: "off" }, receipts);
     return { ...base,
       key_sources: [...base.key_sources, { read_depth: "secondary_only", answer_marker: "News", id: NEWS_DOI,
-        status: "lead_only" }],
+        status: "lead_only", funding: "lesser_tie" as const }],
       answer_draft: `${base.answer_draft}\n\nAn invented journal's news item was read in a secondary copy only. ` +
         `[News](https://doi.org/${NEWS_DOI})` };
   };

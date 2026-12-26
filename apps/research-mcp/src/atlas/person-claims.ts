@@ -187,6 +187,14 @@ function slotsOf(finding: ShownFinding): Slot[] {
       add(`research.${index}.lines.${lineIndex}.against`, line.against, (target, text) => { at(target).against = text; });
     });
   });
+  // Record matching establishes text presence, not support for a claim about a person. Read every
+  // displayed citation field as text, without adding the record as a verified person-claim source.
+  (finding.recordCitations ?? []).forEach((record, index) => {
+    for (const field of ["identifier", "edition_or_version", "issuer", "locator", "passage", "claim"] as const) {
+      add(`recordCitations.${index}.${field}`, record[field],
+        (target, text) => { target.recordCitations![index]![field] = text; });
+    }
+  });
   if (finding.forumSignal !== null) {
     add("forum.mechanism", finding.forumSignal.mechanism, (target, text) => { target.forumSignal!.mechanism = text; });
     add("forum.studiesMeasured", finding.forumSignal.studiesMeasured,
@@ -264,6 +272,7 @@ export function personEvidenceKey(finding: ShownFinding): string {
     forum: finding.forumSignal === null ? null : { communities: finding.forumSignal.communities,
       threads: finding.forumSignal.threads, threadsRead: finding.forumSignal.threadsRead },
     videos: finding.namedVideos,
+    ...(finding.recordCitations === undefined ? {} : { recordCitations: finding.recordCitations }),
   })}`);
 }
 
@@ -997,6 +1006,11 @@ export function applyPersonClaims(finding: ShownFinding, context: PersonClaimCon
     if (machineText !== page) machine[slot.path] = machineText;
     if (STYLED_PATHS.has(slot.path)) segments[slot.path] = parts;
   }
+  // The stored passage and its receipt are unchanged. The page may mark or withhold parts of
+  // the citation; do not present that altered display as a verbatim quotation.
+  const markedRecords = (finding.recordCitations ?? []).flatMap((record, index) =>
+    JSON.stringify(record) === JSON.stringify(shown.recordCitations![index]) ? [] : [index]);
+  if (markedRecords.length > 0) shown.recordCitationsMarked = markedRecords;
   if (!topicShows) shown.topic = null;
   const banner = unread ? PERSON_UNREAD_BANNER : null;
   const noindex = unread || waiting || unverifiedPerson;

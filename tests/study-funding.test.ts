@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { checkStudyFunding, isFundingLimit, signedFundingFlags, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
+import type { z } from "zod";
+
+type Source = Parameters<typeof checkStudyFunding>[0]["sources"][number];
+const source = (id: string, status: Source["status"]): Source => ({ id, name: id, status,
+  fullRead: true, quote: undefined, handles: [] });
+const recommendation = (sources: string[], against_interest: string[] | null = []): z.output<typeof fundingRecommendationsSchema>[number] =>
+  ({ recommendation: "synthetic recommendation", sources, against_interest, independent_search: "none_found", registry_count: "not_counted" });
+const check = (sources: Source[], against_interest: string[] | null) => checkStudyFunding({ sources,
+  recommendations: [recommendation(sources.map(({ id }) => id), against_interest)], normalizeId: id => id,
+  textOf: undefined, registrySearchPassed: () => false });
+
+describe("declared direction of study funding", () => {
+  it.each(["no_stake_found", "not_checked", "paper_doesnt_say", "funder_stake_unclear", undefined] as const)(
+    "does not recognize against-interest direction for %s", status => {
+      const result = check([source("a", "interested_party"), source("b", status)], ["b"]);
+      expect(result.hasAgainstInterest(["b"])).toBe(false);
+      expect(result.limits.join(" ")).toContain("direction of the result");
+      if (status !== "no_stake_found") {
+        expect(result.limits.join(" ")).toContain("No study cited for synthetic recommendation was shown to be independent.");
+        expect(result.limits).toContain("No count of trials run by interested parties was reported for synthetic recommendation.");
+      }
+    });
+  it.each(["interested_party", "lesser_tie"] as const)("recognizes a declared %s result against interest", status => {
+    const result = check([source("a", status)], ["a"]);
+    expect(result.hasAgainstInterest(["a"])).toBe(true);
+    expect(result.notes).toEqual([]);
+  });
+});
+
+it("keeps unreadable direction and trial count as panel-only limits, not AI notes", () => {
+  const result = checkStudyFunding({ sources: [source("a", "interested_party")],
+    recommendations: [{ ...recommendation(["a"], ["missing"]), registry_count: null }],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(result.notes).toEqual([]);
+  expect(result.limits).toEqual([
+    "The direction of the result for synthetic recommendation could not be read from the declaration.",
+    "No study cited for synthetic recommendation was shown to be independent. All the cited studies were by parties who gain from the result. The search found no study shown to be independent.",
+    "The trial count supplied for synthetic recommendation could not be verified.",
+  ]);
+  expect(result.limits.every(isFundingLimit)).toBe(true);
+});
+
+it("R8: the panel and the Atlas flag agree on a cited against-interest result with other lesser ties", () => {
+  const studies = [source("seller", "interested_party"), source("separate", "lesser_tie")];
+  const findings = [{ sources: ["seller", "separate"] }];
+  for (const direction of [["seller"], ["separate"], [], ["missing"]]) {
+    const result = check(studies, direction);
+    const flags = signedFundingFlags(findings, result.statusesFor, result.hasAgainstInterest);
+    if (direction[0] === "seller" || direction[0] === "separate") {
+      expect(result.limits.join(" ")).not.toContain("No study cited for");
+      expect(flags).toEqual([]);
+    } else {
+      expect(flags).toEqual(["1:independence_unconfirmed"]);
+    }
+  }
+  // Not having checked a study's funding remains a factual limit, even with an against-interest study.
+  const mixed = check([...studies, source("unchecked", "not_checked")], ["seller"]);
+  expect(mixed.limits.join(" ")).toContain("Who paid was not checked");
+  expect(signedFundingFlags([{ sources: ["seller", "separate", "unchecked"] }],
+    mixed.statusesFor, mixed.hasAgainstInterest)).toEqual(["1:funding_not_checked"]);
+});
+
+it("small 3: names each unverified trial count rather than collapsing two recommendations", () => {
+  const result = checkStudyFunding({ sources: [source("a", "interested_party")],
+    recommendations: [recommendation(["a"]), { ...recommendation(["a"]), recommendation: "another option" }],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(result.limits.filter(limit => limit.startsWith("No count of trials run by interested parties"))).toEqual([
+    "No count of trials run by interested parties was reported for synthetic recommendation.",
+    "No count of trials run by interested parties was reported for another option.",
+  ]);
+});
+
+it("keeps an uncheckable declared trial count panel-only and identifies the party", () => {
+  const result = checkStudyFunding({ sources: [source("a", "interested_party")],
+    recommendations: [{ ...recommendation(["a"]), registry_count: { registry: "ctgov", search_query: "invented query",
+      party: "Synthetic sponsor", found: 4, with_results: 2, ended_without_results: 1, set_aside: 1 } }],
+    normalizeId: id => id, textOf: undefined, registrySearchPassed: () => false });
+  expect(result.notes).toEqual([]);
+  const message = "The count of trials run by Synthetic sponsor for synthetic recommendation could not be checked against the registry search.";
+  expect(result.limits).toContain(message);
+  expect(isFundingLimit(message)).toBe(true);
+  expect(result.limits.join(" ")).not.toContain("receipt");
+});

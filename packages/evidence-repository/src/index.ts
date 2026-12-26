@@ -14,6 +14,8 @@ export {
   type ResearchFrontierContribution,
   type TopicLinkContribution,
 } from "./contracts.js";
+
+export * from "./atlas-record-citations.js";
 export { deterministicUuid, sha256, stableJson } from "./hash.js";
 export {
   RESEARCH_CALL_RECORD_RETENTION_DAYS,
@@ -363,6 +365,7 @@ export {
   atlasEraseIntentSchema,
   atlasFindingIntentSchema,
   atlasLabelOf,
+  hasAtlasBasis,
   atlasLinkIntentSchema,
   atlasMadeWithSchema,
   atlasNumberEntrySchema,
@@ -522,6 +525,7 @@ export {
   PostgresAtlasPublicationStore,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasFundingFlagSchema,
   atlasPublicationTopicSchema,
   atlasTopicReviewSha256,
   atlasPublishedNumberSchema,

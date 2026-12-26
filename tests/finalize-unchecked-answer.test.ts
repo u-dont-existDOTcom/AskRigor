@@ -53,7 +53,7 @@ const STUDY = "10.1000/unchecked";
 // Owner 195: use an actual read-depth mismatch to exercise unchecked state and continuation.
 const DEPTH_GAP: Partial<FinalizeResearchInput> = {
   receipts: [issueResearchReceipt("pubmed_record", { pmid: "12345", doi: STUDY }, { secret: SECRET, now: NOW })],
-  key_sources: [{ id: STUDY, status: "validated", read_depth: "full_text_audited", answer_marker: "Study" }],
+  key_sources: [{ id: STUDY, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
   answer_draft: `[Study](https://doi.org/${STUDY}) is available as a record.`
 };
 
@@ -69,7 +69,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
     ]);
 
     // A validated key study with no audit receipt is research still to do; with no visible link it is the draft's too.
-    const unread = check(base({ key_sources: [{ id: STUDY, status: "validated", read_depth: "partial_text", answer_marker: "Study" }] }));
+    const unread = check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }] }));
     expect(kindsOf(unread)).toEqual(expect.arrayContaining([
       ["research", expect.stringContaining(`Key source ${STUDY} has no receipt`)],
       ["answer_draft", expect.stringContaining(`Key study ${STUDY} has no link in the answer`)]
@@ -81,14 +81,14 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
 
     const tampered = check(base({ carried_state: "cs1~AAAA~AAAAAAAAAAAAAAAAAAAAAA" }));
     expect(kindsOf(tampered)).toEqual([]);
-    expect(tampered.notes).toEqual(expect.arrayContaining([expect.stringContaining("carried_state does not verify")]));
+    expect(tampered.carry_forward_note).toContain("The supplied state did not verify.");
   });
 
   it("gives an unchecked line worded by the kinds of step still open, and a check line only after a pass", () => {
     expect(check({ research_target: 7 }).unchecked_line).toBe("AskRigor's final check has not passed: the check could not run.");
     expect(check(base({ ...DEPTH_GAP })).unchecked_line)
       .toBe("AskRigor's final check has not passed: some of its statements were not checked.");
-    expect(check(base({ key_sources: [{ id: STUDY, status: "validated", read_depth: "partial_text", answer_marker: "Study" }] }))
+    expect(check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }] }))
       .unchecked_line).toBe("AskRigor's final check has not passed: research this answer needs is unfinished and some of " +
       "its statements were not checked.");
     expect(check(base({ receipts: ["rr1~not-a-receipt~x"] })).unchecked_line)
@@ -296,6 +296,27 @@ describe("the unchecked line and the previous check in finalize_research's resul
     return { text, output: assertNextStepsContract(result.structuredContent as FinalizeResearchOutput) };
   };
 
+  it("takes up a new verified state after an earlier check returned none", async () => {
+    const stateless = await call(base({ carried_state: "cs1~AAAA~AAAAAAAAAAAAAAAAAAAAAA" }));
+    expect(stateless.output.status).toMatch(/^ready/u);
+    expect(stateless.output.carry_forward).toBeUndefined();
+    expect(stateless.text).toContain("The supplied state did not verify.");
+    expect(stateless.text).not.toContain("carried_state does not verify: pass exactly");
+    const later = await call(base());
+    expect(later.output.carry_forward).toMatch(/^cs2~/u);
+    expect(later.text).toContain("If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.");
+    expect(later.text).toContain("carry_forward: " + later.output.carry_forward);
+    expect(verifyCarriedState(later.output.carry_forward!, { secret: SECRET })).toMatchObject({ ok: true });
+    const resumed = await call(base({ carried_state: later.output.carry_forward }));
+    expect(resumed.output.carry_forward).toMatch(/^cs2~/u);
+    expect(resumed.text).toContain("The supplied state has a valid AskRigor signature.");
+    expect(resumed.text).toContain("If the supplied state belongs to this conversation, pass the carry_forward value returned here");
+    expect(resumed.text).toContain("carry_forward: " + resumed.output.carry_forward);
+    for (const [name, result] of Object.entries({ stateless, later, resumed })) {
+      console.log("W97_WHOLE_FINAL " + JSON.stringify({ name, ...result }));
+    }
+  });
+
   it("tells the model the line an unchecked answer ends with, and that an answer after a failed check went out unchecked", async () => {
     const blocked = await call(base({ ...DEPTH_GAP }));
     expect(blocked.output.status).toBe("not_ready");
@@ -311,19 +332,40 @@ describe("the unchecked line and the previous check in finalize_research's resul
       "finalize_research call: cr2~");
     // A turn's first call without the conversation's state asks for an earlier check's state first (the 30 Oct rerun:
     // 10 of 13 later turns began without it, and their next calls passed back the fresh one).
-    expect(blocked.text).toContain("This call passed no carried_state. If an earlier final check in this conversation " +
-      "returned carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what it " +
-      "carried still holds; otherwise pass this one, in this turn or a later one: cs2~");
+    expect(blocked.text).toContain("This call passed no carried_state. If an earlier final check in this conversation returned " +
+      "carry_forward, pass the latest verified value as carried_state on the next permitted finalize_research call, " +
+      "in this turn or a later one.");
+    expect(blocked.text).toContain("An AI in the same signed-in chat uses the state returned in this chat, never from another.");
+    expect(blocked.text).toContain("A client carrying state between requests must verify the signed-in account and conversation match.");
+    expect(blocked.text).toContain("If that provenance is uncertain, keep the last verified state and report that continuity could not be verified.");
+    expect(blocked.text).toContain("If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.");
     expect(blocked.text).not.toContain("End the answer with this line");
     expect(blocked.text).not.toContain("word for word");
+
+    const missing = await call(base({ round_token: blocked.output.round_token }));
+    expect(missing.output.status).toBe("ready_with_limits");
+    expect(missing.text).toContain("This retry supplied no conversation state.");
+    expect(missing.text).toContain("If an earlier final check in this conversation returned");
+    expect(missing.text).toContain("pass the latest verified value as carried_state on the next permitted");
+    expect(missing.text).toContain("If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.");
+    expect(missing.text).not.toContain("as carried_state in this turn's next");
+    expect(missing.text).not.toContain("If the supplied state belongs to this conversation");
+    expect(missing.text.split("\n").filter(line => !line.startsWith("{")).join("\n")
+      .split("A client carrying state between requests must verify").length).toBe(2);
+    expect(missing.text).toContain("carry_forward: " + missing.output.carry_forward);
+    console.log("W97_WHOLE_FINAL " + JSON.stringify({ name: "retry_omits_state", ...missing }));
 
     const sameTurn = await call(base({
       carried_state: blocked.output.carry_forward, round_token: blocked.output.round_token
     }));
     expect(sameTurn.output.status).toBe("ready_with_limits");
     expect(sameTurn.text).not.toContain("The previous final check in this conversation did not pass");
-    expect(sameTurn.text).toContain("Pass this as carried_state in this conversation's next finalize_research call, " +
-      "in this turn or a later one: cs2~");
+    expect(sameTurn.text).toContain("keep the last verified state and report that continuity could not be verified.");
+    expect(sameTurn.text).toContain("An AI in the same signed-in chat uses the state returned in this chat, never from another.");
+    expect(sameTurn.text).toContain("A client carrying state between requests must verify the signed-in account and conversation match.");
+    expect(sameTurn.text).not.toContain("Only if the client verified");
+    expect(sameTurn.text).toContain("If the supplied state belongs to this conversation, pass the carry_forward value returned here");
+    expect(sameTurn.text).toContain("carry_forward: " + sameTurn.output.carry_forward);
     expect(sameTurn.text).not.toContain("This call passed no carried_state");
 
     const next = await call(base({ carried_state: blocked.output.carry_forward }));
@@ -410,8 +452,8 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(REPEAT_PASS_GUIDANCE).toContain("don't call finalize_research again in this turn");
     // Lesson 56 (5 Nov 2026): a pass was read as the end of discovery. Every passing result says, in its pass sentence,
     // what a pass covers; a check that doesn't pass says nothing of it.
-    expect(PASS_SCOPE).toBe("a pass covers the six checks, not whether the search was complete");
-    expect(FIRST_PASS_GUIDANCE).toMatch(/^This check passed \(a pass covers the six checks, not whether the search was complete\): /u);
+    expect(PASS_SCOPE).toBe("a pass covers the seven checks, not whether the search was complete");
+    expect(FIRST_PASS_GUIDANCE).toMatch(/^This check passed \(a pass covers the seven checks, not whether the search was complete\): /u);
     expect(REPEAT_PASS_GUIDANCE).toContain(`(${PASS_SCOPE}), so this result is the turn's last check`);
     for (const passing of [first, again, later]) expect(passing.text).toContain(PASS_SCOPE);
     expect(blocked.text).not.toContain(PASS_SCOPE);

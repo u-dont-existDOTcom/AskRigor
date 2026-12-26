@@ -1,5 +1,5 @@
-// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
-// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions); where it holds,
+// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, the two HRP page-count changes, and the coverage additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -60,8 +60,8 @@ const READ_AND_FOLLOW_W45 = "HRP governs this research and answer. All hrp_core.
   "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
 const OPENING_W45 = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
   "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
-  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
-  "registered before research when its receipt is supplied.";
+  "binary arithmetic and figures, named harms for safety claims, retractions, comparison with a plain answer " +
+  "registered before research when its receipt is supplied, and who paid for each key source.";
 const UNIVERSAL_VOICE_W45 = "Universal is written to be saved by a person as their own instructions, so \"I\" and \"me\" in " +
   "it mean the person using AskRigor, not this tool.";
 const OTHER_PROVIDERS_W45 = "Under AskRigor's protocol (the AskRigor owner's rule of 21 Oct 2026), other providers' " +
@@ -161,12 +161,17 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
 });
 
 describe("with the switch off, nothing a model sees changes", () => {
-  it("gives every changed text exactly as main does", async () => {
+  it("keeps main’s exact wording plus the approved coverage instructions", async () => {
+    const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
+      "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
+    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
+      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text,
+    ]));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
     for (const value of [undefined, "", "off", "trial", "yes", "dev"]) {
       vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", value);
-      expect(await textCases(MODULES), String(value)).toEqual(MAIN);
+      expect(await textCases(MODULES), String(value)).toEqual(expected);
     }
   });
 
@@ -256,24 +261,62 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary.
-    for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
+    // Measure the adjacent transitions on the actual current protocol, rather than adjusting a
+    // historical target-length constant when wording or the core changes. Both modes must make
+    // exactly the same choice, and every measured response must fit and preserve signed claims.
+    const coverage = "coverage {kind: historical_route or regional_product";
+    const cache = new Map<number, { status: unknown; hasCoverage: boolean }>();
+    async function probe(targetLength: number) {
+      if (cache.has(targetLength)) return cache.get(targetLength)!;
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
-      expect(old.status).toBe(status);
       const plain = await registration("on", target);
-      expect(plain.status).toBe(status);
+      expect(plain.status, String(targetLength)).toBe(old.status);
       expect(plain.core).toEqual(old.core);
       expect(plain.claims).toEqual(old.claims);
-      if (status === "here") {
+      for (const result of [old, plain]) {
+        expect(result.nextStep).not.toContain(coverage);
+        expect(result.text.split(coverage).length).toBeLessThanOrEqual(2);
+      }
+      const hasCoverage = old.text.includes(coverage);
+      expect(plain.text.includes(coverage)).toBe(hasCoverage);
+      if (old.status === "here") {
         expect(old.claims.hrp).toBe((old.core as { scope_sha256: string }).scope_sha256.slice(0, hrpCore.HRP_CORE_DIGEST_CHARACTERS));
       } else {
+        expect(old.status).toBe("load_it");
         expect(old.core).toBeUndefined();
         expect(old.claims.hrp).toBeUndefined();
         expect(plain.text).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
         expect(plain.nextStep).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
       }
+      const result = { status: old.status, hasCoverage };
+      cache.set(targetLength, result);
+      return result;
     }
+    // Known endpoints: small enough for the core and coverage guide, and large enough
+    // that the core must be loaded separately. Bisect for the exact adjacent boundary.
+    const first = 369, last = 1627;
+    expect(await probe(first)).toEqual({ status: "here", hasCoverage: true });
+    expect(await probe(last)).toEqual({ status: "load_it", hasCoverage: true });
+    let low = first, high = last;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if ((await probe(middle)).status === "here") low = middle; else high = middle;
+    }
+    const lastCore = low, firstLoad = high;
+    expect(await probe(lastCore)).toEqual({ status: "here", hasCoverage: false });
+    expect(await probe(firstLoad)).toEqual({ status: "load_it", hasCoverage: true });
+    low = first; high = lastCore;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      const result = await probe(middle);
+      expect(result.status).toBe("here");
+      if (result.hasCoverage) low = middle; else high = middle;
+    }
+    expect(await probe(low)).toEqual({ status: "here", hasCoverage: true });
+    expect(await probe(high)).toEqual({ status: "here", hasCoverage: false });
+    expect(high).toBeLessThanOrEqual(lastCore);
+    console.log("W111 measured result-size transitions", { lastCoverageWithCore: low, firstNoCoverageWithCore: high, lastCore, firstLoad });
   });
 
   it("(b) gives the core reading order and selects only the needed further sections", async () => {

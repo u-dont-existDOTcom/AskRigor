@@ -1,5 +1,6 @@
 import type {
   AtlasForumSignalStudies,
+  CheckedAtlasRecordCitation,
   AtlasPublishedRetraction,
   AtlasQuoteText,
   AtlasSourceFigures,
@@ -160,6 +161,7 @@ export interface ShownFinding {
   status: ShownStatus;
   topic: { key: string; label: string } | null;
   claim: string;
+  fundingFlag?: NonNullable<AtlasPublishedFinding["funding_flag"]>;
   certainty: AtlasCertainty | null;
   appliesTo: string | null;
   kind: AtlasFindingKind | null;
@@ -202,6 +204,9 @@ export interface ShownFinding {
    * publication. The Atlas holds nothing else of a video.
    */
   namedVideos: string[];
+  recordCitations?: CheckedAtlasRecordCitation[];
+  /** Display only: a person-claim mark changed the text of these records, never the stored quotation. */
+  recordCitationsMarked?: number[];
   /**
    * Owner answer 311a: "caller" when the app that sent the checking call made the final check's AI readings, as the
    * finalization receipt signed it and the card's stamp kept it: the page then says who did what. Null when AskRigor's
@@ -504,6 +509,7 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
     status: { kind: "unreviewed" },
     topic: published.topic === null ? null : { key: published.topic.key, label: published.topic.label },
     claim: published.claim,
+    ...(published.funding_flag === undefined ? {} : { fundingFlag: published.funding_flag }),
     certainty: published.certainty,
     appliesTo: published.applies_to,
     kind: published.kind,
@@ -676,6 +682,11 @@ function fromCanonical(
     },
     topic: finding.topic,
     claim: content.wording,
+    // The original card's flag applies only while this exact claim and evidence are still shown.
+    ...(publication.published?.funding_flag !== undefined && publication.published.claim === content.wording &&
+      publication.published.sources.length === sources.length &&
+      publication.published.sources.every((source) => canonicalSourceOnly(source, sources) !== null)
+      ? { fundingFlag: publication.published.funding_flag } : {}),
     certainty: content.certainty,
     appliesTo: content.appliesTo,
     kind: content.kind ?? null,
@@ -722,6 +733,7 @@ function fromCanonical(
     shownBy: publication.shownBy,
     shownTestVerdict: publication.shownTestVerdict,
     namedVideos: shownNamedVideos(content.research?.named_videos ?? publication.published?.named_videos),
+    ...(content.research?.record_citations === undefined ? {} : { recordCitations: content.research.record_citations }),
     // Owner answers 252a and 255a: an accepted or edited finding shows the research behind it from its own version, or
     // from its publication's fields; both are erased with its F number's wording.
     ...canonicalResearch(content, publication, sources, finding.sources),

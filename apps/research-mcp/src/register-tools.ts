@@ -1,6 +1,7 @@
 import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
+import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -8,7 +9,7 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION,
+  callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION,
   FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
@@ -169,6 +170,7 @@ import {
   healthDeclarationModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
+  evidenceMatchModeFromEnv,
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
   decisionMapModeFromEnv,
@@ -220,7 +222,7 @@ import type {
   UnsavedCardInput,
   UnsavedCardResult,
 } from "./findings/service.js";
-import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
+import { findingsKeptLine, KEPT_FOR_REVIEW, needsSafeRecordExcerpt, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
 import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
@@ -342,6 +344,7 @@ import {
 } from "./news/pubmed-fallback.js";
 import type { AtlasNewsOptions } from "./news/runtime.js";
 import { stageNewsCard } from "./news/staging.js";
+import { RECORD_CITATION_GUIDANCE } from "./findings/record-citations.js";
 import { lookUpNewsPages, onNewsPage, type NewsLineLookup } from "./news/web-page.js";
 import { atlasReportDoorFromEnv } from "./atlas/report-door.js";
 import {
@@ -392,6 +395,7 @@ import {
   FINALIZE_RESEARCH_CONTRACT,
   FINALIZE_RESEARCH_SHAPES_DESCRIPTION,
   finalizeResearch,
+  carryForwardGuidance,
   protocolNamesFrom,
   finalizeResearchConnectorInputSchema,
   finalizeResearchInputSchema,
@@ -2716,6 +2720,8 @@ function defineResearchOperations(
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
       // switch: closing-comparison
       closingComparison: (accountKey, devAccount) => switchHoldsFor(options, "closingComparison", accountKey, devAccount),
+      // switch: evidence-match
+      evidenceMatch: (accountKey, devAccount) => switchHoldsFor(options, "evidenceMatch", accountKey, devAccount),
       // A dev account can set a test window for the research switches.
       researchTrial: () => ({ modes: researchSwitchModes(), windows: options.researchTrialWindows ?? researchTrialWindows }),
       // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
@@ -3270,18 +3276,22 @@ function defineResearchOperations(
     },
     async (rawInput, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, evidence-match, same-depth, health-declaration
+      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      // switch: evidence-match
+      const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
       // ordinary check answers it as any unknown later input (review finding 7, 12 Dec 2026).
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
-        senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
+        senseCheckHoldsFor(devResearcher);
       const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
-      const parsed = parseFinalizeResearchInput(input);
+      const parsed = parseFinalizeResearchInput(input, { evidenceMatch });
       const checkedInput = parsed.success ? parsed.data : undefined;
       const secret = researchReceiptSecretFromEnv();
       const redditLinks = (checkedInput?.community_searches ?? []).filter(({ platform }) => platform === "reddit")
@@ -3295,9 +3305,8 @@ function defineResearchOperations(
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
       // Nov 2026, finding 3, and its sixth review, finding 1).
       const ledgerMemory = options.findingsLedgerMemory ?? findingsLedgerMemory;
-      const ledgerKey = findingsLedgerFor(options, () => researcher !== undefined &&
-        // switch: findings-ledger
-        isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) && secret !== undefined &&
+      // switch: findings-ledger
+      const ledgerKey = findingsLedgerFor(options, () => devResearcher) && secret !== undefined &&
         checkedInput !== undefined ? findingsLedgerMemoryKey(secret, researcher?.accountKey, checkedInput.research_target)
         : undefined;
       // Codex's review of 17 Nov 2026, finding 7: the notes this tool gives after the check's own passes are findings of
@@ -3317,8 +3326,6 @@ function defineResearchOperations(
       // account: the server makes none for the call, and the rule checks run as always. Read from the raw call on its
       // own, as findings_save is.
       const aiReadings = aiReadingsMarker(input);
-      // switch: research-reviewer, own-ai-planner, evidence-explorer, hrp-core, closing-comparison, same-depth, health-declaration
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W13, ASKRIGOR_OWN_AI_PLANNER dev only: a dev account's final check leaves the three AI readings to the app that
       // sends the call, so AskRigor's own review, second reading and meaning judge do not run for
       // it. Not on the Gemini route, which has no later inputs to declare readings with: there the check is as before.
@@ -3377,11 +3384,13 @@ function defineResearchOperations(
       const checkCurrentCore = coreChecked && await lightLookUp !== true;
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
+        fundingText: (options.sourceLineTexts ?? AskRigorSourceLineTexts).fullText,
         secret,
         ...(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled !== true
           ? { legacyMalformedInput: true } : {}),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
+        evidenceMatch,
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),
         ...(options.runningVersions === undefined ? {} : { runningVersions: options.runningVersions }),
@@ -3396,6 +3405,8 @@ function defineResearchOperations(
         ...(plainGuidance ? { plainGuidance: true } : {}),
         ...(ledgerKey === undefined ? {} : { findingsLedger: { account: researcher?.accountKey, deferred: true } }),
         ...(redditLinks.length === 0 ? {} : { redditThreads: await lookupRedditThreads(redditLinks) }),
+        ...(researcher === undefined || secret === undefined ? {}
+          : { researchCoverageAccount: plainAnswerAccountBinding(secret, researcher.accountKey) }),
         // Owner answer 190a: every active research account's plain answer, registered before research, is compared
         // with the answer, on the MCP connector only.
         ...(researcher !== undefined && secret !== undefined && options.mcpSurface !== "/mcp/gemini" &&
@@ -3655,7 +3666,8 @@ function defineResearchOperations(
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
       const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
-        checkedInput !== undefined ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
+        checkedInput !== undefined && !needsSafeRecordExcerpt(checkedInput.findings_card ?? parsed.droppedCard)
+          ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
       if (unsaved !== undefined) {
         const kept = await withinDeadline((options.findingsKeep ?? keepUnsavedFindingsCard)({
@@ -3920,14 +3932,29 @@ function defineResearchOperations(
           : note);
         if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
-      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
+      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
+      const fundingLimits = result.limits.filter(isFundingLimit);
+      // A passing call without key sources cannot use the detailed key-study declarations. Keep the full
+      // guidance on refusal, on any key-source/funding declaration, and on the frozen Gemini route.
+      const noKeySourceResult = passing && options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
+        checkedInput !== undefined && checkedInput.key_sources.length === 0 &&
+        // A comparison may cite audited or abstract-read papers outside key_sources. That is not a no-source answer.
+        result.reading_summary === undefined && result.source_reading === undefined && result.linked_reading === undefined &&
+        result.own_reading === undefined && !checkedInput.plain_answer_comparison?.some((entry) => (entry.sources?.length ?? 0) > 0) &&
+        (checkedInput.funding_recommendations?.length ?? 0) === 0 &&
+        (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
-          `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
+          (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
+          `${result.receipts_verified} receipt(s) verified.` +
           // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
             ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
-          `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          `\n${noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
+          (fundingLimits.length === 0 ? "" :
+            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -3949,7 +3976,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
@@ -4025,6 +4052,9 @@ function defineResearchOperations(
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
+          (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
+            ? `\n${passing && !researchPending && cardReminder === undefined
+              ? "For a later answer, use these fields when preparing a findings card. " : ""}${RECORD_CITATION_GUIDANCE}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -4073,15 +4103,11 @@ function defineResearchOperations(
                 ? ""
                 : `; not saved: ${analyses.not_saved.map(({ reason, count }) => `${count} (${reason})`).join(", ")}`) +
               ".") +
-          (result.carry_forward === undefined
-            ? (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`)
-            // A turn's first call without the conversation's state: in the 30 Oct rerun 10 of 13 later turns began
-            // so, and their next calls passed back this call's fresh state, so the earlier turns' state was lost.
-            : checkedInput !== undefined && checkedInput.carried_state === undefined && checkedInput.round_token === undefined
-              ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
-                "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
-                `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`
-              : `\nPass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
+          (result.carry_forward_note !== undefined
+            ? `\n${result.carry_forward_note}`
+            : result.carry_forward === undefined ? ""
+              : "\nThis call passed no carried_state. " + carryForwardGuidance("omitted")) +
+          (result.carry_forward === undefined ? "" : `\ncarry_forward: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov
@@ -4266,13 +4292,14 @@ function researchSwitchModes(): ResearchSwitchModes {
     sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv() };
+    ownAiPlanner: ownAiPlannerModeFromEnv(),
+    evidenceMatch: evidenceMatchModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check, same-depth, health-declaration
   return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }
@@ -4576,6 +4603,7 @@ function literatureSearchReceipt(
   return researchReceipt("literature_search", {
     src: source,
     q: discoveryQueryDigest([query]),
+    ...(source === "ctgov" ? { qe: trialRegistryQueryDigest(query) } : {}),
     ret: result.pagination.returned,
     ids,
     // The owner, 6 Nov 2026: each Europe PMC record's identifiers, by their places in ids, so the final check counts the

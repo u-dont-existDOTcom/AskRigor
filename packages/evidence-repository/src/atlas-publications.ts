@@ -7,6 +7,7 @@ import {
   ATLAS_FINDING_DIRECTIONS,
   ATLAS_FINDING_KINDS,
   ATLAS_SEARCH_DATABASES,
+  ATLAS_SEARCH_KIND,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -19,6 +20,7 @@ import {
   type AtlasReviewStore,
   type PostgresAtlasStoreOptions,
 } from "./atlas-findings.js";
+import { checkedAtlasRecordCitationsSchema } from "./atlas-record-citations.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { assertNoProhibitedPersistentKeys } from "./contracts.js";
 
@@ -171,6 +173,11 @@ export function atlasTopicReviewSha256(publication: string, topic: AtlasPublicat
   return sha256(`askrigor.atlas.topic.v1\n${publication}\n${topic.key}\n${topic.label}`);
 }
 
+/** The final check's summary of caller-declared funding, with no funding quotes or recommendation text. */
+export const atlasFundingFlagSchema = z.enum([
+  "interested_party_only", "funding_not_checked", "funding_not_reported", "independence_unconfirmed",
+]);
+
 /** Storage contract for existing copies, including decided and withdrawn rows. */
 export const storedAtlasPublishedFindingSchema = z.object({
   schema: z.enum([ATLAS_PUBLICATION_SCHEMA, ATLAS_PUBLICATION_SCHEMA_V2, ATLAS_PUBLICATION_SCHEMA_V3]),
@@ -206,11 +213,13 @@ export const storedAtlasPublishedFindingSchema = z.object({
   backing: z.array(atlasPublishedBackingSchema).min(1).max(ATLAS_PUBLISHED_BACKING_PER_FINDING).optional(),
   source_reading: z.array(publishedResearch.reading).min(1).max(10).optional(),
   forum_signal: atlasPublishedForumSignalSchema.optional(),
+  record_citations: checkedAtlasRecordCitationsSchema.optional(),
   // Owner answer 307b: the videos the person named that this finding is about, in any version.
   named_videos: atlasNamedVideosSchema.optional(),
   // Owner answer 311a: the app that sent the checking call made the final check's AI readings, from the saved card's
   // stamp. It goes with any version, so a finding that makes only a version 1 or 2 publication still says so.
   ai_readings: z.literal(ATLAS_AI_READINGS_CALLER).optional(),
+  funding_flag: atlasFundingFlagSchema.optional(),
 }).strict().superRefine((published, context) => {
   // Versions 2 and 3 always have the card's question and usual answer; version 1 has none of version 2's fields, and
   // versions 1 and 2 none of version 3's.
@@ -236,9 +245,10 @@ export const storedAtlasPublishedFindingSchema = z.object({
   }
   const searchOnly = hasStoredAtlasSearchScope({ kind: published.kind, direction: published.direction,
     searches: published.searches, verifiedBases: published.verified_bases });
-  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly) {
+  if (published.sources.length === 0 && published.record_citations === undefined &&
+      !(v3 && published.forum_signal !== undefined) && !searchOnly) {
     context.addIssue({ code: "custom", path: ["sources"],
-      message: "a source, unless it rests on its forum signal alone or a verified bounded search absence" });
+      message: "a source, a record citation, its forum signal alone or a verified bounded search absence" });
   }
   const named = (published.source_details ?? []).map(({ source }) => source);
   if (named.some((source) => !published.sources.includes(source)) || new Set(named).size !== named.length) {
@@ -261,6 +271,7 @@ export const storedAtlasPublishedFindingSchema = z.object({
 /** Apply current admission only to new publication drafts. */
 export const atlasPublishedFindingSchema = storedAtlasPublishedFindingSchema.superRefine((published, context) => {
   if (published.sources.length === 0 &&
+      !(published.kind !== ATLAS_SEARCH_KIND && published.record_citations !== undefined) &&
       !(published.schema === ATLAS_PUBLICATION_SCHEMA_V3 && published.forum_signal !== undefined) &&
       !hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
         searches: published.searches, verifiedBases: published.verified_bases })) {
