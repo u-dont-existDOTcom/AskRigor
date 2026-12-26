@@ -82,7 +82,7 @@ try {
       }
       if (!ready) throw Error("Page did not load: " + path);
       await evaluate("document.fonts.ready.then(() => true)");
-      const geometry = await evaluate("({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, height: innerHeight, pageHeight: document.documentElement.scrollHeight })");
+      const geometry = await evaluate("({ width: innerWidth, clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, tableRight: document.querySelector('table').getBoundingClientRect().right, tableLeft: document.querySelector('table').getBoundingClientRect().left, height: innerHeight, pageHeight: document.documentElement.scrollHeight })");
       if (geometry.width !== width) throw Error("Unexpected viewport: " + JSON.stringify(geometry));
       const capture = async (name, clip) => {
         const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 75, captureBeyondViewport: !!clip, ...(clip ? { clip } : {}) });
@@ -94,10 +94,12 @@ try {
       await capture(width + "-" + name + ".jpg");
       const clip = await evaluate("(() => { const table=document.querySelector('table'); const safety=document.querySelector('.self-test-safety'); const top=table.getBoundingClientRect().top; return {x:0,y:Math.floor(top),width:innerWidth,height:Math.ceil(safety.getBoundingClientRect().bottom-top),scale:1}; })()");
       await capture(width + "-table-and-safety.jpg", clip);
+      const stepsClip = await evaluate("(() => { const start=document.querySelector('#self-test-steps'); const end=document.querySelector('#self-test-sources'); const top=start.getBoundingClientRect().top; return {x:0,y:Math.floor(top),width:innerWidth,height:Math.ceil(end.getBoundingClientRect().top-top),scale:1}; })()");
+      await capture(width + "-steps-and-result.jpg", stepsClip);
       const last = await evaluate("(() => { const source=document.querySelector('#self-test-sources'); const top=source.getBoundingClientRect().top; return {x:0,y:Math.floor(top),width:innerWidth,height:Math.ceil(document.querySelector('#note-4').getBoundingClientRect().bottom-top),scale:1}; })()");
       await capture(width + "-source-notes.jpg", last);
       const anchors = await evaluate("Array.from(document.querySelectorAll('.self-test-ref,.self-test-back')).every(a=>document.getElementById(a.hash.slice(1)))");
-      if (!anchors || geometry.scrollWidth !== width) throw Error("Broken reference or horizontal overflow: " + JSON.stringify(geometry));
+      if (!anchors || geometry.scrollWidth > geometry.clientWidth || geometry.tableLeft < 0 || geometry.tableRight > geometry.clientWidth + 1) throw Error("Broken reference or horizontal overflow: " + JSON.stringify(geometry));
       await evaluate("document.querySelector('.self-test-ref').click()");
       if (!(await evaluate("location.hash === '#note-1'"))) throw Error("Footnote jump failed");
       await evaluate("document.querySelector('#note-1 .self-test-back').click()");

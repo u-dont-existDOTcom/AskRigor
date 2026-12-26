@@ -12,9 +12,13 @@ Owner decision 585a (26 December 2026), exact approved page including the exampl
 
 ## Build checkpoints
 
-- [ ] Page and discovery: existing site frame, exact approved content and source hrefs, note jumps and back links, responsive table, contextual links at Home, How to research and Support where people look for evidence and sharing results. Update site serving/validation/route documentation and public review checklist. Preserve prior content except explicit link additions.
+- [x] Page and discovery: existing site frame, exact approved content and source hrefs, note jumps and back links, responsive table, contextual links at Home, How to research and Support where people look for evidence and sharing results. Update site serving/validation/route documentation and public review checklist. Preserve prior content except explicit link additions.
 - [ ] Answer line: one approved sentence, reader language, English target, one occurrence, no shorthand in visible guidance. Protocol revision record; exact fixtures/unchanged checks where necessary.
 - [ ] Eligibility: align canonical design, exclusions and ending with the approved page; keep existing higher-risk exclusions. Test structural and case contract including slow aims and duplicate prevention. No new safety classification or model call.
 - [ ] Hosted static captures at 375 and 1280, and hosted deterministic and PostgreSQL checks; preserve evidence, inspect final diff and report external link/behavior verification limitations separately.
 
 The page's words, source notes, table and steps are locked; no changes without a DISAGREE first. Current outcome is source candidate: owner has approved the page text, not authorized release.
+
+## F19 takeover
+
+At 20256de3c, independently compared the approved source with the checked-in fixture (identical bytes) and page: 71 visible content blocks, 10 external link occurrences, 27 reference/return pairs all match. No page wording change. The previous hosted capture confused the vertical scrollbar with horizontal overflow; measure against client width, verify table edges, and retain both viewport widths as hosted review pictures. The pre-build rule attack is recorded in the draft discussion.

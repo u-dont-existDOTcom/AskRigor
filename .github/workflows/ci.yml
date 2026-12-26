@@ -48,9 +48,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Capture W129 guide (temporary review evidence)
-        run: node scripts/capture-w129-guide.mjs
-
       - name: Run deterministic verification
         run: npm run verify
 
