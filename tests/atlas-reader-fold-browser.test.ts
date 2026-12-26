@@ -67,7 +67,7 @@ it.skipIf(process.env.GITHUB_ACTIONS !== "true")("W143 native fold fits, reads, 
     const render = (text: AtlasReaderText) => renderAtlasFinding({ finding: personFinding({ publicationNumber: "P-971043",
       reader: text, status: { kind: "checked", atlasNumber: "F-971043", checkedOn: "2026-12-24" }, numbers: [],
       certainty: "low", sources: [{ title: "Invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.1" }] },
-        { title: "Second invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.2" }] } }),
+        { title: "Second invented study", year: 2026, identifiers: [{ scheme: "doi", value: "10.5555/synthetic.2" }] }] }),
       siblings: [], participation: null, readerLayout: true });
     const extra = "The first invented study followed 200 adults and found 8% fewer flares, with a range from 20% fewer to 5% more. The second followed 160 adults and found 15% fewer, with a range from 28% to 2% fewer.";
     const phrase = "The fictional study did not measure sleep or daily activities.";
