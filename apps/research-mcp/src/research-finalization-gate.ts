@@ -6630,19 +6630,29 @@ export function comparisonClosingGuidanceOf(result: FinalizeResearchOutput): str
   const closing = COMPARISON_CLOSINGS.get(result);
   // If no credited comparison was classified, fail closed instead of implying confirmation.
   if (closing === undefined) return "The full comparison is in `plain_answer_note`; no closing comparison.";
-  const changes = [...(closing.changed.length ? ["changed " + closing.changed.join(",")] : []),
-    ...(closing.limited.length ? ["limited " + closing.limited.join(",")] : [])];
+  const list = (points: number[]) => points.length < 2 ? points.join("") :
+    points.slice(0, -1).join(", ") + " and " + points.at(-1);
+  const changes = [...(closing.changed.length ? ["corrected " + list(closing.changed)] : []),
+    ...(closing.limited.length ? ["limited " + list(closing.limited)] : [])];
   const selected = changes.length > 0 ? changes.join("; ")
-    : closing.confirmed.length > 0 ? "confirmed " + closing.confirmed.join(",") : undefined;
+    : closing.confirmed.length > 0 ? "confirmed " + list(closing.confirmed) : undefined;
   if (selected === undefined) {
-    return "No closing comparison from `plain_answer_note`: no demonstrated change or confirmation. " +
-      "Mention at most one unchecked or unbacked point as such if action depends on it, in the answer's language. No recheck.";
+    return "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+      "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+      "No new check is needed.";
   }
   // Positions identify precisely which points to use without repeating arbitrarily long claims or quotes.
-  const opening = `Before ${result.saved_line === undefined ? "the check line" : "the saved and check lines"}, sum up only these ` +
-    "`plain_answer_note` points (in order) in 1–2 short plain sentences in the answer's language: ";
-  return opening + selected + (closing.allConfirmed ? " (all registered points). No recheck."
-    : ". Keep figure limits. One unchecked/unbacked point as such if action changes. No recheck.");
+  const opening = `Before ${result.saved_line === undefined ? "the check line" : "the saved and check lines"}, ` +
+    "say in one or two short, plain sentences in the answer's language ";
+  const what = changes.length > 0 ? "what this research changed compared with the registered quick answer"
+    : closing.allConfirmed ? "that this research confirmed all registered points of the quick answer"
+    : "that this research confirmed the following points of the registered quick answer";
+  return opening + what + ". Use only these points of `plain_answer_note`, in its order: " + selected + ". " +
+    (closing.allConfirmed ? "Don't copy the note or its quotations. " :
+      "Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. ") +
+    "This needs no new final check.";
 }
 
 // The comparison's sentences a passing check asks to have looked up, by the result it returned (owner answer 416a).

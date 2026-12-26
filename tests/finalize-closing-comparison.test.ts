@@ -19,7 +19,7 @@ import {
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { manageResearchAccessInputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
-  comparisonSentenceRequestsOf, finalizeResearch, finalizeResearchRuntimeInputSchema, type FinalizeResearchOptions
+  comparisonClosingGuidanceOf, comparisonSentenceRequestsOf, finalizeResearch, finalizeResearchRuntimeInputSchema, type FinalizeResearchOptions
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import type { SourceLineDocument, SourceLineTexts } from "../apps/research-mcp/src/source-lines.js";
@@ -287,6 +287,9 @@ describe("owner answer 416a, change 2: the note shows the sentence found, or say
     const supplied = { [HANDLE_AUDITED]: { kind: "search_copy" as const, blocks: [{ text: AUDITED_SENTENCE }] } };
     const { result } = await lookedUp(comparisonCall(["audited"],
       [point("confirmed", QUOTES.slower, [AUDITED], AUDITED_SENTENCE), NOT_CHECKED]), texts(supplied));
+    expect(comparisonClosingGuidanceOf(result)).toBe("Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+      "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+      "No new check is needed.");
     expect(result.plain_answer_note).toBe(`${LEAD} The AI says this research confirmed that, from a full-text audit of ` +
       `1 study: “${QUOTES.slower}” In the copy of the study that the AI supplied, AskRigor found: “${AUDITED_SENTENCE}”` +
       `${UNCHECKED} ${SHOWN_SENTENCES_SAY}`);
@@ -459,9 +462,11 @@ describe("owner answer 416a through the connector: manage_research_access and fi
     const result = await finalize(call([receipt, ...research()]), "auth0|dev");
     expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
       plain_answer: { status: "registered", claims: 2 }, plain_answer_note: NOTE });
-    const direction = "Before the check line, sum up only these `plain_answer_note` points (in order) in 1–2 short plain sentences " +
-      "in the answer's language: changed 1. Keep figure limits. " +
-      "One unchecked/unbacked point as such if action changes. No recheck.";
+    const direction = "Before the check line, say in one or two short, plain sentences in the answer's language " +
+      "what this research changed compared with the registered quick answer. Use only these points of `plain_answer_note`, " +
+      "in its order: corrected 1. Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. This needs no new final check.";
     expect(text(result)).toContain(`\n${direction}\n${NOTE}`);
     expect(result.structuredContent?.ai_guidance).toContain(direction);
     expect(fullText).toHaveBeenCalledWith(HANDLE_FULL);

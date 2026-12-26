@@ -35,6 +35,7 @@ import { registerTools, type McpSurface } from "../apps/research-mcp/src/registe
 import {
   COMMUNITY_SKIP_LIMIT, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
+  plainAnswerClaimDigest,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -1466,13 +1467,20 @@ describe("evidence explorer switch and text fallback", () => {
   // W173: actual served handlers, fixed signed receipts, no provider calls. Pin the complete comparison
   // and all other result bytes to the accepted base; the selected positions are in note order, not input order.
   const W173_BASE = "81bb697e4a40f608b19ba5bb23551be75e8b191a";
-  const W173_NONE = "No closing comparison from `plain_answer_note`: no demonstrated change or confirmation. " +
-    "Mention at most one unchecked or unbacked point as such if action depends on it, in the answer's language. No recheck.";
+  const W173_NONE = "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+    "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+    "No new check is needed.";
   const W173_CONTINUE = "The full comparison is in `plain_answer_note`; no closing comparison while research continues.";
   const W173_SELECTED = (list: string, all = false) =>
-    "Before the check line, sum up only these `plain_answer_note` points (in order) in 1–2 short plain sentences " +
-    "in the answer's language: " + list + (all ? " (all registered points). No recheck." :
-      ". Keep figure limits. One unchecked/unbacked point as such if action changes. No recheck.");
+    "Before the check line, say in one or two short, plain sentences in the answer's language " +
+    (all ? "that this research confirmed all registered points of the quick answer" :
+      list.startsWith("confirmed") ? "that this research confirmed the following points of the registered quick answer" :
+      "what this research changed compared with the registered quick answer") +
+    ". Use only these points of `plain_answer_note`, in its order: " + list + ". " +
+    (all ? "Don't copy the note or its quotations. " : "Don't copy the note, its quotations or the list of unchecked points. " +
+      "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+      "If figures went unchecked, say so in that sentence. ") +
+    "This needs no new final check.";
   const W173_FIRST = (result: CallToolResult) => {
     const block = result.content[0];
     if (block?.type !== "text") throw Error("No text result");
@@ -1513,7 +1521,10 @@ describe("evidence explorer switch and text fallback", () => {
     expect(after, label).toEqual(expected);
     const size = (result: CallToolResult) => Buffer.byteLength(JSON.stringify(result), "utf8");
     console.log("W173_MEASUREMENT " + JSON.stringify({ case: label, before: size(before), after: size(after) }));
-    expect(size(after), label).toBeLessThanOrEqual(size(before));
+    // The coordinator prefers complete sentences to the byte ceiling for selected points. Every other byte
+    // was required to match above; the no-credit, continuation and no-comparison branches still do not grow.
+    if (direction === undefined || direction === W173_NONE || direction === W173_CONTINUE)
+      expect(size(after), label).toBeLessThanOrEqual(size(before));
   }
   type W173Comparison = NonNullable<FinalizeResearchInput["plain_answer_comparison"]>;
   const w173Point = (index: 0 | 1, outcome: "corrected" | "qualified" | "confirmed", sentence = false): W173Comparison[number] =>
@@ -1522,13 +1533,13 @@ describe("evidence explorer switch and text fallback", () => {
   const w173Unchecked = (index: 0 | 1): W173Comparison[number] => ({ claim: CLAIMS[index], outcome: "not_checked" });
   const w173Cases: { name: string; comparison: W173Comparison; expected: string; dev?: boolean }[] = [
     { name: "changed and confirmed, reversed input", comparison: [w173Point(1, "confirmed"), w173Point(0, "corrected")],
-      expected: W173_SELECTED("changed 1") },
+      expected: W173_SELECTED("corrected 1") },
     { name: "changed and limited, reversed input", comparison: [w173Point(0, "qualified"), w173Point(1, "corrected")],
-      expected: W173_SELECTED("changed 1; limited 2") },
+      expected: W173_SELECTED("corrected 1; limited 2") },
     { name: "limited", comparison: [w173Unchecked(0), w173Point(1, "qualified")], expected: W173_SELECTED("limited 1") },
     { name: "some confirmed", comparison: [w173Unchecked(0), w173Point(1, "confirmed")], expected: W173_SELECTED("confirmed 1") },
     { name: "all confirmed", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed")],
-      expected: W173_SELECTED("confirmed 1,2", true) },
+      expected: W173_SELECTED("confirmed 1 and 2", true) },
     { name: "all unchecked", comparison: [w173Unchecked(0), w173Unchecked(1)], expected: W173_NONE },
     { name: "unbacked claimed confirmation", comparison: [{ claim: CLAIMS[0], outcome: "confirmed" }, w173Unchecked(1)],
       expected: W173_NONE },
@@ -1537,7 +1548,7 @@ describe("evidence explorer switch and text fallback", () => {
     { name: "dev second point has own text", comparison: [w173Point(0, "confirmed"), w173Point(1, "confirmed", true)],
       expected: W173_SELECTED("confirmed 2"), dev: true },
     { name: "dev both points have own text", comparison: [w173Point(0, "confirmed", true), w173Point(1, "confirmed", true)],
-      expected: W173_SELECTED("confirmed 1,2", true), dev: true },
+      expected: W173_SELECTED("confirmed 1 and 2", true), dev: true },
   ];
   const w173Surfaces = [
     { name: "ChatGPT", surface: "/mcp", chatgpt: true, lean: false },
@@ -1568,7 +1579,7 @@ describe("evidence explorer switch and text fallback", () => {
       }
       if (test.name === "all unchecked") {
         // Deliberately replace the selected direction in *both* delivered halves: good delivery cannot hide a wrong choice.
-        const wrong = W173_SELECTED("confirmed 1,2", true);
+        const wrong = W173_SELECTED("confirmed 1 and 2", true);
         const mutant = { ...result,
           content: result.content.map((block, index) => index === 0 && block.type === "text"
             ? { ...block, text: block.text.replace(test.expected, wrong) } : block),
@@ -1579,6 +1590,34 @@ describe("evidence explorer switch and text fallback", () => {
         };
         expect(() => w173Assert(mutant, W173_NONE, chatgpt)).toThrow();
       }
+    }
+  });
+
+  it("W173 measures the maximum five-point mixed list on ChatGPT", async () => {
+    const runtime = await connector("/mcp", SAVED_SECRET);
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+    const extra = { _meta: { "openai/locale": "en" } };
+    const labels = ["alpha", "beta", "gamma", "delta", "epsilon"];
+    const claims = labels.map(label => `The synthetic ${label} result is strong.`);
+    const quotes = labels.map(label => `The synthetic ${label} result is uncertain.`);
+    const comparison: W173Comparison = claims.map((claim, index) => ({ claim,
+      outcome: index === 4 ? "qualified" : "corrected", answer_quote: quotes[index]!, sources: [AUDITED] }));
+    const seed = comparisonCall(["audited"], comparison, {
+      answer_draft: `[Audited trial](https://doi.org/${AUDITED}) was audited in full.\n\n${quotes.join(" ")}`,
+    });
+    const call = (account: string) => {
+      const receipt = verifyResearchReceipt(RECEIPTS.plain, SAVED_OPTIONS);
+      if (!receipt.ok) throw Error("Fixture receipt did not verify");
+      return { ...seed, receipts: [issueResearchReceipt("plain_answer", { ...receipt.claims,
+        acct: plainAnswerAccountBinding(SAVED_SECRET, account), claims: claims.map(plainAnswerClaimDigest),
+        text: createHash("sha256").update(claims.join(" ")).digest("hex") }, SAVED_OPTIONS), RECEIPTS.audited] };
+    };
+    const after = await runtime.finish(call(runtime.account), "dev", extra);
+    const expected = W173_SELECTED("corrected 1, 2, 3 and 4; limited 5");
+    w173Assert(after, expected, true);
+    if (configuredBase === W173_BASE && mainRegister !== undefined) {
+      const baseline = await connector("/mcp", SAVED_SECRET, mainRegister);
+      w173Compare(await baseline.finish(call(baseline.account), "dev", extra), after, expected, "ChatGPT maximum list");
     }
   });
 

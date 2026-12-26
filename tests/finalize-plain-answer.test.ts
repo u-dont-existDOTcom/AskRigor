@@ -102,12 +102,15 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
   "This research did not check that. It says it checked one more point, but did not show what backs it: " +
   "“Vitamin D supplements prevent colds in most adults.”";
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
-const W173_NONE = "No closing comparison from `plain_answer_note`: no demonstrated change or confirmation. " +
-  "Mention at most one unchecked or unbacked point as such if action depends on it, in the answer's language. No recheck.";
-const w173Selected = (points: string) => "Before the check line, sum up only these `plain_answer_note` points (in order) " +
-  "in 1–2 short plain sentences in the answer's language: " + points +
-  ". Keep figure limits. One unchecked/unbacked point as such if action changes. No recheck.";
-
+const W173_NONE = "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+  "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+  "No new check is needed.";
+const w173Selected = (points: string, saved = false) =>
+  `Before ${saved ? "the saved and check lines" : "the check line"}, say in one or two short, plain sentences in the answer's language ` +
+  "what this research changed compared with the registered quick answer. Use only these points of `plain_answer_note`, in its order: " +
+  points + ". Don't copy the note, its quotations or the list of unchecked points. " +
+  "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+  "If figures went unchecked, say so in that sentence. This needs no new final check.";
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
   it("W62a named video: only the four signed reading kinds for a named video may precede registration", () => {
@@ -120,9 +123,7 @@ describe("finalize_research compares the answer with the plain answer registered
       const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
       const result = check({ receipts: [reading(named), registered([named]), audit()] });
       expect(result.plain_answer).toMatchObject({ status: "registered" });
-      expect(comparisonClosingGuidanceOf(result)).toBe("Before the check line, sum up only these `plain_answer_note` points (in order) in 1–2 " +
-        "short plain sentences in the answer's language: changed 1. Keep figure limits. " +
-        "One unchecked/unbacked point as such if action changes. No recheck.");
+      expect(comparisonClosingGuidanceOf(result)).toBe(w173Selected("corrected 1"));
       expect(result.plain_answer_note).toContain("After looking up the video you named, before the rest of the research, the quick answer said:");
       expect(result.plain_answer_note).not.toContain("Without AskRigor");
       expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
@@ -294,7 +295,7 @@ describe("finalize_research compares the answer with the plain answer registered
       const said = `Without AskRigor, a quick answer would have said: “${claim}”`;
       expect(result.plain_answer_note).toContain(said);
       expect(comparisonClosingGuidanceOf(result)).toBe(outcome === "not_checked" ? W173_NONE :
-        w173Selected(outcome === "corrected" ? "changed 1" : "limited 1"));
+        w173Selected(outcome === "corrected" ? "corrected 1" : "limited 1"));
       for (const figure of ["90.3", "24.2", "66.1", "3.73"]) expect(result.plain_answer_note).toContain(figure);
       if (outcome !== "not_checked") {
         // A confirmed or qualified claim says the research did not confirm its figures; a correction replaces them.
@@ -939,9 +940,7 @@ describe("manage_research_access and finalize_research through the connector (ow
       saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed."
     });
     const output = text(result);
-    const direction = "Before the saved and check lines, sum up only these `plain_answer_note` points (in order) in 1–2 " +
-      "short plain sentences in the answer's language: changed 1. Keep figure limits. " +
-      "One unchecked/unbacked point as such if action changes. No recheck.";
+    const direction = w173Selected("corrected 1", true);
     expect(result.structuredContent?.ai_guidance).toContain(direction);
     const note = output.indexOf(`\n${direction}\n${NOTE}`);
     const savedLine = output.indexOf("\nJust before the check line, end the answer with this line");
