@@ -554,8 +554,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
+    // Owner answer 499a and W146: 24,695 bytes with the new video audit input; off catalog is unchanged.
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_695);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
@@ -772,8 +772,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
         text: "Synthetic café comment. ".repeat(10), like_count: 0, published_at: retrievedAt, updated_at: retrievedAt };
     });
     const words = ["brighter lantern", "worse lantern", "unchanged lantern"];
-    // Last in this fixture's blind order, so the supplemental hit is outside the delivered blind prefix.
-    const rare = comments[comments.length - 1]!;
+    // Last by the actual content-blind rank, so the supplemental hit is outside the delivered blind prefix.
+    const rank = (id: string) => createHash("sha256").update(id).digest("hex");
+    const rare = [...comments].sort((a, b) => rank(b.comment_id).localeCompare(rank(a.comment_id)))[0]!;
     rare.text += " brighter lantern";
     const sample = { mode: "all" as const, corpus_count: retrieved, sampled_count: retrieved, comments };
     const common = { provider: "youtube" as const, retrieved_at: retrievedAt, access_status: "api_visible_complete" as const, limitations: [] };
