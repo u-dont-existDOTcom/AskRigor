@@ -1,5 +1,52 @@
 ## The Atlas and cards
 
+<a id="crisis-help"></a>
+
+**25 December 2026 · Every Atlas page has a crisis help line (owner answer 576a).**
+
+The owner chose the same quiet help box below the main content and above the footer
+on every Atlas page, including errors, with “Crisis help” last in the header
+navigation. The link jumps to the box and moves focus to it; the box links to
+IASP's helpline page in the same tab without a referrer. No country or number is
+named. Owner answer 577 (3a, 25 December 2026) changes only the link text to
+"look for a helpline in your country": the linked page cannot promise a free
+helpline everywhere. The address, link settings and the rest of the box stay.
+
+Why: help must be reachable even if a finding is not marked as being about suicide
+or self-harm. It must also be reachable from lists, the map and changes pages,
+which can mention a finding without being about it.
+Not chosen: a tick on a finding, a declared topic field, or matching words in
+the text. Those approaches can silently omit help, including when the content
+or its language changes.
+
+<a id="dossier-youtube-use"></a>
+
+**23 December 2026 · Check declared YouTube use before saving a dossier.**
+
+The owner chose to require this step before releasing the dossier changes.
+The AI declares what each conclusion used, however obtained. A signed result
+showing material makes a declaration due even when it led only to a paper.
+Using the independently read paper alone permits “none”. Any declared use
+refuses the dossier, including a conclusion about what remains unknown.
+The evidence rules still apply. Keep the spelling screen and signed comment
+holds alongside this check. No word list decides what a paraphrase means.
+
+<a id="owner-dossier-publication"></a>
+
+**20 December 2026 · When the owner asks to save research to the Atlas, publish the full deidentified dossier with the findings.**
+
+The owner clarified that “save it to the Atlas” includes the supporting
+research. This also applies to an explicit request after a private save. The
+owner has already reviewed the answer. Carry that decision through for the
+exact matching version and verify both the findings and the dossier on the
+public pages. Leave open leads as leads.
+
+The owner can publish only their own dossier through this path. Keep the
+general notice unchanged. A background save or a reviewer login on its own
+never authorizes publication. Retain the checks for personal details, claims
+about named living people, group sizes and conflicts. Report a hold and its
+reason. A private save receipt cannot confirm that a public page exists.
+
 <a id="dossier-privacy-recheck"></a>
 
 **20 December 2026 · A verified false privacy alarm can be checked again.**
@@ -108,3 +155,10 @@ Not done: keeping a page's text; looking any other line up in a page (source lin
 **Cards that fail on a technicality are kept privately for review, never published; rescuing one means rereading the paper and sending a corrected card through the final check.**\
 Why: the owner, 4 Nov: "so we don't lose findings on technicalities".\
 Decided: 4 Nov 2026 (owner answer 242a).
+
+
+<a id="reviewer-checked-claim-source"></a>
+
+**A reviewer may name sources that confirm an exact sentence that the Atlas's reading still marks unverified.**\
+Why: the reading only sees the evidence kept with the finding; a declaration or a register may confirm a sentence without being in that evidence. Only the main reviewer records one to four sources, confirming every claim in the sentence and never an accusation of wrongdoing. The records do not change the verdict, reading, digest, removal, noindex, hidden topic or exclusion of a person's sentence from lookup. The note is limited to the seven main text fields; a repeat outside them voids it.\
+Not done: auto-checking the source, new verdict kind, or treating a source recorded by reviewers as the same as a source supported by the stored reading. A removal anywhere or a stored dispute about a person ends the record; erasure deletes both tables' rows and prevents new ones. · Decided: 25 Dec 2026 (owner 578b and W60 GO).

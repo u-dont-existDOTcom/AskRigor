@@ -62,7 +62,7 @@ const ANSWER_READING_RULES: Readonly<Record<AnswerReading, CheckRule>> = {
   inaccessible: rule`not read, no access to it`,
   route_error: rule`not read, it could not be fetched`,
   atlas_checked: rule`from a checked Atlas finding`,
-  other_tool: rule`read through another tool, unseen by AskRigor`
+  other_tool: rule`read through another tool, not audited, unseen by AskRigor`
 };
 export const ANSWER_READING_LABELS: Readonly<Record<AnswerReading, string>> = Object.freeze(Object.fromEntries(
   ANSWER_READINGS.map((reading) => [reading, ANSWER_READING_RULES[reading].text])) as Record<AnswerReading, string>);
@@ -126,7 +126,8 @@ export function verifiedAnswerReading(
 
 /** A reading's words, as a rule nested in a step. */
 export function answerReadingRule(reading: AnswerReading): CheckRule {
-  return ANSWER_READING_RULES[reading];
+  const words = ANSWER_READING_RULES[reading];
+  return bracketWords(reading) === words.text ? words : rule`${words}, not audited`;
 }
 
 /**
@@ -394,6 +395,7 @@ export const SOURCE_RESULT_WHEN = {
   doi: "If the answer cites this study from this DOI record alone",
   partial: "If the answer cites this study with only part of its text read",
   trialSearch: "If the answer cites a trial from this search alone",
+  trialRecord: "If the answer cites this trial from its fetched registration",
   threadSearch: "If the answer cites a thread from this search alone",
   thread: "If the answer cites this thread",
   videoSearch: "If the answer cites a video from this search alone",
@@ -485,7 +487,9 @@ export function ownReadingRank(reading: OwnReading): number {
 /** Each own-account reading's words, as the question gave them, with "examined, not audited" where the AI adds it. */
 export const OWN_READING_LABELS: Readonly<Record<OwnReading, string>> = Object.freeze(Object.fromEntries(OWN_READINGS
   .map((reading) => [reading, OWN_READING_DEPTH[reading].examined
-    ? `${OWN_READING_DEPTH[reading].words}, ${BRACKET_ANALYSIS_WORDS.examined}` : OWN_READING_DEPTH[reading].words])) as
+    ? `${OWN_READING_DEPTH[reading].words}, ${BRACKET_ANALYSIS_WORDS.examined}`
+    : OWN_READING_DEPTH[reading].read
+      ? `${OWN_READING_DEPTH[reading].words}, ${BRACKET_ANALYSIS_WORDS.not_audited}` : OWN_READING_DEPTH[reading].words])) as
   Record<OwnReading, string>);
 export const OWN_READING_LIST = OWN_READINGS.map((name) => `${name} (${OWN_READING_LABELS[name]})`).join(", ");
 export const OWN_READING_PLAN = "Before the first final check, give later_inputs.source_reading an entry " +
@@ -508,7 +512,8 @@ export function isOwnReading(value: unknown): value is OwnReading {
  * first build: a comment search and a single page were worded "its comments read", more than was read).
  */
 export const VIDEO_READINGS = ["video_record", "video_comments", "video_some_comments", "video_read",
-  "video_read_and_comments", "video_read_and_some_comments"] as const;
+  "video_read_and_comments", "video_read_and_some_comments", "video_moment",
+  "video_moment_and_comments", "video_moment_and_some_comments"] as const;
 export type VideoReading = typeof VIDEO_READINGS[number];
 export const VIDEO_READING_LABELS: Readonly<Record<VideoReading, string>> = Object.freeze({
   video_record: "only its title and description read",
@@ -516,7 +521,10 @@ export const VIDEO_READING_LABELS: Readonly<Record<VideoReading, string>> = Obje
   video_some_comments: "some of its comments read",
   video_read: "the video read by Gemini",
   video_read_and_comments: "the video read by Gemini and its comments read",
-  video_read_and_some_comments: "the video read by Gemini and some of its comments read"
+  video_read_and_some_comments: "the video read by Gemini and some of its comments read",
+  video_moment: "part of the video read by Gemini",
+  video_moment_and_comments: "part of the video read by Gemini and its comments read",
+  video_moment_and_some_comments: "part of the video read by Gemini and some of its comments read"
 });
 /** A comment result's video reading: every comment it retrieved reached the AI, or only some of them. */
 export function commentsReading(all: boolean): VideoReading {
@@ -545,7 +553,8 @@ export function otherToolRead(depth: string | undefined, acceptedFull = false): 
  */
 export function sourceReadingRule(reading: AnswerReading, toolRead?: AnswerReading, shown = true): CheckRule {
   if (reading !== "other_tool") {
-    return shown ? ANSWER_READING_RULES[reading] : rule`${ANSWER_READING_RULES[reading]}, unseen by AskRigor`;
+    const words = answerReadingRule(reading);
+    return shown ? words : rule`${words}, unseen by AskRigor`;
   }
   if (toolRead === undefined) return ANSWER_READING_RULES.other_tool;
   return OTHER_TOOL_RULES[toolRead] ?? ANSWER_READING_RULES.other_tool;
@@ -603,6 +612,8 @@ function videoReading(receipts: readonly ReadingReceipt[], video?: string): Vide
     (kind === "youtube_community_audit" && communityCommentsShown(claims, video)));
   const all = scoped.some(allComments);
   if (read) return comments ? all ? "video_read_and_comments" : "video_read_and_some_comments" : "video_read";
+  const moment = scoped.some(({ kind, claims }) => kind === "youtube_video_claims" && claims.mode === "moment");
+  if (moment) return comments ? all ? "video_moment_and_comments" : "video_moment_and_some_comments" : "video_moment";
   if (comments) return commentsReading(all);
   if (scoped.some(({ kind }) => kind === "youtube_video_metadata")) return "video_record";
   return scoped.some(({ kind }) => VIDEO_DISCOVERY_KINDS.has(kind)) ? "found_in_search" : undefined;
@@ -643,9 +654,7 @@ export function bracketWords(reading: AnswerReading | VideoReading): string {
 
 /** An own-account reading's bracket words: its words, "not audited" when it read some, and whose account it is. */
 export function ownBracketWords(reading: OwnReading): string {
-  const { read, examined } = OWN_READING_DEPTH[reading];
-  return `${OWN_READING_LABELS[reading]}${!examined && read ? `, ${BRACKET_ANALYSIS_WORDS.not_audited}` : ""}, ` +
-    OWN_ACCOUNT_WORDS;
+  return `${OWN_READING_LABELS[reading]}, ${OWN_ACCOUNT_WORDS}`;
 }
 
 /**
@@ -742,7 +751,7 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
     ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
       `say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
       `{source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ` +
-      `${OWN_READINGS.join(", ")}.`])
+      `${OWN_READING_LIST}.`])
   ].join(" ") + ` ${BRACKET_FORM}`;
 }
 

@@ -36,9 +36,9 @@ describe("canonical protocol loader", () => {
       protocol: "hrp" as const,
       expected: {
         name: "HRP",
-        version: "20.6.57",
-        revisionDate: "2026-12-17",
-        sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
+        version: "20.6.59",
+        revisionDate: "2026-12-25",
+        sha256: "3398cba39ef7b7e13766bbc195a8e1337a3d0e16f6d77bf41a9f6a0118cd53a5"
       }
     },
     {

@@ -208,6 +208,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
     expect(result).toMatchObject({ status: "possibly_useful_lead",
       access_boundary: "Give at least one paper identifier: doi, pmcid or pmid." });
     expect(result.research_receipt).toBeUndefined();
+    expect(result).not.toHaveProperty("full_text_guidance");
   });
 
   // 5 Nov 2026: the result that finishes the reading names its words for the answer and source_reading, before the

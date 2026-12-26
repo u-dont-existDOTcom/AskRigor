@@ -30,13 +30,12 @@ function session(identity = binding, at = now) {
   return { token, sign };
 }
 
-function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000) {
-  return finalizeGeminiResearch({
-    answer_draft: draft, run, receipts, key_sources: [{ id: `PMID:${pmid}`, url, depth: "abstract", quote }], sections: [], ...input,
-  }, binding, at, true);
-}
-
-describe("Gemini's two read-only final checks", () => {
+describe.each([false, true])("Gemini's two read-only final checks (relevant instructions: %s)", (relevantInstructions) => {
+  function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000) {
+    return finalizeGeminiResearch({
+      answer_draft: draft, run, receipts, key_sources: [{ id: `PMID:${pmid}`, url, depth: "abstract", quote }], sections: [], ...input,
+    }, binding, at, relevantInstructions);
+  }
   it("credits metadata only for community audit videos whose metadata was returned", () => {
     const available = "A1B2C3D4E5F";
     const unavailable = "G1H2I3J4K5L";
@@ -250,6 +249,20 @@ describe("Gemini's two read-only final checks", () => {
       ranges: [[part!.byte_start, part!.byte_end_exclusive]] } }, 10);
     const result = await check(run.token, [run.sign("fetch_pubmed_record", abstract), receipt],
       { sections: ["Multiplicity,UnknownCheck", part!.section, "@safe", "@counts", "@ai", "@validation"] });
+    if (!relevantInstructions) {
+      // Legacy accepts canonical section names, not named rules or selection declarations.
+      expect(result.structuredContent).toMatchObject({ notes: {
+        unknown_sections: ["Multiplicity,UnknownCheck", "@safe", "@counts", "@ai", "@validation"],
+        sections: expect.arrayContaining([
+          { protocol: "hrp", section: part!.section, status: "missing" },
+          { protocol: "hrp", section: "Purpose", status: "missing" },
+        ]),
+      } });
+      expect(result.structuredContent?.notes).not.toMatchObject({ sections: expect.arrayContaining([
+        expect.objectContaining({ section: "Multiplicity" }),
+      ]) });
+      return;
+    }
     expect(result.structuredContent).toMatchObject({ notes: { unknown_sections: ["UnknownCheck"], sections: expect.arrayContaining([
       { protocol: "hrp", section: "Multiplicity", status: "served" },
       { protocol: "hrp", section: part!.section, status: "missing" },
@@ -283,7 +296,7 @@ describe("Gemini's two read-only final checks", () => {
     for (const [tokens, status] of [[[first, old], "missing"], [[first, late], "served_late"], [[first, early], "served"]] as const) {
       expect((await check(run.token, [pubmed, search, ...tokens], options)).structuredContent).toMatchObject({ status: "passed", notes: {
         sections: expect.arrayContaining([{ protocol: "hrp", section: required.name, status },
-          { protocol: "hrp", section: "NotFlatMerge", status: "missing" }]),
+          { protocol: "hrp", section: relevantInstructions ? "NotFlatMerge" : "Purpose", status: "missing" }]),
         unknown_sections: ["UnknownModule"], module_steps: [{ step: "youtube_community", status: "discovery_only" }],
       } });
     }

@@ -220,6 +220,9 @@ GRANT EXECUTE ON FUNCTION living_evidence.withdraw_pending_research_contribution
 GRANT EXECUTE ON FUNCTION living_evidence.append_research_dossier_version(
   text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz
 ) TO askrigor_research_access;
+GRANT EXECUTE ON FUNCTION living_evidence.dossier_reader(text, jsonb) TO askrigor_research_access;
+GRANT EXECUTE ON FUNCTION living_evidence.dossier_privacy_history(text, text, text, jsonb)
+  TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.latest_research_dossier_version(text, text)
   TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.read_research_dossier_version(text, uuid)
@@ -229,6 +232,12 @@ GRANT EXECUTE ON FUNCTION living_evidence.read_research_dossier_version(text, uu
 -- one topic at a time, and the shown copies that are its conflict check's candidates, a page at a time.
 GRANT EXECUTE ON FUNCTION living_evidence.publish_research_dossier_version(
   text, uuid, jsonb, text[], text, text[], timestamptz
+) TO askrigor_research_access;
+-- Operator-designated owner accounts only. No table access or right to designate an account.
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_own_research_dossier(text, text, integer)
+  TO askrigor_research_access;
+GRANT EXECUTE ON FUNCTION living_evidence.publish_own_research_dossier(
+  text, uuid, jsonb, text[], text, text[], timestamptz, text
 ) TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.research_dossier_conflict_candidates(text, uuid, text, integer, integer)
   TO askrigor_research_access;

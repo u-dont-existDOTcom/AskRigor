@@ -1,5 +1,31 @@
 ## Spending and models
 
+<a id="retired-planner-reviewer-account-counters"></a>
+
+**Remove daily call limits per account for the planner and reviewer.**
+The shared spending limits still apply, including the reservation for a request already in progress.
+The planner also reserves funds for plan additions. Both services read older state files and keep
+the day's spend, discarding account counters before validation. For one release, new writes retain
+an empty `account_calls: {}` field solely for rollback to the previous strict schema.
+Provider limits and subscription allowances remain in effect. The owner, 8 December 2026, 19:46 UTC:
+"sometimes my limit was used up which it should be fixed now with one of the prs that fixed that limit and moved the reviewer to local cli".
+Both paid calls serve only the owner's development accounts today; the per-account limit must be decided again
+before either serves any other account.
+
+<a id="own-ai-planner-dev"></a>
+
+**Keep the comparison and make the developer setting reversible.**
+The comparison approved on 10 December 2026 (owner answer 494a) still needs the paid planner.
+In `off` (the default, including unset, misspelt or unknown values), the configured paid planner, meaning judge,
+reviewer and second reader can run for development accounts where enabled. The fallback is not zero-spend.
+In `trial`, a development
+account can compare the paid plan and the caller's plan inside its own timed window. Optional
+paid additions stay confined to the authorized trial arm (497b). In `dev`, the caller makes
+the plan without a paid planning fallback. Expired or stale trial windows cannot enable additions.
+The caller conducts the three final AI readings on development accounts outside Gemini.
+The server's evidence checks and dossier privacy checks remain in place. Only the server's
+planner produces a first look. A development account in `dev` must continue from the caller's plan.
+
 <a id="own-ai-planner-trial"></a>
 
 **Compare the paid planner with the person's ChatGPT using AskRigor's planning rules.**\
@@ -28,9 +54,17 @@ Not done: until the runner has GPT as a provider, its runs use Claude. · Decide
 
 <a id="approved-paid-calls"></a>
 
-**AskRigor spends nothing on paid model calls of its own, except uses the owner approves one by one: today the meaning judge, the planning call (with, in the planner comparison's third way, its additions to the plan a person's own AI made) and the review of a draft on the owner's monthly Claude API credit, whose daily caps together stay within USD 7 a day, and Gemini for videos under AskRigor's own monthly cap.**\
+**AskRigor spends nothing on paid model calls of its own, except uses the owner approves one by one: today the meaning judge, the planning call (with, in the planner comparison's third way, its additions to the plan a person's own AI made), the two small readings of a research dossier, and the review of a draft on the owner's monthly Claude API credit, whose daily caps together stay within USD 7 a day, and Gemini for videos under AskRigor's own monthly cap.**\
 Why: every cost is the owner's call, made in advance with a ceiling, and paid users' own model use, once payments exist, is theirs to pay.\
-Not done: paid paths a coding worker proposes on its own; spending beyond the credit. · Decided: by 1 Sep 2026 (spending policy); Gemini, 27 Sep; paid users, 29 Oct; 2 Nov (owner answer 221, USD 3 a day); the planning call, 13 Nov (298b); the review and the ceiling raised to USD 7 a day, 13 Nov (301a); the planner's additions, counted against the planning call's caps, 10 Dec (497b).
+Not done: paid paths a coding worker proposes on its own; spending beyond the credit. · Decided: by 1 Sep 2026 (spending policy); Gemini, 27 Sep; paid users, 29 Oct; 2 Nov (owner answer 221, USD 3 a day); the planning call, 13 Nov (298b); the review and the ceiling raised to USD 7 a day, 13 Nov (301a); the planner's additions, counted against the planning call's caps, 10 Dec (497b); the dossier's readings without the planning call, counted against its daily cap, 24 Dec (563a).
+
+<a id="dossier-readings-alone"></a>
+
+**The privacy reading and conflict comparison can run without the planning call. With a paired reader, only the designated owner can publish their own dossier, after their reader passes it and they explicitly approve that exact version.**\
+Why: on 23 December 2026 the owner switched off the planning call and draft review ("No need to pay just use my actual ai plan(s)"). That also stopped the privacy reading required to store a dossier. For accounts without a paired reader, both readings can now use the smallest Claude model under the planner’s daily cap independently of planning. A privacy reading costs at most about 0.7 US cents. Each comparison call reserves 2 US cents. Many matching dossiers can require more than one call.
+
+Pairing identifies a connection. AskRigor cannot verify which AI read the text or whether it did. The owner accepts that limit for their own work. The fixed checks run again before publication. The page says “The author's own reader checked it for personal details.” With no matching public dossiers there is nothing to compare. Otherwise the copy stays private as `conflict_check_pending`. AskRigor pays for neither reading on this route.\
+Not done: automatic publication through the paired reader, publication for another account, carrying a decision to a changed version, saving an unread dossier, or using a paid comparison as a fallback. · Decided: 24 Dec 2026 (owner answer 563a on independent readings and the owner’s subsequent public-copy decision on #786). Status: independent paid readings built 23 Dec 2026 and released with "save my dossier" (#778). Paired reader and owner publication rule built 24 Dec 2026, off by default, awaiting review.
 
 <a id="subscription-model-work"></a>
 

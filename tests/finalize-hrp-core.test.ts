@@ -242,7 +242,7 @@ const registered = (result: Result) => result.structuredContent as unknown as Re
 const tasks = [{ task: "Read the rinse trial in full", kind: "full_text", could_change: "conclusion", sources: 1 },
   { task: "Search trials of the rinse", kind: "study_search", could_change: "conclusion", sources: 2 }];
 const planner = (lane: string, before?: () => Promise<unknown>): ResearchPlanner => ({ enabled: true, dailyCapUsd: 3,
-  accountDailyCalls: 10, lane: async () => undefined, plan: async () => {
+  lane: async () => undefined, plan: async () => {
     await before?.();
     return { planning: { status: "planned", plan: researchPlanOf({ about: "A rinse made from walnut leaves.", steering_choice: "none",
       lane, tasks: lane === "light" ? tasks.slice(0, 1) : lane === "aside" ? [] : tasks, person_said_go_on: true }, 1, "sk-none", true)! },

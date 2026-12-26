@@ -72,8 +72,14 @@ const digestOf = (text: string) => {
   // The test's sentence goes with the space after it, as a finding's status gives it (atlas/pages.ts, quickAnswerWords).
   let reduced = text.replaceAll(`${REACH_TEST_SENTENCE} `, "").replaceAll(REACH_TEST_SENTENCE, "");
   for (const sentence of REACH_HOME_SENTENCES) reduced = reduced.replaceAll(sentence, "[routes]");
-  // The footer's support link now reads "Support AskRigor", where main's read "Support": the only other change.
+  // The footer's support link now reads "Support AskRigor", where main's read "Support".
   reduced = reduced.replaceAll(">Support AskRigor</a>", ">Support</a>");
+  // Owner answer 576a adds exactly these two lines to the shared layout, not to the findings.
+  reduced = reduced.replace('<li><a href="#help">Crisis help</a></li>\n', "");
+  reduced = reduced.replace('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+    '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
+    'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>\n', "");
   return createHash("sha256").update(reduced).digest("hex");
 };
 
