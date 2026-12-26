@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS atlas_research_request_spent (
 CREATE TABLE IF NOT EXISTS atlas_research_request_offers (
   actor_key text NOT NULL CHECK (actor_key ~ '^[0-9a-f]{64}$'),
   title_key text NOT NULL CHECK (title_key ~ '^[0-9a-f]{64}$'),
+  proposal_key text NOT NULL CHECK (proposal_key ~ '^[0-9a-f]{64}$'),
   offered_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (actor_key,title_key)
 );
@@ -140,11 +141,12 @@ BEGIN
   END IF;
   IF operation='offer' THEN
     IF coalesce(value->>'titleKey','') !~ '^[0-9a-f]{64}$'
+       OR coalesce(value->>'proposalKey','') !~ '^[0-9a-f]{64}$'
        OR EXISTS (SELECT 1 FROM atlas_research_requests WHERE title_key=value->>'titleKey')
        OR EXISTS (SELECT 1 FROM atlas_participants WHERE participant_key=actor AND stopped_at IS NOT NULL)
        OR (SELECT count(*) FROM atlas_research_request_offers WHERE actor_key=actor AND offered_at >= now()-interval '24 hours')>=5
        THEN RETURN '{"ok":false}'::jsonb; END IF;
-    INSERT INTO atlas_research_request_offers(actor_key,title_key) VALUES(actor,value->>'titleKey') ON CONFLICT DO NOTHING;
+    INSERT INTO atlas_research_request_offers(actor_key,title_key,proposal_key) VALUES(actor,value->>'titleKey',value->>'proposalKey') ON CONFLICT DO NOTHING;
     RETURN jsonb_build_object('ok',FOUND);
   END IF;
   IF operation='submit' THEN
@@ -153,7 +155,7 @@ BEGIN
        OR coalesce(value->>'titleKey','') !~ '^[0-9a-f]{64}$'
        OR coalesce(jsonb_typeof(value->'proposal'),'') <> 'object'
        OR value->'proposal' ? 'legacy'
-       OR NOT EXISTS (SELECT 1 FROM atlas_research_request_offers WHERE actor_key=actor AND title_key=value->>'titleKey')
+       OR NOT EXISTS (SELECT 1 FROM atlas_research_request_offers WHERE actor_key=actor AND title_key=value->>'titleKey' AND proposal_key=value->>'proposalKey')
        OR coalesce(value->'proposal'->>'category','') NOT IN ('clinical','neuroscience','nutrition','basic','public_health','methods','other')
        OR coalesce(char_length(value->'proposal'->>'question'),0) NOT BETWEEN 1 AND 250
        THEN RETURN '{"ok":false}'::jsonb; END IF;

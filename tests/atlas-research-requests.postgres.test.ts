@@ -48,15 +48,16 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       const approve = async(item:{kind:string,id:string,token:string}) =>
         (await client.query("SELECT approve_atlas_research_request($1,$2,$3) AS v",[item.kind,item.id,item.token])).rows[0].v;
       const a="a".repeat(64), b="b".repeat(64), c="c".repeat(64);
-      const value={titleKey:"d".repeat(64),receipt:"e".repeat(64),proposal:{question:"Synthetic question?",category:"methods",importance:"Test"}};
+      const value={titleKey:"d".repeat(64),receipt:"e".repeat(64),proposalKey:"f".repeat(64),proposal:{question:"Synthetic question?",category:"methods",importance:"Test"}};
       expect((await read(null,null)).map((r:{id:string})=>r.id)).toContain("RR-0001");
       expect(await write(a,"submit",null,value)).toEqual({ok:false});
-      expect(await write(a,"offer",null,{titleKey:value.titleKey})).toEqual({ok:true});
-      expect(await write(a,"offer",null,{titleKey:value.titleKey})).toEqual({ok:false});
+      expect(await write(a,"offer",null,{titleKey:value.titleKey,proposalKey:value.proposalKey})).toEqual({ok:true});
+      expect(await write(a,"offer",null,{titleKey:value.titleKey,proposalKey:value.proposalKey})).toEqual({ok:false});
+      expect(await write(a,"submit",null,{...value,proposalKey:"0".repeat(64)})).toEqual({ok:false});
       const first=await write(a,"submit",null,value); expect(first).toMatchObject({ok:true,duplicate:false});
       const id=first.id;
       expect(await write(a,"submit",null,value)).toMatchObject({id,duplicate:true});
-      expect(await write(b,"offer",null,{titleKey:value.titleKey})).toEqual({ok:false});
+      expect(await write(b,"offer",null,{titleKey:value.titleKey,proposalKey:value.proposalKey})).toEqual({ok:false});
       expect(await read(null,id)).toEqual([]);
       expect(await read(b,id)).toEqual([]);
       expect((await read(a,id))[0]).toMatchObject({reviewed:false,owned:true});
@@ -99,12 +100,12 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       // Five distinct proposals can be offered per day; withdrawal does not reset it.
       for(let i=0;i<5;i++) {
         const titleKey=String(i).repeat(64);
-        expect(await write(c,"offer",null,{titleKey})).toEqual({ok:true});
+        expect(await write(c,"offer",null,{titleKey,proposalKey:value.proposalKey})).toEqual({ok:true});
         const made=await write(c,"submit",null,{...value,titleKey,receipt:String(i+5).repeat(64)});
         expect(made.ok).toBe(true);
         expect(await write(c,"withdraw",made.id)).toEqual({ok:true});
       }
-      expect(await write(c,"offer",null,{titleKey:"f".repeat(64)})).toEqual({ok:false});
+      expect(await write(c,"offer",null,{titleKey:"f".repeat(64),proposalKey:value.proposalKey})).toEqual({ok:false});
       await client.query("SELECT moderate_atlas_research_request('RR-0001',null)");
       await repo.migrate();
       expect(await read(null,"RR-0001")).toEqual([]);

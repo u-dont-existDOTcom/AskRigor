@@ -1,3 +1,5 @@
+import { atlasResearchRequestDoorFromEnv, reserveResearchRequestOffer, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { requestAccountLaterInputs, splitResearchRequest } from "./atlas/research-request-contract.js";
 import { registryBylineGuidance } from "./reading-summary.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
@@ -1161,6 +1163,7 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  atlasResearchRequests?: AtlasResearchRequestDoor | null;
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
   relevantInstructions?: boolean;
   leanCatalog?: boolean;
@@ -1395,6 +1398,7 @@ function defineResearchOperations(
     : options.sharedAnswers !== undefined ? options.sharedAnswers ?? undefined : sharedAnswersFromEnv();
   // Owner answer 229a: people's reports to the Atlas, the MCP connector's like sharing.
   const atlasReports = options.mcpSurface === "/mcp/gemini" ? undefined : atlasReportDoorFromEnv();
+  const atlasResearchRequests = options.atlasResearchRequests ?? undefined;
   registrar.registerTool(
     "get_protocol_manifest",
     {
@@ -2725,6 +2729,7 @@ function defineResearchOperations(
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
+      ...(atlasResearchRequests === undefined ? {} : { atlasResearchRequests }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => ({})) } }),
@@ -3277,8 +3282,10 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
-        : { ordinary: rawInput, envelope: undefined };
+      const requestSplit = researcher !== undefined && atlasResearchRequests?.enabled &&
+          !isActionCall(extra) ? splitResearchRequest(rawInput) : { ordinary: rawInput };
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(requestSplit.ordinary)
+        : { ordinary: requestSplit.ordinary, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3378,6 +3385,7 @@ function defineResearchOperations(
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
+        ...("candidate" in requestSplit ? { researchRequest: requestSplit.candidate } : {}),
         ...(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled !== true
           ? { legacyMalformedInput: true } : {}),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
@@ -4093,6 +4101,14 @@ function defineResearchOperations(
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+      if (result.research_request_offer && atlasResearchRequests && result.finalization_receipt) {
+        const auth = authorizedSubject(extra, undefined);
+        if ("error" in auth || !await reserveResearchRequestOffer(atlasResearchRequests, auth.subject, result.research_request_offer.proposal)) {
+          delete result.research_request_offer;
+        }
+      }
+      const proposalSummary = summary + (result.research_request_offer ? "\n" + result.research_request_offer.instructions : "") +
+        (result.research_request_problems?.length ? "\nResearch request not eligible: " + result.research_request_problems.join(" ") : "");
       // W45: the same rule in the structured content, for an app that hands its model only that.
       const structured = plainGuidance || saveGuidance !== undefined ? {
         ...result as unknown as Record<string, unknown>,
@@ -4129,12 +4145,12 @@ function defineResearchOperations(
           const withPanel = { ...structured, evidence_explorer: evidenceExplorerPanel(evidence) };
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
-              summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return withSourceFit(successfulToolResult(summary, withPanel));
+              proposalSummary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
+            return withSourceFit(successfulToolResult(proposalSummary, withPanel));
           }
         }
       }
-      return withSourceFit(successfulToolResult(summary, structured));
+      return withSourceFit(successfulToolResult(proposalSummary, structured));
     }
   );
 
@@ -6182,6 +6198,9 @@ function withGeminiFullProtocol(execute: ResearchOperationHandler, options: Regi
 function collectResearchOperations(
   options: RegisterToolsOptions = {},
 ): readonly RegisteredResearchOperation[] {
+  if (options.atlasResearchRequests === undefined) {
+    options = { ...options, atlasResearchRequests: options.mcpSurface === "/mcp/gemini" ? null : atlasResearchRequestDoorFromEnv() ?? null };
+  }
   const operations: RegisteredResearchOperation[] = [];
   const registrar = {
     registerTool(
@@ -6223,7 +6242,18 @@ function collectResearchOperations(
           ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
         })
         : undefined;
-      const accountInputs: ResearchOperationHandler = ownAiInputs === undefined ? evolving.execute : (input, extra) => {
+      const requestInputs = name === "manage_research_access" && options.atlasResearchRequests &&
+        (options.atlasResearchRequests.enabled || options.atlasResearchRequests.readOnly)
+        ? withLaterInputs(name, config.inputSchema, execute, { ...laterInputShape("manage_research_access"), ...requestAccountLaterInputs },
+          { handler: "validates" }) : undefined;
+      const accountInputs: ResearchOperationHandler = (input, extra) => {
+        if (requestInputs && (input.action === "submit_research_request" || input.action === "withdraw_research_request" ||
+            (input.later_inputs && typeof input.later_inputs === "object" &&
+              ("atlasResearchRequest" in input.later_inputs || "researchRequestNumber" in input.later_inputs)))) {
+          if (Object.hasOwn(input,"atlasResearchRequest") || Object.hasOwn(input,"researchRequestNumber")) return evolving.execute(input, extra);
+          return requestInputs.execute(input, extra);
+        }
+        if (!ownAiInputs) return evolving.execute(input, extra);
         const accountKey = input.action === "register_plain_answer"
           ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
         return accountKey !== undefined && ownAiPlannerFor(options, accountKey)
