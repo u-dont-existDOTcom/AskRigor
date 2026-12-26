@@ -144,8 +144,8 @@ describe("AskRigor public site", () => {
       'href="/privacy"', 'href="#chatgpt-permissions"'
     ]) expect(opening).toContain(fragment);
     expect(add.indexOf('href="#chatgpt-permissions"')).toBeLessThan(add.indexOf("<b>Always allow</b>"));
-    expect(add).toContain("Declining can leave you connected; research needs active paid private access.");
-    expect(add).toContain("<b>Once connected, type @AskRigor.</b>");
+    expect(add).toContain("without consent, paid access is needed.");
+    expect(add).toContain("<b>If added, type @AskRigor.</b>");
     expect(add).toContain("AskRigor's owner can approve, publish or withdraw findings.");
     expect(add).toContain("Keeping failed search words requires a separate yes when you accept AskRigor's notice.");
   });
