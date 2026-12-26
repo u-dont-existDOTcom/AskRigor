@@ -31,6 +31,22 @@ const nonPresentation = (tools: unknown) => JSON.parse(JSON.stringify(tools, (ke
   key === "description" || key === "anthropic/maxResultSizeChars" ? undefined : value));
 const resultText = (result: unknown) => JSON.stringify(result);
 
+type WordPair = { old: string; new: string };
+type CatalogReceipt = {
+  todaySha256?: string; oldCandidateSha256?: string; newCandidateSha256?: string;
+  todayVersion: string; oldCandidateVersion: string; newCandidateVersion: string;
+  jsonBytes: { current: number; old: number; new: number };
+};
+async function w134Words() {
+  return JSON.parse(await readFile(new URL(
+    "../docs/superpowers/plans/2026-12-26-w134-old-new-words.json", import.meta.url), "utf8")) as {
+    oldPassage: string; newPassage: string;
+    changes: Record<Exclude<FrozenSurface, "gemini">, { description: WordPair; later_inputs: WordPair }>;
+    catalogs: Record<FrozenSurface | "gemini-off", CatalogReceipt>;
+  };
+}
+const W134_PASSAGE = "For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides.";
+
 describe("W116 reference catalog, not a new runtime contract", () => {
   it.each(FROZEN_FIXTURE_SURFACES)("keeps the original %s bytes and compares only metadata", async surface => {
     const current = await servedToolList(frozenSurfaceServer(surface));
@@ -39,6 +55,15 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     expect(nonPresentation(proposed)).toStrictEqual(nonPresentation(current));
     expect(version(proposed)).not.toBe(version(current));
     expect(await toolListVersionOf(profile(surface))).toBe(version(proposed));
+    const words = await w134Words();
+    const digest = words.catalogs[surface];
+    expect(digestCanonicalJson(current)).toBe(digest.todaySha256);
+    expect(digestCanonicalJson(proposed)).toBe(digest.newCandidateSha256);
+    expect(version(current)).toBe(digest.todayVersion);
+    expect(version(proposed)).toBe(digest.newCandidateVersion);
+    expect(Buffer.byteLength(JSON.stringify({ tools: current }))).toBe(digest.jsonBytes.current);
+    expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBe(digest.jsonBytes.new);
+    expect(words.newPassage).toBe(W134_PASSAGE);
     // Explicitly pin the human comparison to the actual catalog's tool descriptions, including every unchanged tool.
     const table = await readFile(new URL(`../docs/superpowers/plans/w116-tool-reference/${surface}.md`, import.meta.url), "utf8");
     const escape = (text: string) => text.replaceAll("\\", "\\\\").replaceAll("|", "\\|").replaceAll("\n", "<br>");
@@ -73,14 +98,33 @@ describe("W116 reference catalog, not a new runtime contract", () => {
       expect(JSON.stringify(final.inputSchema.properties?.round_token)).toContain("turn's first check");
       expect(JSON.stringify(final.inputSchema.properties?.receipts)).toContain("signed");
       const access = proposed.find(tool => tool.name === "manage_research_access")!;
-      expect(access.description).toContain("clarifying_question");
-      expect(access.description).toContain("steering_choice");
+      const delta = words.changes[surface];
+      const later = access.inputSchema.properties?.later_inputs as { description?: string };
+      expect(access.description).toBe(delta.description.new);
+      expect(access.description).toBe(delta.description.old.replace(words.oldPassage + " ", ""));
+      expect(access.description).not.toContain("clarifying_question");
+      expect(access.description).not.toContain("steering_choice");
+      expect(access.description).not.toContain("menu's question test");
       expect(access.description).toContain("Paid private research is not shared");
+      expect(later.description).toBe(delta.later_inputs.new);
+      expect(later.description).toBe(delta.later_inputs.old.replace(words.oldPassage, W134_PASSAGE));
+      expect(later.description).toContain(W134_PASSAGE);
+      // Reinsert only the old two strings. The full canonical hash must recover the accepted W116 list.
+      const prior = structuredClone(proposed);
+      const priorAccess = prior.find(tool => tool.name === "manage_research_access")!;
+      priorAccess.description = delta.description.old;
+      (priorAccess.inputSchema.properties?.later_inputs as { description?: string }).description = delta.later_inputs.old;
+      expect(digestCanonicalJson(prior)).toBe(digest.oldCandidateSha256);
+      expect(version(prior)).toBe(digest.oldCandidateVersion);
+      expect(Buffer.byteLength(JSON.stringify({ tools: prior }))).toBe(digest.jsonBytes.old);
     } else {
       expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBeLessThan(24700);
       expect(proposed.find(tool => tool.name === "get_protocol_manifest")?.description).toBe("Canonical protocol versions, identities and hashes.");
+      expect(digest.newCandidateSha256).toBe(digest.oldCandidateSha256);
+      expect(proposed.some(tool => tool.name === "manage_research_access")).toBe(false);
     }
     console.info(`W116 catalog ${surface}: ${version(current)} -> ${version(proposed)}, ${Buffer.byteLength(JSON.stringify({tools: current}))} -> ${Buffer.byteLength(JSON.stringify({tools: proposed}))} bytes`);
+    console.info(`W134 digest ${surface}: ${digestCanonicalJson(current)} -> ${digestCanonicalJson(proposed)}`);
   }, 30000);
 
   it("preserves the Gemini catalog without the final check too, and its existing smaller budget", async () => {
@@ -90,6 +134,14 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     expect(proposed.some(tool => tool.name === "finalize_research")).toBe(false);
     expect(proposed.some(tool => Object.hasOwn(tool.inputSchema.properties ?? {}, "run"))).toBe(false);
     expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBeLessThan(24500);
+    const digest = (await w134Words()).catalogs["gemini-off"];
+    expect(version(current)).toBe(digest.todayVersion);
+    expect(version(proposed)).toBe(digest.oldCandidateVersion);
+    expect(version(proposed)).toBe(digest.newCandidateVersion);
+    expect(Buffer.byteLength(JSON.stringify({ tools: current }))).toBe(digest.jsonBytes.current);
+    expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBe(digest.jsonBytes.new);
+    expect(proposed.some(tool => tool.name === "manage_research_access")).toBe(false);
+    console.info(`W134 digest gemini-off: ${digestCanonicalJson(current)} -> ${digestCanonicalJson(proposed)}`);
     console.info(`W116 catalog gemini-off: ${version(current)} -> ${version(proposed)}, ${Buffer.byteLength(JSON.stringify({tools: current}))} -> ${Buffer.byteLength(JSON.stringify({tools: proposed}))} bytes`);
   }, 30000);
 
@@ -221,6 +273,21 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     expect(candidate.content).not.toContainEqual({ type: "text", text: expect.stringContaining(old) });
     expect(await leanPublication(operation, withSuccess, true).withReference({})).toBe(success);
     expect(await leanPublication(operation, withSuccess).withReference({})).toBe(success);
+  });
+
+  it("W134 short error reference teaches the alias only in later_inputs", async () => {
+    const operation = RESEARCH_OPERATIONS.find(op => op.name === "manage_research_access")!;
+    const error = { content: [{ type: "text" as const, text: "Synthetic refused call" }], isError: true };
+    const result = await leanPublication(operation, async () => error, true).withReference({});
+    const words = await w134Words();
+    const full = words.changes.mcp;
+    const reference = result.content.find(item => item.type === "text" && item.text.startsWith("Reference for manage_research_access"));
+    expect(reference?.type).toBe("text");
+    if (reference?.type !== "text") throw new Error("Missing short error reference");
+    expect(reference.text.split("\n")[1]).toBe(full.description.new);
+    expect(reference.text).toContain("later_inputs: " + full.later_inputs.new);
+    expect(reference.text).not.toContain(words.oldPassage);
+    expect(reference.text.split(W134_PASSAGE)).toHaveLength(2);
   });
 
   it("metadata trial never changes runtime refusals or calls save/lesson storage without the user's agreement", async () => {
