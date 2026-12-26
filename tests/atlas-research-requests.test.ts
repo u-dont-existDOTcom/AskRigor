@@ -124,12 +124,13 @@ it("W119 concise non-English answer retains the one proposal offer and exact Eng
   expect(prefs).toContain("Concise answers.");
   expect(prefs).toContain("never what is checked or what has to be said about limits, harms, money and safety.");
   const localQuote="No encontré un estudio que probara la comparación especificada en estas búsquedas.";
-  const result=finalizeResearch({...input,answer_draft:"Es una pregunta de métodos. "+localQuote,
+  const keyName="conciencia de estímulos enmascarados";
+  const result=finalizeResearch({...input,key_name:keyName,answer_draft:"La "+keyName+" es una pregunta de métodos. "+localQuote,
     absence_claims:[{quote:localQuote,state:"support_not_located"}]},
     {...options,researchRequest:{...candidate,absenceQuote:localQuote}});
   expect(result.status).toMatch(/^ready/);
   const offer=result.research_request_offer!;
-  expect(offer).toBeDefined();
+  expect(offer,JSON.stringify(result.research_request_problems)).toBeDefined();
   expect(offer.proposal.question).toBe(candidate.question);
   expect(offer.instructions).toContain("Only at the end of the finished answer, once, ask in the person's language");
   expect(offer.instructions).toContain("This is the only optional closing offer.");
