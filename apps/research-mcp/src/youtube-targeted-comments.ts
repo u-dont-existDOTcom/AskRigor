@@ -186,9 +186,10 @@ export function addTargetedView<T extends {
   }
   // Explicit fallback at the physical envelope limit: the ordinary token and
   // repeated words remain available separately, not an uncopyable truncated token.
-  const fallback = desired.status === "searched_this_step" && input.nextCall !== undefined ? {
-    ...desired, note: desired.note + " The full next call did not fit: send the continuation_token with these same words."
-  } : desired;
+  const fallback = desired.status === "searched_this_step" && input.nextCall !== undefined ?
+    boundTargetedComments({ ...desired,
+      note: desired.note + " The full next call did not fit: send the continuation_token with these same words."
+    }, allowance, candidate => measure({ ...old, targeted_comments: candidate }) - measure(old)) : desired;
   selected = fit(fallback, undefined);
   if (fallback.status === "searched_this_step") {
     for (let n = fallback.matches.length - 1; selected === undefined && n >= 0; n--) {

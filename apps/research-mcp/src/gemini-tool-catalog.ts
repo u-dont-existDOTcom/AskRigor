@@ -157,7 +157,8 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   function compactTools(maximumCharacters: number) {
     return fullTools.map((tool) => ({
       ...tool,
-      description: tool.name === LESSON_TOOL ? LESSON_DESCRIPTION : tool.name === "finalize_research"
+      description: finalCheck && tool.name === "audit_youtube_video_community" ? "Audit video comments."
+        : tool.name === LESSON_TOOL ? LESSON_DESCRIPTION : tool.name === "finalize_research"
         ? tool.description : compactGeminiDescription(tool.description, maximumCharacters)
     }));
   }
@@ -243,6 +244,8 @@ function geminiCompatibleInputSchema(tool: string, inputSchema: unknown, finalCh
     if (productIdentity && field !== undefined && Object.hasOwn(PRODUCT_IDENTITY_DESCRIPTIONS, field)) {
       return PRODUCT_IDENTITY_DESCRIPTIONS[field]!;
     }
+    // Only this tool's slim catalog wording pays for its new words input; the complete bounds and instructions still run.
+    if (finalCheck && tool === "audit_youtube_video_community" && field === "analysis_limit") return "Blind sample limit.";
     if (finalCheck && isGeminiRunTool(tool) && field !== undefined && Object.hasOwn(RUN_FIELD_DESCRIPTIONS, field)) {
       return RUN_FIELD_DESCRIPTIONS[field]!;
     }
