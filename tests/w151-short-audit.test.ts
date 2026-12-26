@@ -5,6 +5,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, expect, it, vi } from "vitest";
 import * as audit from "../apps/research-mcp/src/youtube-video-community-audit.js";
 import { createYoutubeMcpAuditHandleStore, YoutubeAuditHandleUnavailableError } from "../apps/research-mcp/src/youtube-mcp-audit-handle-store.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { config, deps, row, video, words } from "./helpers/w146-review-audit.js";
 
@@ -136,3 +137,42 @@ it("an unavailable short value stops before any audit or provider work and names
     expect(fixture.get_segment).not.toHaveBeenCalled();
   } finally { await caller.close(); await server.close(); }
 });
+
+it("the registered operation binds a short value to the verified subject and repeats exactly the same input checkpoint", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(clock);
+  vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", config.continuation_secret);
+  const { fixture } = fakeAudit();
+  const operation = RESEARCH_OPERATIONS.find(o => o.name === "audit_youtube_video_community")!;
+  const auth = (subject: string) => ({ authInfo: {
+    token: "invented-oauth-token", clientId: "invented-client", scopes: ["research:use"],
+    expiresAt: clock / 1000 + 60, extra: { subject }
+  } });
+  const a = auth("invented-audit-account-a"), b = auth("invented-audit-account-b");
+  const identity = { names: ["lantern"], maker_names: [], other_variant_names: [] };
+  const later_inputs = { comment_search_words: words };
+  const first = await operation.execute({ video_id_or_url: video, product_identity: identity, later_inputs }, a);
+  expect(first.isError).not.toBe(true);
+  const token = first.structuredContent?.continuation_token;
+  expect(token).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
+  const input = { continuation_token: token, product_identity: identity, later_inputs };
+  const calls = vi.mocked(fixture.get_segment).mock.calls.length;
+  for (const stranger of [b, undefined]) {
+    const denied = await operation.execute(input, stranger);
+    expect(denied.isError).toBe(true);
+    expect(denied.structuredContent?.error).toMatchObject({ code: "youtube_video_audit_continuation_unavailable" });
+  }
+  expect(fixture.get_segment).toHaveBeenCalledTimes(calls);
+  const changed = await operation.execute({ ...input, product_identity: { ...identity, names: ["different"] } }, a);
+  expect(changed.isError).toBe(true);
+  expect(fixture.get_segment).toHaveBeenCalledTimes(calls);
+  const repeated = await Promise.all([operation.execute(input, a), operation.execute(input, a)]);
+  const resumeCalls = vi.mocked(audit.auditYoutubeVideoCommunity).mock.calls.slice(-2).map(([i]) => i.continuation_token);
+  expect(resumeCalls[0]).toBe(resumeCalls[1]);
+  expect(resumeCalls[0]!.length).toBeGreaterThan(300);
+  for (const result of repeated) {
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({ records_retrieved_cumulative: 596, next_call: { product_identity: identity, later_inputs } });
+    expect(result.structuredContent?.continuation_token).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
+  }
+  expect(repeated[0]!.structuredContent?.corpus_rolling_sha256).toBe(repeated[1]!.structuredContent?.corpus_rolling_sha256);
+}, 30_000);
