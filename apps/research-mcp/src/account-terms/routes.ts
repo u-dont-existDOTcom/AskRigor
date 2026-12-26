@@ -96,11 +96,11 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
   };
 
   const goBack = async (response: ServerResponse, back: TermsReturn, answer: TermsAnswer, secret: Uint8Array,
-    checkboxChoiceNotSaved = false) => {
+    checkboxChoiceNotSaved = false, learningAvailable = false) => {
     const token = await signTermsAnswer(back, answer, secret, now());
     const kind = "notRecorded" in answer ? "not_recorded" : answer.accepted ? "accepted" : "declined";
     write(response, 200, answerPage({ continueUrl: back.continueUrl, token, state: back.state, kind,
-      checkboxChoiceNotSaved }), ANSWER_POLICY);
+      checkboxChoiceNotSaved, learningAvailable }), ANSWER_POLICY);
   };
 
   const show = async (query: URLSearchParams, response: ServerResponse, settings: AccountTermsSettings,
@@ -109,7 +109,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     const check = await checkTermsVisit(token, single(query, "state"), { ...settings, secret }, now());
     if (check.kind === "malformed") return write(response, 400, expiredPage());
     if (check.kind === "unverified") return await goBack(response, check.back, { notRecorded: "link_not_verified" }, secret);
-    const answer = await recordedNoticeAnswer(access, check.visit.subject);
+    const answer = await recordedNoticeAnswer(access, check.visit.subject, options.learningAvailable?.(check.visit.subject) === true);
     if (typeof answer !== "string") return await goBack(response, check.visit, answer, secret);
     write(response, 200, noticePage({ token: token!, state: check.visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
       learningAvailable: options.learningAvailable?.(check.visit.subject) === true, learningOff: answer === "ask_learning_off" }));
@@ -149,7 +149,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
         changed: true, learningAvailable: options.learningAvailable?.(visit.subject) === true, learningOff: result.learningOff }));
     }
     if (result.kind === "answered_otherwise") return write(response, 409, answeredPage());
-    await goBack(response, visit, result.answer, secret, result.checkboxChoiceNotSaved);
+    await goBack(response, visit, result.answer, secret, result.checkboxChoiceNotSaved, options.learningAvailable?.(visit.subject) === true);
   };
 
   return {

@@ -70,4 +70,11 @@ describe("screening an automatic suggestion for private review", () => {
       expect(screenFollowUpLesson({ ...FOLLOW_UP_EXAMPLE, skip })).toBeUndefined();
     }
   });
+  it("refuses other-language and mixed private sentences, without claiming semantic anonymity", () => {
+    for (const lesson of ["Vérifiez la taille des groupes.", "Check the sample size et les soins.", "Check the private patient in Dakar."]) {
+      expect(screenFollowUpLesson({ ...FOLLOW_UP_EXAMPLE, lesson })).toBeUndefined();
+    }
+    // Grammar and common words cannot establish that a fictional-labelled sentence really was invented.
+    expect(screenFollowUpLesson({ ...FOLLOW_UP_EXAMPLE, example: "A fictional library records loans and returns." })).toBeDefined();
+  });
 });

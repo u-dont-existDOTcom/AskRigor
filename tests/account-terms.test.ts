@@ -95,7 +95,7 @@ async function listen(server: HttpServer): Promise<URL> {
 
 async function start(options: {
   settings?: AccountTermsSettings | undefined; access?: AccountTermsAccess; answers?: TermsPageAnswerStore;
-  rateLimiter?: TokenBucketLimiter; clock?: { now: Date };
+  rateLimiter?: TokenBucketLimiter; clock?: { now: Date }; learning?: boolean;
 } = {}) {
   const clock = options.clock ?? { now: NOW };
   const store = new InMemoryResearchContributorAccessStore();
@@ -111,6 +111,7 @@ async function start(options: {
       answers: options.answers ?? answers,
       rateLimiter: options.rateLimiter ?? createTokenBucketLimiter({ ...PUBLIC_RATE_LIMIT, capacity: 1_000 }),
       now: () => clock.now,
+      learningAvailable: () => options.learning === true,
     }),
   }));
   return { base, store, service, answers, clock };
@@ -183,6 +184,26 @@ function expectExpired(page: { response: Response; body: string }) {
 }
 
 describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
+  it.each([false, true])("only admits a separate unticked choice when eligible (%s)", async learning => {
+    const { base, service, store } = await start({ learning });
+    const token = await actionToken();
+    const page = await visit(base, { session_token: token, state: STATE });
+    expect(page.body.includes('name="conversation_learning"')).toBe(learning);
+    expect(page.body).not.toMatch(/name="conversation_learning"[^>]*checked/u);
+    const answer = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+      decision: "accept", learning_offer: "v2", conversation_learning: "true" });
+    expect((await answerOf(answer.body)).payload).toMatchObject({ accepted: true });
+    const key = service.accountKeyForSubject(PERSON);
+    expect(await service.conversationLearningEnabled(key)).toBe(learning);
+    expect(store.allAccounts()[0]?.conversationLearning).toBe(learning ? true : undefined);
+  });
+  it("accepts free use without ticking learning", async () => {
+    const { base, service } = await start({ learning: true });
+    const token = await actionToken();
+    await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+      decision: "accept", learning_offer: "v2" });
+    expect(await service.conversationLearningEnabled(service.accountKeyForSubject(PERSON))).toBe(false);
+  });
   it("shows the current notice word for word and one unticked failed-search checkbox before the buttons", async () => {
     const { base, store, answers } = await start();
     const token = await actionToken();

@@ -78,7 +78,7 @@ async function start(options: {
   access?: AccountTermsAccess;
   answers?: TermsPageAnswerStore;
   diagnostic?: (record: GeminiSignInDiagnostic) => void;
-  clock?: { now: Date };
+  clock?: { now: Date }; learning?: boolean;
 } = {}) {
   const clock = options.clock ?? { now: NOW };
   const store = new InMemoryResearchContributorAccessStore();
@@ -86,7 +86,7 @@ async function start(options: {
   const service = new ResearchContributorAccessService({
     store, identitySecret: IDENTITY_SECRET, now: () => clock.now.toISOString(), ownerSubjects: new Set([OWNER]),
   });
-  const notice: GeminiNoticeStep = { access: options.access ?? service, answers: options.answers ?? answers };
+  const notice: GeminiNoticeStep = { access: options.access ?? service, answers: options.answers ?? answers, learningAvailable: () => options.learning === true };
   const fixture = await startGeminiFixture({
     notice,
     ...(options.diagnostic === undefined ? {} : { diagnostic: options.diagnostic }),
@@ -174,6 +174,15 @@ async function tokensFor(fixture: GeminiFixture, code: string, verifier: string)
 }
 
 describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answer 419a, 27 Nov 2026)", () => {
+  it.each([false, true])("offers learning only on the eligible notice, initially unticked (%s)", async learning => {
+    const { browser, service } = await start({ learning });
+    const notice = await begin(browser);
+    expect(notice.html.includes('name="conversation_learning"')).toBe(learning);
+    expect(notice.html).not.toMatch(/name="conversation_learning"[^>]*checked/u);
+    const accepted = await answer(browser, notice.html, "accept", { learning_offer: "v2", conversation_learning: "true" });
+    expect(isConsentPage(accepted.html)).toBe(true);
+    expect(await service.conversationLearningEnabled(service.accountKeyForSubject(PERSON))).toBe(learning);
+  });
   it("shows an account without a yes the current notice word for word after the login, before the consent step", async () => {
     const { store, answers, browser } = await start();
     const page = await begin(browser);

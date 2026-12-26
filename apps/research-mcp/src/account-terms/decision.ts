@@ -33,6 +33,8 @@ export type NoticeDecision = "accept" | "decline";
 export const FAILED_SEARCHES_OPT_IN_LABEL = "Help fix AskRigor: keep my failed searches for 30 days";
 export const FAILED_SEARCHES_OPT_IN_DISCLOSURE = "Names in your searches are not taken out.";
 export const KEEP_FAILED_SEARCHES_FIELD = "keep_failed_searches";
+export const FAILED_SEARCHES_CHOICE_NOT_SAVED =
+  "Your checkbox choice for “keep my failed searches” was not saved. You can change it on your Atlas account page.";
 export const NOTICE_PREFERENCES_NOT_SAVED =
   "Your optional choices could not be saved. Check them on your Atlas account page.";
 export const CONVERSATION_LEARNING_LABEL = "Help improve AskRigor using my follow-up questions";
@@ -79,8 +81,9 @@ function answerWithoutAsking(status: SignInNoticeStatus): TermsAnswer | undefine
  * What is recorded for the account behind a verified subject. Ask when needed; every offered learning box starts unticked (owner answer 553a).
  * Preserve an explicit opt-out. If the store fails, return "not recorded". Only reads.
  */
-export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string): Promise<TermsAnswer | "ask" | "ask_learning_off"> {
+export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string, learningAvailable = false): Promise<TermsAnswer | "ask" | "ask_learning_off"> {
   try {
+    if (!learningAvailable) return answerWithoutAsking(await access.signInNoticeStatus(subject)) ?? "ask";
     const { status, account } = await access.readSignInNotice(subject);
     return answerWithoutAsking(status) ?? (account?.conversationLearning === false ? "ask_learning_off" : "ask");
   } catch {

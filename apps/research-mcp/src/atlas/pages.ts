@@ -1748,7 +1748,7 @@ using the form below.</p>${view.researchRequests?html`<p>The same form deletes y
 ${view.researchPrivacy}
 ${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
 <h2 id="conversation-learning">Learning from conversations</h2>
-<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send a short general check, a fictional example and when to skip it. AskRigor screens these sentences using a limited English word list and a private-text check; a private detail can still get through. The totals and lessons have no account link and cannot be removed later by account. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send a short general check, a fictional example and when to skip it. AskRigor screens these sentences using a limited English word list and a private-text check; a private detail can still get through. The totals and lessons have no account link or set expiry and cannot be removed later by account. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
 <form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
 <input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
 <p>Saved choice: <strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong></p>

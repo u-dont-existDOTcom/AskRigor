@@ -157,8 +157,8 @@ export function createGeminiSignInRoutes(
 
   /** The consent step, with what the notice step before it recorded when it came first. */
   const showConsent = (response: ServerResponse, uid: string, sessionUid: string, notice?: ConsentNoticeNote,
-    checkboxChoiceNotSaved = false) => {
-    show(response, 200, consentPage({ uid, formToken: formToken(uid, sessionUid), checkboxChoiceNotSaved,
+    checkboxChoiceNotSaved = false, learningAvailable = false) => {
+    show(response, 200, consentPage({ uid, formToken: formToken(uid, sessionUid), checkboxChoiceNotSaved, learningAvailable,
       ...(notice === undefined ? {} : { notice }) }));
     note("consent", "shown");
   };
@@ -183,7 +183,7 @@ export function createGeminiSignInRoutes(
       const { session } = details;
       if (options.notice === undefined) return showConsent(response, uid, session.uid);
       // Only reads. A store that doesn't answer leads on to the consent step, saying nothing was recorded.
-      const recorded = await recordedNoticeAnswer(options.notice.access, session.accountId);
+      const recorded = await recordedNoticeAnswer(options.notice.access, session.accountId, options.notice.learningAvailable?.(session.accountId) === true);
       if (typeof recorded === "string") {
         show(response, 200, noticeStepPage({ uid, formToken: noticeToken(uid, session.uid),
           noticeVersion: RESEARCH_USE_NOTICE_VERSION, learningAvailable: options.notice.learningAvailable?.(session.accountId) === true, learningOff: recorded === "ask_learning_off" }));
@@ -249,7 +249,7 @@ export function createGeminiSignInRoutes(
     }
     const answered = noticeAnswered(result.answer);
     note("notice", answered.outcome, "notRecorded" in result.answer ? { reason: result.answer.notRecorded } : undefined);
-    showConsent(response, uid, session.uid, answered.note, result.checkboxChoiceNotSaved);
+    showConsent(response, uid, session.uid, answered.note, result.checkboxChoiceNotSaved, step.learningAvailable?.(session.accountId) === true);
   };
 
   /**

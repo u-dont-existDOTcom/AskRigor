@@ -21,6 +21,9 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       await client.query("SET search_path TO living_evidence,pg_catalog");
       const ledger = async () => (await client.query("SELECT migration_id,migration_sha256 FROM schema_migrations ORDER BY migration_id")).rows;
       const complete = await ledger();
+      expect(complete).toHaveLength(68);
+      const applied = async () => (await client.query("SELECT migration_id FROM schema_migrations ORDER BY applied_at")).rows.map(row => row.migration_id);
+      expect((await applied()).slice(-3)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning"]);
       expect(complete.slice(-4).map(r => r.migration_id)).toEqual(["0083_atlas_claim_sources", "0086_atlas_queue_dependencies", "0087_account_preferences", "0088_atlas_research_requests"]);
       // W119: rebuild the exact live 63-migration schema in this disposable database,
       // not a database pretending to be old by deleting just a ledger row.
@@ -40,6 +43,7 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       expect(live).toEqual(complete.filter(r=>liveIds.includes(r.migration_id)));
       await repo.migrate();
       expect(await ledger()).toEqual(complete);
+      expect((await applied()).slice(-3)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning"]);
       console.log("W119 migrations: empty",complete.length,"forward from live",live.length,"to",complete.length,"with original hashes unchanged");
       await client.query("GRANT USAGE ON SCHEMA living_evidence TO askrigor_reader,askrigor_research_access,askrigor_research_review; GRANT SELECT ON ALL TABLES IN SCHEMA living_evidence TO askrigor_reader");
       await repo.migrate();

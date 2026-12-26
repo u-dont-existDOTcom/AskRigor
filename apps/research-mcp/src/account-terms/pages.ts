@@ -10,6 +10,7 @@ import {
   LEARNING_OFFER_FIELD,
   LEARNING_OFFER_VERSION,
   NOTICE_PREFERENCES_NOT_SAVED,
+  FAILED_SEARCHES_CHOICE_NOT_SAVED,
   FAILED_SEARCHES_OPT_IN_DISCLOSURE,
   FAILED_SEARCHES_OPT_IN_LABEL,
   KEEP_FAILED_SEARCHES_FIELD,
@@ -29,8 +30,7 @@ import { ACCOUNT_TERMS_PATH, TERMS_STATE, TERMS_TOKEN_FIELD } from "./tokens.js"
 const STYLE = `body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
 main{max-width:38rem;margin:3rem auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 h1{font-size:1.35rem;margin:0 0 1rem}p{margin:.6rem 0}.links{margin-top:1.25rem}.changed{background:#fff4e5;border-radius:8px;padding:.75rem 1rem}
-.choices{margin-top:1.25rem;border-top:1px solid #9099a4;padding-top:1rem}.choices label,.lead{font-weight:600}
-.choices input{width:1.2rem;height:1.2rem;vertical-align:middle;margin:0 .25rem 0 0}.choices p{margin:.3rem 0 1rem}.after{color:#57606a;margin-top:1.25rem}
+.lead{font-weight:600}.after{color:#57606a;margin-top:1.25rem}
 .buttons{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}button{font:inherit;padding:.6rem 1.2rem;border-radius:8px;border:1px solid #c5ccd6;background:#fff;color:inherit;cursor:pointer}
 button.accept{background:#1a56db;border-color:#1a56db;color:#fff}
 @media (max-width:40rem){main{margin:0;border-radius:0;padding:1.25rem 1rem}}
@@ -152,11 +152,8 @@ ${appSetupIntro}${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
-<div class="choices">
-<p><strong>Optional settings</strong> · You can use AskRigor with both off.</p>
-${learning ? learning + "\n" : ""}<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
+${learning ? "<p><strong>Optional settings</strong> · You can use AskRigor with both off.</p>\n" + learning + "\n" : ""}<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
 <p id="failed-searches-disclosure">${FAILED_SEARCHES_OPT_IN_DISCLOSURE}</p>
-</div>
 <div class="buttons"><button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>
 <button type="submit" name="decision" value="decline">Decline</button></div>
 </form>${input.after === undefined ? "" : `\n<p class="after">${escapeHtml(input.after)}</p>`}`);
@@ -172,13 +169,13 @@ export type AnswerPageKind = "accepted" | "declined" | "not_recorded";
  * sign-in go on with nothing more recorded. A Decline gets no such link, so it can never become a sign-in.
  */
 export function answerPage(input: { continueUrl: URL; token: string; state: string; kind: AnswerPageKind;
-  checkboxChoiceNotSaved?: boolean }): string {
+  checkboxChoiceNotSaved?: boolean; learningAvailable?: boolean }): string {
   const token = checkedToken(input.token);
   const action = wayOnHref(input.continueUrl, input.state);
   const said = input.kind === "not_recorded"
     ? `<p>AskRigor couldn't take an answer this time. ${NOTHING_RECORDED}</p>\n`
     : "";
-  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${NOTICE_PREFERENCES_NOT_SAVED}</p>\n` : "";
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${input.learningAvailable ? NOTICE_PREFERENCES_NOT_SAVED : FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n` : "";
   const wayOn = input.kind === "declined"
     ? ""
     : `<p>If Continue doesn't work, <a href="${action}">go on to your app here</a>` +
