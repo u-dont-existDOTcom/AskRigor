@@ -88,9 +88,12 @@ async function researchTools(options: Partial<RegisterToolsOptions> = {}) {
       coverage: { kind: "historical_route", target: "leaf infusion" },
     }],
   } } }, subject);
-  const finalize = async (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}, subject?: string) => {
+  const finalize = async (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}, subject?: string,
+    proof?: string) => {
     const result = await call("finalize_research", input(overrides, { ai_readings: "caller", ...later }), subject);
     expect(result.structuredContent).toBeDefined();
+    if (proof !== undefined) console.log(`W92 returned text: ${proof}\n` +
+      result.content.filter(block => block.type === "text").map(block => block.text).join("\n") + "\nW92 end returned text");
     return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
   };
   return { access, call, plan, finalize };
@@ -136,6 +139,28 @@ describe("covering the source plan in the final check", () => {
     expect(reminders(await finalize({ receipts, research_target: "Another question entirely" }))).toEqual([]);
     const copied = await finalize({ receipts }, { research_coverage: declaration }, "auth0|other");
     expect(copied.limits).toContain("The search coverage plan could not be matched to this research.");
+  });
+
+  it("shows the historical, regional and specialist gaps in the complete registered-tool answer without another check round", async () => {
+    const { access, finalize } = await researchTools();
+    const account = plainAnswerAccountBinding(SECRET, access.accountKeyForSubject("auth0|planner"));
+    const cases = [
+      { coverage: { kind: "historical_route", target: "leaf infusion" },
+        limit: "The plan still leaves primary books open for leaf infusion." },
+      { coverage: { kind: "regional_product", target: "Synthetic product" },
+        limit: "The plan still leaves official records open for Synthetic product." },
+      { coverage: { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
+        exposure: "Rinse", route: "rinse", duration: "two weeks", outcome: "continued use" },
+        limit: "The plan still leaves the principal community open for Specialist Forum." },
+    ] as const;
+    for (const { coverage, limit } of cases) {
+      const plan = planResearchCoverage([{ coverage }], TARGET, account, SECRET)!;
+      const without = await finalize();
+      expect(without.limits).not.toContain(limit);
+      const returned = await finalize({}, { research_coverage: { plan, results: [] } }, undefined, coverage.kind);
+      expect(returned.limits).toContain(limit);
+      expect(returned.next_steps).toEqual(without.next_steps);
+    }
   });
 
   it("reports open historical and regional sources beside the searches actually declared", () => {
@@ -348,6 +373,9 @@ describe("covering the source plan in the final check", () => {
     await assertFeature(false);
     vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "dev");
     await assertFeature(true);
+    const evidenceReply = await finalize({}, { evidence_match: evidence }, undefined, "claim evidence match");
+    expect(advisoryNotes(evidenceReply)).toContain("evidence_match[0] needs the result's exact words from the draft.");
+    expect(evidenceReply.next_steps).toEqual([]);
     await assertFeature(false, "auth0|other");
     vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "on");
     await assertFeature(false);

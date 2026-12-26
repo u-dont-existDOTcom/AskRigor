@@ -332,14 +332,17 @@ describe("finalize_research product review requirement", () => {
       await server.connect(serverTransport);
       await client.connect(clientTransport);
       const input = packageFor({}, { secret: SECRET });
-      const call = async (request: FinalizeResearchInput) => {
+      const call = async (request: FinalizeResearchInput, proof?: string) => {
         const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...request }) });
         expect(result.isError).not.toBe(true);
+        if (proof !== undefined) console.log(`W92 returned text: ${proof}\n` +
+          (result.content as { type: string; text?: string }[]).filter(block => block.type === "text").map(block => block.text).join("\n") +
+          "\nW92 end returned text");
         return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
       };
-      const withCaveats = async (request: FinalizeResearchInput) => {
+      const withCaveats = async (request: FinalizeResearchInput, proof?: string) => {
         const first = await call(request);
-        return call({ ...request, answer_draft: `${request.answer_draft}\n\n${first.caveats.join(" ")}` });
+        return call({ ...request, answer_draft: `${request.answer_draft}\n\n${first.caveats.join(" ")}` }, proof);
       };
       const missing = await withCaveats(input);
       expect(missing.status).toBe("ready_with_limits");
@@ -353,6 +356,14 @@ describe("finalize_research product review requirement", () => {
       expect(verifyResearchReceipt(supplied.finalization_receipt!, { secret: SECRET })).toMatchObject({
         ok: true, kind: "finalization", claims: { status: "ready_with_limits" }
       });
+      const invalid = { ...ratingsMistakenForWrittenReviews(), receipts: input.receipts, review_reading_targets: [
+        { community: REVIEW_SITE.name, product: REVIEWS.review_corpora![0]!.product,
+          target: 20, shortfall: "The listing held only twelve written reviews." },
+      ] };
+      const review = await withCaveats(invalid, "written-review count and reading target");
+      expect(review.must_report.join(" ")).not.toContain("893");
+      expect(review.limits.join(" ")).toContain("the number reached is unconfirmed");
+      expect(review.next_steps).toEqual([]);
       expect(fetch).toHaveBeenCalled();
     } finally {
       await client.close();
