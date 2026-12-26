@@ -277,7 +277,7 @@ export async function extractAuditablePdf(
       pageTexts.push(text);
     }
     const frontPages = pageTexts.slice(0, 2).join("\n");
-    const conflict = workingPaperConflict(input.doi ?? input.identity?.doi, frontPages);
+    const conflict = workingPaperConflict(input.doi ?? input.identity?.doi, frontPages, pageTexts.join("\n"));
     if (conflict !== undefined) {
       input.onIdentityLimit?.(conflict);
       return undefined;

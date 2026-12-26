@@ -1,6 +1,6 @@
 import { declaredArticleDoi, normalizedHeading, sectionKind } from "./full-text-admission.js";
 import { nberOwnRecord, nberRecordFromDoi } from "./nber-working-paper.js";
-import { ssrnRecordFromDoi, ssrnRecordFromUrl } from "./ssrn-working-paper.js";
+import { hasSequentialSsrnPageCounters, ssrnRecordFromDoi, ssrnRecordFromUrl } from "./ssrn-working-paper.js";
 
 export function ownWorkingPaperRecord(line: string): string | undefined {
   const ssrnUrl = /^(?:Electronic copy available at:\s*)?(https?:\/\/\S+)$/iu.exec(line.trim())?.[1];
@@ -9,16 +9,19 @@ export function ownWorkingPaperRecord(line: string): string | undefined {
   const nber = nberOwnRecord(line);
   return nber === undefined ? undefined : "10.3386/w" + nber;
 }
-export function workingPaperConflict(doi: string | undefined, text: string): string | undefined {
+export function workingPaperConflict(doi: string | undefined, text: string, documentText = text): string | undefined {
   if (doi === undefined || !isWorkingPaperDoi(doi)) return undefined;
+  const ssrn = ssrnRecordFromDoi(doi);
+  const fusedCounters = ssrn !== undefined && hasSequentialSsrnPageCounters(ssrn, documentText);
   const lines = text.slice(0, 8_000).split(/\r?\n/u);
   const references = lines.findIndex((line) => sectionKind(line) === "references");
   const front = references < 0 ? lines : lines.slice(0, references);
   for (const line of front) {
     const record = ownWorkingPaperRecord(line);
     const declared = declaredArticleDoi(line);
-    if (record !== undefined && record !== doi || declared !== undefined && declared !== doi) {
-      return "Working-paper identity check: the copy declares a different DOI or a different own working-paper record (not the exact SSRN record or NBER number) from the requested version. Send a copy of the requested edition, not the other version.";
+    const fusedRecordLine = fusedCounters && record !== undefined && ssrnRecordFromDoi(record) !== undefined;
+    if (record !== undefined && record !== doi && !fusedRecordLine || declared !== undefined && declared !== doi) {
+      return "Working-paper identity check: the copy declares a different DOI or a different own working-paper record (not the exact SSRN record or NBER number) from the requested version. Send a copy of the requested edition, not the other version. If an SSRN page counter is joined to its record, send separate record lines or the complete ordered page-counter run.";
     }
   }
   return undefined;

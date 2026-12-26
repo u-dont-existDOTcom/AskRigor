@@ -27,6 +27,32 @@ export function ssrnRecordFromUrl(value: string): string | undefined {
   return record !== undefined && others.length === 0 && /^[1-9]\d{0,15}$/u.test(record) ? record : undefined;
 }
 
+/** A PDF extractor can fuse the running page counter to an SSRN record URL.
+ * Accept only an entire exact run from page 1, before references, never a
+ * single lookalike number. This is evidence matching; the document is unchanged.
+ */
+export function hasSequentialSsrnPageCounters(record: string, text: string): boolean {
+  const records: string[] = [];
+  for (const line of text.split(/\r?\n/u)) {
+    if (sectionKind(line) === "references") break;
+    const value = line.trim();
+    const token = /^(?:Electronic copy available at:\s*)?(https?:\/\/\S+)(?:\s|$)/iu.exec(value)?.[1];
+    if (token === undefined) continue;
+    const number = ssrnRecordFromUrl(token);
+    if (number === undefined) {
+      const url = URL.parse(token);
+      if (url !== null && ["ssrn.com", "www.ssrn.com", "papers.ssrn.com"].includes(url.hostname) &&
+          (url.pathname.startsWith("/abstract=" + record) || url.searchParams.get("abstract_id")?.startsWith(record))) return false;
+      continue;
+    }
+    // Nothing may follow the fused number (including a trailing query or prose).
+    const exact = /^https?:\/\/[^/?#]+\/(?:abstract=|sol3\/papers\.cfm\?(?:[^#]*&)?abstract_id=)([1-9]\d*)$/iu.exec(token);
+    if (!value.endsWith(token) || exact?.[1] !== number) return false;
+    records.push(number);
+  }
+  return records.length >= 3 && records.every((number, i) => number === record + String(i + 1));
+}
+
 /** A mirror can supply text. The public DOI registry supplies the independent bibliographic record. */
 export function matchSsrnWorkingPaper(
   paper: SsrnWorkingPaper,
@@ -45,16 +71,18 @@ export function matchSsrnWorkingPaper(
   if (ownDoi !== undefined && ownDoi !== paper.doi) {
     return { limitation: "The " + medium + " names a different DOI from the requested SSRN working paper." };
   }
+  const fusedCounters = hasSequentialSsrnPageCounters(paper.record, text);
   const recordLine = (line: string): string | undefined => {
     const url = /^(?:Electronic copy available at:\s*)?(https?:\/\/\S+)$/iu.exec(line.trim())?.[1];
-    return url === undefined ? undefined : ssrnRecordFromUrl(url);
+    const record = url === undefined ? undefined : ssrnRecordFromUrl(url);
+    return fusedCounters && record !== undefined ? paper.record : record;
   };
   const repositoryRecords = new Set((suppliedText ? beforeReferences : identityLines).flatMap((line) => {
     const record = recordLine(line);
     return record === undefined ? [] : [record];
   }));
   if (repositoryRecords.size !== 1 || !repositoryRecords.has(paper.record)) {
-    return { limitation: "The " + medium + " does not show the exact SSRN record in its own front pages or body." };
+    return { limitation: "The " + medium + " does not show the exact SSRN record in its own front pages or body. If page counters are joined to the record, send separate record lines or the complete ordered page-counter run." };
   }
   // Exact words, including combining marks; only case, punctuation and layout are normalized.
   const normalizeIdentityText = (value: string): string =>

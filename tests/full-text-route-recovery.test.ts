@@ -665,6 +665,49 @@ describe("W144 baseline: paper identity and structural refusals", () => {
     } finally { vi.unstubAllGlobals(); }
   });
 
+  it("SSRN fused page counters require the exact consecutive run from page one, with no rewriting", async () => {
+    const full = suppliedArticle().replace("\nReferences\n", "\n" + footer + "\nReferences\n");
+    const numbered = (counters: string[]) => {
+      let i = 0;
+      return full.replaceAll(footer, () => footer + counters[i++]!);
+    };
+    const text = numbered(["1", "2", "3", "4"]);
+    const fetchRegistry = vi.fn(async () => Response.json({ status: "ok", "message-type": "work", message: work }));
+    vi.stubGlobal("fetch", fetchRegistry);
+    try {
+      const rt = runtime(syntheticPdf(text), { identity: ssrn, type: "application/pdf" });
+      rt.searchEuropePmc = noEuropePmc;
+      const mixed = await acquireOpenFullText({ doi: ssrn.doi, candidate_urls: [{ url: URL }],
+        candidate_texts: [suppliedText(text)] }, CONFIG, rt);
+      expect(mixed.data.candidates?.map((candidate) => candidate.state)).toEqual(["FULL_TEXT_READABLE", "FULL_TEXT_READABLE"]);
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      fetchRegistry.mockClear();
+      const onlyText = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(text)] }, CONFIG, rt);
+      expect(onlyText.data.document_index?.source).toMatchObject({ version: "SSRN working paper (2020-07-31)",
+        provider: "client_supplied", content_sha256: createHash("sha256").update(text, "utf8").digest("hex") });
+      expect(onlyText.data.document_index?.blocks.some((block) => block.text.includes(footer + "4"))).toBe(true);
+      expect(fetchRegistry).toHaveBeenCalledOnce();
+      for (const bad of [
+        numbered(["1", "3", "4", "5"]),
+        numbered(["1", "2", "2", "3"]),
+        numbered(["2", "3", "4", "5"]),
+        numbered(["1", "2", "3", "4 trailing"]),
+        numbered(["1", "2", "3", "4?extra=1"]),
+        numbered(["1", "2", "3", "4?extra=94178014"]),
+        numbered(["1", "2", "3", "4?extra=/abstract=94178014"]),
+        numbered(["1", "2", "3", "4x"]),
+        numbered(["1", "2", "3", "4"]).replace(footer + "4", footer.replace("9417801", "9417802") + "4"),
+        numbered(["1", "2", "3", "4"]).replaceAll(footer + "3", "").replaceAll(footer + "4", "")
+      ]) {
+        fetchRegistry.mockClear();
+        const rejected = await acquireOpenFullText({ doi: ssrn.doi, candidate_texts: [suppliedText(bad)] }, CONFIG, rt);
+        expect(rejected.data.document_index).toBeUndefined();
+        expect(rejected.data.candidates?.[0]?.limitations).toEqual(expect.arrayContaining([expect.stringContaining("exact SSRN record")]));
+        expect(fetchRegistry).toHaveBeenCalledOnce();
+      }
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it.each([
     ["cover only", syntheticArticleText(header) + "\nReferences\nSynthetic reference.", "repeated exact SSRN"],
     ["reference only", syntheticArticleText(header.replace(footer, "")) + "\nReferences\n" + footer + "\n" + footer, "exact SSRN record"],
