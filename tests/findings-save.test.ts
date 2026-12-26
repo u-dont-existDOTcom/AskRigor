@@ -3,6 +3,7 @@ import * as binaryResults from "../apps/research-mcp/src/binary-results.js";
 import { clientResultBytes, withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { createHash } from "node:crypto";
+import { findingsCardRetryScope } from "../apps/research-mcp/src/check-rounds.js";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -2026,6 +2027,53 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(two.carry_forward_note).toContain("valid AskRigor signature");
     expect(readAnswer).toHaveBeenCalledTimes(1);
     expect(calls).toHaveLength(1);
+  });
+
+  it.each(["no invitation", "changed answer draft", "changed declaration"] as const)(
+    "W171 third review: %s does not authorize a card-only retry", async (caseName) => {
+      process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+      const { findingsSave } = recorder();
+      const readAnswer = vi.fn(async () => ({ status: "ran" as const, findings: [] }));
+      const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+        findingsLibrary: true, findingsSave, secondReader: { enabled: true, readAnswer } });
+      const { public_value: _declared, ...undeclared } = CHECKED_CARD;
+      const base = request({ findings_card: caseName === "no invitation" ? CHECKED_CARD : undeclared });
+      const one = (await finalize(base, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+      expect(one.status).toBe("ready_with_limits");
+      expect(one.round_token).toBeDefined();
+      expect(one.carry_forward).toBeDefined();
+      expect(readAnswer).toHaveBeenCalledTimes(1);
+      if (caseName === "no invitation") {
+        expect(one.findings_card.status).toBe("checked");
+        expect(one.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
+      } else {
+        expect(one.findings_card.status).toBe("rejected");
+        expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+      }
+      const changes = caseName === "changed answer draft"
+        ? { answer_draft: base.answer_draft.replace(QUOTE, QUOTE + " This is a revised draft.") }
+        : caseName === "changed declaration"
+          ? { full_text_search: { status: "not_needed", reason: "Synthetic fixture declares a different search reason." } }
+          : {};
+      const two = (await finalize({ ...base, ...changes, findings_card: CHECKED_CARD,
+        round_token: one.round_token, carried_state: one.carry_forward }, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+      expect(two.status).toBe("ready_with_limits");
+      expect(two.turn_already_passed).toBe(true);
+      expect(two.findings_card.status).toBe("checked");
+      // A prior pass is not sufficient. Only the exact invited retry can skip the second reader.
+      expect(readAnswer).toHaveBeenCalledTimes(2);
+    }
+  );
+
+  it("W171 third review: the same card-only retry scope cannot be used by another account", () => {
+    const raw = request();
+    const carry = "synthetic carried state";
+    const scope = findingsCardRetryScope(raw, ALICE, carry, SECRET);
+    // The same account and inputs keep the scope when only the card or a transport token changes.
+    expect(findingsCardRetryScope({ ...raw, findings_card: { ...CHECKED_CARD, open_leads: [] },
+      round_token: "synthetic round token", carried_state: carry }, ALICE, carry, SECRET)).toBe(scope);
+    // No other input changed; this must distinguish the pseudonymous account alone.
+    expect(findingsCardRetryScope(raw, BOB, carry, SECRET)).not.toBe(scope);
   });
 
   it("W171 B: twice refused (and absent then refused) ends the card attempt", async () => {
