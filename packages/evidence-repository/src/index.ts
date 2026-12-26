@@ -767,3 +767,4 @@ export * from "./atlas-research-requests.js";
 export * from "./atlas-classifications.js";
 
 export * from "./research-input-cleanup.js";
+export * from "./atlas-traditions.js";
