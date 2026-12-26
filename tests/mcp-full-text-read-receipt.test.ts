@@ -492,6 +492,11 @@ it("delivers a late publication notice once on the same document's next page", a
   expect(shown[0]?.structuredContent?.full_text_guidance).toContain("Publication notice on record");
   expect(calls).toEqual(["paper","notice"]);
   expect(pages.at(-1)?.structuredContent).toHaveProperty("research_receipt");
-  console.log("W179 actual SDK multiple page retraction unsaid: 0 of 1");
+  const textBytes=(p:Awaited<ReturnType<typeof client.callTool>>)=>
+    (p.content as Array<{type:string,text?:string}>).reduce((n,b)=>n+(b.type==="text"?Buffer.byteLength(b.text??"","utf8"):0),0);
+  const structuredBytes=(p:Awaited<ReturnType<typeof client.callTool>>)=>Buffer.byteLength(JSON.stringify(p.structuredContent));
+  console.log("W179 actual SDK multiple page retraction unsaid: 0 of 1",
+    "largest actual text bytes before/after",Math.max(...baseline.map(textBytes)),Math.max(...pages.map(textBytes)),
+    "structured",Math.max(...baseline.map(structuredBytes)),Math.max(...pages.map(structuredBytes)));
   resetAtlasSourceCheckCacheForTests();
 });

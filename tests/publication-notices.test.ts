@@ -56,6 +56,7 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     expect(notices.rows([ids["H08-doi-3"]])).toEqual([]);
     expect(requests.length).toBeLessThanOrEqual(12);
     expect(normalizedNoticeTitle("A <i>Title</i>: &amp; words!")).toBe("a title words");
+    expect(normalizedNoticeTitle("Garc&iacute;a &alpha;")).toBe(normalizedNoticeTitle("García α"));
     console.log("W179 recorded notice rows",rows.length,"unconfirmed",rows.filter(r=>!r.confirmed).length,
       "generic title",rows.filter(r=>r.title==="Department of Error").length);
   });
@@ -142,7 +143,9 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
       expect(after).toBeLessThanOrEqual(40000);
       const packed=resultForClient("finalize_research",mcp,chatGpt);
       expect(packed.structuredContent?.publication_notice_guidance).toBeDefined();
-      console.log("W179 MCP bytes",chatGpt?"ChatGPT":"Claude/Gemini/other",before,after,after-before);
+      const wireBefore=Buffer.byteLength(JSON.stringify(resultForClient("finalize_research",ordinary,chatGpt)));
+      const wireAfter=Buffer.byteLength(JSON.stringify(packed));
+      console.log("W179 MCP bytes",chatGpt?"ChatGPT":"Claude/Gemini/other",before,after,after-before,"wire delta",wireAfter-wireBefore);
     }
     const action={...ordinary,structuredContent:{blocks:[{text:"x".repeat(57_800)}]}};
     const result=attachPublicationNotices(action,rows,{final:true,action:true}).result;
@@ -176,5 +179,65 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     await late.opening(ids.H11);
     const final=attachPublicationNotices(page,await late.final([ids.H11]),{final:true});
     expect(final.result.structuredContent?.publication_notice_guidance).toContain(ids.H11);
+  });
+
+  it("keeps one record across opening/final and Atlas memory, expires it, and separates withdrawal/replacement from outbound relations",async()=>{
+    const doi="10.1234/w179withdrawn",notice="10.1234/w179withdrawal",replacement="10.1234/w179replacement";
+    const outbound="10.1234/w179other";
+    const paper={DOI:doi,title:["A <i>paper</i>: particulars."],"updated-by":[
+      {DOI:notice,type:"withdrawal",updated:{"date-parts":[[2026,1,1]]}},
+      {DOI:replacement,type:"replacement",updated:{"date-parts":[[2026,1,2]]}}
+    ],"update-to":[{DOI:outbound,type:"retraction"}]};
+    const updates=[
+      {DOI:notice,title:["WITHDRAWAL — A paper particulars"],"update-to":[{DOI:doi,type:"withdrawal"}]},
+      {DOI:replacement,title:["Replacement of A paper particulars"],"update-to":[{DOI:doi,type:"replacement"}]}
+    ];
+    const requests:string[][]=[];
+    vi.stubGlobal("fetch",vi.fn(async(input:URL)=>{
+      const url=new URL(input);
+      if(url.searchParams.has("filter")){
+        const ids=url.searchParams.get("filter")!.split(",").map(part=>part.slice(4));requests.push(ids);
+        return batchResponse(updates.filter(r=>ids.includes(r.DOI)));
+      }
+      requests.push([decodeURIComponent(url.pathname.slice("/works/".length))]);
+      return new Response(JSON.stringify({status:"ok","message-type":"work",message:paper}));
+    }));
+    const cache=new AtlasSourceCheckCache();
+    const service=new PublicationNotices({
+      one:(id,ms)=>checkCrossrefPublicationIntegrity(id,config,{timeoutMs:ms,maxRetries:0}),
+      batch:(ids,ms)=>checkCrossrefPublicationIntegrityBatch(ids,config,ms)
+    },cache);
+    await service.opening(doi);
+    const rows=service.rows([doi]);
+    expect(rows.map(r=>r.kinds[0]).sort()).toEqual(["replacement","withdrawal"]);
+    expect(rows.every(r=>r.confirmed)).toBe(true);
+    expect(rows.some(r=>r.notice===outbound)).toBe(false);
+    expect(requests).toEqual([[doi],[notice,replacement]]);
+    await service.opening(doi);
+    await service.final([doi]);
+    expect(requests).toHaveLength(2);
+    const record=cache.getPublication(doi,Date.now())!;
+    const small=new AtlasSourceCheckCache(600000,1);
+    small.setPublication(doi,record,100);
+    expect(small.getPublication(doi,600099)).toBeDefined();
+    expect(small.getPublication(doi,600100)).toBeUndefined();
+    small.setPublication(doi,record,100);
+    small.setPublication(notice,cache.getPublication(notice,Date.now())!,101);
+    expect(small.getPublication(doi,102)).toBeUndefined();
+  });
+  it("bounds a final batch that never settles, discards its late answer, and leaves the ordinary result identical",async()=>{
+    const {provider}=fixtureProvider();
+    const cache=new AtlasSourceCheckCache();
+    let release: ((v:Awaited<ReturnType<PublicationNoticeProvider["batch"]>>)=>void)|undefined;
+    const service=new PublicationNotices({...provider,batch:()=>new Promise(resolve=>{release=resolve;})},cache,30);
+    const started=performance.now();
+    const rows=await service.final([ids.H11]);
+    expect(performance.now()-started).toBeLessThan(200);
+    expect(rows).toEqual([]);
+    const ordinary:CallToolResult={content:[{type:"text",text:"ordinary"}],structuredContent:{status:"ready"}};
+    expect(attachPublicationNotices(ordinary,rows,{final:true}).result).toBe(ordinary);
+    release?.(await provider.batch([ids.H11!],1000));
+    await Promise.resolve();
+    expect(service.rows([ids.H11])).toEqual([]);
   });
 });

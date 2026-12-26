@@ -5,6 +5,7 @@ import {
   type CrossrefConfig, type CrossrefPublicationIntegrityData
 } from "@askrigor/sources";
 import { createHash } from "node:crypto";
+import MarkdownIt from "markdown-it";
 import { AtlasSourceCheckCache, processCache } from "./findings/source-checks.js";
 import { MCP_RESULT_MAX_BYTES, RESEARCH_ACTION_RESPONSE_MAX_BYTES, crossrefConfigFromEnv } from "./config.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "./result-size-limits.js";
@@ -21,17 +22,13 @@ const UNCONFIRMED_INSTRUCTION = "Check that the linked record is the notice for 
 const doiList = (ids: readonly unknown[]): string[] =>
   [...new Set(ids.map(normalizeDoiIdentifier).filter((id): id is string => id !== undefined))];
 
-/** Exact normalization only: remove markup, decode standard XML/HTML escapes, ignore punctuation/case/space. */
+const markdown = new MarkdownIt();
+const plainTitle = (value: string) => markdown.utils.unescapeAll(value).replace(/<[^>]*>/gu,"")
+  .replace(/[\p{Cc}\p{Cf}]/gu," ").replace(/\s+/gu," ").trim();
+/** Exact normalization only: remove markup, decode HTML escapes, ignore punctuation/case/space. */
 export function normalizedNoticeTitle(value: string | undefined): string {
-  if (value === undefined) return "";
-  const entities: {[key: string]: string} = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/giu, (full, code: string) => {
-    if (code.startsWith("#")) {
-      const n = code[1]?.toLowerCase() === "x" ? Number.parseInt(code.slice(2), 16) : Number.parseInt(code.slice(1), 10);
-      return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : full;
-    }
-    return entities[code.toLowerCase()] ?? full;
-  }).replace(/<[^>]*>/gu, "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+  return value === undefined ? "" : plainTitle(value).normalize("NFKC").toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
 }
 
 const KINDS = { retraction: "retraction", withdrawal: "withdrawal", expression_of_concern: "expression of concern",
@@ -78,7 +75,7 @@ function rowsFor(record: Record, resolve: (doi: string) => Record | undefined): 
     return {key: createHash("sha256").update(JSON.stringify([paper, doi])).digest("hex"),
       paper, notice: doi, kinds: [...new Set(events.map(e => kind(e)!))],
       dates: [...new Set(events.map(e => e.event_date).filter((date): date is string => date !== null))],
-      confirmed, ...(title === undefined || confirmed ? {} : {title: [...title.replace(/<[^>]*>/gu, "").replace(/\s+/gu, " ").trim()].slice(0,160).join("")})
+      confirmed, ...(title === undefined || confirmed ? {} : {title: [...plainTitle(title)].slice(0,160).join("")})
     };
   });
 }
@@ -208,7 +205,15 @@ function fitPublicationNotices(result: CallToolResult, rows: readonly Publicatio
   };
   const chosen: PublicationNotice[] = [];
   for (const row of ordered) if (fits(withRows([...chosen,row]))) chosen.push(row);
-  if (chosen.length === 0) return {result, shown: []};
+  if (chosen.length === 0) {
+    // On a reading page try again on the next page or final check. At the final check say
+    // that a known notice could not fit, but only if even this short line fits unchanged.
+    if (!options.final) return {result, shown: []};
+    const message = "Some publication notices could not fit in this result.";
+    const omission: CallToolResult = {...result,content:[...result.content,{type:"text",text:message}],
+      structuredContent:{...original,[field]:message}};
+    return {result:fits(omission)?omission:result,shown:[]};
+  }
   const complete = withRows(chosen);
   const omission = chosen.length !== ordered.length ? withRows(chosen,true) : complete;
   return {result: fits(omission) ? omission : complete, shown: chosen.map(row=>row.key)};
