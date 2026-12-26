@@ -402,6 +402,14 @@ const serverTextFields = new Set(["next_steps", "notes", "limits", "caveats", "m
 
 export function storedResearchResult(tool: string, result: unknown, errorCode?: string, fingerprint?: ResearchInputFingerprint,
   rawArguments?: unknown): unknown {
+  // The live reader needs page pixels. Neither persisted copy needs a reproduction.
+  if (tool === "validate_study_method_audit") {
+    const { content } = fields(result);
+    if (Array.isArray(content) && content.some(block => fields(block).type === "image")) {
+      result = { ...fields(result), content: content.map(block => fields(block).type === "image"
+        ? { type: "text", text: "[Study figure image omitted from storage]" } : block) };
+    }
+  }
   if (isYoutubeResearchTool(tool)) return omittedYoutubeResult(result, errorCode);
   const replacements = new Map<string, string>(), authored = new Set<string>();
   const note: ProtectedValue = (raw, safe) => {

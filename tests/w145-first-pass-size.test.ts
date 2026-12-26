@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 const SECRET = "synthetic-w145-size-secret-no-external-use";
@@ -45,8 +46,9 @@ it.each([true, false])("W145 passing first-pass wire, ChatGPT=%s", async chatGpt
     another_pass_estimate: "About a quarter of an hour if accessible.",
     answer_draft: `[Study](https://doi.org/${DOI}) describes the mechanism.\n\n${communitySkipCaveat(REASON)}`
   };
-  const result = await handlers.get("finalize_research")!(withSourceReading(input, { check: { secret: SECRET } }),
+  const call = () => handlers.get("finalize_research")!(withSourceReading(input, { check: { secret: SECRET } }),
     chatGpt ? { _meta: { "openai/locale": "en-US" } } : {});
+  const result = BASELINE ? await call() : await joinedInventory("W150 passing first pass", call);
   expect(result.isError).not.toBe(true);
   const structured = result.structuredContent!;
   const summary = result.content[0]!;

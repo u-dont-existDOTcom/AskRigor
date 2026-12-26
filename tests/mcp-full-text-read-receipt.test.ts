@@ -1,4 +1,10 @@
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
+import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService } from "@askrigor/evidence-repository";
+import { VISUAL_INPUT } from "../apps/research-mcp/src/actions/visual-audit.js";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { STUDY_METHOD_AUDIT_DOMAINS, type StudyMethodAuditSubmission } from "../apps/research-mcp/src/actions/study-method-audit.js";
+import { acquireStudyVisual } from "../packages/sources/src/study-visuals.js";
+const images = vi.hoisted(() => vi.fn());
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
@@ -12,7 +18,7 @@ import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
+  ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire, acquireStudyVisual: images
 }));
 const { invokeOpenFullTextMcp } = await import("../apps/research-mcp/src/register-tools.js");
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
@@ -287,4 +293,141 @@ describe("full_text_read receipts through the MCP endpoint", () => {
     }
     expect(pages).toBeGreaterThan(2); checkReceipt(page, index);
   });
+});
+
+function studyAudit(index: AuditableDocumentIndex): StudyMethodAuditSubmission {
+  const blockId = index.blocks[0]!.block_id;
+  return {
+    source_primary_identifier: DOI,
+    source_content_sha256: index.source.content_sha256,
+    design_label: "parallel group comparison",
+    design_capability_statement: "The design label does not establish reliability; implementation and analysis remain separately audited.",
+    population_and_stage: "The exact enrolled population and baseline stage described in the full text.",
+    intervention_program: {
+      name: "specified intervention program",
+      components: ["component described in the source"],
+      dose_or_intensity: "described in the source",
+      frequency: "described in the source",
+      duration: "described in the source",
+      supervision: "described in the source",
+      adherence: "measured as described in the source",
+      co_interventions: [],
+      care_stage: "nonsurgical",
+    },
+    comparator_program: {
+      name: "specified comparator program",
+      components: ["comparator described in the source"],
+      dose_or_intensity: "described in the source",
+      frequency: "described in the source",
+      duration: "described in the source",
+      supervision: "described in the source",
+      adherence: "measured as described in the source",
+      co_interventions: [],
+      care_stage: "nonsurgical",
+    },
+    outcome_and_horizon: "The exact outcome and horizon described in the source.",
+    domain_findings: STUDY_METHOD_AUDIT_DOMAINS.map((domain) => ({
+      domain,
+      status: "limitation_identified" as const,
+      plain_language_finding: `The ${domain.replaceAll("_", " ")} domain was inspected and retains a bounded limitation.`,
+      evidence_block_ids: [blockId],
+      unresolved_fields: [],
+    })),
+    claim_capabilities: [
+      {
+        claim: "The exact compared programs can be described for the recorded outcome horizon.",
+        capability: "can_support",
+        reason: "The source-linked method block defines that bounded contrast.",
+        evidence_block_ids: [blockId],
+      },
+      {
+        claim: "The study proves every treatment in the umbrella category works.",
+        capability: "cannot_support",
+        reason: "Only the exact source programs and population were audited.",
+        evidence_block_ids: [],
+      },
+    ],
+  };
+}
+
+it("does not turn on visual audits for an unidentified caller even with the dev setting", async () => {
+  vi.stubEnv("ASKRIGOR_MATERIAL_VISUAL_EVIDENCE","dev");
+  const index = documentIndex("Methods and results. Figure 1. Group means.");
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const acquired = await call("acquire_open_full_text",{doi:DOI});
+  expect(acquired).not.toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
+  const done = await call("validate_study_method_audit",{document_handle:acquired.coverage_receipt.document_handle,audit:studyAudit(index)});
+  expect(verifyResearchReceipt(done.research_receipt!,{secret:SECRET})).toMatchObject({ok:true,kind:"study_audit"});
+});
+
+async function connectVisual() {
+  await client.close(); await server.close();
+  const subject = "auth0|visual-fixture";
+  const service = new ResearchContributorAccessService({store:new InMemoryResearchContributorAccessStore(),identitySecret:Buffer.alloc(32,9)});
+  await service.acceptFreeContributor(subject,{noticeVersion:RESEARCH_USE_NOTICE_VERSION,eligibleDeidentifiedResearchContributionRequired:true,prohibitedPrivateAndRawContentExcluded:true,proposalReviewAndNoAuthorityAcknowledged:true,paidPrivateAlternativeAcknowledged:true});
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",service.accountKeyForSubject(subject));
+  vi.stubEnv("ASKRIGOR_MATERIAL_VISUAL_EVIDENCE","dev");
+  server=createAskRigorServer("standard",{researchContributorAccessService:service});
+  client=new Client({name:"visual-fixture",version:"1"});
+  const [a,b]=InMemoryTransport.createLinkedPair();
+  const send=a.send.bind(a);
+  a.send=(message,options)=>send(message,{...options,authInfo:{token:"synthetic-token",clientId:"synthetic-client",scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+600,extra:{subject}}});
+  await server.connect(b); await client.connect(a);
+}
+
+it("delivers graph pixels over MCP and signs visual depth only after the reader returns findings", async () => {
+  await connectVisual();
+  const index = documentIndex("Methods and results. Figure 1. Group means.");
+  const html = '<figure><figcaption>Figure 1. Means</figcaption><img src="/trial.png"></figure>';
+  index.source.format = "html_text";
+  index.source.content_sha256 = hash(html);
+  const chart = createCanvas(400,300);
+  const ctx = chart.getContext("2d");
+  ctx.fillStyle = "blue";
+  ctx.fillRect(70,100,80,160);
+  ctx.fillStyle = "red";
+  ctx.fillRect(245,180,80,80);
+  images.mockImplementationOnce((source,id) => acquireStudyVisual(source,id,[],async finalUrl => {
+    const bytes = finalUrl.endsWith(".png") ? chart.toBuffer("image/png") : Buffer.from(html);
+    return {bytes,finalUrl,contentLength:bytes.length,redirects:[]};
+  }));
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const acquired = await call("acquire_open_full_text",{doi:DOI});
+  expect(acquired).toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
+  const {coverage_receipt:{document_handle}} = acquired;
+  const audit = studyAudit(index);
+  const unknown = await client.callTool({name:"validate_study_method_audit",
+    arguments:{document_handle,audit,later_inputs:{synthetic_future_input:1}}});
+  expect(unknown.isError).toBe(true);
+  expect(unknown.structuredContent?.problems).toContain(
+    'later_inputs.synthetic_future_input: Unknown later input "synthetic_future_input" for validate_study_method_audit. Its later inputs: visual_audit, audit, findings_save.');
+  const panel = {id:"whole",claim:"The bars have equal heights."};
+  const figure = {id:"1",extracted_numbers:false,panels:[panel]};
+  const submit = (f:unknown)=>client.callTool({name:"validate_study_method_audit",
+    arguments:{document_handle,audit,later_inputs:{visual_audit:{figures:[f]}}}});
+  const first = await submit(figure);
+  expect(first.isError).not.toBe(true);
+  expect(first.structuredContent).toMatchObject({status:"visual_inspection_required",coverage_receipt:{audit_validated:false,synthesis_use:"visual_inspection_required"}});
+  expect(first.structuredContent?.audit_receipt).toBeUndefined();
+  expect(first.structuredContent?.research_receipt).toBeUndefined();
+  console.log("W92 ON pending",JSON.stringify(first.content.filter(b=>b.type==="text")));
+  const blocks = first.content as Array<{type:string;text?:string;data?:string}>;
+  const receipt = blocks.find(b=>b.type==="text")!.text!.split("receipt=")[1]!.split(/\s/u)[0]!;
+  const image = await loadImage(Buffer.from(blocks.find(b=>b.type==="image")!.data!,"base64"));
+  ctx.clearRect(0,0,400,300);
+  ctx.drawImage(image,0,0);
+  const left = ctx.getImageData(110,130,1,1).data;
+  const right = ctx.getImageData(285,130,1,1).data;
+  expect(left[0]).toBeLessThan(30);
+  expect(right[0]).toBeGreaterThan(230);
+  expect((await submit({...figure,receipt})).isError).toBe(true);
+  const observation = {axes_units:"Axes are unlabeled",scale:"No ticks shown",legend:"Blue left, red right",
+    denominator:"Group sizes missing",uncertainty:"No intervals",missing:"Missingness unknown",
+    display:{kind:"aggregate_only"},finding:"Left bar taller than right",comparison:"discrepant",
+    synthesis:"Do not claim equality."};
+  const done = await submit({...figure,receipt,panels:[{...panel,observation}]});
+  expect(done.isError).not.toBe(true);
+  console.log("W92 ON complete",JSON.stringify(done.content.filter(b=>b.type==="text")));
+  expect(verifyResearchReceipt(String(done.structuredContent?.research_receipt),{secret:SECRET}))
+    .toMatchObject({ok:true,kind:"study_audit",claims:{vis:"discrepant,aggregates only",doi:DOI}});
 });

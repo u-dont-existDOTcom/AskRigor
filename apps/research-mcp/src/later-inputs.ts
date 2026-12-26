@@ -3,6 +3,7 @@ import { traditionItemSchema } from "@askrigor/evidence-repository";
 import { traditionEditSchema } from "./atlas/traditions-review.js";
 import { splitAtlasClassificationCall } from "./atlas/classification.js";
 import { reviewerOfficialWarningsSchema } from "@askrigor/evidence-repository";
+import { visualAuditSchema } from "./actions/visual-audit.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -440,6 +441,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
+    visual_audit: visualAuditSchema.optional(),
     audit: studyMethodAuditSubmissionSchema.optional(),
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +

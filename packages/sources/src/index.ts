@@ -346,3 +346,4 @@ export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, 
 export { requestStudyChecks, studyCheckInput, studyCheckOutput, STUDY_CHECK_GUIDANCE } from "./study-checks.js";
 
 export type { RegistryByline } from "./registry-byline.js";
+export { acquireStudyVisual } from "./study-visuals.js";
