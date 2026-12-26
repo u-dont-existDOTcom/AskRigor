@@ -29,6 +29,7 @@ const chatGpt = { _meta: { "openai/locale": "en-US" } };
 
 function checkDelivery(result: CallToolResult) {
   const directions = added(result) ?? [];
+  if (result.isError) expect(directions).toEqual([]);
   const visible = text(result).join("\n");
   const old = withoutGuidanceField(result.structuredContent ?? {});
   for (const direction of directions) {
@@ -87,12 +88,15 @@ describe("W140 delivery invariants", () => {
     const error: CallToolResult = { isError: true, content: [guidanceText("Retry with the exact handle.")] };
     expect(resultForClient("example", error, true)).toBe(error);
     const refusal = resultForClient("example", error, false);
-    expect(added(refusal)).toEqual(["Retry with the exact handle."]);
+    expect(added(refusal)).toBeUndefined();
     expect(refusal.content).toEqual(error.content);
     expect(refusal.isError).toBe(true);
-    // Frozen tools with required success fields cannot deliver a new partial payload
-    // on an error. The original refusal must survive, not an SDK validation error.
-    expect(resultForClient("example", error, false, false)).toBe(error);
+    expect(refusal).toBe(error);
+    const structuredError = { ...error, structuredContent: { code: "retry" } };
+    const packedError = resultForClient("example", structuredError, false);
+    expect(added(packedError)).toBeUndefined();
+    expect(packedError.structuredContent).toEqual(structuredError.structuredContent);
+    expect(text(packedError)).toEqual([...text(error), JSON.stringify(structuredError.structuredContent)]);
   });
 
   it("keeps request-local declarations apart across asynchronous calls", async () => {

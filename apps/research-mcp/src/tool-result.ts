@@ -206,6 +206,7 @@ function missingGuidance(result: CallToolResult): string[] {
 }
 
 export function guidanceStructuredContent(result: CallToolResult): CallToolResult["structuredContent"] {
+  if (result.isError === true) return result.structuredContent;
   const guidance = missingGuidance(result);
   if (!guidance.length) return result.structuredContent;
   return { ...result.structuredContent, [DELIVERY_GUIDANCE_FIELD]: guidance };
@@ -234,7 +235,7 @@ export function withoutGuidanceField(value: Record<string, unknown>): Record<str
  * hands over HRP's core (owner answer 412a), the same with the core's bytes; for every other result with structured
  * content, error results included, its JSON. Canonical structured fields are never changed; missing explicitly declared guidance is delivered separately.
  */
-export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean, acceptsGuidanceOnly = true): CallToolResult {
+export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
   const structured = result.structuredContent;
   const protocolPage = tool === PROTOCOL_PAGE_TOOL && result.isError !== true && structured?.ok === true &&
     typeof structured.text === "string";
@@ -242,9 +243,6 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
     return protocolPage ? { ...result, content: withSummarySentence(result.content, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT) }
       : result;
   }
-  // A text-only error cannot acquire a partial success payload under an unchanged
-  // published schema with required fields; the client would reject the entire result.
-  if (result.isError === true && structured === undefined && !acceptsGuidanceOnly) return result;
   const delivered = guidanceStructuredContent(result);
   const packed = delivered === structured ? result : { ...result, structuredContent: delivered };
   // Keep the original JSON mirror: every added direction is already in the
@@ -316,11 +314,10 @@ export function forTextClients<Input, Extra>(
   tool: string,
   execute: (input: Input, extra?: Extra) => Promise<CallToolResult>,
   recording?: CallRecordingOptions,
-  acceptsGuidanceOnly = true,
 ): (input: Input, extra?: Extra) => Promise<CallToolResult> {
   const recorded = withCallRecord(tool, execute, recording);
   return async (input, extra) => guidanceScope.run({ parts: new Set(), chatGpt: isChatGptCall(extra) }, async () =>
-    resultForClient(tool, await recorded(input, extra), isChatGptCall(extra), acceptsGuidanceOnly));
+    resultForClient(tool, await recorded(input, extra), isChatGptCall(extra)));
 }
 
 export function successfulToolResult(

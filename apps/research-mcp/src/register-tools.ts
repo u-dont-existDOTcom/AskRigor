@@ -6166,21 +6166,14 @@ export function registerTools(
     const opening = options.mcpSurface === "/mcp/gemini" && operation.name === "load_protocol"
       ? withGeminiOpeningPreferences(handler, options) : handler;
     const execute = withCallRecord(operation.name, opening, recording);
-    // A text-only refusal historically had no structured payload. An SDK client validates
-    // any payload it is given, even on a refusal, against required published success
-    // fields. Do not fabricate those fields or change the frozen list.
-    const wireSchema = operation.outputSchema;
-    const acceptsGuidanceOnly = wireSchema instanceof z.ZodObject &&
-      wireSchema.safeParse({ [DELIVERY_GUIDANCE_FIELD]: [] }).success &&
-      !(z.toJSONSchema(wireSchema, { target: "draft-7", io: "input" }).required?.length);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
       const lean = leanPublication(operation, execute, options.plainReferenceCatalog === true);
-      register(operation.name, lean.config, withObservedToolResult(forTextClients(operation.name, lean.withReference, undefined, acceptsGuidanceOnly)));
+      register(operation.name, lean.config, withObservedToolResult(forTextClients(operation.name, lean.withReference)));
       continue;
     }
     register(operation.name, operation.mcpConfig, withObservedToolResult(forTextClients(operation.name, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
-      : execute, undefined, acceptsGuidanceOnly)));
+      : execute)));
   }
 }
 
