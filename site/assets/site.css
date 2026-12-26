@@ -99,6 +99,9 @@ p, li { max-width: 72ch; }
 .meta { color: var(--muted); }
 code { padding: 0.1em 0.25em; background: color-mix(in srgb, var(--line) 45%, transparent); border-radius: 0.2rem; }
 
+/* The connector address must fit the sign-in help paragraph, even on narrow phones. */
+#gemini-sign-in code { overflow-wrap: anywhere; }
+
 @media (max-width: 48rem) {
   .masthead, .footer-row { align-items: flex-start; flex-direction: column; }
   .cards { grid-template-columns: 1fr; }
