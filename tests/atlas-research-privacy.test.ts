@@ -79,15 +79,27 @@ async function privateResponse(response: Response) {
 }
 
 describe("Personalized research on the private account page", () => {
-  it("says when levels are equivalent for this reader rather than implying a change of sharing", async () => {
-    const off = await setup(false,false);
-    expect(off.page).toContain("Minimal and Balanced keep the same amount: no automatic follow-up contribution.");
-    const on = await setup(false,true);
-    expect(on.page).not.toContain("Minimal and Balanced keep the same amount");
-    expect(on.page).not.toContain("Balanced and Personalized keep and send the same amount");
-    on.saved.delete(key);
-    const empty = (await on.get(account,on.cookie)).body;
-    expect(empty).toContain("Balanced and Personalized keep and send the same amount");
+  it("shows only meaningful choices, including when learning can be chosen but starts off", async () => {
+    const offered = await setup(false,false);
+    expect(offered.page).toContain("Minimal and Balanced keep the same amount unless you turn learning on below.");
+    expect(offered.page).toContain('min="1" max="3" step="1"');
+    expect(offered.page).toContain('label="Balanced"');
+    offered.saved.delete(key);
+    const empty = (await offered.get(account,offered.cookie)).body;
+    expect(empty).toContain('min="1" max="2" step="1" value="2"');
+    expect(empty).toContain("Personalized works like Balanced");
+    expect(empty).not.toContain('label="Personalized"');
+    expect(empty).not.toContain(preview);
+    const noLearning = await setup();
+    expect(noLearning.page).toContain('min="1" max="3" step="2"');
+    expect(noLearning.page).not.toContain('label="Balanced"');
+    expect(noLearning.page).not.toContain("Conversation learning is off.");
+    noLearning.saved.delete(key);
+    const neither = (await noLearning.get(account,noLearning.cookie)).body;
+    expect(neither).not.toContain('id="privacy-level"');
+    expect(neither).not.toContain(preview);
+    expect(offered.write).not.toHaveBeenCalled();
+    expect(noLearning.write).not.toHaveBeenCalled();
   });
   it("refuses an old tab even after the privacy level goes away and comes back", async () => {
     const f = await setup(true);
@@ -95,7 +107,7 @@ describe("Personalized research on the private account page", () => {
     const fields = (page: string, previous: string, level: string) => ({
       csrf: tokenFor(page, privacy), previous, level, revision: /name="revision" value="([0-9]+)"/u.exec(page)![1]!,
     });
-    const stale = fields(f.page,"personalized","2");
+    const stale = fields(f.page,"personalized","1");
     expect((await f.post(privacy, {...stale,level:"1"}, {cookie})).status).toBe(303);
     expect((await f.post(privacy, fields((await f.get(account,cookie)).body,"minimal","3"), {cookie})).status).toBe(303);
     expect((await f.post(privacy, stale, {cookie})).status).toBe(409);
@@ -167,11 +179,11 @@ describe("Personalized research on the private account page", () => {
     f.saved.delete(key);
     expect((await f.post(select, selection, { cookie })).status).toBe(409);
     const emptyPage = (await f.get(account, cookie)).body;
-    expect(emptyPage).toContain("no saved research to preview");
+    expect(emptyPage).not.toContain('id="privacy-level"');
     expect(emptyPage).not.toContain(preview);
     f.saved.set(key, `${first}\n${second}`);
-    for (const level of ["2", "1"]) {
-      expect((await f.post(privacy, { csrf: tokenFor(f.page, privacy), level, previous: level === "2" ? "personalized" : "balanced" }, { cookie })).status).toBe(303);
+    for (const level of ["1"]) {
+      expect((await f.post(privacy, { csrf: tokenFor(f.page, privacy), level, previous: "personalized" }, { cookie })).status).toBe(303);
       expect((await f.get(account, cookie)).body).not.toContain(preview);
       f.steps.mockClear();
       expect((await f.post(preview, fields, { cookie })).status).toBe(403);

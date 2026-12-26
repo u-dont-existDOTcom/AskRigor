@@ -1384,7 +1384,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       learningNotice: typeof key === "string" && runtime.conversationLearning?.available?.(key) === true,
       conversationLearning: typeof learning === "boolean" && revisionAvailable ? { enabled: learning, csrf: token("conversation-learning"), revision: privacyRevision } : undefined,
       researchPrivacy: session === undefined || !runtime.researchPrivacy || privacy === undefined ? undefined : privacySection(revisionAvailable ? privacy : null, token,
-        learning === true ? "on" : learning === null ? "unavailable" : "off",
+        typeof learning === "boolean" && revisionAvailable ? learning ? "on" : "off" : learning === null ? "unavailable" : "not-offered",
         !recordView || !("hasSavedRecords" in recordView) ? "unavailable" : recordView.hasSavedRecords ? "available" : "empty", privacyRevision),
       ...recordView,
     });

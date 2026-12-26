@@ -14,10 +14,16 @@ const names: Record<ResearchPrivacy, string> = { minimal: "Minimal", balanced: "
 // A native range reports numbers as it moves. Keep the number-to-name key visible and read it on focus.
 // Without a script, a fixed aria-valuetext would announce the saved value even after the thumb moved.
 export function privacySection(level: ResearchPrivacy | undefined | null, token: (purpose: string) => string,
-  learning: "on" | "off" | "unavailable", records: "available" | "empty" | "unavailable", revision?: string): SafeHtml {
+  learning: "on" | "off" | "unavailable" | "not-offered", records: "available" | "empty" | "unavailable", revision?: string): SafeHtml | undefined {
+  const learningChoice = learning === "on" || learning === "off";
+  const hasPreview = records === "available";
+  if (!learningChoice && !hasPreview) return undefined;
   if (level == null) return html`<h2 id="research-privacy">Research privacy</h2>
 <p>${level === null ? "AskRigor couldn’t read your privacy level. Reload this page to try again."
     : "Research privacy settings are unavailable for this account."}</p>`;
+  const choices = RESEARCH_PRIVACY_LEVELS.filter(choice => choice === "minimal" || (choice === "balanced" ? learningChoice : hasPreview));
+  const number = (choice: ResearchPrivacy) => RESEARCH_PRIVACY_LEVELS.indexOf(choice) + 1;
+  const displayed = choices.includes(level) ? level : level === "personalized" && learningChoice ? "balanced" : "minimal";
   return html`<section aria-labelledby="research-privacy">
 <h2 id="research-privacy">Research privacy</h2>
 <form method="post" action="${PRIVACY_PATH}" autocomplete="off">
@@ -26,20 +32,20 @@ ${hiddenFields(token("research-privacy"), ACCOUNT_PATH)}
 ${revision === undefined ? "" : html`<input type="hidden" name="revision" value="${revision}">`}
 <label for="privacy-level">Privacy level</label>
 <p>Saved level: <strong>${names[level]}</strong></p>
-<input type="range" id="privacy-level" name="level" min="1" max="3" step="1" value="${RESEARCH_PRIVACY_LEVELS.indexOf(level) + 1}"
+${displayed === level ? "" : html`<p>For your account right now, ${names[level]} works like ${names[displayed]}. Your saved level changes only when you save a choice.</p>`}
+<input type="range" id="privacy-level" name="level" min="1" max="${number(choices.at(-1)!)}" step="${choices.length === 2 && hasPreview ? 2 : 1}" value="${number(displayed)}"
  list="privacy-stops" aria-describedby="privacy-labels">
-<datalist id="privacy-stops">${RESEARCH_PRIVACY_LEVELS.map((choice, i) =>
-    html`<option value="${i + 1}" label="${names[choice]}"></option>`)}</datalist>
-<div id="privacy-labels">${RESEARCH_PRIVACY_LEVELS.map((choice, i) => html`<span>${i + 1} ${names[choice]}</span>`)}</div>
-<ol>
-<li><strong>Minimal</strong> (default) lets AskRigor keep only category totals if conversation learning is on.</li>
-<li><strong>Balanced</strong> lets AskRigor also keep, if conversation learning is on, the name of an existing protocol rule (or no rule) and why it did not prevent the gap, from fixed choices.</li>
-<li><strong>Personalized</strong> also lets you privately search recent saved answers and choose passages to copy into this question. Nothing is added automatically.</li>
-</ol>
-${learning === "off" ? html`<p>Conversation learning is off. For you right now, Minimal and Balanced keep the same amount: no automatic follow-up contribution.</p>` :
-  learning === "unavailable" ? html`<p>AskRigor couldn’t confirm a conversation learning choice for your account. Minimal and Balanced differ only when learning is on.</p>` : ""}
-${records === "empty" ? html`<p>You have no saved research to preview. For you right now, Balanced and Personalized keep and send the same amount.</p>` :
-  records === "unavailable" ? html`<p>Your research record is unavailable, so Personalized adds no passage preview right now.</p>` : ""}
+<datalist id="privacy-stops">${choices.map(choice =>
+    html`<option value="${number(choice)}" label="${names[choice]}"></option>`)}</datalist>
+<div id="privacy-labels">${choices.map(choice => html`<span>${number(choice)} ${names[choice]}</span>`)}</div>
+<ul>
+<li><strong>Minimal</strong> (default)${learningChoice ? " lets AskRigor keep only category totals if conversation learning is on." : " does not offer passage preview."}</li>
+${learningChoice ? html`<li><strong>Balanced</strong> also lets AskRigor keep, if conversation learning is on, the name of an existing protocol rule (or no rule) and why it did not prevent the gap, from fixed choices.</li>` : ""}
+${hasPreview ? html`<li><strong>Personalized</strong> ${learningChoice ? "also lets" : "lets"} you privately search recent saved answers and choose passages to copy into a future question. Nothing is added automatically.</li>` : ""}
+</ul>
+${learning === "off" ? html`<p>Conversation learning is off. Minimal and Balanced keep the same amount unless you turn learning on below.</p>` : ""}
+${records === "empty" && learningChoice ? html`<p>You have no saved research to preview, so Personalized is not offered here.</p>` :
+  records === "unavailable" && learningChoice ? html`<p>Your research record is unavailable, so passage preview is not offered here.</p>` : ""}
 <p>Your full call log, research record, failed searches, shared answers, public findings and Learn Mode for earlier menu choices have separate choices. This level does not turn any of them on, grant access, or publish anything. It does not stop the AI or existing research tools from receiving the question you send them.</p>
 <button type="submit">Save privacy level</button>
 </form>
