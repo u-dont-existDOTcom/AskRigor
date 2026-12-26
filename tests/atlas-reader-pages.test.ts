@@ -130,6 +130,30 @@ describe("reader texts", () => {
     expect(readerTextProblems({ ...READER, ...change } as AtlasReaderText)).not.toEqual([]);
   });
 
+  it("W143 admits only a bounded, nonempty fold with guarded labels and sentences", () => {
+    const entry = { under: "Other result", text: "The invented study gave a second result." };
+    const problems = (more: unknown) => readerTextProblems({ ...READER, more } as AtlasReaderText);
+    expect(problems(undefined)).toEqual([]);
+    expect(problems([entry])).toEqual([]);
+    expect(problems(Array.from({ length: 12 }, () => entry))).toEqual([]);
+    expect(problems(Array.from({ length: 13 }, () => entry))).toContain("more: 1 to 12 entries");
+    for (const invalid of [null, {}, [], [null], [entry, {}], [{ ...entry, extra: "hidden" }]]) {
+      expect(problems(invalid)).not.toEqual([]);
+    }
+    for (const field of ["under", "text"] as const) {
+      for (const value of ["", " untrimmed", "trailing ", "Call study@example.org.", "As card ARF-0042 put it.",
+        "See youtube.com/watch?v=aaaaaaaaaaa.", "Hidden\u200b control", "Control\u202e character"]) {
+        expect(problems([{ ...entry, [field]: value }]), `${field}: ${value}`).not.toEqual([]);
+      }
+    }
+    expect(problems([{ under: "x".repeat(60), text: "x".repeat(450) }])).toEqual([]);
+    expect(problems([{ ...entry, under: "x".repeat(61) }])).toContain("more[0].under: longer than 60 characters");
+    expect(problems([{ ...entry, text: "x".repeat(451) }])).toContain("more[0].text: longer than 450 characters");
+    const total = Array.from({ length: 6 }, () => ({ under: "x".repeat(40), text: "x".repeat(360) }));
+    expect(problems(total)).toEqual([]);
+    expect(problems([{ ...total[0]!, text: "x".repeat(361) }, ...total.slice(1)])).toContain("more: longer than 2400 characters together");
+  });
+
   it("takes the sample as written, with a number in the title the how-much line gives", () => {
     expect(readerTextProblems(READER)).toEqual([]);
     expect(readerTextProblems({ ...READER, title: "3 in 100 zentarine users had a Velmor flare in a year" })).toEqual([]);

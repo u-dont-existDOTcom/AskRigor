@@ -54,6 +54,8 @@ export interface AtlasReaderText {
   means: string;
   /** What evidence would change it, in everyday words. */
   wouldChange: string;
+  /** Further study details, read under a fold; absence preserves the original layout. */
+  more?: Array<{ under: string; text: string }>;
   /** Where the numbers above come from: identifiers as doi:, pmid: or pmcid:, each a source the page links. */
   numbersFrom: string[];
   /** The day the text was written, YYYY-MM-DD. */
@@ -124,6 +126,10 @@ export const ATLAS_READER_TEXT_LIMITS = {
   studied: 260,
   means: 720,
   wouldChange: 300,
+  moreEntries: 12,
+  moreUnder: 60,
+  moreText: 450,
+  moreCharacters: 2400,
   numbersFrom: 6,
   checkedBy: 290,
   howMuchLine: 130,
@@ -162,6 +168,31 @@ function shownTextProblems(field: string, value: unknown, limit: number): string
   if (typeof value === "string" && contactDetailKinds(withoutFormatCharacters(value)).length > 0) {
     problems.push(`${field}: contact details`);
   }
+  return problems;
+}
+
+/** The fold is optional; an explicitly supplied fold must have actual entries. Both parts are public text. */
+function moreProblems(more: unknown): string[] {
+  const limits = ATLAS_READER_TEXT_LIMITS;
+  if (more === undefined) return [];
+  if (!Array.isArray(more) || more.length === 0 || more.length > limits.moreEntries) {
+    return [`more: 1 to ${limits.moreEntries} entries`];
+  }
+  const problems: string[] = [];
+  let characters = 0;
+  // Array iteration also visits holes, unlike forEach (a malformed JS object is not a valid JSON fold).
+  for (const [index, entry] of more.entries()) {
+    const at = `more[${index}]`;
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry) ||
+        Object.keys(entry).length !== 2 || !Object.hasOwn(entry, "under") || !Object.hasOwn(entry, "text")) {
+      problems.push(`${at}: expected under and text`);
+      continue;
+    }
+    problems.push(...shownTextProblems(`${at}.under`, entry.under, limits.moreUnder));
+    problems.push(...shownTextProblems(`${at}.text`, entry.text, limits.moreText));
+    characters += (typeof entry.under === "string" ? entry.under.length : 0) + (typeof entry.text === "string" ? entry.text.length : 0);
+  }
+  if (characters > limits.moreCharacters) problems.push(`more: longer than ${limits.moreCharacters} characters together`);
   return problems;
 }
 
@@ -247,6 +278,7 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
   if (text.findingDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.findingDigest)) problems.push("findingDigest: not SHA-256");
   if (text.evidenceDigest !== undefined && !/^[a-f0-9]{64}$/u.test(text.evidenceDigest)) problems.push("evidenceDigest: not SHA-256");
   const limits = ATLAS_READER_TEXT_LIMITS;
+  problems.push(...moreProblems(text.more));
   if (text.held !== undefined && (typeof text.held !== "string" || text.held.trim() === "")) problems.push("held: missing reason");
   if (text.counted !== undefined) {
     problems.push(...shownTextProblems("counted.singular", text.counted?.singular, 40));
