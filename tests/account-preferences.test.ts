@@ -18,13 +18,13 @@ describe("account answer preferences", () => {
     expect(partial).toContain("knows median, confidence interval");
     expect(partial).toContain("doesn't know odds ratio, hazard ratio, I-squared");
     expect(partial).not.toContain("2/5");
-    expect(partial).toContain("Judge other terms");
+    expect(partial).toContain("Judge other terms in this subject by these: don't explain terms easier than the known ones; explain terms as hard as the unknown ones.");
     const all = answerPreferencesText({...defaults, subjects:{statistics:stats}})!;
     expect(all).toContain("knows all five examples, up to I-squared");
     expect(all).toContain("explain only rarer terms");
     expect(all).toContain("limits, harms, money and safety");
     expect(answerPreferencesText({...defaults, subjects:{statistics:[]}})).toContain("doesn't know median");
-    expect(answerPreferencesText({...defaults, subjects:{statistics:[]}})).not.toContain("skip what is easier");
+    expect(answerPreferencesText({...defaults, subjects:{statistics:[]}})).not.toContain("don't explain terms easier than the known ones");
     expect(answerPreferencesText({...defaults,subjects:{statistics:["i-squared"]}})).toContain("Where those levels overlap, trust the named ticks");
   });
   it("keeps the optional block within the real client's result budget, without modifying research content",()=>{

@@ -17,6 +17,8 @@ describe("signed-in preferences editor",()=>{
     expect(before.response.status).toBe(200);
     expect(before.response.headers.get("cache-control")).toBe("private, no-store");
     expect(before.body).toContain("Plain words (recommended)");
+    expect(before.body).toContain("AskRigor keeps these choices and gives them to your AI app each time you start research with AskRigor. That app has its own privacy rules.");
+    expect(before.body).toContain("You change your subjects, or clear everything, on this page.");
     const fields={csrf:tokenFor(before.body,PREFERENCES_PATH),return:"/atlas/account",revision:"",
       terms:"plain",length:"concise",layout:"automatic",subject:"statistics","term-statistics":"median"};
     expect((await f.post(PREFERENCES_PATH,fields,{cookie:other})).status).toBe(403);

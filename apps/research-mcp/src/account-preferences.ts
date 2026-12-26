@@ -24,7 +24,7 @@ export function answerPreferencesText(value: AnswerPreferences | null, chatEdits
     const unknown=subject.terms.filter(t=>!ticks.includes(t[0])).map(t=>t[1]);
     if (!unknown.length) parts.push(subject.label+": knows all five examples, up to "+known.at(-1)+": explain only rarer terms.");
     else if (!known.length) parts.push(subject.label+": knows none of these examples; doesn't know "+unknown.join(", ")+". Explain unfamiliar terms; don't assume familiarity with this subject.");
-    else parts.push(subject.label+": knows "+known.join(", ")+"; doesn't know "+unknown.join(", ")+". Judge other terms in this subject by these: skip what is easier than the known ones, explain what is as hard as the unknown ones.");
+    else parts.push(subject.label+": knows "+known.join(", ")+"; doesn't know "+unknown.join(", ")+". Judge other terms in this subject by these: don't explain terms easier than the known ones; explain terms as hard as the unknown ones.");
     if (known.length && unknown.length && subject.terms.slice(0,known.length).some(t=>!ticks.includes(t[0]))) {
       parts.push("Where those levels overlap, trust the named ticks; explain doubtful unfamiliar terms briefly.");
     }
