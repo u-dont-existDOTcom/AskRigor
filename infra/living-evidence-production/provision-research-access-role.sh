@@ -99,8 +99,8 @@ BEGIN
   IF to_regclass('living_evidence.follow_up_signals') IS NOT NULL THEN
     GRANT SELECT ON TABLE living_evidence.follow_up_signals TO askrigor_error_log_reader;
   END IF;
-  IF to_regclass('living_evidence.follow_up_lessons') IS NOT NULL THEN
-    GRANT SELECT ON TABLE living_evidence.follow_up_lessons TO askrigor_error_log_reader;
+  IF to_regclass('living_evidence.follow_up_rule_details') IS NOT NULL THEN
+    GRANT SELECT ON TABLE living_evidence.follow_up_rule_details TO askrigor_error_log_reader;
   END IF;
   IF to_regclass('living_evidence.research_full_call_log') IS NOT NULL THEN
     GRANT SELECT ON TABLE living_evidence.research_full_call_log TO askrigor_error_log_reader;
@@ -199,8 +199,8 @@ BEGIN
   IF to_regclass('living_evidence.follow_up_signals') IS NOT NULL THEN
     GRANT SELECT, INSERT, UPDATE (observations) ON TABLE living_evidence.follow_up_signals TO askrigor_research_access;
   END IF;
-  IF to_regclass('living_evidence.follow_up_lessons') IS NOT NULL THEN
-    GRANT SELECT, INSERT, UPDATE (observations) ON TABLE living_evidence.follow_up_lessons TO askrigor_research_access;
+  IF to_regclass('living_evidence.follow_up_rule_details') IS NOT NULL THEN
+    GRANT SELECT, INSERT, UPDATE (observations) ON TABLE living_evidence.follow_up_rule_details TO askrigor_research_access;
   END IF;
 END
 \$conversation_learning_grants\$;

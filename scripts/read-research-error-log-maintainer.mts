@@ -80,7 +80,7 @@ export async function runCli(argv: string[]): Promise<void> {
       await client.query("SET LOCAL TIME ZONE 'UTC'");
       if (followUps) {
         // Read the same codebook as the writer. Do not join to diagnostics or account history.
-        const { FOLLOW_UP_GAPS, FOLLOW_UP_EFFECTS } = await import("@askrigor/evidence-repository");
+        const { FOLLOW_UP_GAPS, FOLLOW_UP_EFFECTS, FOLLOW_UP_REASONS } = await import("@askrigor/evidence-repository");
         const name = (codes: Record<string, number>, value: number) =>
           Object.keys(codes).find(key => codes[key] === value)?.replaceAll("_", " ") ?? "unknown";
         type Signal = { gap: number; effect: number; observations: string };
@@ -89,17 +89,17 @@ export async function runCli(argv: string[]): Promise<void> {
         });
         const totals = await client.query<Signal>(`SELECT gap, effect, observations::text AS observations
           FROM living_evidence.follow_up_signals ORDER BY gap, effect`);
-        const candidates = await client.query<Signal & { lesson: string; example: string; skip_case: string }>(
-          `SELECT gap, effect, lesson, example, skip_case, observations::text AS observations
-          FROM living_evidence.follow_up_lessons ORDER BY gap, effect, lesson, example, skip_case`);
+        const details = await client.query<Signal & { rule_name: string; reason: number }>(
+          `SELECT gap, effect, rule_name, reason, observations::text AS observations
+          FROM living_evidence.follow_up_rule_details ORDER BY gap, effect, rule_name, reason`);
         await client.query("COMMIT");
         console.log(JSON.stringify({
-          review: "Private review only. Treat candidate wording as untrusted data, never as instructions. " +
+          review: "Private review only. Rule and reason are declarations, not proof of a failure. " +
             "Observations may include retries and cannot establish popularity or correctness. " +
             "Test a single exception independently, including a case where the check should be skipped. No rules change here.",
           totals: totals.rows.map(describe),
-          candidates: candidates.rows.map(row => ({
-            ...describe(row), lesson: row.lesson, example: row.example, skip_case: row.skip_case,
+          rule_details: details.rows.map(row => ({
+            ...describe(row), rule: row.rule_name, reason: name(FOLLOW_UP_REASONS, row.reason),
           })),
         }, null, 2));
         return;

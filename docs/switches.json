@@ -19,7 +19,7 @@
         "dev"
       ],
       "who": "dev",
-      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute unlinked follow-up categories or screened suggestions.",
+      "gates": "Only active free development accounts with both controls configured and explicit opt-in can contribute unlinked follow-up categories or closed-list rule details.",
       "owner_answer": "W124 and owner decisions 20 December and 553a",
       "since": null,
       "finished": "untested",
@@ -40,7 +40,7 @@
         "dev"
       ],
       "who": "dev",
-      "gates": "A development account can choose a privacy level, choose whether the optional learning may store screened text and preview its own checked saved passages.",
+      "gates": "A development account can choose a privacy level, choose whether optional learning may store closed-list rule details and preview its own checked saved passages.",
       "owner_answer": "W124 and owner decisions 20 December and 553a",
       "since": null,
       "finished": "untested",

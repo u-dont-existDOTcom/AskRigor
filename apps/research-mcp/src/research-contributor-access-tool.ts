@@ -5,7 +5,7 @@ import { sourceFirstIdDigest, prerequisite, sourceReading, sourceOutcomes, SOURC
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { withinDeadline } from "./deadline.js";
-import { COUNTS_GUIDANCE, SUGGESTION_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
+import { COUNTS_GUIDANCE, RULE_DETAILS_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -364,7 +364,7 @@ const noticeAcceptanceSchema = z.object({
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
   owner_dossier: z.record(z.string(), z.unknown()).optional(),
   conversation_learning: z.boolean().optional(),
-  follow_up_sharing: z.enum(["off", "counts", "suggestions"]).optional(),
+  follow_up_sharing: z.enum(["off", "counts", "rule_details"]).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -2077,9 +2077,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
       const privacy = learning ? await withinDeadline(options.service.storedResearchPrivacy(accountKey)
         .catch(() => undefined), 250, undefined) : undefined;
-      const sharing = !learning ? "off" : privacy === "balanced" || privacy === "personalized" ? "suggestions" : "counts";
+      const sharing = !learning ? "off" : privacy === "balanced" || privacy === "personalized" ? "rule_details" : "counts";
       const learningGuidance = learning === undefined ? undefined : learning
-        ? LEARNING_GUIDANCE + (sharing === "suggestions" ? SUGGESTION_GUIDANCE : COUNTS_GUIDANCE)
+        ? LEARNING_GUIDANCE + (sharing === "rule_details" ? RULE_DETAILS_GUIDANCE : COUNTS_GUIDANCE)
         : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
       // switch: conversation-learning
       const manualLearning = options.followUpSignals && devAccount && extra?.surface !== "action" && parsed.action === "inspect" && settings !== undefined

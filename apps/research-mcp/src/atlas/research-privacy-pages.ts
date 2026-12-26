@@ -33,7 +33,7 @@ ${revision === undefined ? "" : html`<input type="hidden" name="revision" value=
 <div id="privacy-labels">${RESEARCH_PRIVACY_LEVELS.map((choice, i) => html`<span>${i + 1} ${names[choice]}</span>`)}</div>
 <ol>
 <li><strong>Minimal</strong> (default) lets AskRigor keep only category totals if conversation learning is on.</li>
-<li><strong>Balanced</strong> lets AskRigor also keep, if conversation learning is on, a screened general check, a fictional example and when to skip it.</li>
+<li><strong>Balanced</strong> lets AskRigor also keep, if conversation learning is on, the name of an existing protocol rule (or no rule) and why it did not prevent the gap, from fixed choices.</li>
 <li><strong>Personalized</strong> also lets you privately search recent saved answers and choose passages to copy into this question. Nothing is added automatically.</li>
 </ol>
 ${learning === "off" ? html`<p>Conversation learning is off. For you right now, Minimal and Balanced keep the same amount: no automatic follow-up contribution.</p>` :

@@ -3927,7 +3927,6 @@ function defineResearchOperations(
         const followUpNote = await noteFollowUp({
           store: options.followUpSignals, access: options.researchContributorAccessService,
           account: researcher, declaration: followUp,
-          reportOffered: checkedInput.corrections?.some(c => c.report !== undefined) === true,
         });
         if (followUpNote) result.notes = [...(result.notes ?? []), followUpNote];
       }

@@ -1,8 +1,8 @@
-import { FOLLOW_UP_EXAMPLE, screenFollowUpLesson } from "./lessons/follow-up-screen.js";
+import { loadProtocol, protocolRuleMenu } from "@askrigor/protocol";
 import { withinDeadline } from "./deadline.js";
 import { PASSING_NOTES_HEADING, REPEAT_PASS_NOTES_HEADING } from "./final-check-messages.js";
 import {
-  FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type FollowUpSignalStore, type ResearchContributorAccessService,
+  FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, FOLLOW_UP_REASONS, validFollowUpRule, type FollowUpSignalStore, type ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
@@ -17,16 +17,18 @@ export const LEARNING_GUIDANCE = "Automatic follow-up learning is on. " +
   "send later_inputs.follow_up = 'off' on every attempt, including retries after invalid input. " +
   "Use the latest round_token on each retry. Account choice: " + LEARNING_SETTINGS + ".";
 
-export const SUGGESTION_GUIDANCE =
-  " If the gap is useful beyond this question, and no existing rule already addresses it or a delivery or application check is needed, also include candidate inside follow_up, even for a single exception. " +
-  "Write a general check that the opening question could have triggered, a wholly invented example in a different " +
-  "field, and a case to skip. Only common English method words, no names, numbers, quotes or specifics. " +
-  "One short sentence per field, up to 180 characters. Start with Check, Compare or Verify and Skip when. " +
-  "Prefer simple words about counts, samples, records, visits, sales, trips or items. Example form only, never copy it: " +
-  JSON.stringify(FOLLOW_UP_EXAMPLE) + ". Begin the example with A fictional library, garden, shop, bus, school, " +
-  "park, factory or warehouse. If unsure send only the categories. Never submit the same lesson twice.";
+export const RULE_DETAILS_GUIDANCE =
+  " Also send rule and reason inside follow_up: rule is the exact name of an existing rule from the live protocol, or no_rule. " +
+  "reason: " + Object.keys(FOLLOW_UP_REASONS).join("|") + ". Use no_rule with no_rule or unknown; if a relevant rule is known, name it. " +
+  "Do not send any wording, example or proposed rule. A new general lesson requires the person's approval of its exact words on the separate manual route.";
 
-export const COUNTS_GUIDANCE = " Categories only. Do not send a candidate or any wording.";
+export const COUNTS_GUIDANCE = " Categories only. Do not send rule details or any wording.";
+
+/** Read the exact current menu names, not a separately maintained word list. */
+export async function liveFollowUpRuleNames(): Promise<ReadonlySet<string>> {
+  const texts = await Promise.all([loadProtocol("hrp"), loadProtocol("universal")]);
+  return new Set(texts.flatMap(text => [...protocolRuleMenu(text).values()].flat()));
+}
 
 /** The flag requests this guide only. No chat content is needed for this operation. */
 export const MANUAL_LESSON_GUIDE =
@@ -44,7 +46,9 @@ export const MANUAL_LESSON_GUIDE =
   "Never send a transcript, duplicate a bug report or claim a protocol was changed. Report the actual receipt.";
 
 const followUp = z.strictObject({
-  candidate: z.unknown().optional(),
+  rule: z.unknown().optional(),
+  reason: z.unknown().optional(),
+  candidate: z.unknown().optional(), // discard an obsolete draft declaration, never store it
   gap: z.enum(Object.keys(FOLLOW_UP_GAPS) as (keyof typeof FOLLOW_UP_GAPS)[]),
   effect: z.enum(Object.keys(FOLLOW_UP_EFFECTS) as (keyof typeof FOLLOW_UP_EFFECTS)[]),
 });
@@ -70,16 +74,12 @@ export function splitFollowUp<T extends Record<string, unknown>>(raw: T): { ordi
 }
 
 
-const PROPOSE = " A single well-founded exception deserves review. If the check could help in another field, " +
-  "show a short general lesson with a fictional example and a case where it should be skipped. " +
-  "Only after the person approves that exact wording, submit one screened lesson with submit_lesson_candidate. " +
-  "Do not duplicate an existing report.";
-
-const INVALID_SIGNAL = "No follow-up counted. Only the two named categories are accepted. No retry needed.";
+const INVALID_SIGNAL = "No follow-up counted. The gap and effect must use the named categories. No retry needed.";
 const UNCONFIRMED_SIGNAL = "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
-const SAVED_SUGGESTION = "A screened follow-up suggestion was saved privately for review. No rule changed. Do not submit it again.";
-const COUNTED_SIGNAL = "Follow-up counted by category only. No lesson was submitted or rule changed.";
-const privateNotes = new Set([INVALID_SIGNAL, UNCONFIRMED_SIGNAL, SAVED_SUGGESTION, COUNTED_SIGNAL, COUNTED_SIGNAL + PROPOSE]);
+const SAVED_RULE_DETAIL = "Follow-up counted with the rule and reason privately for review. No rule changed.";
+const COUNTED_SIGNAL = "Follow-up counted by category only. No rule changed.";
+const INVALID_DETAIL = COUNTED_SIGNAL + " Rule details were absent, unavailable or not from the closed lists.";
+const privateNotes = new Set([INVALID_SIGNAL, UNCONFIRMED_SIGNAL, SAVED_RULE_DETAIL, COUNTED_SIGNAL, INVALID_DETAIL]);
 const notesHeadings = new Set(["Notes about the call:", PASSING_NOTES_HEADING, REPEAT_PASS_NOTES_HEADING]);
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -116,9 +116,8 @@ export async function noteFollowUp(input: {
     Partial<Pick<ResearchContributorAccessService, "storedResearchPrivacy">> | undefined;
   account: { accountKey: string; mode: string } | undefined;
   declaration: unknown;
-  reportOffered: boolean;
 }): Promise<string | undefined> {
-  const { store, access, account, declaration, reportOffered } = input;
+  const { store, access, account, declaration } = input;
   if (!store || !access || account?.mode !== "FREE_CONTRIBUTOR" || declaration === "off" || declaration === undefined) return;
   // Require an explicit pair from the caller on a passing check. A correction or a
   // second message alone is not consent or a claim about the nature of the gap.
@@ -128,20 +127,17 @@ export async function noteFollowUp(input: {
   if (!enabled) return;
   if (!parsed.success) return INVALID_SIGNAL;
   const { gap, effect } = parsed.data;
-  // The caller can be out of date. Keep rejected words away from the database, including its query parameters.
-  const suggestionEnabled = async () => {
-    const level = access.storedResearchPrivacy === undefined ? undefined
-      : await withinDeadline(access.storedResearchPrivacy(account.accountKey).catch(() => undefined), 250, undefined);
-    return level === "balanced" || level === "personalized";
-  };
-  const candidate = parsed.data.candidate !== undefined && !reportOffered && await suggestionEnabled()
-    ? screenFollowUpLesson(parsed.data.candidate) : undefined;
-  const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect, ...(candidate ? { candidate } : {}) })
+  const { rule, reason } = parsed.data;
+  const level = access.storedResearchPrivacy === undefined ? undefined
+    : await withinDeadline(access.storedResearchPrivacy(account.accountKey).catch(() => undefined), 250, undefined);
+  const detailed = level === "balanced" || level === "personalized";
+  const names = detailed && (rule !== undefined || reason !== undefined)
+    ? await withinDeadline(liveFollowUpRuleNames().catch(() => undefined), 250, undefined) : undefined;
+  const detail = names ? validFollowUpRule(rule, reason, names) : undefined;
+  const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect, ...(detail ?? {}) })
     .catch(() => undefined), 400, undefined);
   if (recorded === false) return;
   if (recorded === undefined) return UNCONFIRMED_SIGNAL;
-  if (recorded === "lesson") return SAVED_SUGGESTION;
-  // The count can complete after the privacy preference changes. Ask for wording only after a fresh
-  // suggestion-enabled read; an unavailable level never licenses a prompt.
-  return COUNTED_SIGNAL;
+  if (recorded === "rule_detail") return SAVED_RULE_DETAIL;
+  return detailed && !detail ? INVALID_DETAIL : COUNTED_SIGNAL;
 }

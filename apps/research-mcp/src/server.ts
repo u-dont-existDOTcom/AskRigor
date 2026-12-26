@@ -1,3 +1,4 @@
+import { liveFollowUpRuleNames } from "./conversation-learning.js";
 import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
@@ -647,7 +648,7 @@ export function createAskRigorHttpServer(
   // A rollback can leave research online but remove the only account opt-out. Withhold the writer
   // from both connectors, including calls from chats that received guidance before the restart.
   const followUpSignals = atlasPagesHandler.learningControlsConfigured === true
-    ? options.followUpSignals ?? researchAccessStore?.followUpSignalStore() : undefined;
+    ? options.followUpSignals ?? researchAccessStore?.followUpSignalStore(liveFollowUpRuleNames) : undefined;
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
   // Auth0's /continue. It records a yes on the connector's research accounts, keeps each token's one answer on the same
   // database, and answers 503 without them or while ASKRIGOR_AUTH0_TERMS_SECRET is unset.

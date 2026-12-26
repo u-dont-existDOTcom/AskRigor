@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import pg from "pg";
 import { PostgresEvidenceRepository, PostgresFollowUpSignalStore, RESEARCH_USE_NOTICE_VERSION,
   PostgresResearchContributorAccessStore, ResearchContributorAccessService } from "@askrigor/evidence-repository";
-import { FOLLOW_UP_EXAMPLE } from "../apps/research-mcp/src/lessons/follow-up-screen.js";
+import { liveFollowUpRuleNames } from "../apps/research-mcp/src/conversation-learning.js";
 const url = process.env.ASKRIGOR_PERSON_PG_URL;
 const subject = "auth0|w124-fictional";
 const agreement = { noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
@@ -10,17 +10,20 @@ const agreement = { noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidenti
 describe.skipIf(!url)("W124 learning PostgreSQL", () => {
   it("serializes an arriving contribution with a downgrade, opt-out, revoke and paid mode; old writes cannot reactivate opt-in", {timeout: 180000}, async () => {
     const client = new pg.Client({connectionString:url});
-    const pool = new pg.Pool({connectionString:url});
+    const pool = new pg.Pool({connectionString:url, options: "-c role=askrigor_research_access"});
     const repo = new PostgresEvidenceRepository({connectionString:url!});
     const accessStore = new PostgresResearchContributorAccessStore({connectionString:url!});
     const service = new ResearchContributorAccessService({store:accessStore,identitySecret:new Uint8Array(32).fill(42)});
     const key=service.accountKeyForSubject(subject);
-    const store = new PostgresFollowUpSignalStore(pool);
-    const signal = {gap:"comparison",effect:"conclusion",candidate:FOLLOW_UP_EXAMPLE} as const;
+    const store = new PostgresFollowUpSignalStore(pool, "living_evidence", liveFollowUpRuleNames);
+    const signal = {gap:"comparison",effect:"conclusion",rule:"NotFlatMerge",reason:"not_selected"} as const;
     try {
       await client.connect();
       await client.query("CREATE ROLE askrigor_reader NOLOGIN; CREATE ROLE askrigor_research_access NOLOGIN; CREATE ROLE askrigor_error_log_reader NOLOGIN");
       await repo.migrate();
+      // Same base grants as provision-research-access-role.sh; the migration grants only its new columns/tables.
+      await client.query("GRANT USAGE ON SCHEMA living_evidence TO askrigor_research_access; GRANT SELECT ON TABLE living_evidence.research_use_accounts TO askrigor_research_access");
+      expect((await pool.query("SELECT current_user AS role")).rows[0].role).toBe("askrigor_research_access");
       await client.query("SET search_path TO living_evidence,pg_catalog");
       await service.acceptFreeContributor(subject,agreement);
       expect(await service.storedResearchPrivacy(key)).toBe("minimal");
@@ -55,10 +58,10 @@ describe.skipIf(!url)("W124 learning PostgreSQL", () => {
         } catch(e){await client.query("ROLLBACK");throw e;}
       };
       expect(await delayed("UPDATE research_use_accounts SET research_privacy='minimal' WHERE account_key=$1")).toBe(true);
-      expect((await client.query("SELECT count(*)::int AS n FROM follow_up_lessons")).rows[0].n).toBe(0);
+      expect((await client.query("SELECT count(*)::int AS n FROM follow_up_rule_details")).rows[0].n).toBe(0);
       expect(await service.setResearchPrivacy(key,"personalized","balanced")).toBe(false);
       expect(await service.setResearchPrivacy(key,"personalized","minimal")).toBe(true);
-      expect(await store.record(key,signal)).toBe("lesson");
+      expect(await store.record(key,signal)).toBe("rule_detail");
       expect(await delayed("UPDATE research_use_accounts SET conversation_learning=false WHERE account_key=$1")).toBe(false);
       expect(await service.setConversationLearning(key,true,true)).toBe(false);
       expect(await service.setConversationLearning(key,true,false)).toBe(true);
@@ -72,9 +75,9 @@ describe.skipIf(!url)("W124 learning PostgreSQL", () => {
       expect(await service.storedResearchPrivacy(key)).toBeUndefined();
       expect(await store.record(key,signal)).toBe(false);
       expect((await client.query("SELECT observations::int AS n FROM follow_up_signals")).rows[0].n).toBe(2);
-      expect((await client.query("SELECT observations::int AS n FROM follow_up_lessons")).rows[0].n).toBe(1);
-      expect((await client.query("SELECT has_table_privilege('askrigor_reader','living_evidence.follow_up_lessons','SELECT') AS allowed")).rows[0].allowed).toBe(false);
-      expect((await client.query("SELECT has_table_privilege('askrigor_error_log_reader','living_evidence.follow_up_lessons','SELECT') AS allowed")).rows[0].allowed).toBe(true);
+      expect((await client.query("SELECT rule_name, reason, observations::int AS n FROM follow_up_rule_details")).rows).toEqual([{ rule_name:"NotFlatMerge", reason:2, n:1 }]);
+      expect((await client.query("SELECT has_table_privilege('askrigor_reader','living_evidence.follow_up_rule_details','SELECT') AS allowed")).rows[0].allowed).toBe(false);
+      expect((await client.query("SELECT has_table_privilege('askrigor_error_log_reader','living_evidence.follow_up_rule_details','SELECT') AS allowed")).rows[0].allowed).toBe(true);
     } finally { await accessStore.close(); await repo.close(); await pool.end(); await client.end(); }
   });
 });

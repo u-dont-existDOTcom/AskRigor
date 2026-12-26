@@ -1490,8 +1490,8 @@ implements ResearchContributorAccessStore {
   }
 
   /** Substores borrow these connections. This store owns and closes the pools. */
-  followUpSignalStore(): PostgresFollowUpSignalStore {
-    return new PostgresFollowUpSignalStore(this.pool, this.schema);
+  followUpSignalStore(ruleNames: () => Promise<ReadonlySet<string>>): PostgresFollowUpSignalStore {
+    return new PostgresFollowUpSignalStore(this.pool, this.schema, ruleNames);
   }
 
   callRecordStore(): PostgresResearchCallRecordStore {

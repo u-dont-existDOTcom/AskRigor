@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, PostgresFollowUpSignalStore,
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type ResearchFullCallLogEntry, type ResearchRecordEntry } from "@askrigor/evidence-repository";
 import { NOTICE_AGREEMENT } from "../apps/research-mcp/src/account-terms/decision.js";
-import { noteFollowUp, splitFollowUp, withoutFollowUpNotesForLogs } from "../apps/research-mcp/src/conversation-learning.js";
-import { FOLLOW_UP_EXAMPLE } from "../apps/research-mcp/src/lessons/follow-up-screen.js";
+import { liveFollowUpRuleNames, noteFollowUp, splitFollowUp, withoutFollowUpNotesForLogs } from "../apps/research-mcp/src/conversation-learning.js";
+import { loadProtocol, protocolRuleMenu } from "@askrigor/protocol";
+const RULE_DETAIL = { rule: "NotFlatMerge", reason: "not_selected" } as const;
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 
 const SIGNAL = { gap: "counterexample", effect: "conclusion" } as const;
@@ -25,7 +26,7 @@ async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp",
   await service.acceptFreeContributor(subject, NOTICE_AGREEMENT);
   const key = service.accountKeyForSubject(subject);
   vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
-  const record = vi.fn(async (): Promise<boolean | "lesson"> => true);
+  const record = vi.fn(async (): Promise<boolean | "rule_detail"> => true);
   const lesson = vi.fn(async () => { throw Error("never auto-submit a written lesson"); });
   type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
   const handlers = new Map<string, Handler>();
@@ -97,7 +98,7 @@ describe("Learning from follow-ups", () => {
     expect(run).toMatch(/^ar-gr1\./u);
     expect(receipt).toEqual(expect.any(String));
     const input = { run, receipts: [receipt], sections: [], key_sources: [], answer_draft: "A synthetic answer." };
-    for (const args of [input, { ...input, later_inputs: { follow_up: { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE } } }]) {
+    for (const args of [input, { ...input, later_inputs: { follow_up: { ...SIGNAL, ...RULE_DETAIL } } }]) {
       // The second call also probes the registered handler directly: the compact
       // public input schema does not expose later_inputs.
       const result = await call("finalize_research", args);
@@ -108,19 +109,19 @@ describe("Learning from follow-ups", () => {
     }
   });
 
-  it("saves an exceptional screened idea on Balanced and Personalized, and honors a stricter slider immediately", async () => {
+  it("saves live rule details on Balanced and Personalized, and honors a stricter slider immediately", async () => {
     const { service, key, record, lesson, inspect, finalize } = await session();
-    const proposal = { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE };
+    const proposal = { ...SIGNAL, ...RULE_DETAIL };
     await service.setConversationLearning(key, true);
     expect(await service.storedResearchPrivacy(key)).toBe("minimal");
     for (const level of ["balanced", "personalized"] as const) {
       await service.setResearchPrivacy(key, level);
-      expect((await inspect()).structuredContent?.follow_up_sharing).toBe("suggestions");
-      record.mockResolvedValueOnce("lesson");
+      expect((await inspect()).structuredContent?.follow_up_sharing).toBe("rule_details");
+      record.mockResolvedValueOnce("rule_detail");
       const pass = await finalize(proposal);
       expect(record).toHaveBeenLastCalledWith(key, proposal);
-      expect(pass.structuredContent?.notes).toContainEqual(expect.stringContaining("saved privately"));
-      expect(JSON.stringify(pass)).not.toContain(FOLLOW_UP_EXAMPLE.lesson);
+      expect(pass.structuredContent?.notes).toContainEqual(expect.stringContaining("counted with the rule and reason"));
+      expect(JSON.stringify(pass)).not.toContain(RULE_DETAIL.rule);
       await service.setResearchPrivacy(key, "minimal");
       await finalize(proposal);
       expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
@@ -135,51 +136,49 @@ describe("Learning from follow-ups", () => {
   });
 
   it.each(["minimal", "balanced", "personalized"] as const)(
-    "does not append another end-of-answer offer at any level (%s)", async level => {
+    "adds no extra end-of-answer offer at any level (%s)", async level => {
       const { service, key, record, finalize } = await session();
       await service.setConversationLearning(key, true);
       await service.setResearchPrivacy(key, level);
-      const pass = await finalize(SIGNAL);
-      expect(record).toHaveBeenCalledExactlyOnceWith(key, SIGNAL);
-      const note = (pass.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only."));
-      expect(note).toBeDefined();
-      if (level === "minimal") {
-        expect(note).not.toContain("submit_lesson_candidate");
-        expect(note).not.toContain("fictional example");
-        const fromCandidate = await finalize({ ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
-        expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
-        expect((fromCandidate.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only.")))
-          .not.toContain("submit_lesson_candidate");
-      } else {
-        expect(note).not.toContain("submit_lesson_candidate");
-      }
+      if (level !== "minimal") record.mockResolvedValueOnce("rule_detail");
+      const pass = await finalize({ ...SIGNAL, ...RULE_DETAIL });
+      expect(record).toHaveBeenCalledExactlyOnceWith(key, level === "minimal" ? SIGNAL : { ...SIGNAL, ...RULE_DETAIL });
+      const notes = pass.structuredContent?.notes as string[];
+      expect(notes).toContain(level === "minimal" ? "Follow-up counted by category only. No rule changed."
+        : "Follow-up counted with the rule and reason privately for review. No rule changed.");
+      expect(JSON.stringify(pass)).not.toContain("submit_lesson_candidate");
+      expect(pass.structuredContent?.next_steps).toEqual([]);
     });
 
-  it("does not offer a lesson if the privacy level drops while the count is recorded", async () => {
-    const { service, key, record, finalize } = await session();
-    await service.setConversationLearning(key, true);
-    record.mockImplementationOnce(async () => {
-      await service.setResearchPrivacy(key, "minimal");
-      return true;
-    });
-    const pass = await finalize(SIGNAL);
-    expect(record).toHaveBeenCalledOnce();
-    expect((pass.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only.")))
-      .not.toContain("submit_lesson_candidate");
-  });
-
-  it("discards unscreened text and falls back to categories if the slider cannot be checked", async () => {
+  it("accepts exactly live menu names and all reason codes, not invented wording", async () => {
     const { service, key, record, finalize } = await session();
     await service.setConversationLearning(key, true);
     await service.setResearchPrivacy(key, "balanced");
-    const bad = { ...SIGNAL, candidate: { ...FOLLOW_UP_EXAMPLE, example: "Private name from user." } };
-    const result = await finalize(bad);
-    expect(JSON.stringify(result)).not.toContain("Private name");
+    const names = await liveFollowUpRuleNames();
+    expect(names).toEqual(new Set((await Promise.all([loadProtocol("hrp"), loadProtocol("universal")]))
+      .flatMap(text => [...protocolRuleMenu(text).values()].flat())));
+    expect(names.has(RULE_DETAIL.rule)).toBe(true);
+    for (const detail of [
+      { rule: "no_rule", reason: "no_rule" }, { rule: "no_rule", reason: "unknown" },
+      ...["not_selected", "not_received", "not_followed", "unknown"].map(reason => ({ rule: RULE_DETAIL.rule, reason })),
+    ]) {
+      record.mockResolvedValueOnce("rule_detail");
+      const pass = await finalize({ ...SIGNAL, ...detail });
+      expect(record).toHaveBeenLastCalledWith(key, { ...SIGNAL, ...detail });
+      expect(pass.structuredContent?.notes).toContain("Follow-up counted with the rule and reason privately for review. No rule changed.");
+    }
+    for (const bad of [{ rule: "Private invented name", reason: "not_followed" },
+      { rule: RULE_DETAIL.rule, reason: "Private explanation" }, { rule: RULE_DETAIL.rule, reason: "no_rule" },
+      { rule: "no_rule", reason: "not_selected" }, { candidate: { lesson: "Private text" } }]) {
+      const result = await finalize({ ...SIGNAL, ...bad });
+      expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
+      expect(result.structuredContent?.notes).toContain("Follow-up counted by category only. No rule changed. Rule details were absent, unavailable or not from the closed lists.");
+      expect(JSON.stringify(result)).not.toContain("Private");
+    }
     vi.spyOn(service, "storedResearchPrivacy").mockRejectedValue(new Error("unavailable"));
-    const unavailable = await finalize({ ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
-    expect((unavailable.structuredContent?.notes as string[]).find(n => n.startsWith("Follow-up counted by category only.")))
-      .not.toContain("submit_lesson_candidate");
-    expect(record.mock.calls).toEqual([[key, SIGNAL], [key, SIGNAL]]);
+    expect((await finalize({ ...SIGNAL, ...RULE_DETAIL })).structuredContent?.notes)
+      .toContain("Follow-up counted by category only. No rule changed.");
+    expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
   });
 
   it("keeps the manual chat route available while automatic counting is off and submits nothing", async () => {
@@ -282,7 +281,7 @@ describe("Learning from follow-ups", () => {
   it("never infers a signal or duplicates a report, and bounds waiting for an optional count", async () => {
     const record = vi.fn(async () => true);
     const args = { account: { mode: "FREE_CONTRIBUTOR", accountKey: "synthetic" }, store: { record },
-      access: { conversationLearningEnabled: async () => true }, declaration: SIGNAL, reportOffered: true };
+      access: { conversationLearningEnabled: async () => true }, declaration: SIGNAL };
     expect(await noteFollowUp({ ...args, declaration: undefined })).toBeUndefined();
     expect(await noteFollowUp({ ...args, declaration: "off" })).toBeUndefined();
     expect(await noteFollowUp({ ...args, account: { ...args.account, mode: "PAID_PRIVATE" } })).toBeUndefined();
@@ -299,7 +298,7 @@ describe("Learning from follow-ups", () => {
   });
 
   it("keeps ordinary result notes and a matching JSON mirror when omitting a contribution receipt", () => {
-    const note = "A screened follow-up suggestion was saved privately for review. No rule changed. Do not submit it again.";
+    const note = "Follow-up counted with the rule and reason privately for review. No rule changed.";
     const structured = { status: "ready", notes: ["Ordinary note.", note] };
     const original = { structuredContent: structured, content: [
       { type: "text", text: "Before\n- Ordinary note.\n- " + note + "\nAfter" },
@@ -324,7 +323,7 @@ describe("Learning from follow-ups", () => {
     await db.record("active", SIGNAL);
     expect(query).toHaveBeenCalledTimes(1);
     expect(query).toHaveBeenCalledWith(expect.stringContaining("FOR UPDATE"),
-      ["active", expect.any(Array), FOLLOW_UP_GAPS.counterexample, FOLLOW_UP_EFFECTS.conclusion, null, null, null]);
+      ["active", expect.any(Array), FOLLOW_UP_GAPS.counterexample, FOLLOW_UP_EFFECTS.conclusion, null, null]);
     expect(Object.keys(FOLLOW_UP_GAPS)).toHaveLength(12);
     expect(Object.keys(FOLLOW_UP_EFFECTS)).toHaveLength(5);
   });

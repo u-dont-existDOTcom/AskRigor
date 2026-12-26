@@ -40,8 +40,8 @@ export const NOTICE_PREFERENCES_NOT_SAVED =
 export const CONVERSATION_LEARNING_LABEL = "Help improve AskRigor using my follow-up questions";
 export const CONVERSATION_LEARNING_DISCLOSURE =
   "On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, such as a missed comparison. " +
-  "Minimal (default) keeps category totals only. Balanced and Personalized also permit a screened general check, a fictional example and when to skip it. " +
-  "An English word screen can miss private details. The totals and lessons have no account link and cannot be removed later by account.";
+  "Minimal (default) keeps category totals only. Balanced and Personalized also permit the name of an existing protocol rule (or no rule) and a reason chosen from a fixed list. " +
+  "No wording from your chat is sent in this contribution. The totals have no account link and cannot be removed later by account.";
 export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";
 export const LEARNING_OFFER_VERSION = "v2";
