@@ -1,6 +1,6 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { expect } from "vitest";
-import { withoutGuidanceField } from "../../apps/research-mcp/src/tool-result.js";
+import { serverDirectionValues, withoutGuidanceField } from "../../apps/research-mcp/src/tool-result.js";
 
 export function checkDelivery(result: CallToolResult) {
   const directions = result.structuredContent?.ai_guidance as string[] | undefined ?? [];
@@ -14,7 +14,7 @@ export function checkDelivery(result: CallToolResult) {
         parent !== null && typeof parent === "object" ? (parent as Record<string, unknown>)[key] : undefined, old);
       expect.soft(value, `Missing field ${path} in direction: ${direction}`).toBeDefined();
     }
-    expect.soft(JSON.stringify(old)).not.toContain(JSON.stringify(direction));
+    expect.soft(serverDirectionValues(old).some(value => value.includes(direction))).toBe(false);
   }
   expect.soft(new Set(directions).size).toBe(directions.length);
 }

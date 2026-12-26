@@ -193,16 +193,35 @@ function matchingDeclarations(result: CallToolResult): string[] {
       .map(value => value.trim()).filter(value => value && block.text.includes(value)));
 }
 
-/** The only comparison is exact presence of a declared sentence in the actual result.
+/** Closed paths whose producers write directions, not source/caller/editorial data.
+ * Never infer guidance from a field name, recurse into data, or add a path just because
+ * a fixture happens to repeat the words. Keep the inventory audit beside this list.
+ * hrp_core.text is specifically the server's canonical instruction bytes, not a paper's text. */
+export const SERVER_DIRECTION_PATHS = [
+  "next_step", "connection.next_step", "settings_guidance", "plain_answer_request", "selection_guide",
+  "full_text_guidance", "audit_limits_guidance", "decision_map_guidance",
+  "recovery_guidance", "atlas_classification_guidance", "research_record_guidance",
+  "repair_plan.guidance", "what_stops.text", "research_dossier_request.instruction",
+  "research_dossier_request.guards", "research_dossier_request.shape",
+  "research_request_offer.instructions", "traditions.guidance", "claimSourcePage.guidance",
+  "sense_check.instruction", "own_ai_planner.instruction", "hrp_core.text",
+  "full_research.next_step",
+] as const;
+
+export function serverDirectionValues(structured: unknown): string[] {
+  return SERVER_DIRECTION_PATHS.flatMap(path => {
+    const value = path.split(".").reduce<unknown>((parent, key) =>
+      parent !== null && typeof parent === "object" && !Array.isArray(parent) && Object.hasOwn(parent, key)
+        ? (parent as Record<string, unknown>)[key] : undefined, structured);
+    return typeof value === "string" ? [value] : [];
+  });
+}
+
+/** The only comparison is exact presence of a declared sentence in an authored direction field.
  * Never segment arbitrary source or user text. */
 const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
 function missingGuidance(result: CallToolResult): string[] {
-  const values: string[] = [];
-  function collect(value: unknown) {
-    if (typeof value === "string") values.push(value);
-    else if (value !== null && typeof value === "object") Object.values(value).forEach(collect);
-  }
-  collect(result.structuredContent);
+  const values = serverDirectionValues(result.structuredContent);
   const missing: string[] = [];
   for (const block of result.content) {
     if (block.type !== "text") continue;
