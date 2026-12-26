@@ -7,7 +7,7 @@ import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, Re
   from "@askrigor/evidence-repository";
 import { afterEach, expect, it, vi } from "vitest";
 import { communitySkipCaveat, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 
 const BASE = process.env.ASKRIGOR_W111_BASELINE === "1";
@@ -61,7 +61,7 @@ async function setup(id: string) {
   });
   const handlers = new Map<string, Handler>();
   registerTools({ registerTool: (name: string, _config: unknown, execute: Handler) => handlers.set(name, execute) } as unknown as McpServer,
-    { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access, findingsLibrary: id === "book",
+    { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access, findingsLibrary: id === "book" || id === "mixed",
       forumPageReader: reader as RegisterToolsOptions["forumPageReader"], redditReader: {
         searchThreads: search, readThread: async () => { throw new Error("Unexpected thread read"); }, close: async () => {},
       } });
@@ -238,4 +238,67 @@ it("W111 two planned searches, only one ran", async () => {
     expect(search).toHaveBeenCalledTimes(1);
   }
   print("coverage", "person-answer", input.answer_draft);
+}, 30_000);
+
+// Combined release attack: the same response must preserve a record citation, funding flag,
+// verified continuation and an incomplete plan, without treating a coverage limit as a stopping check.
+it.runIf(!BASE)("W111 mixed record and funded study, carried state and pending coverage", async () => {
+  const { start, final, call } = await setup("mixed");
+  const q0 = "Which room is the invented register about?", claim0 = "It is about the western room.";
+  const first = await start("earlier", q0, claim0, [task("Read the question")]);
+  const earlier = await final("earlier-final", { ...common(q0, claim0, first.plain), primary_outcome: "Western room opening" });
+  expect(out(earlier).status).toMatch(/^ready/);
+  const q = "What do the invented study and book say, and what search remains open?";
+  const claim = "The example mixes invented declarations, not evidence about a real question.";
+  const planned = await start("later", q, claim, [task("Read the synthetic study and book"), {
+    ...task("Search the example community"), kind: "forum_thread",
+    coverage: { kind: "principal_community", target: "r/libraryrooms", why: "Relevant firsthand reports",
+      exposure: "visiting", route: "in person", duration: "one visit", outcome: "opening hours" },
+  }]);
+  const looked = await call("study", "fetch_pubmed_record", { pmid: PMID });
+  const record = looked.structuredContent?.research_receipt as string;
+  const t = /(?:,|~)t=(\d+)(?:,|~)/u.exec(record)?.[1];
+  expect(t).toBeDefined();
+  const audit = issueResearchReceipt("study_audit", { doi: DOI, content: "a".repeat(16), t: Number(t) + 1 }, { secret: SECRET });
+  const page = await call("page", "read_forum_thread", { url: BOOK });
+  const read = page.structuredContent?.research_receipt as string;
+  const draft = claim + " [" + LABEL + "](https://doi.org/" + DOI + ") (" + READING + "). " + PASSAGE +
+    "\n\n" + communitySkipCaveat(REASON);
+  const mixed = await final("joined-final", {
+    ...common(q, claim, planned.plain), receipts: [planned.plain, record, audit, read, planned.menu.coverage_receipt],
+    carried_state: out(earlier).carry_forward, primary_outcome: "Western room opening", answer_draft: draft,
+    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: LABEL, funding: "interested_party" }],
+    later_inputs: { ai_readings: "caller", findings_save: "off",
+      source_reading: [{ source: DOI, reading: "full_text_audited", quote: READING }],
+      funding_recommendations: [{ recommendation: "invented conclusion", sources: [DOI], against_interest: [],
+        independent_search: "not_searched", registry_count: "not_counted" }],
+      research_coverage: { plan: planned.menu.coverage_plan,
+        results: [{ task: 2, source: "community", state: "pending", reason: "The search did not run." }] },
+      findings_card: { question: q, usual_answer: "The date is unknown.",
+        topic: { key: "invented-record-and-study", label: "Invented record and study" },
+        public_value: { scope: "public", who_else: "Readers of the example", what_it_changes: "Recognizing the fixture." },
+        findings: [{ claim: PASSAGE, answer_quote: PASSAGE, certainty: "low", applies_to: "Readers of the example.",
+          kind: "correction", direction: "descriptive", subject: "reading room", subject_type: "practice",
+          sources: [DOI], tags: ["full_text_read"], why_not_usual: "The book is rarely cited.",
+          what_would_change_it: "An earlier edition.", record_citations: [{ kind: "book", identifier: "Cedar Reading Rooms",
+            edition_or_version: "Second edition", locator: "Chapter three", passage: PASSAGE, claim: PASSAGE,
+            url: BOOK, read_receipt: read }] }],
+      },
+    },
+  });
+  const result = out(mixed);
+  expect(result.status).toMatch(/^ready/);
+  expect(result.next_steps).toEqual([]);
+  expect(result.carry_forward_note).toContain("valid AskRigor signature");
+  expect(result.carry_forward_note).toContain("never from another");
+  expect(result.study_funding_count).toBe("Study funding declarations: 1 of 1 key studies by interested parties; 0 of 1 with a lesser tie.");
+  expect(result.limits.join(" ")).toContain("No completed search of the principal community (r/libraryrooms) was reported.");
+  expect(result.limits.join(" ")).toContain("No study cited for invented conclusion was shown to be independent.");
+  expect(result.findings_card?.status).toBe("checked");
+  const signed = verifyResearchReceipt(result.finalization_receipt!, { secret: SECRET });
+  expect(signed.ok).toBe(true);
+  if (signed.ok) {
+    expect(signed.claims.ff).toEqual(["1:interested_party_only"]);
+    expect(JSON.stringify(signed.claims)).not.toContain(PASSAGE);
+  }
 }, 30_000);
