@@ -8,6 +8,12 @@ import { z } from "zod";
 const REPOSITORY_ISSUES_PATH = "repos/u-dont-existDOTcom/AskRigor-lessons/issues";
 const LANE_PATH = "repos/u-dont-existDOTcom/universal-dev-architecture/contents/suggested-fixes/AskRigor";
 const LEDGER_PATH = new URL("../docs/suggested-fixes-ledger.md", import.meta.url);
+// The ledger as main holds it. A checkout parked on an old main read the ledger as it stood then and listed items that
+// main had recorded weeks before (9 Dec 2026: lane items #500 and #504, recorded on main on 23 Nov, reported as
+// unrecorded by every session run in the laptop's checkout of 9 Nov). An item counts as recorded when this checkout's
+// ledger or main's lists it, so a task branch's own new rows count too.
+const MAIN_LEDGER_PATH = "repos/u-dont-existDOTcom/AskRigor/contents/docs/suggested-fixes-ledger.md";
+const contentsSchema = z.object({ encoding: z.literal("base64"), content: z.string() });
 // Lane items can sit in open UDA pull requests for days before reaching the lane folder (20 Oct: twelve
 // items from 12 to 14 Oct had never been counted), so items those pull requests add are listed too.
 const PULLS_PATH = "repos/u-dont-existDOTcom/universal-dev-architecture/pulls";
@@ -124,6 +130,7 @@ export type LessonStatusExecFile = (
 export interface LessonStatusDependencies {
   execute?: LessonStatusExecFile;
   readLedger?: () => Promise<string>;
+  readMainLedger?: () => Promise<string>;
   now?: () => Date;
   stdout?: (value: string) => void;
   stderr?: (value: string) => void;
@@ -454,19 +461,60 @@ async function fetchLaneSummary(dependencies: LessonStatusDependencies): Promise
   return { lane_status: "available", lane_unrecorded: items.length, lane_unrecorded_items: items };
 }
 
-async function recordedItems(dependencies: LessonStatusDependencies): Promise<Set<string>> {
-  let ledger: string;
+const recordedItemsByRun = new WeakMap<LessonStatusDependencies, Promise<Set<string>>>();
+
+// Both lane checks read the ledgers once per run.
+function recordedItems(dependencies: LessonStatusDependencies): Promise<Set<string>> {
+  let recorded = recordedItemsByRun.get(dependencies);
+  if (recorded === undefined) {
+    recorded = readRecordedItems(dependencies);
+    recordedItemsByRun.set(dependencies, recorded);
+  }
+  return recorded;
+}
+
+async function readRecordedItems(dependencies: LessonStatusDependencies): Promise<Set<string>> {
+  let local: string;
   try {
-    ledger = await (dependencies.readLedger?.() ?? readFile(LEDGER_PATH, "utf8"));
+    local = await (dependencies.readLedger?.() ?? readFile(LEDGER_PATH, "utf8"));
   } catch {
     throw new LessonStatusError("ledger_unavailable");
   }
+  let main: string;
+  if (dependencies.readMainLedger === undefined) {
+    main = await readMainLedgerFromGitHub(dependencies.execute ?? execFile as unknown as LessonStatusExecFile);
+  } else {
+    try {
+      main = await dependencies.readMainLedger();
+    } catch {
+      throw new LessonStatusError("ledger_unavailable");
+    }
+  }
   const recorded = new Set<string>();
-  for (const line of ledger.split(/\r?\n/)) {
-    const cell = /^\s*\|\s*([^|]+?)\s*\|/.exec(line)?.[1];
-    if (cell !== undefined) recorded.add(cell.trim());
+  for (const ledger of [local, main]) {
+    for (const line of ledger.split(/\r?\n/)) {
+      const cell = /^\s*\|\s*([^|]+?)\s*\|/.exec(line)?.[1];
+      if (cell !== undefined) recorded.add(cell.trim());
+    }
   }
   return recorded;
+}
+
+async function readMainLedgerFromGitHub(execute: LessonStatusExecFile): Promise<string> {
+  const result = await executeGh(execute, ["api", "--method", "GET", MAIN_LEDGER_PATH, "-f", "ref=main"]);
+  if (result.error !== null) {
+    throw new LessonStatusError(classifyGhFailure(result.error, result.stderr));
+  }
+  if (Buffer.byteLength(result.stdout, "utf8") > MAX_GH_OUTPUT_BYTES) return invalidResponse();
+  let raw: unknown;
+  try {
+    raw = JSON.parse(result.stdout) as unknown;
+  } catch {
+    return invalidResponse();
+  }
+  const parsed = contentsSchema.safeParse(raw);
+  if (!parsed.success) return invalidResponse();
+  return Buffer.from(parsed.data.content, "base64").toString("utf8");
 }
 
 async function readPages<T>(
