@@ -1,4 +1,4 @@
-import { sha256 } from "./hash.js";
+import type { ResearchInputFingerprint } from "./research-input-fingerprint.js";
 
 // These schemas declare a top-level continuation_token string. The transport matrix checks the published fields.
 const continuationTools: ReadonlySet<string> = new Set([
@@ -41,30 +41,142 @@ function fields(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
-type ContinuationMarker = { omitted: "continuation_token"; sha256: string };
+type LegacyContinuationMarker = { omitted: "continuation_token"; sha256: string };
+type InputMarker = { fingerprint: string } | { omitted: "youtube_input"; kind: string; reason: string };
+type ContinuationMarker = LegacyContinuationMarker | InputMarker;
 
-/** Fingerprint the issued bytes before sign-in scrubbing can alter them. The caller scrubs the other fields. */
-export function storedResearchArguments(tool: string, args: unknown, scrub = (value: unknown): unknown => value): unknown {
-  const input = fields(args);
-  if (!continuationTools.has(tool) || typeof input.continuation_token !== "string") return scrub(args);
-  const { continuation_token, ...rest } = input;
-  return { ...fields(scrub(rest)), continuation_token: { omitted: "continuation_token", sha256: sha256(continuation_token) } };
+const inputKinds = {
+  video_id: "video_id", video_ids: "video_id", material_video_ids: "video_id", videos_reviewed: "video_id",
+  channel_id: "channel_id", video_id_or_url: "video_id_or_url", video: "video_id_or_url",
+  named_videos: "video_address", canonical_url: "video_address",
+  cursor: "page_marker", next_cursor: "page_marker", page_token: "page_marker", continuation_token: "continuation_token",
+} as const;
+
+// Argument paths, not matches against arbitrary strings. A star is an array member.
+export const youtubeArgumentPaths: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  search_youtube: ["cursor", "later_inputs.channel_id", "candidate_list.candidates.*.video_id", "candidate_list.candidate_rows.*.0", "candidate_list.candidate_rows.*.1",
+    "later_inputs.candidate_list.candidates.*.video_id", "later_inputs.candidate_list.candidate_rows.*.0", "later_inputs.candidate_list.candidate_rows.*.1"],
+  get_youtube_video: ["video_id_or_url"],
+  get_youtube_comments: ["video_id_or_url", "cursor"],
+  search_youtube_comments: ["video_id_or_url", "cursor"],
+  survey_youtube_community: ["searches.*.cursor"],
+  audit_youtube_community: [],
+  audit_youtube_video_community: ["video_id_or_url", "continuation_token"],
+  scout_gemini_youtube_candidates: ["continuation_token"],
+  extract_youtube_video_claims: ["video", "continuation_token"],
+  get_youtube_transcript: ["video_id", "video_id_or_url", "continuation_token"],
+  finalize_research: ["material_video_ids.*", "community_findings.product_corpora.*.video_ids.*", "community_findings.videos_reviewed.*",
+    "named_target.video_id", "unwatched_videos.*.video_id", "later_inputs.findings_card.findings.*.named_videos.*"],
+  assess_treatment_landscape_coverage: ["video_ids.*", "options.*.video_ids.*"],
+});
+const receiptFields = new Set(["receipts", "research_receipt", "gemini_receipt", "source_first_receipt", "finalization_receipt",
+  "lookup_receipt", "read_receipt", "receipt", "full_text_receipt"]);
+
+function inputMarker(value: unknown): value is InputMarker {
+  const item = fields(value);
+  return (Object.keys(item).length === 1 && typeof item.fingerprint === "string" &&
+    /^[a-z_]+:v1:[a-f0-9]{64}$/u.test(item.fingerprint)) ||
+    (Object.keys(item).length === 3 && item.omitted === "youtube_input" &&
+      typeof item.kind === "string" && ["incomplete_or_invalid", "fingerprint_key_unavailable"].includes(String(item.reason)));
+}
+
+function mark(kind: string, value: unknown, fingerprint?: ResearchInputFingerprint): unknown {
+  if (inputMarker(value)) return value;
+  if (kind === "continuation_token" && fields(value).omitted === "continuation_token" &&
+      typeof fields(value).sha256 === "string" && /^[a-f0-9]{64}$/u.test(String(fields(value).sha256)) &&
+      Object.keys(fields(value)).length === 2) return value;
+  if (kind === "video_id_or_url") kind = typeof value === "string" && /^[A-Za-z0-9_-]{11}$/u.test(value) ? "video_id" : "video_address";
+  if (typeof value !== "string" || !value.length ||
+      (kind === "video_id" && !/^[A-Za-z0-9_-]{11}$/u.test(value)) ||
+      (kind === "channel_id" && !/^UC[A-Za-z0-9_-]{22}$/u.test(value))) {
+    return { omitted: "youtube_input", kind, reason: "incomplete_or_invalid" };
+  }
+  return fingerprint ? { fingerprint: fingerprint(kind, value) } : { omitted: "youtube_input", kind, reason: "fingerprint_key_unavailable" };
+}
+
+/** The token's envelope classifies its kind for storage only; it does not authenticate a receipt. */
+function receipt(value: unknown, fingerprint?: ResearchInputFingerprint): unknown {
+  if (inputMarker(value)) return value;
+  if (Array.isArray(value)) {
+    const mapped = value.map(item => receipt(item, fingerprint));
+    return mapped.some((item, i) => item !== value[i]) ? mapped : value;
+  }
+  if (typeof value !== "string") return value;
+  if (value.startsWith("rr1~youtube_")) {
+    if (!/^rr1~[a-z_]+~[^~\s]*~[0-9]{1,12}~[A-Za-z0-9_-]{22}$/u.test(value))
+      return mark("youtube_receipt", null, fingerprint);
+    return mark("youtube_receipt", value, fingerprint);
+  }
+  if (value.startsWith("ar-ge1.")) {
+    const parts = value.split(".");
+    try {
+      if (parts.length !== 4 && parts.length !== 3) throw new Error();
+      const body = Buffer.from(parts[1]!, "base64url");
+      const payload = fields(JSON.parse(body.toString("utf8")));
+      if (typeof payload.tool !== "string" || !/^[A-Za-z0-9_-]{43}$/u.test(parts.at(-1)!)) throw new Error();
+      return isYoutubeResearchTool(payload.tool) ? mark("youtube_receipt", value, fingerprint) : value;
+    } catch { return mark("youtube_receipt", null, fingerprint); }
+  }
+  return value;
+}
+
+function changedObject(value: unknown, map: (key: string, child: unknown) => unknown): unknown {
+  if (Array.isArray(value)) {
+    const next = value.map((child, i) => map(String(i), child));
+    return next.some((child, i) => child !== value[i]) ? next : value;
+  }
+  if (!value || typeof value !== "object" || inputMarker(value)) return value;
+  let changed = false;
+  const next = Object.entries(value).map(([key, child]) => {
+    const projected = map(key, child);
+    changed ||= projected !== child;
+    return [key, projected];
+  });
+  return changed ? Object.fromEntries(next) : value;
+}
+
+function projectArguments(tool: string, args: unknown, fingerprint?: ResearchInputFingerprint): unknown {
+  const paths = youtubeArgumentPaths[tool] ?? [];
+  function visit(value: unknown, path: string[]): unknown {
+    const name = path.at(-1);
+    const slot = path.join(".");
+    if (paths.includes(slot)) {
+      const key = path.filter(p => p !== "*").at(-1)!;
+      const kind = key === "0" ? "video_id" : key === "1" ? "video_address" : inputKinds[key as keyof typeof inputKinds];
+      return mark(kind, value, fingerprint);
+    }
+    if (name && receiptFields.has(name)) return receipt(value, fingerprint);
+    if (name === "candidate_list" && paths.some(p => p.startsWith(slot + ".")) && typeof value === "string") {
+      try { const parsed = JSON.parse(value); const safe = visit(parsed, path); return safe === parsed ? value : JSON.stringify(safe); }
+      catch { return mark("candidate_list", null, fingerprint); }
+    }
+    if (inputMarker(value)) return value;
+    return changedObject(value, (key, child) => visit(child, [...path, Array.isArray(value) && !path.includes("candidate_rows") ? "*" :
+      Array.isArray(value) && path.at(-1) === "candidate_rows" ? "*" : key]));
+  }
+  return visit(args, []);
+}
+
+/** The raw call remains untouched; scrub only the storage copy, after fingerprinting the issued bytes. */
+export function storedResearchArguments(tool: string, args: unknown, scrub = (value: unknown): unknown => value,
+  fingerprint?: ResearchInputFingerprint): unknown {
+  return scrub(projectArguments(tool, args, fingerprint));
 }
 
 export function continuationMarker(tool: string, args: unknown): ContinuationMarker | undefined {
   if (!continuationTools.has(tool)) return;
-  const marker = fields(fields(args).continuation_token);
+  const value = fields(args).continuation_token;
+  if (inputMarker(value)) return value;
+  const marker = fields(value);
   if (marker.omitted === "continuation_token" && typeof marker.sha256 === "string" && /^[a-f0-9]{64}$/u.test(marker.sha256)) {
     return { omitted: "continuation_token", sha256: marker.sha256 };
   }
 }
 
-/** Historical diagnostic prefixes may end inside a token. Parse complete top-level members before projecting
- * them. An unfinished member can be copied only after identifying its key as a different argument. */
-export function storedArgumentFragment(tool: string, fragment: string): { text: string; marker?: ContinuationMarker } {
-  if (!continuationTools.has(tool)) return { text: fragment };
+/** Retain complete top-level members only. Never copy or hash an unfinished value. */
+export function storedArgumentFragment(tool: string, fragment: string, fingerprint?: ResearchInputFingerprint): { text: string; marker?: ContinuationMarker } {
   if (!fragment.startsWith("{")) return { text: "" };
-  let start = 1, colon = -1, depth = 1, quoted = false;
+  let start = 1, depth = 1, quoted = false;
   for (let i = 1; i < fragment.length; i++) {
     const ch = fragment[i];
     if (quoted) {
@@ -73,28 +185,19 @@ export function storedArgumentFragment(tool: string, fragment: string): { text: 
     } else if (ch === '"') quoted = true;
     else if (ch === "{" || ch === "[") depth++;
     else if (ch === "}" || ch === "]") depth--;
-    else if (depth === 1 && ch === ",") { start = i + 1; colon = -1; }
-    else if (depth === 1 && ch === ":") colon = i;
+    else if (depth === 1 && ch === ",") start = i + 1;
   }
   try {
     let complete: unknown;
-    let suffix = "";
     if (depth === 0) complete = JSON.parse(fragment);
     else {
-      // The last value may be complete even when the closing object brace is missing.
       try { complete = JSON.parse(fragment + "}"); } catch {
         complete = start === 1 ? {} : JSON.parse(fragment.slice(0, start - 1) + "}");
-        if (colon >= start && JSON.parse(fragment.slice(start, colon)) !== "continuation_token") suffix = fragment.slice(start);
       }
     }
-    const args = storedResearchArguments(tool, complete);
-    const safe = JSON.stringify(args);
-    const marker = continuationMarker(tool, args);
-    return { text: suffix ? safe.slice(0, -1) + (safe === "{}" ? "" : ",") + suffix : safe,
-      ...(marker ? { marker } : {}) };
-  } catch {
-    return { text: "" };
-  }
+    const args = storedResearchArguments(tool, complete, undefined, fingerprint);
+    return { text: JSON.stringify(args), marker: continuationMarker(tool, args) };
+  } catch { return { text: "" }; }
 }
 
 /** Direct appends and older imports may have the machine code only in the original reply. */
@@ -108,6 +211,35 @@ export function omittedYoutubeResult(result: unknown, errorCode?: string): Omitt
   return validCode(normalized) ? { omitted: "youtube_result", error_code: normalized } : { omitted: "youtube_result" };
 }
 
-export function storedResearchResult(tool: string, result: unknown, errorCode?: string): unknown {
-  return isYoutubeResearchTool(tool) ? omittedYoutubeResult(result, errorCode) : result;
+export function storedResearchResult(tool: string, result: unknown, errorCode?: string, fingerprint?: ResearchInputFingerprint): unknown {
+  if (isYoutubeResearchTool(tool)) return omittedYoutubeResult(result, errorCode);
+  function visit(value: unknown): unknown {
+    return changedObject(value, (key, child) => {
+      if (receiptFields.has(key)) return receipt(child, fingerprint);
+      if (["arguments", "input", "request"].includes(key)) return projectArguments(tool, child, fingerprint);
+      if (["video_id", "channel_id", "video_id_or_url"].includes(key)) return mark(inputKinds[key as keyof typeof inputKinds], child, fingerprint);
+      if (["video_ids", "material_video_ids", "videos_reviewed"].includes(key) && Array.isArray(child)) {
+        return changedObject(child, (_key, id) => mark("video_id", id, fingerprint));
+      }
+      if (key === "canonical_url" && typeof child === "string" && /^https?:\/\/(?:[a-z]+\.)?(?:youtube\.com|youtu\.be)\//iu.test(child))
+        return mark("video_address", child, fingerprint);
+      return visit(child);
+    });
+  }
+  const projected = visit(result);
+  const original = fields(result), safe = fields(projected);
+  if (!Array.isArray(safe.content)) return projected;
+  const content = changedObject(safe.content, (_key, block) => {
+    const item = fields(block);
+    if (item.type !== "text" || typeof item.text !== "string") return block;
+    if (original.structuredContent !== undefined && item.text === JSON.stringify(original.structuredContent) &&
+        safe.structuredContent !== original.structuredContent) return { ...item, text: JSON.stringify(safe.structuredContent) };
+    const match = /^research_receipt: (rr1~[^\s]+|ar-ge1\.[^\s]+)$/u.exec(item.text);
+    if (match) {
+      const stored = receipt(match[1], fingerprint);
+      if (stored !== match[1]) return { ...item, text: "research_receipt: " + JSON.stringify(stored) };
+    }
+    return block;
+  });
+  return content === safe.content ? projected : { ...safe, content };
 }
