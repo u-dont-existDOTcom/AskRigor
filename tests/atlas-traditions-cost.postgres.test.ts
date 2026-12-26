@@ -39,8 +39,8 @@ async function seed(client: pg.Client, writer: PostgresAtlasWriter, source: Post
     const prepared = prepareAtlasFindingIntent({
       schema: "askrigor.atlas-finding-intent.v1", kind: "accept", entryKind: "finding", leadOrigin: null,
       editedAtAcceptance: false, topic, question, wordingKeys: { card: key, accepted: key },
-      content: { wording, appliesTo: "Adults in the invented study.", certainty: "low", usualAnswer: null,
-        whyNotUsual: null, whatWouldChangeIt: "A second trial.", whoElse: null, whatItChanges: null,
+      content: { wording, appliesTo: "Adults in the invented study.", certainty: "low", usualAnswer: "There is no clear answer.",
+        whyNotUsual: "One invented study.", whatWouldChangeIt: "A second trial.", whoElse: null, whatItChanges: null,
         tags: [], verifiedBases: ["full_text_audit"], numbers: [] },
       sources: [{ kind: "study", identifiers: [{ scheme: "doi", value: doi(i) }], check: {
         provider: "crossref", title: "Invented trial of " + subject(i), publishedYear: 2026,
