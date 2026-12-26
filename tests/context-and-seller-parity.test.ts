@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import * as researchReceipts from "../apps/research-mcp/src/research-receipts.js";
 import type { ResearchOperationHandler } from "../apps/research-mcp/src/research-operation.js";
 import { comparisonCall, NOW, RECEIPTS, SECRET } from "./helpers/closing-comparison-cases.js";
 import { FROZEN_FIXTURE_SURFACES, frozenSurfaceServer, frozenToolListPath, servedToolList }
@@ -23,6 +24,7 @@ vi.mock("../apps/research-mcp/src/askrigor-holds.js", async (importOriginal) => 
 }));
 
 const SURFACES = ["/mcp", "/mcp/claude"] as const;
+const signReceipt = researchReceipts.issueResearchReceipt;
 const DEV = "test|trial-dev";
 const OTHER = "test|trial-other";
 const QUESTION = "How much does night-shift work contribute to insomnia?";
@@ -46,6 +48,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 type SeedWindow = "none" | "other" | "context";
@@ -54,6 +57,12 @@ async function connector(mode: string | undefined, surface: typeof SURFACES[numb
   seedWindow: SeedWindow = "none") {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
+  // The real receipt issuer uses a process-wide increasing order even when time is frozen. As in
+  // first-look.test.ts, pin the order at the signing seam for each fresh arm; keep real signatures,
+  // distinct increasing orders, all other claims/options, and every result byte.
+  let nextOrder = NOW.getTime();
+  vi.spyOn(researchReceipts, "issueResearchReceipt").mockImplementation((kind, claims, options) =>
+    signReceipt(kind, claims.t === undefined ? claims : { ...claims, t: nextOrder++ }, options));
   vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", mode);
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   vi.stubEnv("ASKRIGOR_HRP_CORE", "trial");
