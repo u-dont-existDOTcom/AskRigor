@@ -67,6 +67,7 @@ import { textualAbsenceNotes } from "./textual-absence.js";
 import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { EFFECT_MAGNITUDE_GUIDANCE, effectMagnitudeNotes } from "./effect-magnitude-review.js";
+import { CONTEXT_AND_SELLER_GUIDANCE, CONTEXT_AND_SELLER_REMINDER, CONTEXT_AND_SELLER_SECTION } from "./context-and-seller-trial.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -163,6 +164,7 @@ import {
   firstLookEnabledFromEnv,
   closingComparisonModeFromEnv,
   healthDeclarationModeFromEnv,
+  contextAndSellerModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
@@ -1478,6 +1480,12 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
+        const contextAndSeller = protocol === "hrp" && await contextAndSellerForCall(options, extra);
+        if (contextAndSeller && section === CONTEXT_AND_SELLER_SECTION && (page === undefined || page === 1)) {
+          return successfulToolResult(CONTEXT_AND_SELLER_GUIDANCE, {
+            ok: true, protocol, context_and_seller_guidance: CONTEXT_AND_SELLER_GUIDANCE,
+          });
+        }
         const relevantInstructions = options.relevantInstructions === true;
         const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
@@ -1538,7 +1546,8 @@ function defineResearchOperations(
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
               "commas load several in one call. Sections marked runtime: false are maintainer material." +
               (relevantInstructions ? " " + selectionGuide(protocol) : "") +
-              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
+              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : "") +
+              (contextAndSeller ? "\n" + CONTEXT_AND_SELLER_REMINDER : ""),
             {
               ok: true,
               protocol,
@@ -1553,7 +1562,8 @@ function defineResearchOperations(
                 summary
               })),
               ...(relevantInstructions ? { selection_guide: selectionGuide(protocol) } : {}),
-              core_sections: core
+              core_sections: core,
+              ...(contextAndSeller ? { context_and_seller_guidance: CONTEXT_AND_SELLER_REMINDER } : {}),
             }
           );
         }
@@ -2717,6 +2727,8 @@ function defineResearchOperations(
       // Owner answer 482c: the health-and-safety declaration, on an account that has it.
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
+      // switch: context-and-seller-trial
+      contextAndSellerTrial: (accountKey, devAccount) => options.mcpSurface !== GEMINI_RUN_ROUTE && switchHoldsFor(options, "contextAndSeller", accountKey, devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
@@ -4244,15 +4256,25 @@ function researchSwitchModes(): ResearchSwitchModes {
     sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv() };
+    ownAiPlanner: ownAiPlannerModeFromEnv(), contextAndSeller: contextAndSellerModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
   // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, health-declaration
-  return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
+  return ((name !== "sameDepth" && name !== "contextAndSeller") || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
+}
+
+/** Supplemental trial instructions are never delivered to an unauthenticated, inactive, Action or Gemini caller. */
+async function contextAndSellerForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): Promise<boolean> {
+  if (contextAndSellerModeFromEnv() !== "trial" || extra?.surface === "action" ||
+      options.mcpSurface === GEMINI_RUN_ROUTE) return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  if (accountKey === undefined || !switchHoldsFor(options, "contextAndSeller", accountKey,
+      isDevAccount(accountKey, devAccountKeysFromEnv()))) return false;
+  return (await researchUseAccount(extra, options.researchContributorAccessService)) !== undefined;
 }
 
 /**
@@ -6194,6 +6216,7 @@ function collectResearchOperations(
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
           selection_guide: z.string().optional(),
+          context_and_seller_guidance: z.string().optional(),
         })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema

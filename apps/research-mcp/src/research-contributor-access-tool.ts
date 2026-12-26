@@ -1,3 +1,4 @@
+import { CONTEXT_AND_SELLER_REMINDER } from "./context-and-seller-trial.js";
 import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -597,6 +598,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     ownAiPlanner: z.boolean().optional(),
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
+    contextAndSeller: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -859,6 +861,7 @@ export interface ResearchContributorToolOptions {
    * own plan opens its rubric for any field. Undefined or false: every text, rubric and result is as before.
    */
   healthDeclaration?: (accountKey: string, devAccount: boolean) => boolean;
+  contextAndSellerTrial?: (accountKey: string, devAccount: boolean) => boolean;
 }
 
 export interface ResearchMapOptions {
@@ -1713,7 +1716,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt });
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt },
+          extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
@@ -1957,7 +1961,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
+      const contextSellerLine = parsed.action === "inspect" && access.status === "ACTIVE" && extra?.surface !== "action" &&
+        options.contextAndSellerTrial?.(accountKey, devAccount) === true ? CONTEXT_AND_SELLER_REMINDER : undefined;
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, contextSellerLine, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
@@ -1993,7 +1999,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference, transferDisclosure].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, contextSellerLine, accessMessage, noticeMessage, senseReference, transferDisclosure].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
@@ -2238,6 +2244,7 @@ async function registerPlainAnswer(
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
   source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined },
+  contextAndSellerTrial = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2549,6 +2556,7 @@ async function registerPlainAnswer(
     // to an app that hands its model only the structured content.
     content: [
       { type: "text", text: firstStep },
+      ...(contextAndSellerTrial ? [{ type: "text" as const, text: CONTEXT_AND_SELLER_REMINDER }] : []),
       ...(sameDepth && !lookUp ? [{ type: "text" as const, text: BALANCED_READING }] : []),
       ...(additionsSaid === undefined ? [] : [{ type: "text" as const, text: additionsSaid }]),
       ...(isFallback ? [{ type: "text" as const, text: before === undefined ? OWN_AI_FALLBACK :
@@ -2582,7 +2590,8 @@ async function registerPlainAnswer(
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
         (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "") +
-        (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : ""),
+        (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : "") +
+        (contextAndSellerTrial ? " " + CONTEXT_AND_SELLER_REMINDER : ""),
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
         research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,

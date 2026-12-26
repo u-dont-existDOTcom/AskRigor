@@ -189,7 +189,10 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
     await handlers.get("manage_research_access")!(input, { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } }) as Result;
   const set = (researchTrial: unknown, subject?: string) => call({ action: "set_research_trial", later_inputs: { researchTrial } }, subject);
-  return { call, set, service, windows };
+  const invoke = (name: string, input: unknown, subject?: string) => handlers.get(name)!(input,
+    subject === undefined ? undefined : { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } });
+  return { call, set, service, windows, invoke };
 }
 const ON = { claimAccounting: true, hrpCore: true, indirectEvidence: true, fullProtocol: true, minutes: 30 };
 
@@ -385,5 +388,48 @@ describe("a switch in mode trial", () => {
     expect(await holds("off")).toEqual([false, false, false]);
     expect(await holds("dev")).toEqual([true, true, false]);
     expect(await holds("on")).toEqual([true, true, true]);
+  });
+});
+
+describe("context and seller instructions in an existing test window", () => {
+  it("delivers only to the active signed-in dev account, without changing the public manifest", async () => {
+    let clock = START;
+    const windows = createResearchTrialWindows(() => clock);
+    const { invoke, set, call } = await tool({}, windows);
+    const load = (section: string, subject?: string) => invoke("load_protocol", { protocol: "hrp", section }, subject);
+    const section = "context_and_seller_trial";
+    const dev = "auth0|dev";
+    const before = await invoke("get_protocol_manifest", { protocol: "hrp" }, dev);
+    const baselineIndex = await load("index", dev);
+    const baselineMissing = await load(section, dev);
+    expect(baselineMissing.isError).toBe(true);
+    expect(words(baselineIndex)).not.toContain(section);
+    for (const value of ["enabled", "dev", "on", "off", ""]) {
+      vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", value);
+      expect((await set({ ...ON, contextAndSeller: true })).isError).toBe(true);
+      expect(await load(section, dev)).toEqual(baselineMissing);
+    }
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
+    expect((await set({ ...ON, contextAndSeller: true }, "auth0|person")).isError).toBe(true);
+    expect((await set({ ...ON, contextAndSeller: true })).structuredContent?.researchTrial).toMatchObject({ contextAndSeller: true });
+    expect((await call({ action: "inspect" })).structuredContent?.next_step).toContain(section);
+    expect(words(await load("index", dev))).toContain(section);
+    const delivered = await load(section, dev);
+    expect(delivered.isError).not.toBe(true);
+    expect(delivered.structuredContent?.manifest).toBeUndefined();
+    expect(delivered.structuredContent?.text).toBeUndefined();
+    expect(words(delivered)).toContain('name="SizeInContextOfAlternatives"');
+    expect(words(delivered)).toContain('name="NamedSellerRecordCheck"');
+    expect(await invoke("get_protocol_manifest", { protocol: "hrp" }, dev)).toEqual(before);
+    expect(await load("index", "auth0|dev2")).toEqual(baselineIndex);
+    expect(await load(section, "auth0|dev2")).toEqual(baselineMissing);
+    expect(await load(section, "auth0|person")).toEqual(baselineMissing);
+    expect(await load(section)).toEqual(baselineMissing);
+    clock += 30 * MINUTE;
+    expect(await load(section, dev)).toEqual(baselineMissing);
+    expect(await load("index", dev)).toEqual(baselineIndex);
+    expect((await set({ ...ON, contextAndSeller: true })).isError).not.toBe(true);
+    expect((await set({ ...ON, minutes: 0, contextAndSeller: true })).isError).not.toBe(true);
+    expect(await load(section, dev)).toEqual(baselineMissing);
   });
 });

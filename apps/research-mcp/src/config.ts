@@ -700,3 +700,9 @@ export const HEALTH_PAYLOAD = {
 export function sameDepthModeFromEnv(value = process.env.ASKRIGOR_SAME_DEPTH): ResearchSwitchMode {
   return researchSwitchMode(value);
 }
+
+
+// Owner-approved trial only: no global or dev-wide mode and no production activation.
+export function contextAndSellerModeFromEnv(value = process.env.ASKRIGOR_CONTEXT_AND_SELLER_TRIAL): "off" | "trial" {
+  return value?.trim() === "trial" ? "trial" : "off";
+}
