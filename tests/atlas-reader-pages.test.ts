@@ -869,6 +869,25 @@ describe("pictures of people and the 1-in-N line", () => {
     expect(readerTextProblems({ ...READER, counted: { singular: "office", plural: "" } })).not.toEqual([]);
   });
 
+  it("explains unclear counts rather than calling the result unclear, including offices and equal zero rates", () => {
+    const uncertain = figureOf(6, 4, "more");
+    const text = { ...READER, counted: { singular: "office", plural: "offices" } };
+    const offices = page(finding({ reader: text, certainty: "moderate", numbers: uncertain }));
+    expect(offices.match(/out of 100 offices and so includes no difference/g)).toHaveLength(2);
+    expect(offices).not.toContain('class="nnt-kind');
+    expect(offices).not.toContain("0 fewer");
+    for (const readerLayout of [false, true]) {
+      const zero = renderAtlasFinding({ finding: finding({ numbers: figureOf(0, 0) }), siblings: [], participation: null, readerLayout });
+      expect(zero).toContain("The two groups’ rates are the same, so there is no number needed to treat or harm.");
+      expect(zero).not.toContain("0 fewer");
+      expect(zero).not.toContain('class="nnt-kind');
+      const tiny = renderAtlasFinding({ finding: finding({ numbers: [{ ...uncertain[0]!, optionEvents: 501, comparatorEvents: 500,
+        optionTotal: 1_000_000, comparatorTotal: 1_000_000 }] }), siblings: [], participation: null, readerLayout });
+      expect(tiny).toContain("0.0001 more");
+      expect(tiny).not.toContain("0 fewer");
+    }
+  });
+
   it("draws no people at low or very low certainty, or when the checked text gives other numbers", () => {
     for (const certainty of ["low", "very_low"] as const) {
       expect(page(finding({ certainty, numbers: figureOf(60, 20) }))).not.toContain("people-grid");

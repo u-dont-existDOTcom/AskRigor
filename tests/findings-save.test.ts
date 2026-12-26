@@ -1,3 +1,5 @@
+import * as binaryResults from "../apps/research-mcp/src/binary-results.js";
+import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { ATLAS_CLASSIFICATION_GUIDANCE } from "../apps/research-mcp/src/atlas/classification-guidance.js";
 import { createHash } from "node:crypto";
 
@@ -896,6 +898,34 @@ describe("finalize_research, save_research_findings and the findings library", (
     const before = late.finish("ARF-0042", 1);
     late.observe("ARF-0042", [{ position: 1, state: "held", publicationNumber: "P-1001" }]);
     expect(late.finish("ARF-0042", 1)).toEqual(before);
+  });
+
+  it("measures the full final-check response before and after W118 range wording", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const service = await accessService();
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: service, findingsLibrary: true, findingsSave });
+    const claim = "Over 12 weeks, response occurred in 30 of 120 on the option and 18 of 120 on placebo, a number needed to treat of 10.";
+    const counts = { outcome: "response", better: "more", option: "option", option_events: 30, option_total: 120,
+      comparator: "placebo", comparator_events: 18, comparator_total: 120, follow_up: "12 weeks", nnt: 10 };
+    const input = request({ answer_draft: claim, binary_results: [{ ...counts, quote: claim }],
+      findings_card: { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], claim, answer_quote: claim, numbers: [counts] }] } });
+    // Emulate only the exact old problem message, through the same real final-check handler and wire formatter.
+    const oldProblem = " gives nnt, but the difference between the groups is not clear: its 95% range runs from -0.2 to 20 percentage points, which includes no difference. Leave nnt out and say there was no clear difference.";
+    const original = binaryResults.atlasNumbersProblems;
+    const spy = vi.spyOn(binaryResults, "atlasNumbersProblems").mockImplementation((...args) =>
+      original(...args).map(problem => problem.code === "difference_not_clear" ? { ...problem, message: problem.at + oldProblem } : problem));
+    let before: CallToolResult;
+    try { before = await finalize(input, "auth0|paid"); } finally { spy.mockRestore(); }
+    const after = await finalize(input, "auth0|paid");
+    expect(before.structuredContent).toMatchObject({ findings_card: { status: "rejected", problems: expect.arrayContaining([expect.stringContaining(oldProblem)]) } });
+    expect(after.structuredContent).toMatchObject({ findings_card: { status: "rejected", problems: expect.arrayContaining([expect.stringContaining("AskRigor worked out the 95% interval")]) } });
+    expect(calls).toHaveLength(0);
+    const sizes = { before: Buffer.byteLength(JSON.stringify(before)), after: Buffer.byteLength(JSON.stringify(after)),
+      clientBefore: clientResultBytes(before), clientAfter: clientResultBytes(after) };
+    console.log("W118 final-check wire bytes", JSON.stringify(sizes));
+    expect(sizes.after).toBeGreaterThan(sizes.before);
+    expect(sizes.clientAfter).toBeGreaterThan(sizes.clientBefore);
   });
 
   it("saves a free contributor's checked card, with no offer in the answer", async () => {

@@ -22,7 +22,14 @@ it("keeps exact pinned release-build bytes with reader pages off, except the app
     if (!result.body.startsWith("<!doctype html>")) return [path, result];
     const link = `<link rel="stylesheet" href="${atlasStylesheetPath(false)}">`;
     expect(result.body.split(link), path).toHaveLength(2);
-    const body = result.body.replace(link, '<link rel="stylesheet" href="/atlas/atlas.css">');
+    let body = result.body.replace(link, '<link rel="stylesheet" href="/atlas/atlas.css">');
+    // W118 changes only the calculated figure wording; restore those exact phrases for the pinned byte comparison.
+    // The new wording itself is asserted separately in atlas-pages.test.ts and atlas-reader-pages.test.ts.
+    if (path.includes("/atlas/findings/P-")) {
+      body = body.replaceAll("<p>Estimated difference: ", "<p>Difference: ")
+        .replace(/No number needed to treat or harm is shown, because the range runs from [^<]+? out of 100 and so includes no difference\./gu,
+          "<strong>No clear difference</strong>: the range includes no difference, so there is no number needed to treat or harm.");
+    }
     return [path, { ...result, body, bytes: Buffer.byteLength(body), sha256: createHash("sha256").update(body).digest("hex") }];
   }));
   // Owner review 8086074345 expressly repairs the report form in BOTH layouts. Keep the pinned release
