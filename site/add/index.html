@@ -18,9 +18,24 @@
   </div></header>
   <main id="content" class="shell">
     <section class="hero">
-      <p class="meta">Add AskRigor</p>
       <h1>Add AskRigor to your AI.</h1>
-      <p class="lede">AskRigor is an app your AI assistant uses to do the research behind an answer: it searches and reads the studies, checks the figures, and says what it couldn't check. <a href="/compare">See the difference it makes</a>.</p>
+      <ul>
+        <li><b>Claude:</b> works today, free plan included.</li>
+        <li><b>Gemini:</b> if your app has custom connectors.</li>
+        <li><b>ChatGPT:</b> some paid plans via developer mode; not free ChatGPT yet.</li>
+        <li><b>Grok:</b> not yet.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="first">
+      <h2 id="first">The first time you use it</h2>
+      <p>You need an AskRigor account as well as your AI app's account. You'll sign in and choose how your research is used.</p>
+      <p>Free use requires agreeing to share eligible research. Eligible findings can then be saved under that agreement.</p>
+      <p>Eligible saved findings from ordinary free accounts can appear in the public Atlas before review. They show the general question, findings, certainty, public sources and community summaries, without naming you. Raw chat is not part of the shared research.</p>
+      <p>Other eligible research progress may go to private review.</p>
+      <p>Paid private use is for accounts with paid access already; there is no public checkout. AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.</p>
+      <p>Read the <a href="/privacy">Privacy Notice</a> and <a href="/terms">Terms</a>. For help, see <a href="/support">Support</a>. <a href="/compare">See the difference it makes</a>.</p>
+      <p>Before allowing all tools, read <a href="#chatgpt-permissions">what the tools can save, send, publish, delete or change</a>.</p>
     </section>
 
     <section aria-labelledby="claude">
@@ -41,7 +56,7 @@
       <ol class="steps">
         <li>In Gemini's settings, add AskRigor as a custom connector. Use <code>https://mcp.askrigor.com/mcp/gemini</code> as the server address.</li>
         <li>Sign in with your AskRigor account.</li>
-        <li>If AskRigor shows its free-use notice, read it and choose <b>Accept and continue</b> to use AskRigor's free research tools.</li>
+        <li>Read the notice if shown. <b>Accept and continue</b> enables free research. Declining can leave you connected; research needs active paid private access.</li>
         <li>If Gemini asks whether to let it connect to AskRigor, allow it.</li>
       </ol>
       <p>If Gemini says the connection failed, remove AskRigor in Gemini's settings and add it again. <a href="/sign-in-help">If Gemini shows a sign-in error</a>.</p>
@@ -51,11 +66,11 @@
       <h2 id="chatgpt">In ChatGPT: coming to the app directory</h2>
       <p>AskRigor is coming to ChatGPT's app directory. Once it's there, anyone can add it from the directory, free ChatGPT included, and use it in Instant mode as in <a href="/compare/free-chatgpt">our comparison</a>.</p>
       <p>Until then, free ChatGPT can't add an app by its address. Some paid ChatGPT plans can, through developer mode in ChatGPT's settings: if yours can, use ChatGPT's address, <code>https://mcp.askrigor.com/mcp</code>.</p>
-      <p><b>Type @AskRigor to use it.</b> Start your message with <b>@AskRigor</b> and pick it from the list that appears, then ask your question. Just naming AskRigor often isn't enough: ChatGPT, in Instant mode especially, may answer on its own without it.</p>
+      <p><b>Once connected, type @AskRigor.</b> Start your message with <b>@AskRigor</b> and pick it from the list that appears, then ask your question. Just naming AskRigor often isn't enough: ChatGPT, in Instant mode especially, may answer on its own without it.</p>
       <p><b>Ask ChatGPT to finish the checks.</b> Paste the sentence below into each research message, including requests to continue, even if you've added it to your project's instructions.</p>
       <p><code>follow every step of AskRigor protocol exactly and fix all problems it indicates</code></p>
       <p>Give it extra time to go back and fix the problems AskRigor finds.</p>
-      <p><b>On free ChatGPT, choose Thinking</b> for research questions. It takes longer, and it carries the research further than Instant mode.</p>
+      <p><b>When AskRigor is on free ChatGPT, choose Thinking</b> for research. It takes longer and carries the research further than Instant.</p>
       <h3 id="chatgpt-permissions">Approval prompts in ChatGPT</h3>
       <p>Open <b>Settings → Apps</b> (or <b>Plugins</b>), choose <b>AskRigor</b> and open <b>Permissions</b>. <b>Allow all tools</b>, if offered, may reduce prompts during research, including when opening papers and PDFs. Choose it only if you're comfortable with the actions below. With <b>Allow read-only tools</b>, where available, ChatGPT can still ask before actions it treats as changes.</p>
       <p>With <b>Allow all tools</b>, ChatGPT can also call the following tools without a separate ChatGPT approval.</p>
@@ -67,7 +82,7 @@
         <li><b>Manage research access and sharing.</b> This can change settings for detailed bug reports and for keeping failed search words for up to 30 days. It can also share or remove a report in the Atlas or send or delete a copy of an answer you agreed to share.</li>
         <li><b>Review contributions.</b> AskRigor's owner can approve, publish or withdraw findings.</li>
       </ul>
-      <p>If you choose free-contributor mode, you agree to it when accepting AskRigor's notice. Eligible findings can then be saved under that agreement. AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings. Keeping failed search words requires a separate yes when you accept AskRigor's notice.</p>
+      <p>Keeping failed search words requires a separate yes when you accept AskRigor's notice.</p>
     </section>
 
     <section aria-labelledby="chatgpt-stops">
@@ -85,9 +100,7 @@
       <p>Grok's website can't use AskRigor yet. As of December 2026, Grok's website saves AskRigor as a custom connector but never opens AskRigor's sign-in, so research can't start. We have reported it to xAI, and we'll add the steps here once a real try works.</p>
     </section>
 
-    <section aria-labelledby="first">
-      <h2 id="first">The first time you use it</h2>
-      <p>AskRigor asks you to sign in, and to choose how your research is used. The <a href="/privacy">Privacy Notice</a> says what is kept and what is ever published, and the <a href="/terms">Terms</a> say how AskRigor may be used. For help, see <a href="/support">Support</a>.</p>
+    <section>
       <p>AskRigor doesn't diagnose, treat or prescribe, and it isn't a substitute for professional advice. AskRigor is a product operated by Mayan Roots LLC.</p>
     </section>
   </main>

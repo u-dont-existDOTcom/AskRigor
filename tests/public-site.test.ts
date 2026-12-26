@@ -128,11 +128,33 @@ describe("AskRigor public site", () => {
     expect(home).not.toContain("before your AI answers, AskRigor checks");
   });
 
+  it("shows current app availability, the account, public sharing and permissions before setup", async () => {
+    const add = await pageHtml("site/add/index.html");
+    const firstStep = add.indexOf('<section aria-labelledby="claude">');
+    expect(firstStep).toBeGreaterThan(0);
+    const opening = add.slice(add.indexOf('<main id="content"'), firstStep);
+    for (const fragment of [
+      "works today, free plan included", "if your app has custom connectors",
+      "some paid plans via developer mode; not free ChatGPT yet", "<b>Grok:</b> not yet",
+      "You need an AskRigor account as well as your AI app's account.",
+      "Free use requires agreeing to share eligible research.",
+      "Eligible saved findings from ordinary free accounts can appear in the public Atlas before review.",
+      "without naming you", "Raw chat is not part of the shared research.",
+      "Paid private use is for accounts with paid access already; there is no public checkout.",
+      'href="/privacy"', 'href="#chatgpt-permissions"'
+    ]) expect(opening).toContain(fragment);
+    expect(add.indexOf('href="#chatgpt-permissions"')).toBeLessThan(add.indexOf("<b>Always allow</b>"));
+    expect(add).toContain("Declining can leave you connected; research needs active paid private access.");
+    expect(add).toContain("<b>Once connected, type @AskRigor.</b>");
+    expect(add).toContain("AskRigor's owner can approve, publish or withdraw findings.");
+    expect(add).toContain("Keeping failed search words requires a separate yes when you accept AskRigor's notice.");
+  });
+
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
     const howTo = await pageHtml("site/how-to-research/index.html");
     expect(addPage).toContain("may reduce prompts during research");
-    expect(addPage.indexOf("On free ChatGPT, choose Thinking")).toBeLessThan(addPage.indexOf('id="chatgpt-permissions"'));
+    expect(addPage.indexOf("When AskRigor is on free ChatGPT, choose Thinking")).toBeLessThan(addPage.indexOf('id="chatgpt-permissions"'));
     expect(howTo).toContain("may reduce these prompts");
     expect(howTo).toContain("save, send, publish, delete or change settings without a separate ChatGPT approval");
   });
