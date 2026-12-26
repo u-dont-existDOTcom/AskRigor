@@ -7,7 +7,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { printResearchRecord } from "./read-research-record.mts";
 import { Pool } from "pg";
 import {
-  FULL_CALL_LOG_TRUNCATED, PostgresEvidenceRepository, PostgresResearchRecordStore, type PostgresResearchContributorAccessStore,
+  FULL_CALL_LOG_TRUNCATED, cleanStoredResearchInputs, researchInputFingerprint, PostgresEvidenceRepository, PostgresResearchRecordStore, type PostgresResearchContributorAccessStore,
 } from "@askrigor/evidence-repository";
 
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -583,7 +583,81 @@ async function verifyPreferenceBoundaries({ admin, schema, checks }: Context, st
   }
 }
 
+/** W137: old raw rows, shared result, cut record/log and an erasure holding the account lock.
+ * The cleanup runs with the actual migrator database; no provider calls or production data. */
+async function verifyInputCleanup({ adminUrl, checks }: Context): Promise<void> {
+  const schema = "w137_fingerprint_cleanup";
+  const pool = new Pool({ connectionString: adminUrl, max: 4 });
+  const repository = new PostgresEvidenceRepository({ connectionString: adminUrl, schema });
+  const key = "a".repeat(64), erased = "b".repeat(64), secret = Buffer.alloc(32, 42);
+  const fingerprint = researchInputFingerprint(secret, key);
+  const id = "FakeVid1234", cursor = "synthetic-secret-cursor";
+  const receipt = "rr1~youtube_search~video=" + id + "~123~" + "a".repeat(22);
+  const keep = "invented search words";
+  try {
+    await repository.migrate();
+    await pool.query(`INSERT INTO ${schema}.research_use_accounts
+      (account_key,status,mode,activated_at,created_at,updated_at,keep_research_record)
+      VALUES ($1,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true),($2,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true)`, [key, erased]);
+    const rawResult = JSON.stringify({ structuredContent: { research_receipt: receipt }, content: [
+      { type: "text", text: JSON.stringify({ research_receipt: receipt }) },
+    ] });
+    const rawArgs = JSON.stringify({ receipts: [receipt], named_target: { video_id: id }, answer_draft: keep });
+    const cut = '{"arguments":{"query":' + JSON.stringify(keep) + ',"cursor":"' + cursor + FULL_CALL_LOG_TRUNCATED;
+    const append = (account: string, callId: string, tool: string, args: string, result: string, partial = false) =>
+      pool.query(`SELECT ${schema}.append_research_record($1,false,$2,clock_timestamp(),'/mcp','chatgpt',$3,'answered',$4,$5,'{}'::jsonb,$6)`,
+        [account, callId, tool, args, result, partial]);
+    await append(erased, "erase-race", "finalize_research", rawArgs, rawResult);
+    await append(key, "shared-1", "finalize_research", rawArgs, rawResult);
+    await append(key, "shared-2", "finalize_research", rawArgs, rawResult);
+    await append(key, "old-cut", "search_youtube", "null", JSON.stringify(cut), true);
+    const log = (tool: string, payload: string) => pool.query(`INSERT INTO ${schema}.research_full_call_log
+      (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+      VALUES ($1,clock_timestamp(),1,'/mcp','chatgpt',$2,'answered',$3,200)`, [key, tool, payload]);
+    await log("finalize_research", JSON.stringify({ arguments: JSON.parse(rawArgs), result: JSON.parse(rawResult) }));
+    await log("search_youtube", cut);
+    const before = await pool.query(`SELECT id,call_id,received_at,receipts,verified_receipts,cut FROM ${schema}.research_record_steps WHERE account_key=$1 ORDER BY id`, [key]);
+    const blocker = await pool.connect();
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query(`SELECT FROM ${schema}.research_use_accounts WHERE account_key=$1 FOR UPDATE`, [erased]);
+      const cleanup = cleanStoredResearchInputs(pool, schema, secret);
+      // Wait for the real cleanup transaction to contend on the account; erasure commits first.
+      let waiting = false;
+      for (let i = 0; i < 100; i++) {
+        const { rows: [row] } = await blocker.query(`SELECT EXISTS (SELECT FROM pg_stat_activity WHERE wait_event_type='Lock'
+          AND query LIKE '%w137_fingerprint_cleanup.research_use_accounts%FOR UPDATE%' AND pid<>pg_backend_pid()) AS waiting`);
+        if (row?.waiting) { waiting = true; break; }
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      await blocker.query(`SELECT ${schema}.delete_research_record($1,'all')`, [erased]);
+      await blocker.query("COMMIT");
+      const counts = await cleanup;
+      assert.equal(waiting, true);
+      assert.equal(counts.disappeared, 1);
+      assert.equal(counts.steps_changed, 3);
+      assert.equal(counts.logs_changed, 2);
+      assert.equal(counts.results_removed, 2);
+    } finally { await blocker.query("ROLLBACK").catch(() => undefined); blocker.release(); }
+    const after = await pool.query(`SELECT id,call_id,received_at,receipts,verified_receipts,cut FROM ${schema}.research_record_steps WHERE account_key=$1 ORDER BY id`, [key]);
+    assert.deepEqual(after.rows, before.rows);
+    const { rows } = await pool.query(`SELECT s.arguments_text,r.result_text FROM ${schema}.research_record_steps s JOIN ${schema}.research_record_results r USING(account_key,result_hash) WHERE s.account_key=$1 ORDER BY s.id`, [key]);
+    const { rows: logs } = await pool.query(`SELECT payload FROM ${schema}.research_full_call_log ORDER BY id`);
+    const all = JSON.stringify([rows, logs]);
+    for (const raw of [id, receipt, cursor]) assert.ok(!all.includes(raw));
+    assert.ok(all.includes(keep));
+    assert.ok(all.includes(fingerprint("video_id", id)));
+    assert.equal(rows[0].result_text, rows[1].result_text);
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM ${schema}.research_record_results WHERE account_key=$1`, [key])).rows[0].n, 2);
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM ${schema}.research_record_steps WHERE account_key=$1`, [erased])).rows[0].n, 0);
+    const again = await cleanStoredResearchInputs(pool, schema, secret);
+    assert.equal(again.steps_changed + again.logs_changed + again.results_removed, 0);
+    checks.push("w137_whole_cut_shared_result_concurrent_erase_and_idempotent_cleanup");
+  } finally { await repository.close(); await pool.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`); await pool.end(); }
+}
+
 export async function verifyResearchRecord(context: Context): Promise<void> {
+  await verifyInputCleanup(context);
   await verifyBackfill(context, "empty");
   await verifyBackfill(context, "interrupted");
   await verifyBackfill(context);
