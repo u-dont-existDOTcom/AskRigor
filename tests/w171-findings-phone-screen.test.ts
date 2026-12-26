@@ -97,6 +97,21 @@ const cases = [
   ["study field name", "Date of birth was recorded as a covariate.", true, true],
   ["group birth boundary", "Women born on 1 May 1950 or later were eligible.", true, true],
   ["phone with words", "Contact 601 234 567 for the record.", false, false],
+  // Second review: the range itself is not a marked individual birth date.
+  ["birth cohort days", "The 1946 birth cohort (born 3-9 March 1946)", true, true],
+  ["birth cohort days comma", "The cohort, born 1-7 March 1958, was followed", true, true],
+  ["birth days to", "born 3 to 9 March 1946", true, true],
+  ["birth days and", "born 3 and 9 March 1946", true, true],
+  ["birth month-first range", "born March 3-9, 1946", true, true],
+  ["birth two written dates", "born 3 March 1946 to 9 March 1946", true, true],
+  ["birth two dotted dates", "born 12.05.1980 and 18.05.1980", false, true],
+  ["birth ISO range", "born 1980-05-12–1980-05-18", false, true],
+  ["birth range then person's date", "born 3-9 March 1946; born 12 May 1980", true, false],
+  ["birth label range", "DOB 3-9 March 1946", true, true],
+  ["known limit numeric initials", "Patient M.K., 1980-05-12", false, true],
+  ["known limit written initials", "Patient M.K., 12 May 1980", true, true],
+  ["software open projects", "An analysis of 1,200 open-source projects on GitHub…", false, false],
+  ["software figures", "Code to create the figures is on GitHub.", false, false],
 ] as const;
 
 describe("W171 A: before and after, phone exceptions only", () => {
@@ -130,6 +145,7 @@ describe("W171 A: before and after, phone exceptions only", () => {
     }
     expect(screenFindingsText("Date of birth was recorded as a covariate.")).toBeUndefined();
     expect(dossierPrivacyRule("Date of birth was recorded as a covariate.")).toBeUndefined();
+    expect(screenFindingsText("born 3-9 March 1946; born 12 May 1980")).toBe("date_of_birth");
   });
 
   it("the record surface keeps its other contact checks and strict bare-number check", () => {

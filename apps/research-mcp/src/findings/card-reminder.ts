@@ -89,7 +89,7 @@ export function cardAmbiguousCountProblem(card: FindingsCard, problem: FindingsP
 }
 
 /**
- * A privacy refusal gets the same removal-only retry as a shape refusal, except a key or instruction-like
+ * A privacy refusal gets the same removal-only retry as a shape refusal, except a key or explicit instruction-override
  * text. Check all strings even if a field's first diagnostic was different, and even in a malformed card.
  * Nothing from this walk is retained or returned.
  */
@@ -113,7 +113,7 @@ export interface FindingsCardReminderInput {
   turnAlreadyPassed: boolean;
   /** The check asked for a card and none came (findingsCardRequested), whether or not its notes show the request. */
   cardRequested: boolean;
-  /** A rejected card can be corrected once unless a key or instruction-like text makes it terminal. */
+  /** A rejected card can be corrected once unless a key or explicit instruction-override text makes it terminal. */
   repairableRefusal?: boolean;
 }
 

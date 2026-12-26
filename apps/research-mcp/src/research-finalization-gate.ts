@@ -126,6 +126,7 @@ import {
   findingsAndMapSaveOffer,
   findingsCardDigest,
   findingsCardSchema,
+  cardTexts,
   OFFICIAL_WARNINGS_REQUEST, officialWarningsCardSchema,
   findingsSaveOffer,
   FINDINGS_PRIVACY_PROBLEMS,
@@ -7545,8 +7546,10 @@ function findingsCardCheck(
         PRIVACY_OMISSION_GUIDANCE));
       continue;
     }
+    const terminal = reasonCode === "secret_like_data" || (reasonCode === "prompt_injection_like_text" &&
+      cardTexts(card).some(([at, value]) => at === field && terminalFindingsPrivacyReason(value) !== undefined));
     problems.push(joinRules(rule`findings_card.${field} looks like it holds ${FINDINGS_PRIVACY_PROBLEMS[reasonCode]}: the card is refused for privacy. `,
-      reasonCode === "secret_like_data" || reasonCode === "prompt_injection_like_text" ? TERMINAL_PRIVACY_GUIDANCE : PRIVACY_OMISSION_GUIDANCE));
+      terminal ? TERMINAL_PRIVACY_GUIDANCE : PRIVACY_OMISSION_GUIDANCE));
   }
   return problems.length === 0 ? { status: "checked", problems: [] } : { status: "rejected", problems: problems.map(ruleText) };
 }

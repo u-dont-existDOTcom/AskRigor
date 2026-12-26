@@ -2088,7 +2088,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     }
   });
 
-  it("W171 B review: a key or instruction-like text is terminal even when another private detail is present", async () => {
+  it("W171 B review: a key or explicit instruction override is terminal even when another private detail is present", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const { calls, findingsSave } = recorder();
     const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
@@ -2106,6 +2106,29 @@ describe("finalize_research, save_research_findings and the findings library", (
       expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY_END);
       expect(one.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
       expect(resultText(first)).not.toContain(detail);
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("W171 B second review: old GitHub-shaped refusals are still refused, but get one omission-only correction", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave });
+    for (const detail of ["An analysis of 1,200 open-source projects on GitHub…", "Code to create the figures is on GitHub."]) {
+      const base = request({ findings_card: { ...CHECKED_CARD, open_leads: [detail] } });
+      const first = await finalize(base, "auth0|free");
+      const one = first.structuredContent as unknown as FinalizeResearchOutput;
+      expect(one.findings_card.status).toBe("rejected");
+      expect(one.findings_card.problems).toContainEqual(expect.stringContaining("wording that reads like instructions to a tool"));
+      expect(one.findings_card.problems).toContainEqual(expect.stringContaining(PRIVACY_OMISSION_GUIDANCE));
+      expect(one.findings_card.problems).not.toContainEqual(expect.stringContaining(TERMINAL_PRIVACY_GUIDANCE));
+      expect(one.findings_card.problems).toContain(FINDINGS_CARD_RETRY);
+      const second = await finalize({ ...base, round_token: one.round_token, carried_state: one.carry_forward }, "auth0|free");
+      const two = second.structuredContent as unknown as FinalizeResearchOutput;
+      expect(two.findings_card.status).toBe("rejected");
+      expect(two.findings_card.problems).toContain(FINDINGS_CARD_RETRY_END);
+      expect(two.findings_card.problems).not.toContain(FINDINGS_CARD_RETRY);
     }
     expect(calls).toEqual([]);
   });

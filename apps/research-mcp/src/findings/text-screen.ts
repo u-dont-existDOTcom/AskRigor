@@ -2,7 +2,7 @@ import { hasPersonalBirthDate } from "./birth-date.js";
 import { contactDetailKinds } from "../atlas/contact-check.js";
 import { withAsciiDigits } from "../unicode-numbers.js";
 import { withoutResearchIdentifiers, withoutSourceIdentifiers } from "./research-identifiers.js";
-import { containsSecretLikeData, containsPromptInjectionLikeText, screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
+import { containsSecretLikeData, containsInstructionOverrideText, screenPrivateText, type PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
 
 /**
  * One findings text through the screen above: wrapping quotation marks and the forms a study summary carries set
@@ -11,10 +11,10 @@ import { containsSecretLikeData, containsPromptInjectionLikeText, screenPrivateT
  */
 export type FindingsTextPrivacyReason = PrivacyScreenReasonCode | "date_of_birth";
 
-/** A key or instruction-like text is terminal even if another privacy rule would diagnose it first. */
+/** A key or explicit instruction-override text is terminal even if another privacy rule would diagnose it first. */
 export function terminalFindingsPrivacyReason(value: string): "secret_like_data" | "prompt_injection_like_text" | undefined {
   if (containsSecretLikeData(value)) return "secret_like_data";
-  if (containsPromptInjectionLikeText(value)) return "prompt_injection_like_text";
+  if (containsInstructionOverrideText(value)) return "prompt_injection_like_text";
   return undefined;
 }
 
