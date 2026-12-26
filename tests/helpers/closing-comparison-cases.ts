@@ -165,7 +165,21 @@ export function leadSearchWordingChanges(notes: readonly string[]) {
     return { before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) };
   });
 }
+// Only the saved "sentence in later_inputs" case has an open comparison. Preserve every historical field,
+// including the complete step and notes, and expect the precise runtime addition on that one result.
+export const missingComparisonPlan = {
+  required: [{ action: "compare_plain_answer", next_step_indexes: [0] }], advisory: [],
+  guidance: "Resolve the indexed next_steps before answering (indexes start at zero; notes are advisory). " +
+    "Keep valid matching receipts, add new matching ones (at most 300, remove duplicates); repeat only necessary authorized lookups. " +
+    "Then call finalize_research with the same target, corrected inputs and this round_token. " +
+    "Use partial-answer instructions only if a real blocker prevents further work.",
+  after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching", round_token: "returned_this_turn"
+};
 export function expectedLeadSearchWording(result: Record<string, unknown>): Record<string, unknown> {
+  if (result.status === "not_ready" && Array.isArray(result.next_steps) && result.next_steps.length === 1 &&
+    String(result.next_steps[0]).startsWith("Give plain_answer_comparison: ")) {
+    return { ...result, repair_plan: missingComparisonPlan };
+  }
   if (!Array.isArray(result.notes)) return result;
   const changes = leadSearchWordingChanges(result.notes as string[]);
   if (changes.length === 0) return result;

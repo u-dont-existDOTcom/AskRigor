@@ -238,6 +238,37 @@ describe("findings library save", () => {
       const corrected = await sameCaller.save(saveInput(), CONTEXT);
       expect(corrected.status).toBe("saved");
       expect(corrected.reason_code).toBeUndefined();
+      const declined = await save.save(saveInput(overrides), CONTEXT);
+      expect(declined).toEqual({ status: "card_not_checked", retryable: false, reason_code: reason });
+      const reply = findingsSaveToolResult(declined);
+      expect(reply.isError).toBe(true);
+      expect(reply.structuredContent).toMatchObject(declined);
+      expect(reply.structuredContent?.recovery_guidance).toBe((reply.content[0] as {text: string}).text);
+      const message = JSON.stringify(reply.content);
+      const next: Record<string, string> = {
+        receipt_invalid: "Recover the valid finalization_receipt for the exact checked card from this run",
+        receipt_expired: "This receipt is more than 24 hours old: check the same draft and card again with finalize_research now, " +
+          "then save with the new receipt.",
+        card_not_in_receipt: "Call finalize_research with findings_card on the same draft once",
+        card_changed: "Restore the exact checked card and its matching valid finalization_receipt",
+      };
+      expect(message).toContain(next[reason]);
+      expect(message).toContain("Do not repeat a save if it already succeeded or is unconfirmed");
+      expect(message).toContain("Keep any findings_save off choice");
+      expect(message).toContain("resubmit finalize_research");
+      expect(message).toContain("only as authorized");
+      if (reason === "receipt_expired") {
+        expect(message).not.toContain("On a later authorized save request");
+        expect(message).not.toContain("Do not repeat an unchanged pass in the same turn");
+        expect(message).toContain("Save only after a pass, with permission for this card and saving enabled.");
+      }
+      if (reason === "card_not_in_receipt") {
+        expect(message).toContain("Adding the card is a new input, not a repeat of the same check");
+        expect(message).not.toContain("Never repeat a pass on an unchanged draft");
+      }
+      if (reason === "card_changed") expect(message).toContain("If the changed card is intended, check it first");
+      expect(message).not.toContain("rr1~");
+      expect(message).not.toContain(CARD.question);
     }
     await expect(service(github, { secret: undefined }).save(saveInput(), CONTEXT)).resolves.toMatchObject({
       status: "card_not_checked", reason_code: "receipts_unavailable",
@@ -311,13 +342,16 @@ describe("findings library save", () => {
       structuredContent: { status: "personal_only", retryable: false },
       isError: true,
     });
-    expect(findingsSaveToolResult({ status: "card_not_checked", retryable: false, reason_code: "public_value_missing" })
-      .content).toEqual([{
-        type: "text",
-        text: "Not saved: the card does not say whom its findings would help, so check it again with finalize_research, " +
-          "with public_value in the card. Save the card exactly as the last finalize_research call checked it, with " +
-          "the finalization_receipt it returned.",
-      }]);
+    const missingValue = findingsSaveToolResult({ status: "card_not_checked", retryable: false, reason_code: "public_value_missing" });
+    expect(missingValue.isError).toBe(true);
+    expect(missingValue.content[0]).toMatchObject({ type: "text", text: expect.stringContaining(
+      "Not saved: the card does not say whom its findings would help, so check it again with finalize_research, with public_value in the card.") });
+    expect(missingValue.structuredContent).toMatchObject({
+      status: "card_not_checked", retryable: false, reason_code: "public_value_missing",
+      recovery_guidance: (missingValue.content[0] as { text: string }).text,
+    });
+    expect(missingValue.structuredContent?.recovery_guidance).toContain("Save only after a pass, with permission for this card and saving enabled.");
+    expect(missingValue.structuredContent?.recovery_guidance).not.toContain("rr1~");
   });
 
   it("stores the card's public-value declaration and shows each save's in the owner's review", async () => {
@@ -806,6 +840,26 @@ describe("finalize_research, save_research_findings and the findings library", (
       },
     };
   }
+
+  it("saves once through the connector only after the missing study receipt reaches the next check", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finish = connectorTool("finalize_research", {
+      researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave,
+    });
+    const input = request();
+    const open = (await finish({ ...input, receipts: [] }, "auth0|free")).structuredContent!;
+    expect(open).toMatchObject({ status: "not_ready", repair_plan: { after_repairs: "finalize_research" } });
+    expect(open.finalization_receipt).toBeUndefined();
+    expect(calls).toHaveLength(0);
+    const fixed = (await finish({ ...input, round_token: open.round_token, carried_state: open.carry_forward },
+      "auth0|free")).structuredContent!;
+    expect(fixed.status).toBe("ready_with_limits");
+    expect(fixed.finalization_receipt).toBeDefined();
+    expect(fixed.repair_plan).toBeUndefined();
+    expect(calls).toHaveLength(1);
+    expect(fixed.saved_line).toContain("ARF-0042");
+  });
 
   it.each([
     { outcome: "save refused", expected: undefined },
@@ -2411,6 +2465,15 @@ describe("finalize_research, save_research_findings and the findings library", (
     // Declaring it public after the check does not get it saved: that is not the card the check signed.
     const relabeled = await save({ findings_card: CHECKED_CARD, finalization_receipt: receipt, user_consent: "yes_to_this_save" }, "auth0|paid");
     expect(relabeled.structuredContent).toMatchObject({ status: "card_not_checked", reason_code: "card_changed" });
+    expect(JSON.stringify(relabeled)).not.toContain(receipt);
+    expect(JSON.stringify(relabeled)).not.toContain(CHECKED_CARD.question);
+    const privateCard = { ...CHECKED_CARD, question: "Synthetic private question for refusal leak test" };
+    const invalidReceipt = "rr1~finalization~status=ready~1790000000~AAAAAAAAAAAAAAAAAAAAAA";
+    const invalid = await save({ findings_card: privateCard, finalization_receipt: invalidReceipt,
+      user_consent: "yes_to_this_save" }, "auth0|paid");
+    expect(invalid.structuredContent).toMatchObject({ status: "card_not_checked", reason_code: "receipt_invalid" });
+    expect(JSON.stringify(invalid)).not.toContain(invalidReceipt);
+    expect(JSON.stringify(invalid)).not.toContain(privateCard.question);
     expect(github.writes).toEqual([]);
     // With no offer made, the map is not filed with this receipt either.
     const map = await connectorTool("submit_research_contribution", options)({

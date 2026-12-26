@@ -96,6 +96,16 @@ describe("1c holds a source AskRigor has no record of until the answer says how 
       stop: "read_depth", text: expect.stringContaining(`The answer uses a source AskRigor has no record of: ${BLOG}.`) })]));
   });
 
+  it("keeps distinct unrecorded page fragments separate when one reading has contradictory fields", () => {
+    const entry = { source: BLOG + "#A", reading: "own_read_to_end", quote: READ_TO_END };
+    const answer_draft = draft(STUDY, `A [blog](${entry.source}) (${READ_TO_END}) describes a routine.`);
+    const conflict = { ...entry, answer_quote: SEARCH_ONLY };
+    passes(check({ answer_draft, later_inputs: withEntries(entry, { ...conflict, source: BLOG + "#B" }) }));
+    const step = held(check({ answer_draft, later_inputs: withEntries(entry, conflict) }));
+    expect(step).toContain("quote and answer_quote disagree");
+    expect(step).not.toContain(SEARCH_ONLY);
+  });
+
   it("passes the same draft once each has an entry whose quote it shows", () => {
     const result = check({
       answer_draft: draft(STUDY, `A [shop page](${SHOP}) (${SEARCH_ONLY}) sells it.`,

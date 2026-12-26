@@ -16,6 +16,7 @@ import {
   FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
+import { repairGuidance } from "./finalization-repairs.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
   from "./open-discovery.js";
@@ -1367,7 +1368,8 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
     ]),
     ...(nextTurn === 0 ? [] : [
       `what the next turn can do (${stopped === undefined ? "the steps still open" : "stopped.next_turn"}) and how ` +
-        "to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\""
+        (result.repair_plan !== undefined ? "to continue from the actual blocker" :
+          "to continue, such as \"Say “continue” and I'll read the two studies I couldn't open yet.\"")
     ])
   ];
   return (stopped === undefined ? "" :
@@ -3957,10 +3959,11 @@ function defineResearchOperations(
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
           `${result.receipts_verified} receipt(s) verified.` +
-          // Keep the compact and disabled Gemini routes byte-identical; this is ordinary caller presentation only.
+          // Keep the accepted required-step list presentation; the compact route receives indexed guidance separately.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
             ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
+          (result.repair_plan === undefined ? "" : "\n" + repairGuidance(result.repair_plan)) +
           `\n${noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
@@ -6314,6 +6317,7 @@ function collectResearchOperations(
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional(),
           owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional() })
+        : name === "save_research_findings" ? publishedOutputSchema.extend({ recovery_guidance: z.string().optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
           selection_guide: z.string().optional(),

@@ -78,9 +78,9 @@ export interface CheckStep {
   deferredCaveat?: string;
 }
 
-export type RoundOutcome =
-  | { status: "open"; round: number; token: string; open: CheckStep[]; stuck: CheckStep[] }
-  | { status: "stopped"; round: number; reason: "limit" | "stuck"; couldNot: CheckStep[]; nextTurn: CheckStep[] };
+export type RoundOutcome<T extends CheckStep = CheckStep> =
+  | { status: "open"; round: number; token: string; open: T[]; stuck: T[] }
+  | { status: "stopped"; round: number; reason: "limit" | "stuck"; couldNot: T[]; nextTurn: T[] };
 
 /** What a round token is bound to: the research target only. */
 export function roundBinding(researchTarget: string | undefined): string {
@@ -213,7 +213,7 @@ export function readCheckRound(token: string | undefined, options: {
  * whose first line is a heading that repeats while the problems under it change. Every issued token keeps the
  * call's turn, whether or not the call passed carried state.
  */
-export function advanceCheckRound(steps: readonly CheckStep[], options: {
+export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], options: {
   call: CheckRound;
   secret: string;
   bind: string;
@@ -222,7 +222,7 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
   countRound?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
-}): RoundOutcome {
+}): RoundOutcome<T> {
   // Tool-state limits become caveats at their source in the gate, never work for this turn's round tracker.
   steps = steps.filter(({ deferUntilNextTurn }) => deferUntilNextTurn !== true);
   const previous = options.call.previous;
@@ -234,8 +234,8 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     : steps.map((step) => ({ digest: digestOf(step.kind, step.text), steps: [step] }));
   const stuckDigests = new Set(stuckBefore);
   const nextCounts = new Map<string, number>();
-  const open: CheckStep[] = [];
-  const stuck: CheckStep[] = [];
+  const open: T[] = [];
+  const stuck: T[] = [];
   for (const { digest, steps: unitSteps } of units) {
     const count = nextCounts.get(digest) ?? Math.min((counts.get(digest) ?? 0) + 1, CHECK_ROUND_LIMIT);
     nextCounts.set(digest, count);
