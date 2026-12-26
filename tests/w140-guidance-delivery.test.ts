@@ -225,13 +225,17 @@ describe("W140 delivery invariants", () => {
     for (const [tool, args] of calls) {
       const result = await handlers.get(tool)!(tool === "finalize_research" ? { ...args, receipts } : args, extra);
       if (typeof result.structuredContent?.research_receipt === "string") receipts.push(result.structuredContent.research_receipt);
-      if (tool === "finalize_research") finalStatus = result.structuredContent?.status;
+      if (tool === "finalize_research") {
+        finalStatus = result.structuredContent?.status;
+        expect(added(result)?.join(" ")).toMatch(/HRP [^,]+, Universal [^,]+, server build /u);
+      }
       checkDelivery(result);
       report.push({ tool, bytes: size(result), guidance: added(result) ?? [] });
       if (tool === "manage_research_access" && args.action === "inspect") {
         expect(result.isError).not.toBe(true);
         expect(added(result)?.join(" ")).toContain(SAFETY_LIMITS_INSPECT_SENTENCE);
         expect(added(result)?.join(" ")).toContain(CALL_RECORD_SENTENCE);
+        expect(added(result)).toContain("This account is connected to Google Gemini (one link).");
         expect(added(result)?.join(" ")).toContain("If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.");
         expect(added(result)?.some(line => line.includes("AskRigor answer preferences."))).toBe(true);
         const ordinary = await handlers.get(tool)!(args, { ...extra, ...chatGpt });

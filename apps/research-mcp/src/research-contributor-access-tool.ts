@@ -2158,8 +2158,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               : ` ${guidancePart(learnModeInspectSentence(learnMode.on, learnMode.kept, ownAiAlways(options, devAccount)))}`) +
             (options.callRecord === undefined ? "" : ` ${guidancePart(CALL_RECORD_SENTENCE)}`) +
             (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${guidancePart(SAFETY_LIMITS_INSPECT_SENTENCE)}` : "") +
-            (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
-              `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); ` +
+            (geminiLinks === undefined || geminiLinks === 0 ? "" : " " + guidancePart(
+              `This account is connected to Google Gemini (${geminiLinks === 1 ? "one link" : `${geminiLinks} links`})`,
+              `This account is connected to Google Gemini (${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}).`) + "; " +
               guidancePart("if the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.", "If the person asks to disconnect Gemini, call manage_research_access with action disconnect_gemini.")) +
             (paidPrivateGuidance === undefined ? "" : ` ${guidancePart(paidPrivateGuidance)}`) +
             ` ${guidancePart(referenceGuidance)}`,

@@ -4063,7 +4063,7 @@ function defineResearchOperations(
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           "\nRun provenance. " +
-          (provenance === undefined ? "" : `${provenance} ` +
+          (provenance === undefined ? "" : `${guidancePart(provenance)} ` +
             guidancePart("Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
             "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ")) +
           guidancePart("For a later answer, send the published reported_model at the top level and use " +
