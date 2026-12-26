@@ -1,3 +1,4 @@
+import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -11,6 +12,8 @@ import {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   ADJUSTMENT_DETAILS,
+  DEFAULT_ANSWER_PREFERENCES,
+  type AnswerPreferences,
   CONTRIBUTION_PROBLEM_LIMITS,
   CONTRIBUTION_PROBLEM_RULES,
   NOTICE_ACCEPTED_BY,
@@ -236,6 +239,8 @@ export const manageResearchAccessInputSchema = z.object({
     "take_down_report",
     // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
     "set_research_steering",
+    "prepare_answer_preferences",
+    "confirm_answer_preferences",
     "plan_research",
     "list_calls",
     // The owner, 14 Nov 2026 (runtime only): one of the owner's pointers, by the id a registration's result lists.
@@ -1270,7 +1275,15 @@ export function createManageResearchAccessHandler(
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
     const plain = options.plainGuidance?.(extra) === true;
-    return withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    const result = withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+    if (options.service === undefined || input.action !== "inspect" || result.isError === true || result.structuredContent?.steering === undefined) return result;
+    const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
+    if ("error" in auth) return result;
+    const key = options.service.accountKeyForSubject(auth.subject);
+    // switch: account-preferences
+    if (!accountPreferencesEnabled(key)) return result;
+    const saved = await options.service.readAnswerPreferences(key).catch(() => null);
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null, true));
   };
 }
 
@@ -1411,6 +1424,16 @@ function recordRevokeWarning(accountKey: string): CallToolResult {
 }
 
 function manageResearchAccess(options: ResearchContributorToolOptions) {
+  // A proposal is not a write. Short-lived, one-use, account-bound, with the exact proposed revision and patch.
+  // A process restart or a request routed to another process can only refuse, never apply an unconfirmed edit.
+  const pendingPreferences = new Map<string,{key:string;revision:string|null;choices:AnswerPreferences;expires:number}>();
+  const labels = {
+    terms: {plain:"Plain words",more:"More explanation"},
+    length: {concise:"Concise",standard:"Standard",detailed:"Detailed"},
+    layout: {automatic:"Automatic",paragraphs:"Prefer paragraphs",bullets:"Prefer bullets"},
+  } as const;
+  const summary = (v:AnswerPreferences)=>[labels.terms[v.terms],labels.length[v.length],labels.layout[v.layout]].join("; ");
+  const editResult = (text:string):CallToolResult=>({content:[{type:"text",text}],structuredContent:{ok:true}});
   return async (
     input: Record<string, unknown>,
     extra: ResearchOperationExtra | undefined,
@@ -1418,6 +1441,14 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
   ): Promise<CallToolResult> => {
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
     if ("error" in auth) return auth.error;
+    if ((input.action === "prepare_answer_preferences") !== (input.answerPreferences !== undefined) ||
+        (input.action === "confirm_answer_preferences") !== (input.preferencesConfirmation !== undefined)) {
+      return accessError("invalid_request","Use later_inputs.answerPreferences only with prepare_answer_preferences, and later_inputs.preferencesConfirmation only with confirm_answer_preferences.");
+    }
+    if ((input.action === "prepare_answer_preferences" || input.action === "confirm_answer_preferences") &&
+        Object.keys(input).some(k=>!["action","answerPreferences","preferencesConfirmation","tool_list_version"].includes(k))) {
+      return accessError("invalid_request","Give only the proposed preference choices or the confirmation for this action.");
+    }
     // Owner answer 482c: the health-and-safety declaration goes with the registration alone, whatever the switch says.
     if (input.health_question !== undefined && input.action !== "register_plain_answer") {
       return accessError("invalid_request", HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
@@ -1714,6 +1745,33 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
           health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt });
+      }
+      if (parsed.action === "prepare_answer_preferences" || parsed.action === "confirm_answer_preferences") {
+        const key = options.service.accountKeyForSubject(auth.subject);
+        // switch: account-preferences
+        if (!accountPreferencesEnabled(key)) return accessError("dev_account_required","Answer preferences are unavailable for this account.");
+        await options.service.activeAccount(auth.subject);
+        const now = Date.now();
+        for (const [code,pending] of pendingPreferences) if (pending.expires <= now) pendingPreferences.delete(code);
+        if (parsed.action === "prepare_answer_preferences") {
+          const current = await options.service.readAnswerPreferences(key);
+          const before = current?.choices ?? DEFAULT_ANSWER_PREFERENCES;
+          const choices = {...before,...parsed.answerPreferences!};
+          if (summary(before) === summary(choices)) return editResult("Your answer preferences already have these choices: "+summary(before)+". No change was saved.");
+          if (pendingPreferences.size >= 512) return accessError("invalid_request","Too many pending preference changes. Try again later or use your Preferences page.");
+          const code = randomBytes(16).toString("hex");
+          pendingPreferences.set(code,{key,revision:current?.revision??null,choices,expires:now+10*60_000});
+          return editResult("Proposed change for future answers. Before: "+summary(before)+". After: "+summary(choices)+
+            ". Subjects and check-back time stay unchanged. Nothing has been saved. Show the person the change and ask them to confirm. Only if they agree, call manage_research_access with action confirm_answer_preferences and later_inputs: {\"preferencesConfirmation\":\""+code+"\"}. This confirmation lasts 10 minutes.");
+        }
+        const code = parsed.preferencesConfirmation!, pending = pendingPreferences.get(code);
+        if (!pending || pending.key!==key) return accessError("invalid_request","There is no current confirmation for this account. Nothing was saved. Prepare the change again.");
+        pendingPreferences.delete(code);
+        const saved = await options.service.saveAnswerPreferences(key,pending.revision,pending.choices);
+        if (!saved) return accessError("invalid_request","Your preferences changed after the proposal. Nothing was overwritten. Review the current choices and prepare the change again.");
+        const readback = await options.service.readAnswerPreferences(key);
+        if (readback?.revision!==saved.revision) return accessError("invalid_request","AskRigor could not confirm the saved choices. Review your Preferences page.");
+        return editResult("Your answer preferences are saved: "+summary(readback.choices)+". Subjects and check-back time were not changed.");
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while

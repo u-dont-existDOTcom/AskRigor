@@ -1,3 +1,4 @@
+import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -416,6 +417,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With register_plain_answer, when inspect asks for it: the person's own words about this question, " +
         "word for word and in order: their question, and after it any answer they gave to a question of yours " +
         "about it; as one text, or as a list with one message each."),
+    answerPreferences: answerPreferencesPatchSchema.optional(),
+    preferencesConfirmation: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     researchSteering: researchSteeringInputSchema.optional()
       .describe("With set_research_steering, when the person asks: style, checkBackMinutes and adjustmentDetail, any " +
         "of them."),
@@ -808,7 +811,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

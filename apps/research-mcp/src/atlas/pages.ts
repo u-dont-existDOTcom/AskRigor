@@ -1639,6 +1639,7 @@ export interface AtlasAccountView {
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
+  preferences?: SafeHtml;
   readings?: SafeHtml;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
@@ -1687,6 +1688,7 @@ export function renderAtlasAccount(view: AtlasAccountView): string {
     body: html`<h1>Your account</h1>
 ${viewer === null || tokens === null ? html`<p>Sign in with your AskRigor account to manage your votes and comments.</p>
 <p><a href="${view.reader.signInHref}">Sign in with your AskRigor account</a></p>` : html`<p>You are signed in with your AskRigor account.</p>
+${view.preferences?html`<p><a href="#preferences">Preferences</a></p>`:""}
 ${viewer.displayName === null ? html`<p>You choose a display name with your first comment.</p>`
     : html`${viewer.displayName === "" ? html`<p>Your display name cannot be shown here. You can change it below.</p>`
       : html`<p>Your display name is <strong><bdi>${viewer.displayName}</bdi></strong>.</p>`}
@@ -1700,6 +1702,7 @@ ${hiddenFields(tokens.name, ACCOUNT_PATH)}
 <p><a href="/atlas/account/reports">Your reports</a>, to see where each stands and take any of them down · <a href="/atlas/share">Share what worked for you</a></p>
 ${viewer.owner === true ? html`<p><a href="${PRIVATE_PAGES_PATH}">Your private pages</a>: your comment maps, and your pages on GitHub. Only you see this link.</p>
 ` : ""}
+${view.preferences}
 <h2>What the Atlas keeps</h2>
 <p>The Atlas keeps your votes, your comments with the display name you choose, and your reports, under a key derived
 from your account, never your email address. Votes are shown only as totals; comments are public. It keeps no record
@@ -2145,6 +2148,17 @@ input[type="text"], input:not([type]), textarea {
 .account .account-link { flex-basis: 100%; margin: 0; }
 .forget-form p { margin: 0 0 0.4rem; }
 .forget-form label { display: inline; font-weight: 400; }
+.preferences { max-width: 72ch; }
+.preferences fieldset { border: 1px solid var(--line); border-radius: .45rem; margin: .8rem 0; padding: .65rem 1rem; min-width: 0; }
+.preferences legend { font-weight: 700; padding: 0 .2rem; }
+.preference-choice { display: flex; align-items: baseline; gap: .65rem; font-weight: 400; padding: .4rem 0; cursor: pointer; }
+.preference-choice input, .preference-subject { flex: 0 0 auto; accent-color: var(--accent); }
+.preference-choice small { display: block; color: var(--muted); font-size: .9em; }
+.preference-subject-row { padding: .4rem 0; }
+.preference-subject-row > label { display: inline; cursor: pointer; }
+.preference-subject-row > .preference-subject:not(:checked) ~ .preference-terms { display: none; }
+.preferences input[type="number"] { max-width: 6rem; font: inherit; background: var(--surface); color: var(--text); border: 1px solid var(--line); padding: .35rem .5rem; border-radius: .35rem; }
+.preferences input:focus-visible, .preferences a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 button {
   padding: 0.5rem 0.95rem;
   border: 1px solid var(--accent);

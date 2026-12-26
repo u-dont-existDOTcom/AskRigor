@@ -4,6 +4,7 @@ import {
 } from "node:crypto";
 
 import type { Pool } from "pg";
+import { answerPreferencesSchema, normalizeAnswerPreferences, type AnswerPreferences, type SavedAnswerPreferences } from "./account-preferences.js";
 import { createAccountPostgresPools, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
@@ -413,6 +414,10 @@ export interface ResearchRecordRevokeOptions {
 
 export interface ResearchContributorAccessStore {
   getAccount(accountKey: string, includeFailedSearchPreference?: boolean): Promise<ResearchUseAccountRecord | null>;
+  readAnswerPreferences(accountKey: string): Promise<SavedAnswerPreferences | null>;
+  saveAnswerPreferences(accountKey: string, expected: string | null, saved: SavedAnswerPreferences): Promise<boolean>;
+  clearAnswerPreferences(accountKey: string, expected: string): Promise<boolean>;
+  setCheckBackMinutesIfUnchanged(accountKey: string, expected: number, minutes: number): Promise<boolean>;
   saveAccount(record: ResearchUseAccountRecord, options?: AccountSaveOptions): Promise<void>;
   /**
    * Saves the account only if the expected row still matches, or inserts if read was null and it is still absent.
@@ -862,6 +867,24 @@ export class ResearchContributorAccessService {
     return this.store.setResearchSteering(this.accountKeyForSubject(subject), { learnMenuChoices: false });
   }
 
+  /** All callers derive accountKey from verified sign-in; preferences do not create access/consent. */
+  async readAnswerPreferences(accountKey: string): Promise<SavedAnswerPreferences | null> {
+    return this.store.readAnswerPreferences(accountKeyChecked(accountKey));
+  }
+  async saveAnswerPreferences(accountKey: string, expected: string | null, choices: AnswerPreferences): Promise<SavedAnswerPreferences | null> {
+    const saved = { revision: randomUUID(), choices: normalizeAnswerPreferences(answerPreferencesSchema.parse(choices)) };
+    return await this.store.saveAnswerPreferences(accountKeyChecked(accountKey), expected, saved) ? saved : null;
+  }
+  async clearAnswerPreferences(accountKey: string, expected: string): Promise<boolean> {
+    return this.store.clearAnswerPreferences(accountKeyChecked(accountKey), expected);
+  }
+  async setCheckBackMinutesByKey(accountKey: string, expected: number, minutes: number): Promise<boolean> {
+    researchSteeringSchema.shape.checkBackMinutes.parse(expected);
+    researchSteeringSchema.shape.checkBackMinutes.parse(minutes);
+    await this.activeAccountByKey(accountKey);
+    return this.store.setCheckBackMinutesIfUnchanged(accountKey, expected, minutes);
+  }
+
   async setResearchSteering(subject: string, change: Partial<ResearchSteering>): Promise<ResearchSteering> {
     await this.requireActive(subject);
     // Only the parts given, each checked, go to the store, which changes them alone in one write: no read of the whole
@@ -1060,6 +1083,27 @@ export class ResearchContributorAccessService {
 export class InMemoryResearchContributorAccessStore
 implements ResearchContributorAccessStore {
   private readonly accounts = new Map<string, ResearchUseAccountRecord>();
+  private readonly preferences = new Map<string, SavedAnswerPreferences>();
+
+  async readAnswerPreferences(key: string): Promise<SavedAnswerPreferences | null> {
+    const saved=this.preferences.get(key);
+    return saved ? structuredClone(saved) : null;
+  }
+  async saveAnswerPreferences(key: string, expected: string | null, saved: SavedAnswerPreferences): Promise<boolean> {
+    if ((this.preferences.get(key)?.revision ?? null)!==expected) return false;
+    this.preferences.set(key,structuredClone(saved));
+    return true;
+  }
+  async clearAnswerPreferences(key: string, expected: string): Promise<boolean> {
+    if (this.preferences.get(key)?.revision!==expected) return false;
+    return this.preferences.delete(key);
+  }
+  async setCheckBackMinutesIfUnchanged(key: string, expected: number, minutes: number): Promise<boolean> {
+    const account=this.accounts.get(key);
+    if (!account || account.status!=="ACTIVE" || researchSteeringOf(account).checkBackMinutes!==expected) return false;
+    this.accounts.set(key,{...account,researchSteering:{...researchSteeringOf(account),checkBackMinutes:minutes}});
+    return true;
+  }
   private readonly entitlements = new Map<
     string,
     ResearchPrivateEntitlementRecord
@@ -1317,6 +1361,27 @@ implements ResearchContributorAccessStore {
   }
 
   private get reads(): Pool { return this.foregroundPool ?? this.pool; }
+
+  async readAnswerPreferences(key: string): Promise<SavedAnswerPreferences | null> {
+    const {rows}=await this.reads.query<{revision:string;choices:unknown}>(
+      `SELECT revision, choices FROM ${this.schema}.account_preferences WHERE account_key=$1`,[key]);
+    const row=rows[0];
+    return row ? {revision:row.revision,choices:normalizeAnswerPreferences(row.choices)} : null;
+  }
+  async saveAnswerPreferences(key: string, expected: string | null, saved: SavedAnswerPreferences): Promise<boolean> {
+    const sql=expected===null
+      ? `INSERT INTO ${this.schema}.account_preferences(account_key,revision,choices) VALUES($1,$2,$3::jsonb) ON CONFLICT DO NOTHING`
+      : `UPDATE ${this.schema}.account_preferences SET revision=$2,choices=$3::jsonb WHERE account_key=$1 AND revision=$4`;
+    const args=[key,saved.revision,JSON.stringify(saved.choices),...(expected===null?[]:[expected])];
+    return (await this.pool.query(sql,args)).rowCount===1;
+  }
+  async clearAnswerPreferences(key: string, expected: string): Promise<boolean> {
+    return (await this.pool.query(`DELETE FROM ${this.schema}.account_preferences WHERE account_key=$1 AND revision=$2`,[key,expected])).rowCount===1;
+  }
+  async setCheckBackMinutesIfUnchanged(key: string, expected: number, minutes: number): Promise<boolean> {
+    return (await this.pool.query(`UPDATE ${this.schema}.research_use_accounts SET check_back_minutes=$3
+      WHERE account_key=$1 AND status='ACTIVE' AND check_back_minutes=$2`,[key,expected,minutes])).rowCount===1;
+  }
 
   /** Substores borrow these connections. This store owns and closes the pools. */
   callRecordStore(): PostgresResearchCallRecordStore {
