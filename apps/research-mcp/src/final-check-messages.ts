@@ -204,7 +204,8 @@ export const FIRST_PASS_LIMIT = "This was a first pass, not the full research.";
 export const FIRST_PASS_OPEN_CHECKS_GUIDANCE =
   "If the answer leaves an important gap unexplained, add one or two sentences in your own words and the answer's " +
   "language: up to three useful open checks, what each could change, and roughly how long they would take if you " +
-  "can estimate it. Don't repeat gaps, invent checks or estimates, or include personal details or people's names. " +
+  "can estimate it. Use existing community, source and repair limits; explain each gap only once. Don't invent " +
+  "checks or estimates or include personal details or people's names. " +
   "If a check could overturn a claim, word that claim as provisional. The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.";
 export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
   "need not repeat them. The answer " +
