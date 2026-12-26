@@ -30,7 +30,7 @@ const refusal = (code: string, message: string, retryAfterSeconds: number) =>
     data: { message, retryAfterSeconds } }, id: null });
 const LIMITED = refusal("rate_limit_exceeded", "Too many requests from this address. Wait 60 seconds, then repeat this step. Nothing is lost.", 60);
 const ACCOUNT_LIMITED = refusal("rate_limit_exceeded", "Too many requests from this account. Wait 1 second, then repeat this step. Nothing is lost.", 1);
-const FREE_ADVICE = " A free account can run one AskRigor chat at a time. If another is running, tell the person to let it finish first.";
+const FREE_ADVICE = " With free AskRigor use, one AskRigor chat can run at a time. If another is running, tell the person to let it finish first.";
 const FREE_LIMITED = refusal("rate_limit_exceeded", "Too many requests from this account. Wait 1 second, then repeat this step. Nothing is lost." + FREE_ADVICE, 1);
 const FREE_FULL = refusal("concurrency_limit_exceeded", "Too many requests are running at once. Wait 2 seconds, then repeat this step. Nothing is lost." + FREE_ADVICE, 2);
 const FULL = refusal("concurrency_limit_exceeded", "Too many requests are running at once. Wait 2 seconds, then repeat this step. Nothing is lost.", 2);

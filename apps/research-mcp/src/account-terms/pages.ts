@@ -131,7 +131,7 @@ export function freeUseNoticePage(input: {
 ${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
-<aside class="request-guidance" aria-label="Using AskRigor"><p>On a free account, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p></aside>
+<aside class="request-guidance" aria-label="Using AskRigor"><p>If you use AskRigor for free, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p></aside>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
 <label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>

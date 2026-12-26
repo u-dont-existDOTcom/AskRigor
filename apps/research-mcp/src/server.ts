@@ -1552,7 +1552,7 @@ function writeMcpLimitRefusal(response: ServerResponse, refusal: LimitRefusal, s
     : `Too many requests from this ${scope}.`;
   const message = `${beginning} Wait ${seconds}, then repeat this step. Nothing is lost.` +
     (scope === "account" && confirmedFree && reason !== "day"
-      ? " A free account can run one AskRigor chat at a time. If another is running, tell the person to let it finish first."
+      ? " With free AskRigor use, one AskRigor chat can run at a time. If another is running, tell the person to let it finish first."
       : "");
   const busy = reason === "concurrency";
   response.writeHead(busy ? 503 : 429, {

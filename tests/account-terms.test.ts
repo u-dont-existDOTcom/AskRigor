@@ -201,7 +201,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     const sentences = [...notice.matchAll(/<p>([^<]*)<\/p>/gu)].map(([, sentence]) => unescape(sentence!));
     expect(sentences.join(" ")).toBe(RESEARCH_USE_NOTICE);
     expect(notice.replace(/<p>[^<]*<\/p>/gu, "").trim()).toBe("");
-    const guidance = '<aside class="request-guidance" aria-label="Using AskRigor"><p>On a free account, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p></aside>';
+    const guidance = '<aside class="request-guidance" aria-label="Using AskRigor"><p>If you use AskRigor for free, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p></aside>';
     expect(page.body).toContain(guidance);
     expect(page.body.indexOf(guidance)).toBeGreaterThan(page.body.indexOf('<p class="links">'));
     expect(page.body.indexOf(guidance)).toBeLessThan(page.body.indexOf('<form method="post"'));
