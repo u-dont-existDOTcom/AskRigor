@@ -1075,7 +1075,8 @@ describe("production living-evidence deployment", () => {
       "list_research_record", "read_research_record_steps", "delete_research_record",
     ]);
     expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid)");
-    expect(granted(access)).toHaveLength(38);
+    expect(granted(access)).toContain("research_withdrawal_counts");
+    expect(granted(access)).toHaveLength(39);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
