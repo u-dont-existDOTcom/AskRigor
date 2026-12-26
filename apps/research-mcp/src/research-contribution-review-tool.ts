@@ -1,3 +1,4 @@
+import { guidancePart } from "./tool-result.js";
 import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -602,7 +603,7 @@ export function createResearchContributionReviewHandler(
           : outcome === "accepted_promotion_failed"
             ? `The accepted proposal's promotion failed: the canonical writer refused it with ${proposal.promotion!.failureCode}, ` +
               "a conflict with what the append-only canonical store already holds, so nothing from it was written and " +
-              "it no longer holds back later accepted proposals. Filing the research again needs a corrected proposal."
+              "it no longer holds back later accepted proposals. " + guidancePart("Filing the research again needs a corrected proposal.")
             : outcome === "rejected"
               ? "The proposal was rejected and no promotion intent exists."
               : outcome === "withdrawn"
@@ -650,7 +651,7 @@ function sharedAnswerReview(
   if (action === "list_shared_answers") {
     const kept = vault.list();
     return result(kept.length === 0 ? "No shared answers are kept." : `${kept.length} shared answer(s) kept, newest ` +
-      "first, without their text; read_shared_answer shows one: " + kept.map((item) =>
+      "first, without their text; " + guidancePart("read_shared_answer shows one: ", "Use read_shared_answer to show one of the answers in `sharedAnswers.kept`.") + kept.map((item) =>
         `${item.id} (shared ${item.sharedAt}, expires ${item.expiresAt}${item.build === undefined ? "" : `, build ` +
           item.build.slice(0, 12)}; ${item.characters.question} + ${item.characters.answer} characters` +
           `${item.characters.improve > 0 ? ", with what to improve" : ""})`).join("; "), { kept });
@@ -661,8 +662,8 @@ function sharedAnswerReview(
   }
   const answer = vault.read(id!);
   if (answer === undefined) return result("No shared answer with that ID is kept.", {});
-  return result(`Shared answer ${answer.id}, shared ${answer.sharedAt}, expires ${answer.expiresAt}. It is ` +
-    "participant-given and unverified, for regression cases and fixes only; never publish it.\n\nQuestion:\n" +
+  return result(`Shared answer ${answer.id}, shared ${answer.sharedAt}, expires ${answer.expiresAt}. ` +
+    guidancePart("It is participant-given and unverified, for regression cases and fixes only; never publish it.") + "\n\nQuestion:\n" +
     `${answer.question}\n\nAnswer:\n${answer.answer}` +
     (answer.improve === undefined ? "" : `\n\nWhat to improve:\n${answer.improve}`), { answer });
 }

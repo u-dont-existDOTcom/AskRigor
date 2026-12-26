@@ -1,3 +1,4 @@
+import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -83,6 +84,7 @@ describe("guidance on a check that does not fit the question", () => {
       const passed = await call(input());
       expect(passed.output.status).toMatch(/^ready/u);
       expect(passed.text).toContain(`\n${CLOSING_QUESTIONS_GUIDANCE}\n${CHECK_FIT_GUIDANCE}\n`);
+      expect((passed.output as unknown as { ai_guidance: string[] }).ai_guidance.join(" ")).toContain(CHECK_FIT_GUIDANCE);
       expect(passed.text.indexOf(CHECK_FIT_GUIDANCE)).toBeLessThan(passed.text.indexOf("End the answer with this line"));
 
       const blocked = await call(input({ later_inputs: {} }));
@@ -94,7 +96,7 @@ describe("guidance on a check that does not fit the question", () => {
       expect(again.text).not.toContain(CLOSING_QUESTIONS_GUIDANCE);
       expect(again.text).not.toContain(CHECK_FIT_GUIDANCE);
       for (const { output } of [passed, blocked, again]) {
-        expect(JSON.stringify(output)).not.toContain("assumes something neither this question");
+        expect(JSON.stringify(withoutGuidanceField(output as unknown as Record<string, unknown>))).not.toContain("assumes something neither this question");
         expect([...output.next_steps, ...output.notes ?? []].join(" ")).not.toContain("assumes something neither this question");
       }
     } finally { await client.close(); await server.close(); }

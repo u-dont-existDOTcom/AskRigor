@@ -1,3 +1,4 @@
+import { guidancePart } from "./tool-result.js";
 import { ATLAS_NAMED_VIDEOS_PER_FINDING, type AtlasPageSource } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
@@ -294,6 +295,6 @@ export function heldText(held: AskRigorHolds): string {
       label === "unreviewed" || label === "checked" ? publication_number : `${publication_number} (${label})`),
     ...(held.owner_pointers ?? []).map(({ id }) => `the owner's pointer ${id}`),
   ];
-  return `What AskRigor already holds for this question is in askrigor_holds${named.length === 0 ? "" : ` (${named.join(", ")})`}. ` +
-    held.how_to_use;
+  return guidancePart(`What AskRigor already holds for this question is in askrigor_holds${named.length === 0 ? "" : ` (${named.join(", ")})`}. `,
+    "What AskRigor already holds for this question is in `askrigor_holds`.") + held.how_to_use;
 }

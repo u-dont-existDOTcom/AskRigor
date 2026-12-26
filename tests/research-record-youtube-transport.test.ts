@@ -1,3 +1,4 @@
+import { uncoveredLines } from "./helpers/w142-result-inventory.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
@@ -270,6 +271,8 @@ describe.each(matrix)("$route / $name", ({ route, name }) => {
       expect(notice).toBe(route === "/mcp/gemini" ? "Step kept without YouTube results. AI note kept." :
         "This step was kept in your research record without YouTube results.\nUse later_inputs.research_note for your own conclusions and next steps.");
       expect(sent.content).toContainEqual({ type: "text", text: notice });
+      expect(uncoveredLines({ content: [{ type: "text", text: String(notice) }], structuredContent: sent.structuredContent }, [])).toEqual([]);
+      expect(JSON.stringify(sent.structuredContent?.ai_guidance ?? [])).not.toContain(String(notice));
       await readers(rows[0]!);
       await verifyHistoricalRows(rows[0]!, full[0]!);
     } finally { await close(); }

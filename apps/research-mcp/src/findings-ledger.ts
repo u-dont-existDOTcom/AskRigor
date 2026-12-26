@@ -1,3 +1,4 @@
+import { guidanceField } from "./tool-result.js";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { z } from "zod";
@@ -1048,8 +1049,8 @@ export function findingsLedgerGuidance(checkFindings: CheckFindings | undefined,
       `${checkFindings.revision}):\n${lines.join("\n")}`) +
     (settled.length === 0 ? "" : `\nNo longer found: ${settled.join("; ")}.`) +
     (unchecked.length === 0 ? "" : `\nNot checked again: ${unchecked.join(", ")} (see the notes).`) +
-    (token === undefined ? "" : `\nPass this as later_inputs.findings_ledger in this research's next finalize_research ` +
-      `call: ${token}`);
+    (token === undefined ? "" : guidanceField("\nPass this as later_inputs.findings_ledger in this research's next finalize_research " +
+      "call: ", "findings_ledger") + token);
 }
 
 /**

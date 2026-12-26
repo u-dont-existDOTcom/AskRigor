@@ -31,7 +31,7 @@ import {
   type VideoContinuationState
 } from "./gemini-video-continuation.js";
 import { bracketWords, SOURCE_RESULT_WHEN, sourceResultNote } from "./source-reading.js";
-import { successfulToolResult } from "./tool-result.js";
+import { guidancePart, successfulToolResult } from "./tool-result.js";
 import { VIDEO_CLAIM_ID, videoClaimId } from "./claim-coverage.js";
 
 /**
@@ -367,8 +367,8 @@ async function readVideoClaims(
     return {
       result: successfulToolResult(
         (pass.request.mode === "claims" && pass.request.claim_domain === "other" ? OTHER_READING : "") +
-        `Gemini is still reading the video. Call ${EXTRACT_YOUTUBE_VIDEO_CLAIMS} again with only this ` +
-          `continuation_token in about ${RETRY_AFTER_SECONDS} seconds.`,
+        guidancePart(`Gemini is still reading the video. Call ${EXTRACT_YOUTUBE_VIDEO_CLAIMS} again with only this ` +
+          `continuation_token in about ${RETRY_AFTER_SECONDS} seconds.`),
         extractYoutubeVideoClaimsOutputSchema.parse({
           status: "pending",
           ...passFields(pass),
@@ -501,14 +501,14 @@ function completedResult(
     result: successfulToolResult(
       report.mode === "moment"
         ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
-          `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.` +
+          `of a ${output.video.duration} video: part of the video only, not the whole. ${guidancePart("Give the quote with its link.")}` +
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_moment"))}`
-        : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + VIDEO_OTHER_DOMAIN_GUIDANCE : "")
+        : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE) : "")
         : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE) +
+          guidancePart("and give each one's quote with its link.", "Check each material claim with the other tools and give each one's quote with its link.") + guidancePart(claimCoverageGuidance(videoId, claims, output.claim_domain)) + (broad ? "" : " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE)) +
           // W55 point 3 (owner answer 493): the whole-video reading's own bracket words, distinct from a moment.
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output
@@ -709,7 +709,7 @@ function refusal(code: string, retryable: boolean, guidance?: string): ToolEndin
   return {
     result: textOnlyToolFailure(code,
       `extract youtube video claims could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-      (guidance === undefined ? "" : ` ${guidance}`)),
+      (guidance === undefined ? "" : ` ${guidancePart(guidance)}`)),
     code
   };
 }

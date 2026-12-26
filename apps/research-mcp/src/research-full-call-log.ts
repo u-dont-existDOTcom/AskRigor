@@ -1,3 +1,4 @@
+import { withoutDeliveryGuidance } from "./tool-result.js";
 import {
   capProjectedFullCallPayload, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchInputFingerprint, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
@@ -46,6 +47,7 @@ export function scrubResearchJson(input: unknown, scrub: readonly string[]): str
 /** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
 export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[],
   call: { tool: string; errorCode?: string; grouping?: ResearchRecordGrouping; fingerprint?: ResearchInputFingerprint }): string {
+  result = withoutDeliveryGuidance(result);
   if (isOwnerReviewTool(call.tool)) {
     // Do not serialize private review inputs or results, even for a refused or failed call.
     // The evidence-gap review has no action input; the contribution review uses its actual action enum.
