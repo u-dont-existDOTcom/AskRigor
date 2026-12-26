@@ -1006,7 +1006,8 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       expect(RESEARCH_MENU_SHAPE, name).toMatch(new RegExp(`\\b${name}\\b`, "u"));
     }
     expect(RESEARCH_MENU_SHAPE).not.toContain("person_answered");
-    expect(RESEARCH_MENU_SHAPE).toContain("; steering_choice, that exact question when true, or none instead of the boolean");
+    expect(RESEARCH_MENU_SHAPE).not.toContain("steering_choice");
+    expect(RESEARCH_MENU_SHAPE).toContain("Only fields named here or in menu_outline");
     expect(RESEARCH_MENU_SHAPE).toContain("allocation and done come only after the person answers or stops you");
     for (const style of ["guided", "balanced", "autonomous"] as const) {
       expect(framingGuidance({ ...DEFAULT_RESEARCH_STEERING, style }, undefined)).toContain(RESEARCH_MENU_SHAPE);
@@ -1643,7 +1644,7 @@ describe("a short menu on a dev account names the question it would ask, or none
       `person_answered true too. ${STEERS} If the reply asks about a different thing, register the plain answer again ` +
       "for the new research target first");
     expect(open.some((line) => line.includes(STEERS))).toBe(false);
-    expect(named.map((line) => line.replace(` ${STEERS}`, "")).filter((line) => line !== reply(named)))
+    expect(named.map((line) => line.replace(` ${STEERS}`, "").replace("their answer is needed before research, as it is here", "their choices could steer the research, as they could here")).filter((line) => line !== reply(named)))
       .toEqual(open.filter((line) => line !== reply(open)));
     expect(named).toHaveLength(open.length);
     // The reason given is the AI's own judgment, as with true.
@@ -2402,8 +2403,8 @@ describe("an allocation needs the person's answer declared, on every account (ro
           const said = again.content[0]!.text.split("\n");
           expect(said[0], `${subject} ${name}`).toBe(STOP);
           expect(said, name).not.toContain(GO_AHEAD_BEFORE_ASK);
-          expect(said[1], name).toMatch(new RegExp("^This person's research style asks first when their choices " +
-            "could steer the research, as they could here\\. Ask now, before any of these tasks:", "u"));
+          expect(said[1], name).toMatch(new RegExp("^This person's research style asks first when their answer is needed " +
+            "before research, as it is here\\. Ask now, before any of these tasks:", "u"));
           const laterYouDecide = { researchMenu: { ...youDecide.researchMenu, allocation: LATER_OWN } };
           expect(said.at(-1), name).toBe(ONLY_ONCE + REPLACING + INSIDE + JSON.stringify(laterYouDecide));
           expect(structured.next_step, `${subject} ${name}`).toContain(`${STOP} ${step.replace(ASK_NOW, ASK_PLAIN)}`);
@@ -2752,7 +2753,7 @@ describe("a dev account's refused menu marks the question's place, and an answer
     // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
     expect(createHash("sha256").update(RESEARCH_MENU_SHAPE, "utf8").digest("hex"))
-      .toBe("f216309cf4d07ca2d594435ab77125f2536b881583cdfdf77b253fae39ef264c");
+      .toBe("9ec189480fb2b6e4e87f0586f8d60e426682b7c491aa15b0e2f78bfc62d93872");
   });
 
   it("gives both account kinds the same first-menu guidance except the ordinary outline's question field, on both surfaces", async () => {

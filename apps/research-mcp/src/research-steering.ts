@@ -1069,8 +1069,7 @@ export const researchMenuShape = (accounting: boolean): string =>
   "later_inputs.researchMenu in exactly this shape: research_target, the research target " +
   "word for word as register_plain_answer's result quoted it; plain_answer_receipt, that call's research_receipt; " +
   "provisional_answer, what the screen suggests, in a few sentences; steering_could_help, " +
-  ORDINARY_STEERING_WORDING + "; steering_choice, that exact question when true, or none instead of the boolean; " +
-  "and tasks, the next tasks the screen found, in " +
+  ORDINARY_STEERING_WORDING + "; and tasks, the next tasks the screen found, in " +
   "order, each {task, what it does in the person's language; kind, one of study_search, abstract_screen, full_text, " +
   "method_audit, forum_thread, video_comments, video_claims, trial_registry or other; could_change, one of conclusion, " +
   "confidence or detail; sources, how many searches, abstracts, papers, threads, videos or records it covers; loop, " +
@@ -1082,9 +1081,8 @@ export const researchMenuShape = (accounting: boolean): string =>
   "AskRigor then always recommends too; " +
   (accounting ? CLAIMS_TASK_SHAPE : "") + "and minutes, [low, " +
   "high], only for a task of kind other or one much longer or shorter than its kind's usual time}." +
-  (accounting ? LEFT_OUT_SHAPE : "") + " Leave out any other " +
-  "field: allocation and done come only after the person answers or stops you, and menu_digest, as the last " +
-  "plan_research result gave it, on every call after the first.";
+  (accounting ? LEFT_OUT_SHAPE : "") + " Only fields named here or in menu_outline: allocation and done come only after the " +
+  "person answers or stops you; menu_digest as last plan_research gave it, every call after the first.";
 export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
 /**
  * The screen, then the menu. The timing runs of 10 Nov 2026 (Codex, the 284 rule on the live build): the screens took 4

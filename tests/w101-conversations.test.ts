@@ -212,9 +212,11 @@ if (!BASELINE) {
     expect(results.length).toBeGreaterThan(0);
     return results;
   };
-  it("W101 repair: initial prose names the exact steering field", () => {
-    for (const [id, result] of matching("/a-plain/registration"))
-      expect(words(result), id).toContain("; steering_choice,");
+  it("W101 repair: initial prose permits the question field named by the existing outline", () => {
+    for (const [id, result] of matching("/a-plain/registration")) {
+      expect(words(result), id).toContain("Only fields named here or in menu_outline");
+      expect(JSON.stringify(result.structuredContent?.menu_outline), id).toContain("steering_choice");
+    }
   });
   it("W101 repair: person's balanced menu uses the same narrow rule", () => {
     for (const [id, result] of matching("/b-ask/menu")) {
