@@ -6,7 +6,7 @@ Base: accepted #830, `eed8926ac148b2f809e7b0697515bcc9d72e9062`. Source: #666, `
 - [x] Inventory ordinary, Claude, short and Gemini lists; compare exact current and #666 strings with the proposed strings, including where each removed requirement remains available before the relevant action.
 - [x] Explain actual opaque input fields and their boundaries; retain old field names, accepted values and signature checking. Prefer informative descriptions over changing signed wire values. Never promise privacy properties not established by the encoding.
 - [x] Resolve each waiting row on its existing evidence; leave unsettled feature switches off.
-- [ ] Implement account-scoped comparison, default off, with today's list bytes and versions preserved for every other account; preserve old clients and report the list version appropriate to the surface.
+- [x] Implement account-scoped comparison, default off, with today's list bytes and versions preserved for every other account; preserve old clients and report the list version appropriate to the surface.
 - [ ] Hosted synthetic tests for each surface, switch isolation, old input/receipt compatibility, truthful consent and refusal text, and saved-run failure signals; full hosted verification.
 - [ ] Review and attack; report remaining questions and exact generated versions. Real-app comparisons and refresh need the owner's later decision.
 
@@ -78,3 +78,23 @@ This is an inspection of the pinned catalog and source, not the app's live displ
 | #666 Gemini held wording | Take compact complete sentences for all Gemini tools, including its final check and lesson tool; no invented fields or larger transport budget. Gemini version-tool title/idempotent metadata still held (the old size reservation was deliberate; not a row ready for this change). |
 
 The default lists and original frozen fixtures must not be regenerated. Candidate table data are checked against actual served lists by the hosted comparison. The trial is not evidence that ChatGPT or Claude changes its behavior.
+
+## B. Implementation checkpoint
+
+The existing SDK server registers its ordinary tools/handlers exactly as before; the candidate's list handler obtains
+the actual original list via a separate in-memory server and projects only exact metadata paths and the existing declared
+forum result size. This avoids separate runtime schemas or invoking any providers. The list handler does not execute a
+tool. The full key selector is checked on each verified request; `account` without one valid full development account
+key selects nobody. The full keys, identities, tokens and data are not logged by this switch. Candidate results are
+private/no-store, and version caching is independent for each surface and variant. Gemini's final-check-off and -on
+catalogs keep their existing budgets; the actual candidate embeds its computed list version in the manifest field.
+The ordinary catalog's metadata is unchanged, including Gemini's old compact manifest field.
+
+The old menu alias remains the canonical field internally. In the candidate catalog the plain alias describes the same
+question-or-none judgment and the existing menu test. The existing parser's exact-field-first behavior still wins on
+conflicting names; any alias ignored is named in the result. No consent or allocation is inferred from either name.
+
+For the later saved-run comparison, label each run by the actual list version from its manifest field and the account,
+surface, and time window; no change to retained call-record schema was needed. The call log alone does not mark the
+variant. The same old list is immediately recovered when the switch is unset, with one app refresh for the selected
+account only. The full-account selector is a deployment-time decision for the owner; this draft changes no setting.

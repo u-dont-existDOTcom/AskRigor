@@ -98,3 +98,19 @@ The owner wants to compare the same 35 operations with shorter descriptions. Onl
 The candidate uses a separate version cache and fixture. Only error results (isError true) carry the original operation and displaced field instructions as reference text. Successful results keep their existing content, structured data and metadata. Count recovery text and first-call errors in the client comparison. Compare the same cases blind before considering release. Removing the setting closes the URL even to clients with cached lists. Rolling back to an older image leaves the newer lean rows in the call log: that image’s list_calls fails for accounts with lean rows until those rows age out (up to seven days).
 
 On 18 Dec 2026 (chat, 00:17 UTC) the owner chose 537 3a, to open it: he adds a second AskRigor connector at `https://mcp.askrigor.com/mcp/lean` in ChatGPT, and the same questions run through both connectors, judged blind. Released that day after migration 0062, at `ASKRIGOR_LEAN_CHATGPT=dev` (docs/audits/2026-12-18-owner-answer-537a-production-release.md#deployed-settings). Offering the shorter list to any other account still waits for that comparison.
+
+<a id="tool-reference-catalog"></a>
+
+**Tool-reference wording comparison (W116, 26 Dec 2026): candidate list only, off by default.**\
+The owner wants plain, true reference text instead of descriptions that read like orders. The existing four catalogs
+remain byte-for-byte available. The candidate is the actual SDK list projected through a description-only map plus
+the existing forum result-size declaration. No tool handler, signed receipt, access check or protocol changes. The
+research menu accepts clarifying_question as an alias of its existing steering_choice; old examples and names work.
+The old exact name wins if both are given, and ignored alternatives are reported.\
+Why one account: two catalog versions must be compared on the actual app before choosing whether to release.
+After the owner's later yes, set ASKRIGOR_TOOL_REFERENCE_CATALOG=account and the separate
+ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY to that one development account's full derived key (not its short displayed
+reference). The account must be authenticated with research:use and be on the existing dev list. Neither setting is
+changed by this draft. Unset the first setting to restore the original list; refresh that one app only for either
+change. All other accounts keep their original list and version. The comparison uses separate version caches; no
+provider call or full-release decision accompanies it. See [W116](../superpowers/plans/2026-12-26-w116-tool-reference.md).

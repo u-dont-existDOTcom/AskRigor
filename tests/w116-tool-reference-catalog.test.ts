@@ -1,0 +1,234 @@
+import { readFile } from "node:fs/promises";
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, DEFAULT_RESEARCH_STEERING } from "@askrigor/evidence-repository";
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { planResearch, readResearchMenu, researchMenuSchema } from "../apps/research-mcp/src/research-steering.js";
+import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-contracts.js";
+import { toolListVersionDescription, toolListVersionOf, TOOL_LIST_REFRESH_SENTENCE } from "../apps/research-mcp/src/tool-list-currency.js";
+import { frozenSurfaceServer, frozenToolListPath, FROZEN_FIXTURE_SURFACES, servedToolList, type FrozenSurface } from "../scripts/freeze-tool-lists.mts";
+
+afterEach(() => vi.unstubAllEnvs());
+
+const profile = (surface: FrozenSurface, plainReferenceCatalog = true, geminiFinalCheckMode: "on" | "off" = "on") =>
+  createAskRigorServer(surface === "gemini" ? "gemini" : "standard", {
+    mcpSurface: surface === "mcp" || surface === "lean" ? "/mcp" : surface === "claude" ? "/mcp/claude" : "/mcp/gemini",
+    ...(surface === "lean" ? { leanCatalog: true } : {}),
+    ...(surface === "gemini" ? { geminiFinalCheckMode } : {}),
+    plainReferenceCatalog,
+  });
+const version = (tools: unknown) => digestCanonicalJson(tools).slice(0, 16);
+// All annotations, schemas, fields, security metadata and enums other than description must remain the same.
+const nonPresentation = (tools: unknown) => JSON.parse(JSON.stringify(tools, (key, value) =>
+  key === "description" || key === "anthropic/maxResultSizeChars" ? undefined : value));
+const resultText = (result: unknown) => JSON.stringify(result);
+
+describe("W116 reference catalog, not a new runtime contract", () => {
+  it.each(FROZEN_FIXTURE_SURFACES)("keeps the original %s bytes and compares only metadata", async surface => {
+    const current = await servedToolList(frozenSurfaceServer(surface));
+    const proposed = await servedToolList(profile(surface));
+    expect(JSON.stringify(current, null, 2) + "\n").toBe(await readFile(frozenToolListPath(surface), "utf8"));
+    expect(nonPresentation(proposed)).toStrictEqual(nonPresentation(current));
+    expect(version(proposed)).not.toBe(version(current));
+    expect(await toolListVersionOf(profile(surface))).toBe(version(proposed));
+    // Explicitly pin the human comparison to the actual catalog's tool descriptions, including every unchanged tool.
+    const table = await readFile(new URL(`../docs/superpowers/plans/w116-tool-reference/${surface}.md`, import.meta.url), "utf8");
+    const escape = (text: string) => text.replaceAll("\\", "\\\\").replaceAll("|", "\\|").replaceAll("\n", "<br>");
+    for (const tool of proposed) {
+      const row = table.split("\n").find(line => line.startsWith("| `" + tool.name + "` |"));
+      expect(row, tool.name).toBeDefined();
+      expect(row!.endsWith("| " + escape(tool.description!) + " |"), tool.name).toBe(true);
+    }
+    // Pin all proposed/changed field descriptions in the same public table.
+    function checkSchema(name: string, now: any, before: any) {
+      if (now === null || typeof now !== "object") return;
+      if (typeof now.description === "string" && now.description !== before?.description) {
+        const line = table.split("\n").find(row => row.startsWith("| `" + name + "` |"));
+        expect(line?.endsWith("| " + escape(now.description) + " |"), name).toBe(true);
+      }
+      for (const [key, child] of Object.entries(now.properties ?? {})) checkSchema(name + "." + key, child, before?.properties?.[key]);
+      if (now.items) {
+        // The catalog path for arrays places [] after the field itself.
+        checkSchema(name + "[]", now.items, before?.items);
+      }
+    }
+    for (let i = 0; i < proposed.length; i++) {
+      const next = proposed[i]!, prior = current[i]!;
+      checkSchema(next.name + ".input", next.inputSchema, prior.inputSchema);
+      checkSchema(next.name + ".output", next.outputSchema, prior.outputSchema);
+    }
+    if (surface !== "gemini") {
+      expect(proposed.find(tool => tool.name === "read_forum_thread")?._meta?.["anthropic/maxResultSizeChars"]).toBe(250000);
+      const final = proposed.find(tool => tool.name === "finalize_research")!;
+      expect(final.description).toContain("before");
+      expect(JSON.stringify(final.inputSchema.properties?.carried_state)).toContain("can contain the person's");
+      expect(JSON.stringify(final.inputSchema.properties?.round_token)).toContain("turn's first check");
+      expect(JSON.stringify(final.inputSchema.properties?.receipts)).toContain("signed");
+      const access = proposed.find(tool => tool.name === "manage_research_access")!;
+      expect(access.description).toContain("clarifying_question");
+      expect(access.description).toContain("steering_choice");
+      expect(access.description).toContain("Paid private research is not shared");
+    } else {
+      expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBeLessThan(24700);
+      expect(proposed.find(tool => tool.name === "get_protocol_manifest")?.description).toBe("Canonical protocol versions, identities and hashes.");
+    }
+    console.info(`W116 catalog ${surface}: ${version(current)} -> ${version(proposed)}, ${Buffer.byteLength(JSON.stringify({tools: current}))} -> ${Buffer.byteLength(JSON.stringify({tools: proposed}))} bytes`);
+  }, 30000);
+
+  it("preserves the Gemini catalog without the final check too, and its existing smaller budget", async () => {
+    const current = await servedToolList(profile("gemini", false, "off"));
+    const proposed = await servedToolList(profile("gemini", true, "off"));
+    expect(nonPresentation(proposed)).toStrictEqual(nonPresentation(current));
+    expect(proposed.some(tool => tool.name === "finalize_research")).toBe(false);
+    expect(proposed.some(tool => Object.hasOwn(tool.inputSchema.properties ?? {}, "run"))).toBe(false);
+    expect(Buffer.byteLength(JSON.stringify({ tools: proposed }))).toBeLessThan(24500);
+    console.info(`W116 catalog gemini-off: ${version(current)} -> ${version(proposed)}, ${Buffer.byteLength(JSON.stringify({tools: current}))} -> ${Buffer.byteLength(JSON.stringify({tools: proposed}))} bytes`);
+  }, 30000);
+
+  it("the plain menu field is only an alias: the same ask/go-on decisions and older names, with explicit ignored conflicts", () => {
+    const menu = { research_target: "Synthetic clarification", tasks: [{ task: "Look up a named fact", kind: "study_search",
+      could_change: "conclusion", sources: 1 }] };
+    const decide = (fields: Record<string, unknown>) => {
+      const read = readResearchMenu({ researchMenu: { ...menu, ...fields } });
+      return { read, plan: planResearch(researchMenuSchema.parse(read.menu), DEFAULT_RESEARCH_STEERING) };
+    };
+    for (const value of ["none", "Which edition?"]) {
+      const previous = decide({ steering_choice: value });
+      const reference = decide({ clarifying_question: value });
+      expect(reference.read.menu).toEqual(previous.read.menu);
+      expect(reference.plan).toEqual(previous.plan);
+    }
+    const conflict = decide({ steering_choice: "none", clarifying_question: "Which edition?" });
+    expect(conflict.plan).toEqual(decide({ steering_choice: "none" }).plan);
+    expect(conflict.read.ignored).toContain("later_inputs.researchMenu.clarifying_question");
+    // An undefined alias must not manufacture consent or allocation.
+    expect(researchMenuSchema.parse(decide({ clarifying_question: "none" }).read.menu).person_answered).toBeUndefined();
+  });
+
+  it("isolates list and version across two signed-in dev accounts and every route, including rollback", async () => {
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    const issuerUrl = new URL("https://issuer.example/");
+    const primaryResource = new URL("https://mcp.example/mcp");
+    const claudeResource = new URL("https://mcp.example/mcp/claude");
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 71),
+    });
+    const chosen = "synthetic-reference-account", other = "synthetic-other-account";
+    const key = service.accountKeyForSubject(chosen);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key + "," + service.accountKeyForSubject(other));
+    vi.stubEnv("ASKRIGOR_TOOL_REFERENCE_CATALOG", "account");
+    vi.stubEnv("ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY", key);
+    vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
+    const jwks = createLocalJWKSet({ keys: [{ ...await exportJWK(publicKey), kid: "reference" }] });
+    const oauth = (resourceUrl: URL) => createJwtOAuthResourceServer({ resourceUrl, issuerUrl, jwks, allowedClientIds: ["client"] });
+    const server = createAskRigorHttpServer({
+      publicServerEnabled: true, researchContributorAccessService: service,
+      oauthResourceServer: oauth(primaryResource), claudeOAuthResourceServer: oauth(claudeResource),
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const bearer = async (subject: string, surface: FrozenSurface, scope = "research:use") => new SignJWT({
+      iss: issuerUrl.href, aud: (surface === "claude" ? claudeResource : primaryResource).href,
+      client_id: "client", scope, sub: subject,
+    }).setExpirationTime("5m").setProtectedHeader({ alg: "RS256", kid: "reference" }).sign(privateKey);
+    const rpc = async (surface: FrozenSurface, token: string | undefined, method = "tools/list", params?: unknown) => {
+      const path = surface === "mcp" ? "/mcp" : "/mcp/" + surface;
+      const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${path}`, {
+        method: "POST",
+        headers: { accept: "application/json, text/event-stream", "content-type": "application/json",
+          ...(token === undefined ? {} : { authorization: "Bearer " + token }) },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params === undefined ? {} : { params }) }),
+      });
+      const wire = await response.text();
+      const json = JSON.parse(response.headers.get("content-type")?.includes("text/event-stream")
+        ? wire.match(/^data: (.+)$/mu)![1]! : wire);
+      return { response, json };
+    };
+    const withVersion = (tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) => {
+      const result = structuredClone(tools);
+      const v = version(result);
+      for (const t of result) {
+        const field: any = t.inputSchema.properties?.tool_list_version;
+        if (!field) continue;
+        if (surface !== "gemini") field.description = toolListVersionDescription(v);
+        else if (candidate) field.description = `Tool-list version: "${v}".`;
+      }
+      return result;
+    };
+    try {
+      for (const surface of FROZEN_FIXTURE_SURFACES) {
+        const a = await bearer(chosen, surface), b = await bearer(other, surface);
+        const original = await servedToolList(frozenSurfaceServer(surface));
+        const candidate = await servedToolList(profile(surface));
+        const first = await rpc(surface, b);
+        expect(first.response.status, surface).toBe(200);
+        expect(first.json.result.tools, surface).toStrictEqual(withVersion(original, surface, false));
+        const selected = await rpc(surface, a);
+        expect(selected.response.status, surface).toBe(200);
+        expect(selected.response.headers.get("cache-control")).toContain("no-store");
+        expect(selected.json.result.tools, surface).toStrictEqual(withVersion(candidate, surface, true));
+        if (surface === "gemini") expect(Buffer.byteLength(JSON.stringify(selected.json.result))).toBeLessThan(24700);
+        // Cache may not bleed either direction after serving a candidate.
+        expect((await rpc(surface, b)).json.result.tools, surface).toStrictEqual(withVersion(original, surface, false));
+        // The version that the candidate publishes is the one its own server compares with.
+        const manifest = (declared: string) => rpc(surface, a, "tools/call", { name: "get_protocol_manifest",
+          arguments: { protocol: "hrp", tool_list_version: declared } });
+        expect(resultText((await manifest(version(candidate))).json.result)).not.toContain(TOOL_LIST_REFRESH_SENTENCE);
+        expect(resultText((await manifest(version(original))).json.result)).toContain("older than the tools AskRigor now serves");
+      }
+      const current = withVersion(await servedToolList(frozenSurfaceServer("mcp")), "mcp", false);
+      const a = await bearer(chosen, "mcp");
+      expect((await rpc("mcp", undefined)).json.result.tools).toStrictEqual(current);
+      expect((await rpc("mcp", await bearer(chosen, "mcp", "cases:review"))).json.result.tools).toStrictEqual(current);
+      vi.stubEnv("ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY", key.slice(0, 12));
+      expect((await rpc("mcp", a)).json.result.tools).toStrictEqual(current);
+      vi.stubEnv("ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY", key + "," + service.accountKeyForSubject(other));
+      expect((await rpc("mcp", a)).json.result.tools).toStrictEqual(current);
+      vi.stubEnv("ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY", key);
+      vi.stubEnv("ASKRIGOR_TOOL_REFERENCE_CATALOG", "off");
+      expect((await rpc("mcp", a)).json.result.tools).toStrictEqual(current);
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 60000);
+
+  it("metadata trial never changes runtime refusals or calls save/lesson storage without the user's agreement", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-reference-test-not-a-real-secret-46");
+    const capture = async (plainReferenceCatalog: boolean) => {
+      const findingsSave = vi.fn(async () => { throw new Error("unexpected findings save"); });
+      const lessonSubmission = vi.fn(async () => { throw new Error("unexpected lesson save"); });
+      const server = createAskRigorServer("standard", { plainReferenceCatalog, findingsSave, lessonSubmission });
+      const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+      const client = new Client({ name: "reference-contract", version: "1" });
+      try {
+        await server.connect(serverTransport);
+        await client.connect(clientTransport);
+        // Read the exact candidate or old list first, then call the same registered handlers.
+        await client.listTools();
+        const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args });
+        const lesson = await call("submit_lesson_candidate", {});
+        const save = await call("save_research_findings", {});
+        expect(lesson.isError).toBe(true);
+        expect(save.isError).toBe(true);
+        expect(findingsSave).not.toHaveBeenCalled();
+        expect(lessonSubmission).not.toHaveBeenCalled();
+        const final = await call("finalize_research", { receipts: ["rr1~not-a-valid-receipt"], research_target: "Synthetic reference question",
+          research_depth: "deep", treatment_choice: "not_compared", community_evidence: "not_relevant",
+          not_relevant_basis: "emergency_before_triage", not_relevant_reason: "Synthetic fixture",
+          key_sources: [], answer_draft: "A synthetic draft." });
+        // The check's actual status and requirements, not its random round identifier or signed timestamp.
+        const value = final.structuredContent as Record<string, unknown> | undefined;
+        expect(value).toBeDefined();
+        return { lesson: lesson.isError, save: save.isError, status: value?.status, steps: value?.next_steps, limits: value?.limits };
+      } finally { await client.close(); await server.close(); }
+    };
+    expect(await capture(true)).toEqual(await capture(false));
+  }, 30000);
+});
