@@ -107,8 +107,7 @@ jobs:
           changed = [(surface, key) for surface, cases in previous.items()
                      for key, value in cases.items() if reference[surface][key] != value]
           print("Fixed reference recapture differences:", changed)
-          assert reference.keys() == previous.keys()
-          assert all(reference[k].keys() == previous[k].keys() for k in previous)
+          assert not changed, "The directly captured valid-clock reference must be repeatable"
           p.write_text(json.dumps(reference, indent=2) + "\n")
           PY
       - name: Verify focused candidate against captured fixture
