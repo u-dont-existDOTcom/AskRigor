@@ -12,7 +12,7 @@ import {
   type AtlasSourceReading,
 } from "@askrigor/evidence-repository";
 
-import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
+import { binaryContrast, binaryGroups, differenceRange, differenceWords, outOf100, zeroInclusiveRangeReason, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
 import { SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH, atlasPlaceOf } from "./health-tree.js";
@@ -214,17 +214,7 @@ export function percent(events: number, total: number): string {
   return `${outOf100(events / total)}%`;
 }
 
-/** A share as a number out of 100, to one decimal place where it has one. */
-export function outOf100(share: number): string {
-  const rounded = Math.round(1_000 * share) / 10;
-  return Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1);
-}
-
-/** A difference out of 100 in words: "10 more", "3.5 fewer" or "no difference". */
-const differenceWords = (share: number) => {
-  const text = outOf100(Math.abs(share));
-  return text === "0" ? "no difference" : `${text} ${share > 0 ? "more" : "fewer"}`;
-};
+export { outOf100 };
 
 const disagreementWords = (disagreement: string | null) =>
   disagreement === null ? "what they found" : DISAGREEMENT_WORDS[disagreement] ?? "how the studies were done";
@@ -1212,13 +1202,13 @@ function figure(entry: ShownNumber, firm = true, counted: Counted = DEFAULT_COUN
   // Owner answer 225a: the difference out of 100 with its 95% range, and a number needed only when the range leaves
   // out no difference.
   const range = differenceRange(counts);
-  const difference = html`<p>Difference: ${differenceWords(range.difference)} out of 100 with ${option.name} than with ${comparator.name} (95% range: ${differenceWords(range.lower)} to ${differenceWords(range.upper)}).</p>
+  const difference = html`<p>Estimated difference: ${differenceWords(range.difference)} out of 100 with ${option.name} than with ${comparator.name} (95% range: ${differenceWords(range.lower, "0")} to ${differenceWords(range.upper, "0")}).</p>
 `;
   let needed: SafeHtml;
   if (contrast === undefined) {
     needed = html`The two groups’ rates are the same, so there is no number needed to treat or harm.`;
   } else if (!range.clear) {
-    needed = html`<strong>No clear difference</strong>: the range includes no difference, so there is no number needed to treat or harm.`;
+    needed = html`No number needed to treat or harm is shown, because ${zeroInclusiveRangeReason(range.lower, range.upper, counted.plural === "people" ? "" : counted.plural)}.`;
   } else {
     // The option did better when a larger share had an outcome more people should have, or a smaller share one fewer
     // should (atlasNumbersProblems reads it the same way).
@@ -2029,8 +2019,10 @@ function countsCharts(numbers: readonly ShownNumber[], certainty: ShownFinding["
   return html`${drawn.map(({ entry, option, comparator, range }) => html`<figure class="counts-chart">
 <figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)}: ${counted.plural} out of 100 in each group</figcaption>
 ${[option, comparator].map(({ name, events, total }) => html`<div class="bar-row"><span class="bar-name">${name}</span>${shareBar(events / total)}<span class="bar-value">${outOf100(events / total)} in 100</span></div>
-`)}<div class="bar-row diff-row"><span class="bar-name">Difference</span><svg class="diff-mark" viewBox="0 0 320 16" aria-hidden="true" focusable="false"><line class="mark-zero" x1="160" y1="0" x2="160" y2="16"/><line class="mark-range" x1="${coordinate(at(range.lower))}" y1="8" x2="${coordinate(at(range.upper))}" y2="8"/><circle class="mark mark-randomized" cx="${coordinate(at(range.difference))}" cy="8" r="4.5"/></svg><span class="bar-value">${differenceInWords(range.difference, option.name)} (range ${differenceWords(range.lower)} to ${differenceWords(range.upper)})</span></div>
-${nntLine(entry, option.name, comparator.name, range.clear, firmGrade(certainty), counted)}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
+`)}<div class="bar-row diff-row"><span class="bar-name">Estimated difference</span><svg class="diff-mark" viewBox="0 0 320 16" aria-hidden="true" focusable="false"><line class="mark-zero" x1="160" y1="0" x2="160" y2="16"/><line class="mark-range" x1="${coordinate(at(range.lower))}" y1="8" x2="${coordinate(at(range.upper))}" y2="8"/><circle class="mark mark-randomized" cx="${coordinate(at(range.difference))}" cy="8" r="4.5"/></svg><span class="bar-value">${differenceInWords(range.difference, option.name)} (range ${differenceWords(range.lower, "0")} to ${differenceWords(range.upper, "0")})</span></div>
+${range.difference === 0 ? html`<p>The two groups’ rates are the same, so there is no number needed to treat or harm.</p>` :
+  !range.clear ? html`<p>No number needed to treat or harm is shown, because ${zeroInclusiveRangeReason(range.lower, range.upper, counted.plural === "people" ? "" : counted.plural)}.</p>` :
+  nntLine(entry, option.name, comparator.name, range.clear, firmGrade(certainty), counted)}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100.</p>
 </figure>
 `)}`;
 }

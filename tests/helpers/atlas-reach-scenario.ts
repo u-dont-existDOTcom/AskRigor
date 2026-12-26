@@ -81,6 +81,8 @@ const digestOf = (text: string) => {
     '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
     '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
     'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>\n', "");
+  // W118: the ordinary finding figure explicitly labels its estimate; checked in atlas-pages.test.ts.
+  reduced = reduced.replaceAll("<p>Estimated difference: ", "<p>Difference: ");
   return createHash("sha256").update(reduced).digest("hex");
 };
 

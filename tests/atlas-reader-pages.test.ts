@@ -786,7 +786,9 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<rect class="bar-fill" x="0" y="0" width="3" height="8"/>');
     expect(html).toContain('<rect class="bar-fill" x="0" y="0" width="2" height="8"/>');
     expect(html).toContain("1 more in 100 with zentarine (range");
-    expect(html).toContain("its range includes no difference");
+    expect(html).toContain("No number needed to treat or harm is shown, because the range runs from ");
+    expect(html).toContain("out of 100 and so includes no difference.");
+    expect(html).toContain('class="bar-name">Estimated difference</span>');
     expect(html).toContain('<details class="fold" id="numbers-detail">\n<summary><h3>The counts, and how the range is worked out</h3></summary>');
   });
 
@@ -865,6 +867,25 @@ describe("pictures of people and the 1-in-N line", () => {
     expect(old).toContain("People with the outcome");
     expect(readerTextProblems({ ...READER, counted: { singular: "", plural: "offices" } })).not.toEqual([]);
     expect(readerTextProblems({ ...READER, counted: { singular: "office", plural: "" } })).not.toEqual([]);
+  });
+
+  it("explains unclear counts rather than calling the result unclear, including offices and equal zero rates", () => {
+    const uncertain = figureOf(6, 4, "more");
+    const text = { ...READER, counted: { singular: "office", plural: "offices" } };
+    const offices = page(finding({ reader: text, certainty: "moderate", numbers: uncertain }));
+    expect(offices.match(/out of 100 offices and so includes no difference/g)).toHaveLength(2);
+    expect(offices).not.toContain('class="nnt-kind');
+    expect(offices).not.toContain("0 fewer");
+    for (const readerLayout of [false, true]) {
+      const zero = renderAtlasFinding({ finding: finding({ numbers: figureOf(0, 0) }), siblings: [], participation: null, readerLayout });
+      expect(zero).toContain("The two groups’ rates are the same, so there is no number needed to treat or harm.");
+      expect(zero).not.toContain("0 fewer");
+      expect(zero).not.toContain('class="nnt-kind');
+      const tiny = renderAtlasFinding({ finding: finding({ numbers: [{ ...uncertain[0]!, optionEvents: 501, comparatorEvents: 500,
+        optionTotal: 1_000_000, comparatorTotal: 1_000_000 }] }), siblings: [], participation: null, readerLayout });
+      expect(tiny).toContain("0.0001 more");
+      expect(tiny).not.toContain("0 fewer");
+    }
   });
 
   it("draws no people at low or very low certainty, or when the checked text gives other numbers", () => {
