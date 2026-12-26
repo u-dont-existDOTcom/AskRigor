@@ -164,7 +164,7 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified).toMatchObject({ kind: "study_audit" });
     expect(verified.claims).toEqual({
       id: index.source.primary_identifier, doi: index.source.doi, pmcid: index.source.pmcid,
-      handle: handleOf(acquired), status: "complete_with_unresolved_fields", numbers: "none_reported",
+      handle: handleOf(acquired), status: "complete_with_unresolved_fields", fig: "none_reported",
       vis: "none", vref: expect.stringMatching(/^[a-f0-9]{64}$/u),
       url: index.source.canonical_url, t: expect.any(String),
       lim: ["cmp"], unc: ["alb"], pnd: ["int"],

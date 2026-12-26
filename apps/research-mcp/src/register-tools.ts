@@ -6034,7 +6034,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
 function studyFigureClaims(check: ReportedFiguresCheck | undefined): ResearchReceiptClaims {
   if (check === undefined) return {};
   return {
-    numbers: check.status,
+    fig: check.status,
     ...(check.values.length === 0 ? {} : { figv: check.values.slice(0, 20).map(String) }),
     ...(check.impossible_as_printed.length === 0 ? {} : {
       imp: check.impossible_as_printed.slice(0, 3).map((value) => receiptText(value, 40))
