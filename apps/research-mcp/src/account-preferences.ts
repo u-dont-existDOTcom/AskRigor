@@ -17,18 +17,23 @@ export function answerPreferencesText(value: AnswerPreferences | null, chatEdits
   if (value.length==="detailed") parts.push("Detailed answers.");
   if (value.layout==="paragraphs") parts.push("Prefer paragraphs; use tables when needed.");
   if (value.layout==="bullets") parts.push("Prefer bullets; use tables when needed.");
+  let hasUnknownExamples = false;
+  let hasOverlappingLevels = false;
   for (const subject of PREFERENCE_SUBJECTS) {
     const ticks=value.subjects[subject.id];
     if (ticks===undefined) continue;
     const known=subject.terms.filter(t=>ticks.includes(t[0])).map(t=>t[1]);
     const unknown=subject.terms.filter(t=>!ticks.includes(t[0])).map(t=>t[1]);
+    if (unknown.length) hasUnknownExamples = true;
     if (!unknown.length) parts.push(subject.label+": knows all five examples, up to "+known.at(-1)+": explain only rarer terms.");
-    else if (!known.length) parts.push(subject.label+": knows none of these examples; doesn't know "+unknown.join(", ")+". Explain unfamiliar terms; don't assume familiarity with this subject.");
-    else parts.push(subject.label+": knows "+known.join(", ")+"; doesn't know "+unknown.join(", ")+". Judge other terms in this subject by these: don't explain terms easier than the known ones; explain terms as hard as the unknown ones.");
+    else if (!known.length) parts.push(subject.label+": knows none of these examples; doesn't know "+unknown.join(", ")+".");
+    else parts.push(subject.label+": knows "+known.join(", ")+"; doesn't know "+unknown.join(", ")+".");
     if (known.length && unknown.length && subject.terms.slice(0,known.length).some(t=>!ticks.includes(t[0]))) {
-      parts.push("Where those levels overlap, trust the named ticks; explain doubtful unfamiliar terms briefly.");
+      hasOverlappingLevels = true;
     }
   }
+  if (hasUnknownExamples) parts.push("Before sending, look through the answer for terms at least as hard as the unknown ones, those not listed here included: none may stand without everyday words beside it or in its place.");
+  if (hasOverlappingLevels) parts.push("Where those levels overlap, trust the named ticks; explain doubtful unfamiliar terms briefly.");
   if (Object.keys(value.subjects).length) parts.push("Give a few words for a term the decision hangs on unless the person ticked it; follow the rules on important numbers.");
   if (chatEdits) parts.push("For lasting changes the person requests: manage_research_access prepare_answer_preferences, later_inputs.answerPreferences.");
   parts.push("These choices change how the answer is written, never what is checked or what has to be said about limits, harms, money and safety.");

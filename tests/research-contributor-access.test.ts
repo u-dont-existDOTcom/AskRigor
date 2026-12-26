@@ -956,7 +956,7 @@ describe("W109 opening preferences", () => {
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS",key);
     vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
     try {
-      const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,length:"concise"});
+      const saved = await service.saveAnswerPreferences(key,null,{...DEFAULT_ANSWER_PREFERENCES,length:"concise",subjects:{statistics:["median","confidence-interval"]}});
       expect(JSON.stringify(await call())).not.toContain("AskRigor answer preferences.");
       await service.acceptFreeContributor(SUBJECT,agreement());
       vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","");
@@ -966,7 +966,11 @@ describe("W109 opening preferences", () => {
       expect(after.structuredContent).toEqual(before.structuredContent);
       expect(after.content.slice(0,-1)).toEqual(before.content);
       expect(after.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("Concise answers.")});
+      expect(after.content.at(-1)).toMatchObject({type:"text",text:expect.stringContaining("Before sending, look through the answer for terms at least as hard as the unknown ones, those not listed here included: none may stand without everyday words beside it or in its place.")});
       expect(await call()).toEqual(after);
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
+      expect(JSON.stringify(await call())).toBe(JSON.stringify(before));
+      vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","dev");
       const reset = await service.saveAnswerPreferences(key,saved!.revision,DEFAULT_ANSWER_PREFERENCES);
       expect(reset).not.toBeNull();
       expect(await call()).toEqual(before);
