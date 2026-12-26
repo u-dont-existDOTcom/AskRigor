@@ -82,7 +82,8 @@ describe("AskRigor public site", () => {
     // Support links to each app's setup steps and to the roadmap.
     // People can also share a report on the Atlas.
     // The explanation of ChatGPT's risk warning on Add AskRigor links to the Privacy Notice.
-    expect(result.internalLinks).toBe(185);
+    // W122: ten missing Atlas menu links and six contextual privacy links.
+    expect(result.internalLinks).toBe(201);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -114,7 +115,7 @@ describe("AskRigor public site", () => {
         );
       } else {
         expect(content).toContain("To use AskRigor for free, you agree to let it save and share research that meets its sharing rules.");
-        expect(content).toContain("With paid use, AskRigor shares no research without a separate yes; it asks before sharing a copy of an answer, sending feedback or saving findings.");
+        expect(content).toContain("Paid research isn't automatically contributed. Sharing an exact copy of an answer, sending feedback, saving findings or sending a research map for review each requires your separate yes.");
       }
       expect(content).toContain("ChatGPT can still ask before actions it treats as changes.");
     },
@@ -129,7 +130,9 @@ describe("AskRigor public site", () => {
     expect(intro).toContain('<a href="/compare">See the difference it makes</a>');
     expect(intro.indexOf('href="/add"')).toBeLessThan(intro.indexOf('href="/support"'));
     expect(intro.indexOf('href="/compare"')).toBeLessThan(intro.indexOf('MCP endpoint for developers'));
-    expect(home).toContain("AskRigor only reads from these services.");
+    expect(home).toContain("AskRigor reads from these outside services without changing their records.");
+    expect(home).toContain("Free use means agreeing that what your research finds can be shared publicly, not your chat.");
+    expect(home).toContain('href="/privacy#free-research">What is shared');
     expect(home.indexOf("Who to trust, and how")).toBeLessThan(home.indexOf("What AskRigor retrieves"));
     expect(home).not.toContain("before your AI answers, AskRigor checks");
   });
@@ -156,7 +159,7 @@ describe("AskRigor public site", () => {
     expect(opening).toContain(`<h1>Add AskRigor to your AI.</h1>\n      <p>${definition}</p>`);
     expect(add).toContain("If AskRigor shows its free-use notice, read it.");
     expect(add.indexOf('href="#chatgpt-permissions"')).toBeLessThan(add.indexOf("<b>Always allow</b>"));
-    expect(add).toContain("without consent, paid access is needed.");
+    expect(add).toContain("If you decline, you can still allow the Gemini connection, but research won't run until you accept the notice or paid private access is active.");
     expect(add).toContain("<b>Type @AskRigor to use it.</b>");
     expect(add).toContain("AskRigor's owner can approve, publish or withdraw findings.");
     expect(add).toContain("Keeping failed search words requires a separate yes when you accept AskRigor's notice.");
@@ -227,7 +230,7 @@ describe("AskRigor public site", () => {
     const hero = example.match(/<section class="hero">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     expect(hero).toContain("Better health information shouldn't depend on what you pay.");
     expect(hero).toContain("5 November 2026");
-    expect(hero).toContain("With AskRigor, it searches and reads studies. AskRigor asks the AI to hand in its draft for checking before it answers.");
+    expect(hero).toContain("With AskRigor, it searches and reads studies. AskRigor asks your AI to send in its draft before it answers.");
     expect(hero).toContain("We've added AskRigor on free ChatGPT.");
     expect(hero).toContain("ChatGPT's usage limits still apply; some plans use credits.");
     expect(hero).toContain('<p class="time">Seconds</p>');
@@ -265,23 +268,39 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("keeps the short check limitation once per page and puts Preliminary beside the example", async () => {
+    const exact = "It doesn't see changes made afterwards, and a passed check doesn't mean every claim is right.";
+    for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
+      const page = await pageHtml(file);
+      expect(page.split(exact)).toHaveLength(2);
+    }
+    const compare = await pageHtml("site/compare/index.html");
+    const card = compare.match(/<a class="compare-card"[\s\S]*?<\/a>/u)?.[0] ?? "";
+    expect(card).toContain("Preliminary: AskRigor's final check hadn't finished.");
+    const example = await pageHtml("site/compare/free-chatgpt/index.html");
+    expect(example).toContain("We've added AskRigor on free ChatGPT.");
+    for (const file of [...pages.map(([path]) => path), "site/add/index.html", "site/roadmap/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
+      expect(await pageHtml(file)).toContain('<li><a href="/atlas">Atlas findings</a></li>');
+    }
+  });
+
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
     const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     for (const figure of [
       "so we test it and publish what we find:",
-      "AskRigor asks your AI to hand in its draft before it answers.",
-      "When it does, AskRigor checks the draft's sources, numbers and retractions and lists what it couldn't check.",
-      "16 study reports and papers holding 14 known errors",
+      "AskRigor asks your AI to send in its draft before it answers.",
+      "Then it checks the draft's sources, sums and retractions and lists what it couldn't check.",
+      "16 study reports and papers with 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",
-      "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh)",
-      "30 faults in six long answers",
-      "checklist, which runs only on our own accounts while we test it,",
-      "caught 7 to 13 of them in either of two tries, depending on how it read them and who scored it",
+      "October 2026: 16 study reports and papers with 14 known errors, using one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh, a high reasoning setting)",
+      "six long answers, careful audits found 30 faults",
+      "The experimental second reading runs only on our own accounts while we test it; most of the 30 faults were missed.",
+      "caught 7 to 13 of the 30 faults in either of two tries, depending on how it read them and who judged its findings",
       oneTry,
-      "December 2026, Claude Opus 5.5 at medium effort, run in Claude Code"
+      "Claude Opus 5.5 at medium effort in Claude Code (December 2026), not through AskRigor's own connection"
     ]) expect(trust).toContain(figure);
     expect(trust).toContain('href="/how-well-it-works"');
     expect(trust).toContain('href="/how-to-research"');
@@ -309,9 +328,9 @@ describe("AskRigor public site", () => {
           "no false alarm on the two reports without an error",
           "summary (two reports), in a table pasted as flat text (two),",
           "in a baseline table, in a table that disagrees with the methods",
-          "of the 51 problems the answers reported, none was found false",
-          "of the 217 numbers they quoted, none was found wrong",
-          "1 of those problems and 6 of those numbers could not be checked",
+          "of the 51 problems the answers reported, 1 could not be checked; none was found false",
+          "of the 217 numbers they quoted, 6 could not be checked; none was found wrong",
+          "The trial registry was unavailable and the second reader lacked some sources.",
           "16 answers, one AI and one setting, on one evening",
           "We didn't test the same AI without AskRigor, so this can't show how much AskRigor itself added."
         ],
@@ -719,7 +738,7 @@ describe("AskRigor public site", () => {
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
-      "rather than silently rewritten. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without you and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
+      "rather than silently rewritten. Eligible findings from cards saved by ordinary free-contributor accounts can appear automatically in AskRigor's public Atlas as soon as the card is saved, written without you and marked “Not checked by supervisors yet” until AskRigor's owner has reviewed them. Findings held back are not shown while held. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
       "<section><h2>Comments in the Atlas</h2><p>Comments in the Atlas must be about the finding. Your own experiences are welcome, and comments are not medical advice. Don’t post contact details, personal information about anyone else, advertising or harassment. AskRigor may hide or remove any comment and stop an account from commenting. By posting a comment you let AskRigor show it in the Atlas, and you can delete it at any time.</p></section>",
       "does not promise attribution, publication, compensation, or a particular outcome",
       "Effective December 13, 2026",

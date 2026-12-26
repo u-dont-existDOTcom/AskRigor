@@ -13,15 +13,16 @@
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header"><div class="shell masthead">
     <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
-    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/atlas">Atlas</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
+    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/atlas">Atlas findings</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/how-well-it-works">How well it works</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
   </div></header>
   <main id="content" class="shell">
     <section>
       <h1>Get better-researched answers from your AI.</h1>
       <p class="lede">AskRigor is an app your AI uses to find and read studies, check numbers, and say what it couldn't check.</p>
       <p><a href="/add">Add AskRigor to your AI</a> · <a href="/compare">See the difference it makes</a></p>
+      <p>Free use means agreeing that what your research finds can be shared publicly, not your chat. <a href="/privacy#free-research">What is shared</a>.</p>
       <p><a href="/support">Support AskRigor</a></p>
-      <p class="user-count"><img src="/atlas/users.svg" alt="How many people use AskRigor (the same numbers as text: User count, at the foot of this page)"></p>
+      <p class="user-count"><img src="/atlas/users.svg" alt="Research accounts (the same numbers as text: Research accounts, at the foot of this page)"></p>
       <p>AskRigor is a product operated by Mayan Roots LLC.</p>
       <p><a href="https://mcp.askrigor.com/mcp">MCP endpoint for developers</a></p>
     </section>
@@ -36,17 +37,17 @@
         <li>says what it couldn't check, and where the evidence is thin;</li>
         <li>claims no more than its sources do.</li>
       </ul>
-      <p>AskRigor asks your AI to hand in its draft before it answers. When it does, AskRigor checks the draft's sources, numbers and retractions and lists what it couldn't check. It still gets things wrong, so we test it and publish what we find:</p>
+      <p>AskRigor asks your AI to send in its draft before it answers. Then it checks the draft's sources, sums and retractions and lists what it couldn't check. It doesn't see changes made afterwards, and a passed check doesn't mean every claim is right. AskRigor still gets things wrong, so we test it and publish what we find:</p>
       <ul>
-        <li><strong>Errors in studies.</strong> We gave the AI 16 study reports and papers holding 14 known errors, some planted by us and some fixed later by the journals. Answers made with AskRigor caught all 14, and no false alarm was found. This was a small test, in October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh), and most of the errors were plain ones. We didn't test the same AI without AskRigor to compare.</li>
-        <li><strong>Faults in its own answers.</strong> Careful audits found 30 faults in six long answers made with AskRigor: wrong or overstated claims, missing evidence, and conclusions buried deep in the text. A second reading of those answers using AskRigor's review checklist, which runs only on our own accounts while we test it, caught 7 to 13 of them in either of two tries, depending on how it read them and who scored it (December 2026, Claude Opus 5.5 at medium effort, run in Claude Code). In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms. On two of the six answers, which share one topic, Opus 5.5 handed every review to Anthropic's older model, Claude Opus 5 (most likely its safety routing for that topic); the figures include those reviews.</li>
+        <li><strong>Errors in studies.</strong> A small test in October 2026: 16 study reports and papers with 14 known errors, using one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh, a high reasoning setting). Most errors were plain ones. We didn't test the same AI without AskRigor to compare. Some errors were planted by us and some fixed later by the journals. Answers made with AskRigor caught all 14, and no false alarm was found.</li>
+        <li><strong>Faults in its own answers.</strong> In a small test of six long answers, careful audits found 30 faults: wrong or overstated claims, missing evidence, and conclusions buried deep in the text. The experimental second reading runs only on our own accounts while we test it; most of the 30 faults were missed. It used Claude Opus 5.5 at medium effort in Claude Code (December 2026), not through AskRigor's own connection. Using AskRigor's review checklist, it caught 7 to 13 of the 30 faults in either of two tries, depending on how it read them and who judged its findings. In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms. On two of the six answers, which share one topic, Opus 5.5 handed every review to Anthropic's older model, Claude Opus 5 (most likely its safety routing, meaning which model handled that topic); the figures include those reviews.</li>
       </ul>
       <p><a href="/how-well-it-works">Every test, with its settings and limits →</a></p>
       <p>Before you act on an answer, check the one or two claims your decision rests on.</p>
     </section>
     <section>
       <h2>What AskRigor retrieves</h2>
-      <p class="meta">AskRigor only reads from these services.</p>
+      <p class="meta">AskRigor reads from these outside services without changing their records. It can save and share data within AskRigor as the <a href="/privacy">Privacy Notice</a> describes.</p>
       <div class="cards">
         <article class="card"><h3>Research literature</h3><p>Structured public metadata from NCBI/PubMed, Europe PMC, and Crossref.</p></article>
         <article class="card"><h3>Trial records</h3><p>Public ClinicalTrials.gov records with provider status and source context.</p></article>
@@ -66,6 +67,6 @@
       <p><a href="/add">Add AskRigor to your AI</a>, or <a href="https://mcp.askrigor.com/evidence-gaps/prolactinoma-spontaneous-remission">contribute a remission or non-remission case to the prolactinoma evidence gap</a>. Review the <a href="/privacy">Privacy Notice</a>, <a href="/terms">Terms</a>, and <a href="/support">Support guidance</a> before use.</p>
     </section>
   </main>
-  <footer class="site-footer"><div class="shell footer-row"><p>AskRigor by Mayan Roots LLC · <a href="mailto:joel@askrigor.com">joel@askrigor.com</a></p><nav aria-label="Footer navigation"><ul class="nav-list"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support AskRigor</a></li><li><a href="/atlas/users">User count</a></li></ul></nav></div></footer>
+  <footer class="site-footer"><div class="shell footer-row"><p>AskRigor by Mayan Roots LLC · <a href="mailto:joel@askrigor.com">joel@askrigor.com</a></p><nav aria-label="Footer navigation"><ul class="nav-list"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support AskRigor</a></li><li><a href="/atlas/users">Research accounts</a></li></ul></nav></div></footer>
 </body>
 </html>

@@ -18,11 +18,11 @@ const pageRequirements = [
       "does not treat or prescribe",
       "not a substitute for professional advice",
       "provider data may be incomplete, delayed, or unavailable",
-      '<li><a href="/atlas">Atlas</a></li>',
+      '<li><a href="/atlas">Atlas findings</a></li>',
       '<p><a href="/support">Support AskRigor</a></p>',
       // The public user count (user-counts.ts): the research server's image, and its text page in the footer.
-      '<p class="user-count"><img src="/atlas/users.svg" alt="How many people use AskRigor',
-      '<li><a href="/atlas/users">User count</a></li>'
+      '<p class="user-count"><img src="/atlas/users.svg" alt="Research accounts',
+      '<li><a href="/atlas/users">Research accounts</a></li>'
     ]
   },
   {
@@ -232,6 +232,7 @@ const commonFragments = [
   'class="brand-mark" src="/assets/askrigor-mark.svg"',
   'aria-label="Primary navigation"',
   // The menu item for the benefit comparisons (the owner, 5 Nov 2026).
+  '<li><a href="/atlas">Atlas findings</a></li>',
   '<li><a href="/compare">Compare</a></li>',
   '<li><a href="/add">Add AskRigor</a></li>',
   '<li><a href="/roadmap">Roadmap</a></li>',
