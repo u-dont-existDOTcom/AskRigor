@@ -6269,7 +6269,9 @@ function collectResearchOperations(
             return accountKey !== undefined &&
               // switch: claim-accounting
               switchHoldsFor(options, "claimAccounting", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
-          } })
+          },
+          contextAndSellerTrial: (extra) => contextAndSellerForCall(options, extra),
+        })
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
         : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
         : evolving.execute;

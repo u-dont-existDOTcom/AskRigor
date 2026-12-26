@@ -2270,6 +2270,7 @@ export function offersYouDecide(result: ResearchPlanResult): boolean {
  * the call is sent (PERSON_ANSWER_DECLARED).
  */
 export const youDecideLaterInputsSchema = z.object({
+  context_applies: z.boolean().optional(),
   source_first: z.enum(SOURCE_FIRST_RESULT).optional(),
   researchMenu: claimsResearchMenuSchema.extend({
     person_answered: z.literal(MENU_PLACEHOLDERS.person_answered),

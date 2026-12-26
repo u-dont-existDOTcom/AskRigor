@@ -1,4 +1,4 @@
-import { CONTEXT_AND_SELLER_REMINDER } from "./context-and-seller-trial.js";
+import { CONTEXT_AND_SELLER_REMINDER, CONTEXT_SEARCH_TASK } from "./context-and-seller-trial.js";
 import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -450,6 +450,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     // Owner answer 413a (24 Nov 2026; runtime only): where each claim of the plain answer stands on this menu, on an
     // account whose claims are accounted for: the tasks that declare it, or its words and why it is left out, or
     // neither.
+    context_task: z.string().optional(),
     claims: z.array(z.object({
       claim: z.number().int(),
       tasks: z.array(z.number().int()),
@@ -1320,6 +1321,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
    * of its menu; for any other they are no part of it, left out and named, as before.
    */
   claimAccounting?: (extra: ResearchOperationExtra | undefined) => boolean;
+  contextAndSellerTrial?: (extra: ResearchOperationExtra | undefined) => Promise<boolean>;
 }): ResearchOperationHandler {
   return async (input, extra) => {
     const later = input.later_inputs;
@@ -1328,7 +1330,13 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
       return await execute(input, extra);
     }
     const accounting = options.claimAccounting?.(extra) === true;
-    const reading = readResearchMenu(later as Record<string, unknown>, accounting);
+    let menuInputs = later as Record<string, unknown>;
+    if (await options.contextAndSellerTrial?.(extra) === true) {
+      const { context_applies, ...rest } = menuInputs;
+      menuInputs = rest;
+      if (typeof context_applies === "boolean") extra = { ...extra, contextComparisonApplies: context_applies };
+    }
+    const reading = readResearchMenu(menuInputs, accounting);
     const sentence = menuReadingSentence(reading);
     const parsed = reading.menu === undefined ? undefined
       : (accounting ? claimsResearchMenuSchema : researchMenuSchema).safeParse(reading.menu);
@@ -1764,7 +1772,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first,
+          extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true
+            ? extra?.contextComparisonApplies : undefined);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3138,6 +3148,7 @@ async function planResearchAction(
   additionsActive?: () => boolean,
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
+  contextComparisonApplies?: boolean,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3238,6 +3249,7 @@ async function planResearchAction(
   // person_answered's placeholder in it, so the call copied as it is asks again.
   const youDecide = youDecideLaterInputs(plan, result);
   if (youDecide !== undefined && read?.before !== undefined && outcome !== undefined) youDecide.source_first = outcome;
+  if (youDecide !== undefined && contextComparisonApplies !== undefined) youDecide.context_applies = contextComparisonApplies;
   // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, or while its own AI plans
   // (ASKRIGOR_OWN_AI_PLANNER dev), and a call that carries the person's answer is kept while learn mode is on
   // (menuChoiceOf decides whether it does), after the result.
@@ -3266,6 +3278,8 @@ async function planResearchAction(
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  // First menu only. If it asks, the instruction is conditional on later approval; it is never a numbered task.
+  const contextTask = contextComparisonApplies === true && firstMenu && result.lane !== "light" ? CONTEXT_SEARCH_TASK : undefined;
   // The signed target remains the comparison target; use only the post-reading menu for this local lookup.
   const held = read?.before !== undefined && firstMenu && read.target === researchTargetDigest(plan.research_target)
     ? await heldFor(holds, [plan.provisional_answer, ...plan.tasks.map(task => task.task)].filter(Boolean).join(" ")).catch(() => undefined)
@@ -3278,6 +3292,7 @@ async function planResearchAction(
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text: text + sourceCarry },
+        ...(contextTask === undefined ? [] : [{ type: "text" as const, text: contextTask }]),
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
@@ -3295,7 +3310,7 @@ async function planResearchAction(
         ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
-        researchMenu: result,
+        researchMenu: contextTask === undefined ? result : { ...result, context_task: contextTask },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
           (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry,

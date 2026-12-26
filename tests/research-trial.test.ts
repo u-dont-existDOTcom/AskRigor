@@ -433,3 +433,44 @@ describe("context and seller instructions in an existing test window", () => {
     expect(await load(section, dev)).toEqual(baselineMissing);
   });
 });
+
+describe("trial context search beside the numbered plan", () => {
+  it("uses an explicit boolean, keeps the menu intact, and does not schedule again on an approval or replan", async () => {
+    const { set, call } = await tool({});
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "trial");
+    await set({ ...ON, contextAndSeller: true });
+    const researchMenu = {
+      research_target: "How dangerous is night-shift work for sleep?",
+      steering_choice: "Which age group matters to you?",
+      tasks: [{ task: "Read the evidence relevant to the question", kind: "study_search", could_change: "conclusion" }],
+    };
+    const plan = (applies: unknown, menu = researchMenu) => call({ action: "plan_research",
+      later_inputs: { researchMenu: menu, context_applies: applies } });
+    const result = await plan(true);
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({
+      researchMenu: { next: "ask", tasks: [{ n: 1, task: researchMenu.tasks[0]!.task }],
+        context_task: expect.stringContaining("Once research goes ahead") },
+      you_decide_later_inputs: { context_applies: true },
+    });
+    const later = result.structuredContent!.you_decide_later_inputs as { researchMenu: Record<string, unknown> };
+    const approval = await call({ action: "plan_research", later_inputs: {
+      ...later, researchMenu: { ...later.researchMenu, person_answered: true },
+    } });
+    expect(approval.structuredContent?.researchMenu).toMatchObject({ next: "go_on" });
+    expect(approval.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    const again = await call({ action: "plan_research", later_inputs: {
+      ...later, researchMenu: { ...later.researchMenu, done: [1], steering_choice: "none", person_answered: true },
+    } });
+    expect(again.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    for (const applies of [false, null, "true"]) {
+      const no = await plan(applies);
+      expect(no.isError).not.toBe(true);
+      expect(no.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    }
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "off");
+    const disabled = await plan(true);
+    expect(words(disabled)).toContain("ignored later_inputs.context_applies");
+    expect(disabled.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+  });
+});
