@@ -26,7 +26,7 @@ import { withObservedToolResult } from "../apps/research-mcp/src/research-error-
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { ResearchRecordCapture, researchRecordGrouping } from "../apps/research-mcp/src/research-record-capture.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
-import { isYoutubeResearchTool } from "../packages/evidence-repository/src/research-stored-result.js";
+import { isYoutubeResearchTool, storedResearchResult } from "../packages/evidence-repository/src/research-stored-result.js";
 import { backfillResearchRecord } from "../packages/evidence-repository/src/research-record-backfill.js";
 import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
 
@@ -421,19 +421,21 @@ it("keeps the JSON-RPC code of a failed tool without the provider message", asyn
   } finally { await close(); }
 });
 
-it("preserves a forum tool's complete reply and the established full-log bytes", async () => {
-  const { rows, full, call, close } = await openTransport("/mcp", "read_forum_thread", async () => body);
+it("preserves ordinary forum fields and projects copied YouTube receipts without changing the reply on the wire", async () => {
+  const { key, rows, full, call, close } = await openTransport("/mcp", "read_forum_thread", async () => body);
   try {
     const args = { query: asked, continuation_token: tokenByTool.extract_youtube_video_claims, receipts: [receipt] };
     const { result } = await call(undefined, args);
     await vi.waitFor(() => expect(full).toHaveLength(1));
-    expect(JSON.stringify(rows[0]?.arguments)).toEqual(JSON.stringify(args));
-    expect(rows[0]?.result).toEqual(result);
+    const fingerprint = researchInputFingerprint(identity, key);
+    const projectedArgs = { ...args, receipts: [receiptMarker(key)] };
+    expect(rows[0]?.arguments).toEqual(projectedArgs);
+    expect(rows[0]?.result).toEqual(storedResearchResult("read_forum_thread", result, undefined, fingerprint));
     expect(result.content[0]).toEqual(body.content[0]);
     expect(result.structuredContent?.data).toEqual(body.structuredContent?.data);
     expect(result._meta).toEqual(body._meta);
-    expect(full[0]?.payload).toBe(JSON.stringify({ arguments: args,
-      result: { content: body.content, structuredContent: body.structuredContent } }));
+    expect(full[0]?.payload).toBe(JSON.stringify({ arguments: projectedArgs,
+      result: storedResearchResult("read_forum_thread", { content: body.content, structuredContent: body.structuredContent }, undefined, fingerprint) }));
   } finally { await close(); }
 });
 
@@ -510,13 +512,20 @@ it("imports a newly omitted call into the same account-bound ChatGPT conversatio
 it.each(["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"] as const)("keeps typed YouTube video and page inputs off both private writers on %s", async route => {
   vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
   vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", fixtureKey);
+  vi.stubEnv("YOUTUBE_API_KEY", "");
   const f = await openTransport(route, "get_youtube_comments", async () => body);
   const values = { video_id_or_url: "https://www.youtube.com/watch?v=" + video, cursor: "synthetic-private-cursor", include_replies: true };
   try {
     const { result } = await f.call(undefined, values);
-    expect(result.structuredContent?.data).toEqual(body.structuredContent?.data);
+    // Lean uses its native registrar, not the injected MCP fixture. With no API key the native handler refuses locally.
+    if (route === "/mcp/lean") {
+      expect(result).toBeDefined();
+      expect(f.received).toEqual([]);
+    } else {
+      expect(result.structuredContent?.data).toEqual(body.structuredContent?.data);
+      expect(f.received).toEqual([values]);
+    }
     await vi.waitFor(() => expect(f.full).toHaveLength(1));
-    expect(f.received).toEqual([values]);
     const fingerprint = researchInputFingerprint(identity, f.key);
     const expected = { video_id_or_url: { fingerprint: fingerprint("video_address", values.video_id_or_url) },
       cursor: { fingerprint: fingerprint("page_marker", values.cursor) }, include_replies: true };

@@ -140,7 +140,7 @@ export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: numb
     if (report.inputNotice) lines.push(report.inputNotice);
     lines.push(report.resultNotice);
     if (report.errorCode !== undefined) lines.push(quoted("Error code", report.errorCode));
-  } else if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
+  } else if (step.cut) lines.push("Only part of this call was saved. Incomplete values are left out.");
   if (report.question !== null) lines.push(quoted("Question", report.question));
   if (report.researchId !== null) lines.push(quoted("To continue this research on this account, send this ID in later_inputs.research_id", report.researchId));
   for (const search of report.searches) {

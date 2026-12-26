@@ -294,13 +294,14 @@ export class ResearchRecordCapture {
             researchId + " in later_inputs.research_id (optional and never blocks a call)." };
         }
       }
-      if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
-        clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
-      }
       const fingerprint = this.options.fingerprint?.(accountKey);
       clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
         args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)), fingerprint);
-      clean.result = storedResearchResult(call.tool, clean.result, attempt?.errorCode, fingerprint);
+      clean.result = JSON.parse(scrubResearchJson(storedResearchResult(call.tool,
+        attempt?.replyState === "disconnected" ? null : call.result, attempt?.errorCode, fingerprint), scrub));
+      if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
+        clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
+      }
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (attempt?.replyState === "completed_after_disconnect") {
         // An erased pending row must stay erased. A genuine write error goes through the catch below.

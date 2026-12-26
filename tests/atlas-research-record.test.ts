@@ -289,7 +289,7 @@ describe("the signed-in Atlas research record", () => {
     expect(next.body).not.toContain("East question?");
     const download = await f.get(`${path}/download`, f.cookie);
     const data = decodeResearchRecordAttachment(download.body);
-    expect(data.steps).toEqual(ungrouped);
+    expect(data.steps).toEqual(ungrouped.map(row => row.cut ? { ...row, arguments: {}, result: { omitted: "incomplete_full_call_payload" } } : row));
     expect(data.stepCount).toBe(ungrouped.length);
     expect(data.registrationDividers).toEqual([
       { id: first.id, receivedAt: stamp, app: "chatgpt", question: "East question?", afterStepCount: 0 },
@@ -395,7 +395,7 @@ describe("the signed-in Atlas research record", () => {
     expect(readable.slice(positions[0], positions[1])).toContain(note);
     expect(readable.slice(positions[1], positions[2])).toContain("Private words 2");
     expect(readable.slice(positions[1], positions[2])).toContain("2 returned · 54 found");
-    expect(readable.slice(positions[2], positions[3])).toContain("Only a fragment of this call was kept.");
+    expect(readable.slice(positions[2], positions[3])).toContain("Only part of this call was saved.");
     const sourceSummary = readable.slice(positions[3], positions[4]);
     expect(sourceSummary).toContain("PMC1234");
     expect(sourceSummary).toContain("Lectures 北海 🌱");
@@ -407,7 +407,7 @@ describe("the signed-in Atlas research record", () => {
     expect(Buffer.byteLength(machine)).toBe(Number(trailer![1]));
     const raw = JSON.parse(machine);
     verifyResearchRecordDownload(raw);
-    expect(raw.steps).toEqual(rows);
+    expect(raw.steps).toEqual(rows.map(row => row.cut ? { ...row, arguments: {}, result: { omitted: "incomplete_full_call_payload" } } : row));
     expect(decodeResearchRecordAttachment(Buffer.from(body))).toEqual(raw);
   });
 
