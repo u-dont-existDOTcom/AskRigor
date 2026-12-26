@@ -104,9 +104,10 @@ it("measures background video and scout checkpoint values from their actual sign
   expect(decodeVideoContinuation(token, SECRET, CLOCK)).toEqual(video);
   const scout = { research_target: "Which containers and watering schedules work for indoor herbs?",
     diagnosis_status: "diagnosis_not_specified" as const,
+    rediscovery_leads: ["growing herbs indoors", "small windowsill gardening", "watering basil"],
     checkpoint: { interaction_id: "v1." + sha("scout-interaction"), phase: "INITIAL" as const,
       provider_interaction_count: 1 as const, poll_attempts: 2,
-      executed_search_queries: ["growing herbs indoors container experience", "small windowsill herb gardening watering", "indoor basil overwatering experience"] },
+      executed_search_queries: [] },
     accounted_nano_usd: 1000, expires_at_ms: CLOCK + 1_800_000 };
   const scoutToken = encodeScoutContinuation(scout, SECRET);
   measure("Gemini YouTube scout", scoutToken);
