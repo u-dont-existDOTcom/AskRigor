@@ -160,23 +160,34 @@ route is fail-closed: unless `ASKRIGOR_PUBLIC_SERVER_ENABLED` is exactly
 `true`, it returns `503 public_server_disabled` before reading a request body,
 running the limiter, or creating an MCP tool server.
 
-The MCP route counts the requests of a signed-in account by account, in an
-in-memory token bucket with a burst of 600 HTTP requests that refills at 600 a
-minute, whichever app or address they come from. Every other request, one with
-no token or with a token that isn't accepted, counts against its client IP: a
-burst of 60, refilling at 60 a minute. An app such as ChatGPT sends many
-people's requests from its own addresses, so counting signed-in requests by
-address stopped one person's research when several chats ran at once. Each
-bucket stores at most 10,000 keys, lazily evicts keys idle for five minutes, and
-creates no cleanup timer. This is per-process abuse protection, not
-authentication or a distributed quota. `/healthz` is not throttled.
+All MCP routes share a signed-in account's HTTP request counts, regardless
+of app or address. The single policy table in
+[`MCP_REQUEST_LIMITS`](apps/research-mcp/src/config.ts) sets the burst, refill,
+simultaneous requests and (for free and paid accounts) continuous daily refill.
+The server's development list takes precedence; otherwise active paid-private
+mode with a current stored entitlement receives the paid policy, and other
+verified accounts receive the free policy. Classification reads in the background:
+the cold default is free, the last successful answer is kept on read failure,
+and a later request refreshes after about a minute. At most two such reads
+are outstanding. When the kind changes, outstanding request debt is retained;
+existing permits finish, but new admissions use the new limit.
 
-At most 32 MCP HTTP requests that carry an `Authorization` header and 16 that
-don't run concurrently in one server process. A request that carries one takes
-its slot before its token is checked. Additional MCP requests receive
-`503 concurrency_limit_exceeded` before body parsing or tool creation, and the
-permit is released after completion, error, or abort.
-`/healthz` remains outside this concurrency cap.
+Requests with no accepted sign-in count against the client IP at the unchanged
+address rate. At most 32 requests carrying an Authorization header and 16
+without an accepted sign-in run concurrently. A bearer slot is taken before
+the token is checked; refused tokens still spend an address token before
+seeking a public slot. Refused signed-in account admissions spend neither
+bucket. Rate refusals return 429 `rate_limit_exceeded`, concurrency refusals
+503 `concurrency_limit_exceeded`; both give Retry-After seconds and a repeat
+instruction in JSON-RPC error data. Concurrent callers can change availability;
+a two-second concurrency retry does not reserve a slot.
+
+Counts and classification are per-process only, each bounded at 10,000 keys;
+address counts expire after five minutes idle, account counts retain daily
+debt until refilled, and the hard LRU cap can evict a count. Restarting resets
+both buckets and the classification cache. No midnight reset, persistent or
+distributed quota, authentication change, or global requests-per-minute cap.
+`/healthz` is not throttled.
 
 Forwarding headers are ignored by default; the normalized socket peer address
 is the key of the per-IP limit. Set

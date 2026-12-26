@@ -3859,7 +3859,7 @@ describe("AskRigor Streamable HTTP server", () => {
         "Accept, Content-Type, Last-Event-ID, MCP-Protocol-Version, MCP-Session-Id"
       );
       expect(response.headers.get("access-control-expose-headers")).toBe(
-        "MCP-Session-Id"
+        "MCP-Session-Id, Retry-After"
       );
       expect(response.headers.get("access-control-max-age")).toBe("600");
       expect(response.headers.get("vary")).toBe(
@@ -3894,7 +3894,7 @@ describe("AskRigor Streamable HTTP server", () => {
         "https://gemini.google.com"
       );
       expect(response.headers.get("access-control-expose-headers")).toBe(
-        "MCP-Session-Id"
+        "MCP-Session-Id, Retry-After"
       );
       expect(await response.text()).toContain('"protocolVersion":"2025-11-25"');
     });

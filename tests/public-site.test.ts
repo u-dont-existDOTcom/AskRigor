@@ -139,6 +139,9 @@ describe("AskRigor public site", () => {
 
   it("shows current app availability, the account, public sharing and permissions before setup", async () => {
     const add = await pageHtml("site/add/index.html");
+    expect(add).toContain('<h2 id="first">The first time you use it</h2>\n' +
+      '      <p>You need an AskRigor account as well as your AI app\'s account. You\'ll sign in and choose how your research is used.</p>\n' +
+      '      <p>If you use AskRigor for free, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p>');
     const firstStep = add.indexOf('<section aria-labelledby="claude">');
     expect(firstStep).toBeGreaterThan(0);
     const opening = add.slice(add.indexOf('<main id="content"'), firstStep);
@@ -527,6 +530,7 @@ describe("AskRigor public site", () => {
     expect(section).not.toContain("answer's research question");
     expect(section).not.toContain("owner's review");
     expect(privacy).toContain("Effective December 24, 2026");
+    expect(privacy).toContain("the page names that source instead of the warning. When a source confirms such a claim, AskRigor also keeps the source's link, the name, and privately the exact words that confirm it. It deletes those words and the name 90 days after that check is replaced or withdrawn.");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 

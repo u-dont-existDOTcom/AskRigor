@@ -30,7 +30,7 @@ import { ACCOUNT_TERMS_PATH, TERMS_STATE, TERMS_TOKEN_FIELD } from "./tokens.js"
 const STYLE = `body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
 main{max-width:38rem;margin:3rem auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 h1{font-size:1.35rem;margin:0 0 1rem}p{margin:.6rem 0}.links{margin-top:1.25rem}.changed{background:#fff4e5;border-radius:8px;padding:.75rem 1rem}
-.lead{font-weight:600}.after{color:#57606a;margin-top:1.25rem}
+.lead{font-weight:600}.request-guidance{border-inline-start:3px solid currentColor;padding:.2rem .75rem;margin:1.25rem 0}.after{color:#57606a;margin-top:1.25rem}
 .buttons{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}button{font:inherit;padding:.6rem 1.2rem;border-radius:8px;border:1px solid #c5ccd6;background:#fff;color:inherit;cursor:pointer}
 button.accept{background:#1a56db;border-color:#1a56db;color:#fff}
 @media (max-width:40rem){main{margin:0;border-radius:0;padding:1.25rem 1rem}}
@@ -150,6 +150,7 @@ export function freeUseNoticePage(input: {
 ${appSetupIntro}${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
+<aside class="request-guidance" aria-label="Using AskRigor"><p>If you use AskRigor for free, run one AskRigor chat at a time. Two at once can reach the request limit: steps then have to wait, and some can fail.</p></aside>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
 ${learning ? "<p><strong>Optional settings</strong> · You can use AskRigor with both off.</p>\n" + learning + "\n" : ""}<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
