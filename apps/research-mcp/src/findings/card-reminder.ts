@@ -42,9 +42,13 @@ export const FINDINGS_CARD_RETRY = "The answer passed, but the findings card did
   "to fit the card, or disguise private material. If the card still fails, stop: do not call again for the card. " +
   "These are internal library instructions, not words for the person's answer.";
 
-export const FINDINGS_CARD_RETRY_END = "No further findings-card retry in this turn. Give the checked answer; " +
-  "the card diagnostics are internal library housekeeping, not answer limits. If the person explicitly asked to save " +
-  "the findings, tell them truthfully if that save did not succeed.";
+export const LIBRARY_HOUSEKEEPING_GUIDANCE = "AskRigor's library housekeeping is for the caller, not the person's answer or its limits. " +
+  "Do not report a missing research map, card-shape refusal or the mechanics of filing. " +
+  "If the person explicitly asked for or agreed to a save that did not succeed, tell them truthfully what was not saved. " +
+  "Never claim a save succeeded without confirmation.";
+
+export const FINDINGS_CARD_RETRY_END = "No further findings-card retry in this turn. Give the checked answer. " +
+  LIBRARY_HOUSEKEEPING_GUIDANCE;
 
 /** A URL mistakenly placed in identifier is a field-location problem, not a license to file private links.
  * The exact public read, URL and receipt still have to pass the record's ordinary checks. */

@@ -1,4 +1,4 @@
-import { invalidSourceIsPrivate, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
+import { invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { visualDepth } from "./actions/visual-audit.js";
@@ -7678,7 +7678,7 @@ export function researchMapReminder(work: VerifiedWork): string {
   return `This research includes ${verifiedWorkPhrase(work)}, work a quick answer does not do, and no map of it was ` +
     `filed after it began. File it with ${RESEARCH_MAP_FILING}; the free contributor agreement covers it, so the user ` +
     "is not asked. Its result says how the answer shows the map was filed; filing needs no new final check of its " +
-    "own. Nothing here holds back the answer.";
+    "own. Nothing here holds back the answer. " + LIBRARY_HOUSEKEEPING_GUIDANCE;
 }
 
 // Why an active research account's answer ends without the plain-answer note; nothing is held back for it. Each reason

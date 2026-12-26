@@ -58,7 +58,7 @@ import {
 import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
 import { unsavedCardNote } from "../apps/research-mcp/src/findings/unsaved-card.js";
 import {
-  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, findingsCardReminder,
+  FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, FINDINGS_CARD_RETRY, FINDINGS_CARD_RETRY_END, LIBRARY_HOUSEKEEPING_GUIDANCE, findingsCardReminder,
 } from "../apps/research-mcp/src/findings/card-reminder.js";
 import type { LessonAttemptLimiter } from "../apps/research-mcp/src/lessons/rate-limit.js";
 import {
@@ -1795,6 +1795,18 @@ describe("finalize_research, save_research_findings and the findings library", (
     });
     expect(resultText(first)).toContain("The findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed.");
     expect(reminder).toContain("the free contributor agreement covers it, so the user is not asked");
+    expect(reminder).toContain(LIBRARY_HOUSEKEEPING_GUIDANCE);
+    expect(resultText(first)).toContain(LIBRARY_HOUSEKEEPING_GUIDANCE);
+    expect(first.structuredContent?.limits).not.toContain(LIBRARY_HOUSEKEEPING_GUIDANCE);
+    const failedMap = await connectorTool("submit_research_contribution", options)({
+      proposalKind: "RESEARCH_FRONTIER", privacyBoundary: CONTRIBUTION_PRIVACY_BOUNDARY_EXAMPLE,
+      payload: { ...CONTRIBUTION_EXAMPLES.RESEARCH_FRONTIER, frontier: null },
+    }, "auth0|free");
+    expect(failedMap.isError).toBe(true);
+    expect(resultText(failedMap)).toContain(LIBRARY_HOUSEKEEPING_GUIDANCE);
+    expect(failedMap.structuredContent).toMatchObject({ error: { message: expect.stringContaining(LIBRARY_HOUSEKEEPING_GUIDANCE) } });
+    expect(failedMap.structuredContent).not.toHaveProperty("research_receipt");
+
     // 11 Nov 2026: filing asks for no new check of its own; the filing's result says how the answer shows it.
     expect(reminder).not.toContain("call finalize_research again");
     expect(reminder).toContain("Its result says how the answer shows the map was filed; filing needs no new final " +
