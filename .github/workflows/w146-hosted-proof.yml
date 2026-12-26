@@ -1,0 +1,36 @@
+name: W146 hosted targeted-comment and catalog proof
+on:
+  push:
+    branches: [f18-w146]
+permissions:
+  contents: read
+concurrency:
+  group: w146-targeted-proof
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build exact pinned workspace
+        id: build
+        run: npm run build
+      - name: Hosted generation for exact inventory, vocabulary and catalog comparisons
+        run: |
+          npx --no-install tsx scripts/generate-tool-inventory.mts --write
+          npx --no-install tsx scripts/generate-check-report-vocabulary.mts --write
+          npx --no-install tsx scripts/w146-temp/refresh-reference.mts
+          git add -N docs/superpowers/plans/2026-12-26-w146-catalog-receipts.json
+          printf 'W146_FIXTURE_PATCH:'
+          git diff -- docs/tool-inventory-v0.1.0.json apps/research-mcp/src/check-report-vocabulary.ts docs/superpowers/plans/w116-tool-reference docs/superpowers/plans/2026-12-26-w146-catalog-receipts.json | gzip -c | base64 -w0
+          printf '\n'
+      - name: Recheck all four full-suite failures
+        run: npm run test:run -- tests/mcp-tools.test.ts tests/release-packet.test.ts tests/w116-tool-reference-catalog.test.ts tests/finalize-debug-report.test.ts
