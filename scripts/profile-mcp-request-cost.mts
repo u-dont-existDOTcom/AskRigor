@@ -23,6 +23,7 @@ const mainResource = new URL("https://mcp.example/mcp");
 const claudeResource = new URL("https://mcp.example/mcp/claude");
 const surfaces = ["chatgpt","claude","gemini"];
 const kinds = ["connect","list","small","inspect-or-index","final","refused"];
+const attributionOnly=process.env.W130_ATTRIBUTION_ONLY==="yes";
 const agreement = { noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired:true,
   prohibitedPrivateAndRawContentExcluded:true, proposalReviewAndNoAuthorityAcknowledged:true, paidPrivateAlternativeAcknowledged:true };
 const connectionString = process.env.DATABASE_URL;
@@ -56,8 +57,10 @@ function profileShares(p) {
   for(const n of p.nodes) for(const child of n.children??[]) parent.set(child,n.id);
   const totals=Object.fromEntries(buckets.map(k=>[k,0]));
   let idle=0, count=0;
-  for(let i=0;i<(p.samples??[]).length;i++){
-    const id=p.samples[i], us=p.timeDeltas[i]??0, stack=[];
+  // Count samples rather than weighting by scheduling delay: Inspector's first
+  // delta contains profiler startup and can be much larger than the request itself.
+  for(let i=1;i<(p.samples??[]).length;i++){
+    const id=p.samples[i], us=250, stack=[];
     for(let n=id;n!==undefined;n=parent.get(n)) {const f=frames.get(n);if(f) stack.push(f.functionName+" "+f.url);}
     const all=stack.join("\n");
     if(stack[0]?.startsWith("(idle)")) {idle+=us;continue;}
@@ -111,9 +114,17 @@ async function serve() {
   let cpu, dbMs=0, dbCalls=0, callbackQueries=0, started=false;
   const orig=pg.Client.prototype.query;
   pg.Client.prototype.query=function(...args){
-    const active=started,t0=performance.now(),r=orig.apply(this,args);
-    if(active && r && typeof r.then==="function")return r.finally(()=>{dbMs+=performance.now()-t0;dbCalls++});
-    if(active)callbackQueries++;return r;
+    const active=started,t0=performance.now();
+    let counted=false;
+    const done=()=>{if(active&&!counted){counted=true;dbMs+=performance.now()-t0;dbCalls++}};
+    if(typeof args.at(-1)==="function"){
+      if(active)callbackQueries++;
+      const callback=args.at(-1);
+      args[args.length-1]=function(...values){done();return callback.apply(this,values)};
+    }
+    const r=orig.apply(this,args);
+    if(r && typeof r.then==="function")return r.finally(done);
+    return r;
   };
   process.on("message",async msg=>{
     try{
@@ -137,6 +148,7 @@ async function client(){
     const child=fork(fileURLToPath(import.meta.url),["serve"],{execArgv:process.execArgv,stdio:["ignore","inherit","inherit","ipc"]});
     const receive=()=>Promise.race([once(child,"message").then(([m])=>m),once(child,"exit").then(([code])=>{throw Error("Server child exited "+code)})]);
     const ready=await receive();
+    const seen=new Set();
     async function command(cmd){const response=receive();child.send(cmd);const result=await response;if(result.failure)throw Error(result.failure);return result;}
     async function send(surface,kind){
       const data=requestBody(surface,kind,ready.geminiRun);
@@ -153,8 +165,13 @@ async function client(){
       if(kind==="connect"&&!rpc.result.protocolVersion)throw Error("missing initialize");
       if(kind==="list"&&!rpc.result.tools?.length)throw Error("empty catalog");
       if(kind==="small"&&rpc.result.structuredContent?.ok!==true)throw Error("manifest failed");
-      if(kind==="inspect-or-index"&&!rpc.result.structuredContent)throw Error("missing opening output");
-      if(kind==="final"&&(!rpc.result.structuredContent?.status||["receipts_unavailable","check_unavailable","invalid_run"].includes(rpc.result.structuredContent.status)))throw Error("final check not exercised");
+      if(kind==="inspect-or-index"&&(!rpc.result.structuredContent||rpc.result.isError===true))throw Error("missing or failed opening output");
+      if(kind==="final"&&(!rpc.result.structuredContent?.status||["receipts_unavailable","check_unavailable","invalid_run","invalid_input"].includes(rpc.result.structuredContent.status)))throw Error("final check not exercised");
+      if(!seen.has(surface+"/"+kind)){
+        seen.add(surface+"/"+kind);
+        const structured=rpc.result.structuredContent??{};
+        console.log("W130_SHAPE",JSON.stringify({surface,kind,isError:rpc.result.isError===true,status:structured.status??structured.access?.status??null,ok:structured.ok??null}));
+      }
       return elapsed;
     }
     return {child,command,send,quit:async()=>{const exited=once(child,"exit");child.send("quit");const [code]=await exited;if(code!==0)throw Error("server close failed")}};
@@ -162,7 +179,7 @@ async function client(){
   for(const surface of surfaces)for(const kind of kinds){
     const c=await spawnServer(), latencies=[],profiles={};
     try {
-      for(const [name,number] of [["first",1],["2-99",98],["hundredth",1],["101-300",200]]){
+      for(const [name,number] of [["first",1],["2-99",98],["hundredth",1],["101-300",attributionOnly?20:200]]){
         await c.command("begin");
         for(let n=0;n<number;n++)latencies.push(await c.send(surface,kind));
         profiles[name]=await c.command("end");
@@ -171,7 +188,7 @@ async function client(){
         medianMs:percentile(latencies,.5),p95Ms:percentile(latencies,.95),profiles}));
     }finally{await c.quit()}
   }
-  for(const concurrency of [1,8,16]){
+  for(const concurrency of attributionOnly?[]:[1,8,16]){
     const c=await spawnServer(), n=360, latencies=[];
     try {
       let next=0;const t0=performance.now();
