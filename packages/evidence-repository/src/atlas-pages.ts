@@ -508,12 +508,26 @@ function publicationsSql(order: "published" | "changed"): string {
    LIMIT $5`;
 }
 
-// The title and year each source family's newest public-record check read.
-const SOURCE_CHECKS_SQL = `SELECT DISTINCT ON (checked.source_family_id) checked.source_family_id, checked.title,
-       checked.published_year, checked.retraction_status, checked.checked_at
-  FROM atlas_source_checks checked
- WHERE checked.source_family_id = ANY($1::uuid[])
- ORDER BY checked.source_family_id, checked.checked_at DESC, checked.inserted_at DESC`;
+// Newest public metadata, but the start of the present uninterrupted status run. A repeat check
+// of an already corrected paper is not a new correction. The first different status closes the run.
+export const SOURCE_CHECKS_SQL = `WITH history AS (
+  SELECT checked.source_family_id, checked.title, checked.published_year, checked.retraction_status,
+         checked.checked_at, checked.inserted_at, checked.check_id,
+         first_value(checked.retraction_status) OVER newest AS latest_status
+    FROM atlas_source_checks checked
+   WHERE checked.source_family_id = ANY($1::uuid[])
+  WINDOW newest AS (PARTITION BY checked.source_family_id
+                    ORDER BY checked.checked_at DESC, checked.inserted_at DESC, checked.check_id DESC)
+), runs AS (
+  SELECT *, count(*) FILTER (WHERE retraction_status IS DISTINCT FROM latest_status) OVER (
+    PARTITION BY source_family_id ORDER BY checked_at DESC, inserted_at DESC, check_id DESC
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS different_checks
+  FROM history
+)
+SELECT DISTINCT ON (source_family_id) source_family_id, title, published_year, retraction_status,
+       min(checked_at) OVER (PARTITION BY source_family_id) AS status_started_at
+  FROM runs WHERE different_checks = 0
+ ORDER BY source_family_id, checked_at DESC, inserted_at DESC, check_id DESC`;
 
 // The other shown publications of each named one's card. The card's digest is matched here and never selected.
 const CARD_SIBLINGS_SQL = `SELECT listed.publication_number, sibling.publication_number AS sibling_number
@@ -733,7 +747,7 @@ function postgresReads(client: PoolClient): AtlasPageReads {
         const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; retractionRecordedOn?: string }>();
         if (familyIds.length > 0) {
           const checked = await client.query<{ source_family_id: string; title: string | null; published_year: number | null;
-            retraction_status: string | null; checked_at: Date | string }>(
+            retraction_status: string | null; status_started_at: Date | string }>(
             SOURCE_CHECKS_SQL,
             [familyIds],
           );
@@ -741,7 +755,7 @@ function postgresReads(client: PoolClient): AtlasPageReads {
             checks.set(row.source_family_id, { title: row.title, year: row.published_year === null ? null : Number(row.published_year),
               retraction: row.retraction_status,
               ...(row.retraction_status !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(row.retraction_status)
-                ? { retractionRecordedOn: instant(row.checked_at).slice(0, 10) } : {}) });
+                ? { retractionRecordedOn: instant(row.status_started_at).slice(0, 10) } : {}) });
           }
         }
         findings.push(...atlasPageFindingsOf(state, chunk, dates, checks));
@@ -1136,15 +1150,16 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           }
           dates.set(number, dated);
         }
-        // Each family's newest check, as the PostgreSQL read orders them.
-        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; at: number; retractionRecordedOn?: string }>();
-        for (const { familyId, check } of rows?.sourceChecks ?? []) {
-          const at = Date.parse(check.checkedAt);
-          if ((checks.get(familyId)?.at ?? -Infinity) <= at) {
-            checks.set(familyId, { title: check.title, year: check.publishedYear, retraction: check.retractionStatus, at,
-              ...(check.retractionStatus !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(check.retractionStatus)
-                ? { retractionRecordedOn: instant(check.checkedAt).slice(0, 10) } : {}) });
-          }
+        // Sort by check time; a stable sort keeps insertion order for equal times, like the SQL reader.
+        // Repeated statuses retain the first day of this run, while every check updates title/year.
+        const checks = new Map<string, { title: string | null; year: number | null; retraction: string | null; retractionRecordedOn?: string }>();
+        const ordered = [...(rows?.sourceChecks ?? [])].sort((a, b) => Date.parse(a.check.checkedAt) - Date.parse(b.check.checkedAt));
+        for (const { familyId, check } of ordered) {
+          const previous = checks.get(familyId);
+          checks.set(familyId, { title: check.title, year: check.publishedYear, retraction: check.retractionStatus,
+            ...(check.retractionStatus !== null && ["corrected_or_updated", "expression_of_concern", "retracted"].includes(check.retractionStatus)
+              ? { retractionRecordedOn: previous?.retraction === check.retractionStatus && previous.retractionRecordedOn !== undefined
+                ? previous.retractionRecordedOn : instant(check.checkedAt).slice(0, 10) } : {}) });
         }
         return atlasPageFindingsOf(state, atlasNumbers, dates, checks);
       },

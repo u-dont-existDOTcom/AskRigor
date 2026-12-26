@@ -214,3 +214,37 @@ describe.skipIf(URL === undefined)("migration 0042 on PostgreSQL", () => {
   });
 
 });
+
+// W117: run the exact query used by the page reader against PostgreSQL, without touching the canonical fixtures.
+import { SOURCE_CHECKS_SQL } from "../packages/evidence-repository/src/atlas-pages.js";
+import { ATLAS_READER_TEXTS, readerSummaryNotices, type ReaderFinding } from "../apps/research-mcp/src/atlas/reader-texts.js";
+
+describe.skipIf(URL === undefined)("Atlas source-status history in PostgreSQL", () => {
+  it("keeps the present run's start, even for out-of-order checks, and uses the latest metadata", async () => {
+    const db = new pg.Client({ connectionString: URL });
+    await db.connect();
+    try {
+      await db.query(`CREATE TEMP TABLE atlas_source_checks (source_family_id uuid, check_id uuid,
+        title text, published_year int, retraction_status text, checked_at timestamptz, inserted_at timestamptz)`);
+      const id = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
+      const put = (n: number, day: string, status: string, title: string) => db.query(
+        "INSERT INTO atlas_source_checks VALUES ($1, $2, $3, 2025, $4, $5, clock_timestamp())",
+        [id, \`aaaaaaaa-aaaa-4aaa-aaaa-\${String(n).padStart(12,"0")}\`, title, status, day]);
+      await put(1, "2027-01-04T12:00:00Z", "corrected_or_updated", "Newest title");
+      await put(2, "2026-10-03T12:00:00Z", "corrected_or_updated", "Old title");
+      const summary = { ...ATLAS_READER_TEXTS["P-1251"]!, written: "2026-12-01" };
+      for (const cleared of [false, true]) {
+        if (cleared) await put(3, "2026-11-10T12:00:00Z", "none_found", "Cleared");
+        const { rows } = await db.query(SOURCE_CHECKS_SQL, [[id]]);
+        expect(rows).toHaveLength(1);
+        const row = rows[0]!;
+        expect(row.title).toBe("Newest title");
+        const day = row.status_started_at.toISOString().slice(0, 10);
+        expect(day).toBe(cleared ? "2027-01-04" : "2026-10-03");
+        const source = { title: row.title, year: row.published_year, identifiers: [], retraction: row.retraction_status, retractionRecordedOn: day };
+        const finding = { sources: [source], research: [] } as unknown as ReaderFinding;
+        expect(readerSummaryNotices(finding, summary).some(s => s.includes("corrected or updated since"))).toBe(cleared);
+      }
+    } finally { await db.end(); }
+  });
+});

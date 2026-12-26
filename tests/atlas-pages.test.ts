@@ -59,7 +59,7 @@ import {
   CHALLENGES_PATH, KEPT_FOR_RESEARCH_LINE, QUICK_ANSWER_MISSES_IT, SHOWN_AS_A_CHALLENGE, renderAtlasFinding
 } from "../apps/research-mcp/src/atlas/pages.js";
 import { loadAtlasChallenges, loadAtlasFinding, loadAtlasSitemap } from "../apps/research-mcp/src/atlas/page-data.js";
-import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
+import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, readerSummaryNotices, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
 import { atlasPagesEnabledFromEnv, atlasShowSavedFindingsFromEnv } from "../apps/research-mcp/src/config.js";
 import {
   findingsCardDigest,
@@ -1403,6 +1403,36 @@ describe("the page cache", () => {
     signal.subscribe(() => { throw new Error("listener"); });
     await publications.withdraw({ reason: "card_set_aside", cardNumbers: [4700], withdrawnAt: store.tick() });
     expect(announced).toBe(8);
+  });
+});
+
+describe("W117 source status run", () => {
+  it("keeps an October correction through January rechecks, but shows a new January correction after clearing", async () => {
+    const f = await fixture();
+    const original = f.store.canonical.snapshot();
+    const accepted = original.findings.find(row => row.publicNumber === f.numbers.edited)!;
+    const version = original.versions.find(row => row.findingId === accepted.findingId)!;
+    const binding = original.bindings.find(row => row.claimVersionId === version.claimVersionId)!;
+    const familyId = original.sourceVersions.find(row => row.versionId === binding.sourceVersionId)!.familyId;
+    const initial = original.sourceChecks.find(row => row.familyId === familyId)!;
+    const correction = (day: string, status: typeof initial.check.retractionStatus, title: string) => ({
+      ...initial, check: { ...initial.check, checkedAt: `${day}T12:00:00Z`, retractionStatus: status, title },
+    });
+    const october = correction("2026-10-03", "corrected_or_updated", "October title");
+    const january = correction("2027-01-04", "corrected_or_updated", "January title");
+    const summary = { ...ATLAS_READER_TEXTS["P-1251"]!, written: "2026-12-01" };
+    for (const cleared of [false, true]) {
+      // Deliberately insert times out of order, and preserve other source families.
+      const sourceChecks = [january, ...(cleared ? [correction("2026-11-10", "none_found", "Cleared")] : []), october,
+        ...original.sourceChecks.filter(row => row.familyId !== initial.familyId)];
+      const spy = vi.spyOn(f.store.canonical, "snapshot").mockReturnValue({ ...original, sourceChecks });
+      try {
+        const shown = (await loadAtlasFinding(f.source, f.shown.edited))!.finding;
+        const paper = shown.sources.find(s => s.title === "January title");
+        expect(paper?.retractionRecordedOn).toBe(cleared ? "2027-01-04" : "2026-10-03");
+        expect(readerSummaryNotices(shown, summary).some(s => s.includes("corrected or updated since"))).toBe(cleared);
+      } finally { spy.mockRestore(); }
+    }
   });
 });
 
