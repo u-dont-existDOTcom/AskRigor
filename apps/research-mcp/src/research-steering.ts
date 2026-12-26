@@ -1,3 +1,4 @@
+import { SOURCE_FIRST_RESULT, type SourceFirst, type Prerequisite } from "./source-first.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -34,6 +35,8 @@ import {
 import { DISCOVERY_SEARCH_SOURCE_NAMES, DISCOVERY_SEARCH_TOOLS, discoverySearchSchema, type DiscoverySearch }
   from "./open-discovery.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
+import { RESEARCH_COVERAGE_TASK_GUIDE, RESEARCH_COVERAGE_TASK_SHAPE, researchCoverageTaskSchema, type ResearchCoverageTask }
+  from "./research-coverage.js";
 
 /**
  * Research the person can steer (owner answer 279a, 9 November 2026, from the owner's report AskRigor#434): a
@@ -149,9 +152,12 @@ export const LANES_WITHOUT_FIRST_LOOK = ["research", "light", "aside"] as const 
  * The planner's reply (which must also name no question) and plan_research's menu are read by this one rule. It checks
  * only what was declared, never the question: anything else is research, since in doubt AskRigor researches.
  */
-export function isLightLane(plan: { lane?: string | undefined; tasks: readonly { kind: string }[] }): boolean {
+export function isLightLane(plan: {
+  lane?: string | undefined;
+  tasks: readonly { kind: string; coverage?: ResearchCoverageTask | undefined }[];
+}): boolean {
   return plan.lane === "light" && plan.tasks.length >= 1 && plan.tasks.length <= 2 &&
-    plan.tasks.every(({ kind }) => kind !== "method_audit");
+    plan.tasks.every(({ kind, coverage }) => kind !== "method_audit" && coverage === undefined);
 }
 /**
  * The kinds of task a mark may add to a light look-up (planResearch): opening a paper (full_text), a registry record
@@ -189,6 +195,7 @@ export const planTaskSchema = z.object({
       "goal (HRP OpenDiscoveryBeforeShortlist): a study or registry search seeded only by the condition, its stage " +
       "and the outcomes that matter, never by a treatment's name. AskRigor always recommends it. Leave it out " +
       "otherwise."),
+  coverage: researchCoverageTaskSchema.optional().describe(RESEARCH_COVERAGE_TASK_GUIDE + " Leave coverage out when it does not apply."),
   minutes: z.tuple([minutesSchema, minutesSchema]).optional()
     .describe("Your own estimate, low and high, for a task of kind other, or when the task is much longer or shorter " +
       "than its kind's usual time."),
@@ -305,8 +312,9 @@ export type ResearchMenuInput = z.output<typeof claimsResearchMenuSchema>;
  * says how long each task may take.
  */
 export function menuDigest(tasks: readonly PlanTask[], secret: string): string {
-  const canonical = JSON.stringify(tasks.map(({ kind, could_change, loop, person_asked }) =>
-    [kind, could_change, loop ?? null, ...(person_asked === true ? [true] : [])]));
+  const canonical = JSON.stringify(tasks.map(({ kind, could_change, loop, person_asked, coverage }) =>
+    [kind, could_change, loop ?? null, ...(person_asked === true ? [true] : []),
+      ...(coverage === undefined ? [] : [coverage])]));
   const key = createHmac("sha256", secret).update("askrigor research menu digest v1").digest();
   return `md1~${createHmac("sha256", key).update(canonical).digest().subarray(0, 16).toString("base64url")}`;
 }
@@ -327,9 +335,9 @@ export function menuDigest(tasks: readonly PlanTask[], secret: string): string {
  * meaning: whether the person said to go on is the planning call's judgment, made before this mark exists.
  */
 export function goOnMark(tasks: readonly PlanTask[], receipt: string, secret: string): string {
-  const canonical = JSON.stringify([tasks.map(({ task, kind, could_change, loop, sources, minutes, person_asked }) =>
+  const canonical = JSON.stringify([tasks.map(({ task, kind, could_change, loop, sources, minutes, person_asked, coverage }) =>
     [task, kind, could_change, loop ?? null, sources ?? null, minutes ?? null,
-      ...(person_asked === true ? [true] : [])]), receipt]);
+      ...(person_asked === true ? [true] : []), ...(coverage === undefined ? [] : [coverage])]), receipt]);
   const key = createHmac("sha256", secret).update("askrigor research menu go-on v1").digest();
   return `go1~${createHmac("sha256", key).update(canonical).digest().subarray(0, 16).toString("base64url")}`;
 }
@@ -489,19 +497,21 @@ function readMenu(menu: Record<string, unknown>, path: string, ignored: string[]
  * left out and named as before.
  */
 export function readResearchMenu(later: Record<string, unknown>, accounting = false): MenuReading {
+  const extra = later.source_first === undefined ? {} : { source_first: later.source_first };
   const fields = accounting ? CLAIMS_MENU_FIELDS : MENU_FIELDS;
   const ignored: string[] = [];
   const moved: Array<[string, string]> = [];
   const menuKey = Object.hasOwn(later, "researchMenu") ? "researchMenu"
     : Object.keys(later).find((key) => snakeKey(key) === "research_menu");
   if (menuKey === undefined) {
-    const flat = inOwnNames(later, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
-    return { later: {}, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
+    const { source_first: _sourceFirst, ...rest } = later;
+    const flat = inOwnNames(rest, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
+    return { later: extra, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
   }
   const given = later[menuKey];
   const menu = isRecord(given) ? readMenu(given, `later_inputs.${menuKey}`, ignored, fields) : given;
   for (const [key, value] of Object.entries(later)) {
-    if (key === menuKey) continue;
+    if (key === menuKey || key === "source_first") continue;
     const name = snakeKey(key);
     // A test run's marker goes on beside the menu (withResearchMenuReading), never inside it.
     if (name === "findings_save") continue;
@@ -516,7 +526,7 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
       moved.push([`later_inputs.${key}`, `researchMenu.${field}`]);
     } else ignored.push(`later_inputs.${key}`);
   }
-  return { later: { researchMenu: menu }, menu, ignored, moved };
+  return { later: { researchMenu: menu, ...extra }, menu, ignored, moved };
 }
 
 /** What the result says about a menu read so (one sentence), or nothing when it was read as given. */
@@ -551,6 +561,7 @@ export const MENU_PLACEHOLDERS = Object.freeze({
 
 /** The refusal's example, as structuredContent carries it: placeholders stand where a value is missing or not one. */
 export const correctedMenuSchema = z.object({
+  source_first: z.string().optional(),
   researchMenu: z.object({
     research_target: z.string(),
     plain_answer_receipt: z.string().optional(),
@@ -565,6 +576,7 @@ export const correctedMenuSchema = z.object({
       loop: z.enum(RESEARCH_LOOPS).optional(),
       person_asked: z.boolean().optional(),
       minutes: z.tuple([z.number(), z.number()]).optional(),
+      coverage: researchCoverageTaskSchema.optional(),
       claims: z.array(z.union([z.number().int(), z.string()])).optional(),
     }).strict()).min(1),
     left_out: z.array(z.object({ claim: z.string(), why: z.string().optional() }).strict()).optional(),
@@ -608,6 +620,7 @@ export function correctedMenu(source: unknown, choice = false): CorrectedMenu {
       const given = isRecord(task) ? task : {};
       const text = typeof task === "string" ? task : given.task;
       const words = typeof text === "string" ? text.trim().slice(0, PLAN_LIMITS.task) : "";
+      const coverage = researchCoverageTaskSchema.safeParse(given.coverage);
       return {
         task: words.length >= 3 ? words : MENU_PLACEHOLDERS.task,
         kind: valid(planTaskSchema.shape, "kind", given.kind) ? given.kind as string : MENU_PLACEHOLDERS.kind,
@@ -620,6 +633,7 @@ export function correctedMenu(source: unknown, choice = false): CorrectedMenu {
           ? { person_asked: given.person_asked as boolean } : {}),
         ...(valid(planTaskSchema.shape, "minutes", given.minutes)
           ? { minutes: given.minutes as [number, number] } : {}),
+        ...(coverage.success ? { coverage: coverage.data } : {}),
         // Owner answer 413a: the claims a task declares, and those left out (below), go back with the menu.
         ...(claimNumbersAsGiven(given.claims).length > 0 ? { claims: claimNumbersAsGiven(given.claims) } : {}),
       };
@@ -1063,7 +1077,7 @@ export const ORDINARY_STEERING_WORDING = "true when a choice the " +
   "that, such as one result of one named study";
 
 /** The shape, with the plain answer's claims accounted for (owner answer 413a) or without. */
-export const researchMenuShape = (accounting: boolean): string =>
+export const researchMenuShape = (accounting: boolean, coverage = true): string =>
   "later_inputs.researchMenu in exactly this shape: research_target, the research target " +
   "word for word as register_plain_answer's result quoted it; plain_answer_receipt, that call's research_receipt; " +
   "provisional_answer, what the screen suggests, in a few sentences; steering_could_help, " +
@@ -1077,6 +1091,7 @@ export const researchMenuShape = (accounting: boolean): string =>
   "asking about it without saying how to research it, asks for none), which AskRigor then always recommends; " +
   "discovery, true only for the open discovery search of an open request (HRP OpenDiscoveryBeforeShortlist), which " +
   "AskRigor then always recommends too; " +
+  (coverage ? `${RESEARCH_COVERAGE_TASK_SHAPE} when older routes, regional products or specialist communities could change the answer; ` : "") +
   (accounting ? CLAIMS_TASK_SHAPE : "") + "and minutes, [low, " +
   "high], only for a task of kind other or one much longer or shorter than its kind's usual time}." +
   (accounting ? LEFT_OUT_SHAPE : "") + " Leave out any other " +
@@ -1088,14 +1103,17 @@ export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
  * to 9 calls, and none of the 21 turns ended with the question AskRigor said to ask, so the screen says how short it is
  * and that an ask ends the turn, before the model starts it.
  */
-const screenFirst = (accounting: boolean, plain = false): string =>
-  "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
-  "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
+export const screenFirst = (accounting: boolean, plain = false, source = false, coverage = true): string =>
+  (source ? "After the source or term check, screen in a few calls (about eight) of searches, abstracts and thread titles. " +
+    "Leave further full-text reading, long threads and video audits for the plan; the Atlas material comes with plan_research. " +
+    "End with a provisional short answer naming the settled or conditional meaning. " :
+    "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
+    "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. ") + "For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
   (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
   WORDS_ARE_NOT_SIZES + " Then call " +
-  "manage_research_access with action plan_research and " + researchMenuShape(accounting) + " AskRigor gives each task a time " +
+  "manage_research_access with action plan_research and " + researchMenuShape(accounting, coverage) + " AskRigor gives each task a time " +
   (plain
     // W45 (plain-guidance.ts): whose setting decides the ask, and what the reply then is.
     ? "range and says whether this account's research style puts the menu to the person first; where it does, the reply " +
@@ -1123,7 +1141,7 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  * ends there, as HRP's preflight-only response allows when steering is required.
  */
 export function framingGuidance(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
-  plain = false): string {
+  plain = false, coverage = true): string {
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, urgent action first is said as HRP's safety rule, the
   // ask as the account's setting and the protocol's rule (plainAsk), and the guided confirm in its own words, which send
   // a changed target through register_plain_answer; every other part is as before.
@@ -1132,7 +1150,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
       "likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
       "redirecting_questions, up to three questions whose answers could change what to research. " + FORM_PEOPLE_USE +
-      " " + screenFirst(accounting, plain);
+      " " + screenFirst(accounting, plain, false, coverage);
   }
   const doubts = framing.premise_doubts ?? [];
   const questions = framing.redirecting_questions ?? [];
@@ -1189,7 +1207,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
         `keep these questions for your first check-back: ${asked} Ask now only if one could reverse the answer.`
       : "No question could redirect the research, so go on without asking.");
   }
-  parts.push(screenFirst(accounting, plain));
+  parts.push(screenFirst(accounting, plain, false, coverage));
   return parts.join(" ");
 }
 
@@ -1200,9 +1218,10 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
  * guidance in structured content too (owner answers 402a and 410b).
  */
 export function framingNextStep(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
-  plain = false): string {
+  plain = false, coverage = false): string {
   // Owner answer 413a: an app that hands its model only the structured content gets the menu's rule here.
   const claims = accounting ? ` ${CLAIMS_AT_THE_SCREEN.trimEnd()}` : "";
+  const scope = coverage ? ` Add a task with ${RESEARCH_COVERAGE_TASK_SHAPE} when older routes, regional products or specialist communities could change the answer.` : "";
   const asks = (framing?.redirecting_questions ?? []).length > 0;
   const doubts = (framing?.premise_doubts ?? []).length > 0;
   // W45 (plain-guidance.ts): the same two asks, as the account's setting and the protocol's rule.
@@ -1214,13 +1233,13 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
       ", register_plain_answer takes the revised plain answer, leaving later_inputs.framing out. " +
       "Then screening and the plan_research menu follow. " +
       TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
-      claims;
+      scope + claims;
   }
   if (plain && framing !== undefined && !asks && steering.style === "guided") {
     return "One line asking for confirmation ends this guided turn. Research and finalize_research " +
       "wait for their reply. A changed target" + (doubts ? " or a potentially false doubt missing from the claims" : "") +
       " goes through register_plain_answer, leaving later_inputs.framing out, before screening and plan_research. " +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + scope + claims;
   }
   if (framing !== undefined && asks && steering.style !== "autonomous") {
     return "Ask the person your framing's redirecting_questions now and end your turn: no research call until they " +
@@ -1228,20 +1247,20 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
       (doubts ? " or a doubt that could be false is not yet a claim" : "") + ", leaving later_inputs.framing out (its " +
       "result's request for a framing is for the next question); then screen and call action plan_research. " +
       TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
-      claims;
+      scope + claims;
   }
   if (framing !== undefined && !asks && steering.style === "guided") {
     return "Confirm the question you will research in one line, ask for the person's yes and end your turn; after " +
       "their yes, " + (doubts ? "register the plain answer again, leaving later_inputs.framing out (its result's " +
         "request for a framing is for the next question), if a doubt that could be false is not yet a claim; then "
         : "") + "screen and call action plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " +
-      OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+      OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + scope + claims;
   }
   return (doubts ? "If a doubt that could be false is not yet a claim of the plain answer, register the plain answer " +
     "again first, with the same later_inputs.framing. " : "") + "Screen in a few calls (searches, abstracts, thread " +
     "titles, the Atlas), then call action plan_research with later_inputs.researchMenu; its result says whether to ask " +
     "the person first. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " +
-    OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+    OPEN_DISCOVERY_AT_THE_SCREEN + scope + claims;
 }
 
 /**
@@ -1265,13 +1284,13 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
  * message ends is the list's to say (latestMessage).
  */
 export const ASKED_LIMIT = 6_000;
-export const ASKED_REQUEST = "On this account AskRigor plans the research itself, with its own model call, when the " +
+export const ASKED_REQUEST = "Except for source-first questions, on this account AskRigor plans the research itself, with its own model call, when the " +
   "plain answer is registered. With the plain answer, also give later_inputs.asked: the person's own words about " +
   "this question, word for word and in order (their question, and after it every later message of theirs about it: " +
   "an answer to a question of yours, a correction, a request to go on), as one text or a list with one message " +
   `each, at most ${ASKED_LIMIT.toLocaleString("en-US")} characters in all; with more than one message, give the ` +
   "list. Give only what they wrote in this conversation: nothing from memory or from earlier " +
-  "conversations, and no note or explanation of yours. AskRigor passes them to that call and keeps none of them.";
+  "conversations, and no note or explanation of yours. AskRigor passes them to that call only when it makes the plan, and keeps none of them.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
  * registration result that carries the planner's texts also asks for the person's words there.
@@ -1323,14 +1342,16 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
   : DOUBT_BEFORE_PAID_PLAN;
 
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
-export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true): string {
+export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true, before?: Prerequisite): string {
   return [
-    URGENT_FIRST,
+    // The source-first registration already prefixes its urgent-action advice.
+    ...(before === undefined ? [URGENT_FIRST] : []),
     planned.ownAi === true
       ? "AskRigor checked the structure of your plan. The web searches are your report, and you decide which " +
         "rules apply. Use this menu for the next call."
       : `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so do not ` +
         "screen and do not write a menu of your own.",
+    before !== undefined ? `What the question is about: ${JSON.stringify(planned.about)}. Disclose any unread part or unresolved meaning.` :
     (planned.ownAi === true ? "What the question is about: " : "What the question is about, as that call found it: ") +
       `${JSON.stringify(planned.about)}. If your plain answer or ` +
       "your research target rests on another reading, say so in one line at the start of your reply; and when the " +
@@ -1338,7 +1359,7 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
       "target, with the same later_inputs.asked, before the next step" + (planned.ownAi === true
         ? " and follow the new registration's planning instructions." : " (the plan is kept)."),
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
-    ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
+    ...((framing?.premise_doubts ?? []).length > 0 && before === undefined ? [doubtBeforePlan(planned.ownAi === true)] : []),
     "Then call manage_research_access with action plan_research and " +
       (inlineInputs ? "these later_inputs, which carry the plan, changing nothing but what the next sentence adds: " +
         JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only what the next sentence adds.") + " " +
@@ -1350,17 +1371,18 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
 }
 
 /** The same for an app that hands its model only the structured content: the call is in planned_later_inputs. */
-export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch): string {
-  return ((framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
+export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch, before?: Prerequisite): string {
+  return (before === undefined && (framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
     (planned.ownAi === true ? "AskRigor checked the structure of your plan. " :
       "AskRigor planned this research itself: do not screen. ") +
     "Call action plan_research now with planned_later_inputs, " +
     `as given, adding only a go-ahead as the next sentence says; its result says whether to ask the person first. ` +
     `${PERSON_GO_AHEAD_RULE} ` +
-    "research_plan.about says what the question " +
-    "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
-    "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
-    "again for the corrected one first, with the same later_inputs.asked." +
+    (before !== undefined ? "research_plan.about names the meaning; disclose any access gap or remaining ambiguity. Keep the signed target." :
+      "research_plan.about says what the question " +
+      "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
+      "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
+      "again for the corrected one first, with the same later_inputs.asked.") +
     (planned.lane === "light" ? ` ${LIGHT_LANE_PLANNED}` : "") +
     (planned.asked ? "" : " Next time give later_inputs.asked with the plain answer: the person's own words about " +
       "the question, word for word.");
@@ -2015,7 +2037,7 @@ export const CHATGPT_PLAN_ENDING = "What I did: [each task done, one line]. Not 
   "with their minutes]. To change direction, tell me which, and I'll go on from here without redoing the rest.";
 
 /** One presentation instruction shared by text and structured content. */
-export function planPresentation(result: ResearchPlanResult, chatGpt = false): string {
+export function planPresentation(result: ResearchPlanResult, chatGpt = false, namedSource = false): string {
   const assumed = result.assumed_answer_to === undefined ? undefined
     : `${ASSUMED_ANSWER_FIRST} The question: ${JSON.stringify(result.assumed_answer_to)}`;
   const all = result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "";
@@ -2042,7 +2064,7 @@ export function planPresentation(result: ResearchPlanResult, chatGpt = false): s
     : `I didn't wait for your answer before starting. ${change}`;
   const total: [number, number] = [roundEstimate(result.recommended_minutes[0] + ANSWER_MINUTES[0]),
     roundEstimate(result.recommended_minutes[1] + ANSWER_MINUTES[1])];
-  return "Before your first research call, show the person in their language, in this order: " +
+  return `Before your ${namedSource ? "next" : "first"} research call, show the person in their language, in this order: ` +
     `${READING_FIRST} Then the plan: the recommended tasks, numbered, each with its rough minutes and whether it ` +
     `means a quick look, reading in full or a method audit; then the total with the check and the answer: ${range(total)}. ` +
     `Then the steer line: ${steer} ` + (result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "") +
@@ -2260,6 +2282,7 @@ export function offersYouDecide(result: ResearchPlanResult): boolean {
  * the call is sent (PERSON_ANSWER_DECLARED).
  */
 export const youDecideLaterInputsSchema = z.object({
+  source_first: z.enum(SOURCE_FIRST_RESULT).optional(),
   researchMenu: claimsResearchMenuSchema.extend({
     person_answered: z.literal(MENU_PLACEHOLDERS.person_answered),
   }).strict(),
@@ -2368,7 +2391,7 @@ export const NAMED_ANSWER_STEERS = "What they answer to the question you named d
  */
 export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<number>, numbered = false,
   researchTarget?: string, youDecide?: YouDecideLaterInputs, problems: readonly string[] = [],
-  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false): string {
+  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
   const stop = allocationNotUsedStop(result);
   const first = [...(stop === undefined ? [] : [stop]),
     ...(result.person_steered_problem === undefined ? [] : [result.person_steered_problem]),
@@ -2488,7 +2511,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
           "Go on now: do these tasks in this order, each within its minutes, showing the menu as what you are " +
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
       ...(videoClaims === undefined ? [] : [videoClaims]),
-      planPresentation(result, chatGpt),
+      planPresentation(result, chatGpt, namedSource),
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]
         : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
@@ -2515,7 +2538,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
  * which a menu that would go on gets in place of its go-ahead. learnMode, as for planResearchText: a dev account's ask
  * also ends with learnModeLine and gets LEARN_MODE_REPLY beside STYLE_REPLY (owner answer 303a).
  */
-export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false): string {
+export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
   const stop = allocationNotUsedStop(result);
   const notRegistered = result.target_matches_plain_answer === false;
   const first = (stop === undefined ? "" : `${stop} `) +
@@ -2578,7 +2601,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
       "and give it in this turn.") + videoGuidance +
-    ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
+    ` ${planPresentation(result, chatGpt, namedSource)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +
     notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);

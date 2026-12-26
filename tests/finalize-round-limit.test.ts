@@ -92,6 +92,21 @@ describe("approved full research after a limited passing check", () => {
     secret: SECRET, now: at(0), plainAnswer: { note: false, account: owner }
   });
 
+  it("W62a full-research authorization survives an earlier reading of the named video only", () => {
+    const named = "fixture-vid";
+    const registrationWithVideo = receipt("plain_answer", {
+      acct: account, target: researchTargetDigest(target), claims: ["c".repeat(16)], t: 100, fr: "1", vids: [named],
+    });
+    const reading = (video: string) => receipt("youtube_video_metadata", { video, t: 50 });
+    const pending = [{ kind: "key_study", index: 0 }, { kind: "forum_page", index: 3 }];
+    const withVideo = (video: string) => fullCheck({
+      ...input([reading(video), registrationWithVideo, paper, forum]),
+      later_inputs: { full_research_pending: pending },
+    });
+    expect(withVideo(named).full_research_next?.work).toEqual(pending);
+    expect(withVideo("other-video").full_research_next).toBeUndefined();
+  });
+
   it("uses exact authorization from the latest request without guessing the language", () => {
     const grant = "Menez l’enquête complète.";
     const latest = `Relisez la question. ${grant}`;
@@ -284,6 +299,19 @@ describe("repeated final check diagnosis", () => {
     expect(duplicate.status).toBe("ready_with_limits");
     expect(duplicate.check_delta?.summary).toContain("This draft needs no further check");
     expect(duplicate.check_delta?.summary).not.toContain("Use an available alternative");
+  });
+
+  it("does not count a coverage plan receipt as newly recorded research on a retry", () => {
+    const call = fixture();
+    const first = check(call);
+    const plan = issueResearchReceipt("research_coverage", {
+      acct: "synthetic-binding", target: researchTargetDigest(call.research_target), rows: "a".repeat(64),
+    }, { secret: SECRET, now: at(0) });
+    const repeat = check({ ...call, receipts: [...call.receipts, plan], round_token: first.round_token,
+      carried_state: first.carry_forward });
+    expect(repeat.receipts_verified).toBe(first.receipts_verified + 1);
+    expect(repeat.check_delta?.inputs_changed).toEqual([]);
+    expect(repeat.check_delta?.summary).toContain("This draft needs no further check");
   });
 
   it("distinguishes identical retries, changed inputs and a recorded access boundary", () => {

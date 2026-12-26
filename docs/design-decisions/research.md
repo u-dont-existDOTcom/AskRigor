@@ -4,7 +4,9 @@
 
 **Keep the meaning of a figure in the findings card.**
 
-Owner answer 573a (24 December 2026): add the nine approved lines to `FindingsCardForAPerson` in HRP 20.6.58. When uptake, stopping or switching matters, the claim gives the result for everyone, the share and stopping because of harm where applicable, and a source-supported estimate for participants only where its method preserves chance assignment, with its assumptions. Adjusted comparisons of selected participants may be explained in the answer, not put in the claim. For claims of similar or no effect, give both sides of the range and the study’s pre-set margin if it has one, or say when the source supplies no range. These instructions apply by meaning, regardless of language; neither adds anything when inapplicable. They are model-facing wording only: no new tool input, server-side word list or final-check change.
+Owner answer 573a (24 December 2026): add the nine approved lines to `FindingsCardForAPerson` in HRP 20.6.58. When uptake, stopping or switching matters, the claim gives the result for everyone, the share and stopping because of harm where applicable, and a source-supported estimate for participants only where its method preserves chance assignment, with its assumptions. In such a trial, adjusted comparisons of selected participants may be explained in the answer, not put in the claim. For claims of similar or no effect, give both sides of the range and the study’s pre-set margin if it has one, or say when the source supplies no range. These instructions apply by meaning, regardless of language; neither adds anything when inapplicable. They are model-facing wording only: no new tool input, server-side word list or final-check change.
+
+Owner answer 577 (3a, 25 December 2026): HRP 20.6.59 adds “In such a trial,” to the comparison sentence. This confines that exclusion to the trials it describes, rather than dropping useful figures from a study that is not a trial. Everything else in the rule stays.
 
 <a id="question-specific-instruction-delivery"></a>
 
@@ -77,6 +79,26 @@ Not done: a causes-first discovery lane (458 4a: no gain in tests, and it used u
 **Add missing ordinary-reasoning protections at their existing owner, preserving legitimate exceptions.**\
 Why: the owner's 1 December 2026 request was to add the previously collected fourteen rules where absent and look for further everyday logic errors. Ten were substantively covered. Universal 20.5.47 clarifies current authoritative task/artifact state, prerequisite timing and downstream feasibility, unchanged acceptance meaning, and factual/ranking stability under irrelevant framing changes. A further comparison report sharpens the existing comparison rule: its basis and direction must agree with the values, table, prose and recommendation; a different overall criterion must be explicit. Correcting a mistaken criterion or conclusion remains allowed, with the change explained.\
 Not done: a new parallel policy module, an HRP change, a seventh blocking final check, additional paid inference, or a claim that written rules establish reliable model behavior. Deterministic checks cover source preservation and delivery; the paired behavior cases are synthetic and unexecuted. · Decided: 1 Dec 2026 (owner request); implementation and release evidence: `docs/superpowers/plans/2026-12-01-ordinary-logic-rules.md` and `docs/audits/2026-12-01-ordinary-logic-coverage.md`.
+
+<a id="research-coverage"></a>
+
+**Carry research coverage from the plan into the final check.**\
+Why: historical routes, regional products and principal specialist communities can change the answer. Give each relevant search its own task and keep unfinished searches visible beside the claims they leave open. The final check recognizes a signed plan receipt for the same account and question and asks for the coverage declaration if it is missing. It uses the same community-name matching as the rest of the final check.\
+Not done: a blocking check or a code judgment about the relevance of a source, an exposure or a search. · Decided: 1 Dec 2026 (owner answer 449).
+
+Response-size limit (draft review, 23 December): The optional registration coverage prompt can be omitted without a notice when the full prompt would displace HRP's core or held material. Even a notice takes room at the boundary; the task schema still describes the coverage input, and the registration does not claim the prompt was delivered. The exact synthetic ChatGPT fixture retains the core but lacks that prompt at target lengths 516–745 characters; it fits at 515, and the core is deferred at 746. These bounds depend on the entire response, not the target alone. This is the retained draft behavior, not a new owner decision. On an accepted research menu with a signed coverage plan, the result instructions instead stay with the plan; if the core no longer fits beside them, the plan result asks the caller to load it.
+
+<a id="written-review-counts"></a>
+
+**Use consistent written-review counts and put directly applicable evidence beside the result.**\
+Why: star ratings have their own count. A declared written-review count must agree with the number shown and how reviews were chosen before the answer can use it. Rare experiences can have a question-specific reading target and an explanation of any shortfall. In the claim-level trial, the person's AI puts the setting and comparison beside each result that could change the answer, says what applies, and gives a comparable untreated baseline for any suggested chance explanation or says the rate is unknown.\
+Not done: an AskRigor model call or a blocking check. The claim-level trial starts off and is available only to development accounts through `ASKRIGOR_EVIDENCE_MATCH` in `dev` or `trial` mode. · Decided: 1 Dec 2026 (owner answer 449).
+
+<a id="atlas-quick-answer-comparison"></a>
+
+**Keep a trace of the real Atlas quick-answer comparison.**\
+Why: the exact problem-only question and the answer from a fresh AI let an independent reviewer see what was already covered. The private record holds what each claim adds or corrects and the matching passage where there is one. It records an unavailable baseline when the real answer is missing.\
+Not done: a change to the Atlas novelty judgment or publication decision. · Decided: 1 Dec 2026 (owner answer 449).
 
 <a id="publication-integrity-screen"></a>
 

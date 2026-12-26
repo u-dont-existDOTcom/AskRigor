@@ -5,6 +5,7 @@ import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoCardWords573aHrp } from "./helpers/undo-card-words-573a.js";
+import { undoCardWords577Hrp } from "./helpers/undo-card-words-577-3a.js";
 
 // The complete owner-approved rule, including the nine new lines, indentation and final newline.
 const approved =
@@ -34,21 +35,22 @@ const hash = (text: string) => createHash("sha256").update(text, "utf8").digest(
 
 describe("owner answer 573a: findings-card wording (24 Dec 2026)", () => {
   it("holds the full approved FindingsCardForAPerson rule byte for byte", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoCardWords577Hrp(await loadProtocol("hrp"));
     const rules = text.match(/  <Rule name="FindingsCardForAPerson" priority="Critical">[\s\S]*?  <\/Rule>\n/gu);
     expect(rules).toHaveLength(1);
     expect(Buffer.from(rules![0]!, "utf8")).toEqual(Buffer.from(approved, "utf8"));
   });
 
   it("replays and rewinds only the version, revision and approved rule, preserving the core", async () => {
-    const text = await loadProtocol("hrp");
+    const current = await loadProtocol("hrp");
+    const text = undoCardWords577Hrp(current);
     const { hrp } = JSON.parse(await readFile(new URL(
       "./fixtures/protocol-edits/2026-12-24-card-words-573a.json", import.meta.url), "utf8")) as {
       hrp: { from: { version: string; sha256: string }; to: { version: string; sha256: string };
         edits: Array<[string, string]> };
     };
     expect(XMLValidator.validate(text)).toBe(true);
-    await expectCurrentProtocol("hrp", text);
+    await expectCurrentProtocol("hrp", current);
     expect(hrp.from.version).toBe("20.6.57");
     expect(hrp.to.version).toBe("20.6.58");
     expect(hrp.to.sha256).toBe(hash(text));

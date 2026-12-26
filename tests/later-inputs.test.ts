@@ -135,6 +135,14 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     } finally { vi.unstubAllEnvs(); }
   });
 
+  it("rejects zero written-review targets while naming the actual minimum", () => {
+    const result = check({ source_reading: [READING], review_reading_targets: [
+      { community: "Synthetic Reviews", product: "Synthetic tea", target: 0 },
+    ] });
+    expect(result.notes).toContain("review_reading_targets[0].target: dropped: needs at least 1 as its value.");
+    expect(result.next_steps).toEqual([]);
+  });
+
   it("drops only a misspelt key, naming it, and uses the rest", () => {
     const result = check({ source_reading: [READING], name_form: [{ form: "Samplia", query: "Samplia toxicity" }] });
     expect(result.status).toBe("ready_with_limits");
@@ -292,6 +300,7 @@ describe("later_inputs (owner answer 189a)", () => {
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
+          "research_coverage", "review_reading_targets",
           // AskRigor#431: each listed video claim's status, a note only.
           "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
@@ -313,7 +322,7 @@ describe("later_inputs (owner answer 189a)", () => {
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
           : operation.name === "validate_review_method_audit" ? ["audit", "review_decision_map", "findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
-            : operation.name === "manage_research_access" ? ["ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
+            : operation.name === "manage_research_access" ? ["source_first", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
               "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",
@@ -335,8 +344,8 @@ describe("later_inputs (owner answer 189a)", () => {
                 "dossierOverrideConflicts",
                 // Codex's fourth review of 17 Nov 2026: who shows a finding, which show_on_pages needs.
                 "shown_by",
-                // Atlas Release B: the owner's notice to acknowledge.
-                "personNotice"] : [];
+                // W60: reviewer records for a checked source, then Atlas Release B's notice to acknowledge.
+                "claimSource", "personNotice"] : [];
       expect(laterInputNames(operation.name)).toEqual(expected);
       // An MCP call always carries its request context; an empty one stands in for it here.
       const result = await operation.execute({ later_inputs: { synthetic_future_input: 1 } }, {} as never);

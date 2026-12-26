@@ -1,3 +1,7 @@
+import * as heldModule from "../apps/research-mcp/src/askrigor-holds.js";
+import { HRP_CORE_RESULT_LIMITS } from "../apps/research-mcp/src/hrp-core.js";
+import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
+import { SERVER_INSTRUCTIONS } from "../apps/research-mcp/src/config.js";
 import { previousSpendStateSchema } from "./helpers/previous-spend-state-schema.js";
 import { createHash } from "node:crypto";
 import { linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -42,6 +46,7 @@ import {
   type ResearchPlannerSource,
   type ResearchPlannerState,
 } from "../apps/research-mcp/src/research-planner.js";
+import { RESEARCH_COVERAGE_TASK_GUIDE } from "../apps/research-mcp/src/research-coverage.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { HRP_CORE_NOT_SHOWN } from "../apps/research-mcp/src/hrp-core.js";
 import { heldFor, heldText } from "../apps/research-mcp/src/askrigor-holds.js";
@@ -355,6 +360,37 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     expect(researchPlanOf(REPLY, Number.NaN)?.searches).toBe(0);
     // Every kind and every thing a task could change that the menu takes is in the output schema.
     expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.tasks.items.properties.kind.enum).toEqual([...PLAN_TASK_KINDS]);
+  });
+
+  it("keeps valid coverage and drops an incomplete declaration without dropping its task", () => {
+    const valid = { kind: "regional_product", target: "Synthetic local rinse" };
+    const invalid = { kind: "principal_community", target: "Synthetic specialist forum", exposure: "Rinse" };
+    const plan = researchPlanOf({ ...REPLY, tasks: [
+      { ...REPLY.tasks[0], coverage: valid },
+      { ...REPLY.tasks[1], coverage: invalid },
+    ] }, 0);
+    expect(plan?.tasks).toHaveLength(2);
+    expect(plan?.tasks[0]?.coverage).toEqual(valid);
+    expect(plan?.tasks[1]).toMatchObject({ task: REPLY.tasks[1]!.task });
+    expect(plan?.tasks[1]).not.toHaveProperty("coverage");
+  });
+
+  it("requires every planner coverage string to be one plain line", () => {
+    const valid = { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
+      exposure: "Rinse at planned strength", route: "rinse", duration: "two weeks", outcome: "continued use" };
+    for (const coverage of [valid, ...Object.entries(valid).filter(([name]) => name !== "kind")
+      .map(([name, value]) => ({ ...valid, [name]: `${value}\nAnother line` }))]) {
+      const plan = researchPlanOf({ ...REPLY, tasks: [{ ...REPLY.tasks[0], coverage }] }, 0);
+      expect(plan?.tasks).toHaveLength(1);
+      if (coverage === valid) expect(plan?.tasks[0]?.coverage).toEqual(valid);
+      else expect(plan?.tasks[0]).not.toHaveProperty("coverage");
+    }
+  });
+
+  it("includes the coverage paragraph and the null instruction in the planner rubric", () => {
+    expect(RESEARCH_PLANNER_RUBRIC).toContain(
+      RESEARCH_COVERAGE_TASK_GUIDE + "\nIn your structured reply use null for coverage when it does not apply.");
+    expect(RESEARCH_PLANNER_RUBRIC).not.toContain("Leave coverage out when it does not apply.");
   });
 
   it("never blocks: a refusal, an unreadable reply, a failure and a timeout are skipped, with what they cost", async () => {
@@ -1687,14 +1723,16 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     // earlier clarification, and the plan then rested on words the person had not written in that chat.
     expect(ASKED_REQUEST).toContain("Give only what they wrote in this conversation: nothing from memory or from " +
       "earlier conversations, and no note or explanation of yours.");
-    // Any other account, and a dev account while the planner is off or absent, is asked for nothing more.
+    // Every account needs the actual named-video link to bind its reading exception; only the paid planner requests all question messages.
     const person = await on.call({ action: "inspect" }, "auth0|person");
-    expect(words(person)).not.toContain("later_inputs.asked");
+    expect(words(person)).toContain("For a named video, give later_inputs.asked");
+    expect(words(person)).not.toContain("AskRigor passes them to that call");
     expect(person.structuredContent).toHaveProperty("next_step", planBuildingLine(false));
     for (const planner of [undefined, { enabled: false, plan: async () => { throw new Error("never"); } } as ResearchPlanner]) {
       const off = await tool(planner);
       const plain = await off.call({ action: "inspect" });
-      expect(words(plain)).not.toContain("later_inputs.asked");
+      expect(words(plain)).toContain("For a named video, give later_inputs.asked");
+      expect(words(plain)).not.toContain("AskRigor passes them to that call");
       expect(plain.structuredContent).toHaveProperty("next_step", planBuildingLine(false));
     }
     expect(laterInputNames("manage_research_access")).toContain("asked");
@@ -1798,8 +1836,8 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       later_inputs: { asked: SOURCE.asked } }, "auth0|person");
     expect(registered.isError).not.toBe(true);
     expect(memory.seen).toHaveLength(0);
-    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined) });
-    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined)} Fill in menu_outline for your plan_research call.` });
+    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
+    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)} Fill in menu_outline for your plan_research call.` });
     for (const field of ["research_plan", "planned_later_inputs", "research_plan_not_used"]) {
       expect(registered.structuredContent).not.toHaveProperty(field);
     }
@@ -1816,10 +1854,10 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       const sentence = plannerNotUsedSentence(reason);
       // The result is the one every account gets, with the sentence after its first text.
       expect(registered.content[0], reason).toEqual({ type: "text",
-        text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined) });
+        text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
       expect(registered.content[1], reason).toEqual({ type: "text", text: sentence });
       expect(registered.structuredContent, reason).toMatchObject({ ok: true, research_plan_not_used: reason,
-        next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined)}${forPerson ? ` ${sentence}` : ""} ` +
+        next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)}${forPerson ? ` ${sentence}` : ""} ` +
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
@@ -2771,7 +2809,7 @@ describe("a test round's pause of the planning call (owner answer 395b)", () => 
 // before; a question on 8 of 9 invented cases that need one); this keeps the rule's text from drifting back.
 describe("the plan names a question only when the research needs the person's answer (21 Nov 2026)", () => {
   it("asks for a fact only the person can give, or between two things one answer can't serve, and else goes on", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-01.1");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("Write none unless the research needs\nthe person's answer");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("- A fact only they can give, for a decision about one person or one thing:");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("- Two different things: their words can mean two or more different things");
@@ -2785,7 +2823,7 @@ describe("the plan names a question only when the research needs the person's an
 describe("tasks the person's own words asked for (21 Nov 2026)", () => {
   it("requires the model to declare person_asked on every output task", () => {
     const task = RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.tasks.items;
-    expect(task.required).toEqual(["task", "kind", "could_change", "person_asked", "sources", "discovery"]);
+    expect(task.required).toEqual(["task", "kind", "could_change", "person_asked", "sources", "discovery", "coverage"]);
     expect(task.properties.person_asked).toEqual({ type: "boolean", description: "true only for a task doing a way " +
       "of researching the person's own words still ask for, or one such a task needs first (a method, source, " +
       "comparison or check they named or described, also loosely); naming a subject or a study, or asking about it " +
@@ -2839,7 +2877,7 @@ describe("tasks the person's own words asked for (21 Nov 2026)", () => {
 
 describe("the planner's reading of forms (22 Nov 2026)", () => {
   it("plans for forms people buy or prepare and names the nearest excluded reading", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-01.1");
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ")).toContain("a substance or thing that comes in several forms: plan for the whole class, with its main members grouped. Before you plan, list for yourself the forms a person asking this could have in hand: what is sold, and what people make or prepare themselves. When they differ much in strength, content or how they are used, the form a person is most likely to have gets a task of its own. Say in about what you took it to cover: which members or forms, and the nearest one left out;");
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ")).toContain("Say in about what you took it to cover: which members or forms, and the nearest one left out;");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("In about, say which meaning the research takes and the nearest one it leaves out.");
@@ -2866,7 +2904,7 @@ describe("Round 3: one whole-class reading instruction", () => {
 
 describe("traditional accounts in the plan (owner answer 402a)", () => {
   it("keeps the approved instruction exactly in step 3 after people's reports", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-01.1");
     const approved = "When the question is about a traditional, regional or folk medical system's concepts or claims, or about " +
       "a remedy, diagnostic method or practice known or sold as traditional even when no system is named, the " +
       "tasks include what that tradition's own sources say that could change the answer (who it is for and not " +
@@ -2891,7 +2929,7 @@ describe("open health options in the plan (owner answer 410b)", () => {
       "Honour explicit topic/source limits and omit source work they exclude; do not widen confined treatment, diagnostic, " +
       "administrative or lookup requests, or add this search during an emergency. Combine overlapping work; split only " +
       "distinct questions. Preserve serious-risk tasks and existing task limits.";
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-12-01.1");
     const step3 = RESEARCH_PLANNER_RUBRIC.slice(RESEARCH_PLANNER_RUBRIC.indexOf("\n3. "),
       RESEARCH_PLANNER_RUBRIC.indexOf("\n4. ")).replace(/\s+/gu, " ");
     // Since AskRigor#527 (owner answer 424a) the open discovery search's paragraph follows it.
@@ -3037,6 +3075,483 @@ describe("the development trial for planning in the caller", () => {
       tasks: [{ ...submitted.reply.tasks[3], task: "Open the Example Trial article and quote the reported score." }],
       discovery_searches: [] },
   };
+
+  const { reply: submittedReply, ...withoutSubmittedReply } = submitted;
+  const { reply: lookupReply, ...withoutLookupReply } = lookup;
+  const { requirements: _requirements, ...withoutRequirements } = submitted;
+  const unknownSubmissionField = "own_ai_plan has a field its shape doesn't have; it takes: status, receipt, screen_searches, requirements, reply.";
+
+  it.each([
+    { name: "research plan under the wrong field", plan: { ...withoutSubmittedReply, plan: submittedReply },
+      problems: ["own_ai_plan.reply is missing.", unknownSubmissionField] },
+    { name: "lookup plan under the wrong field", plan: { ...withoutLookupReply, plan: lookupReply },
+      problems: ["own_ai_plan.reply is missing.", unknownSubmissionField] },
+    { name: "requirements omitted", plan: withoutRequirements,
+      problems: ["own_ai_plan.requirements is missing."] },
+    { name: "wrong submission status", plan: { ...submitted, status: "planned" },
+      problems: ["own_ai_plan.status must be one of: submitted, unavailable."] },
+  ])("W64: $name", async ({ plan, problems }) => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const refused = await call(submit(token, plan));
+    expect(refused.structuredContent).toMatchObject({ ok: false, problems, planner_trial: { status: "not_ready" } });
+    for (const problem of problems) expect(words(refused)).toContain(problem);
+  });
+
+  it("W64: names a nested missing field, schema values and bounds, without rejected input", async () => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const { person_asked: _personAsked, ...incompleteTask } = submitted.reply.tasks[0]!;
+    const badValue = "SYNTHETIC_PRIVATE_VALUE";
+    const refused = await call(submit(token, { ...submitted, reply: {
+      ...submitted.reply, tasks: [{ ...incompleteTask, kind: badValue, sources: 99 }, ...submitted.reply.tasks.slice(1)],
+    } }));
+    const problems = refused.structuredContent?.problems as string[];
+    expect(problems).toContain("own_ai_plan.reply.tasks.0.person_asked is missing.");
+    expect(problems.some(problem => problem.startsWith("own_ai_plan.reply.tasks.0.kind must be one of: study_search,"))).toBe(true);
+    expect(problems).toContain("own_ai_plan.reply.tasks.0.sources must be at most 10.");
+    for (const problem of problems) expect(words(refused)).toContain(problem);
+    expect(words(refused)).not.toContain(badValue);
+    const missingStatus = await call(submit(token, { ...submitted, status: undefined }));
+    expect(missingStatus.structuredContent?.problems).toEqual(["own_ai_plan.status is missing."]);
+    const wrongChecklistStatus = await call(submit(token, { ...submitted, requirements: {
+      ...submitted.requirements, options_checklist: { status: badValue },
+    } }));
+    expect(wrongChecklistStatus.structuredContent?.problems).toEqual([
+      "own_ai_plan.requirements.options_checklist.status must be one of: required, not_applicable.",
+    ]);
+    expect(words(wrongChecklistStatus)).not.toContain(badValue);
+  });
+
+  it("W64: lists only allowed fields at each object, never strange extra names or values", async () => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const strangeKey = "SYNTHETIC_PRIVATE_KEY\n<strange>";
+    const strangeValue = "SYNTHETIC_PRIVATE_VALUE";
+    const wrongOuter = await call(submit(token, { ...submitted, [strangeKey]: strangeValue }));
+    expect(wrongOuter.structuredContent?.problems).toEqual([unknownSubmissionField]);
+    const wrongFallback = await call(submit(token, { status: "unavailable", [strangeKey]: strangeValue }));
+    expect(wrongFallback.structuredContent?.problems).toEqual([
+      "own_ai_plan has a field its shape doesn't have; it takes: status, receipt.",
+    ]);
+    const wrongNested = await call(submit(token, { ...submitted, reply: { ...submitted.reply,
+      tasks: [{ ...submitted.reply.tasks[0]!, [strangeKey]: strangeValue }, ...submitted.reply.tasks.slice(1)] } }));
+    expect(wrongNested.structuredContent?.problems).toEqual([
+      "own_ai_plan.reply.tasks.0 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, coverage, claims.",
+    ]);
+    for (const refused of [wrongOuter, wrongFallback, wrongNested]) {
+      expect(refused.structuredContent?.ok).toBe(false);
+      expect(words(refused)).not.toContain("SYNTHETIC_PRIVATE_KEY");
+      expect(words(refused)).not.toContain(strangeValue);
+      for (const problem of refused.structuredContent?.problems as string[]) expect(words(refused)).toContain(problem);
+    }
+  });
+
+  it("W64: keeps the twelve-line cap and accepts the unchanged valid plan", async () => {
+    const { call, seen } = await fixture("dev");
+    const token = from(await call(registration));
+    const tooManyIssues = await call(submit(token, { ...submitted, reply: {
+      ...submitted.reply, tasks: [{}, {}, {}, {}],
+    } }));
+    expect(tooManyIssues.structuredContent?.problems).toHaveLength(12);
+    const accepted = await call(submit(token));
+    expect(accepted.structuredContent).toMatchObject({ ok: true,
+      research_plan: { source: "caller" }, planner_trial: { status: "accepted", cost_usd: 0 } });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("W62a review 1: accepts community work outside open discovery and names conflicting fields", async () => {
+    const { call } = await fixture("dev");
+    const first = await call(registration);
+    const receipt = from(first);
+    const plan = {
+      ...lookup,
+      requirements: { ...lookup.requirements, community_discovery: true },
+      reply: { ...lookup.reply, lane: "research", tasks: [
+        { ...submitted.reply.tasks[1]!, discovery: false, task: "Read people's reports about the named option." },
+        ...lookup.reply.tasks,
+      ] },
+    };
+    const accepted = await call(submit(receipt, plan));
+    expect(accepted.isError, words(accepted)).not.toBe(true);
+    expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    expect(words(first)).toContain("marked discovery of people's reports");
+    expect(words(first)).toContain("read people's reports with community_discovery false");
+    for (const [broken, field] of [
+      [{ ...plan, reply: { ...plan.reply, tasks: [{ ...plan.reply.tasks[0]!, discovery: true }, ...plan.reply.tasks.slice(1)] } }, "tasks[0].discovery"],
+      [{ ...plan, reply: { ...plan.reply, discovery_searches: submitted.reply.discovery_searches } }, "discovery_searches"],
+      [{ ...plan, requirements: { ...plan.requirements, family_follow_up_task: 1 } }, "family_follow_up_task"],
+    ] as const) {
+      const refused = await call(submit(receipt, broken));
+      expect(refused.structuredContent, words(refused)).toMatchObject({ ok: false });
+      expect(words(refused)).toContain(field);
+      expect(words(refused)).toContain("open_discovery");
+    }
+  });
+
+  it("W62a step 1: signs explicit attachments and preserves the mark on a revised registration", async () => {
+    const { call } = await fixture("dev");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      asked: ["Was bedeutet der Ausdruck in der Anlage?"], source_first: "supplied",
+    } });
+    expect(first.isError, words(first)).not.toBe(true);
+    expect(verifyResearchReceipt(from(first), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied" },
+    });
+    const revised = await call({ ...lookupRegistration, later_inputs: {
+      asked: ["Was bedeutet der Ausdruck in der Anlage?", "Die zweite Tabelle."],
+      source_first_receipt: from(first),
+    } });
+    expect(verifyResearchReceipt(from(revised), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied" },
+    });
+    const invalid = await call({ ...lookupRegistration, later_inputs: { source_first_receipt: "forged" } });
+    expect(invalid.isError).toBe(true);
+    for (const [asked, declaration, mark] of [
+      ["Open https://example.org/article", undefined, "supplied"],
+      ["Open https://www.youtube.com/watch?v=example1234", "incidental", undefined],
+      ["What does XYZ mean?", "ambiguous_term", "ambiguous_term"],
+    ] as const) {
+      const reply = await call({ ...lookupRegistration, later_inputs: { asked, ...(declaration ? { source_first: declaration } : {}) } });
+      const verified = verifyResearchReceipt(from(reply), { secret: SECRET });
+      expect(verified.ok && verified.claims.source_before).toBe(mark);
+    }
+  });
+
+  it("W62a step 2: reads first on both paths and moves the held material to planning", async () => {
+    for (const mode of ["off", "dev"]) {
+      const { call } = await fixture(mode);
+      const original = { ...lookupRegistration, later_inputs: { asked: ["Read https://example.org/video first"], source_first: "supplied" } };
+      const result = await call(original, mode === "off" ? "auth0|person" : "auth0|dev");
+      expect(result.isError, words(result)).not.toBe(true);
+      expect(result.structuredContent).not.toHaveProperty("askrigor_holds");
+      expect(result.content[0]).toMatchObject({ text: expect.stringContaining("inspect the supplied source") });
+      expect(result.structuredContent?.next_step).toContain("inspect the supplied source");
+      const token = from(result);
+      const menu = await call({ action: "plan_research", later_inputs: { source_first: "inspected", researchMenu: {
+        research_target: original.plainAnswer.researchTarget, plain_answer_receipt: token,
+        provisional_answer: "The source defines XYZ as xylophone tuning.",
+        steering_choice: "none", tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+      } } }, mode === "off" ? "auth0|person" : "auth0|dev");
+      expect(menu.structuredContent).toHaveProperty("askrigor_holds");
+    }
+  });
+
+  it.each([
+    { mark: "supplied", outcome: "inspected", when: "next" },
+    { mark: "ambiguous_term", outcome: "clarified", when: "first" },
+    { mark: undefined, outcome: undefined, when: "first" },
+  ] as const)("W66 menu timing after registration ($mark)", async ({ mark, outcome, when }) => {
+    const { call } = await fixture("off");
+    const first = await call({ ...lookupRegistration, later_inputs: {
+      asked: [mark === "supplied" ? "What does XYZ mean in https://example.org/video?" : "What does XYZ mean?"],
+      ...(mark === undefined ? {} : { source_first: mark }),
+    } }, "auth0|person");
+    expect(first.isError, words(first)).not.toBe(true);
+    if (mark === "supplied") expect(first.structuredContent?.next_step).toContain("inspect the supplied source");
+    const researchMenu = {
+      research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(first),
+      provisional_answer: "XYZ means xylophone tuning.", steering_choice: "none",
+      tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+    };
+    if (mark === "supplied") {
+      const refused = await call({ action: "plan_research", later_inputs: { researchMenu } }, "auth0|person");
+      expect(refused.isError).toBe(true);
+    }
+    const menu = await call({ action: "plan_research", later_inputs: {
+      researchMenu, ...(outcome === undefined ? {} : { source_first: outcome }),
+    } }, "auth0|person");
+    expect(menu.isError, words(menu)).not.toBe(true);
+    for (const text of [(menu.content[0] as { text: string }).text, String(menu.structuredContent?.next_step)]) {
+      expect(text).toContain(`Before your ${when} research call, show the person`);
+      expect(text).not.toContain(`Before your ${when === "next" ? "first" : "next"} research call`);
+    }
+  });
+
+  it("W62a step 3: refuses absent or wrong outcomes, with a corrected call for each mark", async () => {
+    const { call } = await fixture("off");
+    for (const [declared, wrong, right] of [
+      ["supplied", "clarified", "inaccessible_disclosed"],
+      ["ambiguous_term", "inspected", "ambiguity_disclosed"],
+    ] as const) {
+      const result = await call({ ...lookupRegistration, later_inputs: { source_first: declared } }, "auth0|person");
+      const later = { researchMenu: {
+        research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(result),
+        steering_choice: "none", tasks: [{ task: "Check the stated meaning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+      } };
+      for (const source_first of [undefined, wrong]) {
+        const refused = await call({ action: "plan_research", later_inputs: { ...later, source_first } }, "auth0|person");
+        expect(refused.isError, words(refused)).toBe(true);
+        expect(refused.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: expect.stringContaining(right) } });
+      }
+      const accepted = await call({ action: "plan_research", later_inputs: { ...later, source_first: right } }, "auth0|person");
+      expect(accepted.isError, words(accepted)).not.toBe(true);
+      expect(accepted.structuredContent?.next_step).toContain("source_first");
+    }
+  });
+
+  it.each([{ named: false, changed: false }, { named: true, changed: false },
+    { named: true, changed: true }, { named: false, changed: true }])(
+    "W62a step 5 / review 2: keeps comparison and full-research permission (named video: $named, changed framing: $changed)", async ({ named, changed }) => {
+    const { call, finalize } = await fixture("dev", ["auth0|dev"], { findingsLibrary: false });
+    const grant = "Please perform the complete research.";
+    const original = { ...registration, later_inputs: { asked: [named
+      ? "What is known about this symptom described in https://www.youtube.com/watch?v=fixture-vid?" : "What is known about this symptom?", grant],
+      full_research_authorization: grant, ...(named ? { source_first: "supplied" } : {}),
+      ...(changed ? { framing: { likely_question: "What could the symptom mean?", premise_doubts: [] } } : {}) } };
+    const first = from(await call(original));
+    const initial = verifyResearchReceipt(first, { secret: SECRET });
+    if (!initial.ok) throw new Error("First registration must verify.");
+    const order = Number(initial.claims.t);
+    const search = issueResearchReceipt("pubmed_record", { doi: "10.1000/source-order", read: "abstract", t: order + 1 }, { secret: SECRET });
+    const reading = issueResearchReceipt("youtube_video_claims", { video: "fixture-vid", t: order + 1 }, { secret: SECRET });
+    const submission = submit(first, submitted, original);
+    const accepted = await call({ ...submission, later_inputs: {
+      ...submission.later_inputs, ...(named ? { source_first: "inspected" } : {}),
+      ...(changed ? { framing: { likely_question: "What is known about this symptom?", premise_doubts: ["Could the reported effect be false?"] } } : {}),
+    } });
+    expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    if (!named && changed) {
+      expect(accepted.structuredContent?.next_step).toContain("If a premise could be false");
+      expect(words(accepted)).toContain("If a premise could be false");
+    }
+    const receipt = from(accepted);
+    const checked = await finalize({
+      research_target: original.plainAnswer.researchTarget, receipts: [receipt, ...(named ? [reading] : []), search],
+      research_depth: "deep", safety_question: false, treatment_choice: "not_compared",
+      community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
+      not_relevant_reason: "Synthetic fixture for registration chronology.",
+      answer_draft: "[Study](https://doi.org/10.1000/source-order) (abstract only, not audited) was found.",
+      key_sources: [{ id: "10.1000/source-order", status: "lead_only", read_depth: "abstract_only", answer_marker: "Study" }],
+      absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
+      safety_claims: [], key_terms: [], mechanism_claims: [], recommendations: [],
+      plain_answer_comparison: original.plainAnswer.claims.map(claim => ({ claim, outcome: "not_checked" })),
+      later_inputs: { full_research_pending: [{ kind: "key_study", index: 0 }],
+        source_reading: [{ source: "10.1000/source-order", reading: "abstract_only", quote: "(abstract only, not audited)" }], ai_readings: "caller" },
+    });
+    expect(checked.structuredContent, words(checked)).toMatchObject({
+      plain_answer: { status: "registered" },
+      full_research_next: { work: [{ kind: "key_study", index: 0 }] },
+    });
+    const signed = verifyResearchReceipt(receipt, { secret: SECRET });
+    expect(signed).toMatchObject({ ok: true, claims: { original_order: String(order) } });
+    expect(signed.ok && Number(signed.claims.t)).toBeGreaterThan(order);
+    if (named) expect(signed).toMatchObject({ ok: true, claims: { vids: ["fixture-vid"] } });
+  });
+
+  it("W62a review 2: names bound target and claims on submitted and unavailable plans", async () => {
+    const { call } = await fixture("dev");
+    const original = { ...lookupRegistration, plainAnswer: { ...lookupRegistration.plainAnswer,
+      text: "The article reports a score of two. The score is an average." },
+      later_inputs: { ...lookupRegistration.later_inputs, source_first: "supplied" } };
+    const receipt = from(await call(original));
+    for (const plan of [lookup, { status: "unavailable" }]) {
+      const input = submit(receipt, plan, original);
+      const later_inputs = { ...input.later_inputs, source_first: "inspected" };
+      for (const [plainAnswer, field] of [
+        [{ ...original.plainAnswer, researchTarget: "Score in that article" }, "plainAnswer.researchTarget"],
+        [{ ...original.plainAnswer, claims: ["The score is an average."] }, "plainAnswer.claims"],
+        [{ ...original.plainAnswer, text: original.plainAnswer.text + " This is another sentence." }, "plainAnswer.text"],
+      ] as const) {
+        const refused = await call({ ...input, plainAnswer, later_inputs });
+        expect(refused.isError, words(refused)).toBe(true);
+        expect(words(refused)).toContain(field);
+      }
+      const fallback = await call({ ...input, later_inputs: { ...later_inputs,
+        asked: [...original.later_inputs.asked, "A different question."] } });
+      expect(fallback.isError, words(fallback)).toBe(true);
+      expect(words(fallback)).toContain("later_inputs.asked");
+      const accepted = await call({ ...input, later_inputs: { ...later_inputs,
+        framing: { likely_question: "The score is now clear." } } });
+      expect(accepted.structuredContent).toMatchObject({ ok: true });
+    }
+  });
+
+  it("W62a step 4: binds the source rubric and requires the outcome from the signed registration", async () => {
+    const { call, seen } = await fixture("dev");
+    const original = { ...lookupRegistration, later_inputs: { asked: lookupRegistration.later_inputs.asked, source_first: "supplied" } };
+    const first = await call(original);
+    const request = first.structuredContent?.own_ai_planner as { rubric: string; version: string; instruction: string };
+    expect(request.version).not.toBe(RESEARCH_PLANNER_RUBRIC_VERSION);
+    expect(request.rubric).not.toContain("search the web first");
+    expect(request.rubric).toContain("supplied source");
+    expect(request.instruction).toContain("If a needed search is unavailable or you cannot produce a checked plan");
+    const token = from(first);
+    const plan = { ...lookup, screen_searches: 0 };
+    for (const source_first of [undefined, "clarified", "incidental"]) {
+      const refused = await call({ ...submit(token, plan, original), later_inputs: {
+        ...submit(token, plan, original).later_inputs, source_first,
+      } });
+      expect(refused.isError, words(refused)).toBe(true);
+      expect(refused.structuredContent).not.toHaveProperty("research_plan");
+      expect(words(refused)).toContain("inspected");
+    }
+    const accepted = await call({ ...submit(token, plan, original), later_inputs: {
+      ...submit(token, plan, original).later_inputs, source_first: "inspected",
+    } });
+    expect(accepted.isError, words(accepted)).not.toBe(true);
+    expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    expect(verifyResearchReceipt(from(accepted), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "supplied", source_result: "inspected" },
+    });
+    const later = accepted.structuredContent?.planned_later_inputs;
+    const menu = await call({ action: "plan_research", later_inputs: later });
+    expect(menu.isError, words(menu)).not.toBe(true);
+    const fallback = await call({ ...submit(token, { status: "unavailable" }, original), later_inputs: {
+      ...submit(token, { status: "unavailable" }, original).later_inputs, source_first: "inaccessible_disclosed",
+    } });
+    expect(fallback.structuredContent).toMatchObject({ planner_trial: { status: "unavailable" }, menu_outline: expect.any(Object) });
+    expect(verifyResearchReceipt(from(fallback), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_result: "inaccessible_disclosed" },
+    });
+    const ambiguity = await call({ ...lookupRegistration, later_inputs: { asked: ["What is XYZ?"], source_first: "ambiguous_term" } });
+    expect(words(ambiguity)).toContain("register anew");
+    const revised = { ...lookupRegistration,
+      plainAnswer: { ...lookupRegistration.plainAnswer, researchTarget: "XYZ means xylophone tuning here" },
+      later_inputs: { asked: ["What is XYZ?", "I mean xylophone tuning."], source_first_receipt: from(ambiguity) } };
+    const clarified = await call(revised);
+    const revisedToken = from(clarified);
+    const clarifiedPlan = await call({ ...submit(revisedToken, plan, revised), later_inputs: {
+      ...submit(revisedToken, plan, revised).later_inputs, source_first: "clarified",
+    } });
+    expect(clarifiedPlan.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+    expect(verifyResearchReceipt(from(clarifiedPlan), { secret: SECRET })).toMatchObject({
+      ok: true, claims: { source_before: "ambiguous_term", source_result: "clarified" },
+    });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("W62a step 6: inspect and server instructions name the source exception and correction keeps the entire menu", async () => {
+    expect(Buffer.byteLength(SERVER_INSTRUCTIONS)).toBeLessThanOrEqual(2048);
+    expect(SERVER_INSTRUCTIONS).toContain("read the supplied source");
+    for (const mode of ["off", "dev"]) {
+      const { call } = await fixture(mode);
+      const result = await call({ action: "inspect" });
+      expect(result.structuredContent?.plain_answer_request).toContain('source_first="supplied"');
+      expect(result.structuredContent?.plain_answer_request).toContain("before the screen");
+      const source = await call({ ...lookupRegistration, later_inputs: { source_first: "supplied" } });
+      const menu = { research_target: lookupRegistration.plainAnswer.researchTarget,
+        plain_answer_receipt: from(source), steering_choice: "none", provisional_answer: "XYZ means xylophone tuning.",
+        tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }],
+        discovery_searches: [{ source: "pubmed", query: "xylophone tuning", sort: "relevance" }] };
+      const refused = await call({ action: "plan_research", later_inputs: { researchMenu: menu, findings_save: "off" } });
+      expect(refused.structuredContent?.corrected_later_inputs).toEqual({
+        researchMenu: menu, findings_save: "off", source_first: "<inspected, inaccessible_disclosed or ambiguity_disclosed>",
+      });
+    }
+  });
+
+  it("W62a step 7: even a paid planner and first-look switch cannot plan a marked question", async () => {
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "dev");
+    const { call, seen } = await fixture("off");
+    const marked = await call({ ...lookupRegistration, later_inputs: { asked: ["Read https://example.org/video."], source_first: "supplied" } });
+    expect(marked.structuredContent).not.toHaveProperty("research_plan");
+    expect(marked.structuredContent).toHaveProperty("menu_outline");
+    expect(seen).toHaveLength(0);
+    const ordinary = await call(lookupRegistration);
+    expect(ordinary.structuredContent).toMatchObject({ research_plan: { source: "askrigor_planning_call" } });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("W62a prints source responses from both paths, keeps urgent action first, and uses only the post-reading lookup", async () => {
+    const output: Record<string, unknown> = {};
+    const capture = (name: string, result: Result) => {
+      output[name] = result;
+      expect(Buffer.byteLength(JSON.stringify(result)), name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
+      expect(JSON.stringify(result.structuredContent).length, name).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
+      expect(result.content.at(-1), name).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
+      expect(Buffer.byteLength(JSON.stringify({ ...result, content: result.content.slice(0, -1) })), name)
+        .toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.chatGptBytes);
+      return result;
+    };
+    const spy = vi.spyOn(heldModule, "heldFor");
+    try {
+      for (const mode of ["off", "dev"]) {
+        const { call } = await fixture(mode);
+        capture(mode + "-inspect", await call({ action: "inspect" }));
+        const original = { ...lookupRegistration, later_inputs: { asked: ["What does XYZ mean in this video? https://www.youtube.com/watch?v=fixture-vid"],
+          source_first: "supplied" } };
+        spy.mockClear();
+        const first = capture(mode + "-register", await call(original));
+        expect(first.isError, words(first)).not.toBe(true);
+        expect(first.content[0]).toMatchObject({ text: expect.stringMatching(/^If the question is about an emergency/) });
+        expect(first.structuredContent?.next_step).toContain("inspect the supplied source");
+        expect(spy).not.toHaveBeenCalled();
+        const receipt = from(first);
+        const menu = { research_target: original.plainAnswer.researchTarget, plain_answer_receipt: receipt,
+          provisional_answer: "XYZ means xylophone tuning.", steering_choice: "none",
+          tasks: [{ task: "Check xylophone tuning", kind: "study_search", could_change: "conclusion", sources: 1 }] };
+        if (mode === "dev") {
+          const refused = capture(mode + "-refused", await call({ ...submit(receipt, lookup, original), later_inputs: {
+            ...submit(receipt, lookup, original).later_inputs, source_first: undefined,
+          } }));
+          expect(refused.isError).toBe(true);
+          const accepted = capture(mode + "-accepted", await call({ ...submit(receipt, lookup, original), later_inputs: {
+            ...submit(receipt, lookup, original).later_inputs, source_first: "inspected",
+          } }));
+          expect(accepted.structuredContent).toMatchObject({ research_plan: { source: "caller" } });
+          for (const text of [(accepted.content[0] as { text: string }).text, String(accepted.structuredContent?.next_step)]) {
+            expect(text.startsWith(URGENT_FIRST)).toBe(true);
+            expect(text.split(URGENT_FIRST)).toHaveLength(2);
+          }
+          expect(spy).not.toHaveBeenCalled();
+          capture(mode + "-menu", await call({ action: "plan_research", later_inputs: accepted.structuredContent?.planned_later_inputs }));
+          expect(spy).toHaveBeenCalledWith(expect.anything(), lookup.reply.about + " " + lookup.reply.tasks[0]!.task);
+          spy.mockClear();
+          const fallback = capture(mode + "-unavailable", await call({ ...submit(receipt, { status: "unavailable" }, original),
+            later_inputs: { ...submit(receipt, { status: "unavailable" }, original).later_inputs, source_first: "inaccessible_disclosed" } }));
+          expect(fallback.structuredContent).toMatchObject({ planner_trial: { status: "unavailable" } });
+          expect(spy).not.toHaveBeenCalled();
+        } else {
+          capture(mode + "-refused", await call({ action: "plan_research", later_inputs: { researchMenu: menu } }));
+          capture(mode + "-menu", await call({ action: "plan_research", later_inputs: { researchMenu: menu, source_first: "inspected" } }));
+          expect(spy).toHaveBeenCalledWith(expect.anything(), "XYZ means xylophone tuning. Check xylophone tuning");
+        }
+        const urgent = capture(mode + "-urgent", await call({ ...original, later_inputs: {
+          asked: ["This invented emergency cannot wait. What does the supplied video say? https://example.org/video"],
+          source_first: "supplied",
+        } }));
+        expect((urgent.content[0] as { text: string }).text.startsWith(URGENT_FIRST)).toBe(true);
+        expect(String(urgent.structuredContent?.next_step).startsWith(URGENT_FIRST)).toBe(true);
+        const long = capture(mode + "-long", await call({ ...original, plainAnswer: {
+          ...original.plainAnswer, researchTarget: "Explain XYZ in the supplied source. " + "long question ".repeat(320),
+        }, later_inputs: { ...original.later_inputs, asked: ["Read the supplied source. " + "long question ".repeat(400)] } }));
+        expect(long.isError, words(long)).not.toBe(true);
+        expect(long.structuredContent?.next_step).toContain("inspect the supplied source");
+        if (mode === "dev") expect(long.structuredContent).toHaveProperty("own_ai_planner");
+        capture(mode + "-ambiguous", await call({ ...lookupRegistration, later_inputs: {
+          asked: ["What does XYZ mean?"], source_first: "ambiguous_term",
+        } }));
+      }
+    } finally {
+      if (process.env.W62A_PRINT_OUTPUTS) writeFileSync(process.env.W62A_PRINT_OUTPUTS, JSON.stringify(output, null, 2));
+      spy.mockRestore();
+    }
+  });
+
+  it("W62a ordinary response comparison capture (no supplied source or ambiguity)", async () => {
+    const snapshots: Record<string, unknown> = {};
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "off");
+    const ordinary = await tool(undefined);
+    const plain = await ordinary.call(lookupRegistration);
+    snapshots.ordinaryRegister = plain;
+    snapshots.ordinaryMenu = await ordinary.call({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: lookupRegistration.plainAnswer.researchTarget, plain_answer_receipt: from(plain),
+      steering_choice: "none", tasks: [{ task: "Read the comparative article", kind: "full_text", could_change: "conclusion", sources: 1 }],
+    } } });
+    const { call } = await fixture("dev");
+    const first = await call(lookupRegistration);
+    snapshots.ownAiRegister = first;
+    const accepted = await call(submit(from(first), lookup, lookupRegistration));
+    snapshots.ownAiAccepted = accepted;
+    snapshots.ownAiMenu = await call({ action: "plan_research", later_inputs: accepted.structuredContent?.planned_later_inputs });
+    for (const response of Object.values(snapshots) as Result[]) expect(response.isError, words(response)).not.toBe(true);
+    if (process.env.W62A_ORDINARY_SNAPSHOT) {
+      // Receipts are newly signed each call, including the intentional chronology claim. Compare every other byte.
+      const normalized = JSON.stringify(snapshots).replace(/rr1~[^\s"\\]+/gu, "<signed-receipt>");
+      writeFileSync(process.env.W62A_ORDINARY_SNAPSHOT, normalized);
+    }
+  });
 
   // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
   it.each([undefined, "off", "on", "true", "DEV", "Trial"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
@@ -3295,7 +3810,7 @@ describe("the development trial for planning in the caller", () => {
       expect(String(result.structuredContent?.next_step).startsWith(OWN_AI_REGISTER_DEV)).toBe(true);
       // K26: literal closing instruction, not merely the imported production constant.
       const closing = "Use own_ai_planner to make the plan. Then call manage_research_access with action " +
-        "register_plain_answer again, keeping the original arguments and adding the requested later_inputs.own_ai_plan. " +
+        "register_plain_answer again, keeping the original arguments (except framing, which may change) and adding the requested later_inputs.own_ai_plan. " +
         "Wait for the plan check before deep research.";
       expect(words(result)).toContain(closing);
       expect(String(result.structuredContent?.next_step)).toContain(closing);

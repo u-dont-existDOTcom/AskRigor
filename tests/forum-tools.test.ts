@@ -384,7 +384,7 @@ describe("forum tools", () => {
       const result = await caller.callTool({ name: "read_forum_thread", arguments: { url: URL } });
       const verified = verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret: SECRET });
       expect(verified.ok && verified.claims.c).toBe(signed);
-      expect(result.structuredContent!.research_receipt as string).not.toMatch(/jane/iu);
+      expect(JSON.stringify(verified)).not.toMatch(/jane/iu);
     }
   });
   // Lesson #59: a client that reads only text gets the thread after the summary; ChatGPT, which shows the model the

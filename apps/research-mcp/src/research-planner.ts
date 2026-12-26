@@ -29,6 +29,7 @@ import { CLAIMS_RUBRIC, CLAIM_ACCOUNTING_LIMITS, claimNumbers, claimReading, one
 import { keyFromSecretFile } from "./meaning-judge.js";
 import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
+import { RESEARCH_COVERAGE_TASK_GUIDE, researchCoverageTaskSchema } from "./research-coverage.js";
 import { dossierPrivacyReadingFromEnv } from "./config.js";
 import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES,
   RESEARCH_LANES, isLightLane, steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason,
@@ -200,7 +201,7 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * memory. Without the setting the budget starts over on restart.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-01.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -367,6 +368,8 @@ it turns up that the question and the quick answer didn't name. Do not add it to
 options, standard care, a diagnosis or a look-up, or one whose words limit the options or sources, and never
 during an emergency, where urgent care comes first. Every other task has discovery false, and
 discovery_searches is an empty list without such a task.
+${RESEARCH_COVERAGE_TASK_GUIDE}
+In your structured reply use null for coverage when it does not apply.
 When the question takes something for granted (a fact, a cause, a
 comparison, or that something has not been done), include a task that could show it wrong. When it asks whether
 something could happen or be made, one task looks at the routes already being tried that differ in kind from the
@@ -458,6 +461,8 @@ the person's words confine the research.
  */
 export interface PlannerRules {
   sameDepth?: boolean;
+  /** W62a: own-AI planner only, after reading or term clarification. */
+  sourceFirst?: boolean;
   accounting: boolean;
   indirect: boolean;
   /** Owner answer 457 (first-look.ts): lane first_look in step 4. Left out, it is off. */
@@ -494,7 +499,23 @@ function rulesName({ accounting, indirect, firstLook, sameDepth, anyField }: Pla
 
 /** The rubric a plan with these rules is made with, and its version; with none, the rubric and version as they are. */
 export function researchPlannerRubric(rules: PlannerRules): { text: string; version: string } {
-  return RUBRICS.get(rulesName(rules))!;
+  const ordinary = RUBRICS.get(rulesName(rules))!;
+  if (!rules.sourceFirst) return ordinary;
+  const text = ordinary.text
+    .replace("Whatever it says, step 1 stays as it is: you\n  search the web first.",
+      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+    .replace("Whatever it says, step 1 stays as it is: you search the web first.",
+      "Whatever it says, step 1 stays as it is: check the supplied source or clarify the term before searching.")
+    .replace(/1\. What the question is about\.[\s\S]*?(?=\n2\. The one question)/u,
+      "1. What the question is about. First inspect the supplied source or settle the ambiguous term with the person's answer. " +
+      "If access is unavailable or partial, disclose the gap; if still ambiguous, ask once and register anew after their answer, " +
+      "or keep meanings apart conditionally. Never choose the meaning by search when the source or the person's answer settles it. " +
+      "Then use up to two web searches only for what remains open; zero when nothing remains for the initial screen. " +
+      "If a claim, figure or comparison remains unclear, use the search to find who makes it and what exactly it compares. " +
+      "In about, state the meaning the research takes and the nearest one it leaves out (or conditional meanings), two sentences " +
+      "at most, under 60 words. If the registered target or quick answer rests on another reading, say so; keep the signed target.\n\n")
+    .replace("never replaces your own search in step 1", "never replaces your source or term check or any needed search in step 1");
+  return { text, version: ordinary.version + "+source-first.1" };
 }
 /** The rubric with the claims' accounting alone (owner answer 413a). Any account without it plans with the rubric itself. */
 export const { text: RESEARCH_PLANNER_CLAIMS_RUBRIC, version: RESEARCH_PLANNER_CLAIMS_RUBRIC_VERSION } =
@@ -596,6 +617,19 @@ export function researchPlannerBundle(source: ResearchPlannerSource, today: stri
   };
 }
 
+const plannerCoverageSchema = {
+  anyOf: [
+    ...(["historical_route", "regional_product", "principal_community"] as const).map((kind) => {
+      const fields = kind === "principal_community" ? ["target", "why", "exposure", "route", "duration", "outcome"]
+        : ["target"];
+      return { type: "object", properties: { kind: { type: "string", enum: [kind] },
+        ...Object.fromEntries(fields.map((field) => [field, { type: "string" }])) },
+        required: ["kind", ...fields], additionalProperties: false };
+    }),
+    { type: "null" },
+  ],
+};
+
 /** Structured outputs: the API returns JSON in exactly this shape. */
 export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
   type: "object",
@@ -621,7 +655,9 @@ export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
       discovery: { type: "boolean", description: "true only for the open discovery search of an open request for " +
         "ways to address a health problem or goal: a study search seeded only by the condition, its stage and the " +
         "outcomes that matter, never by an option's name; false otherwise." },
-    }, required: ["task", "kind", "could_change", "person_asked", "sources", "discovery"], additionalProperties: false } },
+      coverage: plannerCoverageSchema,
+    }, required: ["task", "kind", "could_change", "person_asked", "sources", "discovery", "coverage"],
+      additionalProperties: false } },
     // AskRigor#527: the open discovery search's searches, empty unless a task is marked discovery.
     discovery_searches: { type: "array", items: { type: "object", properties: {
       source: { type: "string", enum: [...DISCOVERY_SEARCH_SOURCES] },
@@ -954,6 +990,7 @@ export const researchPlannerReplySchema = z.object({
     sources: z.number().optional(),
     // A reply without it marks no discovery search (AskRigor#527).
     discovery: z.boolean().optional(),
+    coverage: z.unknown().optional(),
     // Owner answer 413a: read only for an account whose claims are accounted for.
     claims: z.unknown().optional(),
   })),
@@ -1045,7 +1082,11 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
     if (communityAt === undefined && entry.discovery === true && COMMUNITY_TASK_KINDS.has(entry.kind)) {
       communityAt = tasks.length;
     }
+    const coverage = researchCoverageTaskSchema.safeParse(entry.coverage);
+    const scope = coverage.success && Object.values(coverage.data).every((value) => plainLine(value, key, 180) === value)
+      ? coverage.data : undefined;
     tasks.push({ task, kind: entry.kind, could_change: entry.could_change,
+      ...(scope === undefined ? {} : { coverage: scope }),
       // A mark the call could not have made: without the person's own words nothing was asked of it (Codex's review).
       ...(entry.person_asked === true && personWords ? { person_asked: true as const } : {}),
       ...(sources === 1 ? {} : { sources }),
