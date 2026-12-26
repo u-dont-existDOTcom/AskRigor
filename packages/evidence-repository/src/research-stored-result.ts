@@ -67,7 +67,7 @@ for (const [tool, directions] of Object.entries(researchStorageInventory)) {
 }
 for (const [tool, decisions] of Object.entries(actionInputDecisions)) fieldDecisions.set(tool + ":input", new Map(Object.entries(decisions)));
 
-const isProtected = (decision: StorageDecision) => decision !== "keep" && decision !== "omit_result" && decision !== "structured_json";
+const isProtected = (decision: StorageDecision) => decision !== "keep" && decision !== "omit_result" && decision !== "structured_json" && decision !== "server_text";
 const protectedContainers = new Map([...fieldDecisions].map(([tool, paths]) => [tool, new Set(
   [...paths].filter(([, decision]) => isProtected(decision)).flatMap(([path]) => {
     const parts = path.split(".");
@@ -109,7 +109,7 @@ function inputMarker(value: unknown): value is InputMarker {
       typeof item.kind === "string" && /^[a-z_]+$/u.test(item.kind) && ["incomplete_or_invalid", "fingerprint_key_unavailable"].includes(String(item.reason)));
 }
 
-function isYoutubeAddress(value: unknown): value is string {
+function isYoutubeAddress(value: unknown): boolean {
   if (typeof value !== "string") return false;
   try {
     const url = new URL(value);
@@ -168,7 +168,7 @@ function receiptMembers(kind: string, payload: string, fingerprint: ResearchInpu
         if (id) noteMark("video_id", id, fingerprint, note);
       } else if (kind === "plain_answer" && key === "source_first_id") {
         mixedSource(value, fingerprint, note);
-      } else if (["video", "videos", "read", "screened", "unres", "rej"].includes(key) && /^[A-Za-z0-9_-]{11}$/u.test(value)) {
+      } else if (["video", "videos", "read", "screened", "unres", "rej", "alt", "exact", "variant_unresolved", "mixed_variants"].includes(key) && /^[A-Za-z0-9_-]{11}$/u.test(value)) {
         noteMark("video_id", value, fingerprint, note);
       } else if (key === "ch" && /^UC[A-Za-z0-9_-]{22}$/u.test(value)) {
         noteMark("channel_id", value, fingerprint, note);
@@ -204,6 +204,15 @@ function receipt(value: unknown, fingerprint?: ResearchInputFingerprint, note?: 
       const payload = fields(JSON.parse(body.toString("utf8")));
       if (typeof payload.tool !== "string" || body.toString("base64url") !== parts[1] || !/^[A-Za-z0-9_-]{43}$/u.test(parts.at(-1)!)) throw new Error();
       if (geminiReceiptStorageDecisions[payload.tool] === "keep") return value;
+      if (Array.isArray(payload.sources)) for (const source of payload.sources) {
+        const ids = fields(source).ids;
+        if (Array.isArray(ids)) for (const id of ids) {
+          if (typeof id === "string" && id.startsWith("youtube:") && /^[A-Za-z0-9_-]{11}$/u.test(id.slice(8))) {
+            const safe = noteMark("video_id", id.slice(8), fingerprint, note);
+            note?.(id, safe, "video_id");
+          }
+        }
+      }
       return noteMark("youtube_receipt", value, fingerprint, note);
     } catch { const omitted = mark("youtube_receipt", null, fingerprint); note?.(value, omitted, "youtube_receipt"); return omitted; }
   }
@@ -396,9 +405,12 @@ export function storedResearchResult(tool: string, result: unknown, errorCode?: 
   let projected = original.structuredContent === undefined ? visit(result) :
     changedObject(result, (key, child) => key === "structuredContent" ? visit(child) : visit(child, [key]));
   let safe = fields(projected);
-  function rewriteText(value: unknown, field?: string): unknown {
-    if (typeof value === "string") return field && serverTextFields.has(field) ? replaceServerText(value, replacements, authored) : value;
-    return changedObject(value, (key, child) => rewriteText(child, Array.isArray(value) ? field : key));
+  function rewriteText(value: unknown, path: string[] = []): unknown {
+    const decision = paths?.get(path.join("."));
+    const field = path.filter(part => part !== "*").at(-1);
+    if (typeof value === "string") return decision === "server_text" ||
+      (decision === undefined && field && serverTextFields.has(field)) ? replaceServerText(value, replacements, authored) : value;
+    return changedObject(value, (key, child) => rewriteText(child, [...path, Array.isArray(value) ? "*" : key]));
   }
   if (serverTextTools.has(tool) && replacements.size) {
     projected = original.structuredContent === undefined ? rewriteText(projected) :
