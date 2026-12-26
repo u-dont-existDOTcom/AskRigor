@@ -1481,7 +1481,8 @@ describe("evidence explorer switch and text fallback", () => {
       proposed_tests: [{ quote: proposed, blinded: false }]
     }));
     expect(["ready", "ready_with_limits"]).toContain(selfTestResult.structuredContent?.status);
-    expect(selfTestResult.structuredContent?.caveats).toContain(caveat);
+    // Unblinded-test wording is a limit, not one of the as-written caveats.
+    expect(selfTestResult.structuredContent?.limits).toContain(caveat);
     expect(JSON.stringify(selfTestResult.structuredContent?.ai_guidance ?? [])).not.toContain(caveat);
     expect(["ready", "ready_with_limits"]).toContain(passing.structuredContent?.status);
     expect(passing.structuredContent?.repair_plan).toBeUndefined();

@@ -3504,7 +3504,8 @@ async function planResearchAction(
   const resultWithHeld = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
     held?: AskRigorHolds, includeClassification = classificationRequest): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied");
+      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied",
+      core !== undefined && !core.relevantInstructions && !chatGpt);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {

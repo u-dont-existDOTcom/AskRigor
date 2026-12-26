@@ -2405,7 +2405,10 @@ export const NAMED_ANSWER_STEERS = "What they answer to the question you named d
  */
 export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<number>, numbered = false,
   researchTarget?: string, youDecide?: YouDecideLaterInputs, problems: readonly string[] = [],
-  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
+  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false, compactCoreDelivery = false): string {
+  // Only a result carrying the exact full core uses shorter equivalents of these
+  // delivery-only directions. Keep the text and all canonical fields unchanged.
+  const deliver = (original: string, compact: string) => guidancePart(original, compactCoreDelivery ? compact : undefined);
   const stop = allocationNotUsedStop(result);
   const first = [...(stop === undefined ? [] : [stop]),
     ...(result.person_steered_problem === undefined ? [] : [result.person_steered_problem]),
@@ -2540,14 +2543,19 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)])]
         : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)])]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
-      guidancePart(WORDS_ARE_NOT_SIZES),
-      guidancePart("Leads between people's reports and studies are part of the research when the question has both: when the " +
+      deliver(WORDS_ARE_NOT_SIZES, "Significant, rich, high, substantial or strong in any language is not a size. Identify the sense (statistical significance, large amount or only detection), find the number and compare with what the question needs, such as a usual dose's amount. No number? Say so beside the claim; don't let the word decide the conclusion. Write significant only with its sense and number."),
+      deliver("Leads between people's reports and studies are part of the research when the question has both: when the " +
         "screen found something in people's reports that studies could check, or a study finding that people's " +
         "reports could check, and no task covers it, add that task (loop people_to_studies or studies_to_people), " +
-        "and declare each lead in finalize_research's later_inputs.community_leads."),
+        "and declare each lead in finalize_research's later_inputs.community_leads.",
+        "When both people's reports and studies matter, add any uncovered task to check a lead found in either with the other (loop people_to_studies or studies_to_people). Declare each lead in finalize_research's later_inputs.community_leads."),
       // AskRigor#527: a recommended open discovery task, with the plan's own searches.
       ...(discoveryGoAhead(result) === undefined ? [] : [discoveryGoAhead(result)!]),
-      guidancePart(adjustmentGuidance(result.adjustment_detail)),
+      deliver(adjustmentGuidance(result.adjustment_detail),
+        "For each key observational study's main model, classify adjusted variables: shared cause, causal-path step, something both affect, effect modifier or precision only; check for missing obvious shared causes. " +
+        (result.adjustment_detail === "all"
+          ? "List every adjusted variable and likely role; flag doubtful roles and what they could change."
+          : "Report only doubtful or disputed adjustments (e.g. causal-path steps, something both affect, missing obvious shared causes), what they could change, and offer deeper reading; omit the rest unless asked.")),
     ]),
   ].join(" ")].join("\n");
 }
