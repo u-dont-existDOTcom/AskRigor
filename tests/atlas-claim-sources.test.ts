@@ -140,7 +140,8 @@ describe("W60 exact source note, without changing a verdict", () => {
     for(const [i,linkText] of linkTexts.entries()) {
       expect(page).toContain(`href="https://example.test/checked-${i+1}" rel="nofollow noopener noreferrer">${linkText}</a>`);
     }
-    const visible=page.match(/<span class="person-note">Checked against .*?<\/span>/u)?.[0]?.replace(/<[^>]+>/gu,"");
+    const note=page.match(/<span class="person-note">Checked against .*?<\/span>/u)?.[0]??"";
+    const visible=[...note.matchAll(/>([^<]*)/gu)].map((part)=>part[1]).join("");
     expect(visible).toBe(expected.replaceAll("'","&#39;"));
   });
   it("uses the surrounding curly apostrophes on the privacy and dispute pages only",()=>{
