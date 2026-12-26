@@ -163,7 +163,7 @@ describe("AskRigor public site", () => {
     }
     expect(setup).toContain("describes business plans; access may vary by account.");
     expect(await pageHtml("site/roadmap/index.html")).toContain("Free ChatGPT can add it now.");
-    expect(await pageHtml("docs/design-decisions/site.md")).toContain("**Correction, 26 Dec 2026:** The earlier free ChatGPT access claim was wrong.");
+    expect(await pageHtml("docs/design-decisions/site.md")).toContain("*Correction, 26 Dec 2026:* The earlier free ChatGPT access claim was wrong.");
     for (const path of ["site/add/index.html", "site/compare/free-chatgpt/index.html", "site/roadmap/index.html", "README.md"]) {
       const html = await pageHtml(path);
       for (const obsolete of [
