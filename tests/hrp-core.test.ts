@@ -1,4 +1,5 @@
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
+import * as delivery from "../apps/research-mcp/src/tool-result.js";
 // Owner answer 412a (24 November 2026): registering the plain answer hands over HRP's core, the bytes load_protocol serves
 // for section "core", once, and names the further sections. Behind ASKRIGOR_HRP_CORE (off by default). Invented question
 // and answer; the protocol text is the repository's own.
@@ -705,16 +706,47 @@ describe("the core with plan_research, when the registration has no room for it"
     // Sign the registration's core=plan state as a fixture. The existing registration tests exercise its issuance.
     // Neither this registration state nor the menu uses an artificially narrowed client window.
     const baseline = await plannedBy("on", { lane: "research" }, { relevantInstructions });
-    const receipt = issueResearchReceipt("plain_answer", {
-      acct: plainAnswerAccountBinding(SECRET, baseline.access.accountKeyForSubject("auth0|dev")),
-      target: researchTargetDigest(LONG.researchTarget), core: "plan", t: relevantInstructions ? (chatGpt ? 1 : 2) : (chatGpt ? 3 : 4),
-    }, { secret: SECRET });
-    const researchMenu: ResearchMenuInput = { research_target: LONG.researchTarget, plain_answer_receipt: receipt,
-      steering_choice: "none", steering_could_help: false,
-      tasks: [{ task: "Find trials of the rinse", kind: "full_text", could_change: "conclusion", sources: 1 }] };
-    const later = { researchMenu };
-    const without = await baseline.planned(later, chatGpt);
-    expect(without.isError).not.toBe(true);
+    const signedMenu = (target: string): ResearchMenuInput => {
+      const receipt = issueResearchReceipt("plain_answer", {
+        acct: plainAnswerAccountBinding(SECRET, baseline.access.accountKeyForSubject("auth0|dev")),
+        target: researchTargetDigest(target), core: "plan", t: relevantInstructions ? (chatGpt ? 1 : 2) : (chatGpt ? 3 : 4),
+      }, { secret: SECRET });
+      return { research_target: target, plain_answer_receipt: receipt,
+        steering_choice: "none", steering_could_help: false,
+        tasks: [{ task: "Find trials of the rinse", kind: "full_text", could_change: "conclusion", sources: 1 }] };
+    };
+    let researchMenu = signedMenu(LONG.researchTarget);
+    let later = { researchMenu };
+    // W140's delivery-only directions are part of the real client window. Do not
+    // cut core bytes, omit a direction, or increase the limit to force "here".
+    const trace = vi.spyOn(delivery, "resultForClient");
+    let without: Result;
+    try {
+      without = await baseline.planned(later, chatGpt);
+      expect(without.isError).not.toBe(true);
+      if (!relevantInstructions && !chatGpt && planData(without).hrp_core_status === "load_it") {
+        const candidates = trace.mock.results.flatMap(r => r.type === "return" &&
+          (r.value as Result).structuredContent?.hrp_core_status === "here" ? [r.value as Result] : []);
+        expect(candidates.length).toBeGreaterThan(0);
+        for (const candidate of candidates) {
+          const canonical = JSON.stringify(withoutGuidanceField(candidate.structuredContent!)).length;
+          const delivered = sizeOf(candidate, false);
+          console.info("W142_FULL_CORE_BOUNDARY", JSON.stringify({ canonical, delivered, limit: HRP_CORE_RESULT_LIMITS.structuredCharacters }));
+          expect(canonical).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
+          expect(delivered).toBeGreaterThan(HRP_CORE_RESULT_LIMITS.structuredCharacters);
+        }
+        expect(planData(without).hrp_core).toBeUndefined();
+        expect(planData(without).next_step).toContain(hrpCoreElsewhere("load_it", false, relevantInstructions));
+        // A target 1,000 characters shorter still exercises the same real 49,000
+        // window: core alone must fit, and adding the classification must not.
+        researchMenu = signedMenu(LONG.researchTarget.slice(0, 3_800).trim());
+        later = { researchMenu };
+        without = await baseline.planned(later, chatGpt);
+        expect(without.isError).not.toBe(true);
+      }
+    } finally {
+      trace.mockRestore();
+    }
     expect(planData(without).hrp_core_status).toBe("here");
     expect(planData(without).hrp_core).toEqual(hrpCoreStructured(core));
 

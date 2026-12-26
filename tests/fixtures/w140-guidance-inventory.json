@@ -43,5 +43,6 @@
   "No lookup receipt was issued": "Status of the structured research_receipt when absent.",
   "AskRigor research access is active in paid private mode": "Rendering of access.status and access.mode.",
   "\"full text read, methods audited by AskRigor\"": "Exact fixture reading-depth quote, represented by source_reading reading and quote; not an extra direction.",
-  "Atlas lookup: partial; # matching findings and # open research trails": "Rendering of the structured status and the lengths of findings and open_trails."
+  "Atlas lookup: partial; # matching findings and # open research trails": "Rendering of the structured status and the lengths of findings and open_trails.",
+  "# next step(s), # limit(s) to state; # study funding limit(s) for the panel; # receipt(s) verified": "Counts of the structured next_steps, limits, funding limits and receipts_verified, not new instructions."
 }
