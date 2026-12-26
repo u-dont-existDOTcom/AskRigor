@@ -21,7 +21,7 @@ const input = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial", funding: "no_stake_found" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: [`[Trial](https://doi.org/${DOI}) (${AUDITED}) compared two routines.`, communitySkipCaveat(REASON)]
@@ -44,11 +44,11 @@ describe("guidance on a check that does not fit the question", () => {
       "work only it asks for. In the draft you check, say in one plain sentence without internal names what " +
       "did not fit and what you did instead, and offer one report as Universal corrections_and_calibration " +
       "says: shown first, the question described only by its field, sent only after a yes, each once per " +
-      "fault in a conversation. If the check stops, offer only its report. The six checks that can stop an " +
+      "fault in a conversation. If the check stops, offer only its report. The seven checks that can stop an " +
       "answer still apply."
     );
     expect(createHash("sha256").update(CHECK_FIT_GUIDANCE).digest("hex"))
-      .toBe("57c3c061e8b6ea1241ac886379acb2f461747939ff03a7c36c06e3b95466c1c6");
+      .toBe("6051c905d1a4c5a83a122c7195d57f9168ca4abdf28f9416e97e134492de1bc8");
   });
 
   it("pins the new ending and the complete first-pass instruction", () => {
@@ -58,8 +58,13 @@ describe("guidance on a check that does not fit the question", () => {
     expect(FIRST_PASS_GUIDANCE.endsWith(ending)).toBe(true);
     expect(createHash("sha256").update(ending).digest("hex"))
       .toBe("b0d6e7adae7a29ad5efc799edc4460c5bbcb506f8dc4f09854304105c5a37485");
-    expect(createHash("sha256").update(FIRST_PASS_GUIDANCE).digest("hex"))
+    // Funding adds the seventh blocking check; no other wording in the approved first-pass line changes.
+    expect(FIRST_PASS_GUIDANCE).toContain("a pass covers the seven checks");
+    expect(createHash("sha256").update(FIRST_PASS_GUIDANCE.replace("a pass covers the seven checks",
+      "a pass covers the six checks")).digest("hex"))
       .toBe("6b92534b5a08be256ff0b80e396ec7e0d95df00794ac595fcae0bff1efaeb463");
+    expect(createHash("sha256").update(FIRST_PASS_GUIDANCE).digest("hex"))
+      .toBe("4a3f84fce6e1b4aa4a16723dec09a39b7b56365067bde045373d81a067005825");
   });
 
   it.each(["/mcp", "/mcp/claude"] as const)("places the guidance beside the closing questions on %s and omits both on a repeat pass", async (mcpSurface) => {

@@ -12,6 +12,8 @@ import {
 } from "./helpers/undo-read-depth.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
+import { withoutIndentation } from "./helpers/core-layout.js";
+
 // Independent of the recorded edit fixtures: owner question 109's approved wording, word for word.
 const APPROVED = {
   "rules": [
@@ -331,7 +333,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
     const { text, sections } = await loadProtocolSectionSnapshot("hrp");
     const body = element(section(text, containingSection), "Rule", "name", name);
     expect(plain(body)).toBe(approved);
-    expect(`  <Rule name="${name}" priority="Critical">${body}</Rule>`).toBe(ruleXml(name, approved));
+    expect(`<Rule name="${name}" priority="Critical">${body}</Rule>`).toBe(withoutIndentation(ruleXml(name, approved)));
     const matches = protocolNamedElements(text, name);
     expect(matches).toHaveLength(1);
     expect(matches[0]).toMatchObject({ tag: "Rule", section: containingSection });
@@ -486,7 +488,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
       const core = protocolSections("hrp", text).filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core, scope_bytes: Buffer.byteLength(core, "utf8") });
-      for (const [name, , body] of RULES) expect(core).toContain(ruleXml(name, body).trimStart());
+      for (const [name, , body] of RULES) expect(core).toContain(withoutIndentation(ruleXml(name, body)));
       for (const [name] of Q123_MOVES) expect(core).toContain(ruleLines(text, name).trimStart());
     } finally {
       await client.close();

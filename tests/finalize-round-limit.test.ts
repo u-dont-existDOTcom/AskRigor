@@ -50,7 +50,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the round limit." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth). Try it.\n\n" +
@@ -83,13 +83,28 @@ describe("approved full research after a limited passing check", () => {
     ...fixture({
       receipts,
       community_evidence: "researched",
-      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only", funding: "lesser_tie" }],
       ...overrides,
     }),
     later_inputs: { full_research_pending: work }
   });
   const fullCheck = (call: unknown, owner = account) => finalizeResearch(call, {
     secret: SECRET, now: at(0), plainAnswer: { note: false, account: owner }
+  });
+
+  it("W62a full-research authorization survives an earlier reading of the named video only", () => {
+    const named = "fixture-vid";
+    const registrationWithVideo = receipt("plain_answer", {
+      acct: account, target: researchTargetDigest(target), claims: ["c".repeat(16)], t: 100, fr: "1", vids: [named],
+    });
+    const reading = (video: string) => receipt("youtube_video_metadata", { video, t: 50 });
+    const pending = [{ kind: "key_study", index: 0 }, { kind: "forum_page", index: 3 }];
+    const withVideo = (video: string) => fullCheck({
+      ...input([reading(video), registrationWithVideo, paper, forum]),
+      later_inputs: { full_research_pending: pending },
+    });
+    expect(withVideo(named).full_research_next?.work).toEqual(pending);
+    expect(withVideo("other-video").full_research_next).toBeUndefined();
   });
 
   it("uses exact authorization from the latest request without guessing the language", () => {
@@ -124,6 +139,7 @@ describe("approved full research after a limited passing check", () => {
     expect(first.status).toBe("ready_with_limits");
     expect(first.next_steps).toEqual([]);
     expect(first.full_research_next?.work).toEqual(work);
+    expect(first.full_research_next?.next_step).toContain("seven rules");
     expect(first.full_research_next?.next_step).toContain("without another check");
     expect(first.finalization_receipt).toBeUndefined();
 

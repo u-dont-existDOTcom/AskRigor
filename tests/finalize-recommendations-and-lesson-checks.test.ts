@@ -2,7 +2,7 @@
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import {
-  CORRECTION_REPORT_OFFER, finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
+  CORRECTION_REPORT_OFFER, finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat, withCommunitySkip } from "./helpers/community-skip.js";
@@ -35,8 +35,8 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates declaration checks." },
   key_sources: [
-    { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
-    { id: RAT, status: "validated", read_depth: "full_text_audited", answer_marker: "Rat study" }
+    { id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+    { id: RAT, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Rat study" }
   ],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: LINKS, ...overrides
@@ -191,7 +191,7 @@ describe("finalize_research mechanism_claims: species and tissue (owner question
 
   it("needs whom the evidence came from", () => {
     const { evidence_in: _whom, ...unstated } = mechanism;
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), mechanism_claims: [unstated] }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), mechanism_claims: [unstated] }).success).toBe(false);
   });
 });
 

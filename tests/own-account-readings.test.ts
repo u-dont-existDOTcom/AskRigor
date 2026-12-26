@@ -40,7 +40,7 @@ const input = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial", funding: "no_stake_found" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: draft(STUDY),
@@ -757,8 +757,8 @@ describe("round 2 bare addresses", () => {
       ...(key ? ["Other study (" + AUDITED + ")."] : [])),
       later_inputs: withEntries(...entries, ...(key ? [{ source: publisherDOI, reading: "full_text_audited", quote: AUDITED }] : [])),
       ...(key ? { key_sources: [
-        { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: publisherDOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Other study" }
+        { id: DOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: publisherDOI, status: "validated", funding: "lesser_tie", read_depth: "full_text_audited", answer_marker: "Other study" }
       ] } : {})
     });
   };

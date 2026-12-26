@@ -21,6 +21,7 @@ import type {
   AtlasPageSourceScheme,
   AtlasGlanceRow,
   AtlasPersonReading,
+  AtlasClaimSourceRecord,
   AtlasPersonRemoval,
   AtlasPublicationRoute,
   AtlasPublishedFinding,
@@ -159,6 +160,7 @@ export interface ShownFinding {
   status: ShownStatus;
   topic: { key: string; label: string } | null;
   claim: string;
+  fundingFlag?: NonNullable<AtlasPublishedFinding["funding_flag"]>;
   certainty: AtlasCertainty | null;
   appliesTo: string | null;
   kind: AtlasFindingKind | null;
@@ -503,6 +505,7 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
     status: { kind: "unreviewed" },
     topic: published.topic === null ? null : { key: published.topic.key, label: published.topic.label },
     claim: published.claim,
+    ...(published.funding_flag === undefined ? {} : { fundingFlag: published.funding_flag }),
     certainty: published.certainty,
     appliesTo: published.applies_to,
     kind: published.kind,
@@ -675,6 +678,11 @@ function fromCanonical(
     },
     topic: finding.topic,
     claim: content.wording,
+    // The original card's flag applies only while this exact claim and evidence are still shown.
+    ...(publication.published?.funding_flag !== undefined && publication.published.claim === content.wording &&
+      publication.published.sources.length === sources.length &&
+      publication.published.sources.every((source) => canonicalSourceOnly(source, sources) !== null)
+      ? { fundingFlag: publication.published.funding_flag } : {}),
     certainty: content.certainty,
     appliesTo: content.appliesTo,
     kind: content.kind ?? null,
@@ -890,6 +898,7 @@ export async function markedGlanceRows(reads: AtlasPageReads, rows: readonly Atl
 export async function markedFindings(reads: AtlasPageReads, shown: readonly ShownFinding[],
   options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & {
     now?: Date;
+    inspectClaimSources?: boolean;
     onWaitingForReading?: (publicationNumber: string) => void;
     originalTopics?: ReadonlyMap<string, ShownFinding["topic"]>;
     callerTopics?: ReadonlyMap<string, NonNullable<ShownFinding["topic"]>>;
@@ -907,10 +916,12 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
   const numbers = unique(shown.map(({ publicationNumber }) => publicationNumber));
   const readings = new Map<string, AtlasPersonReading>();
   const removals: AtlasPersonRemoval[] = [];
+  const claimSources: AtlasClaimSourceRecord[] = [];
   for (let start = 0; start < numbers.length; start += READ_CHUNK) {
     const chunk = numbers.slice(start, start + READ_CHUNK);
     for (const reading of await person.readReadings(chunk)) readings.set(reading.publicationNumber, reading);
     removals.push(...await person.readRemovals(chunk));
+    claimSources.push(...await person.readClaimSources?.(chunk) ?? []);
   }
   // A sentence that repeats one taken off elsewhere stays off while that one is off.
   const repeats = [...readings.values()].flatMap(({ sentences }) => sentences.flatMap(({ repeats: removal }) =>
@@ -938,7 +949,7 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
     ? await person.listRemovedNames() : [];
   return topics.flatMap(({ finding, original, callerTopic, callerSentences }) => {
     const reading = readings.get(finding.publicationNumber);
-    const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, ...rest };
+    const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, claimSources, ...rest };
     const marked = applyPersonClaims(finding, context);
     // A display-topic change stays behind the privacy reading. Until that reading arrives, retain the
     // original view only if the stored reading still attests to that exact view and its removal context.
@@ -1588,7 +1599,7 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
  * A finding page; undefined when the publication does not show. With participation, its votes and comments are read in
  * the same snapshot, with the signed-in viewer's own when a participant key is given.
  */
-type AtlasFindingLoadOptions = { participation?: { participantKey: string | null; before?: number }; now?: Date };
+type AtlasFindingLoadOptions = { inspectClaimSources?: boolean; participation?: { participantKey: string | null; before?: number }; now?: Date };
 
 export async function loadAtlasFinding(
   source: AtlasPageSource,
@@ -1620,6 +1631,7 @@ export async function loadAtlasFindingPage(
         await reads.awaitingFirstAcceptance?.(publicationNumber) === true ? { pending: true } : {};
     }
     const [shown] = await markedFindings(reads, [unmarked], {
+      ...(options.inspectClaimSources === true ? { inspectClaimSources:true } : {}),
       ...(options.now === undefined ? {} : { now: options.now }),
       ...displayTopicsOf([publication], findings),
     });

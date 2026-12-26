@@ -20,7 +20,7 @@ const call = (balance: unknown, audit = true) => withCommunitySkip({
   research_depth: "deep", treatment_choice: "not_compared", community_evidence: "not_relevant",
   not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: "Synthetic fixture isolates the comparison.", safety_question: false, safety_claims: [],
-  key_sources: [{ id: doi, status: "validated", read_depth: "full_text_audited", answer_marker: "report" }],
+  key_sources: [{ id: doi, status: "validated", read_depth: "full_text_audited", answer_marker: "report", funding: "no_stake_found" }],
   later_inputs: { ...(balance === undefined ? {} : { balance }),
     source_reading: [{ source: doi, reading: "full_text_audited", quote: "report" }] },
 });

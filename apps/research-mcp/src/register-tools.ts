@@ -1,5 +1,6 @@
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
+import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -441,7 +442,7 @@ import {
   issueResearchReceipt,
   pageKey,
   plainAnswerAccountBinding,
-  receiptText,
+  receiptText, receiptIssueOrder,
   researchMapAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -2739,12 +2740,18 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
-              ? { target, issuedAt: verified.issued_at,
+              ? { target, issuedAt: verified.issued_at, issueOrder: receiptIssueOrder(verified),
+                ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
+                  { originalOrder: Number(verified.claims.original_order) } : {}),
+                ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -3362,6 +3369,7 @@ function defineResearchOperations(
       const checkCurrentCore = coreChecked && await lightLookUp !== true;
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
+        fundingText: (options.sourceLineTexts ?? AskRigorSourceLineTexts).fullText,
         secret,
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
@@ -3897,10 +3905,16 @@ function defineResearchOperations(
           : note);
         if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
-      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
+      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
+      const fundingLimits = result.limits.filter(isFundingLimit);
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
-          `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
+          (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
+          `${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
+          (fundingLimits.length === 0 ? "" :
+            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -3922,7 +3936,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
@@ -4548,6 +4562,7 @@ function literatureSearchReceipt(
   return researchReceipt("literature_search", {
     src: source,
     q: discoveryQueryDigest([query]),
+    ...(source === "ctgov" ? { qe: trialRegistryQueryDigest(query) } : {}),
     ret: result.pagination.returned,
     ids,
     // The owner, 6 Nov 2026: each Europe PMC record's identifiers, by their places in ids, so the final check counts the

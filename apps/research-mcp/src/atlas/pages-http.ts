@@ -1502,27 +1502,34 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return;
     }
     let result = await store.submitDispute(parsed.input);
-    // Codex's second review of B: an automatic removal stands only if the finding did not change while it was judged.
-    // The page is read again after it; a change to its texts or evidence puts the sentence back and hands the dispute
-    // to the main session (the transaction itself held the reading's row against a new reading).
-    if (result.outcome === "taken_off" && !result.duplicate && result.disputeNumber !== null) {
-      // Recorded as unchecked in the same transaction: if this check never runs, the reconciliation pass makes it.
-      const after = await loadAtlasFinding(source, publicationNumber);
-      const unchanged = after?.finding.personClaims?.contentDigest === model.finding.personClaims.contentDigest;
-      await store.decide({ publicationNumber, sentenceKey: parsed.input.sentenceKey,
-        action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
-        disputeNumber: result.disputeNumber, resolution: unchanged ? "checked again: unchanged"
-          : "the finding changed while the dispute was judged", at: new Date().toISOString() });
-      if (!unchanged) result = { ...result, outcome: "queued" };
-    }
-    if (result.outcome === "taken_off" || result.outcome === "marked_disputed") {
-      cache.clear();
-      searchIndex.clear();
+    try {
+      // Codex's second review of B: an automatic removal stands only if the finding did not change while it was judged.
+      // The page is read again after it; a change to its texts or evidence puts the sentence back and hands the dispute
+      // to the main session (the transaction itself held the reading's row against a new reading).
+      if (result.outcome === "taken_off" && !result.duplicate && result.disputeNumber !== null) {
+        // Recorded as unchecked in the same transaction: if this check never runs, the reconciliation pass makes it.
+        const after = await loadAtlasFinding(source, publicationNumber);
+        const unchanged = after?.finding.personClaims?.contentDigest === model.finding.personClaims.contentDigest;
+        await store.decide({ publicationNumber, sentenceKey: parsed.input.sentenceKey,
+          action: unchanged ? "confirm" : "requeue", sentence: null, foldedNames: [], contextKeys: [],
+          disputeNumber: result.disputeNumber, resolution: unchanged ? "checked again: unchanged"
+            : "the finding changed while the dispute was judged", at: new Date().toISOString() });
+        if (!unchanged) result = { ...result, outcome: "queued" };
+      }
+    } finally {
+      // Every newly stored dispute can end a claim-source record, even when it waits for review.
+      // A repeated form or a rate-limited report changes nothing.
+      if (!result.duplicate && result.disputeNumber !== null) {
+        cache.clear();
+        searchIndex.clear();
+      }
     }
     // The same form sent twice is one dispute: the second changes nothing, whatever it names.
     const reply = result.duplicate ? { status: 200, title: "Already received",
       text: "AskRigor already has this report, so nothing more was changed. To report another sentence, open the form again." }
-      : personDisputeReply(result.outcome, parsed.input.legal, parsed.input.kind === "missed");
+      : personDisputeReply(result.outcome, parsed.input.legal, parsed.input.kind === "missed",
+        model.finding.personClaims.sentences.some(sentence => sentence.key === parsed.input.sentenceKey &&
+          sentence.label === "organization" && sentence.checkedByReviewers === true));
     await requestMessage(request, response, reply.status, reply.title, reply.text, back, [], "Back to the finding");
   };
 

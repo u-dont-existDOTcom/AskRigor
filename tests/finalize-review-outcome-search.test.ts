@@ -8,7 +8,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
-  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -59,7 +59,7 @@ function packageFor(overrides: Partial<Corpus> = {}): FinalizeResearchInput {
     research_target: TARGET, research_depth: "deep", treatment_choice: "not_compared", community_evidence: "researched",
     commercial_review_applicability: { status: "required", products: [PRODUCT] },
     intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient study intervention." },
-    shopping: { status: "not_requested" }, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/liver", status: "validated" }],
+    shopping: { status: "not_requested" }, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/liver", status: "validated", funding: "lesser_tie" as const }],
     principal_communities: [reviews, forum].map(({ community: name, platform }) => ({ name, platform })),
     community_searches: [reviews, forum], absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Study](https://doi.org/10.1000/liver)\n\n" + [reviews, forum]
@@ -247,7 +247,7 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
 describe("review outcome-search input contract", () => {
   it("accepts the query and direction bounds and multilingual review text", () => {
     for (const queries of [["é"], Array.from({ length: 12 }, () => "字".repeat(200))]) {
-      expect(finalizeResearchInputSchema.safeParse(packageFor({ outcome_search: {
+      expect(finalizeResearchRuntimeInputSchema().safeParse(packageFor({ outcome_search: {
         queries, directions: ["benefit", "no_effect", "worse", "adverse", "stopped"]
       } })).success).toBe(true);
     }
@@ -262,11 +262,11 @@ describe("review outcome-search input contract", () => {
     { queries: ["fibrosis"], directions: ["benefit", "no_effect", "worse", "adverse", "stopped", "benefit"] },
     { queries: ["fibrosis"], directions: ["unknown"] }
   ])("rejects invalid query or direction declarations (%j)", (outcome_search) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...packageFor(), community_searches: [{
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...packageFor(), community_searches: [{
       ...packageFor().community_searches![0], review_corpora: [{ ...packageFor().community_searches![0]!.review_corpora![0], outcome_search }]
     }] }).success).toBe(false);
   });
   it.each([-1, 1.5])("rejects invalid star-rating count %s", (ratings_shown) => {
-    expect(finalizeResearchInputSchema.safeParse(packageFor({ ratings_shown })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(packageFor({ ratings_shown })).success).toBe(false);
   });
 });

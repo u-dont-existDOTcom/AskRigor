@@ -4,6 +4,7 @@ import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helper
 import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -58,7 +59,7 @@ const {
 } = await import("../apps/research-mcp/src/index.js");
 const { createResearchContributionReviewHandler } = await import("../apps/research-mcp/src/research-contribution-review-tool.js");
 const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
-const { communitySkipCaveat, finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
+const { communitySkipCaveat, finalizeResearchRuntimeInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
 const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
 const { withSourceReading } = await import("./helpers/source-reading.js");
 const { STUDY_MAP_AT_AUDIT, STUDY_MAP_AT_AUDIT_GEMINI } = await import("../apps/research-mcp/src/study-map.js");
@@ -691,8 +692,12 @@ describe("the server sends a free contributor's validated analyses when the fina
       expect(validated.structuredContent?.audit_receipt).not.toHaveProperty("review_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("analysis_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("review_decision_map");
-      expect(JSON.stringify(validated.content)).not.toContain("omit99");
-      expect(JSON.stringify(validated.content)).not.toContain("diag29");
+      const signed = verifyResearchReceipt(validated.structuredContent!.research_receipt as string, { secret: SECRET });
+      expect(signed.ok).toBe(true);
+      for (const marker of ["omit 99", "diag 29"]) {
+        expect(JSON.stringify(validated)).not.toContain(marker);
+        expect(JSON.stringify(signed)).not.toContain(marker);
+      }
       expect(Buffer.byteLength(JSON.stringify(validated), "utf8")).toBeLessThan(MCP_RESULT_MAX_BYTES);
     }
     expect(store.inserted).toHaveLength(0);
@@ -710,12 +715,14 @@ describe("the server sends a free contributor's validated analyses when the fina
         "answer that cites this study as a key source without saying how it was read.");
       // 11 Nov 2026: the audit's result gives the study map's exact shape before the first final check; the reading
       // tool's does not.
+      expect(named(acquired)).toContain(FUNDING_INPUT_GUIDANCE);
+      expect(named(validated)).toContain(FUNDING_INPUT_GUIDANCE);
       expect(named(validated)).toContain(STUDY_MAP_AT_AUDIT);
       expect(named(acquired)).not.toContain("later_inputs.study_map");
     }
 
     // The checked answer says how its study was read (the owner, 5 Nov 2026), in the shared helper's words.
-    const finalize = (receipts: string[]) => call("finalize_research", withSourceReading(finalizeResearchInputSchema.parse({
+    const finalize = (receipts: string[]) => call("finalize_research", withSourceReading(finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates staged analysis checks." },
       receipts,
@@ -727,7 +734,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: doi, status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: doi, status: "validated", funding: "lesser_tie" as const }],
       // With the sentence its no_real_world_outcome declaration requires (owner question 125).
       answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${doi})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
@@ -853,7 +860,7 @@ describe("the server sends a free contributor's validated analyses when the fina
     const tested = testRun.receipt;
     const own = ownRun.receipt;
     const request = (receipts: string[], marked: boolean) => {
-      const input = withSourceReading(finalizeResearchInputSchema.parse({
+      const input = withSourceReading(finalizeResearchRuntimeInputSchema().parse({
         lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
         full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates staged analysis checks." },
         receipts, community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
@@ -861,7 +868,7 @@ describe("the server sends a free contributor's validated analyses when the fina
         not_relevant_reason: "How the body clears a drug, with no real-world outcome.", treatment_choice: "not_compared",
         research_target: "How the body clears a drug in adults", research_depth: "deep",
         intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-        key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+        key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "no_stake_found" as const }],
         answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
           communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
         absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
@@ -905,7 +912,7 @@ describe("the server sends a free contributor's validated analyses when the fina
     const testA = await validate("A full text a test run read to the end.", "off");
     const testB = await validate("A second full text the same test run audited and left out of its check.", ["off"]);
     const ownRun = await validate("A full text the owner's own research read to the end.");
-    const request = (receipts: string[]) => withSourceReading(finalizeResearchInputSchema.parse({
+    const request = (receipts: string[]) => withSourceReading(finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates staged analysis checks." },
       receipts, community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
@@ -913,7 +920,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       not_relevant_reason: "How the body clears a drug, with no real-world outcome.", treatment_choice: "not_compared",
       research_target: "How the body clears a drug in adults", research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+      key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "no_stake_found" as const }],
       answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],

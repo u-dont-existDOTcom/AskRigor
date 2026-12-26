@@ -48,6 +48,9 @@ import {
   mcpHandshakeDiagnosticsAreEnabled,
   parseTrustedClientIpHeader,
   PRIVATE_ORCHESTRATION_CONCURRENCY_LIMIT,
+  ACCOUNT_MCP_CONCURRENCY_LIMIT,
+  ACCOUNT_RATE_LIMIT,
+  BEARER_MCP_CONCURRENCY_LIMIT,
   PRIVATE_ORCHESTRATION_RATE_LIMIT,
   privateResearchOrchestrationApiKeyFromEnv,
   privateResearchOrchestrationIsEnabled,
@@ -91,6 +94,7 @@ import { createDefaultActionRoutes } from "./lessons/runtime.js";
 import {
   addressLimitKey,
   createConcurrencyLimiter,
+  createKeyedConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp,
   type ConcurrencyLimiter,
@@ -308,6 +312,10 @@ export interface AskRigorHttpServerOptions {
   actionRoutes?: readonly ActionRoute[];
   trustedClientIpHeader?: TrustedClientIpHeader;
   rateLimiter?: TokenBucketLimiter;
+  /** Counts the MCP requests of a signed-in account; `rateLimiter` counts the others by address. */
+  accountRateLimiter?: TokenBucketLimiter;
+  /** Slots for requests that carry a bearer token; `concurrencyLimiter` holds the others. */
+  bearerConcurrencyLimiter?: ConcurrencyLimiter;
   concurrencyLimiter?: ConcurrencyLimiter;
   createMcpServer?: (profile?: McpToolCatalogProfile, signIn?: SignInState) => McpServer;
   mcpHandshakeDiagnosticsEnabled?: boolean;
@@ -462,8 +470,12 @@ export function createAskRigorHttpServer(
   const trustedClientIpHeader = options.trustedClientIpHeader ??
     parseTrustedClientIpHeader();
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(PUBLIC_RATE_LIMIT);
+  const accountRateLimiter = options.accountRateLimiter ?? createTokenBucketLimiter(ACCOUNT_RATE_LIMIT);
   const concurrencyLimiter = options.concurrencyLimiter ??
     createConcurrencyLimiter(PUBLIC_MCP_CONCURRENCY_LIMIT);
+  const bearerConcurrencyLimiter = options.bearerConcurrencyLimiter ??
+    createConcurrencyLimiter(BEARER_MCP_CONCURRENCY_LIMIT);
+  const accountConcurrencyLimiter = createKeyedConcurrencyLimiter(ACCOUNT_MCP_CONCURRENCY_LIMIT);
   const mcpHandshakeDiagnosticsEnabled =
     options.mcpHandshakeDiagnosticsEnabled ??
     mcpHandshakeDiagnosticsAreEnabled();
@@ -907,20 +919,63 @@ export function createAskRigorHttpServer(
       }
     }
 
-    if (!rateLimiter.consume(resolveClientIp(request, trustedClientIpHeader))) {
+    // A request with a bearer token is counted after its sign-in is checked: by account when the sign-in is accepted,
+    // by address when it isn't. Its slot is taken first, so checking tokens stays bounded too.
+    const carriesBearer = request.headers.authorization !== undefined;
+    const withinAddressLimit = () => rateLimiter.consume(resolveClientIp(request, trustedClientIpHeader));
+    if (!carriesBearer && !withinAddressLimit()) {
       writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
       return;
     }
 
-    const releasePermit = concurrencyLimiter.tryAcquire();
+    let releasePermit = (carriesBearer ? bearerConcurrencyLimiter : concurrencyLimiter).tryAcquire();
     if (releasePermit === undefined) {
       writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
       return;
     }
 
+    let releaseAccountPermit: (() => void) | undefined;
     try {
       const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined || recordCapture !== undefined;
       const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
+      const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
+      const checkSignIn = (): Promise<SignInState | undefined> => claudeSurface
+        ? attachOptionalOAuthIdentity(request, claudeOAuthResourceServer)
+        : geminiSurface && geminiSignIn !== undefined
+          ? attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
+          : attachOptionalOAuthIdentity(request, oauthResourceServer);
+      let signIn: SignInState | undefined;
+      if (carriesBearer) {
+        signIn = await checkSignIn();
+        const account = signIn?.state === "accepted"
+          ? (request as IncomingMessage & { auth?: AuthInfo }).auth?.extra?.subject
+          : undefined;
+        const allowed = typeof account === "string" && account.length > 0
+          ? accountRateLimiter.consume(account)
+          : withinAddressLimit();
+        if (!allowed) {
+          writeJsonRpcError(response, 429, -32000, "rate_limit_exceeded", true);
+          return;
+        }
+        if (typeof account !== "string" || account.length === 0) {
+          // The bearer pool bounds authentication itself, not the anonymous work after a refusal.
+          const publicPermit = concurrencyLimiter.tryAcquire();
+          if (publicPermit === undefined) {
+            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            return;
+          }
+          const releaseBearer = releasePermit;
+          releasePermit = publicPermit;
+          releaseBearer();
+        } else {
+          releaseAccountPermit = accountConcurrencyLimiter.tryAcquire(account);
+          if (releaseAccountPermit === undefined) {
+            writeJsonRpcError(response, 503, -32000, "concurrency_limit_exceeded", true);
+            return;
+          }
+        }
+      }
+
       let parsedBody: unknown;
       if (request.method === "POST" && sdkAcceptsPostBody(request)) {
         try {
@@ -951,12 +1006,7 @@ export function createAskRigorHttpServer(
         if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning.replaceAll("\n", " "));
       };
       try {
-        const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
-        const signIn: SignInState | undefined = claudeSurface
-          ? await attachOptionalOAuthIdentity(request, claudeOAuthResourceServer)
-          : geminiSurface && geminiSignIn !== undefined
-            ? await attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
-            : await attachOptionalOAuthIdentity(request, oauthResourceServer);
+        if (!carriesBearer) signIn = await checkSignIn();
         if (logCalls) {
           const identity: CallLogIdentity = { signIn, chatgpt: isChatGptCall({ requestInfo: { headers: request.headers } }) };
           const proof = verifiedSignInFor(request);
@@ -1041,6 +1091,7 @@ export function createAskRigorHttpServer(
         await server?.close();
       }
     } finally {
+      releaseAccountPermit?.();
       releasePermit();
     }
   });

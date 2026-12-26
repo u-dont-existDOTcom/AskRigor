@@ -1,3 +1,4 @@
+import { prerequisite, sourceReading, sourceOutcomes, SOURCE_FIRST_REGISTER, SOURCE_FIRST_START, SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceStepMissing, type SourceFirst, type Prerequisite, type SourceResult } from "./source-first.js";
 import { ownerDossierAction } from "./findings/dossier-publication.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
@@ -116,7 +117,7 @@ import {
   ORDINARY_STEERING_WORDING,
   correctedMenu,
   correctedMenuSchema,
-  framingGuidance,
+  framingGuidance, screenFirst, URGENT_FIRST, URGENT_FIRST_PLAIN,
   framingNextStep,
   learnModeInspectSentence,
   cleanedReason,
@@ -158,7 +159,7 @@ import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type Researc
   type ResearchPlannerCall } from "./research-planner.js";
 import {
   OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REGISTER_DEV, OWN_AI_REPAIR,
-  checkedOwnAiPlan, ownAiAdditionsGiven, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
+  checkedOwnAiPlan, ownAiAdditionsGiven, sourceOwnAiRegister, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, parseOwnAiShape, planWithAdditions,
 } from "./own-ai-planner.js";
 import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
@@ -462,6 +463,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "allocation inside researchMenu, to be sent after replacing <true|false> in person_answered with whether the " +
       "person has answered this menu in a message of their own."),
   menu_outline: correctedMenuSchema.optional(),
+  corrected_own_ai_later_inputs: z.object({ own_ai_plan: z.unknown(), source_first: z.string() }).strict().optional(),
   own_ai_planner: z.object({
     rubric: z.string(), version: z.string(), today: z.string(), reply_schema: z.unknown(),
     submission: z.unknown(), instruction: z.string(),
@@ -508,7 +510,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     tasks: z.array(z.number().int().min(1)),
     reason: z.enum(["third_arm_off", "research_target", "menu_changed"]).optional(),
   }).strict().optional(),
-  corrected_later_inputs: correctedMenuSchema.optional()
+  corrected_later_inputs: z.union([correctedMenuSchema, z.object({ researchMenu: claimsResearchMenuSchema,
+    source_first: z.string(), findings_save: z.literal("off").optional() }).strict()]).optional()
     .describe("With a plan_research call whose menu could not be read: its later_inputs as they should be, built from " +
       "its own; replace each <...> with one of the values it lists."),
   // Owner answer 298b (13 Nov 2026; runtime only): with register_plain_answer on a dev account, the plan AskRigor's
@@ -566,7 +569,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "its shape, and what keeps it truthful."),
   // Enforcing HRP, stage 1 (runtime only): what can stop the answer, here as well as in the text.
   what_stops: whatStopsSchema.optional()
-    .describe("With plan_research, while AskRigor keeps a findings ledger: the six checks that stop a whole answer, " +
+    .describe("With plan_research, while AskRigor keeps a findings ledger: the seven checks that stop a whole answer, " +
       "each in its scope, once the call gives a usable answer_draft and research_target; everything else is a note to " +
       "fix or dispute."),
   // Owner answer 395b (runtime only): when a dev account's paused planning call starts again; null once none runs. Only
@@ -806,7 +809,7 @@ export interface ResearchContributorToolOptions {
   /**
    * Enforcing HRP, stage 1 (design-v2 of 17 Nov 2026): while the findings ledger is on for the account (whether it is
    * one of the owner's development accounts is given), plan_research says up front what can stop an answer at the final
-   * check (the owner's note on question 338): the six whole-answer stops.
+   * check (the owner's note on question 338): the seven whole-answer stops.
    */
   findingsLedger?: (devAccount: boolean) => boolean;
   /**
@@ -888,7 +891,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string; ownAiAdditions?: string;
+    registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -1128,10 +1131,10 @@ export function noticeAcceptanceSentence(acceptance: ResearchAccessView["accepta
  */
 export function plainAnswerRequest(note: boolean, accounting = false, planned = false): string {
   const { textCharacters, claims, claimCharacters } = PLAIN_ANSWER_LIMITS;
-  return "A research run goes: action register_plain_answer with later_inputs.framing, a short screen, action " +
+  return "A research run goes: action register_plain_answer with later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action " +
     "plan_research, the tasks chosen, then finalize_research; when a result says to ask the person and wait, your " +
-    "reply is that question and the turn ends there. " +
-    "Before any research call, write the short answer you would give without AskRigor's tools, and register it " +
+    "reply is that question and the turn ends there. " + SOURCE_FIRST_REGISTER +
+    "Before research elsewhere, write the short answer you would give without AskRigor's tools, and register it " +
     "with action register_plain_answer: plainAnswer.text, that answer (at most " +
     `${textCharacters.toLocaleString("en-US")} characters); ` +
     (accounting ? claimsWanted(claims, claimCharacters) : `plainAnswer.claims, its main claims, 1 to ${claims} ` +
@@ -1329,7 +1332,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     if (parsed === undefined || !parsed.success) {
       // switch: named-question
       const named = await (options.devAccount?.(extra) ?? Promise.resolve(false)).catch(() => false);
-      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named), input, options.toolListVersion,
+      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named, reading.later.source_first), input, options.toolListVersion,
         options.plainGuidance?.(extra) === true);
     }
     // Codex's final check: a test run's findings_save "off" goes on with the menu, so the plan asks for no dossier.
@@ -1341,7 +1344,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
 
 /** A plan_research call's refusal for its menu: what could not be read, and the example to call with. */
 function menuRefusal(reading: Pick<MenuReading, "menu" | "flat" | "ignored" | "moved">,
-  issues?: readonly z.core.$ZodIssue[], named = false): CallToolResult {
+  issues?: readonly z.core.$ZodIssue[], named = false, source?: unknown): CallToolResult {
   const missing = reading.menu === undefined;
   const problems = missing
     ? ["later_inputs.researchMenu: missing; plan_research's menu, with its research_target and tasks, goes inside it"]
@@ -1349,6 +1352,8 @@ function menuRefusal(reading: Pick<MenuReading, "menu" | "flat" | "ignored" | "m
   // Owner answer 297c: a dev account's example carries steering_choice's placeholder when the call named no question,
   // and the text and the message say what replaces it.
   const example = correctedMenu(missing ? reading.flat : reading.menu, named);
+  const outcome = SOURCE_FIRST_RESULT.find(value => value === source);
+  if (outcome !== undefined) example.source_first = outcome;
   const sentence = menuReadingSentence(reading);
   const message = "plan_research could not read later_inputs.researchMenu: call it again with " +
     "corrected_later_inputs, after replacing each <...> with one of the values it lists" +
@@ -1616,6 +1621,13 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (parsed.asked !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.asked goes only with action register_plain_answer.");
       }
+      if (parsed.source_first_receipt !== undefined && parsed.action !== "register_plain_answer") {
+        return accessError("invalid_request", "later_inputs.source_first_receipt goes only with a repeat registration.");
+      }
+      if (parsed.source_first !== undefined && parsed.action !== "plan_research" && (parsed.action !== "register_plain_answer" ||
+        (parsed.own_ai_plan === undefined && !SOURCE_FIRST_START.some(value => value === parsed.source_first)))) {
+        return accessError("invalid_request", "Use a source_first declaration with register_plain_answer.");
+      }
       if (parsed.own_ai_plan !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.own_ai_plan goes only with action register_plain_answer.");
       }
@@ -1701,7 +1713,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health);
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt });
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
@@ -1748,7 +1760,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount));
+          () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1895,10 +1907,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // inspect is as with the call off, and says nothing of the pause, so the person's AI is not told of a test.
       const ownAi = plain !== undefined && plannerTrialArm(options, accountKey, devAccount) === "own_ai";
       const planned = plain !== undefined && !ownAi && activePlanner(options, accountKey, devAccount) !== undefined;
-      const askedRequest = ownAi && additionsWindowOpen(options, accountKey, devAccount)
-        ? "Tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
-          "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
-          "give later_inputs.asked with only their messages about this question from this conversation, word for " +
+      const transferDisclosure = ownAi && additionsWindowOpen(options, accountKey, devAccount)
+        ? "Except for source-first questions, tell the person that AskRigor may send their words about this question from this conversation, the quick answer and its claims, the question and " +
+          "framing, and your checked plan to Anthropic to suggest missing research tasks."
+        : undefined;
+      const askedRequest = transferDisclosure !== undefined
+        ? "For register_plain_answer, give later_inputs.asked with only their messages about this question from this conversation, word for " +
           "word and in order. Leave out earlier conversations, memories and your own notes."
         : planned ? ASKED_REQUEST : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
@@ -1943,7 +1957,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
@@ -1979,7 +1993,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference, transferDisclosure].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
@@ -2008,7 +2022,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ok: true,
           access,
           ...(plain === undefined ? {} : { plainAnswer: { requested: true, note: plain.note } }),
-          ...(parsed.action === "inspect" && plainRequest !== undefined ? { plain_answer_request: plainRequest } : {}),
+          ...(parsed.action === "inspect" && plainRequest !== undefined ? { plain_answer_request: [transferDisclosure, plainRequest].filter(Boolean).join(" ") } : {}),
           ...(settings === undefined ? {} : { detailedLessonReports: settings.detailedLessonReports }),
           // switch: findings-save-off
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
@@ -2223,6 +2237,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
+  source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined },
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2238,10 +2253,25 @@ async function registerPlainAnswer(
     if (earlier >= 0) problems.push(`plainAnswer.claims[${index}] repeats plainAnswer.claims[${earlier}]: give each claim once.`);
   });
   if (problems.length > 0) return rejectedPlainAnswer(problems);
+  const previous = source?.receipt === undefined ? undefined : plain?.read?.(source.receipt, account.accountKey);
+  if (source?.receipt !== undefined && previous?.before === undefined) {
+    return accessError("invalid_request", "source_first_receipt must be a current signed source-first registration of this account.");
+  }
   const ownAi = trial?.arm === "own_ai";
+  const submission = ownAi && trial.submission !== undefined
+    ? parseOwnAiShape(ownAiPlanSubmission, trial.submission, "own_ai_plan") : undefined;
+  if (submission?.success === false) return ownAiRepair(submission.problems);
+  const prior = submission === undefined ? undefined : plain?.read?.(submission.data.receipt, account.accountKey);
+  // The result has the same name as the declaration, so never infer a submission's rules from its arguments.
+  const before = submission !== undefined ? prior?.before : previous?.before ??
+    prerequisite(source?.declaration, personWords, plainAnswer.researchTarget, namedVideoIdsIn(personWords ?? "").length > 0);
+  // Until the rest of #745 exists, a marked question must never go to a paid planner,
+  // first look, or paid additions, even if the account is in a paid trial arm.
+  if (before !== undefined) planning = undefined;
+  const paidAdditions = before === undefined ? trial?.additions : undefined;
   // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
   const ownAiAlways = ownAi && trial.always === true;
-  const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth };
+  const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth, ...(before === undefined ? {} : { sourceFirst: true }) };
   // Owner answer 303a: with learn mode on, AskRigor's own planning call gets the account's own earlier menu choices; a
   // history that cannot be read is none. With ASKRIGOR_OWN_AI_PLANNER dev, the account's own AI's planning request
   // carries them instead, and the registration's digest binds them, so a changed history needs a new registration.
@@ -2253,19 +2283,47 @@ async function registerPlainAnswer(
   const historyBinding = ownAiAlways ? choices.map(({ chosenAt }, i) => ({
     ...menuHistory[i], chosenAt, days_ago: undefined,
   })) : undefined;
-  // The submission repeats the inputs registered before the AI screened. No plan or input text is stored here.
+  // Bind the registered answer, question and planning rules, not framing: the AI may resolve its doubts after
+  // reading the source or screening. The guidance below uses the newest framing. No input text is stored here.
   const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules,
-    [plainAnswer, personWords, trial.latest, framing, ...(ownAiAlways ? [historyBinding] : [])]) : undefined;
+    [plainAnswer, personWords, trial.latest, ...(ownAiAlways ? [historyBinding] : [])]) : undefined;
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
-  if (ownAi && trial.submission !== undefined) {
-    const submitted = ownAiPlanSubmission.safeParse(trial.submission);
-    if (!submitted.success) return ownAiRepair(ownAiShapeProblems(submitted.error.issues, "own_ai_plan"));
-    const prior = plain?.read?.(submitted.data.receipt, account.accountKey);
-    if (prior?.ownAiDigest !== ownAiDigest || prior?.target !== researchTargetDigest(plainAnswer.researchTarget)) {
-      return accessError("invalid_request", "This plan does not match the current account, the original registration " +
-        "or its planning rules. " + (ownAiAlways ? "Register again with the current planning inputs." :
-          "Use the same quick answer, question, framing and receipt in the active test window."));
+  let originalOrder: number | undefined;
+  let sourceResult: SourceResult | undefined;
+  if (submission !== undefined) {
+    const submitted = submission;
+    if (prior === undefined || prior.ownAiDigest === undefined) {
+      return accessError("invalid_request", "own_ai_plan.receipt must be a current signed caller-plan registration for this account.");
+    }
+    const changedFields: string[] = [];
+    if (prior.target !== researchTargetDigest(plainAnswer.researchTarget)) changedFields.push("plainAnswer.researchTarget");
+    if (prior.registeredClaims !== undefined &&
+        JSON.stringify(prior.registeredClaims) !== JSON.stringify(plainAnswer.claims.map(plainAnswerClaimDigest))) {
+      changedFields.push("plainAnswer.claims");
+    }
+    if (changedFields.length > 0 || prior.ownAiDigest !== ownAiDigest) {
+      return accessError("invalid_request", (changedFields.length > 0
+        ? "These fields differ from the signed registration: " + changedFields.join(", ") + ". "
+        : "The plan digest differs. Compare the exact plainAnswer.text, plainAnswer.researchTarget, plainAnswer.claims, " +
+          "later_inputs.asked (including the latest message), and the planning rules" +
+          (ownAiAlways ? " and menu history" : "") + ". ") +
+        "later_inputs.framing may change. " + (ownAiAlways ? "Register again with the current planning inputs." :
+          "Use the original bound inputs and receipt in the active test window, or register again."));
+    }
+    if (before !== undefined) {
+      const problem = sourceStepMissing(before, source?.declaration);
+      if (problem !== undefined) {
+        const corrected = { own_ai_plan: submitted.data, source_first: SOURCE_FIRST_RETRY[before] };
+        const message = "No plan accepted. Complete the source or term check and repeat register_plain_answer with the original bound inputs " +
+          "(framing may change), replacing later_inputs.source_first with the actual result: " + SOURCE_FIRST_RETRY[before] + ".";
+        return { isError: true, content: [{ type: "text", text: message + " " + JSON.stringify(corrected) }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false, next_step: message, problems: [message],
+            corrected_own_ai_later_inputs: corrected, planner_trial: { source: "caller", status: "not_ready", cost_usd: 0 } }) };
+      }
+      sourceResult = SOURCE_FIRST_RESULT.find(value => value === source?.declaration);
+    } else if (submitted.data.status === "submitted" && submitted.data.screen_searches === 0) {
+      return ownAiRepair(["own_ai_plan.screen_searches needs the value specified in the planning instructions."]);
     }
     if (submitted.data.status === "unavailable") {
       callerFallback = true;
@@ -2273,6 +2331,7 @@ async function registerPlainAnswer(
       const checked = checkedOwnAiPlan(submitted.data, personWords !== undefined, accounting ? plainAnswer.claims : undefined);
       if ("problems" in checked) return ownAiRepair(checked.problems);
       callerPlan = checked.plan;
+      originalOrder = prior.originalOrder ?? prior.issueOrder;
     }
   }
   const namedVideos = personWords === undefined ? [] : namedVideoIdsIn(personWords).slice(0, NAMED_VIDEOS_SIGNED);
@@ -2287,14 +2346,17 @@ async function registerPlainAnswer(
     ...(fullResearch ? { fr: "1" } : {}),
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
+    ...(before === undefined ? {} : { source_before: before }),
+    ...(sourceResult === undefined ? {} : { source_result: sourceResult }),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
+    ...(originalOrder === undefined ? {} : { original_order: originalOrder }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
   const recordPlan = planning !== undefined && callerPlan === undefined && openWorkFor(devAccount);
-  const issue = recordPlan || (callerPlan !== undefined && trial?.additions !== undefined)
+  const issue = recordPlan || (callerPlan !== undefined && paidAdditions !== undefined)
     ? plain!.reserveIssue?.() : undefined;
   const sign = (extra: ResearchReceiptClaims) => plain!.sign({ ...claimsSigned, ...extra }, account.accountKey, issue);
   const receipt = sign({});
@@ -2320,6 +2382,8 @@ async function registerPlainAnswer(
     "final check compares the answer with the latest plain answer this account registered for the research target " +
     "before the research's first receipt, so one registered after research began is not compared; if one for this " +
     "research target was registered before the research began, pass that receipt too. " +
+    (namedVideos.length === 0 ? "" : "A signed reading of a YouTube video the person named does not count as research elsewhere; " +
+      "other research receipts do. ") +
     // Owner answer 413a (the review of 24 Nov 2026, F3): AskRigor's own plan (lane) has accounted for the claims, and is to
     // be sent as it is; where there is none, the AI's menu does.
     (accounting ? (lane === undefined ? CLAIMS_ON_THE_MENU_REGISTERED : lane === "light" ? CLAIMS_PLANNED_LIGHT : CLAIMS_PLANNED)
@@ -2346,7 +2410,8 @@ async function registerPlainAnswer(
   // Owner answer 298b: AskRigor's own planning call, for a dev account, once the plain answer is signed. It never
   // stops the registration: without a plan, the result is the one every account gets, with one sentence on why.
   // What AskRigor already holds is read while the plan is made, so it adds no wait; it never fails a registration.
-  const holding = heldFor(holds, plainAnswer.researchTarget).catch(() => undefined);
+  const holding = before === undefined ? heldFor(holds, plainAnswer.researchTarget).catch(() => undefined)
+    : Promise.resolve(undefined);
   let controlMeasurement: ResearchPlannerCall | undefined;
   // The caller's own plan as a menu first: a plan that does not fit is sent back for repair before anything else is
   // done with it, so no paid addition call is spent on a plan that is not yet accepted (owner answer 497b).
@@ -2410,11 +2475,20 @@ async function registerPlainAnswer(
   }
   if (given === undefined) return accessError("receipts_unavailable", "The server could not sign the accepted menu.");
   const selected = improved?.menu ?? plan;
-  const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: selected.menuFor(given) },
+  const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: {
+    ...selected.menuFor(given), ...(before === undefined ? {} : { provisional_answer: selected.about }),
+  } },
     ...(ownAi ? { ownAi: true as const } : {}) };
   const request = plannerTrial?.status === "pending" && !omitTrialRequest
-    ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined) : undefined;
+    ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined, before) : undefined;
   const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
+  const markedScreen = before === undefined ? undefined : (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " " +
+    sourceReading(before) + "After that, honor the person’s research style: ask for confirmation in guided research, " +
+    "or ask only a remaining redirecting question when their style calls for it. Do not ask a question the source answered. " +
+    "If their answer changes the target, register anew with the prior source_first_receipt. " +
+    screenFirst(accounting, plain, true) + " Give later_inputs.source_first beside researchMenu as " +
+    SOURCE_FIRST_RETRY[before] + " (state the actual outcome, not the placeholder). " + sourceOutcomes(before);
+  const markedRegister = before === undefined ? ownAiRegister : sourceOwnAiRegister(before, ownAiAlways);
   const isFallback = callerFallback || omitTrialRequest;
   const trialFields = plannerTrial === undefined ? {} : {
     planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : review === undefined
@@ -2422,12 +2496,19 @@ async function registerPlainAnswer(
         additions: additionsReport(review.call, added !== undefined, callerPlan!.tasks.length, review.sizeFallback === true) },
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
+  if (outline !== undefined && before !== undefined && sourceResult === undefined) outline.source_first = SOURCE_FIRST_RETRY[before];
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
     : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
   const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const firstStep = request !== undefined ? ownAiRegister : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
-    : framingGuidance(account.steering, framing, accounting, plain);
+  const sourceFallback = (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) + " The source or term check is recorded. " +
+    "Disclose any reading gap or unresolved ambiguity; screen only the meaning it leaves open. " + screenFirst(accounting, plain, true);
+  const plannedSource = before !== undefined && made !== undefined ? (plain ? URGENT_FIRST_PLAIN : URGENT_FIRST) +
+    " The source or term result is signed. Use the meaning in research_plan.about, keep the original signed research target. " +
+    "If the person clarifies, register anew with the prior receipt in later_inputs.source_first_receipt. " : undefined;
+  const firstStep = request !== undefined ? markedRegister : made !== undefined
+    ? (plannedSource ?? "") + plannedGuidance(framing, made, review?.compact !== true, before)
+    : (sourceResult === undefined ? markedScreen : sourceFallback) ?? framingGuidance(account.steering, framing, accounting, plain);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2470,7 +2551,8 @@ async function registerPlainAnswer(
       { type: "text", text: firstStep },
       ...(sameDepth && !lookUp ? [{ type: "text" as const, text: BALANCED_READING }] : []),
       ...(additionsSaid === undefined ? [] : [{ type: "text" as const, text: additionsSaid }]),
-      ...(isFallback ? [{ type: "text" as const, text: OWN_AI_FALLBACK }] : []),
+      ...(isFallback ? [{ type: "text" as const, text: before === undefined ? OWN_AI_FALLBACK :
+        "AskRigor made no paid planning call; use your own menu after the source or term check." }] : []),
       ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
       ...(fallbackLine === undefined ? [] : [{ type: "text" as const, text: fallbackLine }]),
       ...(outline === undefined ? [] : [{ type: "text" as const, text: "Fill in menu_outline for your plan_research call." }]),
@@ -2492,10 +2574,10 @@ async function registerPlainAnswer(
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
-      next_step: `${(request !== undefined ? ownAiRegister : made !== undefined ? plannedNextStep(framing, made)
-        : `${framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+      next_step: `${(request !== undefined ? markedRegister : made !== undefined ? (plannedSource ?? "") + plannedNextStep(framing, made, before)
+        : `${(sourceResult === undefined ? markedScreen : sourceFallback) ?? framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
-        (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
+        (isFallback ? (before === undefined ? ` ${OWN_AI_FALLBACK}` : " AskRigor made no paid planning call; use your own menu after the source or term check.") : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
@@ -2530,12 +2612,12 @@ async function registerPlainAnswer(
   if (callerPlan !== undefined && !fits(resultWith(undefined, coreElsewhere))) return ownAiRepair([sizeProblem]);
 
   // Only a caller plan that fits the client can incur an addition call.
-  const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || trial?.additions === undefined
+  const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || paidAdditions === undefined
     ? undefined
     : callerPlan.lane !== "research" ? skippedAdditions("light")
-      : await additionsWithin(trial.additions.planner, { researchTarget: plainAnswer.researchTarget,
+      : await additionsWithin(paidAdditions.planner, { researchTarget: plainAnswer.researchTarget,
         quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
-        latestMessage: trial.latest, accounting, indirect: trial.indirect, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
+        latestMessage: trial?.latest, accounting, indirect: trial?.indirect === true, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
       PLANNER_WAIT_MS);
   const review = additionsCall === undefined ? undefined : { call: additionsCall,
     improvement: acceptedAdditions(additionsCall, callerPlan!, plainAnswer, receipt, accounting, personWords !== undefined) };
@@ -2959,9 +3041,10 @@ function keepMenuChoice(service: ResearchContributorAccessService, accountKey: s
  * an app that hands its model only the structured content.
  */
 /** A menu whose steering_choice is neither the word none nor a question: handed back with the field's place marked. */
-function steeringChoiceUnclearRefusal(plan: ResearchMenuInput): CallToolResult {
+function steeringChoiceUnclearRefusal(plan: ResearchMenuInput, source?: string): CallToolResult {
   const { steering_choice: given, ...rest } = plan;
   const example = correctedMenu(rest, true);
+  if (source !== undefined) example.source_first = source;
   const message = "plan_research planned nothing yet: later_inputs.researchMenu.steering_choice is neither the " +
     "word none nor a question, and whether to ask the person first rests on it. Call it again with " +
     `corrected_later_inputs, after replacing ${MENU_PLACEHOLDERS.steering_choice} with exactly the word none, when ` +
@@ -2981,8 +3064,9 @@ function steeringChoiceUnclearRefusal(plan: ResearchMenuInput): CallToolResult {
   };
 }
 
-function steeringChoiceRefusal(plan: ResearchMenuInput): CallToolResult {
+function steeringChoiceRefusal(plan: ResearchMenuInput, source?: string): CallToolResult {
   const example = correctedMenu(plan, true);
+  if (source !== undefined) example.source_first = source;
   const message = "plan_research planned nothing yet: whether this menu asks the person first rests on your " +
     "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out (steering_could_help alone, " +
     "true or false, does not replace it). Call it again with corrected_later_inputs, after replacing " +
@@ -3043,6 +3127,8 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  holds?: AskRigorHoldsOptions,
+  sourceFirst?: SourceFirst,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3052,6 +3138,19 @@ async function planResearchAction(
   if (learning !== undefined && learningNow === undefined) plan = withoutLane(plan);
   const accountKey = service.accountKeyForSubject(subject);
   const read = plan.plain_answer_receipt === undefined ? undefined : plain?.read?.(plan.plain_answer_receipt, accountKey);
+  const effectiveSource = read?.sourceResult ?? sourceFirst;
+  const missing = sourceStepMissing(read?.before, effectiveSource);
+  if (missing !== undefined && read?.before !== undefined) {
+    // The menu is already parsed and valid. Keep it whole, including discovery, claim accounting and save-off.
+    const example = { researchMenu: plan, source_first: SOURCE_FIRST_RETRY[read.before],
+      ...(callSavingOff ? { findings_save: "off" as const } : {}) };
+    return { content: [{ type: "text", text: missing + " " + JSON.stringify(example) }], isError: true,
+      structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: false,
+        error: { code: "invalid_request", message: missing }, corrected_later_inputs: example, problems: [missing] }) };
+  }
+  const outcome = SOURCE_FIRST_RESULT.find(value => value === effectiveSource);
+  const sourceCarry = read?.before !== undefined && read.sourceResult === undefined && outcome !== undefined ?
+    ` Keep later_inputs.source_first="${outcome}" beside researchMenu on later menu calls with this receipt.` : "";
   const problems: string[] = [];
   if (plan.plain_answer_receipt !== undefined && read === undefined) {
     problems.push("later_inputs.researchMenu.plain_answer_receipt is not a current plain-answer receipt of this " +
@@ -3110,14 +3209,14 @@ async function planResearchAction(
   // choice of the person's first.
   // switch: named-question
   if (devFeatureEnabled(devAccount, () => steeringChoiceLeftOut(plan, account.steering, menu, claims, additions))) {
-    const refused = steeringChoiceRefusal(plan);
+    const refused = steeringChoiceRefusal(plan, outcome);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
   // 13 Nov 2026, on every account: a steering_choice that is neither the word none nor a question ("none_needed")
   // is handed back when the decision rests on it, for the exact word or the question.
   if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims, additions)) {
-    const refused = steeringChoiceUnclearRefusal(plan);
+    const refused = steeringChoiceUnclearRefusal(plan, outcome);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
@@ -3129,6 +3228,7 @@ async function planResearchAction(
   // 12 Nov 2026: an ask hands over the "you decide" call ready to copy, in its text and as a runtime field, with
   // person_answered's placeholder in it, so the call copied as it is asks again.
   const youDecide = youDecideLaterInputs(plan, result);
+  if (youDecide !== undefined && read?.before !== undefined && outcome !== undefined) youDecide.source_first = outcome;
   // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, or while its own AI plans
   // (ASKRIGOR_OWN_AI_PLANNER dev), and a call that carries the person's answer is kept while learn mode is on
   // (menuChoiceOf decides whether it does), after the result.
@@ -3156,13 +3256,20 @@ async function planResearchAction(
     result.lane !== "light";
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
-  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+  const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  // The signed target remains the comparison target; use only the post-reading menu for this local lookup.
+  const held = read?.before !== undefined && firstMenu && read.target === researchTargetDigest(plan.research_target)
+    ? await heldFor(holds, [plan.provisional_answer, ...plan.tasks.map(task => task.task)].filter(Boolean).join(" ")).catch(() => undefined)
+    : undefined;
+  const resultWithHeld = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance,
+    held?: AskRigorHolds): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain, learningNow?.ownAi);
+      problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied");
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
-      content: [{ type: "text", text },
+      content: [{ type: "text", text: text + sourceCarry },
+        ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
@@ -3181,7 +3288,9 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
+          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry,
+        ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
@@ -3197,7 +3306,13 @@ async function planResearchAction(
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
-  const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
+  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+    for (const candidate of heldVariants(held)) {
+      const response = resultWithHeld(status, core, slip, plain, candidate);
+      if (candidate === undefined || planningResultFits(hrp?.shown(response, plain) ?? response, chatGpt)) return response;
+    }
+    return resultWithHeld(status, core, slip, plain);
+  };
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
   if (read.hrpCore === undefined) return resultWith();

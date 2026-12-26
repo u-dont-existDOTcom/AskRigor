@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  type AtlasClaimSourceLink,
   type AtlasForumSignalStudies,
   type AtlasLabel,
   type AtlasPublishedRetraction,
@@ -48,7 +49,7 @@ import {
   type ShownSearch,
   type ShownSource,
 } from "./page-data.js";
-import { PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
+import { checkedSourceEnding, checkedSourceGroups, checkedSourceSeparator, PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
@@ -354,7 +355,7 @@ ${reader?.notice ? html`<p class="notice-line" role="status">${reader.notice}</p
 ` : ""}${reader?.tenantSignOutHref ? tenantSignOutLine(reader.tenantSignOutHref) : ""}
 ${frame.body}
 </main>
-<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">find a free helpline where you live</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
+<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help"><p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: <a href="${CRISIS_HELPLINE_URL}" rel="noreferrer">look for a helpline in your country</a>. If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>
 <footer class="site-footer"><div class="shell footer-row">
 <p>The Atlas is not medical advice. Its findings are written without the people whose research produced them.</p>
 <nav aria-label="Footer navigation"><ul class="nav-list">
@@ -511,8 +512,16 @@ function badge(finding: ShownFinding): SafeHtml {
     ? html`<p class="ai-label">${AI_LABEL}</p>` : ""}`;
 }
 
+const FUNDING_LABELS: Record<NonNullable<ShownFinding["fundingFlag"]>, string> = {
+  interested_party_only: "Only studies from interested parties",
+  funding_not_checked: "Who paid wasn't checked",
+  funding_not_reported: "Some papers didn't say who paid",
+  independence_unconfirmed: "No study shown to be independent",
+};
+
 function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml {
   const facts: SafeHtml[] = [];
+  if (finding.fundingFlag !== undefined) facts.push(html`${FUNDING_LABELS[finding.fundingFlag]}`);
   if (finding.certainty !== null) facts.push(html`How sure: ${CERTAINTY_WORDS[finding.certainty]}`);
   if (finding.appliesTo !== null) facts.push(html`For: ${finding.appliesTo}`);
   if (finding.topic !== null) facts.push(html`<a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`);
@@ -1389,6 +1398,15 @@ ${view.notice === null ? "" : html`<p class="notice-line" role="status">${view.n
 `;
 }
 
+function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml {
+  const groups = checkedSourceGroups(sources);
+  const link = (href: string, label: string | number) =>
+    html`<a href="${href}" rel="nofollow noopener noreferrer">${label}</a>`;
+  return joined(groups.map(({ name, links }, index) =>
+    html`${checkedSourceSeparator(index, groups.length)}${links.length === 1 ? link(links[0]!, name)
+      : html`${name} (${joined(links.map((href, i) => link(href, i + 1)), ", ")})`}`), "");
+}
+
 /**
  * Atlas Release B: a finding's own text with each mark styled apart, before its sentence (design 4.4; the owner's
  * wording): "Unverified claim of [kind]" in bold, then where it came from and "It might be false.", then the claim.
@@ -1400,6 +1418,7 @@ function personText(finding: ShownFinding, path: "claim" | "question" | "usualAn
   if (segments === undefined) return finding[path] ?? "";
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
+      : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
       : html`<span class="person-mark"><strong>${segment.head}</strong> · ${segment.line}${segment.href === null ? ""
         : html` <a href="${segment.href}" rel="nofollow ugc">(${segment.hrefText ?? "the thread"})</a>`}</span> ${segment.text}`),
   " ");
@@ -1425,6 +1444,7 @@ export function renderAtlasFinding(model: AtlasFindingModel, participationView?:
   if (finding.certainty !== null) {
     facts.push(html`<dt>How sure</dt><dd>${CERTAINTY_WORDS[finding.certainty]} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
   }
+  if (finding.fundingFlag !== undefined) facts.push(html`<dt>Study funding</dt><dd>${FUNDING_LABELS[finding.fundingFlag]}</dd>`);
   if (finding.appliesTo !== null) facts.push(html`<dt>Whom it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
   if (finding.kind !== null) facts.push(html`<dt>Kind</dt><dd>${KIND_WORDS[finding.kind]}</dd>`);
   if (finding.subject !== null) {
@@ -1501,8 +1521,8 @@ ${sources}</ul>
       model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
     reader,
     // Atlas Release B: an unverified claim about a person is never a title or a description (design 4.4).
-    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70)} | AskRigor Atlas`,
-    description: finding.personClaims?.neutralDescription ?? shortened(finding.claim, 160),
+    title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 70)} | AskRigor Atlas`,
+    description: finding.personClaims?.neutralDescription ?? shortened(finding.personClaims?.metadataClaim ?? finding.claim, 160),
     body,
   });
 }

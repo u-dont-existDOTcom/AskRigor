@@ -59,7 +59,8 @@ The coordinator must create that label in the repository before it can be used.
   owner's private comment maps (owner answers 175, 208b, 212b); its plan and history replay are
   [superpowers/plans/2026-11-03-private-map-leak-check.md](superpowers/plans/2026-11-03-private-map-leak-check.md)
 - [Final-check scope](final-check.md): the blocking checks of owner answers
-  193a, 195a and 217b, advisory notes, material limits and the folded passing-answer panel
+  193a, 195a, 217b and 467b (draft #631), advisory notes, material limits and the folded passing-answer panel
+- [Funding and stake declarations](superpowers/plans/2026-12-05-funding-rule-471.md): approved decision history and draft build notes, with later decisions in [research and sources](design-decisions/research.md#results-that-favour-a-party-with-a-stake); not released.
 - [Changes waiting for the next tool-list change](tool-list-changes-waiting.md): fixes that need the fixed tool list
   itself (owner answer 189a), with what holds meanwhile
 - [Study checks across passages and tables](reviewed-study-checks.md) covers reviewer-selected operands, exact locations, missing responses, rounding and the development-only setting.

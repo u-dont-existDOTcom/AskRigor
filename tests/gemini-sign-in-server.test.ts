@@ -19,6 +19,7 @@ import { fetchPubmedRecord, searchOpenAlex, searchPubmed } from "@askrigor/sourc
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CHECK_FIT_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { FULL_PROTOCOL_GEMINI } from "../apps/research-mcp/src/full-protocol.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { GeminiSignIn } from "../apps/research-mcp/src/gemini-sign-in/index.js";
@@ -174,6 +175,60 @@ async function geminiWireResult(base: URL, method: "tools/list" | "tools/call", 
   const wire = (await response.text()).split("\n").find((line) => line.startsWith("data: "))?.slice(6);
   expect(wire).toBeDefined();
   return wire!;
+}
+
+// The legacy HTTP fixtures below have no key sources and never pass the check. Only the exact, reviewed
+// additions to their guidance differ between current main (17cde875), the funding PR (2df9c07f94b4), and
+// this integration. Assert the two independent parent wire digests without discarding any structured data,
+// provider result, error, or other text. The funding clause is a frozen literal from the funding PR, not an
+// imported mutable runtime constant: an unintended edit to that clause must fail this check.
+const FUNDING_GUIDANCE_631 =
+  "On the first finalize_research call give the key_sources list in " +
+  "later_inputs.key_sources, with each source's read_depth and funding: interested_party, lesser_tie, " +
+  "no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Use paper_doesnt_say or no_stake_found " +
+  "only with a full read, and include funding_quote with the paper's exact words when available. " +
+  "Declare a known interested party or lesser tie even if another funder's stake is unclear. " +
+  "Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines " +
+  "the study's classification. State the unresolved link beside the source in either case.";
+
+const R9_FUNDING_GUIDANCE = FUNDING_GUIDANCE_631.replace("with each source's read_depth and funding:",
+  "with read_depth and each key study's funding:") +
+  " A forum thread already read here needs no funding declaration." +
+  " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
+  "or main conclusion give later_inputs.funding_recommendations with {recommendation: short label in the answer's " +
+  "language, sources: supporting key_sources ids, against_interest: ids from sources whose results go against their " +
+  "backers' stake, independent_search: found, none_found or not_searched, registry_count: not_counted or " +
+  "{registry: ctgov, search_query: exact query, party, found, with_results, ended_without_results, set_aside}}. " +
+  "Count ended_without_results only for trials ended over two years ago with neither posted results nor a paper. " +
+  "Pass the registry search receipt in receipts. Give an empty list if there are no recommendations or main conclusions. " +
+  "Funding quote notes and evidence limits need no further call.";
+
+function replaceOneWireText(wire: string, before: string, after: string): string {
+  // Operate on the exact raw SSE JSON bytes, including JSON escaping; do not reserialize the envelope.
+  const encoded = (text: string) => JSON.stringify(text).slice(1, -1);
+  const fragment = encoded(before);
+  expect(wire.split(fragment), before).toHaveLength(2);
+  return wire.replace(fragment, () => encoded(after));
+}
+
+function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
+  wire = replaceOneWireText(wire, R9_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
+  let mainWire = replaceOneWireText(wire, "Only seven checks can return", "Only six checks can return");
+  mainWire = replaceOneWireText(mainWire, "the seven blocking checks", "the six blocking checks");
+  mainWire = replaceOneWireText(mainWire,
+    "The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.");
+  mainWire = replaceOneWireText(mainWire,
+    `); and key-study funding. ${FUNDING_GUIDANCE_631} All other diagnostics`, "). All other diagnostics");
+  expect(createHash("sha256").update(mainWire).digest("hex"), mode).toBe(mainDigest);
+
+  // The funding parent did not yet have W55's unseen-source clause or W36's check-fit line. No other
+  // wording is removed: the funding guidance stays byte-for-byte as approved in that parent.
+  let fundingWire = replaceOneWireText(wire,
+    'given in later_inputs.source_reading, and, marked "unseen by AskRigor", the same for each link or source marker AskRigor has no record of;',
+    "given in later_inputs.source_reading;");
+  fundingWire = replaceOneWireText(fundingWire, `\n${CHECK_FIT_GUIDANCE}`, "");
+  fundingWire = replaceOneWireText(fundingWire, "); and key-study funding.", "); and each key source declares who paid.");
+  expect(createHash("sha256").update(fundingWire).digest("hex"), mode).toBe(fundingDigest);
 }
 
 describe("Gemini's sign-in on the HTTP server", () => {
@@ -609,9 +664,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
-      expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71");
+      // Preserve both parent wire results except for their independently specified guidance additions.
+      expectLegacyFundingWire(wire, "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
+        "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", mode);
     }
   });
 
@@ -632,9 +687,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
-    expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5");
+    // Preserve both parent wire results except for their independently specified guidance additions.
+    expectLegacyFundingWire(wire, "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
+      "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
     expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },

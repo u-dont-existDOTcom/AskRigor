@@ -577,7 +577,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the source line." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `${line().claim} [Smith 2021] [Étude](https://doi.org/10.1000/depth): "${SENTENCE}" "${CONCLUSION}"\n\n` +
@@ -815,6 +815,27 @@ describe("the finalize_research tool", () => {
     expect(text).toContain("A key claim can carry a source line: later_inputs.source_lines");
     // By its exact fields, with one line shown as the later shape takes it.
     expect(text).toContain(`a list of lines such as ${SOURCE_LINE_EXAMPLE}, each with these five fields and no others`);
+  });
+
+  it("R7: compares funding quotes with connector-held text and keeps funding limits out of numbered references", async () => {
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue(PAPER);
+    const input = fixture({ key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party",
+      funding_quote: "Synthetic quote that does not occur in the paper." }] });
+    const { body, text } = await call({ fullText, abstract: vi.fn() }, { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toMatch(/^ready/u);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[]).join(" ")).toContain("wasn't found word for word in stored source text");
+    expect(text).toContain("Study funding limits for the panel.");
+    // Small 1: panel-only funding limits cannot increase the number the AI is asked to state.
+    const limits = body.limits as string[];
+    expect(text).toContain(`${limits.length - 2} limit(s) to state; 2 study funding limit(s) for the panel;`);
+    const limit = "No study cited for the synthetic option was shown to be independent.";
+    expect(text).toContain(limit);
+    expect(text).not.toMatch(/\[\d+\] No study cited for the synthetic option/u);
+    expect(text).not.toContain("Synthetic quote that does not occur in the paper.");
   });
 
   it("looks the lines up and tells the AI which it may mark as found", async () => {

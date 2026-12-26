@@ -1,5 +1,5 @@
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
-// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions); where it holds,
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions and the two HRP 20.6.58 page-count changes); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -60,8 +60,8 @@ const READ_AND_FOLLOW_W45 = "HRP governs this research and answer. All hrp_core.
   "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
 const OPENING_W45 = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
   "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
-  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
-  "registered before research when its receipt is supplied.";
+  "binary arithmetic and figures, named harms for safety claims, retractions, comparison with a plain answer " +
+  "registered before research when its receipt is supplied, and who paid for each key source.";
 const UNIVERSAL_VOICE_W45 = "Universal is written to be saved by a person as their own instructions, so \"I\" and \"me\" in " +
   "it mean the person using AskRigor, not this tool.";
 const OTHER_PROVIDERS_W45 = "Under AskRigor's protocol (the AskRigor owner's rule of 21 Oct 2026), other providers' " +
@@ -256,8 +256,8 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary.
-    for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
+    // Targets just inside and just outside the delivery boundary for the 39,134-byte funding core.
+    for (const [targetLength, status] of [[1585, "here"], [1627, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
       expect(old.status).toBe(status);

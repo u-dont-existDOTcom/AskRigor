@@ -26,7 +26,7 @@ import {
 } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
   FINALIZE_REMINDER, FINALIZE_RESEARCH_SHAPES_DESCRIPTION, TOOL_LIST_REFRESH_HINT, finalizeResearch, meaningJudgeSourceOf,
-  finalizeResearchInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
+  finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt
@@ -74,7 +74,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic fixture isolates the plain answer.",
   commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the plain answer." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [],
   mechanism_claims: [], recommendations: [],
   answer_draft: `${LINK}\n\n${CORRECTED} ${QUALIFIED}`,
@@ -102,6 +102,30 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
+  it("W62a named video: only the four signed reading kinds for a named video may precede registration", () => {
+    const named = "fixture-vid";
+    const registered = (vids?: string[]) => issueResearchReceipt("plain_answer", {
+      claims: CLAIMS.map(plainAnswerClaimDigest), text: sha256(PLAIN_TEXT), target: researchTargetDigest(TARGET),
+      acct: ACCOUNT, t: 1000, ...(vids === undefined ? {} : { vids }), fr: "1",
+    }, { secret: SECRET });
+    for (const kind of ["youtube_video_metadata", "youtube_video_claims", "youtube_video_pending", "youtube_video_unread"] as const) {
+      const reading = (video: string, t = 500) => issueResearchReceipt(kind, { video, t }, { secret: SECRET });
+      const result = check({ receipts: [reading(named), registered([named]), audit()] });
+      expect(result.plain_answer).toMatchObject({ status: "registered" });
+      expect(result.plain_answer_note).toContain("After looking up the video you named, before the rest of the research, the quick answer said:");
+      expect(result.plain_answer_note).not.toContain("Without AskRigor");
+      expect(check({ receipts: [reading("other-video"), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named), registered(), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+      expect(check({ receipts: [reading(named, 1500), registered([named]), audit()] }).plain_answer_note).toBe(NOTE);
+      expect(check({ receipts: [reading(named), audit(700), registered([named]), audit()] }).plain_answer)
+        .toMatchObject({ status: "after_research" });
+    }
+    const comments = issueResearchReceipt("youtube_comments_read", { video: named, t: 500 }, { secret: SECRET });
+    expect(check({ receipts: [comments, registered([named]), audit()] }).plain_answer).toMatchObject({ status: "after_research" });
+  });
+
   it("writes the note from the comparison, quoting the registered claims exactly and naming what backs a change", () => {
     const result = check();
     expect(result).toMatchObject({
@@ -581,9 +605,9 @@ describe("manage_research_access and finalize_research through the connector (ow
         if (registered === name) handler = execute;
       }
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
-    // The published finalize_research input, later_inputs included (owner answer 189a), as a strict client checks it.
+    // Allow the later input envelope and exercise the current runtime key-source shape.
     return async (input: Record<string, unknown>, subject: string) => handler!(
-      (name === "finalize_research" ? finalizeResearchInputSchema : manageResearchAccessInputSchema).extend({
+      (name === "finalize_research" ? finalizeResearchRuntimeInputSchema() : manageResearchAccessInputSchema).extend({
         later_inputs: z.record(z.string(), z.unknown()).optional()
       }).parse(input), {
         authInfo: {
@@ -641,9 +665,14 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
-      "later_inputs.framing, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
+      "later_inputs.framing, read the supplied source or clarify the term before the screen if needed, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
-      "Before any research call, write the short answer you would give without " +
+      "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
+      'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
+      'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
+      "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
+      "with the prior source_first_receipt. No paid plan or first look for a marked question. " +
+      "Before research elsewhere, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +
       "most 250 characters each); and plainAnswer.researchTarget, the research target you will give the discovery " +
@@ -726,7 +755,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect(CLAIMS.map(plainAnswerClaimDigest).every((digest) => /^[a-f0-9]{16}$/u.test(digest))).toBe(true);
     // Neither the receipt nor the account row holds the plain answer, or the account key.
     for (const word of ["Vitamin", "colds", "1,000", service.accountKeyForSubject("auth0|paid")]) {
-      expect(decodeURIComponent(receipt)).not.toContain(word);
+      expect(JSON.stringify(verified)).not.toContain(word);
     }
     expect(JSON.stringify(store.allAccounts())).not.toContain("Vitamin");
     expect(text(registered)).toContain(`research_receipt: ${receipt}`);

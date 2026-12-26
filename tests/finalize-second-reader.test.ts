@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { finalizeResearch, finalizeResearchInputSchema, finalizeResearchOutputSchema,
+import { finalizeResearch, finalizeResearchRuntimeInputSchema, finalizeResearchOutputSchema,
   type FinalizeResearchInput, type FinalizeResearchOptions } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createSecondReader, SECOND_READER_RUBRIC, type SecondReader, type SecondReaderFinding,
@@ -126,7 +126,7 @@ describe("second reader in the final check", () => {
     const result = check(input, { status: "ran", findings: [finding(kind)] });
     expect(result.status).toBe("ready_with_limits");
     expect(result.second_reading).toEqual({ status: "ran", findings: 1, open: 0, dismissed: 1 });
-    expect(finalizeResearchInputSchema.parse(input).reader_dismissed![0].reason).toBe("This is a limit, not a result.");
+    expect(finalizeResearchRuntimeInputSchema().parse(input).reader_dismissed![0].reason).toBe("This is a limit, not a result.");
   });
   it("checks dismissed quotes against shown prose and requires equality to cover a finding", () => {
     const result = check(base({ reader_dismissed: [{ quote: "The extract", reason: "Only a partial quote." }] }),
@@ -179,7 +179,7 @@ describe("second reader in the final check", () => {
   it("enforces dismissal shape, count and trimmed reason length", () => {
     for (const reader_dismissed of [[{ quote: QUOTE, reason: "  " }], [{ quote: QUOTE, reason: "x".repeat(201) }],
       [{ quote: QUOTE, reason: "Reason", extra: true }], Array(21).fill({ quote: QUOTE, reason: "Reason" })]) {
-      expect(finalizeResearchInputSchema.safeParse({ ...base(), reader_dismissed }).success).toBe(false);
+      expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), reader_dismissed }).success).toBe(false);
     }
   });
 });

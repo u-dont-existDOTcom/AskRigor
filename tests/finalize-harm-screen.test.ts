@@ -1,3 +1,4 @@
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { expectPassingLimits, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { withoutLaterInputs } from "./helpers/tool-schema.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -63,7 +64,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic fixture isolates the harm screen.",
   intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the harm screen." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_question: false,
   safety_claims: [{
@@ -607,11 +608,11 @@ describe("finalize_research harm_screen is request-local (privacy data map)", ()
     for (const declared of ["allergic", "anaphylaxis", "somatropin", "rechallenge", QUERY]) {
       expect(JSON.stringify(receipt.claims)).not.toContain(declared);
       expect(JSON.stringify(result.carried ?? {})).not.toContain(declared);
-      expect(result.carry_forward ?? "").not.toContain(declared);
+      expect(JSON.stringify(decodedFinalization(result, SECRET).carried)).not.toContain(declared);
     }
     // Outside the caller's checked answer, only a harm not checked comes back, in its caveat and limit for this
     // call. The query and declarations still stay out of the receipt and carried state.
-    const output = JSON.stringify({ ...result, checked_answer: undefined, caveats: [], limits: [] });
+    const output = JSON.stringify(decodedFinalization({ ...result, checked_answer: undefined, caveats: [], limits: [] }, SECRET));
     for (const declared of ["allergic", "anaphylaxis", "rechallenge", "somatropin"]) expect(output).not.toContain(declared);
     expect(result.limits).toContain(harmNotCheckedCaveat("stroke after rechallenge"));
   });

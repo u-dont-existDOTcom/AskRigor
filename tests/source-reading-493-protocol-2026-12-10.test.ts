@@ -36,18 +36,19 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     const { hrp, universal } = await recorded();
     const currentHrp = await loadProtocol("hrp");
     const runningHrp = undoCardWords573aHrp(currentHrp);
+    const sourceReadingHrp = runningHrp;
     const runningUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(runningHrp)).toBe(true);
     expect(XMLValidator.validate(runningUniversal)).toBe(true);
     await expectCurrentProtocol("hrp", currentHrp);
     await expectCurrentProtocol("universal", runningUniversal);
-    expect(hrp.to.sha256).toBe(hash(runningHrp));
+    expect(hrp.to.sha256).toBe(hash(sourceReadingHrp));
     expect(universal.to.sha256).toBe(hash(runningUniversal));
     // The bytes before: HRP 20.6.56 after #700/#708 and Universal 20.5.49 from main.
     expect(hash(undoSourceReading493Hrp(runningHrp))).toBe("88ce021bb3eee839ffe0d90ce2f2f03cff63553f0b0e7ec50c81f00f1dac0ae9");
     expect(hash(undoSourceReading493Universal(runningUniversal)))
       .toBe("86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31");
-    expect(replay(undoSourceReading493Hrp(runningHrp), hrp.edits)).toBe(runningHrp);
+    expect(replay(undoSourceReading493Hrp(sourceReadingHrp), hrp.edits)).toBe(sourceReadingHrp);
     expect(replay(undoSourceReading493Universal(runningUniversal), universal.edits)).toBe(runningUniversal);
     // Seven HRP edits (the version, the revision entry and the five passages) and three Universal ones; nothing else.
     expect(hrp.edits).toHaveLength(7);
@@ -55,7 +56,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
   });
 
   it("widens StudyReadDepthDisclosure to any source used as evidence, beside the source, and keeps the rest", async () => {
-    const text = undoCardWords573aHrp(await loadProtocol("hrp"));
+    const text = await loadProtocol("hrp");
     const rule = element(text, "StudyReadDepthDisclosure");
     expect(rule).toHaveLength(1);
     const body = flat(rule[0]!);
@@ -64,7 +65,10 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     expect(body).toContain("Sources named together and read the same way can share one note.");
     const previous = flat(element(undoSourceReading493Hrp(text), "StudyReadDepthDisclosure")[0]!);
     const rest = (value: string) => value.slice(value.indexOf("A full text that is available"));
-    expect(rest(body)).toBe(rest(previous));
+    const beforeFunding = flat(element(undoCardWords573aHrp(text), "StudyReadDepthDisclosure")[0]!);
+    expect(rest(beforeFunding)).toBe(rest(previous));
+    expect(body.slice(0, body.indexOf("Say who paid for each key study,")))
+      .toBe(beforeFunding.slice(0, beforeFunding.indexOf("Say who paid for each key study,")));
     // Still in UniversalFullTextAcquisitionProtocol, where it was.
     expect(protocolNamedElements(text, "StudyReadDepthDisclosure")[0]!.section)
       .toBe(protocolNamedElements(undoSourceReading493Hrp(text), "StudyReadDepthDisclosure")[0]!.section);
