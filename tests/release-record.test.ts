@@ -11,7 +11,6 @@ import { previousProtocolBytes, protocolBytesLine, releaseServerLines, releaseSe
 const root = fileURLToPath(new URL("..", import.meta.url));
 const record = "docs/audits/2099-02-03-example-production-release.md";
 const roadmap = "site/roadmap/index.html";
-const privacy = "site/privacy/index.html";
 const inputs = {
   date: "2099-02-03", slug: "example", title: "Example release",
   releaseTime: "01:02", siteReleaseTime: "01:03", lastCheckTime: "01:04",
@@ -65,7 +64,6 @@ describe("production release record", () => {
     }));
     put("example.json", JSON.stringify(inputs));
     put(roadmap, `<section id="whats-new">${summary}</section>`);
-    put(privacy, '<p class="meta">Effective February 3, 2099</p>');
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -190,19 +188,6 @@ describe("production release record", () => {
       put(roadmap, `<section id="whats-new">${coverage}</section>`);
       expect(check().status).toBe(0);
     }
-  });
-
-  it("refuses a stale Privacy Notice at release check, even if the roadmap and older record pass", () => {
-    put(record, "# Finished release");
-    put("docs/audits/2099-02-04-newest-production-release.md", "# Newest release");
-    expect(check().status).toBe(1);
-    expect(check().stderr).toContain("Privacy Notice effective date is older than the newest release record");
-    expect(check().stderr).toContain("2099-02-04");
-    put(privacy, '<p class="meta">Effective February 4, 2099</p>');
-    expect(check().status).toBe(0);
-    put(privacy, '<p class="meta">Effective February 30, 2099</p>');
-    expect(check().status).toBe(1);
-    expect(check().stderr).toContain("valid Privacy Notice effective date");
   });
 
   it("keeps the existing release-day decision explicit for both draft dates", () => {

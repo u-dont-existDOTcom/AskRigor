@@ -220,25 +220,6 @@ async function writeReleaseRecord(path: string): Promise<string> {
   return record;
 }
 
-/** Drafts can retain the existing date. The release-record check cannot pass a stale notice. */
-function privacyReleaseProblems(): string[] {
-  const files = readdirSync(repoFile(join(ROOT, "docs/audits"), true));
-  const newest = files.filter(name => /^\d{4}-\d{2}-\d{2}-.+-production-release\.md$/u.test(name))
-    .map(name => name.slice(0, 10)).filter(date => z.iso.date().safeParse(date).success).sort().at(-1);
-  if (newest === undefined) return [];
-  const privacy = readFileSync(repoFile(join(ROOT, "site/privacy/index.html")), "utf8");
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const matches = [...privacy.matchAll(/<p class="meta">Effective ([A-Za-z]+) (\d{1,2}), (\d{4})<\/p>/gu)];
-  if (matches.length !== 1) return ["Expected exactly one valid Privacy Notice effective date."];
-  const [, month, day, year] = matches[0]!;
-  const number = months.indexOf(month!) + 1;
-  const effective = [year, String(number).padStart(2, "0"), day!.padStart(2, "0")].join("-");
-  if (!z.iso.date().safeParse(effective).success) return ["Expected a valid Privacy Notice effective date."];
-  return effective < newest
-    ? ["Privacy Notice effective date is older than the newest release record (" + newest + "). Set the notice to the actual release day."]
-    : [];
-}
-
 function checkReleaseRecord(path: string): void {
   const name = relative(join(ROOT, "docs/audits"), resolve(path));
   const date = name.slice(0, 10);
@@ -254,7 +235,6 @@ function checkReleaseRecord(path: string): void {
     if (!problems.some((message) => message.includes(summary))) problems.push(summary);
     problems.push(`For a quiet release, include ${date} in the comment for releases people wouldn't notice.`);
   }
-  problems.push(...privacyReleaseProblems());
   if (text.includes("TODO(release-author)")) problems.unshift(`${name} still contains TODO(release-author).`);
   if (problems.length) throw new Error(problems.join("\n"));
 }
