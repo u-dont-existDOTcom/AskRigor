@@ -1,8 +1,5 @@
 name: W130 same-host request-cost comparison
 on:
-  push:
-    branches: [gpt/f19-w130-cheaper-requests]
-    paths: [scripts/profile-mcp-request-cost.mts, .github/workflows/w130-request-cost.yml, tests/request-declarations.test.ts]
   workflow_dispatch:
 permissions:
   contents: read
