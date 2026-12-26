@@ -562,9 +562,16 @@ function badge(finding: ShownFinding): SafeHtml {
     ? html`<p class="ai-label">${AI_LABEL}</p>` : ""}`;
 }
 
+function listCertainty(finding: ShownFinding): SafeHtml | "" {
+  if (finding.certainty === null) return "";
+  return finding.reader?.sureOf === undefined ? html`How sure: ${CERTAINTY_WORDS[finding.certainty]}`
+    : html`How sure that ${finding.reader.sureOf}: ${CERTAINTY_WORDS[finding.certainty]}`;
+}
+
 function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml {
   const facts: SafeHtml[] = [];
-  if (finding.certainty !== null) facts.push(html`How sure: ${CERTAINTY_WORDS[finding.certainty]}`);
+  const rating = listCertainty(finding);
+  if (rating !== "") facts.push(rating);
   if (finding.appliesTo !== null) facts.push(html`For: ${finding.appliesTo}`);
   if (finding.topic !== null) facts.push(html`<a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`);
   if (finding.status.kind === "unreviewed") {
@@ -579,7 +586,7 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
 ${badge(finding)}
 ${questionLine(finding)}
 <p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.reader?.title ?? finding.claim}</a></p>
-${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${certaintyCue(finding.certainty)}${howMuchLine}</p>
+${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${finding.reader?.sureOf === undefined ? certaintyCue(finding.certainty) : ""}${howMuchLine}</p>
 `}${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
@@ -1381,7 +1388,7 @@ function cardFindings(finding: ShownFinding, siblings: readonly ShownFinding[]):
 ${all.map((entry) => html`<li${entry === finding ? html` aria-current="page"` : ""}>${badge(entry)}
 <p class="finding-claim">${entry === finding ? html`<strong>This finding:</strong> ${entry.reader?.title ?? entry.claim}`
     : html`<a href="${findingPath(entry.publicationNumber)}">${entry.reader?.title ?? entry.claim}</a>`}</p>
-${entry.certainty === null ? "" : html`<p class="meta">How sure: ${CERTAINTY_WORDS[entry.certainty]}</p>
+${entry.certainty === null ? "" : html`<p class="meta">${listCertainty(entry)}</p>
 `}</li>
 `)}</ol>
 </section>

@@ -883,6 +883,20 @@ describe("W76 point 3: optional certainty object", () => {
     expect(html).toContain("Why this rating");
     expect(html).toContain(READER.howSureWhy);
   });
+  it("keeps the same object on lists, search results and sibling cards without a bare cue", () => {
+    const shown = finding({ certainty: "very_low", reader: scoped });
+    const htmls = [
+      renderAtlasFindings({ findings: [shown], before: null, filter: "all" }),
+      renderAtlasSearch({ text: "invented", message: null, readerLayout: true,
+        results: { results: [{ finding: shown, foundIn: ["wording"] }], total: 1, page: 1, pages: 1 } }),
+      renderAtlasFinding({ finding: finding(), siblings: [shown], participation: null, readerLayout: true }),
+    ];
+    for (const html of htmls) {
+      expect(html).toContain(`How sure that ${scope}: Very low`);
+      expect(html).not.toContain("How sure: Very low");
+      expect(html).not.toContain('class="cue cue-very-low"');
+    }
+  });
   it("keeps the old cue when the object is absent and does not manufacture a rating", () => {
     expect(page(finding({ reader: READER_WITH_STUDIES }))).toContain('cue-low">Possibly');
     expect(page(finding({ certainty: null, reader: scoped }))).not.toContain("How sure are we that");
