@@ -576,6 +576,7 @@ export const correctedMenuSchema = z.object({
       loop: z.enum(RESEARCH_LOOPS).optional(),
       person_asked: z.boolean().optional(),
       minutes: z.tuple([z.number(), z.number()]).optional(),
+      coverage: researchCoverageTaskSchema.optional(),
       claims: z.array(z.union([z.number().int(), z.string()])).optional(),
     }).strict()).min(1),
     left_out: z.array(z.object({ claim: z.string(), why: z.string().optional() }).strict()).optional(),
@@ -619,6 +620,7 @@ export function correctedMenu(source: unknown, choice = false): CorrectedMenu {
       const given = isRecord(task) ? task : {};
       const text = typeof task === "string" ? task : given.task;
       const words = typeof text === "string" ? text.trim().slice(0, PLAN_LIMITS.task) : "";
+      const coverage = researchCoverageTaskSchema.safeParse(given.coverage);
       return {
         task: words.length >= 3 ? words : MENU_PLACEHOLDERS.task,
         kind: valid(planTaskSchema.shape, "kind", given.kind) ? given.kind as string : MENU_PLACEHOLDERS.kind,
@@ -631,6 +633,7 @@ export function correctedMenu(source: unknown, choice = false): CorrectedMenu {
           ? { person_asked: given.person_asked as boolean } : {}),
         ...(valid(planTaskSchema.shape, "minutes", given.minutes)
           ? { minutes: given.minutes as [number, number] } : {}),
+        ...(coverage.success ? { coverage: coverage.data } : {}),
         // Owner answer 413a: the claims a task declares, and those left out (below), go back with the menu.
         ...(claimNumbersAsGiven(given.claims).length > 0 ? { claims: claimNumbersAsGiven(given.claims) } : {}),
       };

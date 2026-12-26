@@ -168,6 +168,16 @@ async function start() {
 const text = (result: { content: Array<{ text: string }> }) => result.content.map(({ text }) => text).join("\n");
 
 describe("approved source coverage in a research menu", () => {
+  it("preserves valid coverage when the current line refuses another part of a menu", () => {
+    const coverage = { kind: "principal_community", target: "Specialist Forum", why: "Specialist reports",
+      exposure: "Rinse", route: "rinse", duration: "two weeks", outcome: "continued use" } as const;
+    const task = { task: "Read the specialist reports", kind: "not-a-kind", could_change: "conclusion", coverage };
+    expect(correctedMenu({ research_target: "Synthetic question", tasks: [task] }, true)
+      .researchMenu.tasks[0]).toMatchObject({ coverage, kind: MENU_PLACEHOLDERS.kind });
+    expect(correctedMenu({ research_target: "Synthetic question", tasks: [{ ...task, coverage: { kind: "unknown" } }] }, true)
+      .researchMenu.tasks[0]).not.toHaveProperty("coverage");
+  });
+
   it("returns the declared coverage with a research go-ahead", async () => {
     vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "off");
     const { service, connect } = await start();
