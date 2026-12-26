@@ -133,7 +133,7 @@ it.runIf(process.env.ASKRIGOR_W96_PRINT === "1")("W96 paired whole-result captur
   await show("plan-ask", manage(menuArgs(historical, { steering_choice: "Which route do you mean?" }), true));
   const finalize = (data: Record<string, unknown>, later: Record<string, unknown> = {}) => call("finalize_research", {
     ...data, later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
-      ...(String(data.answer_draft).includes("https://reviews.example/product") ? [{ source: "https://reviews.example/product",
+      ...(Array.isArray(data.principal_communities) && data.principal_communities.some((community) => community.name === reviewSite && community.platform === "review_site") ? [{ source: "https://reviews.example/product",
         reading: "own_read_to_end", quote: "all of it, not audited, unseen by AskRigor" }] : [])],
       ai_readings: "caller", findings_save: "off", ...later },
   }, true);
