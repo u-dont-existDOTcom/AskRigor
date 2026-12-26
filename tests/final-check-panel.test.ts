@@ -1316,7 +1316,7 @@ describe("evidence explorer switch and text fallback", () => {
   });
 
   // W150 B7: the three C branches use the exact same delivery machinery as ordinary checks.
-  async function panelDirections(call: () => Promise<CallToolResult>) {
+  async function panelDirections(call: () => Promise<CallToolResult>, inspect?: (declared: readonly string[]) => void) {
     let observed = false;
     const result = await withGuidanceInventory((tool, raw, declared) => {
       observed = true;
@@ -1336,6 +1336,7 @@ describe("evidence explorer switch and text fallback", () => {
         expect(declared).toContain(data.full_research_next.next_step);
         expect(serverDirectionValues(data, tool)).toContain(data.full_research_next.next_step);
       }
+      inspect?.(declared);
     }, call);
     expect(observed).toBe(true);
     checkDelivery(result, "finalize_research");
@@ -1405,7 +1406,7 @@ describe("evidence explorer switch and text fallback", () => {
           target: researchTargetDigest(fixture().research_target), claims: [plainAnswerClaimDigest("Synthetic claim")], t: 100, fr: "1" }),
         sign("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 }),
       ],
-      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only", funding: "not_checked" }],
       plain_answer_comparison: [{ claim: "Synthetic claim", outcome: "not_checked" }],
       later_inputs: { ai_readings: "caller", full_research_pending: work,
         reported_execution: { runner_used: true, runner_version: "1.2.3", reasoning: "high" } },
@@ -1628,7 +1629,13 @@ describe("evidence explorer switch and text fallback", () => {
         public_value: { scope: "public", who_else: "Synthetic readers", what_it_changes: "The result differs." },
         topic: { key: "synthetic-study", label: "Synthetic study" } },
     }, { check: { secret: SECRET } });
-    const result = await panelDirections(() => finish(input, "dev", true));
+    const result = await panelDirections(() => finish(input, "dev", true), declared => {
+      expect(declared).toEqual(expect.arrayContaining([
+        expect.stringContaining("Show the proposed correction bug report from the checked draft"),
+        expect.stringContaining("Ask this consent line as written"),
+      ]));
+      expect(declared).not.toContain(CORRECTION_REPORT_OFFER);
+    });
     const checked = result.structuredContent as FinalizeResearchOutput & {
       panel_answer: NonNullable<ReturnType<typeof checkedDraftPanelPayload>> };
     expect(checked.status, JSON.stringify(checked.next_steps)).toBe("ready_with_limits");
@@ -1644,10 +1651,8 @@ describe("evidence explorer switch and text fallback", () => {
       expect(summary).toContain("Ask this consent line as written, translated when the answer is not in English, at the end of chat, after the three sentences and outside their count (or after the word-for-word fallback): " + line);
       expect(summary).not.toContain("Panel disclosure (shown separately): " + line);
     }
-    expect(result.structuredContent?.ai_guidance).toEqual(expect.arrayContaining([
-      expect.stringContaining("Show the proposed correction bug report from the checked draft"),
-      expect.stringContaining("Ask this consent line as written"),
-    ]));
+    // ChatGPT reads the declared text directions directly; only the other clients get synthetic ai_guidance.
+    expect(result.structuredContent).not.toHaveProperty("ai_guidance");
     expect(serverDirectionValues(result.structuredContent, "finalize_research")).not.toContain(CORRECTION_REPORT_OFFER);
     expect(checked.limits).toContain(CORRECTION_REPORT_OFFER); // receipt and underlying gate unchanged
     expect(summary).toContain("Show the proposed correction bug report from the checked draft, including its preventing rule or missing rule, in chat immediately before this question.");

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { parseAst } from "rolldown/parseAst";
 import type { Node } from "@oxc-project/types";
@@ -279,6 +280,21 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
     finalization_result:{before:bytes(result),after:bytes(projected)}
   }));
 
+});
+
+it("retains panel metadata while scrubbing protected echoes in disclosures like other server text", () => {
+  const fp = researchInputFingerprint(Buffer.alloc(32, 19), "b".repeat(64));
+  const id = "FakeVid1234";
+  const draft = "The checked draft.";
+  const panel = { state: "checked", fingerprint: createHash("sha256").update(draft, "utf8").digest("hex"),
+    checked_at: "2026-12-26T00:00:00Z", guidance: "A fixed direction.", disclosures: ["Source " + id, "A fixed disclosure."] };
+  const structuredContent = { checked_answer: draft, community: { audited_videos: [id] }, panel_answer: panel };
+  const result = { structuredContent, content: [{ type: "text", text: JSON.stringify(structuredContent) }] };
+  const projected = storedResearchResult("finalize_research", result, undefined, fp, { answer_draft: draft });
+  const expected = { ...structuredContent, community: { audited_videos: [{ fingerprint: fp("video_id", id) }] },
+    panel_answer: { ...panel, disclosures: ["Source " + fp("video_id", id), "A fixed disclosure."] } };
+  expect(projected).toEqual({ structuredContent: expected, content: [{ type: "text", text: JSON.stringify(expected) }] });
+  expect(result.structuredContent.panel_answer.disclosures).toEqual(["Source " + id, "A fixed disclosure."]);
 });
 
 // Authored is a reasoned exception, not a catch-all for strings. This check also
