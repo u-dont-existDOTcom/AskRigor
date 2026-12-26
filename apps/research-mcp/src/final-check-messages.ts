@@ -199,6 +199,7 @@ export function callerReadingsDevNote(repeatPass: boolean): string {
 }
 export const CALLER_READINGS_DEV_NOTE = callerReadingsDevNote(false);
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
+export const FIRST_PASS_LIMIT = "This was a first pass, not the full research.";
 export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
   "need not repeat them. The answer " +
   "states, in its own words, only those that change what this person should believe or do; if the checked draft " +
