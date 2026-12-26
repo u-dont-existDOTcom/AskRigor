@@ -150,6 +150,18 @@ describe("AskRigor public site", () => {
     expect(add).toContain("Keeping failed search words requires a separate yes when you accept AskRigor's notice.");
   });
 
+  it("puts contact, bug fallback and help before fundraising", async () => {
+    const support = await pageHtml("site/support/index.html");
+    const fund = support.indexOf("<h2>Support AskRigor's development</h2>");
+    expect(fund).toBeGreaterThan(0);
+    for (const fragment of ["How to contact us", "Report a bug", "email us a bug report", "What to include", "What not to send", "Emergencies and urgent medical concerns"]) {
+      expect(support.indexOf(fragment)).toBeGreaterThan(0);
+      expect(support.indexOf(fragment)).toBeLessThan(fund);
+    }
+    expect(support.indexOf("email us a bug report")).toBeLessThan(support.indexOf("Report this as a bug to AskRigor."));
+    expect(support).toContain("Leave out names, health details and private links.");
+  });
+
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
     const howTo = await pageHtml("site/how-to-research/index.html");
