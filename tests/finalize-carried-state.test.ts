@@ -191,7 +191,9 @@ describe("conversation state carried between final checks", () => {
     const token = check({ user_observations: [observation], rejected_options: ["Old option"] }).carry_forward!;
     const tampered = token.slice(0, -3) + (token.at(-3) === "a" ? "b" : "a") + token.slice(-2);
     const result = check({ carried_state: tampered, rejected_options: ["Option A"], recommendations: [{ quote: "Try A.", intervention: "Option A", safety_check: "resolved", long_term_use: false }] });
-    expect(advisoryNotes(result)).toContain("carried_state does not verify: pass exactly the carry_forward value from the last final check in this conversation that gave one, or leave carried_state out if none has.");
+    expect(result.carry_forward_note).toContain("The supplied state did not verify.");
+    expect(result.carry_forward_note).toContain("pass the last verified state from this conversation if there is one; otherwise omit carried_state.");
+    expect(advisoryNotes(result).join("\n")).not.toContain("carried_state does not verify");
     expect(advisoryNotes(result).join("\n")).toContain("recommendations[0] puts forward Option A");
     // No replacement token, so the model cannot pass on a state that lost the earlier one.
     expect(result.carry_forward).toBeUndefined(); expect(result.carried).toBeUndefined();

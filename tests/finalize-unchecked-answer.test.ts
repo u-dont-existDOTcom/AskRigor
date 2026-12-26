@@ -301,6 +301,7 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(stateless.output.status).toMatch(/^ready/u);
     expect(stateless.output.carry_forward).toBeUndefined();
     expect(stateless.text).toContain("The supplied state did not verify.");
+    expect(stateless.text).not.toContain("carried_state does not verify: pass exactly");
     const later = await call(base());
     expect(later.output.carry_forward).toMatch(/^cs2~/u);
     expect(later.text).toContain("If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.");

@@ -1566,10 +1566,9 @@ function checkCarriedState(input: FinalizeResearchInput, secret: string, turn: s
   if (input.carried_state !== undefined) {
     const verified = verifyCarriedState(input.carried_state, { secret });
     if (verified.ok) carried = verified.state;
-    else {
-      invalid = true;
-      nextSteps.push(joinRules("carried_state does not verify: pass exactly the carry_forward value from the last final check ", "in this conversation that gave one, or leave carried_state out if none has."));
-    }
+    // The result gives one continuity note below; the answer's advisory notes must not
+    // tell the caller to choose a different token or repeat that instruction.
+    else invalid = true;
   }
   const rejected = new Set((input.rejected_options ?? []).map(optionKey));
   const reopened = new Set((input.reopened ?? []).map(optionKey));
