@@ -1,6 +1,9 @@
 // W111 paired full conversations; all upstream responses are invented fixtures, not research results.
 // Run the exact file on #830 and the joined line. No provider, user account or persistent store is contacted.
 import { readFile } from "node:fs/promises";
+import { mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join, resolve } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService }
@@ -32,7 +35,7 @@ function print(id: string, kind: string, value: unknown) {
   if (PRINT) console.log("W111-BEGIN " + (BASE ? "BASE" : "JOIN") + " " + id + "/" + kind + "\n" +
     JSON.stringify(value, null, 2) + "\nW111-END " + id + "/" + kind);
 }
-async function setup(id: string) {
+async function setup(id: string, register: typeof registerTools = registerTools) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "off");
   vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "off");
@@ -60,7 +63,7 @@ async function setup(id: string) {
     paidPrivateAlternativeAcknowledged: true,
   });
   const handlers = new Map<string, Handler>();
-  registerTools({ registerTool: (name: string, _config: unknown, execute: Handler) => handlers.set(name, execute) } as unknown as McpServer,
+  register({ registerTool: (name: string, _config: unknown, execute: Handler) => handlers.set(name, execute) } as unknown as McpServer,
     { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access, findingsLibrary: id === "book" || id === "mixed",
       forumPageReader: reader as RegisterToolsOptions["forumPageReader"], redditReader: {
         searchThreads: search, readThread: async () => { throw new Error("Unexpected thread read"); }, close: async () => {},
@@ -123,6 +126,38 @@ it("W111 ordinary control, no study, book or coverage declaration", async () => 
     expect(words(r)).toContain("never from another");
   }
 }, 30_000);
+
+// The normal hosted workflow fetches the exact PR base for replay. As with the explorer
+// comparison, archive that source without changing the branch or contacting a provider.
+const W119_BASE = "8cec4e76580b40bb2570ecdcd9feee1d2f51d117";
+it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus joined ordinary off result",async()=>{
+  vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
+  vi.stubEnv("ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN","disabled");
+  const dir=mkdtempSync(resolve(".w119-baseline-"));
+  try {
+    const archive=join(dir,"base.tar");
+    execFileSync("git",["archive","--output",archive,W119_BASE,"apps/research-mcp","packages","protocols","tsconfig.base.json"]);
+    execFileSync("tar",["-xf",archive,"-C",dir]);
+    const {registerTools:baseRegister}:typeof import("../apps/research-mcp/src/register-tools.js") =
+      await import(/* @vite-ignore */ join(dir,"apps/research-mcp/src/register-tools.ts"));
+    const run=async(register:typeof registerTools)=>{
+      const {start,final}=await setup("ordinary",register);
+      const q="What is a bibliography?",claim="A bibliography lists sources.";
+      const {plain}=await start("one",q,claim,[task("Check the definition")]);
+      const r=await final("passing",common(q,claim,plain));
+      expect(out(r).status).toMatch(/^ready/);
+      return {r,sizes:{wire:bytes(r),text:Buffer.byteLength(words(r),"utf8"),structured:bytes(r.structuredContent)}};
+    };
+    const base=await run(baseRegister),joined=await run(registerTools);
+    console.log("W119 exact base versus join ordinary off",JSON.stringify({base:base.sizes,joined:joined.sizes,
+      delta:joined.sizes.wire-base.sizes.wire}));
+    for(const key of ["checked_answer","plain_answer_note","answer_check_line","limits","caveats"] as const) {
+      expect(joined.r.structuredContent?.[key],key).toEqual(base.r.structuredContent?.[key]);
+    }
+    expect(words(joined.r)).not.toContain("AskRigor answer preferences.");
+    expect(words(joined.r)).not.toContain("Would you like to propose this unanswered question");
+  } finally {rmSync(dir,{recursive:true,force:true});}
+},60_000);
 
 it("W111 real study question, with only synthetic upstream data", async () => {
   const { start, final, call } = await setup("funding");
