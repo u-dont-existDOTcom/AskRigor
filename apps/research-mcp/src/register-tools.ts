@@ -233,7 +233,7 @@ import {
   INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
-  withCallRecord, guidanceText, guidancePart,
+  withCallRecord, guidanceText, guidancePart, isChatGptCall,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
@@ -2422,8 +2422,8 @@ function defineResearchOperations(
         const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
         // The receipt signs which videos had readable comments in this view, not whether their entire corpus was shown.
         const text = failed ? summary : read.length > 0
-          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments")}`
-          : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
+          ? `${summary} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments")}`
+          : unshown ? `${summary} ${guidancePart(MCP_COMMENTS_NOT_SHOWN)}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
       };
       const geminiBytes = (extra as ResearchOperationExtra | undefined)?.geminiResultBytes;
@@ -2433,7 +2433,7 @@ function defineResearchOperations(
           result,
           // Room for the longest text and receipt this result can carry.
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
-            `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}` +
+            `${summary} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)} ${guidancePart(MCP_COMMENTS_NOT_SHOWN)}` +
               videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments"),
             receiptFor(result.receipt.selected_video_ids)
           ),
@@ -2444,8 +2444,8 @@ function defineResearchOperations(
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
         // Never a truncated result: the client would cut it and lose the audit.
         return textOnlyToolFailure("youtube_community_audit_response_too_large",
-          "YouTube community audit could not complete: youtube_community_audit_response_too_large. Use " +
-          "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video.");
+          "YouTube community audit could not complete: youtube_community_audit_response_too_large. " + guidancePart("Use " +
+          "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video."));
       }
       return build(view, geminiBytes === undefined);
     }
@@ -2592,7 +2592,7 @@ function defineResearchOperations(
         const all = shown >= result.records_retrieved_cumulative && result.receipt.synthesis_lock === "pass" &&
           result.receipt.chain_started_at_first_page && result.receipt.top_level_pagination_exhausted &&
           result.receipt.replies_reconciled && !result.continuation_recommended;
-        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
+        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)}` +
           videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
           : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
@@ -2611,7 +2611,7 @@ function defineResearchOperations(
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
-              result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
+              result.records_retrieved_cumulative)} ${guidancePart(MCP_COMMENT_FINDINGS_HANDOFF)} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
               videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : summary,
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
@@ -2630,8 +2630,8 @@ function defineResearchOperations(
         // continuation token or the receipt.
         return textOnlyToolFailure("youtube_video_community_audit_response_too_large",
           "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
-          `after ${result.records_retrieved_cumulative} record(s). This video's audit cannot continue; state it as ` +
-          "incomplete and continue with the other videos.");
+          `after ${result.records_retrieved_cumulative} record(s). ` + guidancePart("This video's audit cannot continue; state it as " +
+          "incomplete and continue with the other videos."));
       }
       return build(view, geminiBytes === undefined);
     }
@@ -4003,13 +4003,13 @@ function defineResearchOperations(
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
-          "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
+          guidancePart("\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
           "numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or " +
-          "unverified for numerical_comparison." +
-          "\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries " +
+          "unverified for numerical_comparison.") +
+          guidancePart("\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries " +
           "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
-          "(edition when known), and its full-text receipt also goes in receipts." +
+          "(edition when known), and its full-text receipt also goes in receipts.") +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -4038,14 +4038,14 @@ function defineResearchOperations(
               `\n${guidancePart(STUDY_READING_DISCLOSURE)}`)) +
           (result.source_reading === undefined && result.linked_reading === undefined &&
             result.reading_summary === undefined ? "" : `\n${guidancePart(STUDY_LINK_GUIDANCE)}`) +
-          (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
-            `the answer is not in English), so the reader sees how much AskRigor read: ${result.reading_summary.sentence}` +
-            "\nIts counts are of every research receipt passed to this check, earlier research in this chat included.") +
+          (result.reading_summary === undefined ? "" : guidancePart("\nGive this sentence in the answer, as written (translated when " +
+            "the answer is not in English), so the reader sees how much AskRigor read: ") + result.reading_summary.sentence +
+            guidancePart("\nIts counts are of every research receipt passed to this check, earlier research in this chat included.")) +
           (result.reading_summary?.bylines === undefined ? "" : `\n${registryBylineGuidance(result.reading_summary.bylines)}`) +
           (result.source_lines?.some(sourceLineConfirmed) !== true ? "" :
             `\nBoth quotes were found for ${result.source_lines.filter(sourceLineConfirmed).map(({ label }) => label).join(", ")}: ` +
-              `beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
-              "when the answer is not in English.") +
+              guidancePart(`beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
+              "when the answer is not in English.")) +
           // Owner answer 249a: the study map's shape, only with a passing check of an answer combining studies.
           (!passing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
             checkedInput.key_sources.length < 2 ? "" : `\n${guidancePart(STUDY_MAP_GUIDANCE)}`) +
@@ -4056,24 +4056,24 @@ function defineResearchOperations(
           (result.turn_already_passed === true || result.full_research_next !== undefined
             ? "" : `\n${guidancePart(CLOSING_QUESTIONS_GUIDANCE)}\n${guidancePart(CHECK_FIT_GUIDANCE)}`) +
           (result.plain_answer_note === undefined ? "" :
-            `\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
+            guidancePart(`\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
               "quotations exactly as they are and its other words in the answer's language when the answer is not in " +
-              `English: ${result.plain_answer_note}`) +
+              "English: ") + result.plain_answer_note) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           "\nRun provenance. " +
           (provenance === undefined ? "" : `${provenance} ` +
-            "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
-            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
+            guidancePart("Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
+            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ")) +
           guidancePart("For a later answer, send the published reported_model at the top level and use " +
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.") +
           (provenance === undefined || result.plain_answer_note === undefined
-            ? "" : " Keep these details with the saved comparison too.") +
+            ? "" : guidancePart(" Keep these details with the saved comparison too.")) +
           (savedCardId === undefined ? "" :
-            "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
+            guidancePart("\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
-            "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
+            "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.")) +
           (saveGuidance === undefined ? "" : `\n${saveGuidance}`) +
           (result.saved_line === undefined ? "" : saveGuidance !== undefined
             ? `\n${guidancePart("Before the check line, report this receipt. If the review or visibility has since changed, use its verified current status instead.")} ${result.saved_line}`
@@ -4091,15 +4091,15 @@ function defineResearchOperations(
           // partial, and gives no ranking or verdict that a step still open could change.
           uncheckedAnswerInstructions(result) +
           (result.share_offer === undefined ? "" :
-            "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
-              "answer's language when the answer is not in English): " +
+            guidancePart("\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
+              "answer's language when the answer is not in English): ") +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
-              "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
+              guidancePart("so an answer given after it went out unchecked; if one did, this answer says what changed from it.")) +
           (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
             ? `\n${passing && !researchPending && cardReminder === undefined
-              ? "For a later answer, use these fields when preparing a findings card. " : ""}${guidancePart(RECORD_CITATION_GUIDANCE)}` : "") +
+              ? guidancePart("For a later answer, use these fields when preparing a findings card. ") : ""}${guidancePart(RECORD_CITATION_GUIDANCE)}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -4151,7 +4151,7 @@ function defineResearchOperations(
           (result.carry_forward_note !== undefined
             ? `\n${result.carry_forward_note}`
             : result.carry_forward === undefined ? ""
-              : "\nThis call passed no carried_state. " + carryForwardGuidance("omitted")) +
+              : "\nThis call passed no carried_state. " + guidancePart(carryForwardGuidance("omitted"))) +
           (result.carry_forward === undefined ? "" : `\ncarry_forward: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
@@ -4162,9 +4162,9 @@ function defineResearchOperations(
             ? guidancePart("\nOn a retry this turn, use this round_token to keep follow-up learning off: ") + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
-                ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
-                  "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+                ? guidancePart(", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
+                  "pass this as round_token: ")
+                : guidancePart(". Pass this as round_token in this turn's next finalize_research call: ")) + result.round_token);
       if (result.research_request_offer) {
         const auth = authorizedSubject(extra, undefined);
         await settleResearchRequestOffer(atlasResearchRequests, "error" in auth ? undefined : auth.subject, result);
@@ -6188,7 +6188,7 @@ function withGeminiOpeningPreferences(execute: ResearchOperationHandler, options
     const active = await researchUseAccount(extra, service);
     if (active?.accountKey !== key) return result;
     const saved = await service.readAnswerPreferences(key).catch(() => null);
-    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null), false);
+    return withAnswerPreferencesBlock(result, answerPreferencesText(saved?.choices ?? null), isChatGptCall(extra));
   };
 }
 

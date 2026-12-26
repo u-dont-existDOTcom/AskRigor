@@ -61,7 +61,7 @@ describe("W140 delivery invariants", () => {
     expect(text(result).at(-1)).toBe(JSON.stringify(raw.structuredContent));
     expect(JSON.stringify(withoutGuidanceField(result.structuredContent!))).toBe(JSON.stringify(raw.structuredContent));
     expect(JSON.stringify(added(result))).not.toContain(quote);
-    const saved = fullCallLogPayload({}, withoutDeliveryGuidance(result), [], { tool: "get_protocol_manifest" });
+    const saved = fullCallLogPayload({}, result, [], { tool: "get_protocol_manifest" });
     expect(saved).not.toContain("ai_guidance");
     expect(saved.split(quote)).toHaveLength(2);
     checkDelivery(result);

@@ -1258,7 +1258,7 @@ export async function researchConnection(
       next_step: access === "unavailable"
         ? "AskRigor could not read this account's research mode just now; try again shortly."
         : access === "mode_not_chosen"
-          ? `${mapped.message} Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.`
+          ? `${mapped.message} ${guidancePart("Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.")}`
           : mapped.message,
     };
   }
@@ -1415,7 +1415,7 @@ function withMenuReadingSentence(result: CallToolResult, sentence: string): Call
     : manageResearchAccessRuntimeOutputSchema.safeParse({ ...structured, problems: [...problems, sentence] });
   return {
     ...result,
-    content: [...result.content, guidanceText(sentence)],
+    content: [...result.content, guidanceText(sentence, "the allocation and done list go inside researchMenu")],
     ...(changed?.success === true ? { structuredContent: changed.data } : {}),
   };
 }
@@ -3760,10 +3760,10 @@ export function createResearchAccessGuard(
           ? mapped.message
           : options.noticeElsewhere === true
             // Gemini's sign-in shows the notice on AskRigor's own page (owner answer 419a), so connecting again reaches it.
-            ? `${mapped.message} This connector can't show AskRigor's research notice. Tell the person to remove AskRigor ` +
+            ? `${mapped.message} ` + guidancePart("This connector can't show AskRigor's research notice. Tell the person to remove AskRigor " +
               "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
-              "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here."
-            : `${mapped.message} Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.`,
+              "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here.")
+            : `${mapped.message} ${guidancePart("Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.")}`,
       );
     }
     const result = await handler(input, extra);
@@ -3869,7 +3869,7 @@ export function authorizedSubject(
   return {
     error: oauthError(
       problem.code,
-      problem.message,
+      guidancePart(problem.message),
       resourceMetadataUrl,
       problem.code === "insufficient_scope" ? "insufficient_scope" : "invalid_token",
     ),

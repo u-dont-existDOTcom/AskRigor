@@ -746,15 +746,15 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
   const unrecorded = readings.filter(({ reading }) => reading === "not_looked_up");
   const each = unrecorded.length === 1 ? "it" : "each";
   return [
-    ...(read.length === 0 ? [] : [(afterKeySources ? "The answer also links studies that aren't key sources: say " +
+    ...(read.length === 0 ? [] : [guidancePart(afterKeySources ? "The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: "
       : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
         "sources need no source_reading entry: ") +
       read.map(({ name, reading }) => `${name}, "${bracketWords(reading as AnswerReading)}"`).join("; ") + "."]),
     ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
-      `say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
+      guidancePart(`say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
       `{source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ` +
-      `${OWN_READING_LIST}.`])
+      `${OWN_READING_LIST}.`)])
   ].join(" ") + ` ${BRACKET_FORM}`;
 }
 
@@ -783,9 +783,9 @@ export const STUDY_LINK_GUIDANCE = "Link each study by its doi.org or PubMed add
  * the reading's name for source_reading, and, for a reading AskRigor's receipts don't show, what they do show.
  */
 export function sourceReadingGuidance(readings: readonly SourceReadingCheck[]): string {
-  return "Say beside each study how it was read, in the answer's language, and give each in " +
+  return guidancePart("Say beside each study how it was read, in the answer's language, and give each in " +
     "later_inputs.source_reading as {source, reading, quote}: source its id as key_sources gives it, reading as named " +
-    "here, and quote those words, copied from answer_draft: " +
+    "here, and quote those words, copied from answer_draft: ") +
     readings.map(({ name, reading, shown, receipts, tool_read: toolRead }) =>
       `${name}, "${sourceReadingWords(reading, toolRead)}${shown || reading === "other_tool" ? "" : `, ${OWN_ACCOUNT_WORDS}`}" (${reading})` +
       (shown || reading === "other_tool" ? ""
