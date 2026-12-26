@@ -37,7 +37,10 @@ export const unsearchedComments = (): TargetedCommentResult => ({
   status: "not_searched", note: "The comments of this step were not searched for any words.", guidance: TARGETED_WORDS_GUIDANCE
 });
 
-const normalize = (text: string) => text.normalize("NFC").toLowerCase();
+const normalize = (text: string) => text.normalize("NFKC").toLowerCase()
+  .replace(/[‘’ʼ＇]/gu, "'")
+  .replace(/[“”„‟]/gu, '"')
+  .replace(/[\s\p{White_Space}]+/gu, " ");
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), "utf8");
 
 /** Same pseudonym as the blind sample. No channel identity/name is exposed here. */
@@ -46,26 +49,29 @@ export function youtubeCommentAuthorKey(videoId: string, comment: YoutubeComment
   return createHash("sha256").update(`askrigor-author-v1\n${videoId}\n${identity}`).digest("hex").slice(0, 8);
 }
 
-function matchedPosition(text: string, terms: readonly string[]): number {
-  const normalized = normalize(text);
-  return Math.min(...terms.map(term => normalized.indexOf(term)).filter(pos => pos >= 0));
-}
-
-/** Preserve original characters, even when NFC or lowercasing changes their length.
- * Locate an approximate original offset by normalized prefix length, then verify
- * the contiguous excerpt actually contains a supplied literal before showing it.
+/** Map folded UTF-16 offsets back to original code-point positions. A run of
+ * whitespace can collapse to one character, so use the first prefix strictly
+ * past the offset, not the first prefix equal to it. Include the full original
+ * match even when it contains expanded spacing. Verify the contiguous excerpt
+ * against the same fold before showing it; never reconstruct its text.
  */
 function excerpt(row: Row, terms: readonly string[], radius: number): Row | undefined {
-  const pos = matchedPosition(row.text, terms);
-  if (!Number.isFinite(pos)) return undefined;
+  const normalized = normalize(row.text);
+  const hit = terms.map(term => ({ term, pos: normalized.indexOf(term) }))
+    .filter(({ pos }) => pos >= 0).sort((a, b) => a.pos - b.pos)[0];
+  if (hit === undefined) return undefined;
   const chars = Array.from(row.text);
-  let lo = 0, hi = chars.length;
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    if (normalize(chars.slice(0, mid).join("")).length < pos) lo = mid + 1;
-    else hi = mid;
-  }
-  const start = Math.max(0, lo - radius), end = Math.min(chars.length, lo + radius + 160);
+  const past = (offset: number) => {
+    let lo = 0, hi = chars.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (normalize(chars.slice(0, mid).join("")).length <= offset) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const start = Math.max(0, past(hit.pos) - 1 - radius);
+  const end = Math.min(chars.length, past(hit.pos + hit.term.length - 1) + radius);
   const text = chars.slice(start, end).join("");
   if (text === row.text || !terms.some(term => normalize(text).includes(term))) return undefined;
   return { ...row, text, excerpt: "The rest of this comment is not shown." };
