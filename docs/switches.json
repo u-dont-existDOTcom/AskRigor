@@ -13,6 +13,26 @@
   },
   "switches": [
     {
+      "id": "material-visual-evidence",
+      "setting": "ASKRIGOR_MATERIAL_VISUAL_EVIDENCE",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Verify material visual evidence separately from numeric checks and disclose unavailable figure panels.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Owner decides first release scope and requires proof that the actual app gives pixels to the model.",
+      "next_step_due": null,
+      "note": "Draft #747 only; never enabled by W92. See docs/design-decisions/final-check.md#material-study-visual-evidence.",
+      "code": [
+        "apps/research-mcp/src/config.ts#materialVisualEvidenceModeFromEnv",
+        "apps/research-mcp/src/register-tools.ts#materialVisualEvidenceFor"
+      ]
+    },
+    {
       "id": "relevant-instructions",
       "setting": "ASKRIGOR_RELEVANT_INSTRUCTIONS",
       "modes": ["dev"],

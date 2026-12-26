@@ -37,6 +37,7 @@ import { atlasKeptSchema } from "./atlas/kept-review.js";
 import { ATLAS_CHALLENGE_MARK_INPUTS, atlasChallengesSchema } from "./atlas/challenge-review.js";
 import { atlasDossiersSchema } from "./atlas/dossier-review.js";
 import { atlasPersonNoticesSchema } from "./atlas/person-notice-review.js";
+import { claimSourceHistorySchema } from "./atlas/claim-source-review.js";
 import { atlasPlacementsSchema } from "./atlas/placement-review.js";
 import { atlasReportsSchema } from "./atlas/report-review.js";
 import { atlasGlanceSchema } from "./atlas/glance-review.js";
@@ -82,6 +83,11 @@ export const researchContributionReviewInputSchema = z.object({
       "unpublish one."),
   ...atlasReviewInputShape,
 }).strict().superRefine((value, context) => {
+  if (["record_claim_source","remove_claim_source"].includes(value.action) !==
+      ((value as {claimSource?:unknown}).claimSource !== undefined)) {
+    context.addIssue({code:"custom",message:`${value.action}: claimSource is required only for record_claim_source or remove_claim_source`});
+  }
+
   if ((value as { integrityReviews?: unknown }).integrityReviews !== undefined &&
       !["accept_finding", "edit_finding"].includes(value.action)) {
     context.addIssue({ code: "custom", path: ["integrityReviews"], message: `${value.action} does not take integrityReviews` });
@@ -394,6 +400,7 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
   dossiers: atlasDossiersSchema.optional(),
   // Atlas Release B: list_person_notices and ack_person_notice, runtime-only.
   personNotices: atlasPersonNoticesSchema.optional(),
+  claimSources: claimSourceHistorySchema.optional(),
   topicPrivacyPreview: topicPrivacyPreviewSchema.optional(),
   sharedAnswers: z.object({
     kept: z.array(sharedAnswerSummarySchema).optional(),
@@ -873,6 +880,7 @@ function atlasToolResult(result: AtlasReviewResult): CallToolResult {
     ...(result.challenges === undefined ? {} : { challenges: result.challenges }),
     ...(result.dossiers === undefined ? {} : { dossiers: result.dossiers }),
     ...(result.personNotices === undefined ? {} : { personNotices: result.personNotices }),
+    ...(result.claimSources === undefined ? {} : { claimSources: result.claimSources }),
     canonicalEvidenceChangedByThisCall: false,
     ...(result.error === undefined ? {} : { error: result.error }),
   });

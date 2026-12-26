@@ -1,3 +1,4 @@
+import { visualDepth } from "./actions/visual-audit.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
@@ -1982,6 +1983,7 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  visualEvidence?: boolean;
   secret: string | undefined;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -3322,6 +3324,12 @@ export function finalizeResearch(
     comparisonQuotes: [] as EvidenceQuote[],
   };
   const threadReadings = new Map<string, AnswerReading>();
+  // Preserve legacy arithmetic and its cautions, without upgrading a reading to a visual audit.
+  const numericOnly = (receipt: VerifiedReceipt) => receipt.kind === "study_audit" &&
+    (receipt.claims.fig !== undefined || receipt.claims.numbers !== undefined || receipt.claims.vis !== undefined) &&
+    visualDepth([receipt]).missing;
+  const historical = new Set(options.visualEvidence ? verified.filter(numericOnly) : []);
+  const pendingVisualReadings = new Set<number>();
   for (const receipt of verified) {
     const { kind, claims, issuedAt } = receipt;
     if (PAPER_TIE_KINDS.has(kind)) {
@@ -3350,7 +3358,7 @@ export function finalizeResearch(
         const caveat = rule`The full text of ${study} came from the AI's search-index copy of ${claims.host}; AskRigor did not fetch it.`;
         searchCopyCaveats.set(caveat.text, caveat);
       }
-      for (const key of ["id", "doi", "pmid", "pmcid"]) {
+      if (!historical.has(receipt)) for (const key of ["id", "doi", "pmid", "pmcid"]) {
         const value = claims[key];
         if (typeof value === "string" && value.length > 0) validatedIds.add(normalizeIdentifier(value));
       }
@@ -3383,14 +3391,25 @@ export function finalizeResearch(
   // two audits that have no identifier in common. A page shared by two papers does not link their IDs.
   const auditKey = (id: string) => linkedPapers.identity(id);
   const studyAuditLimits = new AuditLimitsByStudy(auditKey);
+  const attributed = linkedPapers.attributedReceipts(verified);
+  const receiptsFor = (id: string) => attributed.get(auditKey(id)) ?? [];
+  const restrictVisuals = (id: string, marker: string | CheckRule) => {
+    const depth = visualDepth(options.visualEvidence ? receiptsFor(id) : []);
+    for (const restriction of depth.restrictions) {
+      const limit = rule`Study ${marker}: ${restriction}`;
+      requireLimit(limit,limit.text);
+    }
+    return depth;
+  };
   for (const receipt of verified) {
     if (receipt.kind !== "study_audit") continue;
     const { claims } = receipt;
     const order = receiptOrder(receipt);
     studyAuditLimits.add(claims, order);
-    if (typeof claims.fig === "string") {
+    const numbers = options.visualEvidence ? claims.numbers ?? claims.fig : claims.fig; // Before visual audits, fig meant arithmetic only.
+    if (typeof numbers === "string") {
       const figures = {
-        status: claims.fig,
+        status: numbers,
         values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
         impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
         order
@@ -3457,15 +3476,23 @@ export function finalizeResearch(
     return { id, pubmedDoi, ids, linkIds, linkPages: papers.pages(linkIds) };
   };
   // The search-result, record, full-text, audit, lead and route-failure receipts naming a source's identifiers or pages.
-  const paperReceipts = ({ linkIds, linkPages }: { linkIds: readonly string[];
+  // Quote searches may need to look inside several copies from a shared
+  // landing page. Locating a sentence does not confer reading or audit credit.
+  const quoteCandidates = ({ linkIds, linkPages }: { linkIds: readonly string[];
     linkPages?: ReadonlyMap<string, string> }): VerifiedReceipt[] => {
     const receiptIds = new Set([...linkIds, ...(linkPages?.values() ?? [])].map(normalizeIdentifier));
     const fields = linkPages === undefined ? PAPER_ID_FIELDS : PAPER_LINK_FIELDS;
-    return verified.filter(({ kind, claims }) =>
+    return verified.filter(({kind, claims}) =>
       (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
         kind === "full_text_route_failure") &&
       [...fields.map((key) => text(claims[key])), ...list(claims.ids)]
         .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
+  };
+  const paperReceipts = (links: Parameters<typeof quoteCandidates>[0], provenanceOnly = false): VerifiedReceipt[] => {
+    if (!options.visualEvidence) return quoteCandidates(links);
+    const exact = new Set(receiptsFor(links.linkIds[0] ?? ""));
+    return quoteCandidates(links).filter(receipt => !SOURCE_TEXT_KINDS.has(receipt.kind) ||
+      (exact.has(receipt) && (provenanceOnly || !historical.has(receipt))));
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -3473,7 +3500,7 @@ export function finalizeResearch(
   const threadReadHere = (sourceId: string): boolean =>
     /^https?:\/\//iu.test(sourceId.trim()) && forumReadUrls.has(forumThreadDigest(sourceId));
   // What the sources check accepts as a key source's provenance, so no note asks for a source it would refuse.
-  const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId)).length > 0 ||
+  const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId), true).length > 0 ||
     checkedInAtlas(sourceId) || threadReadHere(sourceId);
   const keyLinks = input.key_sources.map((source) => sourceLinks(source.id));
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
@@ -3494,7 +3521,16 @@ export function finalizeResearch(
     const linked = (link: string): boolean => keyStudyLinked(link, linkIds, linkPages) ||
       (threadRead && comparableUrl(link) === comparableUrl(source.id));
     const sourceReceipts = paperReceipts(keyLinks[index]!);
-    if (sourceReceipts.length === 0 && !checkedInAtlas(source.id) && !threadRead) {
+    const depth = restrictVisuals(id,keySourceName(source));
+    // An old signed audit proves provenance, not current visual-audit depth.
+    const historicalOnly = depth.missing && receiptsFor(id).some(r => historical.has(r));
+    const needsCurrentAudit = historicalOnly && !sourceReceipts.some(r => r.kind === "review_audit") &&
+        (source.status === "validated" || source.read_depth === "full_text_audited");
+    if (needsCurrentAudit) {
+      pendingVisualReadings.add(index);
+      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Say how it was read beside its link in the answer’s language, and copy those exact words into later_inputs.source_reading for the resulting reading.`);
+    }
+    if (paperReceipts(keyLinks[index]!, true).length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
       addBlockingStep("source_provenance", "research", joinRules(joinRules(rule`Key source ${source.id} has no receipt showing it was found or looked up in this research: pass its search-result, record, full-text, audit, lead, route-failure or forum-thread research_receipt `, "(resolve_doi looks up a DOI, fetch_pubmed_record a PMID, read_forum_thread reads a forum thread). A source no AskRigor tool can look up, such as a page "), "without a DOI that only your own search found, is not a key source: leave it out of key_sources, and say in the answer that AskRigor did not look it up."));
     }
@@ -3532,8 +3568,8 @@ export function finalizeResearch(
       // guess (the review of #421; such marks may be a pager's or a link to an adjacent topic, so the step names neither).
       addBlockingStep("read_depth", "declaration", joinRules(rule`Key source ${source.id}'s page marks a page before or `,
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
-    } else if ((source.read_depth === "full_text_audited" && !audited) ||
-               (source.read_depth === "full_text_read" && !read)) {
+    } else if (!needsCurrentAudit && ((source.read_depth === "full_text_audited" && !audited) ||
+               (source.read_depth === "full_text_read" && !read))) {
       const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
@@ -3591,6 +3627,14 @@ export function finalizeResearch(
     }
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
+    if (needsCurrentAudit) continue; // The single step above already gives the two ways to proceed.
+    if (source.status === "lead_only" && source.read_depth === "full_text_read" && fullReads.length > 0 &&
+        depth.missing && receiptsFor(id).some(r => historical.has(r))) {
+      leadSources.push(source.id);
+      unreadStudies.set(id,FULL_READ_UNAUDITED);
+      requireLimit(rule`Only the full text of ${keySourceName(source)} was read. Its figures have no verified visual evidence.`);
+      continue;
+    }
     const leadSearchReminder = linkIds.some(isDoi) ? LEAD_SEARCH_REMINDER : LEAD_ID_SEARCH_REMINDER;
     if (ids.some((candidate) => leadIds.has(candidate))) {
       if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
@@ -3720,7 +3764,7 @@ export function finalizeResearch(
         sourceReadings.push({ source: source.id, name: keySourceName(source).text, reading, shown,
           ...(receipts === undefined ? {} : { receipts }), ...(toolRead === undefined ? {} : { tool_read: toolRead }) });
       }
-      if (!citedSources.has(index)) continue;
+      if (!citedSources.has(index) || pendingVisualReadings.has(index)) continue;
       const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead, shown)})`;
       const given = entries.get(key) ?? [];
       // What each entry's reading is held to: the reading the check verifies, or with none, what the receipts show.
@@ -3839,6 +3883,7 @@ export function finalizeResearch(
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     // Each key source's paper as the linked studies tie it: its identifiers, and the paper its web address names.
+    const visualPapers = new Set(keyLinks.map(({id})=>auditKey(id)));
     const keyPapers = new Set<string>();
     for (const { ids, linkIds } of keyLinks) {
       for (const id of [...ids, ...linkIds]) {
@@ -3863,6 +3908,10 @@ export function finalizeResearch(
       if (paper === undefined) {
         if (linkHoldsDoi(url) && !keyLinked(url)) noteInexact(label, url);
         continue;
+      }
+      if (!visualPapers.has(auditKey(paper))) {
+        restrictVisuals(paper,linkedStudyName(label,paper));
+        visualPapers.add(auditKey(paper));
       }
       if (keyPapers.has(paper) || linkedReadings.length >= LINKED_READINGS_SHOWN) continue;
       const linkIds = linkedPapers.identifiers(paper);
@@ -5070,14 +5119,15 @@ export function finalizeResearch(
           for (const source of sources) {
             const id = normalizeIdentifier(source);
             if (!isDoi(id) && !isPmid(id) && !isPmcid(id)) continue;
-            const receipts = paperReceipts(sourceLinks(source));
-            const shown = receiptReadings(receipts, false);
+            const links = sourceLinks(source);
+            const shown = receiptReadings(paperReceipts(links), false);
             if (!auditedStudy(source) && !shown.has("full_text_read") && !shown.has("search_copy_read") &&
               !shown.has("abstract_only")) continue;
             counted.add(source);
             const key = paperKey(source);
             if (seen.has(key)) continue;
             seen.add(key);
+            const receipts = quoteCandidates(links);
             paperList.push({ source,
               handles: [...new Set(receipts.flatMap(({ kind, claims }) =>
                 SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))],
@@ -5412,7 +5462,7 @@ export function finalizeResearch(
   // of a paper names it.
   const quoteRequest = (source: string, line: number, webPages = false): NewsLineRequest => {
     const key = input.key_sources.find(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source));
-    const receipts = key === undefined ? [] : paperReceipts(sourceLinks(key.id));
+    const receipts = key === undefined ? [] : quoteCandidates(sourceLinks(key.id));
     const handles = [...new Set(receipts.flatMap(({ kind, claims }) =>
       SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))];
     const pmids = [...new Set([...(key !== undefined && isPmid(normalizeIdentifier(key.id)) ? [normalizeIdentifier(key.id)] : []),
@@ -5775,7 +5825,8 @@ export function finalizeResearch(
         : { status: "note_off", claims: plainAnswer.claims.length, reason: plainAnswerReason("note_off", lastCheck) };
     // The account's setting removes the note only: the plain answer is still compared with the answer.
     if (passed && note && compared !== undefined) {
-      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true) +
+      output.plain_answer_note = plainAnswerNote(compared, draft!, options.closingComparison === true,
+        plainAnswer.status === "registered" && plainAnswer.namedVideoOpenedFirst === true) +
         researchTimeSentence(verified, options.now?.() ?? new Date());
     }
   }
@@ -5807,8 +5858,11 @@ export function finalizeResearch(
     const links = sourceLinks(source);
     const receipts = paperReceipts(links);
     const audits = receipts.filter(({ kind }) => kind === "study_audit" || kind === "review_audit");
-    const figures = audits.flatMap(({ kind, claims }) => kind === "study_audit" &&
-      (claims.fig === "consistent" || claims.fig === "internally_inconsistent") ? [claims.fig as SourceFigures] : []);
+    const figures = audits.flatMap(({ kind, claims }) => {
+      const numbers = options.visualEvidence ? claims.numbers ?? claims.fig : claims.fig;
+      return kind === "study_audit" && (numbers === "consistent" || numbers === "internally_inconsistent")
+        ? [numbers as SourceFigures] : [];
+    });
     const shown = figures.includes("internally_inconsistent") ? "internally_inconsistent" as const
       : figures.length > 0 ? "consistent" as const : undefined;
     const withFigures = (read: SourceReading) => ({ read, ...(shown === undefined ? {} : { figures: shown }) });
@@ -7215,7 +7269,7 @@ type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
   // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[] }
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[]; namedVideoOpenedFirst?: true }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -7236,15 +7290,24 @@ function registeredPlainAnswer(
   if (forTarget.length === 0) return { status: "other_target" };
   // Research began with the earliest receipt passed here, whatever it was made for: a plain answer written after it,
   // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
-  const began = Math.min(...verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
-    kind !== "protocol_core").map(receiptOrder));
-  const latest = forTarget.filter((receipt) => receiptOrder(receipt) < began)
+  const research = verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
+    kind !== "protocol_core");
+  // The named video is the person's source, not research elsewhere. Only these exact signed reading kinds
+  // qualify and only for the video IDs the candidate registration signed from the person's words.
+  const namedReading = (plain: VerifiedReceipt, receipt: VerifiedReceipt): boolean =>
+    (receipt.kind === "youtube_video_metadata" || receipt.kind === "youtube_video_claims" ||
+      receipt.kind === "youtube_video_pending" || receipt.kind === "youtube_video_unread") &&
+    typeof receipt.claims.video === "string" && list(plain.claims.vids).includes(receipt.claims.video);
+  const latest = forTarget.filter(plain => research.every(receipt =>
+    registrationOrder(plain) < receiptOrder(receipt) || namedReading(plain, receipt)))
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
     ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
+    ...(research.some(receipt => namedReading(latest, receipt) && receiptOrder(receipt) < registrationOrder(latest))
+      ? { namedVideoOpenedFirst: true as const } : {}),
+    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: registrationOrder(latest) }),
     ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
 
@@ -7426,7 +7489,7 @@ function quotations(claims: readonly string[]): string {
  * a text it fetched, which the note then shows ("In the study's abstract, AskRigor found: “Z.”"), and otherwise "The AI
  * says this research confirmed that"; and a note that shows a sentence ends by saying what finding one shows.
  */
-function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false): string {
+function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, closing = false, namedVideoFirst = false): string {
   const numbers = extractUnsignedNumbers(displayedProse(draft).map(visibleText).join("\n"));
   // Array.prototype.sort is stable, so claims with one outcome keep the order registered.
   const checked = compared.filter(({ outcome }) => outcome !== "not_checked")
@@ -7434,8 +7497,10 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
   const unchecked = compared.filter(({ outcome, saidChecked }) => outcome === "not_checked" && saidChecked !== true)
     .map(({ claim }) => claim);
   const unbacked = compared.filter(({ saidChecked }) => saidChecked === true).map(({ claim }) => claim);
+  const leadFirst = namedVideoFirst ? "After looking up the video you named, before the rest of the research, the quick answer" :
+    "Without AskRigor, a quick answer would have";
   const lines = checked.map(({ claim, outcome, quote, work, threads, read, papers, sentence }, index) => {
-    const lead = index === 0 ? "Without AskRigor, a quick answer would have" : "It would also have";
+    const lead = index === 0 ? leadFirst : namedVideoFirst ? "It also" : "It would also have";
     // Each reaches a passing note only with its checked quote. A confirmed or qualified claim whose figures the
     // checked draft does not show says so, rather than seeming to confirm them (31 Oct).
     const figuresUnchecked = outcome !== "corrected" &&
@@ -7453,7 +7518,7 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
     return `${lead} said: ${quotation(claim)} ${comparisonVerb(outcome, onPaper, ownTextSentence(sentence))}${from}` +
       `${figuresUnchecked ? ", but not its figures" : ""}: ${quotation(quote!)}${shown}`;
   });
-  const opening = "Without AskRigor, a quick answer would have said:";
+  const opening = leadFirst + " said:";
   if (unchecked.length > 0) {
     lines.push(lines.length === 0
       ? `${opening} ${quotations(unchecked)} This research did not check ${unchecked.length === 1 ? "that" : "those points"}.`
@@ -9065,6 +9130,14 @@ interface VerifiedReceipt {
   claims: Record<string, string | string[]>;
   issuedAt: string;
   index: number;
+}
+
+// An accepted own-AI plan signs the order of the unchanged registration it answers.
+// Its own issue order still selects the latest receipt and the own-AI lane.
+function registrationOrder(receipt: VerifiedReceipt): number {
+  const original = text(receipt.claims.original_order);
+  const order = receiptOrder(receipt);
+  return /^\d{1,16}$/u.test(original) && Number(original) <= order ? Number(original) : order;
 }
 
 function receiptOrder(receipt: VerifiedReceipt): number {

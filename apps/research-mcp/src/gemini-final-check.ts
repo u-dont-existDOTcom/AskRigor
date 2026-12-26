@@ -1,3 +1,4 @@
+import { visualDepth } from "./actions/visual-audit.js";
 import { createHash } from "node:crypto";
 
 import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
@@ -36,14 +37,23 @@ const markdown = new MarkdownIt({ linkify: true });
 function readDraft(draft: string) {
   const links = new Map<string, URL>();
   const prose: string[] = [];
+  const labels = new Map<string,string>();
   for (const block of markdown.parse(draft, {})) {
     const line: string[] = [];
+    let link: URL | undefined;
+    let label = "";
     for (const token of block.children ?? []) {
       if (token.type === "link_open") {
         const url = sourceUrl(token.attrGet("href"));
         if (url !== undefined) links.set(url.href, url);
+        link = url;
+        label = "";
+      } else if (token.type === "link_close") {
+        if (link && label.trim() && !labels.has(link.href)) labels.set(link.href,label.trim());
+        link = undefined;
       } else if (token.type === "text" || token.type === "text_special") {
         line.push(token.content);
+        if (link) label += token.content;
       } else if (token.type === "softbreak" || token.type === "hardbreak") {
         line.push(" ");
       } else if (token.type === "code_inline" || token.type === "image") {
@@ -52,7 +62,7 @@ function readDraft(draft: string) {
     }
     prose.push(line.join(""));
   }
-  return { links: [...links.values()], prose };
+  return { links: [...links.values()], prose, labels };
 }
 
 function linkMatches(source: SourceEvidence, url: URL): boolean {
@@ -76,8 +86,8 @@ function covers(range: ByteRange, received: ByteRange[]): boolean {
   return false;
 }
 
-function completedFullText(receipts: RunReceipt[]) {
-  const evidence: SourceEvidence[] = [];
+function completedFullText(receipts: RunReceipt[], visualEvidence: boolean) {
+  const evidence: Array<SourceEvidence & { restrictions:string[] }> = [];
   const documents = new Map<string, RunReceipt[]>();
   for (const receipt of receipts) {
     const fullText = receipt.fullText;
@@ -91,8 +101,15 @@ function completedFullText(receipts: RunReceipt[]) {
     const end = terminal?.fullText?.range?.[1];
     const pages = related.flatMap(({ fullText }) => fullText?.range === undefined ? [] : [fullText.range]);
     if (terminal === undefined || end === undefined || !covers([0, end], pages)) continue;
-    const audited = related.some(({ fullText, started }) => fullText?.audited === true && started >= terminal.issued);
-    evidence.push(...(terminal.sources ?? []).map((source): SourceEvidence => ({ ...source, depth: audited ? "audited" : "full" })));
+    const audits = related.filter(({fullText,started}) => fullText?.audited && started >= terminal.issued);
+    const studies = (visualEvidence ? audits : []).flatMap(({tool,fullText}) => tool === "validate_study_method_audit" && fullText?.visual
+      ? [{kind:"study_audit",claims:fullText.visual}] : []);
+    const depth = visualDepth(studies);
+    const audited = visualEvidence ? audits.some(r=>r.tool === "validate_review_method_audit") || (studies.length > 0 && !depth.missing)
+      : audits.length > 0;
+    for (const source of terminal.sources ?? []) {
+      evidence.push({ ...source, depth: audited ? "audited" : "full", restrictions:depth.restrictions });
+    }
   }
   return evidence;
 }
@@ -244,7 +261,7 @@ export function geminiCheckUnavailable(code: string, line: string): CallToolResu
   return { ...successfulToolResult(line, { status: "unavailable", code, relay: line }), isError: true };
 }
 
-export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false): Promise<CallToolResult> {
+export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false, visualEvidence = false): Promise<CallToolResult> {
   const run = openGeminiRun(binding, input.run, now);
   if (run === undefined) return geminiCheckUnavailable("invalid_run", "AskRigor could not check this answer. Start a new run with the signed-in HRP index.");
   const receipts: RunReceipt[] = [];
@@ -256,7 +273,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     else receipts.push(receipt);
     seen.add(token);
   }
-  const fullText = completedFullText(receipts);
+  const fullText = completedFullText(receipts, visualEvidence);
   const sources = [...receipts.flatMap(({ sources }) => sources ?? []), ...fullText];
   const byIdentity = new Map<string, SourceEvidence[]>();
   for (const source of sources) {
@@ -268,6 +285,17 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   }
   const linkKey = (url: URL) => urlIdentifier(url) ?? sourceUrlDigest(url);
   const draft = readDraft(input.answer_draft);
+  const visualLimits = fullText.flatMap(source => {
+    const key = input.key_sources.find(key => {
+      const url = sourceUrl(key.url);
+      return url !== undefined && linkMatches(source,url);
+    });
+    const link = draft.links.find(url=>key ? identitiesAgree(url,sourceUrl(key.url)!) : linkMatches(source,url));
+    const id = key?.id ?? source.ids[0] ?? link?.href ?? "unidentified study";
+    const label = link ? draft.labels.get(link.href)?.slice(0,80) : undefined;
+    const name = label && label.toLowerCase() !== id.toLowerCase() && !/^https?:\/\//iu.test(label) ? `"${label}" (${id})` : id;
+    return source.restrictions.map(limit=>({sources:source.ids,limit:`Study ${name}: ${limit}`}));
+  });
   const problems: { check: number; source?: number; code: string }[] = [];
   const matched = new Set<string>();
   for (const [index, key] of input.key_sources.entries()) {
@@ -307,9 +335,11 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     status: passed ? "passed" : "blocked", relay, matched_source_links: matched.size,
     draft_sha256: createHash("sha256").update(input.answer_draft).digest("hex"), problems,
     refused_receipts: refused, unmatched_links: unmatched,
-    notes: { sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
+    notes: { ...(visualLimits.length ? {visual_limits:visualLimits} : {}), sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
       failed_routes: failed, externally_supplied_full_text: receipts.some(({ fullText }) => fullText?.external === true) },
-    instruction: passed ? "Send the checked draft and relay the check line. Disclose material limits in the answer."
+    instruction: passed ? (visualLimits.length
+      ? "Relay the check line and disclose material limits beside each affected conclusion. Apply notes.visual_limits and withhold contradicted claims. Send the checked draft if it already does this; otherwise revise it and say that the changed text was not checked. These visual limits alone require no new check."
+      : "Send the checked draft and relay the check line. Disclose material limits in the answer.")
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
 }

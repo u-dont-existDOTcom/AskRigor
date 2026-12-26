@@ -1,3 +1,5 @@
+import { acquireStudyVisual } from "@askrigor/sources";
+import { checkVisualAudit, visualAuditSchema, VISUAL_INPUT, type VisualSummary } from "./actions/visual-audit.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -173,6 +175,7 @@ import {
   fullProtocolModeFromEnv,
   geminiFinalCheckModeFromEnv,
   tableFactsModeFromEnv,
+  materialVisualEvidenceModeFromEnv,
   hrpCoreModeFromEnv,
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
@@ -441,7 +444,7 @@ import {
   issueResearchReceipt,
   pageKey,
   plainAnswerAccountBinding,
-  receiptText,
+  receiptText, receiptIssueOrder,
   researchMapAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
@@ -2739,12 +2742,18 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add, source_before, source_result } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
-              ? { target, issuedAt: verified.issued_at,
+              ? { target, issuedAt: verified.issued_at, issueOrder: receiptIssueOrder(verified),
+                ...(typeof verified.claims.original_order === "string" && /^\d{1,16}$/u.test(verified.claims.original_order) ?
+                  { originalOrder: Number(verified.claims.original_order) } : {}),
+                ...(source_before === "supplied" || source_before === "ambiguous_term" ? { before: source_before } : {}),
+                ...(source_result === "inspected" || source_result === "inaccessible_disclosed" ||
+                  source_result === "ambiguity_disclosed" || source_result === "clarified" ? { sourceResult: source_result } : {}),
+                ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -3363,6 +3372,7 @@ function defineResearchOperations(
       const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
+        visualEvidence: materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined),
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
@@ -4276,10 +4286,16 @@ function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: R
   };
 }
 
-/**
- * W48 6.2: whether acquire_open_full_text reads the tables of this call's paper: the table-facts switch holds for the
- * caller's account (a dev account; in trial, while its test window has the facts on). A call with no account gets none.
- */
+/** Held draft: no account gets visual evidence unless the development-only switch is set. */
+function materialVisualEvidenceFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  if (materialVisualEvidenceModeFromEnv() === "off") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  return accountKey !== undefined &&
+    // switch: material-visual-evidence
+    isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
+/** W48 6.2: table facts for a dev account or an account in its trial window; none without an account. */
 function tableFactsFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
   if (tableFactsModeFromEnv() === "off") return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
@@ -5307,6 +5323,7 @@ function withResearchReceipt(
  * as receipted. That tool's refusals are as they were, until its published schema no longer requires the receipt.
  */
 const AUDIT_NOT_VALIDATED = "audit_not_validated";
+const VISUAL_INSPECTION_REQUIRED = "visual_inspection_required";
 /**
  * Why a study audit was refused: its source fields don't match the acquired document (audit-source.ts); what it cites
  * is not in that document's blocks; or its input didn't parse (the later-inputs wrapper's code).
@@ -5352,8 +5369,9 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   decision_map_hint: z.string().optional(),
   decision_map_summary: decisionMapSummarySchema.optional(),
   ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE,
-  status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
-  coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
+  status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED, VISUAL_INSPECTION_REQUIRED]),
+  coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema,
+    refusedAuditCoverageSchema.extend({synthesis_use:z.literal(VISUAL_INSPECTION_REQUIRED)})]),
   ok: z.literal(false).optional()
     .describe("False with status audit_not_validated: AskRigor refused the audit, and it stays open."),
   error: z.object({ code: z.enum(STUDY_AUDIT_REFUSAL_CODES), message: z.string().min(1) }).strict().optional()
@@ -5392,6 +5410,15 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   }
   if (readingGuidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["full_text_guidance"], message: "only a validated study audit gives reading guidance" });
+  }
+  if (value.status === VISUAL_INSPECTION_REQUIRED) {
+    if (value.coverage_receipt.synthesis_use !== VISUAL_INSPECTION_REQUIRED || receipt !== undefined ||
+        route.audit_receipt !== undefined || route.repository_reuse_receipt !== undefined ||
+        route.reason !== undefined || route.next_capability !== undefined ||
+        [ok, error, problems, mismatches, corrected].some(field => field !== undefined)) {
+      context.addIssue({code:"custom",message:"pending inspection names the read document, never a validated audit"});
+    }
+    return;
   }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
@@ -5484,6 +5511,22 @@ function registerOpenFullTextMcpTools(
   options: RegisterToolsOptions
 ): void {
   const infoAccess = options.infoAccess ?? infoAccessClientFromEnv();
+  async function libraryRuntime(extra: ResearchOperationExtra | undefined): Promise<AcquireOpenFullTextRuntime | undefined> {
+    // From the call's start, so its earlier routes' time counts too.
+    const libraryDeadline = Date.now() + LIBRARY_CALL_DEADLINE_MS;
+    let runtime: AcquireOpenFullTextRuntime | undefined;
+    const auth = authorizedSubject(extra as ResearchOperationExtra | undefined, options.oauthResourceMetadataUrl, options.signIn);
+    if (infoAccess !== undefined && "subject" in auth) {
+      // Owner answer 157a (2026-10-22): every active research account, free contributor or paid private, reads the
+      // library under the same public-basis rule. researchUseAccount gives none for an unregistered or revoked
+      // account, a free account without the current notice, or a lapsed paid entitlement.
+      const access = options.allowedReviewerSubjects?.has(auth.subject) === true ? "owner" :
+        (await researchUseAccount(extra as ResearchOperationExtra | undefined, options.researchContributorAccessService)) !== undefined
+          ? "public_only" : undefined;
+      if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
+    }
+    return runtime;
+  }
   registrar.registerTool(
     "acquire_open_full_text",
     {
@@ -5493,22 +5536,12 @@ function registerOpenFullTextMcpTools(
       annotations: READ_ONLY_ANNOTATIONS
     },
     async (input, extra) => {
-      // From the call's start, so its earlier routes' time counts too.
-      const libraryDeadline = Date.now() + LIBRARY_CALL_DEADLINE_MS;
-      let runtime: AcquireOpenFullTextRuntime | undefined;
-      const auth = authorizedSubject(extra as ResearchOperationExtra | undefined, options.oauthResourceMetadataUrl, options.signIn);
-      if (infoAccess !== undefined && "subject" in auth) {
-        // Owner answer 157a (2026-10-22): every active research account, free contributor or paid private, reads the
-        // library under the same public-basis rule. researchUseAccount gives none for an unregistered or revoked
-        // account, a free account without the current notice, or a lapsed paid entitlement.
-        const access = options.allowedReviewerSubjects?.has(auth.subject) === true ? "owner" :
-          (await researchUseAccount(extra as ResearchOperationExtra | undefined, options.researchContributorAccessService)) !== undefined
-            ? "public_only" : undefined;
-        if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
-      }
+      let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined);
       // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
-      return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini");
+      const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
+      if (visualEvidence) runtime = { ...runtime, visualEvidence: true };
+      return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
     }
   );
   registrar.registerTool(
@@ -5527,7 +5560,7 @@ function registerOpenFullTextMcpTools(
         { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
       ] };
       return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
-        options.mcpSurface === "/mcp/gemini");
+        options.mcpSurface === "/mcp/gemini", false, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined));
     }
   );
   registrar.registerTool(
@@ -5540,9 +5573,18 @@ function registerOpenFullTextMcpTools(
     },
     async (input, extra) => {
       // The recheck of 5 Nov 2026: a test run's audit, marked findings_save, is never held for the review inbox.
-      const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
+      const { findings_save: marker, visual_audit, ...audit } = input as typeof input & {
+        findings_save?: unknown; visual_audit?: z.output<typeof visualAuditSchema>
+      };
+      const acquirePanel: Parameters<typeof checkVisualAudit>[3] = async (source,id,copies,panels) => {
+        const library = source.provider === "owner_library" && source.doi
+          ? (await libraryRuntime(extra as ResearchOperationExtra | undefined))?.ownerLibrary : undefined;
+        const allowed = library && (library.access === "owner" || source.public_basis);
+        return acquireStudyVisual(source,id,copies,undefined,allowed
+          ? async () => (await library.fetchPdf(source.doi!)).bytes : undefined,panels);
+      };
       return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
-        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
+        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined), visual_audit, acquirePanel),
         extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
@@ -5657,7 +5699,11 @@ async function invokeOpenFullTextMcp(
   runtime?: AcquireOpenFullTextRuntime,
   // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
   gemini = false,
-  decisionMap = false
+  decisionMap = false,
+  visualEvidence = false,
+  visualInput?: z.output<typeof visualAuditSchema>,
+  acquirePanel: Parameters<typeof checkVisualAudit>[3] = (source,id,copies,panels) =>
+    acquireStudyVisual(source,id,copies,undefined,undefined,panels)
 ): Promise<CallToolResult> {
   const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
@@ -5747,7 +5793,20 @@ async function invokeOpenFullTextMcp(
   const completedLead = operationId === "acquire_open_full_text" &&
     (result.body as { status?: string }).status === "possibly_useful_lead" && !failedLead &&
     canSignFullTextLead(result.body as Parameters<typeof canSignFullTextLead>[0]);
-  const receipt = openFullTextResearchReceipt(operationId, result.body);
+  // Both fresh and reused audits reach this point after the ordinary source checks, before signing or staging.
+  let visual: VisualSummary | undefined;
+  if (visualEvidence && operationId === STUDY_AUDIT_TOOL &&
+      (result.body as {status?:string}).status === "source_linked_study_audit_validated") {
+    const handle = (body as {document_handle:string}).document_handle;
+    let doc;
+    try { doc = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle); } catch { /* An expired handle cannot be inspected. */ }
+    if (!doc) return {isError:true,content:[{type:"text",text:"Reacquire the expired study handle."}]};
+    if (doc.source.format === "jats_xml" && !doc.visual_indexed) return { isError: true, content: [{ type: "text", text: "Reacquire the study with visual evidence enabled before auditing its figures." }] };
+    const checked = await checkVisualAudit(handle,doc,visualInput,acquirePanel);
+    if ("pending" in checked) return checked.pending;
+    visual = checked.summary;
+  }
+  const receipt = openFullTextResearchReceipt(operationId, result.body, visual);
   const output = result.body as Parameters<typeof canSignFullTextLead>[0] & Parameters<typeof failedPrimaryRoutes>[0];
   const failed = failedPrimaryRoutes(output);
   const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
@@ -5790,6 +5849,7 @@ async function invokeOpenFullTextMcp(
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
     openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    (visual ? (visual.vis === "none" ? "" : " " + visual.note) : visualEvidence && (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") && (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
@@ -5885,7 +5945,7 @@ function hasFailedFullTextSource(body: unknown): boolean {
   return hasFailedFullTextAcquisition(body as Parameters<typeof hasFailedFullTextAcquisition>[0]);
 }
 
-function openFullTextResearchReceipt(operationId: string, body: unknown): string | undefined {
+function openFullTextResearchReceipt(operationId: string, body: unknown, visual?: VisualSummary): string | undefined {
   const output = body as {
     status?: string;
     requested_doi?: string;
@@ -5956,6 +6016,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
       host: new URL(source.canonical_url).hostname
     } : {}),
     ...(kind === "full_text_read" ? {} : { status: output.audit_receipt?.audit_status ?? "validated" }),
+    ...(kind === "study_audit" && visual ? { vis:visual.vis, vref:visual.vref, vlim:visual.vlim || undefined } : {}),
     ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {}),
     // W49 (bug reports 103, 119 and 134): the areas the audit marked limitation_identified (lim) or unclear (unc), and a
     // program the paper does not describe (pnd), for the final check (audit-limits.ts). The fresh audit and the
@@ -6020,7 +6081,7 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true);
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined));
       })));
       continue;
     }
@@ -6071,7 +6132,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
 
     let protocol: ProtocolEvidence | undefined;
     const evidenceFor = (result: CallToolResult, issued: number, startedAt = started): RunReceipt => ({
-      ...geminiResultEvidence(tool, args, result.structuredContent ?? {}, result.isError === true),
+      ...geminiResultEvidence(tool, args, result.structuredContent ?? {}, result.isError === true, materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined)),
       ...(protocol === undefined ? {} : { protocol }), tool, started: startedAt, issued,
     });
     const result = await execute(args, tool === "load_protocol"
@@ -6166,6 +6227,14 @@ function collectResearchOperations(
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
+      // The held visual input belongs only to the enabled account, including the list in a refused call.
+      const ordinaryStudyInputs = name === STUDY_AUDIT_TOOL
+        ? withLaterInputs(name, config.inputSchema, execute,
+          Object.fromEntries(Object.entries(laterInputShape("validate_study_method_audit")).filter(([key]) => key !== "visual_audit")),
+          { schema: studyMethodAuditActionInputSchema })
+        : undefined;
+      const studyInputs: ResearchOperationHandler = ordinaryStudyInputs === undefined ? evolving.execute : (input, extra) =>
+        materialVisualEvidenceFor(options, extra) ? evolving.execute(input, extra) : ordinaryStudyInputs.execute(input, extra);
       // Keep the caller plan out of both the published list and ordinary later-input error messages.
       const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() !== "off"
         ? withLaterInputs(name, config.inputSchema, execute, {
@@ -6242,7 +6311,7 @@ function collectResearchOperations(
               switchHoldsFor(options, "claimAccounting", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
           } })
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
-        : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
+        : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(studyInputs)
         : evolving.execute;
       const callRecord = options.researchCallRecord;
       const remind = callRecord !== undefined && DISCOVERY_OPERATION_NAMES.has(name) &&

@@ -691,8 +691,12 @@ describe("the server sends a free contributor's validated analyses when the fina
       expect(validated.structuredContent?.audit_receipt).not.toHaveProperty("review_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("analysis_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("review_decision_map");
-      expect(JSON.stringify(validated.content)).not.toContain("omit99");
-      expect(JSON.stringify(validated.content)).not.toContain("diag29");
+      const signed = verifyResearchReceipt(validated.structuredContent!.research_receipt as string, { secret: SECRET });
+      expect(signed.ok).toBe(true);
+      for (const marker of ["omit 99", "diag 29"]) {
+        expect(JSON.stringify(validated)).not.toContain(marker);
+        expect(JSON.stringify(signed)).not.toContain(marker);
+      }
       expect(Buffer.byteLength(JSON.stringify(validated), "utf8")).toBeLessThan(MCP_RESULT_MAX_BYTES);
     }
     expect(store.inserted).toHaveLength(0);

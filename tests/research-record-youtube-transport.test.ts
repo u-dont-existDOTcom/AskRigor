@@ -224,6 +224,29 @@ async function verifyHistoricalRows(row: ResearchRecordEntry, full: ResearchFull
   for (const write of writes) expect(JSON.parse(String(write[9]))).toEqual(row.result);
 }
 
+it("delivers the graph to the live reader while omitting its pixels from both persistent stores", async () => {
+  const image = { type: "image" as const, mimeType: "image/jpeg", data: Buffer.from("fixture page pixels").toString("base64") };
+  const pending: CallToolResult = { isError: false, structuredContent: { status: "visual_inspection_required" },
+    content: [{ type: "text", text: "Figure 7 retrieved but not inspected" }, image] };
+  const { rows, full, call, close } = await openTransport("/mcp", "validate_study_method_audit", async () => pending);
+  try {
+    const { result } = await call();
+    await vi.waitFor(() => expect(full).toHaveLength(1));
+    expect(result.isError).toBe(false);
+    expect(result.structuredContent).toMatchObject({status:"visual_inspection_required"});
+    expect(result.structuredContent).not.toHaveProperty("research_receipt");
+    expect(result.structuredContent).not.toHaveProperty("audit_receipt");
+    expect(result.content).toContainEqual(image);
+    expect(rows).toHaveLength(1);
+    for (const stored of [rows[0]!.result, full[0]!.payload]) {
+      const saved = JSON.stringify(stored);
+      expect(saved).not.toContain(image.data);
+      expect(saved).toContain("retrieved but not inspected");
+      expect(saved).toContain("image omitted");
+    }
+  } finally { await close(); }
+});
+
 describe.each(matrix)("$route / $name", ({ route, name }) => {
   it("keeps both stores, every download and both historical imports free of the provider result", async () => {
     const { args, keptArgs, received, rows, full, call, close, key } = await openTransport(route, name, async () => body);

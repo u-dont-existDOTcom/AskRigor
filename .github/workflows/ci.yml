@@ -48,7 +48,47 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: W92 pinned-line off-switch byte comparison
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 747
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin 588205b5850055bfd03238acc7736fb09412add3
+          baseline="$(mktemp -d)"
+          git worktree add --detach "$baseline" 588205b5850055bfd03238acc7736fb09412add3
+          cp tests/w92-visual-parity.test.ts "$baseline/tests/"
+          npm run typecheck
+          W92_PARITY_OUTPUT=/tmp/w92-candidate.json npx vitest run tests/w92-visual-parity.test.ts
+          (
+            cd "$baseline"
+            npm ci
+            npm run typecheck
+            W92_PARITY_OUTPUT=/tmp/w92-line.json npx vitest run tests/w92-visual-parity.test.ts
+          )
+          if ! cmp /tmp/w92-line.json /tmp/w92-candidate.json; then
+            python3 - <<'PYCOMPARE'
+          import json
+          def compare(a,b,path="root"):
+              if type(a) is not type(b):
+                  print(path, "types", type(a).__name__, type(b).__name__)
+              elif isinstance(a,dict):
+                  if list(a) != list(b): print(path,"keys",list(a),list(b))
+                  for k in a.keys() & b.keys(): compare(a[k],b[k],path+"."+k)
+              elif isinstance(a,list):
+                  if len(a)!=len(b): print(path,"lengths",len(a),len(b))
+                  for i,(x,y) in enumerate(zip(a,b)): compare(x,y,f"{path}[{i}]")
+              elif a!=b:
+                  x,y=repr(a),repr(b)
+                  i=next((i for i,(c,d) in enumerate(zip(x,y)) if c!=d),min(len(x),len(y)))
+                  print(path,"first differing character",i,"line",x[max(0,i-50):i+160],"draft",y[max(0,i-50):i+160])
+          with open("/tmp/w92-line.json") as a,open("/tmp/w92-candidate.json") as b:
+              compare(json.load(a),json.load(b))
+          PYCOMPARE
+            exit 1
+          fi
+          sha256sum /tmp/w92-line.json /tmp/w92-candidate.json
+
       - name: Run deterministic verification
+        if: success() || failure()
         run: npm run verify
 
       - name: Run PostgreSQL living-evidence acceptance and fixture pilot

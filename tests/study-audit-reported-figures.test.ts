@@ -262,26 +262,70 @@ describe("finalize_research reads each key study's figures check", () => {
   const A = "10.1000/paper-2017";
   const B = "10.1000/paper-2018";
   const sign = (claims: Parameters<typeof issueResearchReceipt>[1]) =>
-    issueResearchReceipt("study_audit", { status: "complete_no_unresolved_fields", ...claims }, { secret: SECRET });
+    issueResearchReceipt("study_audit", { vis:"none", vref:"a".repeat(64), status: "complete_no_unresolved_fields", ...claims }, { secret: SECRET });
   const declaration = { status: "not_applicable" as const, reason: "Synthetic fixture isolates figure checks." };
   const LINKS = `[Paper 2017](https://doi.org/${A}) and [Paper 2018](https://doi.org/${B}) were read.`;
   // The answer states the community search its no_real_world_outcome declaration skipped (owner question 125); it
   // is the first caveat.
   const SKIP = communitySkipCaveat("Synthetic fixture isolates structural checks.");
-  const check = (receipts: string[], draft = LINKS) => assertNextStepsContract(finalizeResearch({
+  const check = (receipts: string[], draft = LINKS, readOnly = false, visualEvidence = true) => assertNextStepsContract(finalizeResearch({
     receipts, research_target: "Synthetic reported-figure checks", research_depth: "deep", treatment_choice: "not_compared",
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates structural checks.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates figure checks." },
     key_sources: [
-      { id: A, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2017" },
+      { id: A, status: readOnly ? "lead_only" : "validated", read_depth: readOnly ? "full_text_read" : "full_text_audited", answer_marker: "Paper 2017" },
       { id: B, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2018" }
     ],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [], answer_draft: `${draft}\n\n${SKIP}`
-  } satisfies FinalizeResearchInput, { secret: SECRET }));
+  } satisfies FinalizeResearchInput, { secret: SECRET, visualEvidence }));
   const IDENTICAL = "Two studies that report identical results: Paper 2017; Paper 2018. They are counted once, not as " +
     "independent replication.";
+
+  it("cannot borrow a visual audit or a conflict through a shared page", () => {
+    const url = "https://journal.example/issue";
+    const old = issueResearchReceipt("study_audit",{id:A,url,fig:"consistent"},{secret:SECRET});
+    const b = sign({id:B,url,vis:"discrepant",vlim:"5/A discrepant"});
+    const shared = check([old,b]);
+    expect(shared.next_steps).toEqual([
+      `The study audit for ${A} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read. Say how it was read beside its link in the answer’s language, and copy those exact words into later_inputs.source_reading for the resulting reading.`
+    ]);
+    expect(shared.limits.filter(s=>s.includes("Figure 5, panel A"))).toHaveLength(1);
+    expect(shared.limits.join(" ")).toContain(`Study "Paper 2018" (${B}): The graph and text disagreed in Figure 5, panel A.`);
+    const read = issueResearchReceipt("full_text_read",{id:A,doi:A,url},{secret:SECRET});
+    const lower = check([old,read,b],LINKS,true);
+    expect(lower.status).toBe("ready_with_limits");
+    expect(lower.limits.join(" ")).toContain("no verified visual evidence");
+    expect(check([old,b],LINKS,true).status).not.toBe("ready_with_limits");
+  });
+  it("reports the chosen exclusions even when every panel was excluded", () => {
+    const b = sign({id:B});
+    const result = check([sign({id:A,vis:"excluded",vlim:"1/whole excluded"}),b]);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.limits.join(" ")).toContain("Paper 2017");
+    expect(result.limits.join(" ")).toContain("excluded Figure 1 (whole figure)");
+    expect(check([sign({id:A}),b]).limits.join(" ")).not.toContain("excluded");
+  });
+  it("keeps restrictions on a linked non-key paper",()=>{
+    const extra = "10.1000/extra";
+    const url = "https://journal.example/issue";
+    const other = sign({id:extra,url,vis:"discrepant",vlim:"6/B discrepant"});
+    const r = check([sign({id:A,url}),sign({id:B}),other],LINKS+" See [another study](https://doi.org/"+extra+").");
+    expect(r.limits.join(" ")).toContain(`Study "another study" (${extra}): The graph and text disagreed in Figure 6, panel B.`);
+  });
+
+  it("separates historic arithmetic, failed visual routes and discrepancies at finalization", () => {
+    const legacy = issueResearchReceipt("study_audit",{id:A,fig:"consistent"},{secret:SECRET});
+    const b = sign({id:B,fig:"consistent"});
+    expect(check([legacy,b]).next_steps.join(" ")).toContain("visual_audit");
+    expect(check([legacy,b],LINKS,false,false).next_steps.join(" ")).not.toContain("visual_audit");
+    const limited = check([sign({id:A,fig:"consistent",vis:"inaccessible",vlim:"1/A inaccessible"}),b]);
+    expect(limited.status).toBe("ready_with_limits");
+    expect(limited.limits.join(" ")).toContain("Visual evidence was unavailable for Figure 1, panel A");
+    const conflict = check([sign({id:A,fig:"consistent",vis:"discrepant",vlim:"2/B discrepant"}),b]);
+    expect(conflict.limits.join(" ")).toContain("withhold");
+  });
 
   it("asks a new audit without figures to declare them, and leaves audits signed before the check alone", () => {
     const missing = check([sign({ id: A, fig: "not_declared" }), sign({ id: B, fig: "none_reported" })]);

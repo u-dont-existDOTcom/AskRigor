@@ -17,6 +17,15 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    (10.1136/bmj.n712 for 10.1136/bmj.n71); the linked studies' note below names such a doi.org link's own paper.
 2. A study's declared `read_depth` matches its receipts, except a `lead_only` study with an accepted matching lead
    and `other_route: read` may declare `full_text_read` as the AI's own outside reading, not an AskRigor receipt.
+   With the draft material-visual switch on (not released), a signed study audit from before material-visual checks that carries only the printed-number check retains lookup
+   provenance, but no longer supports `full_text_audited`. The check gives one way forward: repeat the study audit
+   with `later_inputs.visual_audit`, or pass the matching full-reading receipt and declare `lead_only` and
+   `full_text_read` for text-only work. Older audits with no numbers claim retain their earlier treatment.
+   New audits sign material figure/panel status separately from printed arithmetic, including panels the reader
+   excluded without inspection. The final check and the shorter Gemini check keep the visual limits beside the
+   affected study, identifying its answer label and identifier and what was inaccessible, unclear, discrepant,
+   aggregate-only or excluded. Group summaries do not establish individual responses or responder counts; withhold
+   contradicted interpretations. A delivered image does not prove that a model perceived or correctly interpreted it.
    An answer citing a key source says beside it how it was
    read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below). Since owner
    answer 493 1c (10 December 2026, not released), each link no verified receipt ties to a source, and each ChatGPT

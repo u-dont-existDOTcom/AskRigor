@@ -151,3 +151,25 @@ for its posted results or an audit. The result instructs the AI to use its signe
 official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
 not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
 tool-list change; the existing owner-approved reading rules are unchanged.
+
+<a id="material-study-visual-evidence"></a>
+
+**Study audit depth includes an explicit inventory of material figures; a printed-number check is not a graph check.**
+
+23 December 2026, draft #747 (not released). Keep the audited document identity and signed visual status
+separate from arithmetic. A known caption label, not an XML identifier, gives the figure number. Images are
+returned only for a verified article and matched figure, in a non-error pending-inspection result that does
+not sign a completed audit. The reader returns observations or records failed acquisition. Exclusions and
+unclear, inaccessible, discrepant and aggregate-only evidence remain visible as per-study limits. An older
+numbers-only audit proves lookup but does not confer current audited depth; historical audits without a
+numbers claim keep their earlier treatment. Do not erase previously signed provenance or silently downgrade
+graph claims to verified. Stored records omit image bytes; no new vision provider, cache or package.
+
+The inventory can be included on the first call; otherwise it costs a round. Each material figure requiring
+pixels needs a further call with the whole audit and inventory, plus an image result bounded at 1.5 MB JPEG
+(about 2 MB in base64). PDF retrieval/parsing is repeated for figures, so this may cost time even on the
+same paper. The available record of the isolated three-source rehearsal reports 11 figures and 32 panels/diagrams, but no
+measured calls, returned bytes or elapsed seconds per study. No production/app acceptance or cost measurement is claimed.
+The owner decides whether first release is limited to development accounts and when actual app vision
+delivery is proven; no settings are changed here. W92 adds the off-by-default ASKRIGOR_MATERIAL_VISUAL_EVIDENCE
+setting (dev enables the draft only for verified development accounts); this is a test boundary, not a release decision.

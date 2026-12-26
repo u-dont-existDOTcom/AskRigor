@@ -1,10 +1,12 @@
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, youtubeFullCallPayload, type ResearchRecordGrouping,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { devAccountKeysFromEnv } from "./config.js";
 import { isDevAccount } from "./research-contributor-access-tool.js";
+import { isOwnerReviewTool } from "./owner-review-recording.js";
+import { researchContributionReviewInputSchema } from "./research-contribution-review-tool.js";
 
 export function fullCallLogByDefault(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
   // switch: full-call-log-dev, research-record-dev
@@ -44,11 +46,21 @@ export function scrubResearchJson(input: unknown, scrub: readonly string[]): str
 /** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
 export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[],
   call: { tool: string; errorCode?: string; grouping?: ResearchRecordGrouping }): string {
+  if (isOwnerReviewTool(call.tool)) {
+    // Do not serialize private review inputs or results, even for a refused or failed call.
+    // The evidence-gap review has no action input; the contribution review uses its actual action enum.
+    const action = args !== null && typeof args === "object" && !Array.isArray(args) && "action" in args
+      ? args.action : undefined;
+    const known = call.tool === "review_research_contribution"
+      ? researchContributionReviewInputSchema.shape.action.safeParse(action) : undefined;
+    return JSON.stringify({ arguments: known?.success ? { action: known.data } : {}, result: null });
+  }
   if (isYoutubeResearchTool(call.tool)) {
     const stored = storedResearchArguments(call.tool, args, value => JSON.parse(scrubResearchJson(value, scrub)));
     return youtubeFullCallPayload(call.tool, { result, arguments: stored,
       grouping: call.grouping ?? {}, cut: false }, call.errorCode);
   }
+  result = storedResearchResult(call.tool, result, call.errorCode);
   const response = result as Partial<CallToolResult> | null | undefined;
   const content = response?.content;
   const lastTextIndex = Array.isArray(content) ? content.findLastIndex((block) => block.type === "text") : -1;
