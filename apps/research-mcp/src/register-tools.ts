@@ -2326,12 +2326,13 @@ function defineResearchOperations(
           includeReplies: include_replies,
           ...(cursor === undefined ? {} : { cursor })
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
+        const shownResult = { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE };
         return withResearchReceipt(youtubeToolResult(
           `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
             " " + VIDEO_PEOPLE_GUIDANCE + commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
               // A comment-read receipt signs the number returned, not the completeness of the corpus.
               ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
-          { ...result, comment_reading_guidance: VIDEO_PEOPLE_GUIDANCE }
+          shownResult
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
         const result = youtubeCommentsFailure();

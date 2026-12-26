@@ -293,6 +293,7 @@ describe("later_inputs (owner answer 189a)", () => {
         "candidate_list"]
         // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the discovery search.
         : operation.name === "survey_youtube_community" || operation.name === "search_reddit_threads" ? ["discovery"]
+        : operation.name === "audit_youtube_video_community" ? ["comment_search_words"]
         : operation.name === "extract_youtube_video_claims" ? ["claim_domain"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
         : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
