@@ -1,0 +1,37 @@
+name: W146 hosted targeted-comment and catalog proof
+on:
+  push:
+    branches: [f18-w146]
+permissions:
+  contents: read
+concurrency:
+  group: w146-targeted-proof
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build exact pinned workspace
+        id: build
+        run: npm run build
+      - name: Focused invented-comment and storage transport regressions
+        run: npm run test:run -- tests/youtube-targeted-comments.test.ts tests/youtube-video-community-audit.test.ts tests/research-record-youtube-transport.test.ts tests/community-receipts.test.ts
+      - name: Regenerate exact public tool-list fixtures on the hosted runner
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          npx --no-install tsx scripts/freeze-tool-lists.mts --write
+          printf 'W146_FIXTURE_PATCH:'
+          git diff -- tests/fixtures/frozen-tool-lists | gzip -c | base64 -w0
+          printf '\n'
+      - name: Verify regenerated catalogs (including unchanged off catalog)
+        if: always() && steps.build.outcome == 'success'
+        run: npm run test:run -- tests/frozen-tool-lists.test.ts
