@@ -1,5 +1,13 @@
 ## Research and sources
 
+<a id="findings-card-figure-meaning"></a>
+
+**Keep the meaning of a figure in the findings card.**
+
+Owner answer 573a (24 December 2026): add the nine approved lines to `FindingsCardForAPerson` in HRP 20.6.58. When uptake, stopping or switching matters, the claim gives the result for everyone, the share and stopping because of harm where applicable, and a source-supported estimate for participants only where its method preserves chance assignment, with its assumptions. In such a trial, adjusted comparisons of selected participants may be explained in the answer, not put in the claim. For claims of similar or no effect, give both sides of the range and the study’s pre-set margin if it has one, or say when the source supplies no range. These instructions apply by meaning, regardless of language; neither adds anything when inapplicable. They are model-facing wording only: no new tool input, server-side word list or final-check change.
+
+Owner answer 577 (3a, 25 December 2026): HRP 20.6.59 adds “In such a trial,” to the comparison sentence. This confines that exclusion to the trials it describes, rather than dropping useful figures from a study that is not a trial. Everything else in the rule stays.
+
 <a id="question-specific-instruction-delivery"></a>
 
 **Select instructions for the current question and step**
@@ -9,6 +17,12 @@ The owner requested question-specific loading on 20 December 2026. Some clients 
 The draft serves the exact selection rule from HRP Architecture and Universal's priority and untrusted-input boundaries first. The client that understands the request chooses exact additional sections or rules. Health interpretation and safety claims, including undetected harm, have separate declarations that expand to the appropriate safeguards. A question that touches both needs both. The initial rule is not evidence that the client chose well or followed the rules. Receipts track the starting text that the current server supplies.
 
 Publication groups stay available for historical comparison. No canonical XML, account setting, data source or release is changed by this decision. Assess missed as well as excess instructions before rollout.
+
+<a id="apify-source-fit-shadow"></a>
+
+**Test an optional Apify source-fit advisory without using Apify.**
+
+Approval source: chat “Apify Research Rule,” 18 December 2026, 02:46:32 UTC: owner “yes” to the 02:33:01 UTC proposal for “on your account only, in shadow mode” and “Do you approve implementing this limited test?” This was approval to build a default-off owner-only shadow, not to activate it or buy retrieval. A source-fit check must not treat an adequate ordinary answer as proof that platform-native material cannot add a material exception. The hypothetical judgment uses ordinary completed research as it stands, without steering its searches, source choices or required steps. A plausible material residual gap, not mere corroboration, can matter. The owner's existing AI makes the judgment; no new server model call, scrape, disclosure, spend, gate, or change to ordinary research requirements. The experiment is restricted to the authenticated connector owner on the existing dev list, on the dedicated Claude MCP route, after a completed passing ordinary final check and not a short lookup or known light/aside lane; release, activation and any real paid sample remain separate decisions. The optional verdict belongs only in the owner's reply after the final check, separately from the checked answer; it belongs in no tool input, including the draft or research note. No separate verdict log or new record type. Existing account-controlled full-call capture and the private research record can retain the fixed advisory and a misplaced verdict sent as ordinary arguments under their usual retention rules; record-only notes remain in the research record. The instruction to keep the verdict out of tool inputs is advisory, not a new gate. The app's own chat storage is outside AskRigor's control. See the draft implementation plan.
 
 <a id="six-method-rules"></a>
 

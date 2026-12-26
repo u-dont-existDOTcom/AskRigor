@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 
 const usage = "Usage: node scripts/read-research-error-log-maintainer.mts --weekly | FROM_UTC TO_UTC (ISO UTC, end exclusive)";
 const isoUtc = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u;
@@ -33,17 +33,33 @@ async function readPassword(): Promise<string> {
   throw new Error("Install the root-only error-log maintainer password file.");
 }
 
+/** The CLI and disposable PostgreSQL acceptance exercise these exact SELECTs with the maintainer login. */
+export async function readMaintainerSnapshot(client: Pick<PoolClient, "query">, dates: Date[]) {
+  const weekly = dates.length === 0;
+  const times = weekly ? "received_at >= transaction_timestamp() - interval '168 hours' AND received_at < transaction_timestamp()"
+    : "received_at >= $1 AND received_at < $2";
+  const window = `FROM living_evidence.research_error_log
+    WHERE ${times} AND received_at > transaction_timestamp() - interval '720 hours'`;
+  const counts = await client.query(`SELECT (received_at AT TIME ZONE 'UTC')::date::text AS day,
+    tool, outcome, kind, source, app, count(*) AS calls
+    ${window}
+    GROUP BY 1, tool, outcome, kind, source, app
+    ORDER BY 1, tool, outcome, kind, source, app`, dates);
+  const entries = weekly ? undefined : (await client.query(`SELECT received_at, duration_ms, tool, outcome, app,
+      paper_identifiers, kind, source, http_status_class, shape, search_words
+      ${window} ORDER BY received_at, tool`, dates)).rows;
+  return { counts: counts.rows, entries };
+}
+
 export async function runCli(argv: string[]): Promise<void> {
   const weekly = argv.length === 1 && argv[0] === "--weekly";
   let dates: Date[] = [];
-  let times = "received_at >= transaction_timestamp() - interval '168 hours' AND received_at < transaction_timestamp()";
   if (!weekly) {
     const [from, to] = argv.map(utc);
     if (argv.length !== 2 || from === undefined || to === undefined || from >= to) {
       throw new Error(usage);
     }
     dates = [from, to];
-    times = "received_at >= $1 AND received_at < $2";
   }
 
   const pool = new Pool({
@@ -61,18 +77,9 @@ export async function runCli(argv: string[]): Promise<void> {
     try {
       await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
       await client.query("SET LOCAL TIME ZONE 'UTC'");
-      const window = `FROM living_evidence.research_error_log
-        WHERE ${times} AND received_at > transaction_timestamp() - interval '720 hours'`;
-      const counts = await client.query(`SELECT (received_at AT TIME ZONE 'UTC')::date::text AS day,
-        tool, outcome, kind, source, app, count(*) AS calls
-        ${window}
-        GROUP BY 1, tool, outcome, kind, source, app
-        ORDER BY 1, tool, outcome, kind, source, app`, dates);
-      const entries = weekly ? undefined : (await client.query(`SELECT received_at, duration_ms, tool, outcome, app,
-          paper_identifiers, kind, source, http_status_class, shape, search_words
-          ${window} ORDER BY received_at, tool`, dates)).rows;
+      const snapshot = await readMaintainerSnapshot(client, dates);
       await client.query("COMMIT");
-      console.log(JSON.stringify({ counts: counts.rows, entries }, null, 2));
+      console.log(JSON.stringify(snapshot, null, 2));
     } finally {
       client.release();
     }

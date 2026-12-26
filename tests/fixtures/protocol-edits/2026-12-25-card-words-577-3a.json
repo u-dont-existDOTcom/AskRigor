@@ -1,0 +1,26 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.58",
+      "sha256": "07cf305b2e9027556f090dadedb4e1316220048ee1e838dba2d00b370b13c44b"
+    },
+    "to": {
+      "version": "20.6.59",
+      "sha256": "3398cba39ef7b7e13766bbc195a8e1337a3d0e16f6d77bf41a9f6a0118cd53a5"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.58\" revisionDate=\"2026-12-24\"",
+        "<Protocol name=\"HRP\" version=\"20.6.59\" revisionDate=\"2026-12-25\""
+      ],
+      [
+        "  <Revision version=\"20.6.58\" priority=\"Critical\">\n",
+        "  <Revision version=\"20.6.59\" priority=\"Critical\">\n   Owner answer 577 (3a, 25 Dec 2026): FindingsCardForAPerson makes clear that excluding comparisons of those who took part with other people from the claim applies to such a trial.\n  </Revision>\n  <Revision version=\"20.6.58\" priority=\"Critical\">\n"
+      ],
+      [
+        "A comparison of those who took part with other people\n   stays out of the claim",
+        "In such a trial, a comparison of those who took part with other people\n   stays out of the claim"
+      ]
+    ]
+  }
+}

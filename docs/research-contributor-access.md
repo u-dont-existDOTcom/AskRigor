@@ -1,5 +1,21 @@
 # Reciprocal research access and contribution proposals
 
+> **ASKRIGOR_OWN_AI_PLANNER (draft #650):** `off`, the default for unset, misspelt or unknown values, leaves the sections below as they are: it uses the paid
+> path for development accounts wherever the paid planner, meaning judge, reviewer or second reader is on. It does
+> not guarantee zero spend. `trial` lets a
+> development account's own test window choose who plans: its own AI or AskRigor's paid planning call, the two arms of
+> the owner's blind comparison (owner answer 494a, 10 December 2026). `dev` has every development account's own AI make
+> its plan and its final check's three AI readings (except on the Gemini route), with no paid model API call and no
+> fallback to one; it ends the first look on development accounts. In ChatGPT or Claude with the plugin, the server
+> cannot reach a command-line AI on the owner's laptop. There, "caller-owned readings" means the AI that wrote the
+> draft also reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer
+> accounts. In every mode, AskRigor's planning call and review of a draft keep no per-account daily call limit; their
+> shared daily USD caps stay.
+>
+> Gemini's compact catalog omits plain-answer registration in both catalog versions; a direct legacy attempt is
+> refused without a receipt or planning request. The published read-only check, when enabled, does not run the
+> full finalizer's three AI readings. A hidden legacy full-check call retains the configured server readings.
+
 Status: implementation contract for the 2026-09-01 vertical slice
 
 ## Product rule
@@ -748,7 +764,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   read across all its doses or groups. Bug report #445 (13 November 2026): a first answer on a solvent's harm to
   children led with a cell study and a mouse study, and the trials and case series in people came only after the
   person challenged it.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its shared daily budget, timed out, refused, failed or
   unreadable, the result is the one every account gets, and the AI screens and plans as before, with one sentence
   after the first text and `research_plan_not_used` naming why. At a day's limit the sentence asks the AI to tell
   the person so in one line, and `next_step` carries it too. A planner that throws, rejects or never settles is a
@@ -758,20 +774,20 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   with no answer from the API, keeps what was held; one the API answered with an error status costs nothing. So
   the cap is passed only by a call that costs more than USD 0.12 (the dearest measured: USD 0.094), and its reply
   is limited to 8,000 output tokens. A refusal's category, as the API names it, is logged as a class.
-- **Across a restart.** The day's spend and each account's count were numbers in process memory only, so a release
-  or restart started both again and the cap could be passed on such a day. With
+- **Across a restart.** The day's spend was in process memory only, so a release
+  or restart started it again and the cap could be passed on such a day. With
   `ASKRIGOR_RESEARCH_PLANNER_STATE_FILE` naming a file, the planner reads it once after the server starts and
   replaces it whole after every change. It holds the UTC day, the day's spend in USD with what is held for running
-  calls, and each account's count under the first 16 hex characters of the SHA-256 of its account key: never the
-  key itself, a question or a plan. A call that was running when the server stopped keeps the USD 0.12 held for
-  it, as one that timed out does. A file for another day, or one that is missing, unreadable or not as the planner
+  calls, and an empty `account_calls: {}` compatibility field for one release so the previous strict schema can
+  read shared spend after rollback. No per-account counts, key, question or plan are stored. A call that was running
+  when the server stopped keeps the USD 0.12 held for it, as one that timed out does. A file for another day, or one that is missing, unreadable or not as the planner
   writes it, starts the day at zero; for one from a later day or of another form the log says
-  `state_file_malformed`. A write that fails is logged once (`state_write_failed`) and the counts go on in memory,
+  `state_file_malformed`. A write that fails is logged once (`state_write_failed`) and the shared spend continues in memory,
   so it never fails a registration. Without the setting nothing is read or written.
 - **Settings.** Off unless `ASKRIGOR_RESEARCH_PLANNER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE` names (a read-only mounted secret), `ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`
   for an organization-scoped key, and optional `_MODEL` (`claude-opus-5-5` by default), `_EFFORT` (`low`, `medium`
-  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (45 by default, at most 120) and `_STATE_FILE` (none by default). Its daily cap and the
   meaning judge's together may not pass the owner's USD 3 a day, or it stays off. A request the model's safety
   classifiers decline is answered by Anthropic's default fallback model in the same call
@@ -801,7 +817,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   unless the AI passes the person's words. Starting a pause forgets what the hour kept of the account's plans and
   lanes, and registrations are numbered in the order they begin, so no research registered during or after the pause
   takes a plan made before it, even a final check waiting on a plan still being made; research registered before it
-  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing and counts nothing toward the account's calls for the day.
+  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing.
   Learn mode's setting can still be changed. Set again while it runs, a pause keeps its start and ends at most two
   hours after it. `inspect` says nothing of a pause: every AI calls it before research, so a "without" chat told of a
   test would be a third condition (Fable's recheck, 21 Nov). The pause's own result gives its end
@@ -1128,19 +1144,19 @@ status, next steps, receipts and findings card are the same with it as without i
   change the conclusion, and whether that work is starting now or waits for the person's go-ahead.
 - **Not for a light look-up** (owner answer 302). When the planning call's plan for the same account's same words,
   held for the hour in process memory, put the question in the light lane, the final check makes no review call and
-  adds no note, and none of the account's reviews for the day is used. The final check is asked for the person's
+  adds no note, and spends none of the shared review budget. The final check is asked for the person's
   words with their later messages added, so the words may no longer be the plan's: the lane of the last plan made
   within the hour for the account's same research target then decides, compared as the final check compares a
   research target (case and spacing ignored). With other words and another research target there is no such plan,
   and the draft is reviewed as before. A light plan's registration does not ask for the person's words at the final
   check, since no review will read them. A light menu whose task the person gave no time is not a light look-up: it
   gets what any menu with nothing to do gets.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its shared daily budget, timed out, refused, failed or
   unreadable, the check stands as it is, with a note that the review did not run and why in plain words.
 - **The cap and settings.** Off unless `ASKRIGOR_RESEARCH_REVIEWER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE` names, or `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE`'s when that is not set;
   `ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID`, or the planner's; and optional `_MODEL` (`claude-opus-5-5` by default),
-  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (60 by default, at most 120) and `_STATE_FILE` (none by default; the same form as the planner's,
   in its own file). Settings that are not valid are logged as a class and leave it off. Its daily cap with the
   meaning judge's and the planner's, each while it is on, may not pass the owner's USD 7 a day for all three, or it
@@ -1282,10 +1298,45 @@ Portuguese and Italian, a first name about a particular person, a date of birth 
 links, and any word in a script it cannot read or that mixes scripts, after folding look-alike letters, invisible
 characters and capitals; an author before "et al." and patients' partners in a study's report pass. It refuses the
 whole dossier when in doubt, and still cannot prove that a text identifies no one, so the owner's review reads each one.
+The YouTube check folds only the look-alike letters listed in `LOOK_ALIKE`,
+so a disguised or reworded name for YouTube can pass.
 A study's identifiers that receipts link through one another are one paper, and a conclusion that repeats a card finding
 the same check held apart for YouTube comments refuses the dossier. Whether the papers
 say what the dossier claims is stored as the AI's judgement (Codex's review of 16 November 2026 set the paper, forum,
 YouTube and privacy checks).
+
+The existing `rests_on` rule is unchanged. A declared YouTube use refuses the dossier whatever the conclusion’s kind.
+This includes `not_known` even when a literature search backs it.
+
+In `later_inputs.research_dossier.findings[i].youtube_use`, give `"none"` or an array with one or more
+distinct values from `search`, `details`, `claim` and `comments`. Include YouTube material however obtained.
+A snippet used as evidence counts. If the search only led to an independently checked paper, give `"none"`.
+A nonempty set of source types requires the field on every conclusion. With an empty set it is optional.
+The server refuses any declared use. A mismatch with receipts or the comment flag adds an explanation.
+
+Only verified receipts supplied at this check count. Unbound material counts, even when a discovery receipt
+gets no credit for lack of a target. The gate reports discovery for a different target as `other_research_target`
+and excludes it from the set. Empty results and an unread video alone do not trigger the requirement.
+An unread result gives a text refusal and a final-check reminder. The refusal can include guidance or the
+video’s duration. The `youtube_video_unread` receipt signs the video ID, refusal code and issue order.
+The result shows no title, description, channel name or video claims. A separate metadata or pending
+receipt still counts as `details` even if the reading later fails.
+Search results include unresolved scout candidates and community audit selections. Details include titles on
+pending or completed readings and metadata shown by a video audit. A moment can show a claim even at zero.
+The existing comment declaration and signed card holds still apply.
+
+Limits for the release review
+
+- An omitted receipt can hide material because the server lacks a complete record of the run.
+- A false “none” can pass when the conclusion has independent backing.
+- When a receipt shows YouTube material and the AI omits a declaration at a passing check, the answer proceeds without a saved dossier. The AI should never make a check solely to repair this omission.
+- Outside the conclusions, the only YouTube screen is the spelling check. A paraphrase or another language can pass it.
+
+A final YouTube refusal tells the AI to leave the dossier unsaved for this research. It ends this submission.
+Migration `0071` keeps the rule and field path for 24 hours. A later submission goes through every check again.
+A later submission for the same research can save with “none” if it passes all checks. The earlier refusal is recorded privately for review and does not lock the run.
+This applies both to a detected YouTube reference and to a declared use. The private stamp of a successful save
+includes any unexpired refusal marks. There is no automatic retry.
 
 `finalize_research`'s `research_dossier` says what happened: `saved` (an ARD number and version, read back by its
 digest), `duplicate`, `insufficient` (paths and rules, never values), `private`, `consent_blocked`, `not_sent` (the
@@ -1782,3 +1833,15 @@ The scheduler release evidence is in
 `audits/2026-09-01-promotion-scheduler-production-release.md` and its machine
 JSON. It does not alter scientific review, proposal contents, or canonical
 writer semantics.
+
+## Learn mode with ASKRIGOR_OWN_AI_PLANNER dev
+
+With `dev`, learn mode stays available to development accounts, off by default. When it is on, the newest 20 menu
+choices and reasons of the account go in the planning request AskRigor gives the account's own AI, as preference
+context. The exact history is bound into the signed registration's digest, so a changed history invalidates a
+registration given before it. Turning learn mode off deletes the learn-mode choices in the research-access store,
+and no history is read or sent while it is off. The full call log and research record, both on by default for
+development accounts, can still contain the history returned in the registration result and the original menu calls.
+To remove their server copies, turn off **Keep my full call log** in the signed-in Atlas account and use
+**Delete my entire research record** (turn recording off to stop new writes). The full log also expires after
+30 days; record deletion does not erase backups, downloads, or copies already sent outside AskRigor. With `off` or `trial`, learn mode is as owner answer 303a describes above.

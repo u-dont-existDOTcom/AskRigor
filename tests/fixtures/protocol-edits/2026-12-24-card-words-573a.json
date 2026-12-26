@@ -1,0 +1,26 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.57",
+      "sha256": "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
+    },
+    "to": {
+      "version": "20.6.58",
+      "sha256": "07cf305b2e9027556f090dadedb4e1316220048ee1e838dba2d00b370b13c44b"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.57\" revisionDate=\"2026-12-17\"",
+        "<Protocol name=\"HRP\" version=\"20.6.58\" revisionDate=\"2026-12-24\""
+      ],
+      [
+        "  <Revision version=\"20.6.57\" priority=\"Critical\">\n",
+        "  <Revision version=\"20.6.58\" priority=\"Critical\">\n   Owner answer 573a (24 Dec 2026): FindingsCardForAPerson adds the approved wording on what figures count, participation after chance assignment, and the range and margin for claims of no or little difference.\n  </Revision>\n  <Revision version=\"20.6.57\" priority=\"Critical\">\n"
+      ],
+      [
+        "  <Rule name=\"FindingsCardForAPerson\" priority=\"Critical\">\n   A findings card can be saved and later published; it is a checked public evidence claim, not a raw research log.\n   Preserve the source, scope, uncertainty, and privacy and consent rules. For a brief, narrow research answer, prefer\n   a finding that gives someone a new decision-relevant fact beyond an ordinary high-quality quick answer; with none,\n   omit the card and say why. For in-depth research, a different value test also applies: a carefully checked, connected\n   synthesis may save substantial source-acquisition, comparison, or verification work even when some constituent\n   facts are mainstream. Do not discard that work solely because a plain AI search knows one of its conclusions.\n   In that case submit a deidentified findings card with the most important source-linked claims and the evidence map\n   through authorized AskRigor saving routes, respecting what can be saved for free versus paid-private accounts.\n   The card's question is how a new reader would ask it. Distinct questions remain separate records, but shared\n   subjects, formulations and mutually relevant harms and benefits belong to one discoverable topic collection.\n   Never make the model's own claim of added value substitute for source verification or supervisor review.\n  </Rule>\n",
+        "  <Rule name=\"FindingsCardForAPerson\" priority=\"Critical\">\n   A findings card can be saved and later published; it is a checked public evidence claim, not a raw research log.\n   Preserve the source, scope, uncertainty, and privacy and consent rules. For a brief, narrow research answer, prefer\n   a finding that gives someone a new decision-relevant fact beyond an ordinary high-quality quick answer; with none,\n   omit the card and say why. For in-depth research, a different value test also applies: a carefully checked, connected\n   synthesis may save substantial source-acquisition, comparison, or verification work even when some constituent\n   facts are mainstream. Do not discard that work solely because a plain AI search knows one of its conclusions.\n   In that case submit a deidentified findings card with the most important source-linked claims and the evidence map\n   through authorized AskRigor saving routes, respecting what can be saved for free versus paid-private accounts.\n   The card's question is how a new reader would ask it. Distinct questions remain separate records, but shared\n   subjects, formulations and mutually relevant harms and benefits belong to one discoverable topic collection.\n   Never make the model's own claim of added value substitute for source verification or supervisor review.\n   The claim says what its figure counts where that changes what it means. If many people never took up what they\n   were offered or assigned, stopped or switched: the result for everyone, what share did, and that they stopped\n   because of harm, if they did. Beside it the result for those who took part, with what that takes for granted, but\n   only if the source's method keeps the chance assignment. A comparison of those who took part with other people\n   stays out of the claim even when it adjusts for known differences, since the two may differ in ways nobody\n   measured; the answer may give it and say so. Don't work one out yourself. If the finding is \"as good as\", \"no\n   worse\" or \"no effect\": how big a difference the range still allows, both ways, and the limit the study had set\n   for \"close enough\", if it set one (in a full paper often only in the methods); if the source gives no range, say\n   so. Quoted words are examples; the same idea counts in any language. If neither applies, add nothing.\n  </Rule>\n"
+      ]
+    ]
+  }
+}

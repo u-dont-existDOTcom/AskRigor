@@ -1,7 +1,7 @@
 import { request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   AtlasFindingPromotionRunner,
@@ -16,6 +16,7 @@ import {
   deterministicUuid,
   prepareAtlasFindingIntent,
   sha256,
+  type AtlasClaimSourceStore,
   type AtlasPageSource,
   type AtlasPublicationRoute,
   type AtlasPublicationStore,
@@ -24,6 +25,7 @@ import {
 
 import {
   AtlasChangeSignal,
+  announcingClaimSourceStore,
   announcingPublicationStore,
   announcingReviewStore,
 } from "../apps/research-mcp/src/atlas/change-signal.js";
@@ -396,6 +398,29 @@ it("links to Support AskRigor in the shared Atlas footer", () => {
   expect(footer).toContain('<a href="https://askrigor.com/support">Support AskRigor</a>');
 });
 
+it.each([
+  ["front page", "/atlas", 200],
+  ["findings list", "/atlas/findings", 200],
+  ["finding page", "finding", 200],
+  ["not-found page", "/atlas/findings/P-999999", 404],
+] as const)("offers crisis help on the %s", async (_name, path, status) => {
+  const { source, shown } = await fixture();
+  const base = await serve(pages(source));
+  const { response, body } = await text(base, path === "finding" ? `/atlas/findings/${shown.effect}` : path);
+  expect(response.status).toBe(status);
+  const nav = /<nav aria-label="Atlas navigation"><ul class="nav-list">([\s\S]*?)<\/ul><\/nav>/u.exec(body)?.[1];
+  expect(nav?.trimEnd()).toMatch(/<li><a href="https:\/\/askrigor\.com\/">AskRigor<\/a><\/li>\s*<li><a href="#help">Crisis help<\/a><\/li>$/u);
+  expect(body.match(/id="help"/gu)).toHaveLength(1);
+  const box = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
+  expect(box?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+    '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+    '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
+    'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>');
+  expect(box?.[1]).not.toMatch(/\d/u);
+  expect(box!.index).toBeGreaterThan(body.indexOf("</main>"));
+  expect(box!.index + box![0].length).toBeLessThan(body.indexOf("<footer"));
+});
+
 describe("the finding pages", () => {
   it("show an unreviewed finding with the exact label, its numbers worked out and its sources as built links", async () => {
     const { source, shown } = await fixture();
@@ -432,7 +457,8 @@ describe("the finding pages", () => {
     expect(body).not.toContain("Atlas number");
 
     const searched = await text(base, `/atlas/findings/${shown.nothingFound}`);
-    expect(searched.body).toContain("What was searched, and found nothing");
+    expect(searched.body).toContain('<h2 id="searches">What was searched</h2>');
+    expect(searched.body).not.toContain("What was searched, and found nothing");
     expect(searched.body).toContain("<strong>PubMed</strong>: <code>zentarine voice tremor</code>");
     expect(searched.body).toContain("<dt>Kind</dt><dd>Searched for, nothing found</dd>");
     expect(searched.body).not.toContain("The numbers");
@@ -634,6 +660,84 @@ describe("the finding pages", () => {
     for (const absent of [NEVER.heldEmail, NEVER.rejected, NEVER.unpublished, NEVER.pending, NEVER.withdrawnClaim,
       ...Object.values(hidden).map((number) => `/atlas/findings/${number}"`)]) {
       expect(everything).not.toContain(absent);
+    }
+  });
+
+  it("answers 503 only for a live first acceptance waiting for its canonical write", async () => {
+    const store = atlas();
+    const make = async (card: number, state: "accepted" | "edited" = "accepted") => {
+      const record = recordOf(oneFindingCard(`WAITINGWORDS ${card} zentarine claim.`));
+      const [row] = (await store.publish(card, record)).rows;
+      const intent = prepareAtlasFindingIntent(acceptPayload({
+        wording: `WAITINGCANONICAL ${card} zentarine claim.`,
+        ...(state === "edited" ? { cardWording: record.card.findings[0]!.claim } : {}),
+      }));
+      const decision = await store.review.decide({
+        reviewerRole: "primary", cardNumber: card, itemKind: "finding", itemNumber: 1,
+        decision: "accepted", cardSha256: record.card_sha256, ownerReason: null, decidedAt: store.tick(),
+        intent: { intentId: deterministicUuid(`pending-page-${card}`), ...intent }, recheckedPublicNumber: null,
+      });
+      await store.publications.decide({ cardNumber: card, findingNumber: 1, state, atlasNumber: decision.publicNumber!,
+        decidedAt: store.tick() });
+      return { number: row!.publicationNumber, atlas: decision.publicNumber!, intent: decision.intentId! };
+    };
+    const pending = await make(8001);
+    const edited = await make(8002, "edited");
+    const failed = await make(8003);
+    store.review.failIntent(failed.intent, "SOURCE_IDENTIFIER_CONFLICT", store.tick());
+    const forgotten = await make(8004);
+    await store.review.forgetCards([8004], store.tick());
+    await store.publications.withdraw({ reason: "card_forgotten", cardNumbers: [8004], withdrawnAt: store.tick() });
+    const erased = await make(8005);
+    await store.publications.eraseTexts(erased.atlas, store.tick());
+    const unpublished = await make(8006);
+    await store.publications.withdraw({ reason: "owner_unpublished", publicationNumbers: [unpublished.number],
+      ownerReason: "Invented reason.", withdrawnAt: store.tick() });
+    const held = (await store.publish(8007, recordOf(oneFindingCard("Contact help@example.test for the trial.")))).rows[0]!;
+    expect(held.state).toBe("held");
+    const unknown = (await store.publish(8008, recordOf(oneFindingCard("WAITINGWORDS unknown.")))).rows[0]!;
+    await store.publications.decide({ cardNumber: 8008, findingNumber: 1, state: "accepted", atlasNumber: "F-9999",
+      decidedAt: store.tick() });
+    const source = new InMemoryAtlasPageSource({
+      publications: store.publications, canonical: store.canonical, review: store.review,
+    });
+    const base = await serve(pages(source));
+    const sentence = "This finding isn&#39;t up yet. Please check back in a few minutes.";
+    for (const item of [pending, edited]) {
+      const path = `/atlas/findings/${item.number}`;
+      const { response, body } = await text(base, path);
+      expect.soft(response.status).toBe(503);
+      expect.soft(response.headers.get("retry-after")).toBe("300");
+      expect.soft(body).toContain(sentence);
+      expect(body).toContain('<li><a href="#help">Crisis help</a></li>');
+      expect(body.match(/id="help"/gu)).toHaveLength(1);
+      const help = /<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">([\s\S]*?)<\/aside>/u.exec(body);
+      expect(help?.[0]).toBe('<aside id="help" class="shell" tabindex="-1" aria-label="Crisis help">' +
+        '<p class="notice">If you are thinking about suicide or hurting yourself, you don’t have to face it alone: ' +
+        '<a href="https://www.iasp.info/crisis-centres-helplines/" rel="noreferrer">look for a helpline in your country</a>. ' +
+        'If you are in immediate danger, call your local emergency number or go to the nearest hospital.</p></aside>');
+      for (const forbidden of ["WAITINGWORDS", "WAITINGCANONICAL", "zentarine", "Velmor",
+        "An invented trial", "10.0000/", item.atlas, AI_LABEL, NEEDS_CHECKING_LABEL]) {
+        expect(body).not.toContain(forbidden);
+      }
+      const head = await text(base, path, { method: "HEAD" });
+      expect.soft(head.response.status).toBe(503);
+      expect.soft(head.response.headers.get("retry-after")).toBe("300");
+      expect(head.body).toBe("");
+    }
+    for (const number of [failed.number, forgotten.number, erased.number, unpublished.number,
+      held.publicationNumber, unknown.publicationNumber, "P-9999"]) {
+      const { response, body } = await text(base, `/atlas/findings/${number}`);
+      expect(response.status, number).toBe(404);
+      expect(response.headers.get("retry-after"), number).toBeNull();
+      expect(body).not.toContain(sentence);
+      expect(body).not.toContain("WAITINGWORDS");
+    }
+    for (const path of ["/atlas", "/atlas/findings", "/atlas/search?q=WAITINGWORDS", "/atlas/map"]) {
+      const { body } = await text(base, path);
+      expect(body).not.toContain(sentence);
+      expect(body).not.toContain("WAITINGWORDS");
+      expect(body).not.toContain(`/atlas/findings/${pending.number}"`);
     }
   });
 
@@ -1116,6 +1220,46 @@ describe("the page cache", () => {
     expect(counter.reads).toBe(6);
   });
 
+  it("drops every cached page after a claim source record or removal, but not a listing", async () => {
+    const { source, shown } = await fixture();
+    const { counter, wrapped } = counted(source);
+    const signal = new AtlasChangeSignal();
+    const base = await serve(pages(wrapped, { signal, now: () => 1_000_000 }));
+    const readPages = async () => {
+      expect((await text(base, `/atlas/findings/${shown.effect}`)).response.status).toBe(200);
+      expect((await text(base, "/atlas")).response.status).toBe(200);
+    };
+    const inner = {
+      recordClaimSource: vi.fn<AtlasClaimSourceStore["recordClaimSource"]>().mockResolvedValue("recorded"),
+      removeClaimSource: vi.fn<AtlasClaimSourceStore["removeClaimSource"]>().mockResolvedValue(true),
+      listClaimSources: vi.fn<AtlasClaimSourceStore["listClaimSources"]>().mockResolvedValue([]),
+    };
+    const store = announcingClaimSourceStore(inner, signal);
+    const input: Parameters<AtlasClaimSourceStore["recordClaimSource"]>[0] = {
+      publicationNumber: shown.effect, sentenceKey: "a".repeat(64), readingDigest: "b".repeat(64),
+      label: "organization", claimKind: "other", foldedNames: ["invented company"], evidenceKey: "c".repeat(64),
+      sources: [{ name: "the paper", link: "https://example.test/paper" }],
+      recordedAt: SAVED_AT, details: [{ place: "Declaration", words: "Invented words.", part: "Invented words." }],
+    };
+    await readPages();
+    expect(counter.reads).toBe(2);
+    expect(await store.listClaimSources()).toEqual([]);
+    await readPages();
+    expect(counter.reads).toBe(2);
+    expect(await store.recordClaimSource(input)).toBe("recorded");
+    expect(inner.recordClaimSource).toHaveBeenCalledWith(input);
+    await readPages();
+    expect.soft(counter.reads, "record clears both pages").toBe(4);
+    expect(await store.removeClaimSource(input.publicationNumber, input.sentenceKey, SAVED_AT)).toBe(true);
+    expect(inner.removeClaimSource).toHaveBeenCalledWith(input.publicationNumber, input.sentenceKey, SAVED_AT);
+    await readPages();
+    expect.soft(counter.reads, "removal clears both pages").toBe(6);
+    inner.removeClaimSource.mockRejectedValueOnce(new Error("synthetic failure"));
+    await expect(store.removeClaimSource(input.publicationNumber, input.sentenceKey, SAVED_AT)).rejects.toThrow("synthetic failure");
+    await readPages();
+    expect.soft(counter.reads, "failed write clears both pages").toBe(8);
+  });
+
   it("is bounded in pages and bytes, renders a path once at a time, and keeps no render begun before a change", async () => {
     const cache = new AtlasPageCache({ ttlMs: 60_000, maxEntries: 2, maxBytes: 1_000 });
     const renders: string[] = [];
@@ -1226,6 +1370,33 @@ describe("the pages' PostgreSQL reads", () => {
     direction: null, numbers: null, searches: null, sources: ["10.0000/synthetic-a"], why_not_usual: "Why.",
     what_would_change_it: "What.", verified_bases: [], saved_on: "2026-11-04", askrigor_version: "0.1.0",
   };
+
+  it.each([false, true])("renders a source-free search on its own page and names a zero only when verified (%s)", async (zero) => {
+    const earlier = { ...published, kind: "nothing_found", direction: "descriptive", sources: [],
+      searches: [{ database: "pubmed", query: "synthetic model" }],
+      verified_bases: zero ? ["bounded_absence", "zero_record_search"] : ["bounded_absence"],
+      claim: "The exact PubMed model-name search returned zero records." };
+    const { source } = recorded((sql) => sql.startsWith("SELECT listed.publication_number, listed.state,") ? [
+      { publication_number: "P-1001", state: "unreviewed", atlas_number: null, published_json: earlier,
+        published_at: new Date("2026-11-04T09:00:00Z"), state_changed_at: new Date("2026-11-04T09:00:00Z"), kept: false,
+        shown_by: "automatic_showing" },
+    ] : []);
+    const base = await serve(pages(source));
+    const list = await text(base, "/atlas/findings");
+    expect(list.response.status).toBe(200);
+    expect(list.body).toContain(`<a href="/atlas/findings/P-1001">${earlier.claim}</a>`);
+    const detail = await text(base, "/atlas/findings/P-1001");
+    expect(detail.response.status).toBe(200);
+    expect(detail.body).toContain(earlier.claim);
+    expect(detail.body).toContain("<strong>PubMed</strong>: <code>synthetic model</code>");
+    expect(detail.body).toContain(zero ? '<h2 id="searches">What was searched, and found nothing</h2>'
+      : '<h2 id="searches">What was searched</h2>');
+    if (!zero) expect(detail.body).not.toContain("What was searched, and found nothing");
+    expect(detail.body).toContain("<dt>What the research verified</dt><dd>nothing supporting it was found in the searches shown");
+    expect(detail.body).toContain(NOT_CHECKED_LABEL);
+    const [row] = await source.read((reads) => reads.listPublications({ limit: 1 }));
+    expect(row?.published).toEqual(earlier);
+  });
 
   it("read in one read-only snapshot through the reader, selecting no column that names a card or the owner's reasons", async () => {
     const { source, calls, released } = recorded((sql) => sql.includes("FROM atlas_publications") ? [

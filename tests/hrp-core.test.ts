@@ -78,7 +78,7 @@ const extraOf = (subject: string, chatGpt: boolean) => ({ authInfo: { token: "t"
 
 /** A planner whose reply is the one given, over a plan of one task that a light lane may have. */
 const planner = (reply: Record<string, unknown>, followUp = false): ResearchPlanner => ({ enabled: true, dailyCapUsd: 3,
-  accountDailyCalls: 10, lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
+  lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
     about: "A rinse made from walnut leaves.", steering_choice: "none", tasks: [{ task: "Find trials of the rinse",
       kind: "full_text", could_change: "conclusion", sources: 1 }], ...reply }, 1, "sk-none", followUp)! }, cached: false, costUsd: 0,
   milliseconds: 1 }) });
@@ -549,7 +549,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
       "Which leaves do you have: fresh, dried or an extract?", lane: "research", person_said_go_on: false, tasks: Array.from({ length: 5 },
       (_, index) => ({ task: `${index + 1}: find whether any placebo trial tested the rinse on adults who sweat, and read what it measured and for how long`,
         kind: "study_search", could_change: "conclusion", sources: 2, claims: index === 0 ? [1] : [] })), left_out: [] };
-    const made: ResearchPlanner = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, lane: async () => undefined,
+    const made: ResearchPlanner = { enabled: true, dailyCapUsd: 3, lane: async () => undefined,
       plan: async (source) => ({ planning: { status: "planned", plan: researchPlanOf(reply, 1, "sk-none", false, true, source.claims)! },
         cached: false, costUsd: 0, milliseconds: 1 }) };
     for (const researchPlanner of [undefined, made]) {
