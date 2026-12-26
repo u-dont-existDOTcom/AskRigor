@@ -369,6 +369,11 @@ it("delivers graph pixels over MCP and signs visual depth only after the reader 
   expect(acquired).toHaveProperty("full_text_guidance",expect.stringContaining(VISUAL_INPUT));
   const {coverage_receipt:{document_handle}} = acquired;
   const audit = studyAudit(index);
+  const unknown = await client.callTool({name:"validate_study_method_audit",
+    arguments:{document_handle,audit,later_inputs:{synthetic_future_input:1}}});
+  expect(unknown.isError).toBe(true);
+  expect(unknown.structuredContent?.problems).toContain(
+    'later_inputs.synthetic_future_input: Unknown later input "synthetic_future_input" for validate_study_method_audit. Its later inputs: visual_audit, audit, findings_save.');
   const panel = {id:"whole",claim:"The bars have equal heights."};
   const figure = {id:"1",extracted_numbers:false,panels:[panel]};
   const submit = (f:unknown)=>client.callTool({name:"validate_study_method_audit",

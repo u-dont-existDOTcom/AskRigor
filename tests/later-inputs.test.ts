@@ -340,7 +340,9 @@ describe("later_inputs (owner answer 189a)", () => {
       expect(laterInputNames(operation.name)).toEqual(expected);
       // An MCP call always carries its request context; an empty one stands in for it here.
       const result = await operation.execute({ later_inputs: { synthetic_future_input: 1 } }, {} as never);
-      const message = `Unknown later input "synthetic_future_input" for ${operation.name}. Its later inputs: ${expected.join(", ") || "none"}.`;
+      // The static catalog declares the held field, but an unidentified caller sees the old allowed-name list.
+      const allowed = operation.name === "validate_study_method_audit" ? expected.filter(key => key !== "visual_audit") : expected;
+      const message = `Unknown later input "synthetic_future_input" for ${operation.name}. Its later inputs: ${allowed.join(", ") || "none"}.`;
       if (operation.name === "finalize_research") {
         // The final check names input problems in its own not_ready result, which ChatGPT shows the model.
         expect(result.isError, operation.name).not.toBe(true);
