@@ -171,7 +171,7 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
-export interface AskRigorMcpServerOptions extends Pick<RegisterToolsOptions, "youtubeAuditAddressBucket" | "youtubeAuditHandleStore"> {
+export interface AskRigorMcpServerOptions extends Pick<RegisterToolsOptions, "youtubeAuditAddressBucket" | "youtubeAuditHandleStore" | "publicationNotices"> {
   /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
   relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */

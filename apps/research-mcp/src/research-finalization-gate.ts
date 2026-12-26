@@ -2106,6 +2106,8 @@ export interface FinalizeResearchOptions {
   onDiscussionThreadsRead?: (threads: ReadonlySet<string>) => void;
   /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
   onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
+  /** Advisory only, public DOI identities already tied to a key source; never changes the check. */
+  onPublicationNoticeSources?: (dois: readonly string[]) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -3650,6 +3652,15 @@ export function finalizeResearch(
   const foundHere = (sourceId: string): boolean => paperReceipts(sourceLinks(sourceId), true).length > 0 ||
     checkedInAtlas(sourceId) || threadReadHere(sourceId);
   const keyLinks = input.key_sources.map((source) => sourceLinks(source.id));
+  if (options.onPublicationNoticeSources !== undefined && input.answer_draft !== undefined) {
+    const dois = input.key_sources.flatMap((source, index) => {
+      if (!foundHere(source.id) || threadReadHere(source.id)) return [];
+      const {id, pubmedDoi, linkIds} = keyLinks[index]!;
+      const doi = isDoi(id) ? id : pubmedDoi || linkIds.find(isDoi);
+      return doi === undefined ? [] : [doi];
+    });
+    options.onPublicationNoticeSources([...new Set(dois)]);
+  }
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
   // to it or by its identifier in the prose a reader sees (the owner, 5 Nov 2026; source-reading.ts).
   const readings: Array<AnswerReading | undefined> = [];

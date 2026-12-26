@@ -430,6 +430,12 @@ export interface OpenFullTextExecutor {
 
 const DEFAULT_OPEN_FULL_TEXT_HANDLE_STORE = createOpenFullTextHandleStore();
 
+/** MCP delivery records only the notice identities that actually fit on a page. */
+export const openedDocumentNoticeKeys = (handle: string): ReadonlySet<string> =>
+  DEFAULT_OPEN_FULL_TEXT_HANDLE_STORE.noticeKeys(handle);
+export const markOpenedDocumentNotices = (handle: string, keys: readonly string[]): void =>
+  DEFAULT_OPEN_FULL_TEXT_HANDLE_STORE.markNoticeKeys(handle, keys);
+
 /**
  * Transport-independent implementation shared by the installed Action routes
  * and the server-owned research-session controller. Keeping one executor
