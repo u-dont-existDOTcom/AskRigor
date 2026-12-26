@@ -9,7 +9,7 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION,
+  callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION,
   FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
@@ -3934,6 +3934,12 @@ function defineResearchOperations(
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
       const fundingLimits = result.limits.filter(isFundingLimit);
+      // A passing call without key sources cannot use the detailed key-study declarations. Keep the full
+      // guidance on refusal, on any key-source/funding declaration, and on the frozen Gemini route.
+      const noKeySourceResult = passing && options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
+        checkedInput !== undefined && checkedInput.key_sources.length === 0 &&
+        (checkedInput.funding_recommendations?.length ?? 0) === 0 &&
+        (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
@@ -3942,7 +3948,7 @@ function defineResearchOperations(
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
             ? "\nRequired next steps (fix these before checking again):\n" + result.next_steps.map((step) => `- ${step}`).join("\n") : "") +
-          `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          `\n${noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
             `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
