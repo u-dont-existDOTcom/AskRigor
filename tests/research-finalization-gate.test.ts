@@ -162,7 +162,7 @@ const offerDefaults = (input: Record<string, unknown>) =>
   input.research_depth === "deep" || "open_leads" in input ? {} : {
     open_leads: input.community_evidence === "researched" ? [...STUDY_FOCUSES, ...COMMUNITY_FOCUSES] : STUDY_FOCUSES
   };
-const FIRST_PASS_LIMIT = "This was a first pass: some studies and communities were not reached yet.";
+const FIRST_PASS_LIMIT = "This was a first pass, not the full research.";
 const FIRST_PASS_CAVEATS = [FIRST_PASS_LIMIT];
 // How the gate asks for the caveats an answer left out.
 const leftOut = (...caveats: string[]) =>
@@ -747,7 +747,7 @@ describe("finalize_research gate", () => {
     expect(advisoryNotes(result).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([]);
     expect(result.limits).toEqual([
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
-  "This was a first pass: some studies and communities were not reached yet."
+  "This was a first pass, not the full research."
 ]);
     expect(result.community).toEqual({
       decision: "researched",
@@ -2498,7 +2498,7 @@ describe("finalize_research gate", () => {
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
   "AskRigor did not obtain the full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001), so its methods were not checked.",
   "Only the abstract of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/) was readable, so its methods were not checked.",
-  "This was a first pass: some studies and communities were not reached yet.",
+  "This was a first pass, not the full research.",
   "Some comments on [this video](https://www.youtube.com/watch?v=bbbbbbbbbbb) could not be read, so its comment evidence is incomplete."
 ]);
     expect(result.finalization_receipt).toBeDefined();
@@ -2653,7 +2653,7 @@ describe("finalize_research gate", () => {
     expect(result.limits).toEqual([
   "Some YouTube searches failed or hit limits, so the community picture may be incomplete.",
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
-  "This was a first pass: some studies and communities were not reached yet."
+  "This was a first pass, not the full research."
 ]);
   });
 
@@ -3137,7 +3137,7 @@ describe("finalize_research gate", () => {
       receipts: [survey, emptySearch, repeatScout, videoA, study],
       open_leads: undefined, another_pass_estimate: undefined
     };
-    const shortLimit = "This was a first pass: some studies and communities were not reached yet.";
+    const shortLimit = "This was a first pass, not the full research.";
     const absent = finalizeResearch(request, options);
     expect(absent.status).toBe("ready_with_limits");
     expect(absent.next_steps).toEqual([]);
@@ -3217,7 +3217,7 @@ describe("finalize_research gate", () => {
       limits: [
         "Some YouTube searches failed or hit limits, so the community picture may be incomplete.",
         "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
-        "This was a first pass: some studies and communities were not reached yet."
+        "This was a first pass, not the full research."
       ]
     });
     expect(check([CLEAN_DRAFT, ...expected].join(" "))).toMatchObject({ status: "ready_with_limits", next_steps: [] });
@@ -3296,7 +3296,7 @@ describe("finalize_research gate", () => {
     ]);
     expect(withLeads.limits).toEqual([
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
-  "This was a first pass: some studies and communities were not reached yet."
+  "This was a first pass, not the full research."
 ]);
     // Without community research, the answer still states its first-pass limit.
     const studiesOnly = finalizeResearch({
@@ -3308,7 +3308,7 @@ describe("finalize_research gate", () => {
     expect(studiesOnly).toMatchObject({
       limits: [
         "I did not search firsthand reports or community discussions for this answer: A question about one lab value.",
-        "This was a first pass: some studies and communities were not reached yet."
+        "This was a first pass, not the full research."
       ],
       status: "ready_with_limits"
     });
@@ -3403,7 +3403,7 @@ describe("finalize_research gate", () => {
     expect(nothing.limits).toEqual([
   "No relevant video turned up in 2 rounds of searching, so YouTube evidence on this is thin.",
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
-  "This was a first pass: some studies and communities were not reached yet."
+  "This was a first pass, not the full research."
 ]);
     const thinCaveat = "No relevant video turned up in 2 rounds of searching, so YouTube evidence on this is thin.";
     expect(nothing.limits).toEqual([thinCaveat, FORUM_CAVEAT, ...FIRST_PASS_CAVEATS]);
