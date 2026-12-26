@@ -1,0 +1,50 @@
+name: W146 hosted targeted-comment and catalog proof
+on:
+  push:
+    branches: [f18-w146-review-green]
+permissions:
+  contents: read
+concurrency:
+  group: w146-review-green
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Generate exact catalog snapshots at each list-changing repair
+        run: |
+          set -euo pipefail
+          PROOF=$(git rev-parse HEAD)
+          paths=(tests/fixtures/frozen-tool-lists docs/tool-inventory-v0.1.0.json apps/research-mcp/src/check-report-vocabulary.ts docs/superpowers/plans/w116-tool-reference docs/superpowers/plans/2026-12-26-w146-catalog-receipts.json)
+          for entry in 1:17ce8714a0ca8b8142a26d0da61c9adc4dfff1e0 3:38be2d9fec6d8af6b3f826d2a3b9f5ebff73f758 4:c795221816f914b98ad57d0f9f040aaa9985380a; do
+            point=${entry%%:*}; sha=${entry#*:}
+            git checkout --detach "$sha"
+            mkdir -p scripts/w146-temp
+            git show "$PROOF:scripts/w146-temp/refresh-reference.mts" > scripts/w146-temp/refresh-reference.mts
+            npm run build
+            npx --no-install tsx scripts/freeze-tool-lists.mts --write
+            npx --no-install tsx scripts/generate-tool-inventory.mts --write
+            npx --no-install tsx scripts/generate-check-report-vocabulary.mts --write
+            npx --no-install tsx scripts/w146-temp/refresh-reference.mts
+            git diff -- "${paths[@]}" > "$RUNNER_TEMP/w146-point-$point.patch"
+            printf 'W146_PATCH_%s:' "$point"
+            gzip -c "$RUNNER_TEMP/w146-point-$point.patch" | base64 -w0
+            printf '\n'
+            git restore -- "${paths[@]}"
+            rm scripts/w146-temp/refresh-reference.mts
+          done
+          git checkout --detach f74b0c3c9
+          git apply "$RUNNER_TEMP/w146-point-4.patch"
+          npm run build
+      - name: Review regressions and exact affected suites
+        run: npm run test:run -- tests/w146-review-sdk.test.ts tests/w146-review-folding.test.ts tests/w146-review-next-call.test.ts tests/w146-review-guidance.test.ts tests/w146-review-ledger.test.ts tests/youtube-targeted-comments.test.ts tests/youtube-video-community-audit.test.ts tests/mcp-tools.test.ts tests/frozen-tool-lists.test.ts tests/w116-tool-reference-catalog.test.ts tests/release-packet.test.ts tests/finalize-debug-report.test.ts tests/research-record-tool-classification.test.ts tests/research-record-youtube-transport.test.ts tests/gemini-sign-in-server.test.ts tests/w140-guidance-delivery.test.ts tests/waiting-tool-list-fixes.test.ts
