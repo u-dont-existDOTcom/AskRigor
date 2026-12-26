@@ -24,6 +24,7 @@ import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
 import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
+import { declarationScope, type DeclarationScope } from "./request-declarations.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
 import { atlasNearFinder, type AskRigorHoldsOptions } from "./askrigor-holds.js";
@@ -1389,6 +1390,7 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
 function defineResearchOperations(
   registrar: Pick<McpServer, "registerTool">,
   options: RegisterToolsOptions,
+  declarations?: DeclarationScope,
 ): void {
   const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
   const atlasReviewEnabled = options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv();
@@ -2793,7 +2795,7 @@ function defineResearchOperations(
       // both record shapes; Claude's surface also publishes the strict schema. Every call reaches the handler, which
       // checks it and names every problem.
       description: SUBMIT_RESEARCH_CONTRIBUTION_DESCRIPTION,
-      inputSchema: submitResearchContributionConnectorInputSchema(options.mcpSurface !== "/mcp/claude"),
+      inputSchema: submitResearchContributionConnectorInputSchema(options.mcpSurface !== "/mcp/claude", declarations),
       outputSchema: submitResearchContributionOutputSchema,
       annotations: MUTATING_ANNOTATIONS,
     },
@@ -3268,7 +3270,7 @@ function defineResearchOperations(
         "are left, with what AskRigor could not do, what the next turn can do and a bug report; previous_check when the conversation's previous check did not pass; ready_with_limits with limits in limits, stated in the answer's own words where they change what the person should believe or do; caveats holds any sentence shown as written, in the answer's language; and must_report, what the answer reports from each lane researched; " +
         "when ready, check_line, the line the answer ends with; or " +
         "receipts_unavailable when this server cannot verify receipts. " + FINALIZE_RESEARCH_SHARED_GUIDANCE,
-      inputSchema: finalizeResearchConnectorInputSchema(options.mcpSurface !== "/mcp/claude", options.toolListVersion),
+      inputSchema: finalizeResearchConnectorInputSchema(options.mcpSurface !== "/mcp/claude", options.toolListVersion, declarations),
       outputSchema: finalizeResearchPublishedOutputSchema,
       ...(options.mcpSurface === "/mcp/gemini" ? {} : {
         _meta: {
@@ -6094,7 +6096,10 @@ export const RESEARCH_OPERATIONS = Object.freeze(collectResearchOperations());
 export function registerTools(
   server: McpServer,
   options: RegisterToolsOptions = {},
+  shareDeclarationJson = false,
 ): void {
+  const declarations = shareDeclarationJson ? declarationScope(options.mcpSurface, options.leanCatalog,
+    options.geminiFinalCheckEnabled, options.toolListVersion) : undefined;
   const register = server.registerTool.bind(server) as unknown as (
     name: string,
     config: unknown,
@@ -6102,7 +6107,7 @@ export function registerTools(
   ) => unknown;
   const operations = Object.keys(options).length === 0
     ? RESEARCH_OPERATIONS
-    : collectResearchOperations(options);
+    : collectResearchOperations(options, declarations);
   const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true;
   // Every tool on every MCP surface (/mcp, /mcp/claude, /mcp/gemini) is registered here and nowhere else, so each
   // result reaches a client that reads only text with its payload in the text too (lesson #59, tool-result.ts). The
@@ -6245,6 +6250,7 @@ function withGeminiFullProtocol(execute: ResearchOperationHandler, options: Regi
 
 function collectResearchOperations(
   options: RegisterToolsOptions = {},
+  declarations?: DeclarationScope,
 ): readonly RegisteredResearchOperation[] {
   if (options.atlasResearchRequests === undefined) {
     options = { ...options, atlasResearchRequests: options.mcpSurface === "/mcp/gemini" ? null : atlasResearchRequestDoorFromEnv() ?? null };
@@ -6283,17 +6289,17 @@ function collectResearchOperations(
         // Both validate their own input and word its problems in a result ChatGPT shows (RuntimeInputOptions.handler).
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
-        name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
+        name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {}, declarations);
       // Keep the caller plan out of both the published list and ordinary later-input error messages.
       const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() !== "off"
         ? withLaterInputs(name, config.inputSchema, execute, {
           ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
-        })
+        }, {}, declarations)
         : undefined;
       const requestInputs = name === "manage_research_access" && options.atlasResearchRequests &&
         (options.atlasResearchRequests.enabled || options.atlasResearchRequests.readOnly)
         ? withLaterInputs(name, config.inputSchema, execute, { ...laterInputShape("manage_research_access"), ...requestAccountLaterInputs },
-          { handler: "validates" }) : undefined;
+          { handler: "validates" }, declarations) : undefined;
       const accountInputs: ResearchOperationHandler = (input, extra) => {
         if (requestInputs && (input.action === "submit_research_request" || input.action === "withdraw_research_request" ||
             (input.later_inputs && typeof input.later_inputs === "object" &&
@@ -6348,7 +6354,7 @@ function collectResearchOperations(
         ? discoveryOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
           ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
         : discoveryOutputSchema;
-      const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema);
+      const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema, declarations ? { scope: declarations, tool: name } : undefined);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
       const evolvingExecute = name === "manage_research_access"
@@ -6438,7 +6444,7 @@ function collectResearchOperations(
     }
   } as unknown as Pick<McpServer, "registerTool">;
 
-  defineResearchOperations(registrar, options);
+  defineResearchOperations(registrar, options, declarations);
   if (operations.length !== 35) {
     throw new Error(`Expected 35 research operations; received ${operations.length}`);
   }

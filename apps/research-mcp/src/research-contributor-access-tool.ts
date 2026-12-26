@@ -1,3 +1,4 @@
+import type { DeclarationScope } from "./request-declarations.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
 import { RESEARCH_REQUEST_GUIDANCE, requestAccountLaterInputs } from "./atlas/research-request-contract.js";
@@ -666,8 +667,9 @@ export function submitResearchContributionPublishedInputSchema({ relaxed }: { re
 }
 
 /** Runtime acceptance is permissive on both surfaces, so every call reaches AskRigor's own check. */
-export function submitResearchContributionConnectorInputSchema(relaxed: boolean) {
-  return permissiveConnectorInputSchema(submitResearchContributionPublishedInputSchema({ relaxed }));
+export function submitResearchContributionConnectorInputSchema(relaxed: boolean, declarations?: DeclarationScope) {
+  const build = () => submitResearchContributionPublishedInputSchema({ relaxed });
+  return permissiveConnectorInputSchema(declarations ? declarations.read("submit_research_contribution", "connector-input", build) : build());
 }
 
 const nullableParts = (kind: "RESEARCH_FRONTIER" | "SOURCE_ANALYSIS" | "TOPIC_LINK") => {

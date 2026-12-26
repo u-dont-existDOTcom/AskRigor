@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { DeclarationScope } from "./request-declarations.js";
 
 /** A JSON Schema node as the SDK publishes it in tools/list. */
 export interface ConnectorJsonSchema {
@@ -59,7 +60,8 @@ export function permissiveConnectorInputSchema(published: ConnectorJsonSchema) {
 }
 
 /** A retained output schema accepts later fields and values; its server-side parser stays unchanged (189a). */
-export function openToolOutputSchema(schema: unknown, publishedSchema: unknown = schema): z.ZodObject {
+export function openToolOutputSchema(schema: unknown, publishedSchema: unknown = schema,
+  declaration?: { scope: DeclarationScope; tool: string }): z.ZodObject {
   const original = schema instanceof z.ZodObject ? schema : z.object(schema as z.ZodRawShape);
   const published = publishedSchema instanceof z.ZodObject ? publishedSchema : z.object(publishedSchema as z.ZodRawShape);
   const open = (value: unknown): unknown => {
@@ -68,5 +70,6 @@ export function openToolOutputSchema(schema: unknown, publishedSchema: unknown =
     return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "enum" && key !== "const").map(([key, child]) =>
       [key, key === "additionalProperties" && child === false ? true : open(child)]));
   };
-  return original.meta(open(z.toJSONSchema(published, { target: "draft-7" })) as Record<string, unknown>);
+  const build = () => open(z.toJSONSchema(published, { target: "draft-7" })) as ConnectorJsonSchema;
+  return original.meta(declaration ? declaration.scope.read(declaration.tool, "output-json", build) : build());
 }

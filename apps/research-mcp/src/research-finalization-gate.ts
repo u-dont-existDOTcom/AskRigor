@@ -1,3 +1,4 @@
+import type { DeclarationScope } from "./request-declarations.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
@@ -1189,8 +1190,9 @@ export function finalizeResearchPublishedInputSchema({ relaxed }: { relaxed: boo
  * Runtime acceptance is permissive on both surfaces; only the published schema differs. Its tool_list_version
  * carries the surface's version, which the model sends back.
  */
-export function finalizeResearchConnectorInputSchema(relaxed: boolean, toolListVersion?: string) {
-  const published = finalizeResearchPublishedInputSchema({ relaxed });
+export function finalizeResearchConnectorInputSchema(relaxed: boolean, toolListVersion?: string, declarations?: DeclarationScope) {
+  const build = () => finalizeResearchPublishedInputSchema({ relaxed });
+  const published = declarations ? declarations.read("finalize_research", "connector-input", build) : build();
   const field = published.properties?.tool_list_version;
   return permissiveConnectorInputSchema(field === undefined ? published : {
     ...published,

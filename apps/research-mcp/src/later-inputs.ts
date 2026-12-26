@@ -11,6 +11,7 @@ import { communityReadingSchema } from "./community-reading.js";
 import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./connector-input-schema.js";
+import type { DeclarationScope } from "./request-declarations.js";
 import { laterUserObservationSchema, openLeadsSchema, researchPlanSchema } from "./carried-state.js";
 import { communityLeadsSchema } from "./community-leads.js";
 import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
@@ -862,19 +863,22 @@ export function withLaterInputs(
   execute: ResearchOperationHandler,
   laterShape: z.ZodRawShape = laterInputShape(tool),
   runtime: RuntimeInputOptions = {},
+  declarations?: DeclarationScope,
 ): { inputSchema: z.ZodObject; publishedInputSchema: z.ZodObject; runtimeSchema: z.ZodObject; execute: ResearchOperationHandler } {
   const original = inputSchema instanceof z.ZodObject ? inputSchema : z.object(inputSchema as z.ZodRawShape);
-  const published = z.toJSONSchema(original, { target: "draft-7", io: "input" }) as ConnectorJsonSchema;
-  const properties = { ...published.properties };
-  const openEnum = OPEN_INPUT_ENUMS[tool];
-  if (openEnum !== undefined) properties[openEnum.field] = { type: "string", description: openEnum.description };
-  const topLevel = new Set([...Object.keys(properties), "later_inputs"]);
-  const { $schema: _draft, ...laterPublished } = z.toJSONSchema(laterInputsField, { target: "draft-7", io: "input" });
-  const publication = original.safeExtend({ later_inputs: laterInputsField }).meta({
-    ...published, additionalProperties: published.additionalProperties,
-    properties: { ...properties, later_inputs: laterPublished },
-  });
-  const input = permissiveConnectorInputSchema(z.toJSONSchema(publication, { target: "draft-7", io: "input" }) as ConnectorJsonSchema);
+  const buildMetadata = (): ConnectorJsonSchema => {
+    const published = z.toJSONSchema(original, { target: "draft-7", io: "input" }) as ConnectorJsonSchema;
+    const properties = { ...published.properties };
+    const openEnum = OPEN_INPUT_ENUMS[tool];
+    if (openEnum !== undefined) properties[openEnum.field] = { type: "string", description: openEnum.description };
+    const { $schema: _draft, ...laterPublished } = z.toJSONSchema(laterInputsField, { target: "draft-7", io: "input" });
+    return { ...published, additionalProperties: published.additionalProperties, properties: { ...properties, later_inputs: laterPublished as ConnectorJsonSchema } };
+  };
+  const metadata = declarations ? declarations.read(tool, "input-meta", buildMetadata) : buildMetadata();
+  const topLevel = new Set(Object.keys(metadata.properties!));
+  const publication = original.safeExtend({ later_inputs: laterInputsField }).meta(metadata);
+  const buildInput = () => z.toJSONSchema(publication, { target: "draft-7", io: "input" }) as ConnectorJsonSchema;
+  const input = permissiveConnectorInputSchema(declarations ? declarations.read(tool, "input-json", buildInput) : buildInput());
   const runtimeSchema = (runtime.schema ?? original).safeExtend({ ...laterShape, later_inputs: laterInputsField });
   return {
     inputSchema: input,
