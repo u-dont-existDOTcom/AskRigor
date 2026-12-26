@@ -1775,7 +1775,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           plainGuidance,
           () => additionsWindowOpen(options, accountKey, devAccount), options.askrigorHolds, parsed.source_first,
           extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true
-            ? extra?.contextComparisonApplies : undefined);
+            ? extra?.contextComparisonApplies : undefined,
+          extra?.surface !== "action" && options.contextAndSellerTrial?.(accountKey, devAccount) === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -3150,6 +3151,7 @@ async function planResearchAction(
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
   contextComparisonApplies?: boolean,
+  contextSellerTrial = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3281,6 +3283,8 @@ async function planResearchAction(
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
   // First menu only. If it asks, the instruction is conditional on later approval; it is never a numbered task.
   const contextTask = contextComparisonApplies === true && firstMenu && result.lane !== "light" ? CONTEXT_SEARCH_TASK : undefined;
+  const contextReminder = contextSellerTrial && firstMenu && contextComparisonApplies === undefined
+    ? CONTEXT_AND_SELLER_REMINDER : undefined;
   // The signed target remains the comparison target; use only the post-reading menu for this local lookup.
   const held = read?.before !== undefined && firstMenu && read.target === researchTargetDigest(plan.research_target)
     ? await heldFor(holds, [plan.provisional_answer, ...plan.tasks.map(task => task.task)].filter(Boolean).join(" ")).catch(() => undefined)
@@ -3293,6 +3297,7 @@ async function planResearchAction(
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text: text + sourceCarry },
+        ...(contextReminder === undefined ? [] : [{ type: "text" as const, text: contextReminder }]),
         ...(contextTask === undefined ? [] : [{ type: "text" as const, text: contextTask }]),
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
@@ -3314,7 +3319,8 @@ async function planResearchAction(
         researchMenu: contextTask === undefined ? result : { ...result, context_task: contextTask },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
-          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry,
+          (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry +
+          (contextReminder === undefined ? "" : " " + contextReminder),
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),

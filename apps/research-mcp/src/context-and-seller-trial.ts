@@ -90,7 +90,9 @@ export function splitContextAndSeller(input: Record<string, unknown>): {
 }
 
 function proseBlocks(draft: string): string[] {
-  return displayedProse(draft).map(block => visibleText(block).replace(/\s+/gu, " ").trim());
+  // Match displayed words, folding emphasis marks as the existing caveat check does. Hidden blocks and link
+  // destinations have already been removed by the prose parser.
+  return displayedProse(draft).map(block => visibleText(block).normalize("NFC").replace(/[*_]/gu, "").replace(/\s+/gu, " ").trim());
 }
 
 /** Exact, displayed, contiguous prose only; never a judgment of meaning or factual accuracy. */
@@ -111,7 +113,7 @@ export function contextAndSellerLimits(declarations: ContextAndSellerDeclaration
   else {
     const incomplete = sellers.data.some(({ seller, check }) => {
       const quote = check === undefined ? undefined : copied(check.answer_quote);
-      return quote === undefined || !quote.includes(seller) || quote === seller;
+      return quote === undefined || !quote.includes(seller.normalize("NFC")) || quote === seller.normalize("NFC");
     });
     if (incomplete) limits.push(SELLER_UNCHECKED_LIMIT);
     if (sellers.data.some(({ check }) => check?.findings.length === 0)) limits.push(SELLER_NO_RECORD_LIMIT);

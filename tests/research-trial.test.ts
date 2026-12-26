@@ -404,6 +404,7 @@ describe("context and seller instructions in an existing test window", () => {
     const before = await invoke("get_protocol_manifest", { protocol: "hrp" }, dev);
     const baselineIndex = await load("index", dev);
     const baselineMissing = await load(section, dev);
+    const anonymousMissing = await load(section);
     expect(baselineMissing.isError).toBe(true);
     expect(words(baselineIndex)).not.toContain(section);
     for (const value of ["enabled", "dev", "on", "off", ""]) {
@@ -426,7 +427,8 @@ describe("context and seller instructions in an existing test window", () => {
     expect(await load("index", "auth0|dev2")).toEqual(baselineIndex);
     expect(await load(section, "auth0|dev2")).toEqual(baselineMissing);
     expect(await load(section, "auth0|person")).toEqual(baselineMissing);
-    expect(await load(section)).toEqual(baselineMissing);
+    expect(await load(section)).toEqual(anonymousMissing);
+    expect(anonymousMissing.isError).toBe(true);
     clock += 30 * MINUTE;
     expect(await load(section, dev)).toEqual(baselineMissing);
     expect(await load("index", dev)).toEqual(baselineIndex);

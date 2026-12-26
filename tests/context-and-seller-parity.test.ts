@@ -169,3 +169,72 @@ describe("the context and seller trial", () => {
     }
   });
 });
+
+describe("what the person's AI receives, before any paid run", () => {
+  const cases = [
+    ["risk-en", "How dangerous is night-shift work for insomnia?", true, true],
+    ["benefit-en", "How much does the invented Evening Rest treatment help insomnia?", true, true],
+    ["lookup-en", "What year was the invented Evening Rest trial published?", false, false],
+    ["seller-en", "Which brand of the invented RestLeaf supplement should I buy: Meadow Rest or Harbor Rest?", false, true],
+    ["risk-fr", "À quel point le travail de nuit est-il dangereux pour l'insomnie ?", true, true],
+    ["benefit-fr", "Dans quelle mesure le traitement fictif Evening Rest aide-t-il contre l'insomnie ?", true, true],
+    ["lookup-fr", "En quelle année l'essai fictif Evening Rest a-t-il été publié ?", false, false],
+    ["seller-fr", "Quelle marque du complément fictif RestLeaf devrais-je acheter : Meadow Rest ou Harbor Rest ?", false, true],
+  ] as const;
+  it.each(SURFACES)("supplies the same complete rules and conditional instruction on %s", async (surface) => {
+    const call = await connector("trial", surface);
+    const window = await call("manage_research_access", { action: "set_research_trial", later_inputs: {
+      researchTrial: { minutes: 15, claimAccounting: false, hrpCore: false, indirectEvidence: false, contextAndSeller: true },
+    } });
+    expect(window.isError).not.toBe(true);
+    const load = (section: string) => call("load_protocol", { protocol: "hrp", section });
+    const guide = await load("context_and_seller_trial");
+    const guidance = guide.structuredContent?.context_and_seller_guidance as string;
+    const { CONTEXT_AND_SELLER_GUIDANCE } = await import("../apps/research-mcp/src/context-and-seller-trial.js");
+    expect(guidance).toBe(CONTEXT_AND_SELLER_GUIDANCE);
+    expect(guide.content.some(block => block.type === "text" && block.text === guidance)).toBe(true);
+    expect(guidance).toContain('name="SizeInContextOfAlternatives"');
+    expect(guidance).toContain('name="NamedSellerRecordCheck"');
+    expect(guidance).toContain("If no comparison turns up, record none found and move on.");
+    expect(guidance).toContain("use your own available search and source-reading tools");
+    expect(guidance).toContain("never another required round");
+    expect(guide.structuredContent).not.toHaveProperty("manifest");
+    expect(guide.structuredContent).not.toHaveProperty("scope_sha256");
+    expect(Buffer.byteLength(JSON.stringify(guide))).toBeLessThan(surface === "/mcp" ? 60_000 : 150_000);
+    expect(JSON.stringify(guide.structuredContent).length).toBeLessThan(49_000);
+    const inspect = await call("manage_research_access", { action: "inspect" });
+    expect(inspect.structuredContent?.next_step).toContain("context_and_seller_trial");
+    const index = await load("index");
+    const core = await load("core");
+    expect(index.structuredContent?.context_and_seller_guidance).toContain("context_and_seller_trial");
+    expect(core.structuredContent?.context_and_seller_guidance).toContain("context_and_seller_trial");
+    const directPlan = await call("manage_research_access", plan(QUESTION));
+    expect(directPlan.structuredContent?.next_step).toContain("context_and_seller_trial");
+    expect(directPlan.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+    // The two clients get the same instruction; one full actual Claude result is enough to print that shared text.
+    if (surface === "/mcp/claude") console.log("W95_GUIDE=" + JSON.stringify({ guide,
+      inspect_next_step: inspect.structuredContent?.next_step,
+      index_trial_pointer: index.structuredContent?.context_and_seller_guidance,
+      core_trial_pointer: core.structuredContent?.context_and_seller_guidance,
+      direct_plan_next_step: directPlan.structuredContent?.next_step }));
+    for (const [id, question, contextApplies, research] of cases) {
+      expect((await load("context_and_seller_trial")).structuredContent?.context_and_seller_guidance).toBe(guidance);
+      const registration = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: {
+        researchTarget: question, text: "Synthetic placeholder, not an answer.", claims: ["Synthetic placeholder, not an answer."],
+      } });
+      expect(registration.isError).not.toBe(true);
+      expect(registration.structuredContent?.next_step).toContain("context_and_seller_trial");
+      // A lookup needs no extra menu at all; check the false-declaration path separately without claiming the AI used it.
+      const menu = await call("manage_research_access", plan(question, contextApplies));
+      expect(menu.isError).not.toBe(true);
+      if (contextApplies) {
+        expect(menu.structuredContent?.researchMenu).toMatchObject({ context_task: expect.stringContaining("make one context search") });
+      } else expect(menu.structuredContent?.researchMenu).not.toHaveProperty("context_task");
+      if (surface === "/mcp/claude") console.log("W95_CASE=" + JSON.stringify({ id, question, contextApplies,
+        registration, menu: research ? menu : undefined, lookup_no_extra_task: research ? undefined : true }));
+    }
+    await call("manage_research_access", { action: "set_research_trial", later_inputs: {
+      researchTrial: { minutes: 0, claimAccounting: false, hrpCore: false, indirectEvidence: false, contextAndSeller: true },
+    } });
+  });
+});

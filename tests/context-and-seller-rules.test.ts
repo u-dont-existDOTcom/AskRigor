@@ -22,7 +22,8 @@ describe("caller-declared comparison and seller limits", () => {
   const declaration = { context: { status: "not_applicable" }, sellers: [{ seller, check }] };
   it("recognizes a copied visible passage, not hidden code, a link target, or different words", () => {
     expect(contextAndSellerLimits(declaration, "**Meadow Example**: the Example Medicines Office listed a labeling recall.")).toEqual([]);
-    for (const draft of ["```text\n"+quote+"\n```", "> "+quote, "<!-- "+quote+" -->", "A different seller."]) {
+    for (const draft of ["```text\n"+quote+"\n```", "> "+quote, "<!-- "+quote+" -->",
+      "[Unrelated link](<https://regulator.example/" + quote + ">)", "A different seller."]) {
       expect(contextAndSellerLimits(declaration, draft)).toContain(SELLER_UNCHECKED_LIMIT);
     }
     expect(contextAndSellerLimits({ ...declaration, sellers: [{ seller, check: { ...check, answer_quote: seller } }] }, quote)).toContain(SELLER_UNCHECKED_LIMIT);

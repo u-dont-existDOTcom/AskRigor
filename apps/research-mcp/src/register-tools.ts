@@ -1486,6 +1486,7 @@ function defineResearchOperations(
             ok: true, protocol, context_and_seller_guidance: CONTEXT_AND_SELLER_GUIDANCE,
           });
         }
+        const contextCoreReminder = contextAndSeller && section === "core" ? CONTEXT_AND_SELLER_REMINDER : undefined;
         const relevantInstructions = options.relevantInstructions === true;
         const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
@@ -1598,12 +1599,13 @@ function defineResearchOperations(
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
                 (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
-              (reminder ? " " + reminder : ""),
+              (reminder ? " " + reminder : "") + (contextCoreReminder ? " " + contextCoreReminder : ""),
             {
               ok: true,
               protocol,
               manifest,
               ...(reminder ? { selection_guide: reminder } : {}),
+              ...(contextCoreReminder ? { context_and_seller_guidance: contextCoreReminder } : {}),
               scope: "section",
               section,
               page: textPage.page,
