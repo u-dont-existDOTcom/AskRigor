@@ -62,45 +62,102 @@ jobs:
           DATABASE_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_living_evidence
         run: npm run community-forum:lab-validate && npm run community-forum:acceptance
 
-  # W101 temporary hosted evidence; removed before final handoff.
-  w101-capture:
-    name: W101 full caller paths (${{ matrix.variant }})
+  # W101 temporary independent off/back trials; no pushed reverts.
+  w101-revert:
+    name: W101 revert trial (#${{ matrix.draft }})
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        variant: [ordinary-structured, ordinary-text-only, lean-structured, lean-text-only]
+        include:
+          - draft: 814
+            merge: 4f00153c86d52a48712bd21ed345ba5ea81852eb
+            suites: "tests/atlas-review-tool.test.ts tests/claim-accounting.test.ts tests/finalize-balance.test.ts tests/finalize-community-report-identity.test.ts tests/finalize-harm-screen.test.ts tests/finalize-input-validation.test.ts tests/finalize-lab-preparation.test.ts tests/finalize-option-classes.test.ts tests/finalize-plain-answer.test.ts tests/finalize-product-review-requirement.test.ts tests/finalize-review-outcome-search.test.ts tests/findings-save.test.ts tests/full-text-route-recovery.test.ts tests/hrp-core.test.ts tests/later-inputs.test.ts tests/mcp-full-text-read-receipt.test.ts tests/reading-summary.test.ts tests/receipt-bound-pages.test.ts tests/research-call-record-mcp.test.ts tests/research-contribution-review.test.ts tests/research-contributor-access.test.ts tests/research-dossier-instructions.test.ts tests/research-finalization-gate.test.ts tests/research-planner.test.ts tests/research-record-capture.test.ts tests/research-steering.test.ts tests/table-facts-tool-chain.test.ts tests/w74-refusal-contract.test.ts"
+          - draft: 816
+            merge: 16c67a261c74226e39ffad4a27adee02176238da
+            suites: "tests/atlas-person-claims.test.ts tests/atlas-person-fixes2.test.ts tests/claim-accounting.test.ts tests/finalize-community-report-identity.test.ts tests/finalize-product-review-requirement.test.ts tests/finalize-review-outcome-search.test.ts tests/reading-summary.test.ts tests/receipt-bound-pages.test.ts tests/research-call-record-mcp.test.ts tests/research-contributor-access.test.ts tests/research-dossier-instructions.test.ts tests/research-finalization-gate.test.ts tests/research-planner.test.ts tests/research-record-capture.test.ts tests/research-steering.test.ts"
+          - draft: 817
+            merge: cf331f362f0aff5c455fa51ddf09a8514cbe49fe
+            suites: "tests/atlas-person-claims.test.ts tests/atlas-person-fixes2.test.ts tests/atlas-review-tool.test.ts tests/claim-accounting.test.ts tests/finalize-balance.test.ts tests/finalize-harm-screen.test.ts tests/finalize-input-validation.test.ts tests/finalize-lab-preparation.test.ts tests/finalize-option-classes.test.ts tests/finalize-plain-answer.test.ts tests/findings-save.test.ts tests/full-text-route-recovery.test.ts tests/hrp-core.test.ts tests/later-inputs.test.ts tests/mcp-full-text-read-receipt.test.ts tests/research-call-record-mcp.test.ts tests/research-contribution-review.test.ts tests/research-contributor-access.test.ts tests/research-dossier-instructions.test.ts tests/research-finalization-gate.test.ts tests/research-planner.test.ts tests/research-steering.test.ts tests/table-facts-tool-chain.test.ts tests/w74-refusal-contract.test.ts"
+          - draft: 818
+            merge: 8a7bf963dbd4d89051952340d3f1836b9e8b87ba
+            suites: "tests/atlas-person-claims.test.ts tests/atlas-person-fixes2.test.ts tests/atlas-review-tool.test.ts tests/finalize-balance.test.ts tests/finalize-community-report-identity.test.ts tests/finalize-harm-screen.test.ts tests/finalize-input-validation.test.ts tests/finalize-lab-preparation.test.ts tests/finalize-option-classes.test.ts tests/finalize-plain-answer.test.ts tests/finalize-product-review-requirement.test.ts tests/finalize-review-outcome-search.test.ts tests/findings-save.test.ts tests/full-text-route-recovery.test.ts tests/hrp-core.test.ts tests/later-inputs.test.ts tests/mcp-full-text-read-receipt.test.ts tests/reading-summary.test.ts tests/receipt-bound-pages.test.ts tests/research-contribution-review.test.ts tests/research-finalization-gate.test.ts tests/research-planner.test.ts tests/research-record-capture.test.ts tests/table-facts-tool-chain.test.ts tests/w74-refusal-contract.test.ts"
     env:
-      ASKRIGOR_W101_VARIANT: ${{ matrix.variant }}
-      ASKRIGOR_W101_PRINT: "1"
+      W101_TRIAL_MERGE: ${{ matrix.merge }}
+      W101_TRIAL_DRAFT: ${{ matrix.draft }}
+      W101_NEIGHBOUR_SUITES: ${{ matrix.suites }}
     steps:
-      - name: Check out repository
+      - name: Check out exact draft head (not the PR merge preview)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Fetch pinned base
-        run: git fetch --no-tags --depth=1 origin ec627a6a9f3864613dd4e4342792771cf28d57f7
+      - name: Fetch merge and both parents
+        run: git fetch --no-tags --depth=2 origin "$W101_TRIAL_MERGE"
       - name: Set up exact Node runtime
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Paired whole synthetic conversations
+      - name: One temporary revert and neighbour suites
         run: |
-          set -o pipefail
-          before="$RUNNER_TEMP/w101-base"
-          git worktree add --detach "$before" ec627a6a9f3864613dd4e4342792771cf28d57f7
-          cp tests/w101-conversations.test.ts "$before/tests/w101-conversations.test.ts"
-          base_status=0
-          (
-            cd "$before" && npm ci && npm run build &&
-            ASKRIGOR_W101_BASELINE=1 npx vitest run tests/w101-conversations.test.ts
-          ) || base_status=$?
-          join_status=0
-          (
-            npm ci && npm run build &&
-            npx vitest run tests/w101-conversations.test.ts
-          ) || join_status=$?
-          echo "W101 paired statuses base=$base_status join=$join_status"
-          test "$base_status" = 0 && test "$join_status" = 0
+          set -e
+          start="$(git rev-parse HEAD)"
+          test -z "$(git status --porcelain)"
+          git config user.name W101-synthetic
+          git config user.email w101@example.test
+          echo "W101-REVERT draft=$W101_TRIAL_DRAFT start=$start merge=$W101_TRIAL_MERGE"
+          if ! git revert -m 1 --no-edit "$W101_TRIAL_MERGE"; then
+            echo "W101-REVERT-CONFLICT"
+            git diff --name-only --diff-filter=U
+            git revert --abort
+            test "$(git rev-parse HEAD)" = "$start"
+            test -z "$(git status --porcelain)"
+            echo "W101-BACK exact original head restored; build and suites not run on conflicted tree"
+            exit 0
+          fi
+          git diff --stat "$start" HEAD
+          echo "W101-REVERT-CLEAN $(git rev-parse HEAD)"
+          install=0
+          npm ci || install=$?
+          build=0
+          tests=0
+          if test "$install" = 0; then
+            npm run build || build=$?
+            if test "$build" = 0; then
+              npx vitest run $W101_NEIGHBOUR_SUITES || tests=$?
+            else
+              tests=not-run
+            fi
+          else
+            build=not-run
+            tests=not-run
+          fi
+          echo "W101-REVERT-RESULT install=$install build=$build neighbours=$tests"
+          git reset --hard "$start"
+          test "$(git rev-parse HEAD)" = "$start"
+          test -z "$(git status --porcelain)"
+          echo "W101-BACK exact original head restored"
+          test "$install" = 0
+
+  w101-repair-check:
+    name: W101 focused repair and tool-list verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out exact draft head
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Set up exact Node runtime
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build and focused repairs
+        run: |
+          npm ci
+          npm run build
+          npx vitest run tests/research-steering.test.ts tests/research-contributor-access.test.ts tests/plain-guidance.test.ts tests/frozen-tool-lists.test.ts tests/finalize-review-outcome-search.test.ts tests/reading-summary.test.ts tests/finalize-input-validation.test.ts tests/research-planner.test.ts tests/w101-conversations.test.ts
