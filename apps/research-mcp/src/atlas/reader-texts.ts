@@ -1606,8 +1606,15 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
 /** One hold per exact summary version, not per sentence. Domain separation leaves the research record alone.
  * A changed evidence binding alone is not a new summary. */
 export function readerSummaryKey(publicationNumber: string, text: AtlasReaderText): string {
-  const { findingDigest: _binding, evidenceDigest: _evidence, ...words } = text;
-  return createHash("sha256").update(JSON.stringify(["atlas-reader-summary", publicationNumber, words])).digest("hex");
+  // A rebind, date, source-check or reviewer-note edit is not new summary wording. Nor is reordering JSON keys.
+  // Keep the hold until a reviewer restores it or substantive displayed text/counts actually change.
+  const { findingDigest: _binding, evidenceDigest: _evidence, written: _date, checkedBy: _reviewer,
+    numbersFrom: _sources, ...words } = text;
+  const stable = (value: unknown): unknown => Array.isArray(value) ? value.map(stable)
+    : value !== null && typeof value === "object" ? Object.fromEntries(
+      Object.entries(value).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([key,entry]) => [key,stable(entry)]))
+      : value;
+  return createHash("sha256").update(JSON.stringify(["atlas-reader-summary", publicationNumber, stable(words)])).digest("hex");
 }
 
 /** Every sentence of the visible summary, including the independent big line and question. */

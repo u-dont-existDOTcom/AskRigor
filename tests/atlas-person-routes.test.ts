@@ -876,6 +876,11 @@ describe("W113 summary report", () => {
       const later = personDisputeOf(report("record-dispute-00002", personSentenceKey(shared)), fallback, "addr3", now());
       if (!later.ok) throw new Error("record form after summary hold");
       expect((await person.submitDispute(later.input)).outcome).toBe("queued");
+      // A metadata-only change cannot accidentally bring back the same disputed text.
+      texts[publicationNumber] = { ...summary, written: "2026-12-02", checkedBy: "A new provenance note." };
+      expect(readerSummaryKey(publicationNumber, texts[publicationNumber]!)).toBe(key);
+      expect(withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding.reader).toBeUndefined();
+      expect(readerSummaryKey(publicationNumber, Object.fromEntries(Object.entries(summary).reverse()) as unknown as AtlasReaderText)).toBe(key);
       // A newly published version has its own digest even when the evidence is unchanged.
       texts[publicationNumber] = { ...summary, title: "A newly written summary" };
       expect(withReaderTexts((await loadAtlasFinding(source, publicationNumber))!).finding.reader?.title)
