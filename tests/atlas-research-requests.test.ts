@@ -250,6 +250,8 @@ it("keeps stored requests off the old page and restores them on re-enable; erase
   const signedOff=await fixture({requestPages:{researchRequests:true,requestsPlugin:false,requestStore:store}});
   const cookie=await signedOff.signIn();
   const account=await signedOff.get("/atlas/account",cookie);
+  // W147: the disabled directory still deletes saved proposals; the confirmation must name that data.
+  expect(account.body.match(/<label for="forget-confirm">([\s\S]*?)<\/label>/u)?.[1]).toContain("research requests");
   const deletion=await signedOff.post("/atlas/account/delete",{csrf:tokenFor(account.body,"/atlas/account/delete"),confirm:"yes"},{cookie});
   expect(deletion.status).toBe(303);
   expect(store.write).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f]{64}$/),"forget",null);
