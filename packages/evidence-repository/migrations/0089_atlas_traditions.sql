@@ -73,10 +73,10 @@ BEGIN
       -- Lock and recheck the exact identity/version against existing lifecycle records so a
       -- concurrent withdrawal, reassignment, or edit cannot install a label for another version.
       PERFORM 1 FROM atlas_publications p WHERE p.publication_number = expected_p AND p.atlas_number = expected_f
-        AND p.state IN ('accepted','edited') AND p.kept_for_research_at IS NULL
-        AND p.state_changed_at = (change ->> 'publicationChangedAt')::timestamptz FOR UPDATE;
+        AND p.state IN ('accepted','edited') AND p.kept_for_research_at IS NULL AND p.texts_erased_at IS NULL
+        AND p.state_changed_at = (change ->> 'publicationChangedAt')::timestamptz FOR UPDATE NOWAIT;
       IF NOT FOUND THEN RAISE EXCEPTION 'ATLAS_TRADITION_INPUT_INVALID'; END IF;
-      SELECT f.finding_id INTO live_f FROM atlas_findings f WHERE f.public_number = expected_f FOR UPDATE;
+      SELECT f.finding_id INTO live_f FROM atlas_findings f WHERE f.public_number = expected_f FOR UPDATE NOWAIT;
       IF live_f IS NULL OR NOT EXISTS (
         SELECT 1 FROM atlas_finding_current f WHERE f.finding_id = live_f
           AND f.latest_version_number = (change ->> 'version')::integer
@@ -113,5 +113,47 @@ BEGIN
   UPDATE atlas_tradition_revision SET revision = revision + 1,
     disagreements = coalesce(new_disagreements, disagreements) WHERE id = 1;
   RETURN true;
+EXCEPTION WHEN lock_not_available THEN
+  -- An erasure can already hold the finding/publication lock before taking the
+  -- editorial revision lock. Refuse this edit rather than deadlock or restore erased text.
+  RETURN false;
 END $function$;
 REVOKE ALL ON FUNCTION set_atlas_traditions(integer,jsonb,jsonb) FROM PUBLIC;
+
+-- Erasure is not a mere retraction/withdrawal or a stale reader binding.
+-- The canonical redaction and publication-text erasure are both transaction-local
+-- entry points. Remove even stale comparisons naming any affected publication.
+CREATE OR REPLACE FUNCTION erase_atlas_traditions()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp AS $function$
+DECLARE target_f text; target_p text; affected text[]; old_lines jsonb; kept_lines jsonb; removed integer;
+BEGIN
+  IF TG_TABLE_NAME = 'atlas_redactions' THEN
+    SELECT public_number INTO target_f FROM atlas_findings WHERE finding_id=NEW.finding_id;
+  ELSE
+    target_f := NEW.atlas_number; target_p := NEW.publication_number;
+  END IF;
+  SELECT disagreements INTO old_lines FROM atlas_tradition_revision WHERE id=1 FOR UPDATE;
+  SELECT coalesce(array_agg(item),ARRAY[]::text[]) INTO affected FROM (
+    SELECT publication_number AS item FROM atlas_publications WHERE atlas_number=target_f
+    UNION SELECT publication_number FROM atlas_tradition_sets WHERE atlas_number=target_f
+    UNION SELECT target_p WHERE target_p IS NOT NULL
+  ) publications;
+  DELETE FROM atlas_tradition_sets WHERE atlas_number=target_f OR publication_number=ANY(affected);
+  GET DIAGNOSTICS removed = ROW_COUNT;
+  SELECT coalesce(jsonb_agg(line ORDER BY position),'[]'::jsonb) INTO kept_lines
+    FROM jsonb_array_elements(old_lines) WITH ORDINALITY AS entries(line,position)
+    WHERE NOT (coalesce(line->>'tcmItem'=ANY(affected),false) OR coalesce(line->>'ccmItem'=ANY(affected),false));
+  IF removed>0 OR old_lines IS DISTINCT FROM kept_lines THEN
+    UPDATE atlas_tradition_revision SET revision=revision+1,disagreements=kept_lines WHERE id=1;
+  END IF;
+  RETURN NEW;
+END $function$;
+REVOKE ALL ON FUNCTION erase_atlas_traditions() FROM PUBLIC;
+DROP TRIGGER IF EXISTS erase_atlas_traditions_on_redaction ON atlas_redactions;
+CREATE TRIGGER erase_atlas_traditions_on_redaction AFTER INSERT ON atlas_redactions
+FOR EACH ROW EXECUTE FUNCTION erase_atlas_traditions();
+DROP TRIGGER IF EXISTS erase_atlas_traditions_on_publication ON atlas_publications;
+CREATE TRIGGER erase_atlas_traditions_on_publication AFTER UPDATE OF texts_erased_at ON atlas_publications
+FOR EACH ROW WHEN (OLD.texts_erased_at IS NULL AND NEW.texts_erased_at IS NOT NULL)
+EXECUTE FUNCTION erase_atlas_traditions();

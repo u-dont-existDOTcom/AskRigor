@@ -1725,7 +1725,7 @@ it("grants exact request access and review functions, separately", async () => {
     ["write_atlas_research_request", "text,text,text,jsonb", access, review, "askrigor_research_access"],
     ["moderate_atlas_research_request", "text,text", review, access, "askrigor_research_review"],
     ["moderate_atlas_research_request_progress", "text,text", review, access, "askrigor_research_review"],
-    ["pending_atlas_research_requests", "", review, access, "askrigor_research_review"],
+    ["pending_atlas_research_requests", "text,integer", review, access, "askrigor_research_review"],
     ["approve_atlas_research_request", "text,text,text", review, access, "askrigor_research_review"],
   ]) {
     expect(migration).toContain("REVOKE ALL ON FUNCTION " + name + "(" + signature + ") FROM PUBLIC;");

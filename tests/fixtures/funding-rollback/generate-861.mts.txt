@@ -1,0 +1,59 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { InMemoryAtlasPublicationStore, InMemoryAtlasReviewStore, InMemoryAtlasCanonicalStore, RESEARCH_USE_NOTICE_VERSION, deterministicUuid, sha256 } from "@askrigor/evidence-repository";
+import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
+import { FindingsSaveService } from "../apps/research-mcp/src/findings/service.js";
+import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
+import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
+import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import { createResearchContributionReviewHandler } from "../apps/research-mcp/src/research-contribution-review-tool.js";
+import { AtlasSourceCheckCache } from "../apps/research-mcp/src/findings/source-checks.js";
+import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
+import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { FakeGitHub } from "./helpers/fake-github-findings.js";
+import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
+
+const now = () => new Date("2026-11-04T09:00:00.000Z");
+const SECRET = "synthetic-funding-rollback-receipt-0123456789";
+const protocols = [{ name: "HRP", version: "20.6.32", sha256: sha256("synthetic-hrp") }];
+const owner = "auth0|synthetic-funding-rollback";
+const parsed = findingsCardSchema.parse(VELMOR_CARD);
+const work = JSON.parse(await readFile(new URL("fixtures/crossref/work-no-marker.json", import.meta.url), "utf8"));
+globalThis.fetch = async (input) => {
+  const url = new URL(String(input));
+  if (url.hostname !== "api.crossref.org") return new Response("not routed", {status:404});
+  return new Response(JSON.stringify({...work, message:{...work.message, DOI: decodeURIComponent(url.pathname.replace(/^\/works\//u,""))}}));
+};
+const groups = [];
+for (const flags of [["interested_party_only", "funding_not_checked"], ["funding_not_reported", "independence_unconfirmed"]]) {
+  const github = new FakeGitHub();
+  const tokenProvider = {getToken: async () => "synthetic-fixture-token"};
+  const queue = new GitHubFindingsQueue({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY });
+  const inbox = new GitHubFindingsReview({tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY});
+  const review = new InMemoryAtlasReviewStore();
+  const canonical = new InMemoryAtlasCanonicalStore({now:()=>now().toISOString()});
+  const publications = new InMemoryAtlasPublicationStore(review);
+  const service = new FindingsSaveService({receiptSecret:()=>SECRET, limiter:{consume:()=>({allowed:true}),lastBlockingReason:()=> "hourly_limit"},
+    queue, protocols:async()=>protocols, version:"0.1.0", build:"0db7bede4",now,
+    publisher:new AtlasCardPublisher({store:publications,now,showOnPages:true})});
+  const save = (contributor: string, ff: string[])=>service.save({findings_card:VELMOR_CARD, contributor:contributor.padStart(64,"0"),
+    finalization_receipt:issueResearchReceipt("finalization", {status:"ready",depth:"standard",target:contributor==="1"?"0123456789ab":"ba9876543210",
+    findings:findingsCardDigest(parsed),bases:parsed.findings.map(()=>"full_text_audit"),ff:ff.map((flag,i)=>`${i+1}:${flag}`)}, {secret:SECRET,now})},
+    {surface:"/mcp/claude",toolCatalogSha256:"c".repeat(64),account:{mode:"FREE_CONTRIBUTOR",noticeVersion:RESEARCH_USE_NOTICE_VERSION}});
+  const first = await save("1", flags); await service.publicationsSettled();
+  const second = await save("2", [...flags].reverse()); await service.publicationsSettled();
+  const issue = structuredClone(github.issue(42));
+  const comments = structuredClone(github.comments.get(42)??[]);
+  const rows = await publications.inspect({});
+  const atlas = new AtlasReview({store:review,reader:canonical,inbox,version:"0.1.0",build:"0db7bede4",protocols:async()=>protocols,now,
+    newIntentId:()=>deterministicUuid("fixture-funding-intent"),sourceCheckCache:new AtlasSourceCheckCache(),publications});
+  const handler = createResearchContributionReviewHandler({allowedReviewerSubjects:new Set([owner]),atlas:{enabled:true,review:atlas,providers:()=>({crossref:{mailto:"maintainer@example.test"},pubmed:{tool:"askrigor-tests",email:"maintainer@example.test"}})}});
+  const auth = {authInfo:{token:"synthetic-owner",clientId:"synthetic-client",scopes:["cases:review"],expiresAt:Math.floor(Date.now()/1000)+600,extra:{subject:owner}}};
+  const inspect = await handler({action:"inspect_finding",card:"ARF-0042",finding:1},auth);
+  const hash = (inspect.structuredContent as any)?.card?.cardSha256;
+  const accepted = await handler({action:"accept_finding",card:"ARF-0042",finding:1,cardSha256:hash},auth);
+  const intents = await review.inspectIntents(null);
+  groups.push({flags,first,second,issue,comments,rows,intents,acceptOutcome:accepted.structuredContent?.outcome});
+}
+await writeFile(process.argv[2]!,JSON.stringify({producer:"0db7bede461d74b02d55a644645456f6f01dc830",groups},null,2)+"\n");
+console.log(groups.map(g=>({flags:g.flags,save:g.first.status,later:g.second.status,rows:g.rows.length,comments:g.comments.length,intents:g.intents.length,accept:g.acceptOutcome})));

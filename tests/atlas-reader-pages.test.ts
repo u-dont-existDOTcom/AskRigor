@@ -746,7 +746,8 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(readerTextProblems(reader)).toEqual([]);
     const html = page(finding({ reader }));
     expect(html).toContain(`Trial participants: estimated ${percent}% higher, reported range ${words}. ${interpretation}</span>`);
-    expect(html).toContain("values compatible with the study data and its assumptions");
+    expect(html).toContain("the range of effect sizes that fit the data, allowing for chance and assuming the study’s statistical method is right");
+    expect(html).toContain("The line cannot tell you whether the study was biased.");
     expect(html).not.toContain("true value probably lies");
   });
 

@@ -44,7 +44,8 @@ async function setup(withRevision = false, learning?: boolean) {
     if (withRevision && revision !== String(revisions.get(id))) return false;
     levels.set(id, level); revisions.set(id,(revisions.get(id) ?? 0)+1); return true;
   });
-  const f = await fixture({ researchRecord: record, researchPrivacy: { read: async id => levels.get(id), write },
+  const read = vi.fn(async (id: string) => levels.get(id));
+  const f = await fixture({ researchRecord: record, researchPrivacy: { read, write },
     ...(withRevision ? { privacyChoiceRevision: async (id: string) => String(revisions.get(id)) } : {}),
     ...(learning === undefined ? {} : {conversationLearning: {read: async () => learning, write: async () => false}}) });
   const cookie = await f.signIn();
@@ -53,7 +54,7 @@ async function setup(withRevision = false, learning?: boolean) {
   expect(initialPage.response.status,initialPage.body.slice(0,240)).toBe(200);
   const page = initialPage.body;
   const fields = { csrf: tokenFor(page, preview), topic };
-  return { ...f, page, fields, cookie, other, record, steps, write, saved };
+  return { ...f, page, fields, cookie, other, record, steps, read, write, saved };
 }
 
 function selectionFields(body: string) {
@@ -193,6 +194,29 @@ describe("Personalized research on the private account page", () => {
       expect(f.steps).not.toHaveBeenCalled();
     }
     expect((await f.post(privacy, { csrf: tokenFor(f.page, privacy), level: "3", previous: "personalized" }, { cookie })).status).toBe(409);
+  });
+
+  it("rechecks Personalized immediately before writing both preview and selection, even if the read fails", async () => {
+    const f = await setup();
+    const { cookie, fields } = f;
+    const { selection } = selectionFields(await privateResponse(await f.post(preview, fields, { cookie })));
+    for (const [path, form] of [[preview, fields], [select, selection]] as const) {
+      for (const late of ["minimal", "balanced", undefined, "throws"] as const) {
+        f.read.mockClear();
+        f.steps.mockClear();
+        f.read.mockResolvedValueOnce("personalized");
+        if (late === "throws") f.read.mockRejectedValueOnce(new Error("synthetic privacy read failure"));
+        else f.read.mockResolvedValueOnce(late);
+        const response = await f.post(path, form, { cookie });
+        expect(response.status, path + "/" + late).toBe(late === "throws" ? 503 : 403);
+        expect(f.read.mock.calls).toEqual([[key], [key]]);
+        expect(f.steps.mock.calls.map(([id]) => id)).toEqual([key]);
+        const body = await response.text();
+        for (const absent of [first, first.replace("&", "&amp;"), second, foreign, "synthetic privacy read failure"]) {
+          expect(body).not.toContain(absent);
+        }
+      }
+    }
   });
 
   it("escapes the topic, distinguishes no matches and refuses an unavailable record", async () => {

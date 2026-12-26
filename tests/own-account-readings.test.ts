@@ -586,13 +586,14 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
   });
 
   it("holds a key source claimed audited with no audit receipt, as today", () => {
-    // Pinned from main at 578cc6fd, where this fixture gives these exactly.
+    // Pinned from main at 578cc6fd, with the W149 linked funding correction added.
     const result = check({ receipts: [sign("pubmed_record", { pmid: "31415926", doi: DOI, abs: "1" })] });
     expect(result.status).toBe("not_ready");
     expect(result.next_step_kinds).toEqual(["declaration", "answer_draft"]);
     expect(result.next_steps).toEqual([`Key source ${DOI} cannot support read_depth full_text_audited with these ` +
       "receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching " +
-      `research_receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
+      "research_receipt. If you choose a lower depth for this source, set its funding to not_checked; " +
+      `keep both only by supplying the matching receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
       "call's receipts show: they show abstract_only (abstract only, not audited). Remove the source_reading entry claiming " +
       `full_text_audited for ${DOI}, or change its reading to abstract_only, with the answer's words saying so, in its ` +
       "language, copied into its quote."]);
