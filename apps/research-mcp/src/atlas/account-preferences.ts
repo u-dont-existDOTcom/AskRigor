@@ -19,7 +19,7 @@ export function renderPreferences(view:PreferencesView):SafeHtml {
   const saved=view.saved, choices=saved?.choices??DEFAULT_ANSWER_PREFERENCES;
   if (view.failed) return html`<section id="preferences"><h2>Preferences</h2><p>AskRigor couldn't read your preferences. Reload this page to try again.</p></section>`;
   return html`<section id="preferences" class="preferences"><h2>Preferences</h2>
-${view.enabled?html`<p>Choose how AskRigor explains things to you. These choices apply to new research in your connected AI apps. They don't change the evidence AskRigor looks for, the checks it makes, or what it needs to tell you about risks and uncertainty.</p>
+${view.enabled?html`<p>Choose how AskRigor explains things to you. Your AI gets your saved choices when it checks in with AskRigor at the start of research. In a chat that is already open, ask it to check in with AskRigor again. They don't change the evidence AskRigor looks for, the checks it makes, or what it needs to tell you about risks and uncertainty.</p>
 <form method="post" action="${PREFERENCES_PATH}">
 ${hiddenFields(view.tokens.save,ACCOUNT_PATH)}
 <input type="hidden" name="revision" value="${saved?.revision??""}">

@@ -868,7 +868,8 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(readerTextProblems(reader)).toEqual([]);
     const html = page(finding({ reader }));
     expect(html).toContain(`Trial participants: estimated ${percent}% higher, reported range ${words}. ${interpretation}</span>`);
-    expect(html).toContain("values compatible with the study data and its assumptions");
+    expect(html).toContain("the range of effect sizes that fit the data, allowing for chance and assuming the study’s statistical method is right");
+    expect(html).toContain("The line cannot tell you whether the study was biased.");
     expect(html).not.toContain("true value probably lies");
   });
 
@@ -1191,6 +1192,21 @@ it("W76 point 4: list, map and history use the same page-review label only with 
     expect(atlasReaderLayout.run(true, draw)).toContain('<p class="badge badge-page-checked">Page checked</p>');
     expect(atlasReaderLayout.run(false, draw)).toContain('<p class="badge badge-checked">Checked by supervisors</p>');
     expect(atlasReaderLayout.run(false, draw)).not.toContain("Page checked");
+  }
+});
+
+it("uses the same review-event wording for a checked page and an accepted lead in reader history", () => {
+  for (const labelAfter of ["checked", "lead"] as const) {
+    const shown = finding({ status: { kind: labelAfter, atlasNumber: "F-1001", checkedOn: "2026-11-20" } });
+    const draw = () => renderAtlasChanges({ entries: [{ at: "2026-11-20", kind: "accepted", atlasNumber: "F-1001",
+      finding: shown, labelBefore: null, labelAfter, note: null }] });
+    const on = atlasReaderLayout.run(true, draw);
+    expect(on).toContain('20 Nov 2026</time> · Page checked</p>');
+    expect(on).not.toContain("Reviewed by supervisors and kept as a lead");
+    if (labelAfter === "lead") {
+      expect(on).toContain('<p class="badge badge-lead">Lead</p>');
+      expect(atlasReaderLayout.run(false, draw)).toContain("Reviewed by supervisors and kept as a lead");
+    }
   }
 });
 

@@ -881,6 +881,11 @@ describe("AskRigor public site", () => {
     expect(pledge).toContain("<p>We haven't yet measured what these jobs cost. When we do, we'll count only the AI plans: each plan's weekly cost (monthly price × 12 ÷ 52) times the share of its weekly usage limit the job used, then add the amounts.</p>");
   });
 
+  it("lets the long Gemini connector address itself wrap on narrow sign-in help screens", async () => {
+    const css = await pageHtml("site/assets/site.css");
+    expect(css).toContain("#gemini-sign-in code { overflow-wrap: anywhere; }");
+  });
+
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
     const html = await pageHtml("site/sign-in-help/index.html");
     expect(html).toContain('<p id="restart-sign-in">Return to the app');

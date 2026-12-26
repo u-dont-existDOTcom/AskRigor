@@ -1197,6 +1197,7 @@ describe("evidence explorer switch and text fallback", () => {
     expect(text).toContain(FUNDING_INPUT_GUIDANCE);
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("even if only to say that it didn't check who paid");
     expect(FINAL_CHECK_PANEL_SCOPE).toContain("does not independently verify funding");
+    expect(FINAL_CHECK_PANEL_SCOPE).toContain("the sources are real and the ones named (not that they support the claim),");
     console.log("W94 FULL RETURN " + key + "\n" + JSON.stringify(result, null, 2));
   });
 

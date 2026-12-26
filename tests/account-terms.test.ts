@@ -189,6 +189,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     const token = await actionToken();
     const page = await visit(base, { session_token: token, state: STATE });
     expect(page.body.includes('name="conversation_learning"')).toBe(learning);
+    expect(page.body.includes("AskRigor cannot subtract your contributions when you delete your own votes, comments or reports.")).toBe(learning);
     expect(page.body).not.toMatch(/name="conversation_learning"[^>]*checked/u);
     const answer = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
       decision: "accept", learning_offer: "v2", conversation_learning: "true" });

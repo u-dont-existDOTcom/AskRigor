@@ -210,7 +210,20 @@ export const SERVER_DIRECTION_PATHS = [
 
 // These additional paths are authored by these exact tool producers. For the
 // arrays, * means direct string elements only, never a recursive data walk.
+/** W152: recovery authored only on internal source-call failures, not provider data or input refusals. */
+export const SOURCE_FAILURE_GUIDANCE_FIELD = "source_failure_guidance";
 const TOOL_DIRECTION_PATHS: Readonly<Record<string, readonly string[]>> = {
+  search_pubmed: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  fetch_pubmed_record: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  search_europe_pmc: [SOURCE_FAILURE_GUIDANCE_FIELD], // includes OpenAlex
+  search_clinical_trials: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  fetch_clinical_trial: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  resolve_doi: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  check_retraction_status: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  search_youtube: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  get_youtube_video: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  get_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD],
+  search_youtube_comments: [SOURCE_FAILURE_GUIDANCE_FIELD],
   finalize_research: ["notes.*", "next_steps.*", "findings_card.problems.*"],
   acquire_open_full_text: ["access_boundary"],
   continue_open_full_text: ["access_boundary"],
