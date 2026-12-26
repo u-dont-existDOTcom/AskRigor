@@ -12,7 +12,11 @@ export const EFFECT_MAGNITUDE_GUIDANCE =
   "Distinguish absolute from relative and change within a group from difference between groups; do not equate surrogate " +
   "changes with a meaningful outcome or zero observed events with no risk. Look in the available full text, tables, " +
   "figures and supplements for the number; prefer exact data to reading pixels. Label a figure-derived estimate as " +
-  "approximate without false precision. If magnitude is not available, say so beside the directional claim and distinguish " +
+  "approximate without false precision. A standardized difference (SMD, Cohen's d, Hedges' g) counts standard deviations: " +
+  "say so in plain words; it has no maximum and is not a percentage, so never draw it on a bar or scale that looks capped. " +
+  "0.2, 0.5 and 0.8 are rough conventions, not thresholds for what matters to patients; give the change on the original scale " +
+  "where a source reports it. Say how many studies and people gave that estimate, not the whole review, and what was compared " +
+  "with what. A scale with real limits, such as 0 to 10, may show them. If magnitude is not available, say so beside the directional claim and distinguish " +
   "missing reporting from limited access; never invent it. Optional later_inputs.effect_review with finalize_research: " +
   "{claims:[{source,claim,passage,state,detail,comparator,locator,precision}]}. Copy the key_sources id, claim and contiguous displayed " +
   "passage containing it; state quantified (detail: exact magnitude wording, comparator: exact comparison wording, locator: source location, precision: exact " +

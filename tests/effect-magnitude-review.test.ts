@@ -70,6 +70,18 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(core.structuredContent?.text).not.toContain("later_inputs.effect_review");
   });
 
+  it("says how to report a standardized difference, which has no maximum and is not a percentage", async () => {
+    const loaded = await tools().get("load_protocol")!({ protocol: "hrp", section: "index" });
+    const text = JSON.stringify(loaded.content);
+    expect(text).toContain("A standardized difference (SMD, Cohen's d, Hedges' g) counts standard deviations");
+    expect(text).toContain("it has no maximum and is not a percentage");
+    expect(text).toContain("never draw it on a bar or scale that looks capped");
+    expect(text).toContain("0.2, 0.5 and 0.8 are rough conventions, not thresholds for what matters to patients");
+    expect(text).toContain("how many studies and people gave that estimate, not the whole review");
+    // The control: a rating scale that really ends may show where it ends.
+    expect(text).toContain("A scale with real limits, such as 0 to 10, may show them");
+  });
+
   it("reports the original-shaped directional omission without introducing a block or round", async () => {
     const handler = tools().get("finalize_research")!;
     const absent = await handler(call(missing));
