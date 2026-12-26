@@ -97,7 +97,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
 
 function privateRecordFixture(enabled = true) {
   const rows: ResearchRecordEntry[] = [];
-  const preference = vi.fn(async () => enabled);
+  const preference = vi.fn(async (_account: string, _devDefault: boolean) => enabled);
   const append = vi.fn(async (entry: ResearchRecordEntry) => { rows.push(structuredClone(entry)); return true; });
   const noteFailure = vi.fn<ResearchRecordStore["noteFailure"]>(async () => {});
   const store: ResearchRecordStore = {
@@ -108,6 +108,49 @@ function privateRecordFixture(enabled = true) {
   };
   return { store, rows, preference, append, noteFailure };
 }
+
+it("finds learned menu history in both default-on dev stores after registration and discloses their deletion controls", async () => {
+  vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+  vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "off");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-menu-history-signing-secret-for-test");
+  const { rows, store, preference } = privateRecordFixture();
+  preference.mockImplementation(async (_account, devDefault) => devDefault);
+  const { service, key, call, tokenFor, fullRows } = await setup(true, undefined, store, undefined, true);
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+  const token = await tokenFor();
+  const set = (learnMenuChoices: boolean) => call(token, "manage_research_access", {
+    action: "set_research_steering", later_inputs: { researchSteering: { learnMenuChoices } },
+  });
+  const on = await set(true);
+  const reason = "Synthetic preference for blue square diagrams";
+  expect(await service.recordMenuChoice(key, {
+    lane: "research", youDecide: false, reason,
+    tasks: [{ kind: "study_search", could_change: "conclusion", recommended: true, minutes: 4 }],
+  })).toBe(true);
+  const registration = { action: "register_plain_answer", plainAnswer: {
+    researchTarget: "How many sides does a square have?", text: "A square has four sides.",
+    claims: ["A square has four sides."],
+  } };
+  const registered = await call(token, "manage_research_access", registration);
+  expect(registered).toContain(reason);
+  await vi.waitFor(() => {
+    const logged = fullRows.find(row => JSON.parse(row.payload).arguments?.action === "register_plain_answer");
+    const recorded = rows.find(row => (row.arguments as typeof registration)?.action === "register_plain_answer");
+    expect(logged?.payload).toContain(reason);
+    expect(JSON.stringify(recorded?.result)).toContain(reason);
+  });
+  expect(preference).toHaveBeenCalledWith(key, true);
+  expect(await fullCallLogPreference(service, key)).toBe(true);
+  const off = await set(false);
+  expect(await service.menuChoices(key)).toEqual([]);
+  expect(fullRows.some(row => row.payload.includes(reason))).toBe(true);
+  expect(rows.some(row => JSON.stringify(row.result).includes(reason))).toBe(true);
+  const inspected = await call(token);
+  for (const shown of [on, off, inspected]) {
+    expect(shown).toContain("Keep my full call log");
+    expect(shown).toContain("Delete my entire research record");
+  }
+});
 
 it("captures a finished signed-in call when only the private research record is configured", async () => {
   const { rows, store } = privateRecordFixture();

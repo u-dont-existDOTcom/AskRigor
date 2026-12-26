@@ -1,5 +1,22 @@
 ## The Atlas and cards
 
+<a id="crisis-help"></a>
+
+**25 December 2026 · Every Atlas page has a crisis help line (owner answer 576a).**
+
+The owner chose the same quiet help box below the main content and above the footer
+on every Atlas page, including errors, with “Crisis help” last in the header
+navigation. The link jumps to the box and moves focus to it; the box links to
+IASP's helpline page in the same tab without a referrer. No country or number is
+named.
+
+Why: help must be reachable even if a finding is not marked as being about suicide
+or self-harm. It must also be reachable from lists, the map and changes pages,
+which can mention a finding without being about it.
+Not chosen: a tick on a finding, a declared topic field, or matching words in
+the text. Those approaches can silently omit help, including when the content
+or its language changes.
+
 <a id="dossier-youtube-use"></a>
 
 **23 December 2026 · Check declared YouTube use before saving a dossier.**

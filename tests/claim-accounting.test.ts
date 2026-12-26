@@ -947,7 +947,7 @@ describe("the account tool with the claims accounted for (owner answer 413a)", (
 
   function memoryPlanner(plan: (source: ResearchPlannerSource) => ResearchPlan) {
     const sources: ResearchPlannerSource[] = [];
-    const planner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, lane: async () => undefined,
+    const planner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, lane: async () => undefined,
       plan: async (source) => {
         sources.push(source);
         return { planning: { status: "planned", plan: plan(source) }, cached: false, costUsd: 0, milliseconds: 1 };
