@@ -1,4 +1,8 @@
-# W130 — share public declaration JSON, not requests
+## Request cost and frozen declarations
+
+<a id="w130-frozen-request-declarations"></a>
+
+**Share public declaration JSON, not requests.**
 
 Status: draft experiment on the accepted W130 base. Do not use in a release until the same-host comparison and safety checks pass. No request limits, account rules, settings, or wire contracts are changed.
 

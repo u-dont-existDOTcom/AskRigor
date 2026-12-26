@@ -21,3 +21,4 @@ How to use this:
 - [Releases, the tool list and apps](design-decisions/releases.md)
 - [The site and support](design-decisions/site.md)
 - [Research tool error log](design-decisions/error-log.md)
+- [Request cost and frozen declarations](design-decisions/w130-frozen-request-declarations.md)

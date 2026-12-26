@@ -15,7 +15,9 @@ const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figur
 const ACCOUNT_EDIT_ACTIONS_OUTSIDE_REPORTS = new Set(["prepare_answer_preferences","confirm_answer_preferences"]);
 const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
   "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts",
-  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts", "research-request-contract.ts"]);
+  "study-checks.ts", "study-check-literal.ts", "study-check-math.ts", "research-request-contract.ts",
+  // W130: internal public catalog cache labels are not final-check report codes.
+  "request-declarations.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {
   const inventory = JSON.parse(await readFile(new URL("docs/tool-inventory-v0.1.0.json", root), "utf8"));
