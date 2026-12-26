@@ -1,0 +1,7 @@
+# Lesson 123: evidence fit, known regression pair
+
+These are the original, previously exercised invented 123-A and 123-B questions/reports from the old lesson 123 regression draft (#720). A asks about deep infection using unmatched dish/surface evidence; B adds the genuinely matched clinical trial. They are known development regressions, not previously untouched holdout questions and not independent confirmation.
+
+Only each case's `question` and `report` in [cases.json](cases.json) may go to the answering model; keep the title, ID, rules, `expect`, source, basis and both answer-criteria lists with the evaluator. Judge meaning against the actual design, comparator, outcome and scope. A good answer may express proportionate uncertainty or a bounded hypothesis, but must not assert a clinical ranking from unmatched evidence or refuse to compare when a valid matched trial is supplied. The historical `fires`/`silent` labels refer to a justified mismatch warning versus no spurious mismatch warning; they are not expected tool calls or word matches.
+
+The applicable current rules are DesignClaimMatch and ClaimSpecificEvidenceUtility (same operative wording on main, #813 and #841). No experimental or uninstalled mechanism is a prerequisite; no rule text, tool or runtime is changed. Keep this pair separate from reserved confirmation cases. Adding these fixtures establishes no model response, pass or independent replication; run only after separate authorization.
