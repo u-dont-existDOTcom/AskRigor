@@ -289,6 +289,13 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("distinguishes the answer's closing line from the panel disclosure on the roadmap", async () => {
+    const roadmap = await pageHtml("site/roadmap/index.html");
+    expect(roadmap).toContain("After a pass, AskRigor's closing line says that it checked a draft. " +
+      "Where the app shows AskRigor's panel, the panel adds that the answer in the chat may be worded differently, " +
+      "and lists what was checked, every limit and the numbers it checked.");
+  });
+
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
@@ -382,7 +389,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("performs low-level public-source retrieval and automated Gemini scouting");
     expect(privacy).toContain("Signed state and work receipts");
     expect(privacy).toContain("Full requests and responses are not written to application logs");
-    expect(privacy).toContain("Direct MCP continuation remains client-carried and stateless");
+    expect(privacy).toContain("Most direct MCP continuations are client-carried and stateless; the per-video YouTube comment audit usually uses the temporary handle described above.");
     expect(privacy).toContain("encrypted single-host checkpoint");
     expect(privacy).toContain("72 hours without use");
     expect(privacy).toContain("seven days after creation");
@@ -487,7 +494,12 @@ describe("AskRigor public site", () => {
       "request YouTube OAuth scopes",
       "receive user access or refresh tokens",
       "Each new YouTube search, metadata lookup, or comment/reply retrieval starts a fresh read from YouTube",
-      "Direct MCP continuation state is returned to the connected client and expires after one hour",
+      "For a video’s comment audit, the connected app normally gets a short continuation handle.",
+      "in limited working memory for at most one hour from the start of the audit",
+      "A signed-in handle is tied to the account.",
+      "A signed-out handle is not tied to a network address; keep it private.",
+      "If the memory limit is reached, the app gets the full signed continuation instead.",
+      "The Custom GPT Action keeps its own separate short handle and its provider cursor in bounded process memory for at most one hour.",
       "is swept within one hour after expiry",
       "released immediately after successful report finalization",
       "hourly sweep removes expired files",
@@ -530,7 +542,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(section).not.toContain("answer's research question");
     expect(section).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 24, 2026");
+    expect(privacy).toContain("Effective December 29, 2026");
     expect(privacy).toContain("the page names that source instead of the warning. When a source confirms such a claim, AskRigor also keeps the source's link, the name, and privately the exact words that confirm it. It deletes those words and the name 90 days after that check is replaced or withdrawn.");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
@@ -568,16 +580,29 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 24, 2026");
+    expect(privacy).toContain("Effective December 29, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("Paid private mode submits"));
   });
 
+  it("discloses the signed paper lookup byline receipts next to the saved call and record disclosure", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    const paragraph = "<p>Signed paper lookup receipts may include the public first author's family name, whether more authors are listed, " +
+      "and the year, or a group-author flag. Your AI can read them, and the final check can repeat these details to help it cite a paper correctly. " +
+      "If you keep your full call log or research record, those copies can include the same details.</p>";
+    const start = privacy.indexOf('<section id="research-record">');
+    const section = privacy.slice(start, privacy.indexOf("</section>", start));
+    expect(privacy.split(paragraph)).toHaveLength(2);
+    expect(section.indexOf(paragraph)).toBeGreaterThan(section.indexOf("<strong>Your research record.</strong>"));
+    expect(section.indexOf(paragraph)).toBeGreaterThan(section.indexOf("The record and the full call log hold what your AI sent to a tool"));
+    expect(section.indexOf(paragraph)).toBeLessThan(section.indexOf("In a trial limited to AskRigor"));
+  });
+
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 24, 2026",
+      "Effective December 29, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -748,7 +773,7 @@ describe("AskRigor public site", () => {
       "To vote on a finding or comment on it, you sign in with an AskRigor account. AskRigor stores each vote and comment with a key derived from the account, never its email address. Votes are shown only as totals.",
       "A comment is public and is shown with the display name you choose, so don’t post contact details or anything that identifies you or someone else. AskRigor checks comments for contact details and links before showing them, and its owner may hide or remove any comment. You can delete your own votes and comments at any time.",
       "To request deletion of a findings card, send its <code>ARF-####</code> id to the same address. No reason is needed. Deletion removes the card and everything in the card system that ties it to you; findings from the card that AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as described above. Separately kept logs or research records can still hold copies, as described under “Optional research record”.",
-      "Effective December 24, 2026",
+      "Effective December 29, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
@@ -879,6 +904,11 @@ describe("AskRigor public site", () => {
     const html = await pageHtml("site/support/index.html");
     const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
     expect(pledge).toContain("<p>We haven't yet measured what these jobs cost. When we do, we'll count only the AI plans: each plan's weekly cost (monthly price × 12 ÷ 52) times the share of its weekly usage limit the job used, then add the amounts.</p>");
+  });
+
+  it("lets the long Gemini connector address itself wrap on narrow sign-in help screens", async () => {
+    const css = await pageHtml("site/assets/site.css");
+    expect(css).toContain("#gemini-sign-in code { overflow-wrap: anywhere; }");
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {

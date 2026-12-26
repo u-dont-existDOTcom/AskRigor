@@ -542,6 +542,10 @@ export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_M
  * Continuation uses the acquired index while the switch is enabled (docs/table-facts.md). "on" acts as off.
  * The cell index expires with the document handle.
  */
+export function materialVisualEvidenceModeFromEnv(value = process.env.ASKRIGOR_MATERIAL_VISUAL_EVIDENCE): "off" | "dev" {
+  return value?.trim() === "dev" ? "dev" : "off";
+}
+
 export function tableFactsModeFromEnv(value = process.env.ASKRIGOR_TABLE_FACTS): ResearchSwitchMode {
   const mode = researchSwitchMode(value);
   return mode === "on" ? "off" : mode;
@@ -579,6 +583,11 @@ export function healthDeclarationModeFromEnv(value = process.env.ASKRIGOR_HEALTH
 /** Owner answer 443 3a: the explorer preview is only for development accounts. */
 export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
+/** C trial: unset, unknown and all values other than trial are off. Only a development account window can activate it. */
+export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "trial" {
+  return value === "trial" ? "trial" : "off";
 }
 
 /**

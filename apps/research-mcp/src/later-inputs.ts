@@ -2,6 +2,8 @@ import { answerPreferencesPatchSchema } from "@askrigor/evidence-repository";
 import { traditionItemSchema } from "@askrigor/evidence-repository";
 import { traditionEditSchema } from "./atlas/traditions-review.js";
 import { splitAtlasClassificationCall } from "./atlas/classification.js";
+import { reviewerOfficialWarningsSchema } from "@askrigor/evidence-repository";
+import { visualAuditSchema } from "./actions/visual-audit.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
@@ -9,6 +11,7 @@ import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { targetCommentWordsSchema } from "./youtube-targeted-comments.js";
 import { fullResearchWorkSchema } from "./full-research.js";
 import { communityReadingSchema } from "./community-reading.js";
 import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
@@ -435,10 +438,12 @@ const LATER_INPUT_SHAPES = Object.freeze({
     candidate_list: z.unknown().optional().describe(CANDIDATE_LIST_DESCRIPTION),
   },
   survey_youtube_community: { ...COMMUNITY_DISCOVERY_INPUT },
+  audit_youtube_video_community: { comment_search_words: targetCommentWordsSchema.optional() },
   search_reddit_threads: { ...COMMUNITY_DISCOVERY_INPUT },
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
+    visual_audit: visualAuditSchema.optional(),
     audit: studyMethodAuditSubmissionSchema.optional(),
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
@@ -518,7 +523,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // window for the changes behind switches.
     researchTrial: researchTrialInputSchema.optional()
       .describe("With set_research_trial, on a dev account for a test round only: claimAccounting, hrpCore and " +
-        "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), " +
+        "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), and panelAnswer (off if omitted), " +
         "for minutes whole " +
         `minutes from now, at most ${RESEARCH_TRIAL_MAX_MINUTES}; 0 ends the window.`),
     // Owner answer 412a (24 Nov 2026): the AI says it holds HRP's core in this conversation, so it is not sent again. Any
@@ -538,6 +543,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("With correct_tags: one publication or finding, its topic_tags list (or [] to clear)."),
     classificationSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).optional()
       .describe("With list_unplaced: list AI declarations since this UTC date, with reasons, suggestions, tags and dropped parts."),
+    official_warnings: reviewerOfficialWarningsSchema.nullable().optional()
+      .describe("edit_finding with the accepted finding's latest version: replace the declaration, or null to remove it; attribute reading and choosing separately. Review the finding first, then add the warnings."),
     reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
@@ -970,7 +977,11 @@ export function withLaterInputs(
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }
-      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, extra);
+      // The audit repeats the words in the form actually supplied, not the
+      // shape of the merged parser output or the client's advertised list.
+      const nextExtra = tool === "audit_youtube_video_community" && !Object.hasOwn(raw, "comment_search_words") &&
+        additions.has("comment_search_words") ? { ...extra, youtubeAuditWordsInLaterInputs: true } : extra;
+      return execute(classification?.entries.length ? { ...parsed.data, atlasClassificationEntries: classification.entries } : parsed.data, nextExtra);
     },
   };
 }

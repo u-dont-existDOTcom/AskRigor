@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 
 import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
-import { describe, expect, it } from "vitest";
+import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { describe, expect, it, vi } from "vitest";
 
 import { finalizeGeminiResearch } from "../apps/research-mcp/src/gemini-final-check.js";
 import { geminiResultEvidence } from "../apps/research-mcp/src/gemini-result-evidence.js";
@@ -30,10 +31,10 @@ function session(identity = binding, at = now) {
 }
 
 describe.each([false, true])("Gemini's two read-only final checks (relevant instructions: %s)", (relevantInstructions) => {
-  function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000) {
+  function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000, visualEvidence = false) {
     return finalizeGeminiResearch({
       answer_draft: draft, run, receipts, key_sources: [{ id: `PMID:${pmid}`, url, depth: "abstract", quote }], sections: [], ...input,
-    }, binding, at, relevantInstructions);
+    }, binding, at, relevantInstructions, visualEvidence);
   }
   it("credits metadata only for community audit videos whose metadata was returned", () => {
     const available = "A1B2C3D4E5F";
@@ -109,6 +110,15 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
       relay: expect.stringContaining("Other links lacked AskRigor receipts") });
   });
 
+  it("does not turn image targets or non-web Markdown links into sources", async () => {
+    const run = session();
+    const receipt = run.sign("fetch_pubmed_record", abstract);
+    const result = await check(run.token, [receipt], {
+      answer_draft: draft + "\n\n![image](https://example.org/image.png) [bad](javascript:fixture) [encoded](java&#x73;cript:fixture)"
+    });
+    expect(result.structuredContent).toMatchObject({ status: "passed", matched_source_links: 1, unmatched_links: [] });
+  });
+
   it("blocks a full-read claim backed only by an abstract", async () => {
     const run = session();
     const wording = "I read the entire paper.";
@@ -175,13 +185,18 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
     }, false);
     const middle = run.sign("continue_open_full_text", page(2), 100);
     const terminal = run.sign("continue_open_full_text", page(3, true), 150);
-    const audit = run.sign("validate_study_method_audit", geminiResultEvidence("validate_study_method_audit", {}, {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET",binding.secret);
+    const evidence = (handle:string) => geminiResultEvidence("validate_study_method_audit", {}, {
+      research_receipt: issueResearchReceipt("study_audit",{id:doi,handle,vis:"discrepant",vlim:"3/B discrepant",vref:"c".repeat(64)},binding),
       status: "source_linked_study_audit_validated",
       coverage_receipt: { ...firstArgs.coverage_receipt, audit_validated: true, full_text_read_to_exhaustion: true },
-    }, false), 200);
+    }, false, true);
+    const audit = run.sign("validate_study_method_audit",evidence("test-doc"),200);
+    const wrong = run.sign("validate_study_method_audit",evidence("other-doc"),200);
+    vi.unstubAllEnvs();
     const full = { key_sources: [{ id: doi, url, depth: "full", quote }] } as const;
     const audited = { key_sources: [{ id: doi, url, depth: "audited", quote }] } as const;
-    const validate = (tokens: string[], declaration: typeof full | typeof audited) => check(run.token, tokens, { key_sources: [...declaration.key_sources] });
+    const validate = (tokens: string[], declaration: typeof full | typeof audited) => check(run.token, tokens, { key_sources: [...declaration.key_sources] }, now + 1_000, true);
     for (const tokens of [[terminal], [first, terminal], [first, terminal, audit], [audit]]) {
       expect((await validate(tokens, full)).structuredContent).toMatchObject({ status: "blocked", problems: expect.arrayContaining([
         { source: 1, check: 2, code: "reading_depth_unsupported" },
@@ -189,7 +204,15 @@ describe.each([false, true])("Gemini's two read-only final checks (relevant inst
     }
     expect((await validate([terminal, first, middle], full)).structuredContent).toMatchObject({ status: "passed" });
     expect((await validate([terminal, first, middle], audited)).structuredContent).toMatchObject({ status: "blocked" });
-    expect((await validate([terminal, first, middle, audit], audited)).structuredContent).toMatchObject({ status: "passed" });
+    const old = run.sign("validate_study_method_audit",{fullText:{document:page(3,true).fullText!.document,audited:true}},200);
+    expect((await check(run.token,[terminal,first,middle,old],{key_sources:[...audited.key_sources]})).structuredContent).toMatchObject({status:"passed"});
+    for (const invalid of [wrong,old]) {
+      expect((await validate([terminal,first,middle,invalid],audited)).structuredContent).toMatchObject({status:"blocked"});
+    }
+    expect((await validate([terminal, first, middle, audit], audited)).structuredContent).toMatchObject({
+      status:"passed", notes:{visual_limits:[{limit:expect.stringContaining(`Study "the study" (${doi}): The graph and text disagreed in Figure 3, panel B.`)}]},
+      instruction:expect.stringContaining("These visual limits alone require no new check.")
+    });
   });
 
   it("distinguishes failed routes and an exhausted externally supplied copy", async () => {

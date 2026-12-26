@@ -1,3 +1,4 @@
+import { addTargetedView } from "../youtube-targeted-comments.js";
 import { youtubeCommentContentReadable, type YoutubeComment } from "@askrigor/sources";
 
 import { rankYoutubeCommentIdentifier } from "../youtube-audit-continuation.js";
@@ -18,7 +19,17 @@ export function boundYoutubeAuditForAction(
   if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1) {
     throw new Error("Action response byte limit must be a positive safe integer");
   }
-  const original = youtubeVideoCommunityAuditOutputSchema.parse(output);
+  const { targeted_comments: targeted, next_call: nextCall, ...blindOutput } = output;
+  if (targeted !== undefined) {
+    const view = addTargetedView({
+      target: targeted, nextCall, maxBytes: maximumBytes,
+      blind: (limit) => boundYoutubeAuditForAction(blindOutput, limit, boundedSampleLimitation),
+      measure: serializedBytes
+    });
+    if (serializedBytes(view) > maximumBytes) throw new ActionResponseTooLargeError("The YouTube audit fixed envelope cannot fit the Action response byte limit");
+    return youtubeVideoCommunityAuditOutputSchema.parse(view);
+  }
+  const original = youtubeVideoCommunityAuditOutputSchema.parse(blindOutput);
   if (serializedBytes(original) <= maximumBytes) return original;
   if (original.sample === undefined || original.sample.comments.length === 0) {
     throw new ActionResponseTooLargeError(

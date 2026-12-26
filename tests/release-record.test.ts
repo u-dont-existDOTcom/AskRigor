@@ -190,6 +190,15 @@ describe("production release record", () => {
     }
   });
 
+  it("keeps the existing release-day decision explicit for both draft dates", () => {
+    const decisions = readFileSync(join(root, "docs/design-decisions/releases.md"), "utf8");
+    const marker = decisions.split("\n").find(line => line.startsWith("RELEASE-DAY MARKER:"));
+    expect(marker).toContain("actual release day");
+    expect(marker).toContain("24 December");
+    expect(marker).toContain("27 December");
+    expect(marker).toContain("not this build");
+  });
+
   it("compares hashes even when versions match and takes the current pair from a changed record", () => {
     const hrp = { name: "HRP", version: "1.2", revisionDate: "2099-02-01", sha256: "a".repeat(64) };
     const universal = { ...hrp, name: "Universal", sha256: "b".repeat(64) };

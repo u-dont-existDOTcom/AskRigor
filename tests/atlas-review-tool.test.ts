@@ -1,5 +1,8 @@
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { readFile } from "node:fs/promises";
+import { EventEmitter } from "node:events";
+import { createServer } from "node:net";
+import { Pool, type Client } from "pg";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -146,7 +149,7 @@ interface Reply {
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
 function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string;
-  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore } = {}) {
+  readRecordPage?: (url: string) => Promise<ForumPage>; publications?: PostgresAtlasPublicationStore; classifications?: AtlasClassificationStore; warnings?: boolean } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -207,7 +210,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     async callRaw(input: Record<string, unknown>, auth: unknown = owner()) { return handler(input, auth as never); },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
-      const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
+      const schema = options.warnings || input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
         ? researchContributionReviewRuntimeOutputSchema : researchContributionReviewOutputSchema;
       const structured = schema.parse(result.structuredContent) as Record<string, any>;
       expect(structured.canonicalEvidenceChangedByThisCall).toBe(false);
@@ -1111,6 +1114,126 @@ describe("the findings actions' calls", () => {
     expect(next.structured.ok).toBe(true);
     expect(JSON.stringify(next)).toContain("rejected");
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["ECONNREFUSED", "The Atlas review database could not be reached."],
+    ["ETIMEDOUT", "The Atlas review timed out."],
+    ["XX000", "The Atlas review hit an unexpected fault."],
+  ])("describes unexpected review faults without leaking error text (%s)", async (code, words) => {
+    const h = harness();
+    const secret = "synthetic raw diagnostic text";
+    vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(Object.assign(new Error(secret), {code}));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const result = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(result.structured.error.code).toBe("review_service_unavailable");
+      expect(result.text).toContain(words);
+      expect(result.text).toContain("error log");
+      expect(result.text).not.toContain(secret);
+      expect(log).toHaveBeenCalled();
+      expect(JSON.stringify(log.mock.calls)).not.toContain(secret);
+    } finally { log.mockRestore(); }
+  });
+
+  it.each([
+    ["timeout exceeded when trying to connect", "The Atlas review timed out."],
+    ["Connection terminated due to connection timeout", "The Atlas review timed out."],
+    ["timeout expired", "The Atlas review timed out."],
+    ["Query read timeout", "The Atlas review timed out."],
+    ["Connection terminated unexpectedly", "The Atlas review database could not be reached."],
+    ["Connection terminated", "The Atlas review database could not be reached."],
+    ["Client has encountered a connection error and is not queryable", "The Atlas review database could not be reached."],
+    ["Synthetic text says Query read timeout", "The Atlas review hit an unexpected fault."],
+    ["Connection terminated unexpectedly in synthetic text", "The Atlas review hit an unexpected fault."],
+  ])("classifies only the exact code-free pg error message (%s)", async (message, words) => {
+    const h = harness();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(new Error(message));
+      const result = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(result.text).toContain(words);
+      expect(result.text).not.toContain(message);
+      expect(JSON.stringify(log.mock.calls)).not.toContain(message);
+    } finally { log.mockRestore(); }
+  });
+
+  it("classifies real pg pool checkout timeout and refused loopback connection", async () => {
+    // Exercise pg-pool itself with a held client. No PostgreSQL server or external connection is needed.
+    class LocalClient extends EventEmitter {
+      _queryable = true;
+      connect(ready: () => void) { ready(); }
+      end(done: () => void) { done(); }
+    }
+    const heldPool = new Pool({ max: 1, connectionTimeoutMillis: 50, Client: LocalClient as unknown as typeof Client });
+    const held = await heldPool.connect();
+    const h = harness();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const timeout = await heldPool.connect().catch((error: unknown) => error);
+      expect(timeout).toBeInstanceOf(Error);
+      expect(timeout).toMatchObject({ message: "timeout exceeded when trying to connect" });
+      expect(timeout).not.toHaveProperty("code");
+      vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(timeout);
+      expect((await h.call({ action: "inspect_finding", atlasNumber: "F-1001" })).text).toContain("The Atlas review timed out.");
+
+      // Reserve an ephemeral port and close it before the real pg client tries to connect.
+      const server = createServer();
+      await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
+      const address = server.address();
+      if (address === null || typeof address === "string") throw new Error("Expected loopback TCP address");
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      const refusedPool = new Pool({ host: "127.0.0.1", port: address.port, user: "synthetic", password: "synthetic",
+        database: "synthetic", ssl: false, connectionTimeoutMillis: 1000 });
+      try {
+        const refused = await refusedPool.connect().catch((error: unknown) => error);
+        expect(refused).toMatchObject({ code: "ECONNREFUSED" });
+        vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(refused);
+        expect((await h.call({ action: "inspect_finding", atlasNumber: "F-1001" })).text).toContain("The Atlas review database could not be reached.");
+      } finally { await refusedPool.end(); }
+    } finally {
+      held.release();
+      await heldPool.end();
+      log.mockRestore();
+    }
+  });
+
+  it("logs real code positions and bounded diagnostic names, never multiline error or cause messages", async () => {
+    const h = harness();
+    const fakeFrame = "    at syntheticSecret (/synthetic-secret.ts:123:4)";
+    const cause = Object.assign(new Error("synthetic cause\n" + fakeFrame, { cause: new Error("synthetic deeper cause") }), { code: "CAUSE_TEST" });
+    const error = Object.assign(new Error("synthetic private sentence\n" + fakeFrame + "\nsynthetic tail", { cause }), {
+      name: "synthetic private class sentence", code: "synthetic private code sentence",
+    });
+    expect(error.stack).toContain(fakeFrame);
+    vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(error);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const result = await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(result.text).toContain("error log");
+      const diagnostic = log.mock.calls.find(c => c[0] === "Atlas review error:")?.[3];
+      expect(diagnostic).toMatchObject({
+        name: "other", code: "other",
+        positions: expect.arrayContaining([expect.objectContaining({
+          file: expect.stringContaining("atlas-review-tool.test.ts"), line: expect.any(Number),
+        })]),
+        cause: { name: "Error", code: "CAUSE_TEST", positions: expect.arrayContaining([
+          expect.objectContaining({ file: expect.stringContaining("atlas-review-tool.test.ts"), line: expect.any(Number) }),
+        ]) },
+      });
+      expect(diagnostic.positions.length).toBeLessThanOrEqual(5);
+      expect(diagnostic.cause.positions.length).toBeLessThanOrEqual(5);
+      expect(diagnostic.cause).not.toHaveProperty("cause");
+      const logged = JSON.stringify(log.mock.calls);
+      for (const text of ["synthetic private", "synthetic cause", "synthetic tail", "syntheticSecret", "synthetic-secret.ts", "synthetic deeper"]) {
+        expect(logged).not.toContain(text);
+        expect(result.text).not.toContain(text);
+      }
+      error.stack = "unexpected stack prefix\n" + fakeFrame;
+      vi.spyOn(h.canonical, "readAtlasState").mockRejectedValueOnce(error);
+      await h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+      expect(log.mock.calls.filter(c => c[0] === "Atlas review error:").at(-1)?.[3]).toMatchObject({ positions: [] });
+    } finally { log.mockRestore(); }
   });
 
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
@@ -2282,4 +2405,58 @@ it("W113 G: measures the largest valid five-finding tag inspection at the client
     maxes.push({chatGpt,pages,visible,wire});
   }
   console.info("W113 G paged largest inspection",JSON.stringify(maxes));
+});
+
+it("adds, replaces and removes official warnings only by accepted version, with distinct reader and chooser", async () => {
+  await stubProviders();
+  const h = harness({ warnings: true });
+  const original = { entries: [{ status: "not_looked_for" }], read_by: "ai", chosen_by: "person" };
+  await h.save(DOI_CARD);
+  const sha = await inspected(h, "ARF-0042", 1);
+  const refused = await h.call({ action: "edit_finding", card: "ARF-0042", finding: 1, cardSha256: sha, official_warnings: original });
+  expect(refused.text).toMatch(/review the finding first, then add the warnings/i);
+  const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256: sha,
+    topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE] });
+  expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  const edit = (version: number, official_warnings: unknown) => h.call({ action: "edit_finding", atlasNumber: "F-1001",
+    version, note: "Official warnings declaration corrected.", official_warnings });
+  const inspect = () => h.call({ action: "inspect_finding", atlasNumber: "F-1001" });
+  const unauthorized = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+    note: "Not authorized", official_warnings: original }, owner("auth0|other"));
+  expect(unauthorized.isError).toBe(true);
+  const added = await edit(1, original);
+  expect(added.structured.outcome, added.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: original.entries, reviewer: { read_by: "ai", chosen_by: "person" } });
+  const replacement = { entries: [{ status: "none_found", where: "Example regulator" }], read_by: "person", chosen_by: "ai" };
+  expect((await edit(1, replacement)).isError).toBe(true);
+  const replaced = await edit(2, replacement);
+  expect(replaced.structured.outcome, replaced.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: replacement.entries, reviewer: { read_by: "person", chosen_by: "ai" } });
+  const ordinary = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 3,
+    appliesTo: "Adults in the invented trial.", correction: false });
+  expect(ordinary.structured.outcome, ordinary.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas.officialWarnings).toEqual({ entries: replacement.entries, reviewer: { read_by: "person", chosen_by: "ai" } });
+  // Simulate a historical declaration that still satisfies the stored shape but fails today's display validation.
+  const reader = h.canonical.readAtlasState.bind(h.canonical);
+  const spy = vi.spyOn(h.canonical, "readAtlasState").mockImplementation(async query => {
+    const state = await reader(query);
+    return {...state, findings: state.findings.map(f => ({...f, versions: f.versions.map(v => ({
+      ...v, content: {...v.content, research: {...v.content.research,
+        official_warnings: {entries: [{status: "none_found" as const, where: "Contact example@medicine.example"}]}}},
+    }))}))};
+  });
+  try {
+    const hidden = await inspect();
+    expect(hidden.text).toContain("F-1001: saved official warnings are not displayed");
+    expect(hidden.text).toContain("contact-details check");
+    expect(hidden.text).not.toContain("example@medicine.example");
+  } finally { spy.mockRestore(); }
+  const removed = await edit(4, null);
+  expect(removed.structured.outcome, removed.text).toBe("finding_queued");
+  expect((await h.promote()).result.status).toBe("promoted");
+  expect((await inspect()).structured.atlas).not.toHaveProperty("officialWarnings");
 });

@@ -61,7 +61,7 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       for (const [fn, role] of [
         ["read_atlas_research_requests(text,text,text,boolean,integer)", "askrigor_research_access"],
         ["write_atlas_research_request(text,text,text,jsonb)", "askrigor_research_access"],
-        ["pending_atlas_research_requests()", "askrigor_research_review"],
+        ["pending_atlas_research_requests(text,integer)", "askrigor_research_review"],
         ["approve_atlas_research_request(text,text,text)", "askrigor_research_review"],
         ["moderate_atlas_research_request(text,text)", "askrigor_research_review"],
         ["moderate_atlas_research_request_progress(text,text)", "askrigor_research_review"]
@@ -72,7 +72,7 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
         (await client.query("SELECT write_atlas_research_request($1,$2,$3,$4::jsonb) AS v",[actor,op,id,JSON.stringify(value)])).rows[0].v;
       const read = async(actor:string|null,id:string|null) =>
         (await client.query("SELECT read_atlas_research_requests($1,$2,null,false,0) AS v",[actor,id])).rows[0].v;
-      const queue = async() => (await client.query("SELECT pending_atlas_research_requests() AS v")).rows[0].v;
+      const queue = async(kind:string|null=null,offset=0) => (await client.query("SELECT pending_atlas_research_requests($1,$2) AS v",[kind,offset])).rows[0].v;
       const pending = async() => (await queue()).rows;
       const approve = async(item:{kind:string,id:string,token:string}) =>
         (await client.query("SELECT approve_atlas_research_request($1,$2,$3) AS v",[item.kind,item.id,item.token])).rows[0].v;
@@ -115,17 +115,72 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
       const number=Number(id.slice(3));
       await client.query("INSERT INTO atlas_research_requests(author_key,title_key,proposal,created_at) VALUES ($1,'queue-order-fixture',$2,now()-interval '11 days')",[b,JSON.stringify(value.proposal)]);
       await client.query("INSERT INTO atlas_research_request_progress(request_number,participant_key,stage,body,updated_at) VALUES ($1,$2,'in_progress','Queue progress',now()-interval '10 days')",[number,b]);
-      await client.query("INSERT INTO atlas_research_request_comments(request_number,participant_key,body,created_at) SELECT $1,$2,'Queue comment '||n,CASE WHEN n=1 THEN now()-interval '12 days' ELSE now()-interval '9 days'+n*interval '1 second' END FROM generate_series(1,105) n",[number,b]);
+      await client.query("INSERT INTO atlas_research_request_comments(request_number,participant_key,body,created_at) SELECT $1,$2,'Queue comment '||n,CASE WHEN n=1 THEN now()-interval '12 days' ELSE now()-interval '9 days'+n*interval '1 second' END FROM generate_series(1,120) n",[number,b]);
       const ordered=await queue();
-      expect(ordered.total).toBe(107);
+      expect(ordered.total).toBe(122);
+      expect(ordered.counts).toEqual({proposal:1,comment:120,progress:1});
+      expect(ordered.filteredTotal).toBe(122);
       expect(ordered.rows).toHaveLength(100);
       expect(ordered.rows.slice(0,3).map((r:{kind:string})=>r.kind)).toEqual(["comment","proposal","progress"]);
       expect(ordered.rows.slice(3).every((r:{kind:string})=>r.kind==="comment")).toBe(true);
       expect(ordered.rows.map((r:{waitingSince:string})=>r.waitingSince)).toEqual(ordered.rows.map((r:{waitingSince:string})=>r.waitingSince).sort());
+      const laterPage=await queue(null,100);
+      expect(laterPage.total).toBe(122);
+      expect(laterPage.rows).toHaveLength(22);
+      expect(laterPage.rows[0].id).not.toBe(ordered.rows.at(-1).id);
+      expect(new Set([...ordered.rows,...laterPage.rows].map((r:{kind:string,id:string})=>r.kind+":"+r.id)).size).toBe(122);
+      const comments=await queue("comment",100);
+      expect(comments.total).toBe(122); expect(comments.filteredTotal).toBe(120);
+      expect(comments.rows).toHaveLength(20);
+      expect(comments.rows.every((r:{kind:string})=>r.kind==="comment")).toBe(true);
+      expect((await queue("proposal")).rows).toHaveLength(1);
+      expect((await queue("progress")).rows).toHaveLength(1);
       await client.query("DELETE FROM atlas_research_request_comments WHERE request_number=$1 AND participant_key=$2",[number,b]);
       await client.query("DELETE FROM atlas_research_request_progress WHERE request_number=$1 AND participant_key=$2",[number,b]);
       await client.query("DELETE FROM atlas_research_requests WHERE title_key='queue-order-fixture'");
-      expect(await queue()).toEqual({total:0,rows:[]});
+      expect(await queue()).toEqual({total:0,filteredTotal:0,counts:{proposal:0,comment:0,progress:0},rows:[]});
+
+      // Independent participants and concurrent submissions must not share or double-spend the last place.
+      expect(await write(b,"has_data",null)).toMatchObject({ok:true,hasData:false});
+      for(let i=0;i<4;i++) expect(await write(b,"comment",id,{body:"Pending example "+i})).toEqual({ok:true});
+      expect(await write(b,"has_data",null)).toMatchObject({ok:true,hasData:true});
+      const peer=new pg.Client({connectionString:URL}); await peer.connect();
+      try {
+        await peer.query("SET search_path TO living_evidence,pg_catalog");
+        const both=await Promise.all([
+          write(b,"comment",id,{body:"One remaining place"}),
+          peer.query("SELECT write_atlas_research_request($1,'comment',$2,$3::jsonb) AS v",[b,id,JSON.stringify({body:"Competing place"})]).then(r=>r.rows[0].v)
+        ]);
+        expect(both.filter(r=>r.ok)).toHaveLength(1);
+        expect(both.find(r=>!r.ok)).toEqual({ok:false,waiting:5,waitingKind:"comment"});
+      } finally { await peer.end(); }
+      expect(await write(b,"comment",id,{body:"Sixth waiting comment"})).toEqual({ok:false,waiting:5,waitingKind:"comment"});
+      expect(await write(c,"comment",id,{body:"A separate account"})).toEqual({ok:true});
+      const firstWaiting=(await pending()).find((r:{copy:{body?:string}})=>r.copy.body==="Pending example 0");
+      expect(await approve(firstWaiting)).toBe(true);
+      expect(await write(b,"comment",id,{body:"Place after approval"})).toEqual({ok:true});
+      const removeWaiting=(await pending()).find((r:{copy:{body?:string}})=>r.copy.body==="Pending example 1");
+      expect((await client.query("SELECT moderate_atlas_research_request($1,$2) AS v",[id,removeWaiting.id])).rows[0].v).toBe(true);
+      expect(await write(b,"comment",id,{body:"Place after removal"})).toEqual({ok:true});
+      await client.query("DELETE FROM atlas_research_request_comments WHERE request_number=$1",[number]);
+      expect(await write(b,"has_data",null)).toMatchObject({ok:true,hasData:false});
+
+      const progressTargets=(await client.query(`INSERT INTO atlas_research_requests(title_key,proposal,reviewed_at)
+        SELECT 'pending-progress-fixture-'||n,$1,now() FROM generate_series(1,6) n RETURNING 'RR-'||number::text AS id`,[JSON.stringify(value.proposal)])).rows.map(r=>r.id as string);
+      const progressBody={stage:"in_progress",body:"Pending progress fixture"};
+      for(const target of progressTargets.slice(0,5)) expect(await write(b,"progress",target,progressBody)).toEqual({ok:true});
+      expect(await write(b,"progress",progressTargets[5],progressBody)).toEqual({ok:false,waiting:5,waitingKind:"progress"});
+      expect(await write(c,"progress",progressTargets[5],progressBody)).toEqual({ok:true});
+      // An edit to a pending item occupies the same place.
+      expect(await write(b,"progress",progressTargets[0],{...progressBody,body:"Edited pending fixture"})).toEqual({ok:true});
+      const approvedProgress=(await pending()).find((r:{request:string})=>r.request===progressTargets[1]);
+      expect(await approve(approvedProgress)).toBe(true);
+      expect(await write(b,"progress",progressTargets[5],progressBody)).toEqual({ok:true});
+      const removedProgress=(await pending()).find((r:{request:string})=>r.request===progressTargets[2]);
+      expect((await client.query("SELECT moderate_atlas_research_request_progress($1,$2) AS v",[removedProgress.request,removedProgress.id])).rows[0].v).toBe(true);
+      expect(await write(b,"progress",progressTargets[2],progressBody)).toEqual({ok:true});
+      await client.query("DELETE FROM atlas_research_requests WHERE title_key LIKE 'pending-progress-fixture-%'");
+      expect(await pending()).toEqual([]);
 
       await write(b,"vote",id); await write(b,"vote",id);
       expect((await read(null,id))[0].votes).toBe(1);

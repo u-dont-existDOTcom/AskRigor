@@ -151,7 +151,7 @@ import type { InfoAccessClient } from "./infoaccess-client.js";
 import type { LessonSubmissionResult } from "./lessons/contracts.js";
 import type { FindingsSaveResult } from "./findings/contracts.js";
 import type { FindingsSaveContext } from "./findings/service.js";
-import type { McpSurface } from "./register-tools.js";
+import type { McpSurface, RegisterToolsOptions } from "./register-tools.js";
 import { toolListFromServer, toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
@@ -171,7 +171,7 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
-export interface AskRigorMcpServerOptions {
+export interface AskRigorMcpServerOptions extends Pick<RegisterToolsOptions, "youtubeAuditAddressBucket" | "youtubeAuditHandleStore"> {
   /** Resolved after verified dev-account sign-in; defaults to the legacy delivery. */
   relevantInstructions?: boolean;
   /** Standard registration with the trial publication, after the HTTP dev check. */
@@ -1194,7 +1194,8 @@ export function createAskRigorHttpServer(
               ? "on" : "off";
           }
           const toolListVersion = await toolListVersionFor(profile, serverOptions);
-          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion,
+            youtubeAuditAddressBucket: addressLimitKey(resolveClientIp(request, trustedClientIpHeader)) });
         }
         const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined

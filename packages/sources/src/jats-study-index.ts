@@ -36,7 +36,8 @@ export const jatsStudyBlockSchema = z.object({
   kind: z.enum(["abstract", "paragraph", "table", "figure_caption", "list_item"]),
   section_path: sectionPathSchema,
   text: z.string().min(1).max(MAX_BLOCK_TEXT_LENGTH),
-  text_sha256: sha256Schema
+  text_sha256: sha256Schema,
+  figure_label: z.string().min(1).max(120).optional()
 }).strict();
 
 export const jatsStudyIndexSchema = z.object({
@@ -55,6 +56,10 @@ export const jatsStudyIndexSchema = z.object({
   publisher_notes_omitted: z.literal(true).optional(),
   unread_visual_components: z.object({
     figures: z.array(z.string()).max(8),
+    figure_labels: z.array(z.string().min(1).max(120).nullable()).max(8).optional(),
+    // Keep the public summary sample; the visual audit also needs the rest of the exact IDs.
+    additional_figure_references: z.array(z.object({reference:z.string().min(1).max(80),
+      label:z.string().min(1).max(120).nullable()}).strict()).max(3992).optional(),
     tables: z.array(z.string()).max(8),
     more_figures: z.number().int().nonnegative(),
     more_tables: z.number().int().nonnegative(),
@@ -69,7 +74,7 @@ export type JatsStudyIndex = z.output<typeof jatsStudyIndexSchema>;
  * This indexes inspectable content; it does not interpret study quality.
  */
 export function indexJatsStudyDocument(
-  article: EuropePmcFullTextArticle
+  article: EuropePmcFullTextArticle, visualEvidence = false
 ): JatsStudyIndex {
   const actualHash = sha256(article.xml);
   if (actualHash !== article.content_sha256) {
@@ -164,7 +169,8 @@ export function indexJatsStudyDocument(
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
 
-  const unread = unreadVisualComponents(articleNode, blocks);
+  if (!visualEvidence) for (const block of blocks) delete block.figure_label;
+  const unread = unreadVisualComponents(articleNode, blocks, visualEvidence);
   const index = {
     source: {
       pmcid: article.pmcid,
@@ -188,10 +194,13 @@ export function indexJatsStudyDocument(
 /** The structural markup can identify material outside the extraction, even when the captions were returned. */
 function unreadVisualComponents(
   nodes: OrderedNode[],
-  blocks: readonly JatsStudyBlock[],
+  blocks: readonly JatsStudyBlock[], visualEvidence: boolean,
 ): JatsStudyIndex["unread_visual_components"] {
   const sampleLimit = 8;
   const figures: string[] = [];
+  const figureLabels: (string | null)[] = [];
+  const additionalFigureReferences: {reference:string;label:string|null}[] = [];
+  const seenFigureReferences = new Set<string>();
   const tables: string[] = [];
   let moreFigures = 0;
   let moreTables = 0;
@@ -207,8 +216,19 @@ function unreadVisualComponents(
       if (fig !== undefined) {
         figure += 1;
         if (["graphic", "inline-graphic"].some((tag) => findNamedDescendants(fig, tag).length > 0)) {
-          if (figures.length < sampleLimit) figures.push(reference(node, `figure ${figure}`));
-          else moreFigures += 1;
+          let id = reference(node, `figure ${figure}`);
+          if (visualEvidence && seenFigureReferences.has(id)) id = `figure ${figure}`;
+          seenFigureReferences.add(id);
+          const text = directNamedText(fig, "label");
+          const label = text && text.length <= 120 ? text : null;
+          if (figures.length < sampleLimit) {
+            figures.push(id);
+            figureLabels.push(label);
+          } else {
+            moreFigures += 1;
+            if (additionalFigureReferences.length < 3992)
+              additionalFigureReferences.push({reference:id,label});
+          }
         }
       }
       const tab = namedChildren(node, "table-wrap");
@@ -231,7 +251,9 @@ function unreadVisualComponents(
   };
   visit(nodes);
   return figures.length === 0 && tables.length === 0 ? undefined
-    : { figures, tables, more_figures: moreFigures, more_tables: moreTables };
+    : { figures, tables, more_figures: moreFigures, more_tables: moreTables,
+      ...(visualEvidence && figureLabels.some(label=>label!==null) ? {figure_labels:figureLabels} : {}),
+      ...(visualEvidence && additionalFigureReferences.length ? {additional_figure_references:additionalFigureReferences} : {}) };
 }
 
 type AuxiliaryCoverage = { omittedOversizedBlock: boolean; articleMetadataBlockIds: Set<string> };
@@ -302,7 +324,10 @@ function visitNode(
   if (figure !== undefined) {
     const caption = findNamedDescendants(figure, "caption")[0];
     if (caption !== undefined) {
+      const first = blocks.length;
       addBlock(blocks, "figure_caption", sectionPath, textContent(caption), auxiliaryCoverage);
+      const label = directNamedText(figure, "label");
+      if (blocks.length > first && label && label.length <= 120) blocks[first]!.figure_label = label;
     }
     return;
   }

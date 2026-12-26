@@ -102,16 +102,14 @@ describe("findings card", () => {
   });
 
   it("passes its own identifiers in their exact shapes and refuses the dossier screen's phone numbers among them", () => {
-    // 16 Nov 2026: the research dossier's screen now sets aside every trial registry's numbers in their exact shapes.
-    // A card's texts are public, and a card's privacy problem is rewritten, never final, so its screen keeps to DOIs,
-    // PMIDs, PMCIDs and NCT numbers, in the same exact shapes, which only tightens it (Codex's red team of 16 Nov).
+    // W171: exact registry forms are excluded only from the phone check; other screens still read them.
     const withLead = (lead: string) => screenFindingsCard(findingsCardSchema.parse({ ...CARD, open_leads: [lead] }));
     for (const text of SOURCE_IDENTIFIER_SENTENCES) expect(withLead(text), text).toEqual([]);
     for (const text of PHONE_NUMBERS_AND_CONTACTS_AMONG_IDENTIFIERS) {
       expect(withLead(text), text).toEqual([{ field: "open_leads[0]", reasonCode: "direct_identifier" }]);
     }
     expect(withLead("Check whether the registered trial ACTRN12620000032954 has posted results."))
-      .toEqual([{ field: "open_leads[0]", reasonCode: "direct_identifier" }]);
+      .toEqual([]);
     expect(withoutStudyForms("PMID 31234567 (PMC7654321), NCT01234567 and ACTRN12620000032954"))
       .toBe("SOURCE (SOURCE), SOURCE and ACTRN12620000032954");
     // A number the text goes on with is no PubMed record's: it stays, and is read as before.

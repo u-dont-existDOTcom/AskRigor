@@ -1,0 +1,69 @@
+{
+  "task": "W146",
+  "scope": "Current exact catalog receipts after W146 and its review repairs, with the W134 two-string comparison retained; Gemini off unchanged.",
+  "catalogs": {
+    "mcp": {
+      "todaySha256": "984b8321b4fffcdc384315a75ea9b5b9d1cb2a49121177fbf89beaac6b75ca72",
+      "oldCandidateSha256": "5b25cfe27794863330f83a7e7379c7f98642bfb2dd8fa83a6d140ab15f6a7ae2",
+      "newCandidateSha256": "1730b2bd499eb7b037df74b4e66b1588ca5cbe9e6b389989d43d2337f19ac6f9",
+      "todayVersion": "984b8321b4fffcdc",
+      "oldCandidateVersion": "5b25cfe277948633",
+      "newCandidateVersion": "1730b2bd499eb7b0",
+      "jsonBytes": {
+        "current": 354988,
+        "old": 358139,
+        "new": 357822
+      }
+    },
+    "claude": {
+      "todaySha256": "fefb652a97fd2444bfffca64b0be5e6c0352ca8062617ae2082908051c92bf63",
+      "oldCandidateSha256": "24b6a0beb99c3768015b921437e0604fedae9806db1e567eee519958e4b5ef47",
+      "newCandidateSha256": "f50862ad6fdca71a61a205d1d4b049cc526eac79c4eacfc61097fb52fa3b7dd7",
+      "todayVersion": "fefb652a97fd2444",
+      "oldCandidateVersion": "24b6a0beb99c3768",
+      "newCandidateVersion": "f50862ad6fdca71a",
+      "jsonBytes": {
+        "current": 417890,
+        "old": 421041,
+        "new": 420724
+      }
+    },
+    "lean": {
+      "todaySha256": "2b3c93cf3055b09e7ba8e9c765f10c6b3628b69391e43a0ff4f65a31f8e25710",
+      "oldCandidateSha256": "3de4cdbf60402778d8b96a780863252ffc1938435b8cb14d193f68dd60b4cb62",
+      "newCandidateSha256": "882be9df99c7abadbfe9360a8bbdf0330583f64294c2c05a649c98699194e81b",
+      "todayVersion": "2b3c93cf3055b09e",
+      "oldCandidateVersion": "3de4cdbf60402778",
+      "newCandidateVersion": "882be9df99c7abad",
+      "jsonBytes": {
+        "current": 262491,
+        "old": 269187,
+        "new": 268870
+      }
+    },
+    "gemini": {
+      "todaySha256": "08a9b7ce2ce1aeb95ba0a55c5b4e37a9c8b0e734a508dab1aeb2b0a292032ebc",
+      "oldCandidateSha256": "54907d1c0220a31607a372bb8a178287174d9b17cc963216e7760e4496a6221e",
+      "newCandidateSha256": "54907d1c0220a31607a372bb8a178287174d9b17cc963216e7760e4496a6221e",
+      "todayVersion": "08a9b7ce2ce1aeb9",
+      "oldCandidateVersion": "54907d1c0220a316",
+      "newCandidateVersion": "54907d1c0220a316",
+      "jsonBytes": {
+        "current": 24695,
+        "old": 24651,
+        "new": 24651
+      }
+    },
+    "gemini-off": {
+      "todayVersion": "38b28a5cdf13b8e1",
+      "oldCandidateVersion": "f9e5c2e108f78a37",
+      "newCandidateVersion": "f9e5c2e108f78a37",
+      "jsonBytes": {
+        "current": 24484,
+        "old": 23876,
+        "new": 23876
+      },
+      "note": "No account tool or affected field. Previously hosted versions and sizes from W116 exact head; W134 hosted test prints full digests."
+    }
+  }
+}

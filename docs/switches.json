@@ -13,6 +13,26 @@
   },
   "switches": [
     {
+      "id": "material-visual-evidence",
+      "setting": "ASKRIGOR_MATERIAL_VISUAL_EVIDENCE",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Verify material visual evidence separately from numeric checks and disclose unavailable figure panels.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Owner decides first release scope and requires proof that the actual app gives pixels to the model.",
+      "next_step_due": null,
+      "note": "Draft #747 only; never enabled by W92. See docs/design-decisions/final-check.md#material-study-visual-evidence.",
+      "code": [
+        "apps/research-mcp/src/config.ts#materialVisualEvidenceModeFromEnv",
+        "apps/research-mcp/src/register-tools.ts#materialVisualEvidenceFor"
+      ]
+    },
+    {
       "id": "conversation-learning",
       "setting": "ASKRIGOR_CONVERSATION_LEARNING",
       "modes": [
@@ -529,6 +549,24 @@
         "apps/research-mcp/src/config.ts#ASKRIGOR_EVIDENCE_EXPLORER",
         "apps/research-mcp/src/register-tools.ts#explorerEnabled",
         "apps/research-mcp/src/register-tools.ts#evidenceExplorerModeFromEnv"
+      ]
+    },
+    {
+      "id": "checked-draft-panel-answer",
+      "setting": "ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER",
+      "modes": ["off", "trial"],
+      "who": "dev",
+      "gates": "Verified signed-in development account, ordinary ChatGPT /mcp route, and the account's active panelAnswer test window; only a passed nonblank draft is presented as the checked answer.",
+      "owner_answer": "Owner approved building the trial on 23 Dec 2026 and opening/ending it for the owner's own account by asking in chat (coordinator comment 8012425651); no live trial or release before separate owner approval.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Obtain separate owner approval for release and the fixed paired trial.",
+      "next_step_due": null,
+      "note": "Off when unset or unknown. Trial mode alone cannot activate it: the signed-in development account opens its own two-hour-or-shorter in-memory window with panelAnswer true. No per-call availability signal is used; the full answer is given on request if no panel shows. Offline synthetic harness only; no new provider call.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER",
+        "apps/research-mcp/src/checked-draft-panel-answer.ts#checkedDraftPanelAnswerEnabled"
       ]
     },
     {

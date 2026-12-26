@@ -21,6 +21,7 @@ import { extractYoutubeVideoClaims, extractYoutubeVideoClaimsInputSchema } from 
 import { encodeVideoContinuation } from "../apps/research-mcp/src/gemini-video-continuation.js";
 import { encodeScoutContinuation } from "../apps/research-mcp/src/scout-continuation.js";
 import { createYoutubeAuditIdentifierMembership, encodeYoutubeAuditContinuation } from "../apps/research-mcp/src/youtube-audit-continuation.js";
+import { createYoutubeMcpAuditHandleStore } from "../apps/research-mcp/src/youtube-mcp-audit-handle-store.js";
 import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
 import { printResearchLogs, errorLogReaderWindow } from "../scripts/read-research-error-log.mts";
 import { withObservedToolResult } from "../apps/research-mcp/src/research-error-log-attempts.js";
@@ -230,6 +231,40 @@ async function verifyHistoricalRows(row: ResearchRecordEntry, full: ResearchFull
   expect(writes[1]![10]).toMatchObject(freshGrouping);
   for (const write of writes) expect(JSON.parse(String(write[9]))).toEqual(row.result);
 }
+
+it("delivers the graph to the live reader while omitting its pixels from both persistent stores", async () => {
+  const image = { type: "image" as const, mimeType: "image/jpeg", data: Buffer.from("fixture page pixels").toString("base64") };
+  const pending: CallToolResult = { isError: false, structuredContent: { status: "visual_inspection_required", synthetic_projection_control: { source_video_id: video, research_receipt: receipt } },
+    content: [{ type: "text", text: "Figure 7 retrieved but not inspected" }, image] };
+  const { rows, full, call, close } = await openTransport("/mcp", "validate_study_method_audit", async () => pending);
+  try {
+    const { result } = await call();
+    await vi.waitFor(() => expect(full).toHaveLength(1));
+    expect(result.isError).toBe(false);
+    expect(result.structuredContent).toMatchObject({status:"visual_inspection_required"});
+    expect(result.structuredContent).not.toHaveProperty("research_receipt");
+    expect(result.structuredContent).not.toHaveProperty("audit_receipt");
+    expect(result.content).toContainEqual(image);
+    expect(rows).toHaveLength(1);
+    for (const stored of [rows[0]!.result, full[0]!.payload]) {
+      const saved = JSON.stringify(stored);
+      expect(saved).not.toContain(image.data);
+      expect(saved).not.toContain(video);
+      expect(saved).not.toContain(receipt);
+      expect(saved).toContain("fingerprint");
+      expect(saved).toContain("retrieved but not inspected");
+      expect(saved).toContain("image omitted");
+    }
+    const row = rows[0]!;
+    const step: ResearchRecordStep = { id: "1", receivedAt: row.receivedAt, route: row.route, app: row.app,
+      tool: row.tool, outcome: row.outcome, arguments: row.arguments, result: row.result, cut: false };
+    const parts: string[] = [];
+    for await (const part of researchRecordAttachment("all", 1, null, async function* () { yield step; })) parts.push(part);
+    const download = parts.join("");
+    for (const raw of [image.data, video, receipt]) expect(download).not.toContain(raw);
+    expect(download).toContain("image omitted");
+  } finally { await close(); }
+});
 
 describe.each(matrix)("$route / $name", ({ route, name }) => {
   it("keeps both stores, every download and both historical imports free of the provider result", async () => {
@@ -442,6 +477,21 @@ it("preserves ordinary forum fields and projects copied YouTube receipts without
   } finally { await close(); }
 });
 
+it("projects a whole copied YouTube receipt in an authored field in both stores, preserving adjacent authored prose", async () => {
+  const { key, rows, full, call, close } = await openTransport("/mcp", "finalize_research", async () => body);
+  try {
+    const args = { answer_draft: receipt, research_target: note };
+    await call(undefined, args);
+    await vi.waitFor(() => expect(full).toHaveLength(1));
+    expect(rows).toHaveLength(1);
+    const projectedArgs = { ...args, answer_draft: receiptMarker(key) };
+    expect(rows[0]?.arguments).toEqual(projectedArgs);
+    expect(JSON.parse(full[0]!.payload!).arguments).toEqual(projectedArgs);
+    expect(JSON.stringify([rows, full])).not.toContain(receipt);
+    expect(JSON.stringify([rows, full])).toContain(note);
+  } finally { await close(); }
+});
+
 it("keeps the text-only video claims refusal code and leaves the refusal on the wire", async () => {
   const code = "gemini_video_continuation_unavailable";
   const input = { video: "invalid synthetic thistledrift video reference" };
@@ -535,4 +585,52 @@ it.each(["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"] as const)("keeps typ
     expect(f.rows[0]?.arguments).toEqual(expected);
     expect(JSON.parse(f.full[0]!.payload).arguments).toEqual(expected);
   } finally { await f.close(); }
+});
+
+it.each(Object.values(routes))("W146 %s: targeted rows reach the caller but never either private store", async route => {
+  const words = ["lantern brighter", "lantern worse", "unchanged lantern"];
+  const canaries = ["W146-invented-target-text", "W146-invented-target-ID", "W146-invented-target-author"];
+  const targeted = { status: "searched_this_step", words, matched: 1, shown: 1,
+    matches: [{ id: canaries[1], author: canaries[2], text: canaries[0] }] };
+  const sentBody: CallToolResult = { content: [{ type: "text", text: JSON.stringify(targeted) }],
+    structuredContent: { targeted_comments: targeted } };
+  const { args, rows, full, call, close } = await openTransport(route, "audit_youtube_video_community", async () => sentBody);
+  try {
+    const input = route === "/mcp/gemini" ? { ...args, comment_search_words: words }
+      : { ...args, later_inputs: { research_note: note, comment_search_words: words } };
+    const { result } = await call(undefined, input);
+    expect(result.structuredContent?.targeted_comments).toEqual(targeted);
+    await vi.waitFor(() => { expect(full).toHaveLength(1); expect(rows).toHaveLength(1); });
+    const saved = JSON.stringify([rows, full]);
+    for (const value of canaries) expect(saved).not.toContain(value);
+    for (const word of words) expect(saved).toContain(word);
+    expect(rows[0]!.result).toEqual({ omitted: "youtube_result" });
+    expect(JSON.parse(full[0]!.payload).result).toEqual(rows[0]!.result);
+  } finally { await close(); }
+});
+
+it.each(Object.values(routes))("W151 %s: short and full continuation values receive the same typed fingerprint treatment", async route => {
+  const tool = "audit_youtube_video_community";
+  const long = tokenByTool[tool]!;
+  const short = createYoutubeMcpAuditHandleStore({ now: () => started }).remember(long, started + 3_600_000, { accountKey: fixtureKey })!;
+  expect(short).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
+  let sending = short;
+  const { args, key, rows, full, call, close } = await openTransport(route, tool, async () => ({
+    content: [{ type: "text", text: sending + " " + planted }],
+    structuredContent: { continuation_token: sending, comments: [{ text: planted }] }
+  }));
+  try {
+    for (const [index, value] of [short, long].entries()) {
+      sending = value;
+      const wire = await call(undefined, { ...args, continuation_token: value });
+      expect(wire.result.structuredContent?.continuation_token).toBe(value);
+      await vi.waitFor(() => { expect(rows).toHaveLength(index + 1); expect(full).toHaveLength(index + 1); });
+      expect(rows[index]!.arguments).toMatchObject({ continuation_token: marker(value, key) });
+      expect(JSON.parse(full[index]!.payload).arguments).toMatchObject({ continuation_token: marker(value, key) });
+      expect(rows[index]!.result).toEqual({ omitted: "youtube_result" });
+      expect(JSON.parse(full[index]!.payload).result).toEqual(rows[index]!.result);
+    }
+    expectSafe([rows, full], short);
+    expectSafe([rows, full], long);
+  } finally { await close(); }
 });

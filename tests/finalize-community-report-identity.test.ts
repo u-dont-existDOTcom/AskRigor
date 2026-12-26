@@ -17,6 +17,7 @@ import {
 } from "../apps/research-mcp/src/research-receipts.js";
 import { forumPageDigest, forumSiteDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { FIRST_PASS_OPEN_CHECKS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 
 const SECRET = "community-report-identity-test-secret-0123456789";
 const TARGET = "Form A and form B community reports";
@@ -96,6 +97,72 @@ const doseLimit = "The comparison of form A with form B rests on reports whose d
 const missingDose = "Reports comparing two options did not give both doses, so they cannot show which works better at the same dose: form A; form B.";
 
 afterEach(() => vi.unstubAllEnvs());
+
+it("W145: a passing first-pass wire keeps an existing community gap, repair note and unopened source without generating new copies", async () => {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+  const unopened = "10.1000/w145-unopened";
+  const retry = "10.1000/w145-retry";
+  const input = base({ research_depth: "first_pass" });
+  input.community_searches!.push({
+    community: "Unreached Example Forum", platform: "forum", queries: [TARGET], threads_read: [],
+    url: "https://unreached.example/", access_boundary: "blocked"
+  });
+  input.receipts.push(sign("full_text_lead", { doi: unopened, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }),
+    sign("full_text_route_failure", { doi: retry, pmcid: "PMC9990001", routes: ["europe_pmc"],
+      http: ["500"], state: "PROVIDER_UNAVAILABLE", t: "1" }));
+  input.key_sources.push({ id: unopened, answer_marker: "Unopened paper", status: "lead_only", funding: "lesser_tie", read_depth: "partial_text" },
+    { id: retry, answer_marker: "Retry paper", status: "lead_only", funding: "lesser_tie", read_depth: "partial_text" });
+  input.answer_draft += `\n\n[Unopened paper](https://doi.org/${unopened}) and [Retry paper](https://doi.org/${retry}) remain leads, not audited evidence.`;
+  const syntheticPrivate = "Invented private name Rowan Example and an invented personal report";
+  const longPrivate = (syntheticPrivate + " " + "private example ".repeat(7)).trim();
+  const leads = [
+    { direction: "community" as const, topic: "Unreached Example Forum", why: "Could alter the account of reports." },
+    { direction: "studies" as const, topic: "Unopened paper", why: "Could overturn the comparison." },
+    { direction: "studies" as const, topic: "Retry paper", why: "Could change confidence." },
+    { direction: "studies" as const, topic: "Trivial detail", why: "Only trivia." },
+    { direction: "studies" as const, topic: longPrivate, why: "A synthetic personal detail, not a finding." },
+    { direction: "studies" as const, topic: "長期の研究", why: "結論が変わる可能性がある。" },
+  ];
+  const checkedInput = { ...input, answer_draft: input.answer_draft + "\n\n" + run(input).caveats.join(" ") };
+  const server = createAskRigorServer("standard");
+  const client = new Client({ name: "w145-gaps", version: "1" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    const call = (fields: Partial<FinalizeResearchInput>) => client.callTool({ name: "finalize_research",
+      arguments: withSourceReading({ ...checkedInput, ...fields }, { check: { secret: SECRET } }) });
+    const ordinary = await call({});
+    const withLeads = await call({ open_leads: leads });
+    for (const response of [ordinary, withLeads]) {
+      const result = response.structuredContent!;
+      expect(result.status, JSON.stringify(result.next_steps)).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      const limits = result.limits as string[];
+      const notes = result.notes as string[];
+      const text = response.content.flatMap(block => block.type === "text" ? [block.text] : [])[0]!;
+      expect(limits).toContain("A community not read here: Unreached Example Forum. Reports there are not included.");
+      expect(limits.some(limit => limit.includes(unopened) && limit.includes("no open copy"))).toBe(true);
+      expect(notes.some(note => note.includes(retry) && note.includes("call acquire_open_full_text again"))).toBe(true);
+      expect(notes.filter(note => note === FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toHaveLength(1);
+      expect(text.split("\n").filter(line => line === "- " + FIRST_PASS_OPEN_CHECKS_GUIDANCE)).toHaveLength(1);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain("Unreached Example Forum");
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain(unopened);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain(retry);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).not.toContain(syntheticPrivate);
+      expect(FIRST_PASS_OPEN_CHECKS_GUIDANCE).toContain("explain each gap only once");
+      expect(JSON.stringify(limits)).not.toContain(syntheticPrivate);
+      expect(JSON.stringify(notes)).not.toContain(syntheticPrivate);
+    }
+    expect(withLeads.structuredContent!.limits).toEqual(ordinary.structuredContent!.limits);
+    expect(withLeads.structuredContent!.notes).toEqual(ordinary.structuredContent!.notes);
+    expect(withLeads.structuredContent!.research_plan).toMatchObject({ open_leads: leads });
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});
 
 describe("forum report identity", () => {
   it("asks for the declaration and the connector refresh once", () => {
@@ -545,7 +612,7 @@ describe("communities named by the user and the visible check line", () => {
   it("returns the fixed ready line without requiring it in the draft, caveats or receipt", () => {
     const result = checked(noForum());
     expect(result.status).toBe("ready");
-    expect(result.check_line).toBe("Checked with AskRigor's final check.");
+    expect(result.check_line).toBe("AskRigor checked a draft of this answer.");
     expect(result.caveats).toEqual([]);
     const receipt = verifyResearchReceipt(result.finalization_receipt!, { secret: SECRET });
     expect(receipt.ok).toBe(true);
@@ -555,11 +622,11 @@ describe("communities named by the user and the visible check line", () => {
   it("returns the limited line separately, and omits it for not_ready and unavailable receipts", () => {
     const result = checked(base());
     expect(result.status, advisoryNotes(result).join("\n")).toBe("ready_with_limits");
-    expect(result.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(result.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
     expect(result.caveats).not.toContain(result.check_line);
     const notReady = run(base());
     expect(notReady.status).toBe("ready_with_limits");
-    expect(notReady.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
+    expect(notReady.check_line).toBe("AskRigor checked a draft of this answer, with the limits it found.");
     expect(finalizeResearch(base(), { secret: undefined })).not.toHaveProperty("check_line");
   });
   it("appends the exact instruction after the caveat and must-report lines in the MCP text result", async () => {
@@ -577,9 +644,9 @@ describe("communities named by the user and the visible check line", () => {
       }) });
       expect(result.isError).not.toBe(true);
       expect(result.structuredContent).toMatchObject({ status: "ready_with_limits",
-        check_line: "Checked with AskRigor's final check, with the limits it found." });
+        check_line: "AskRigor checked a draft of this answer, with the limits it found." });
       const text = (result.content as Array<{ text: string }>)[0]!.text;
-      const ending = "End the answer with this line, as written (in the answer's language when the answer is not in English): Checked with AskRigor's final check, with the limits it found.";
+      const ending = "End the answer with this line, as written (in the answer's language when the answer is not in English): AskRigor checked a draft of this answer, with the limits it found.";
       expect(text).toContain(`\n${ending}`);
       expect(text).toContain("\n[1] ");
       expect(text.indexOf(ending)).toBeGreaterThan(text.lastIndexOf("The answer must report:"));

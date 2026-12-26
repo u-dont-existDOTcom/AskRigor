@@ -1,3 +1,4 @@
+import { LIBRARY_HOUSEKEEPING_GUIDANCE } from "./findings/card-reminder.js";
 import { LEARNING_NOTICE_RESET } from "./account-terms/decision.js";
 import { accountPreferencesEnabled, answerPreferencesText, withAnswerPreferencesBlock } from "./account-preferences.js";
 import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
@@ -624,6 +625,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     evidenceMatch: z.boolean().optional(),
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
+    panelAnswer: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -1957,6 +1959,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               error: { code: "trial_off", message: TRIAL_OFF_NOTHING_CHANGED } }),
             isError: true,
           };
+        }
+        if (parsed.researchTrial?.panelAnswer === true && trial.modes.panelAnswer !== "trial") {
+          return accessError("invalid_request", "The checked-answer panel trial is off on this server. Nothing was changed.");
         }
         if ((parsed.researchTrial?.ownAiPlanner === true || parsed.researchTrial?.ownAiPlanAdditions === true) &&
           trial.modes.ownAiPlanner !== "trial") {
@@ -3665,13 +3670,21 @@ export function createSubmitResearchContributionHandler(
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
+    const mapFailure = (result: CallToolResult): CallToolResult => {
+      if (input.proposalKind !== "RESEARCH_FRONTIER" || !result.isError) return result;
+      const structured = result.structuredContent as { error?: { message: string } } | undefined;
+      return { ...result, content: [...result.content, guidanceText(LIBRARY_HOUSEKEEPING_GUIDANCE)],
+        ...(structured?.error === undefined ? {} : { structuredContent: {
+          ...structured, error: { ...structured.error, message: structured.error.message + " " + LIBRARY_HOUSEKEEPING_GUIDANCE },
+        } }) };
+    };
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
-    if ("error" in auth) return auth.error;
+    if ("error" in auth) return mapFailure(auth.error);
     if (options.service === undefined) {
-      return proposalError(
+      return mapFailure(proposalError(
         "research_access_service_unavailable",
         "Research contribution intake is not configured.",
-      );
+      ));
     }
     const accountKey = options.service.accountKeyForSubject(auth.subject);
     // Owner answer 143a: a paid private account files this research's map only with the user's yes to the offer a
@@ -3728,16 +3741,16 @@ export function createSubmitResearchContributionHandler(
         }),
       };
     } catch (error) {
-      if (error instanceof ResearchContributionRejectedError) return rejectedProposal(error);
+      if (error instanceof ResearchContributionRejectedError) return mapFailure(rejectedProposal(error));
       // A paid private map refused because its receipt did not show the offer: say why the receipt did not count.
       if (
         offer !== undefined && !offer.ok && error instanceof ResearchAccessError &&
         error.code === "PAID_PRIVATE_DOES_NOT_CONTRIBUTE"
       ) {
-        return proposalError("paid_private_does_not_contribute", `${error.message} The finalizationReceipt sent ` +
-          `does not count: ${offer.reason}`);
+        return mapFailure(proposalError("paid_private_does_not_contribute", `${error.message} The finalizationReceipt sent ` +
+          `does not count: ${offer.reason}`));
       }
-      return mappedProposalError(error);
+      return mapFailure(mappedProposalError(error));
     }
   };
 }

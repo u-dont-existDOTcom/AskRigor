@@ -1,4 +1,4 @@
-import { lookupSsrnWorkingPaper } from "./crossref.js";
+import { lookupSsrnWorkingPaper, printArticleLookup, nberWorkingPaperLookup } from "./crossref.js";
 import { createHash } from "node:crypto";
 
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
@@ -54,6 +54,7 @@ export interface AcquireOpenFullTextRuntime {
    * from its markup. Left out or false, no table is parsed and the result is as it was.
    */
   tableFacts?: boolean;
+  visualEvidence?: boolean;
 }
 export interface OpenFullTextAcquisitionData {
   requested_doi?: string;
@@ -83,6 +84,12 @@ export async function acquireOpenFullText(
   unpaywallConfig: UnpaywallConfig | undefined,
   runtime: AcquireOpenFullTextRuntime = {}
 ): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData>> {
+  if (runtime.visualEvidence) {
+    const visualPdf = (extract: typeof extractAuditablePdf = extractAuditablePdf): typeof extractAuditablePdf =>
+      input => extract({ ...input, visualEvidence: true });
+    runtime = { ...runtime, unpaywallRuntime: { ...runtime.unpaywallRuntime, extractPdf: visualPdf(runtime.unpaywallRuntime?.extractPdf) },
+      candidateRuntime: { ...runtime.candidateRuntime, extractPdf: visualPdf(runtime.candidateRuntime?.extractPdf) } };
+  }
   const doi = rawInput.doi === undefined ? undefined : normalizeDoi(rawInput.doi);
   if (doi !== undefined && !DOI_PATTERN.test(doi)) throw new Error("Invalid open-full-text DOI");
   const pmcid = rawInput.pmcid?.trim().toUpperCase();
@@ -143,7 +150,7 @@ export async function acquireOpenFullText(
         } else {
           identity = { ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), article.title), ...(identity.title === undefined && article.title !== undefined ? { title: article.title } : {}),
             ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
-          const rawIndex = indexJatsStudyDocument(article);
+          const rawIndex = indexJatsStudyDocument(article, runtime.visualEvidence === true);
           if (article.document_completeness === "full_text_with_body") {
             const visuals = rawIndex.unread_visual_components;
             const listed = (names: string[], more: number): string =>
@@ -152,12 +159,12 @@ export async function acquireOpenFullText(
               rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
               rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : "",
               visuals === undefined || visuals.figures.length === 0 ? ""
-                : `Figure images outside the extracted text: ${listed(visuals.figures, visuals.more_figures)}.`,
+                : `Figure images outside the extracted text: ${listed(visuals.figures.map((id,i)=>visuals.figure_labels?.[i] ? `${visuals.figure_labels[i]} (XML id ${id})` : id), visuals.more_figures)}.`,
               visuals === undefined || visuals.tables.length === 0 ? ""
                 : `Table bodies unavailable in the extracted text: ${listed(visuals.tables, visuals.more_tables)}.`,
             ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
-            const auditable = toAuditableDocumentIndex(rawIndex);
+            const auditable = toAuditableDocumentIndex(rawIndex, runtime.visualEvidence === true);
             return indexed(requested, attempts, auditable, undefined,
               checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined,
               runtime.tableFacts === true ? jatsTableFacts(article, auditable, new TableWork()) : undefined);
@@ -208,12 +215,14 @@ export async function acquireOpenFullText(
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
-  const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
+  const workingPaper = doi === undefined || supplied.length + suppliedTexts.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
+  const nberLookup = doi === undefined ? undefined : nberWorkingPaperLookup(doi);
+  const printLookup = doi === undefined || workingPaper !== undefined || nberLookup !== undefined ? undefined : printArticleLookup(doi);
   // W48: only with table facts asked for does the candidate route keep an admitted page's markup.
   const candidateRuntime = runtime.tableFacts === true ? { ...runtime.candidateRuntime, keepHtmlMarkup: true } : runtime.candidateRuntime;
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper)),
-    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper, printLookup, nberLookup)),
+    ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup, nberLookup))
   ]);
   for (const result of results) {
     candidates.push(result.candidate);
@@ -320,7 +329,9 @@ export async function acquireOpenFullText(
     : "";
   // The MCP text reads access_boundary; its structured candidate entries retain the same per-copy diagnostics.
   const candidateIdentityNotes = candidates.flatMap((candidate, index) => (candidate.limitations ?? [])
-    .filter((note) => note.startsWith("Identity checks in "))
+    .filter((note) => note.startsWith("Identity checks in ") || note.startsWith("Original-print identity check:") ||
+      note.startsWith("NBER working-paper ") || note.startsWith("Working-paper identity check:") ||
+      note.includes("SSRN") || note.includes("working-paper version"))
     .map((note) => `Candidate ${index + 1}: ${note}`));
   const boundary = (librarySearchRequired
     ? `The owner library requires a verified public basis for this account. ${discovery}${missing}`

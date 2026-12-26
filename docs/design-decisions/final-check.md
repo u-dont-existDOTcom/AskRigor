@@ -59,9 +59,14 @@ Not done: simplifying answers so they pass (the owner: "no need to dumb down the
 
 <a id="visible-final-check"></a>
 
-**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit and the checked figures.**\
-Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check.\
-Not done: repeating the whole checked answer in the panel (dropped 2 Nov). · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a).
+**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit, the checked figures and (on request) the exact checked draft.**\
+Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check. The owner approved the explicit wording on 23 Dec 2026: the panel and closing line say a draft was checked, not the subsequent chat answer; the panel also says the chat may be worded differently.\
+Not done: repeating the whole checked answer in the panel by default (dropped 2 Nov); claiming the answer in chat is the checked draft; another storage, network or tool call. · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a); optional closed view of the exact checked draft, 21 Dec 2026 (owner approval).
+
+<a id="checked-draft-panel-answer"></a>
+
+**Try making the checked draft the full answer in the panel, for a signed-in development account in its own active test window.**\
+Why: avoid needless duplication of the checked answer in chat while preserving the checked conclusion and urgent action, exact copy, fixed disclosures and a full chat fallback on request. The owner answered on 23 Dec 2026 that they turn this trial on and off by asking in chat. Use the existing development-account test window, with optional `panelAnswer`, max two hours, memory-only; the server setting defaults off and accepts only off/trial. The ordinary ChatGPT connector alone uses it; any eligible development account can open its own window, and a passing check after the window ends returns to the ordinary chat answer. The preregistered live comparison is restricted to the owner's account; separately approve any expansion. No new tool, action or storage; no live trial or release authorized. · Decided: 23 Dec 2026 (coordinator comment 8012425651).
 
 <a id="evidence-explorer"></a>
 
@@ -166,3 +171,25 @@ for its posted results or an audit. The result instructs the AI to use its signe
 official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
 not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
 tool-list change; the existing owner-approved reading rules are unchanged.
+
+<a id="material-study-visual-evidence"></a>
+
+**Study audit depth includes an explicit inventory of material figures; a printed-number check is not a graph check.**
+
+23 December 2026, draft #747 (not released). Keep the audited document identity and signed visual status
+separate from arithmetic. A known caption label, not an XML identifier, gives the figure number. Images are
+returned only for a verified article and matched figure, in a non-error pending-inspection result that does
+not sign a completed audit. The reader returns observations or records failed acquisition. Exclusions and
+unclear, inaccessible, discrepant and aggregate-only evidence remain visible as per-study limits. An older
+numbers-only audit proves lookup but does not confer current audited depth; historical audits without a
+numbers claim keep their earlier treatment. Do not erase previously signed provenance or silently downgrade
+graph claims to verified. Stored records omit image bytes; no new vision provider, cache or package.
+
+The inventory can be included on the first call; otherwise it costs a round. Each material figure requiring
+pixels needs a further call with the whole audit and inventory, plus an image result bounded at 1.5 MB JPEG
+(about 2 MB in base64). PDF retrieval/parsing is repeated for figures, so this may cost time even on the
+same paper. The available record of the isolated three-source rehearsal reports 11 figures and 32 panels/diagrams, but no
+measured calls, returned bytes or elapsed seconds per study. No production/app acceptance or cost measurement is claimed.
+The owner decides whether first release is limited to development accounts and when actual app vision
+delivery is proven; no settings are changed here. W92 adds the off-by-default ASKRIGOR_MATERIAL_VISUAL_EVIDENCE
+setting (dev enables the draft only for verified development accounts); this is a test boundary, not a release decision.

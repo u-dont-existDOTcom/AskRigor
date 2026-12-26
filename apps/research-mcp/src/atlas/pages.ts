@@ -1514,8 +1514,11 @@ function checkedSourceLinks(sources: readonly AtlasClaimSourceLink[]): SafeHtml 
  */
 function personText(finding: ShownFinding, path: "claim" | "question" | "usualAnswer" | "appliesTo" | "subject" |
   "whyNotUsual" | "whatWouldChangeIt"): SafeHtml | string {
+  return personSegmentsText(finding, path, finding[path] ?? "");
+}
+function personSegmentsText(finding: ShownFinding, path: string, fallback: string): SafeHtml | string {
   const segments: PersonSegment[] | undefined = finding.personClaims?.segments[path];
-  if (segments === undefined) return finding[path] ?? "";
+  if (segments === undefined) return fallback;
   return joined(segments.map((segment) => segment.type === "text" ? html`${segment.text}`
     : segment.type === "note" ? html`<span class="person-note">${segment.text}</span>`
       : segment.type === "checked" ? html`<span class="person-note">Checked against ${checkedSourceLinks(segment.sources)}${checkedSourceEnding(segment.date)}</span>`
@@ -1533,6 +1536,21 @@ function personBanner(finding: ShownFinding): SafeHtml | "" {
 /** Every finding carries the correction link while the mark is on (design 4.6). */
 function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
   return finding.personClaims === undefined ? "" : html`<p class="person-dispute"><a href="${findingPath(finding.publicationNumber)}/person" rel="nofollow">${PERSON_DISPUTE_LINK}</a></p>
+`;
+}
+
+/** Shared section, independent of the reader layout. */
+export function renderOfficialWarningsSection(finding: ShownFinding): SafeHtml | "" {
+  if (finding.officialWarnings === undefined && !finding.officialWarningsWithheld) return "";
+  return html`<section class="official-warnings" aria-labelledby="official-warnings">
+<h2 id="official-warnings">Official warnings</h2>
+${finding.officialWarningsWithheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
+${(finding.officialWarnings ?? []).map((block, bi) => html`<div class="warning-source">
+${block.withheld ? html`<p>Official warnings are on record for this page. They are not shown until their text has been checked for statements about people.</p>` : ""}
+${block.lines.map((line, li) => html`<p>${personSegmentsText(finding, `officialWarnings.${bi}.lines.${li}`, line)}</p>`)}
+${block.link === null ? "" : html`<p><a href="${block.link}" rel="noopener nofollow">${block.linkText}</a></p>`}
+</div>`)}
+</section>
 `;
 }
 
@@ -1603,7 +1621,7 @@ ${usual}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ?
 <h2 id="numbers">The numbers</h2>
 <p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
 ${finding.numbers.map(entry => figure(entry))}</section>
-`}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+`}${renderOfficialWarningsSection(finding)}${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${recordCitationsSection(finding.recordCitations, finding.recordCitationsMarked)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
 <h2 id="searches">What was searched${finding.verifiedBases.includes("zero_record_search") ? ", and found nothing" : ""}</h2>
 <ul class="search-list">
 ${finding.searches.map(search)}</ul>
@@ -1767,7 +1785,7 @@ const firmGrade = (certainty: ShownFinding["certainty"]) => certainty === "moder
 function peoplePicture(finding: ShownFinding): SafeHtml | "" {
   const entry = finding.numbers[0];
   if (entry === undefined || !firmGrade(finding.certainty)) return "";
-  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader)) return "";
+  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader, false)) return "";
   const [option, comparator] = binaryGroups({
     option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
     comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
@@ -1989,7 +2007,7 @@ function studiesSection(text: AtlasReaderText): SafeHtml | "" {
   const largest = Math.max(...studies.rows.map((row) => row.people ?? 0));
   const scale = drawn ? studyScale(studies.rows) : undefined;
   const intro = drawn
-    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is the study’s estimate; the line shows values compatible with the study data and its assumptions. A wider range leaves more uncertainty about the size of the effect. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
+    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is the study’s estimate; the line shows the range of effect sizes that fit the data, allowing for chance and assuming the study’s statistical method is right. A wider range leaves more uncertainty about the size of the effect. The line cannot tell you whether the study was biased. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
     : html`Each study the summary names, with its results in words. The results are ${studies.scale}. They aren’t drawn on a scale, because this page doesn’t hold a number for every one of them, and marks for only some would make the others look absent.`;
   return html`<section class="studies" aria-labelledby="studies">
 <h2 id="studies">The studies, side by side</h2>
@@ -2076,8 +2094,8 @@ ${range.difference === 0 ? html`<p>The two groups’ rates are the same, so ther
  * over a set time), so they are drawn up front only when the words agree, and otherwise shown folded, said to be the
  * record's.
  */
-function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText): boolean {
-  const given = readerTextNumbers(text);
+function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText, includeFolded = true): boolean {
+  const given = readerTextNumbers(text, includeFolded);
   const has = (value: number) => given.has(String(value));
   const share = (events: number, total: number) =>
     given.has(outOf100(events / total)) || has(Math.round((100 * events) / total));
@@ -2144,8 +2162,11 @@ ${finding.usualAnswer === null ? "" : html`<dt>Example of a quick answer that mi
     : status.kind === "lead" && finding.verifiedBases.length === 0
       ? html`The owner reviewed the page but AskRigor has none of its qualifying research checks on record. That does not mean no study supports the finding. The five kinds of check are a full text with its methods checked, a check of a claim that something is absent, a correction the research found, ${READER_BASIS_WORDS.forum_read}, or a recorded search that found no records.`
       : html`${statusWords(status.kind, true)}.`;
-  const changes = text !== undefined || finding.whatWouldChangeIt !== null;
+  const more = text?.more === undefined ? "" : folded("more", "More from the studies", html`${text.more.map(entry =>
+    html`<p><strong>${entry.under}</strong> ${entry.text}</p>`)}<p><strong>What would change this</strong> ${text.wouldChange}</p>`, 2, "reader-more");
+  const changes = more === "" && (text !== undefined || finding.whatWouldChangeIt !== null);
   const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
+  if (more !== "") parts.push(["more", "More from the studies"]);
   if (text?.studies !== undefined) parts.push(["studies", "The studies"]);
   if (text !== undefined) parts.push(["means", "What it shows"]);
   if (changes) parts.push(["change", "What would change it"]);
@@ -2182,7 +2203,7 @@ ${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map((
 ` : ""}${personBanner(finding)}${wideContext(question)}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${text === undefined ? "" : readerSummaryNotices(finding, text).map(notice => html`<p class="error-line" role="note">${notice}</p>`)}${wideContext(tags)}
-${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).map(label=>html`<p><a href="${traditionsPath(label.section)}">${traditionSectionOf(label.section)?.label ?? label.section}</a>: ${label.tradition}</p>`)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+${labelLine(finding)}${text === undefined ? "" : (model.traditionLabels ?? []).map(label=>html`<p><a href="${traditionsPath(label.section)}">${traditionSectionOf(label.section)?.label ?? label.section}</a>: ${label.tradition}</p>`)}${wideContext(jumps)}${glanceSection(finding, sourceGroups)}${phoneContext}${renderOfficialWarningsSection(finding)}${more}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
 <h2 id="means">What it shows, and what it doesn’t</h2>
 <p>${text.means}</p>
 </section>
@@ -2232,7 +2253,8 @@ function changeWords(entry: AtlasChangeEntry): SafeHtml {
     case "published":
       return html`Published`;
     case "accepted":
-      return entry.labelAfter === "lead" ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
+      return entry.labelAfter === "lead" && atlasReaderLayout.getStore() !== true
+        ? html`Reviewed by supervisors and kept as a lead` : html`${statusWords("checked")}`;
     case "edited":
       return html`Wording edited by supervisors`;
     case "corrected":
@@ -2423,7 +2445,7 @@ using the form below.</p>${view.researchRequests?html`<p>The same form deletes y
 ${view.researchPrivacy}
 ${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="conversation-learning">
 <h2 id="conversation-learning">Learning from conversations</h2>
-<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send the name of an existing protocol rule (or no rule) and why the rule did not prevent the gap: no rule, not selected, selected but not received, received but not followed, or unknown. The contribution uses fixed choices only, not words from your chat. The totals have no account link or set expiry and cannot be removed later by account. A new general lesson is separate: your AI shows you the exact words and asks before sending them for private review. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
+<p>On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, for example a missed comparison. At Balanced or Personalized it can also send the name of an existing protocol rule (or no rule) and why the rule did not prevent the gap: no rule, not selected, selected but not received, received but not followed, or unknown. The contribution uses fixed choices only, not words from your chat. The totals do not say which account contributed and have no set expiry, so AskRigor cannot subtract your contributions when you delete your own votes, comments or reports. A new general lesson is separate: your AI shows you the exact words and asks before sending them for private review. Nothing changes a rule automatically. You can ask your AI not to contribute for one turn.</p>
 <form method="post" action="/atlas/account/conversation-learning">${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
 <input type="hidden" name="previous" value="${view.conversationLearning.enabled ? "on" : "off"}">
 ${view.conversationLearning.revision === undefined ? "" : html`<input type="hidden" name="revision" value="${view.conversationLearning.revision}">`}
@@ -2467,7 +2489,7 @@ ${hiddenFields(tokens.signOutEverywhere, ACCOUNT_PATH)}
 <form method="post" action="/atlas/account/delete" class="forget-form">
 ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 <p><input type="checkbox" id="forget-confirm" name="confirm" value="yes" required>
-<label for="forget-confirm">${view.researchRequests?"Delete my votes, comments, reports and research requests":"Delete my votes, my comments and my reports"}</label></p>
+<label for="forget-confirm">${view.researchRequests?"Delete my votes, my comments, my reports, my research requests, their comments and progress reports":"Delete my votes, my comments and my reports"}</label></p>
 ${view.forgetRecord ? html`<input type="hidden" name="recordSnapshot" value="${view.forgetRecord.snapshot}">
 <input type="hidden" name="recordCsrf" value="${view.forgetRecord.csrf}">
 <p><input type="checkbox" id="forget-record" name="includeResearchRecord" value="yes">
@@ -2772,6 +2794,9 @@ p, li, dd { max-width: 72ch; }
 }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; }
+.official-warnings { overflow-wrap: anywhere; }
+.official-warnings .warning-source + .warning-source { margin-top: 1rem; }
+.official-warnings p { margin: 0.6rem 0; }
 
 .figure {
   margin: 1.25rem 0;
@@ -3027,6 +3052,13 @@ details.fold { margin: 1.25rem 0; border-top: 1px solid var(--line); }
 details.fold > summary { cursor: pointer; padding: 0.6rem 0 0.2rem; }
 details.fold > summary h2, details.fold > summary h3 { display: inline; margin: 0; }
 details.fold[open] > summary { margin-bottom: 0.5rem; }
+.reader-more > summary { min-height: 44px; }
+.reader-more p { overflow-wrap: anywhere; }
+@media print {
+  /* The print copy includes every study detail, even if the reader never opened the fold. */
+  details.reader-more::details-content { content-visibility: visible; display: block; }
+  details.reader-more > :not(summary) { display: block; }
+}
 .studies .study { margin: 1rem 0; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .studies .study h3 { margin: 0 0 0.2rem; }
 .study-results { margin: 0.4rem 0 0; padding: 0; list-style: none; }

@@ -63,8 +63,12 @@ const roundStateSchema = z.object({
   // starts without a round token, so without it.
   passed: z.literal(true).optional(),
   skipFollowUp: z.literal(true).optional(),
+  // C only: a verified turn carried a passing panel-answer result; never stores draft text.
+  panel_answer: z.literal(true).optional(),
   comparison: comparisonSchema.optional(),
-  fullResearch: fullResearchStateSchema.optional()
+  fullResearch: fullResearchStateSchema.optional(),
+  // One offered findings-only correction, bound to the exact other inputs and returned carried state.
+  card_retry: digestSchema.optional()
 }).strict();
 type RoundState = z.output<typeof roundStateSchema>;
 // An invalid first request can lack even a usable research target. It may carry a refusal,
@@ -241,6 +245,7 @@ export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], opti
   wholeList?: boolean;
   countRound?: boolean;
   skipFollowUp?: boolean;
+  panelAnswer?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
 }): RoundOutcome<T> {
@@ -295,12 +300,41 @@ export function advanceCheckRound<T extends CheckStep>(steps: readonly T[], opti
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
     ...(passed ? { passed: true as const } : {}),
     ...(previous?.skipFollowUp || options.call.skipFollowUp || options.skipFollowUp ? { skipFollowUp: true as const } : {}),
+    ...(previous?.panel_answer === true || (options.panelAnswer === true && steps.length === 0)
+      ? { panel_answer: true as const } : {}),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
     ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };
   return {
     status: "open", round, open, stuck, token: issueRoundToken(state, options.secret)
   };
+}
+
+/** The card-only scope includes every other raw input, the account and the exact latest carried state.
+ * The card and separately verified transport tokens may change; nothing else may.
+ * Only a keyed digest goes in the round token, never the user's text. */
+export function findingsCardRetryScope(raw: unknown, account: string, carry: string, secret: string): string {
+  const omit = (value: unknown): Record<string, unknown> => {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
+    const copy = { ...value as Record<string, unknown> };
+    for (const field of ["findings_card", "round_token", "carried_state", "findings_ledger"]) delete copy[field];
+    return copy;
+  };
+  const copy = omit(raw);
+  if (copy.later_inputs !== null && typeof copy.later_inputs === "object" && !Array.isArray(copy.later_inputs)) {
+    const later = omit(copy.later_inputs);
+    if (Object.keys(later).length) copy.later_inputs = later;
+    else delete copy.later_inputs;
+  }
+  return createHmac("sha256", secret).update(stableJson(["findings card retry v1", account, carry, copy]))
+    .digest("hex").slice(0, 16);
+}
+
+export function markFindingsCardRetry(token: string, scope: string, options: {
+  secret: string; bind: string; now: Date;
+}): string {
+  const prior = readCheckRound(token, options).previous;
+  return prior?.passed === true ? issueRoundToken({ ...prior, card_retry: scope }, options.secret) : token;
 }
 
 /** The first unmet rule, with every inserted value independently masked. */

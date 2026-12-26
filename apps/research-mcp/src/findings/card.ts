@@ -19,6 +19,7 @@ import {
   ATLAS_SUBJECT_TYPES,
   withoutFormatCharacters,
   YOUTUBE_VIDEO_ID, isYouTubeVideoId, isSourceIdentifier,
+  officialWarningsSchema, officialWarningTexts, officialWarningLinks,
   type AtlasNumberEntry,
   type HeldYouTubeFindingContent
 } from "@askrigor/evidence-repository";
@@ -36,14 +37,13 @@ import {
   type StoredBacking,
   type StoredForumSignal
 } from "./research-behind.js";
-import { withoutSourceIdentifiers } from "./research-identifiers.js";
+import { BARE_URL, MARKDOWN_LINK, screenFindingsText, terminalFindingsPrivacyReason, withoutPubMedRecordNumbers } from "./text-screen.js";
+export { screenFindingsText, withoutPubMedRecordNumbers, withoutStudyForms } from "./text-screen.js";
 import { topicKeyText } from "./topic-key.js";
 import {
   containsSecretLikeData,
-  screenPrivateText,
   type PrivacyScreenReasonCode
 } from "../lessons/privacy-screen.js";
-import { contactDetailKinds } from "../atlas/contact-check.js";
 
 /**
  * A findings card: the best findings of one checked answer, for AskRigor's
@@ -348,6 +348,11 @@ const submittedRecordCitationSchema = atlasRecordCitationSchema.extend({
   read_receipt: z.string().min(1).max(8192).optional(),
 }).strict();
 export type SubmittedRecordCitation = z.infer<typeof submittedRecordCitationSchema>;
+/** W72: optional, checked for shape and privacy only; a bad declaration does not drop the card. */
+export const OFFICIAL_WARNINGS_REQUEST = "For a finding about use of a medicine, give official_warnings for the label or safety notice for that product and use, the relevant warnings and their basis, or say what happened (not looked for is fine).";
+export const officialWarningsCardSchema = officialWarningsSchema.refine((d) =>
+  officialWarningTexts(d).every(t => screenFindingsText(t) === undefined && !holdsYouTubeReference(t)) &&
+  officialWarningLinks(d).every(link => !containsSecretLikeData(link)), "declaration must pass the card's privacy checks");
 
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
@@ -361,7 +366,8 @@ export const laterFindingSchema = findingsCardSchema.shape.findings.element.exte
   backing: z.array(findingBackingSchema).max(BACKING_LIMITS.lines).optional().describe(BACKING_DESCRIPTION),
   forum_signal: forumSignalSchema.optional().describe(FORUM_SIGNAL_DESCRIPTION),
   record_citations: z.array(submittedRecordCitationSchema).min(1).max(ATLAS_RECORD_CITATIONS_PER_FINDING).optional(),
-  named_videos: z.array(cardText(300)).max(NAMED_VIDEOS_PER_FINDING).optional().describe(NAMED_VIDEOS_DESCRIPTION)
+  named_videos: z.array(cardText(300)).max(NAMED_VIDEOS_PER_FINDING).optional().describe(NAMED_VIDEOS_DESCRIPTION),
+  official_warnings: officialWarningsCardSchema.optional().catch(undefined)
 }).strict();
 
 /** The findings card with each finding's declaration of owner answer 219b, as finalize_research and the save read it. */
@@ -634,7 +640,7 @@ export function findingsCardFingerprint(card: { question: string; findings: Read
     .digest("hex");
 }
 
-export type FindingsPrivacyReason = PrivacyScreenReasonCode | "not_a_source_identifier" | "record_video_link";
+export type FindingsPrivacyReason = PrivacyScreenReasonCode | "date_of_birth" | "not_a_source_identifier" | "record_video_link";
 
 /**
  * What a privacy problem is, as the final check's card problems name it (research-finalization-gate.ts) and the research
@@ -644,6 +650,7 @@ export const FINDINGS_PRIVACY_PROBLEMS: Readonly<Record<FindingsPrivacyReason, s
   secret_like_data: "something shaped like a key or token",
   direct_identifier: "contact details, an address or a number shaped like a phone number",
   personal_narrative: "a first-person health story, or a personal age or date",
+  date_of_birth: "a date of birth",
   raw_conversation: "lines of a chat transcript",
   unsafe_url: "a link to a page other than a study's or a video's",
   quoted_material: "a long quotation",
@@ -674,8 +681,8 @@ export interface FindingsPrivacyProblem {
 export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[] {
   const problems: FindingsPrivacyProblem[] = [];
   for (const [field, value] of cardTexts(card)) {
-    const reasonCode = field.includes(".record_citations[") && recordTextNamesYouTube(value)
-      ? "record_video_link" : screenFindingsText(value, field);
+    const reasonCode = terminalFindingsPrivacyReason(value) ?? (field.includes(".record_citations[") && recordTextNamesYouTube(value)
+      ? "record_video_link" : screenFindingsText(value, field));
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
   }
   card.findings.forEach(({ sources }, index) => {
@@ -686,17 +693,6 @@ export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[]
     });
   });
   return problems;
-}
-
-/**
- * One findings text through the screen above: wrapping quotation marks and the forms a study summary carries set
- * aside, then the lesson queue's screen; the first rule the text breaks, or undefined. The Atlas's checks on the texts
- * the owner accepts (findings/acceptance-checks.ts) use the same screen.
- */
-export function screenFindingsText(value: string, field = ""): PrivacyScreenReasonCode | undefined {
-  // A record can reach an accepted page without an intervening public preview.
-  if (/(?:^|\.)record_citations\[/u.test(field) && contactDetailKinds(value).length > 0) return "direct_identifier";
-  return screenPrivateText(withoutStudyForms(withoutWrappingQuotes(value)));
 }
 
 /**
@@ -1032,7 +1028,7 @@ export function recordTextsForScreen(record: AtlasRecordCitation, prefix: string
     ? { ...record, identifier: "ISBN" } : record, prefix);
 }
 
-function cardTexts(card: FindingsCard): Array<[string, string]> {
+export function cardTexts(card: FindingsCard): Array<[string, string]> {
   // The public-value declaration's words are stored with a saved card (owner answer 156a), so they are screened too,
   // whatever its scope; so are the Atlas fields' words (phase 3): the subject, each figure's labels, each search's
   // query, and the topic's label and key (the key read as words).
@@ -1075,95 +1071,4 @@ function cardTexts(card: FindingsCard): Array<[string, string]> {
     ]),
     ...card.open_leads.map((lead, index): [string, string] => [`open_leads[${index}]`, lead])
   ];
-}
-
-// A link's destination may hold one level of parentheses, as many DOIs do.
-const MARKDOWN_LINK = /\[([^[\]\n]{0,500})\]\(((?:[^\s()[\]]|\([^\s()[\]]{0,200}\)){1,2048})\)/gu;
-const BARE_URL = /https?:\/\/(?:[^\s<>()[\]{}]|\([^\s<>()[\]{}]{0,200}\)){1,2048}/gu;
-// A decimal on its own, not one link of a dotted chain such as 01.23.45.67.
-const DECIMAL = /(?<![\d.])\d{1,3}\.\d{1,3}(?!\d|\.\d)/gu;
-const YEAR_RANGE = /(?<!\d)(?:1[89]|20)\d{2} ?- ?(?:1[89]|20)\d{2}(?!\d)/gu;
-const APOSTROPHE_IN_WORD = /(?<=\p{L})['’](?=\p{L})/gu;
-const WRAPPING_QUOTE = /["'\p{Pi}\p{Pf}]/u;
-const PLACEHOLDER = "SOURCE";
-// A PubMed record number in a search query: one to nine digits written straight before the bracketed field tag that
-// names a record, [uid] or [pmid] in any case, and continuing no other number (no digit before it, through the spaces,
-// dots, brackets and dashes a phone number runs through).
-const PUBMED_RECORD_NUMBER = /(?<!\d[ .()-]*)\d{1,9}\[(?:uid|pmid)\]/giu;
-
-/**
- * A search query as the privacy screen reads it, in search queries only: each PubMed record number becomes "SOURCE",
- * as "PMID 40123456" does in any text, so a search for records by their numbers ("40123456[uid]") is not read as a
- * phone number, while "555 123 4567[uid]", a longer run and a number before another field's tag still are (review
- * finding 11). Exact and structural.
- */
-export function withoutPubMedRecordNumbers(query: string): string {
-  return query.replace(PUBMED_RECORD_NUMBER, PLACEHOLDER);
-}
-
-/**
- * A text with the forms a study summary legitimately carries set aside for the privacy screen: links to a study's or
- * a video's own page keep their text, a bare study link becomes "SOURCE", and so does a DOI, a PMID or PMCID and an NCT
- * number in its exact shape (research-identifiers.ts; not one whose number the text goes on with), a year range
- * "YEARS", a statistic-shaped decimal "N", and an apostrophe inside a word goes. Each rule is exact and structural.
- * Other trial registries' numbers are set aside by the research dossier's screen only: a card's texts are public.
- */
-export function withoutStudyForms(text: string): string {
-  return withoutSourceIdentifiers(text
-    .replace(MARKDOWN_LINK, (link, label: string, target: string) => isStudyLink(target) ? label : link)
-    .replace(BARE_URL, (url) => {
-      const bare = url.replace(/[.,;:!?]+$/u, "");
-      return isStudyLink(bare) ? `${PLACEHOLDER}${url.slice(bare.length)}` : url;
-    }), PLACEHOLDER)
-    .replace(YEAR_RANGE, "YEARS")
-    .replace(DECIMAL, "N")
-    .replace(APOSTROPHE_IN_WORD, "");
-}
-
-function withoutWrappingQuotes(text: string): string {
-  let start = 0;
-  let end = text.length;
-  while (start < end && WRAPPING_QUOTE.test(text.charAt(start))) start += 1;
-  while (end > start && WRAPPING_QUOTE.test(text.charAt(end - 1))) end -= 1;
-  return text.slice(start, end);
-}
-
-/** A link to a study's or a video's own page: a DOI, PubMed, PubMed Central, Europe PMC, a trial record or YouTube. */
-function isStudyLink(value: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return false;
-  }
-  if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username !== "" || url.password !== "" ||
-    url.port !== "" || url.hash !== "") {
-    return false;
-  }
-  const path = url.pathname;
-  const noQuery = url.search === "";
-  switch (url.hostname.toLowerCase()) {
-    case "doi.org":
-    case "dx.doi.org":
-      return noQuery && /^\/10\.\d{4,9}\/./u.test(path);
-    case "pubmed.ncbi.nlm.nih.gov":
-      return noQuery && /^\/\d{1,9}\/?$/u.test(path);
-    case "www.ncbi.nlm.nih.gov":
-      return noQuery && /^\/pmc\/articles\/PMC\d{1,9}\/?$/iu.test(path);
-    case "pmc.ncbi.nlm.nih.gov":
-      return noQuery && /^\/articles\/PMC\d{1,9}\/?$/iu.test(path);
-    case "europepmc.org":
-      return noQuery && /^\/(?:article|abstract)\/(?:MED\/\d{1,9}|PMC\/PMC\d{1,9})\/?$/iu.test(path);
-    case "clinicaltrials.gov":
-    case "www.clinicaltrials.gov":
-      return noQuery && /^\/(?:study|ct2\/show)\/NCT\d{8}\/?$/iu.test(path);
-    case "youtube.com":
-    case "www.youtube.com":
-    case "m.youtube.com":
-      return path === "/watch" && /^\?v=[A-Za-z0-9_-]{11}(?:&t=\d{1,6}s?)?$/u.test(url.search);
-    case "youtu.be":
-      return /^\/[A-Za-z0-9_-]{11}$/u.test(path) && /^(?:\?t=\d{1,6}s?)?$/u.test(url.search);
-    default:
-      return false;
-  }
 }

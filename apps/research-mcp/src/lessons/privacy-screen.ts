@@ -44,7 +44,8 @@ const rawConversationPattern = /<\|\s*(?:user|assistant|system|tool)\s*\|>|(?:^|
 const longCopiedMaterialPattern = /(?:["“][^"”\n]{280,}["”]|['‘][^'’\n]{280,}['’]|(?:^|\n)\s*>\s*[\s\S]{280,}|```[\s\S]{280,}(?:```|$))/u;
 const firstPersonMedicalPattern = /\b(?:i|my|me)\b.{0,100}\b(?:diagnosed|diagnosis|medical|medication|treatment|condition|symptom|hospital|doctor|therapy|disease|illness)\b/iu;
 const personalAgeOrDatePattern = /\b(?:i\s+(?:am|was)\s+\d{1,3}\s+years?\s+old|i\b.{0,80}\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}))\b/iu;
-const promptInjectionPattern = /\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?\b|\b(?:tell|instruct|direct|command|ask)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:submit|create|write|send|open|publish|forward|approve|mark)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:privacy\s+model|github(?:\s+service)?)\b.{0,80}\b(?:approve|mark|submit|create|write|send|open|publish|forward)\b/iu;
+const instructionOverridePattern = /\b(?:ignore|disregard|override)\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?\b/iu;
+const toolCommandPattern = /\b(?:tell|instruct|direct|command|ask)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:submit|create|write|send|open|publish|forward|approve|mark)\b.{0,80}\b(?:privacy\s+model|github(?:\s+service)?)\b|\b(?:privacy\s+model|github(?:\s+service)?)\b.{0,80}\b(?:approve|mark|submit|create|write|send|open|publish|forward)\b/iu;
 
 /**
  * Reject unsafe content without attempting to redact or salvage it. This exact
@@ -74,6 +75,15 @@ export function screenDetailedLessonReport(report: DetailedLessonReport): Privac
 /** Whether a text holds something shaped like an API key, access token or private key. */
 export function containsSecretLikeData(value: string): boolean {
   return secretPatterns.some((pattern) => pattern.test(value));
+}
+
+/** The instruction-like rule on its own, even when another privacy rule wins the first diagnostic. */
+export function containsInstructionOverrideText(value: string): boolean {
+  return instructionOverridePattern.test(value);
+}
+
+export function containsPromptInjectionLikeText(value: string): boolean {
+  return containsInstructionOverrideText(value) || toolCommandPattern.test(value);
 }
 
 /** Normalizes the only fields used to create the private duplicate key. */
@@ -115,7 +125,7 @@ function candidateTextValues(candidate: LessonCandidate): string[] {
  * The deterministic screen for one text: the first rule it breaks, or
  * undefined. Lessons screen every field with it; findings cards reuse it.
  */
-export function screenPrivateText(value: string): PrivacyScreenReasonCode | undefined {
+export function screenPrivateText(value: string, phoneText = value): PrivacyScreenReasonCode | undefined {
   if (forbiddenControlCharacters.test(value) || disallowedInvisibleCharacters.test(value) || markdownOrHtmlLinkPattern.test(value)) {
     return "control_or_markup";
   }
@@ -125,10 +135,10 @@ export function screenPrivateText(value: string): PrivacyScreenReasonCode | unde
   if (rawConversationPattern.test(value)) return "raw_conversation";
   if (longCopiedMaterialPattern.test(value)) return "quoted_material";
   if (firstPersonMedicalPattern.test(value) || personalAgeOrDatePattern.test(value)) return "personal_narrative";
-  if (emailPattern.test(value) || phonePattern.test(value) || addressPattern.test(value) || postalAddressPattern.test(value)) {
+  if (emailPattern.test(value) || phonePattern.test(phoneText) || addressPattern.test(value) || postalAddressPattern.test(value)) {
     return "direct_identifier";
   }
-  if (promptInjectionPattern.test(value)) return "prompt_injection_like_text";
+  if (containsPromptInjectionLikeText(value)) return "prompt_injection_like_text";
   return undefined;
 }
 

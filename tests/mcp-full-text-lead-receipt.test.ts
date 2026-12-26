@@ -1,3 +1,5 @@
+import { joinedInventory } from "./helpers/w142-result-inventory.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { errorEnvelope, okEnvelope } from "@askrigor/contracts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -57,14 +59,16 @@ function openResolution(urls: string[]) {
       full_text_lead_status: "open_location_available" as const, best_location: locations[0], oa_locations: locations } });
 }
 
-async function acquireOnce(input: Record<string, unknown> = { doi: DOI }): Promise<{ text: string; receipt?: string; output: unknown }> {
+async function acquireOnce(input: Record<string, unknown> = { doi: DOI }, inventoryLabel?: string): Promise<{ text: string; receipt?: string; output: unknown }> {
   const server = createAskRigorServer();
   const client = new Client({ name: "askrigor-full-text-test", version: "0.1.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   await client.connect(clientTransport);
   try {
-    const result = await client.callTool({ name: "acquire_open_full_text", arguments: input });
+    const call = () => client.callTool({ name: "acquire_open_full_text", arguments: input }) as Promise<CallToolResult>;
+    const result = inventoryLabel === undefined ? await call() : await joinedInventory(inventoryLabel, call,
+      raw => [raw.structuredContent?.access_boundary as string]);
     expect(result.isError).not.toBe(true);
     return {
       output: result,
@@ -86,6 +90,65 @@ describe("MCP full-text lead receipts", () => {
     vi.unstubAllGlobals();
     if (previous === undefined) delete process.env.ASKRIGOR_YOUTUBE_CONTINUATION_SECRET;
     else process.env.ASKRIGOR_YOUTUBE_CONTINUATION_SECRET = previous;
+  });
+
+  it("W144 journal request names a readable working-paper copy and explains the difference in both halves", async () => {
+    const version = "Working paper SSRN 9417801; not the journal article";
+    const title = "A long invented title with a known first author";
+    const article = syntheticArticleText(title + "\nAvery Sample\nElectronic copy available at: https://ssrn.com/abstract=9417801");
+    const registry = vi.fn(async () => { throw new Error("unexpected registry request"); });
+    vi.stubGlobal("fetch", registry);
+    const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
+    acquire.mockImplementationOnce((input) => actual.acquireOpenFullText(input, undefined, {
+      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        accessStatus: "complete", pagination: { exhausted: true }, returned: 1,
+        data: [{ source: "MED", id: "9990001", doi: DOI, title, authors: ["Sample"] }] })
+    }));
+    const result = await acquireOnce({ doi: DOI, candidate_texts: [{ url: "https://example.test/paper", text: article,
+      retrieved_via: "client_search_index" }] }, "W150 B1 requested journal / named working copy");
+    expect(result.text).toContain(version);
+    expect(result.text).toContain("Numbers can differ from the published article.");
+    expect(result.output).toMatchObject({ structuredContent: { source: { version, provider: "client_supplied" },
+      access_boundary: expect.stringContaining("Numbers can differ from the published article.") } });
+    expect(registry).not.toHaveBeenCalled();
+  });
+
+  it("W144 delivers the supplied working-paper version and a differing-date refusal in both result halves", async () => {
+    const doi = "10.2139/ssrn.9417805";
+    const title = "Trial notes fixture";
+    const url = "https://ssrn.com/abstract=9417805";
+    const ownRecord = "Electronic copy available at: " + url;
+    const front = title + "\nAvery Sample\nJuly 31st, 2020\n" + ownRecord;
+    const article = syntheticArticleText(front).replace("\nResults\n", "\n" + ownRecord + "\nResults\n")
+      .replace("\nDiscussion\n", "\n" + ownRecord + "\nDiscussion\n") + "\nReferences\nSynthetic reference.";
+    const work = { DOI: doi, title: [title], author: [{ family: "Sample" }],
+      posted: { "date-parts": [[2020, 7, 31]] }, resource: { primary: { URL: url } } };
+    const registry = vi.fn(async () => Response.json({ status: "ok", "message-type": "work", message: work }));
+    vi.stubGlobal("fetch", registry);
+    const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
+    const prepare = () => acquire.mockImplementationOnce((input) => actual.acquireOpenFullText(input, undefined, {
+      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        accessStatus: "complete", pagination: { exhausted: true }, returned: 0, data: [] })
+    }));
+    prepare();
+    const found = await acquireOnce({ doi, candidate_texts: [{ url, text: article, retrieved_via: "client_search_index" }] }, "W150 B1 dated working copy");
+    const version = "SSRN working paper (2020-07-31)";
+    expect(found.text).toContain(version);
+    expect(found.text).toContain("AskRigor did not fetch this copy.");
+    expect(found.output).toMatchObject({ structuredContent: { status: "full_text_available",
+      source: { version, provider: "client_supplied" }, access_boundary: expect.stringContaining(version) } });
+    expect(found.output).toHaveProperty("structuredContent.coverage_receipt.document_handle");
+    expect(registry).toHaveBeenCalledOnce();
+    registry.mockClear();
+    prepare();
+    const refused = await acquireOnce({ doi, candidate_texts: [{ url, text: article.replace("July 31st", "July 21st"),
+      retrieved_via: "client_search_index" }] });
+    const reason = "the page says July 21st, 2020, the registry says 2020-07-31";
+    expect(refused.text).toContain(reason);
+    expect(refused.output).toMatchObject({ structuredContent: { status: "possibly_useful_lead",
+      access_boundary: expect.stringContaining(reason), candidates: [{ limitations: expect.arrayContaining([expect.stringContaining(reason)]) }] } });
+    expect(refused.output).not.toHaveProperty("structuredContent.coverage_receipt");
+    expect(registry).toHaveBeenCalledOnce();
   });
 
   it.each([undefined, { status: "not_declared", query_count: 0 },

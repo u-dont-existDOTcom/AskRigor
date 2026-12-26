@@ -33,7 +33,7 @@ for (const [number, text] of Object.entries(ATLAS_READER_TEXTS)) {
   if (text.held !== undefined) { console.log(number, "held (skipped)"); continue; }
   if (text.findingDigest === undefined) { console.log(number, "unbound (legacy)"); continue; }
   const f = byNumber.get(number);
-  const digest = f !== undefined && complete(f) && readerFindingDigest(f) === text.findingDigest ? readerEvidenceDigest(f) : undefined;
+  const digest = f !== undefined && complete(f) && readerFindingDigest(f) === text.findingDigest ? readerEvidenceDigest(f, text) : undefined;
   console.log(number, digest ?? "unbound (no complete matching public projection)");
   const pattern = new RegExp(`("${number}": \\{\\s+findingDigest: "${text.findingDigest}",)(?:\\s+evidenceDigest: "[a-f0-9]{64}",)?`);
   // Each old bound entry has the same literal first field; refuse an ambiguous or changed source layout.

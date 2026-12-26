@@ -41,7 +41,7 @@ export const CONVERSATION_LEARNING_LABEL = "Help improve AskRigor using my follo
 export const CONVERSATION_LEARNING_DISCLOSURE =
   "On full AskRigor checks in ChatGPT and Claude, your AI can send a category for what a follow-up changed, such as a missed comparison. " +
   "Minimal (default) keeps category totals only. Balanced and Personalized also permit the name of an existing protocol rule (or no rule) and a reason chosen from a fixed list. " +
-  "No wording from your chat is sent in this contribution. The totals have no account link and cannot be removed later by account.";
+  "No wording from your chat is sent in this contribution. The totals do not say which account contributed, so AskRigor cannot subtract your contributions when you delete your own votes, comments or reports.";
 export const LEARNING_NOTICE_RESET = "A new notice ends any earlier yes to follow-up learning; you can turn it on again on your Atlas account page.";
 export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";

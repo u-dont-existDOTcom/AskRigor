@@ -52,3 +52,13 @@ export const FULL_RESEARCH_CONTINUE =
   "Finish available work before checking again. If the evidence, confidence or material limits change the answer, " +
   "check the revised draft once with the new receipts, round_token and carried_state. If the draft still holds, " +
   "use the checked draft and report the outcome of the additional work without another check.";
+
+// A provisional rule result cannot stand in for a checked trial panel. The
+// continuing research must settle before a fresh result can fingerprint it.
+export const FULL_RESEARCH_PANEL_CONTINUE =
+  "Decision-important work remains in the person's authorized complete research pass. Continue the work listed " +
+  "in full_research_next before answering. This interim check does not issue a save receipt. " +
+  "For a key study, use acquire_open_full_text. For a forum page, use the still-current next page or cursor " +
+  "from that tool result. Keep completed evidence and report any route that remains unavailable. " +
+  "Finish available work before checking again. Then check the current draft once with the new receipts, " +
+  "round_token and carried_state, even if its wording has not changed, before presenting a current checked answer.";

@@ -308,6 +308,7 @@ describe("later_inputs (owner answer 189a)", () => {
         "candidate_list"]
         // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the discovery search.
         : operation.name === "survey_youtube_community" || operation.name === "search_reddit_threads" ? ["discovery"]
+        : operation.name === "audit_youtube_video_community" ? ["comment_search_words"]
         : operation.name === "extract_youtube_video_claims" ? ["claim_domain"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
         : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
@@ -346,7 +347,7 @@ describe("later_inputs (owner answer 189a)", () => {
           "health_question"]
           : operation.name === "save_research_findings" ? ["findings_card"]
           // The recheck of 5 Nov 2026: a test run's audits are marked, so nothing of them is held for the review inbox.
-          : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
+          : operation.name === "validate_study_method_audit" ? ["visual_audit", "audit", "findings_save"]
           : operation.name === "validate_review_method_audit" ? ["audit", "review_decision_map", "findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
             : operation.name === "manage_research_access" ? ["source_first", "source_first_id", "source_first_receipt", "ownerDossier", "full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
@@ -358,7 +359,7 @@ describe("later_inputs (owner answer 189a)", () => {
               "researchTrial", "hrpCoreHeld",
               // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
               "health_question"]
-              : operation.name === "review_research_contribution" ? ["traditionPreview", "traditionEdit", "tagCorrection", "classificationSince", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
+              : operation.name === "review_research_contribution" ? ["traditionPreview", "traditionEdit", "tagCorrection", "classificationSince", "official_warnings", "reviewPage", "topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
                 // Atlas news, stage 1: the day's payload, an item (or all) and a day, for the owner's news actions.
@@ -376,7 +377,9 @@ describe("later_inputs (owner answer 189a)", () => {
       expect(laterInputNames(operation.name)).toEqual(expected);
       // An MCP call always carries its request context; an empty one stands in for it here.
       const result = await operation.execute({ later_inputs: { synthetic_future_input: 1 } }, {} as never);
-      const message = `Unknown later input "synthetic_future_input" for ${operation.name}. Its later inputs: ${expected.join(", ") || "none"}.`;
+      // The static catalog declares the held field, but an unidentified caller sees the old allowed-name list.
+      const allowed = operation.name === "validate_study_method_audit" ? expected.filter(key => key !== "visual_audit") : expected;
+      const message = `Unknown later input "synthetic_future_input" for ${operation.name}. Its later inputs: ${allowed.join(", ") || "none"}.`;
       if (operation.name === "finalize_research") {
         // The final check names input problems in its own not_ready result, which ChatGPT shows the model.
         expect(result.isError, operation.name).not.toBe(true);

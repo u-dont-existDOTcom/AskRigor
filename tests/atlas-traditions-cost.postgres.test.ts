@@ -178,6 +178,50 @@ describe.skipIf(URL === undefined)("W121 real PostgreSQL Traditions request cost
           }
         } finally { await Promise.all([off.close(), on.close()]); }
       }
+      // Actual canonical writer and publication erasure, not a deletion in a mock.
+      // The measured 120 current sets include these independently bound TCM/CCM pairs.
+      const pair=(a:number,b:number,line:string)=>({tcmItem:number(a),ccmItem:number(b),line,
+        tcmBinding:candidates.get(number(a))!.identity.binding,ccmBinding:candidates.get(number(b))!.identity.binding});
+      const erasedLine=pair(2,3,"Synthetic first comparison");
+      const unaffectedLine=pair(6,7,"Synthetic unrelated comparison");
+      await client.query("UPDATE atlas_tradition_revision SET disagreements=$1::jsonb",[JSON.stringify([erasedLine,unaffectedLine])]);
+      const state=async()=>(await client.query("SELECT inspect_atlas_traditions() AS state")).rows[0].state;
+      const before=await state();
+      const label=(value:typeof before,num:string)=>value.sets.find((item:{item:string})=>item.item===num);
+      // Retraction of the underlying source does not erase the reviewed text.
+      await client.query(`INSERT INTO atlas_source_checks(check_id,source_family_id,provider,title,published_year,retraction_status,notices,
+        owner_confirmed,envelope_sha256,checked_at,run_id)
+        SELECT $1,source_family_id,provider,title,published_year,'retracted',notices,true,$2,checked_at+interval '1 day',run_id
+        FROM atlas_source_checks WHERE title=$3 ORDER BY checked_at DESC LIMIT 1`,
+        [randomUUID(),sha256("synthetic retraction"),"Invented trial of "+subject(3)]);
+      expect(await state()).toEqual(before);
+      const decidedWith={askrigorVersion:"0.1.0",build:"unknown",protocols:[{name:"HRP",version:"20.6.30",sha256:sha256("synthetic-hrp")}]};
+      const withdrawal=prepareAtlasFindingIntent({schema:"askrigor.atlas-finding-intent.v1",kind:"withdraw",publicNumber:atlasNumber(2),
+        version:1,note:"Synthetic withdrawal.",decidedWith});
+      await writer.contributeAtlasFinding({intentId:randomUUID(),intentKind:"withdraw",publicNumber:atlasNumber(2),
+        payload:withdrawal.payload,payloadSha256:withdrawal.payloadSha256,createdAt:time});
+      expect(await state()).toEqual(before);
+      const erasure=prepareAtlasFindingIntent({schema:"askrigor.atlas-finding-intent.v1",kind:"erase",publicNumber:atlasNumber(2),
+        version:2,scope:"all_versions",reasonCode:"could_identify_a_person",decidedWith});
+      await writer.contributeAtlasFinding({intentId:randomUUID(),intentKind:"erase",publicNumber:atlasNumber(2),
+        payload:erasure.payload,payloadSha256:erasure.payloadSha256,createdAt:time});
+      const after=await state();
+      expect(label(after,number(2))).toBeUndefined();
+      expect(label(after,number(3))).toEqual(label(before,number(3)));
+      expect(label(after,number(6))).toEqual(label(before,number(6)));
+      expect(after.disagreements).toEqual([unaffectedLine]);
+      expect(after.revision).toBe(before.revision+1);
+
+      // The publication-only erasure uses the same transaction, including rollback.
+      await client.query("BEGIN");
+      try {
+        await client.query("SELECT * FROM erase_atlas_publication_texts($1,$2)",[atlasNumber(6),time]);
+        const inside=await state();
+        expect(label(inside,number(6))).toBeUndefined();
+        expect(inside.disagreements).toEqual([]);
+        expect(label(inside,number(7))).toEqual(label(before,number(7)));
+      } finally { await client.query("ROLLBACK"); }
+      expect(await state()).toEqual(after);
     } finally {
       for (let i = 0; i < count; i++) delete texts[number(i)];
       await Promise.all([client.end(), writer.close(), source.close(), (repository as unknown as { pool: pg.Pool }).pool.end()]);

@@ -143,7 +143,7 @@ export function communityState(
     : { state: "none", refused: false, needsConfirmation: false };
 }
 
-export type AtlasTextReason = PrivacyScreenReasonCode | "card_reference";
+export type AtlasTextReason = PrivacyScreenReasonCode | "date_of_birth" | "card_reference";
 
 export interface AtlasTextProblem {
   field: string;

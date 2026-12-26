@@ -1,3 +1,4 @@
+import { GROUPS, hasPersonalBirthDate } from "./birth-date.js";
 import { FINDINGS_PRIVACY_PROBLEMS, holdsYouTubeReference, screenFindingsText } from "./card.js";
 import { withoutResearchIdentifierDigits, withoutResearchIdentifiers } from "./research-identifiers.js";
 import type { PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
@@ -112,30 +113,6 @@ const LOOK_ALIKE: Readonly<Record<string, string>> = {
 const lookAlikeFree = (text: string) =>
   text.replace(/[\u0131\u0251\u0261\u026a\u0370-\u03ff\u0400-\u04ff\u0500-\u052f]/gu, (letter) => LOOK_ALIKE[letter] ?? letter);
 
-// Who the person is: a date of birth, where someone lives, a first name about a particular person.
-const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|" +
-  "nov(?:ember)?|dec(?:ember)?|janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|" +
-  "décembre|decembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|" +
-  "januar|februar|märz|maerz|juni|juli|oktober|dezember|janeiro|fevereiro|março|marco|maio|junho|julho|setembro|outubro|" +
-  "novembro|dezembro|gennaio|febbraio|aprile|maggio|giugno|luglio|settembre|ottobre|dicembre)";
-// Letters and digits are a word's; \b reads only ASCII ones, so "né" needs these.
-const START = "(?<![\\p{L}\\p{N}])";
-const END = "(?![\\p{L}\\p{N}])";
-const BORN = `${START}(?:born|née?|nacid[oa]|naci[óo]|geboren|nascid[oa]|nasceu|nat[oa])${END}`;
-// A date of birth: born on a day of a month of a year, in any of the six languages; a year alone ("children born in
-// 2004") and a group's dates ("women born on 1 May 1950 or later") are a study's, not a person's.
-const BORN_ON: readonly RegExp[] = [
-  new RegExp(`${BORN}[^.;\\n]{0,24}?${START}\\d{1,2}(?:st|nd|rd|th|er|º|°)?\\.?\\s*(?:de\\s+)?${MONTH}\\.?,?\\s*(?:de\\s+)?\\d{4}`, "giu"),
-  new RegExp(`${BORN}[^.;\\n]{0,24}?${START}${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}`, "giu"),
-  new RegExp(`${BORN}[^.;\\n]{0,24}?${START}\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}${END}`, "giu"),
-];
-// A date of birth given as a value ("Date of birth: 1984-04-12", "DOB 12/04/1984"): the field's name alone ("date of
-// birth was recorded as a covariate") is a study's (Codex's final check).
-const DATE_VALUE = `(?:\\d{4}[/.-]\\d{1,2}[/.-]\\d{1,2}|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|` +
-  `\\d{1,2}(?:st|nd|rd|th|er|º|°)?\\.?\\s*(?:de\\s+)?${MONTH}\\.?,?\\s*(?:de\\s+)?\\d{4}|` +
-  `${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4})`;
-const BIRTH_DATE = new RegExp(`${START}(?:date of birth|birth ?date|d\\.?o\\.?b\\.?|date de naissance|` +
-  `fecha de nacimiento|geburtsdatum|data de nascimento|data di nascita)${END}[^.;\\n]{0,16}?${START}${DATE_VALUE}`, "iu");
 // Someone living somewhere named: "lives in Paris", "habite à Nantes"; "people living in rural areas" passes.
 const RESIDES = new RegExp("(?<![\\p{L}\\p{N}])(?:" + ["lives", "resides", "grew up", "has lived", "is living", "was living",
   "habite", "réside", "reside", "vit", "vive", "wohnt", "lebt", "mora", "abita"]
@@ -194,12 +171,7 @@ function authorAt(words: readonly Word[], index: number): boolean {
 }
 
 function identityRule(text: string): "date_of_birth" | "location_detail" | "personal_name" | undefined {
-  if (BIRTH_DATE.test(text)) return "date_of_birth";
-  for (const pattern of BORN_ON) {
-    for (const match of text.matchAll(pattern)) {
-      if (!GROUPS.test(text.slice(Math.max(0, match.index! - 40), match.index!))) return "date_of_birth";
-    }
-  }
+  if (hasPersonalBirthDate(text)) return "date_of_birth";
   if (RESIDES.test(text)) return "location_detail";
   // A text in capitals is read with each word capitalized, as names are written (Codex's final check: "ALICE SMITH
   // TAKES ASPIRIN DAILY"); in a text that is not, a first name in capitals counts before a surname in capitals.
@@ -330,8 +302,6 @@ const PERSONAL_PLURAL: ReadonlySet<string> = new Set([
   "children", "kids", "parents", "brothers", "sisters", "siblings", "sons", "daughters", "grandchildren", "enfants",
   "filles", "hijos", "hijas", "padres", "kinder", "eltern", "filhos", "filhas", "pais", "figli", "genitori",
 ]);
-// Groups of people a study reports on: with one of them in the text, "their partner" is each one's.
-const GROUPS = /\b(?:patients|participants|people|persons|subjects|individuals|adults|adolescents|children|infants|women|men|mothers|fathers|parents|couples|families|users|respondents|caregivers|carers|volunteers|residents|workers|students|athletes|smokers|survivors|cases|controls|those|they|personnes|sujets|adultes|enfants|femmes|hommes|mères|pères|familles|utilisateurs|pacientes|participantes|personas|sujetos|adultos|niños|mujeres|hombres|madres|familias|usuarios|patienten|teilnehmer|teilnehmerinnen|personen|erwachsene|kinder|frauen|männer|mütter|väter|familien|pessoas|crianças|mulheres|homens|mães|famílias|pazienti|partecipanti|persone|adulti|bambini|donne|uomini|madri|padri|famiglie)\b/iu;
 const DISTRIBUTIVE = /^(?:each|every|any|chaque|cada|jede[rsmn]?|ogni|qualquer)$/u;
 // "Each woman and her partner": a possessive that speaks of every member of a group, after each or every and one of
 // these within the six words before it.
