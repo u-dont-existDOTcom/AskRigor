@@ -474,11 +474,26 @@ export function createOpenFullTextExecutor(
       }
       const repositoryStudyAudit = parsed.doi === undefined || data.document_index.pdf_body_review === true ? undefined
         : await repositoryStudyAuditFor(data.document_index, parsed.doi);
-      const accessBoundary = data.document_index.pdf_body_review === true
-        ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " +
+      const bodyBoundary = data.document_index.pdf_body_review === true
+        ? (data.document_index.source.format === "pdf_text" ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " :
+          "The verified client-supplied text uses an unconventional section layout. Read the text in order, then locate the authors’ ") +
           "own methods, findings, and interpretation in the Article body blocks. Cite those blocks for supported claims. " +
           "Report missing details in the audit and distinguish cited earlier work from this paper’s findings."
         : data.access_boundary;
+      const version = data.document_index.source.version;
+      // These are the exact version labels produced by the three paper-recovery paths.
+      const journalWorkingCopy = version?.startsWith("Working paper ") === true;
+      const namedVersion = version !== undefined && (version.startsWith("SSRN working paper (") ||
+        version.startsWith("NBER working paper (") || version.startsWith("Original print (") || journalWorkingCopy);
+      const versionBoundary = namedVersion
+        ? "Version of the admitted copy: " + version + ". " +
+          (data.document_index.source.provider === "client_supplied"
+            ? "This is text supplied by the AI from its public search; AskRigor did not fetch this copy. "
+            : "") +
+          (journalWorkingCopy ? "Numbers can differ from the published article. " : "") +
+          "Keep the audit tied to this version; do not describe it as a different edition."
+        : undefined;
+      const accessBoundary = [bodyBoundary, versionBoundary].filter((note) => note !== undefined).join(" ") || undefined;
       const extraMetadataCharacters = serializedSize({
         source: data.document_index.source,
         discovery_attempts: data.discovery_attempts,

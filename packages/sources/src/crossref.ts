@@ -16,6 +16,8 @@ import { z } from "zod";
 import { fetchJson, type UpstreamFetchOptions } from "./http.js";
 import { ssrnRecordFromDoi, ssrnRecordFromUrl, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { doiUrl, normalizeDoiIdentifier } from "./doi.js";
+import type { PrintArticleLookup, PrintArticleRecord } from "./print-article.js";
+import { nberRecordFromDoi, nberRecordFromUrl, type NberLookup } from "./nber-working-paper.js";
 
 const WORKS_URL = "https://api.crossref.org/works";
 const CITATION_ROWS = 5;
@@ -236,6 +238,7 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
     const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
     const title = work.title?.find((value) => value.trim().length > 0)?.trim();
     const authors = work.author?.map(({ family }) => family?.trim() ?? "") ?? [];
+    const givenNames = work.author?.map((author) => z.string().safeParse(author.given).data);
     const posted = datePartsSchema.safeParse(work.posted);
     const parts = [posted.data, work["published-online"], work.issued]
       .map((value) => value?.["date-parts"][0] ?? []).find((value) => value.length === 3);
@@ -250,10 +253,69 @@ export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPa
         !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
       return { limitation: "Crossref did not confirm a title, author list and full version date for this SSRN record." };
     }
-    return { paper: { doi, record, title, authors, date } };
+    const abstract = z.string().safeParse(work.abstract).data;
+    return { paper: { doi, record, title, authors, date,
+      ...(givenNames === undefined ? {} : { givenNames }), ...(abstract === undefined ? {} : { abstract }) } };
   } catch {
     return { limitation: "Crossref did not confirm the exact SSRN working-paper record. Try the DOI's repository page to verify the version." };
   }
+}
+
+/** Only a numbered working paper reaching the partial-body path needs this request. */
+export function nberWorkingPaperLookup(doi: string): NberLookup | undefined {
+  const record = nberRecordFromDoi(doi);
+  if (record === undefined) return undefined;
+  let pending: ReturnType<NberLookup> | undefined;
+  return () => pending ??= (async () => {
+    try {
+      const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+      const title = work.title?.[0]?.trim();
+      const author = work.author?.[0];
+      const parts = [datePartsSchema.safeParse(work.posted).data, work["published-online"], work.issued]
+        .map((entry) => entry?.["date-parts"][0] ?? []).find((entry) => entry.length === 2 || entry.length === 3);
+      const date = parts?.map((value, i) => String(value).padStart(i === 0 ? 4 : 2, "0")).join("-") ?? "";
+      const parsed = new Date(date + (date.length === 7 ? "-01" : "") + "T00:00:00Z");
+      const registeredUrl = landingUrlFromResource(work.resource) ?? z.string().safeParse(work.URL).data;
+      if (!title || !author?.family || registeredUrl === undefined || nberRecordFromUrl(registeredUrl) !== record ||
+          !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, date.length) !== date) {
+        return { limitation: "Crossref did not confirm the exact NBER record, title, first author and version date." };
+      }
+      const given = z.string().safeParse(author.given).data;
+      return { paper: { doi, record, title, author: { family: author.family, ...(given === undefined ? {} : { given }) }, date, registeredUrl } };
+    } catch {
+      return { limitation: "Crossref did not confirm the exact NBER DOI record." };
+    }
+  })();
+}
+
+/** Only called on a failed candidate with a structurally recognizable print header. */
+export function printArticleLookup(doi: string): PrintArticleLookup {
+  let lookup: ReturnType<PrintArticleLookup> | undefined;
+  return () => lookup ??= (async () => {
+    try {
+      const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+      const title = work.title?.[0]?.trim();
+      const author = work.author?.[0];
+      const journal = z.array(z.string()).safeParse(work["container-title"]).data?.[0]?.trim();
+      const volume = z.string().safeParse(work.volume).data?.trim();
+      const pages = /^(\d+)\s*[-–—]\s*(\d+)$/u.exec(z.string().safeParse(work.page).data ?? "");
+      const printYear = work["published-print"]?.["date-parts"][0]?.[0];
+      const onlineYear = work["published-online"]?.["date-parts"][0]?.[0];
+      if (work.type !== "journal-article" || !title || !author?.family?.trim() || !journal || !volume || pages === null || onlineYear === undefined) {
+        return { limitation: "Crossref did not confirm the required journal, authorship, title, volume, pages and online publication year." };
+      }
+      const given = z.string().safeParse(author.given).data;
+      const issue = z.string().safeParse(work.issue).data;
+      const issns = z.array(z.string()).safeParse(work.ISSN).data?.map((issn) => issn.toUpperCase());
+      const article: PrintArticleRecord = { doi, title, author: { family: author.family, ...(given === undefined ? {} : { given }) },
+        journal, volume, first: pages[1]!, last: pages[2]!, onlineYear: String(onlineYear),
+        ...(issue === undefined ? {} : { issue }), ...(issns === undefined ? {} : { issns }),
+        ...(printYear === undefined ? {} : { printYear: String(printYear) }) };
+      return { article };
+    } catch {
+      return { limitation: "Crossref did not confirm the exact requested DOI record; a failed registry request is not evidence of a wrong paper." };
+    }
+  })();
 }
 
 type CrossrefRequestOptions = Pick<UpstreamFetchOptions, "timeoutMs" | "maxRetries">;
