@@ -3469,11 +3469,11 @@
     {
       "id": "50.1.8",
       "old": "Research-access database authority is limited to pseudonymous mode records, account answer preferences, entitlement reads, pending-proposal insert/read, pending withdrawal, and, through fixed functions, adding to and expiring the full call log and saving, reading and deleting an account’s research record; the distinct review authority can call only bounded inspect/decide functions and neither can grant entitlements or write canonical evidence.",
-      "new": "Research-access database authority is limited to pseudonymous mode records, account answer preferences, entitlement reads, pending-proposal insert/read, pending withdrawal, and, through fixed functions, adding to and expiring the full call log and saving, reading and deleting an account’s research record; the distinct review authority can call only bounded inspect/decide functions and neither can grant entitlements or write canonical evidence.",
+      "new": "The database role for research access has permissions for pseudonymous account records and settings, sign-in and menu-choice records, the short call record, fault records (which it can add and expire, but only read the time of), reading entitlements, reading and adding contribution proposals, and keeping unlinked follow-up totals; it also uses fixed functions for withdrawing pending proposals, adding to and expiring the full call log, saving, reading and deleting research records, and handling dossiers, Atlas participation and reports, proposed studies, held YouTube findings and news staging, while the separate review role uses fixed functions to review, publish, moderate and remove Atlas material and manage related review records, queues and spending, and neither role can grant entitlements or write the separate canonical evidence tables.",
       "section": "security",
       "paragraph": 3,
       "unit": 1,
-      "changed": false,
+      "changed": true,
       "offset": 1327
     },
     {
