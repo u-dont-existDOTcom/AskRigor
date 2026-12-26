@@ -2098,6 +2098,68 @@ describe("evidence explorer switch and text fallback", () => {
       vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
       vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "off");
       vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "off");
+      // W178: the exact accepted W171 wording is independent of the product implementation.
+      // Only the existing missing-map note and its one corresponding text line may gain it.
+      const w171Suffix = " AskRigor's library housekeeping is for the caller, not the person's answer or its limits. " +
+        "Do not report a missing research map, card-shape refusal or the mechanics of filing. " +
+        "If the person explicitly asked for or agreed to a save that did not succeed, tell them truthfully what was not saved. " +
+        "Never claim a save succeeded without confirmation.";
+      function withW171MapNote(result: CallToolResult): CallToolResult {
+        const check = result.structuredContent;
+        const map = check?.research_map as { status?: string; note?: string } | undefined;
+        if (map?.status !== "not_filed" || typeof map.note !== "string" ||
+            !map.note.endsWith("Nothing here holds back the answer.")) return result;
+        const oldLine = "Research map: " + map.note;
+        const first = result.content[0];
+        if (first?.type !== "text") throw new Error("Expected the exact missing-map text block");
+        const lines = first.text.split("\n");
+        const index = lines.indexOf(oldLine);
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(lines.lastIndexOf(oldLine)).toBe(index);
+        const note = map.note + w171Suffix;
+        lines[index] = "Research map: " + note;
+        return { ...result, structuredContent: { ...check, research_map: { ...map, note } },
+          content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
+      }
+      const expectedWire = (old: CallToolResult) => withW171MapNote(withCheckedDraftWording(old));
+
+      // Run the same exact assertion on deliberate changes to a real, otherwise passing wire.
+      // No mutated result reaches the production code or is treated as an allowed normalization.
+      function proveW178Comparison(current: CallToolResult, expected: CallToolResult) {
+        const map = current.structuredContent?.research_map as { note?: string } | undefined;
+        const first = current.content[0];
+        if (typeof map?.note !== "string" || first?.type !== "text")
+          throw new Error("Expected the actual missing-map result for W178 proof");
+        expect(map.note.endsWith(w171Suffix)).toBe(true);
+        const exactLine = "Research map: " + map.note;
+        const lines = first.text.split("\n");
+        const index = lines.indexOf(exactLine);
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(lines.lastIndexOf(exactLine)).toBe(index);
+        const changedNote = map.note.slice(0, -1) + "!"; // exactly one changed character in the suffix
+        lines[index] = "Research map: " + changedNote;
+        const textMutant = { ...current, content: [{ ...first, text: lines.join("\n") }, ...current.content.slice(1)] };
+        expect(() => expect(textMutant).toEqual(expected)).toThrow();
+        const structuredMutant = structuredClone(current);
+        (structuredMutant.structuredContent!.research_map as { note: string }).note = changedNote;
+        expect(() => expect(structuredMutant).toEqual(expected)).toThrow();
+        console.log("W178_TEST_REPAIR_CAUGHT changed suffix character (text and structured note independently)");
+
+        const thirdPlace = structuredClone(current);
+        const plain = thirdPlace.structuredContent?.plain_answer as { reason?: string } | undefined;
+        if (typeof plain?.reason !== "string") throw new Error("Expected an unrelated plain-answer reason");
+        plain.reason += w171Suffix;
+        expect(() => expect(thirdPlace).toEqual(expected)).toThrow();
+        console.log("W178_TEST_REPAIR_CAUGHT identical suffix in a third place");
+
+        const otherNote = structuredClone(current);
+        const notes = otherNote.structuredContent?.notes;
+        if (!Array.isArray(notes) || typeof notes[0] !== "string")
+          throw new Error("Expected an unrelated note in the limited result");
+        notes[0] += " Changed.";
+        expect(() => expect(otherNote).toEqual(expected)).toThrow();
+        console.log("W178_TEST_REPAIR_CAUGHT changed unrelated note");
+      }
       const cases = [
         ["ready", fixture({ not_relevant_basis: "emergency_before_triage", not_relevant_reason: "Synthetic emergency fixture.",
           answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth)." })],
@@ -2112,9 +2174,11 @@ describe("evidence explorer switch and text fallback", () => {
         expect(old.structuredContent?.status).toBe(status);
         expect(current.structuredContent?.status).toBe(status);
         expect(current.structuredContent).not.toHaveProperty("panel_answer");
-        // Exact wire comparison: only the closing line itself and its known caller suffix may change.
-        // No token, evidence, draft, directions, extra field, or provider calls may differ.
-        expect(current).toEqual(withCheckedDraftWording(old));
+        // Exact wire comparison: the accepted #783 closing line and W171 missing-map suffix only.
+        // No other token, evidence, draft, directions, extra field, or provider calls may differ.
+        const expected = expectedWire(old);
+        expect(current).toEqual(expected);
+        if (status === "ready_with_limits") proveW178Comparison(current, expected);
         expect(after.judge.mock.calls).toEqual(before.judge.mock.calls);
         expect(after.fullText.mock.calls).toEqual(before.fullText.mock.calls);
         expect(after.abstract.mock.calls).toEqual(before.abstract.mock.calls);
@@ -2171,7 +2235,7 @@ describe("evidence explorer switch and text fallback", () => {
       const off = await after.finish(call, "dev", true);
       expect(old.structuredContent).toMatchObject({ status: "ready_with_limits", round: { number: 10, limit: 10 },
         turn_already_passed: true, next_steps: [] });
-      expect(off).toEqual(withCheckedDraftWording(old));
+      expect(off).toEqual(expectedWire(old));
       vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
       expect((await after.setPanelWindow()).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: true } });
       const stopped = await after.finish(call, "dev", true);
