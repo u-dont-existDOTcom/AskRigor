@@ -21,6 +21,7 @@ import { extractYoutubeVideoClaims, extractYoutubeVideoClaimsInputSchema } from 
 import { encodeVideoContinuation } from "../apps/research-mcp/src/gemini-video-continuation.js";
 import { encodeScoutContinuation } from "../apps/research-mcp/src/scout-continuation.js";
 import { createYoutubeAuditIdentifierMembership, encodeYoutubeAuditContinuation } from "../apps/research-mcp/src/youtube-audit-continuation.js";
+import { createYoutubeMcpAuditHandleStore } from "../apps/research-mcp/src/youtube-mcp-audit-handle-store.js";
 import { fullCallLogPayload } from "../apps/research-mcp/src/research-full-call-log.js";
 import { printResearchLogs, errorLogReaderWindow } from "../scripts/read-research-error-log.mts";
 import { withObservedToolResult } from "../apps/research-mcp/src/research-error-log-attempts.js";
@@ -556,5 +557,31 @@ it.each(Object.values(routes))("W146 %s: targeted rows reach the caller but neve
     for (const word of words) expect(saved).toContain(word);
     expect(rows[0]!.result).toEqual({ omitted: "youtube_result" });
     expect(JSON.parse(full[0]!.payload).result).toEqual(rows[0]!.result);
+  } finally { await close(); }
+});
+
+it.each(Object.values(routes))("W151 %s: short and full continuation values receive the same typed fingerprint treatment", async route => {
+  const tool = "audit_youtube_video_community";
+  const long = tokenByTool[tool]!;
+  const short = createYoutubeMcpAuditHandleStore({ now: () => started }).remember(long, started + 3_600_000, { accountKey: fixtureKey })!;
+  expect(short).toMatch(/^ayh1_[A-Za-z0-9_-]{32}$/u);
+  let sending = short;
+  const { args, key, rows, full, call, close } = await openTransport(route, tool, async () => ({
+    content: [{ type: "text", text: sending + " " + planted }],
+    structuredContent: { continuation_token: sending, comments: [{ text: planted }] }
+  }));
+  try {
+    for (const [index, value] of [short, long].entries()) {
+      sending = value;
+      const wire = await call(undefined, { ...args, continuation_token: value });
+      expect(wire.result.structuredContent?.continuation_token).toBe(value);
+      await vi.waitFor(() => { expect(rows).toHaveLength(index + 1); expect(full).toHaveLength(index + 1); });
+      expect(rows[index]!.arguments).toMatchObject({ continuation_token: marker(value, key) });
+      expect(JSON.parse(full[index]!.payload).arguments).toMatchObject({ continuation_token: marker(value, key) });
+      expect(rows[index]!.result).toEqual({ omitted: "youtube_result" });
+      expect(JSON.parse(full[index]!.payload).result).toEqual(rows[index]!.result);
+    }
+    expectSafe([rows, full], short);
+    expectSafe([rows, full], long);
   } finally { await close(); }
 });
