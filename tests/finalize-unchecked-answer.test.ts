@@ -81,7 +81,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
 
     const tampered = check(base({ carried_state: "cs1~AAAA~AAAAAAAAAAAAAAAAAAAAAA" }));
     expect(kindsOf(tampered)).toEqual([]);
-    expect(tampered.notes).toEqual(expect.arrayContaining([expect.stringContaining("carried_state does not verify")]));
+    expect(tampered.carry_forward_note).toContain("The supplied state did not verify.");
   });
 
   it("gives an unchecked line worded by the kinds of step still open, and a check line only after a pass", () => {
