@@ -40,11 +40,16 @@ describe.skipIf(!URL)("research requests PostgreSQL", () => {
         await client.query("INSERT INTO schema_migrations(migration_id,migration_sha256) VALUES($1,$2)",[id,createHash("sha256").update(sql).digest("hex")]);
       }
       const live = await ledger();
+      const existingKey = "a".repeat(64);
+      await client.query(`INSERT INTO research_use_accounts (account_key,status,mode,notice_version,agreement_json,activated_at,created_at,updated_at)
+        VALUES ($1,'ACTIVE','PAID_PRIVATE',NULL,'{}',now(),now(),now())`, [existingKey]);
       expect(live).toEqual(complete.filter(r=>liveIds.includes(r.migration_id)));
       await repo.migrate();
       expect(await ledger()).toEqual(complete);
       expect((await applied()).slice(-3)).toEqual(["0088_atlas_research_requests","0063_research_privacy","0069_conversation_learning"]);
-      console.log("W119 migrations: empty",complete.length,"forward from live",live.length,"to",complete.length,"with original hashes unchanged");
+      expect((await client.query("SELECT status,mode,research_privacy,conversation_learning FROM research_use_accounts WHERE account_key=$1",[existingKey])).rows[0])
+        .toEqual({status:"ACTIVE",mode:"PAID_PRIVATE",research_privacy:"minimal",conversation_learning:null});
+      console.log("W124 migrations: empty",complete.length,"forward from live",live.length,"to",complete.length,"with original hashes unchanged");
       await client.query("GRANT USAGE ON SCHEMA living_evidence TO askrigor_reader,askrigor_research_access,askrigor_research_review; GRANT SELECT ON ALL TABLES IN SCHEMA living_evidence TO askrigor_reader");
       await repo.migrate();
       for (const table of tables) for (const role of ["askrigor_reader","askrigor_research_access","askrigor_research_review"]) {

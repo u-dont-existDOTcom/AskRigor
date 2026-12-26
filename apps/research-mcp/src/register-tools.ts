@@ -3292,8 +3292,10 @@ function defineResearchOperations(
       // switch: conversation-learning
       const connectorCall = options.followUpSignals !== undefined && devResearcher && options.mcpSurface !== "/mcp/gemini" &&
         (extra as ResearchOperationExtra | undefined)?.surface !== "action";
-      const { ordinary: rawInput, declaration: followUp } = connectorCall
+      const followUpSplit = options.mcpSurface !== "/mcp/gemini" && !isActionCall(extra)
         ? splitFollowUp(supplied) : { ordinary: supplied, declaration: undefined };
+      const rawInput = followUpSplit.ordinary;
+      const followUp = connectorCall ? followUpSplit.declaration : undefined;
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the

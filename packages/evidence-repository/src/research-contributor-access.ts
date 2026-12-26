@@ -1231,7 +1231,7 @@ implements ResearchContributorAccessStore {
 
   async setResearchPrivacy(accountKey: string, level: ResearchPrivacy, expected?: ResearchPrivacy): Promise<boolean> {
     if (!isResearchPrivacy(level) || this.accounts.get(accountKey)?.status !== "ACTIVE") return false;
-    if (expected !== undefined && await this.storedResearchPrivacy(accountKey) !== expected) return false;
+    if (expected !== undefined && (this.researchPrivacy.get(accountKey) ?? "minimal") !== expected) return false;
     this.researchPrivacy.set(accountKey, level);
     return true;
   }

@@ -1,0 +1,7 @@
+# W124 — privacy level and conversation learning (F17)
+
+- Base: accepted #841 plus exact accepted #838, merged first. Keep #745 and #748 unchanged.
+- Port the account privacy setting and private passage preview only to the current account page. Minimal by default; other choices remain independent. Do not revive the old, blocked source-first continuation or paid planner.
+- Port optional follow-up learning and sign-in/account controls, unticked; only active dev free contributors on full ChatGPT/Claude checks. Use #838 input scrub; remove learning acknowledgments from account histories. Follow-up declaration never adds a blocking check. Add only receipt distinctions from #762.
+- Two separate off-by-default dev switches; learning requires both. Apply 0063 and 0069 after 0088, without modifying the original 63 migrations. Hosted verification only, synthetic fixtures, no provider or release. Test empty and reconstructed live schema, existing account defaults, actual row-lock ordering, stale tabs, mode/revocation, off/malformed follow-up, limited language screen and unchanged frozen tool lists.
+- Owner review: confirm defaults for existing/new accounts; separate Learn Mode remains as in #841. Source glossary/continuation absent; no automatic sharing. Word ledger in notes W124-files/WORDS.md. Do not activate before #838 is live and rollback and public-site switch configuration are checked. A value comparison rejects conflicting stale tabs, not an ABA cycle where the saved value returns to the identical value: this limitation is not concealed.

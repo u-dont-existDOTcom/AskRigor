@@ -1756,7 +1756,7 @@ ${view.conversationLearning === undefined ? "" : html`<section aria-labelledby="
 </form></section>`}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
-<h2 id="keep-failed-searches">Failed searches</h2>
+<h2 id="keep-failed-searches">${view.researchPrivacy ? "Failed searches" : "Research privacy"}</h2>
 <p>Allow AskRigor to keep search words from failed calls for up to 30 days to diagnose faults. Search words can include health details.</p>
 <label for="keep-failed-searches-choice">Keep my failed searches</label>
 <select name="keep" id="keep-failed-searches-choice">
@@ -1769,7 +1769,7 @@ ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
 <p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
-${view.learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this log.</p>` : ""}
+${view.learningNotice ? html`<p>If you let AskRigor learn from what you say later in a chat, those words are left out of this log. This covers the separate follow-up contribution, not ordinary questions or answers sent to other tool fields.</p>` : ""}
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
 ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`

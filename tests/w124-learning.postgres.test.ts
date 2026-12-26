@@ -32,14 +32,16 @@ describe.skipIf(!url)("W124 learning PostgreSQL", () => {
         try {
           await client.query(sql,[key]);
           let done=false;
+          let observed=false;
           const work=store.record(key,signal).finally(()=>{done=true});
           // Observe the writer waiting on the actual account lock, not just a fixed sleep.
           for(let i=0;i<100&&!done;i++){
             const r=await client.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND query LIKE '%WITH eligible AS%' AND wait_event_type='Lock'");
-            if(r.rows[0].n>0)break;
+            if(r.rows[0].n>0){observed=true;break;}
             await new Promise(resolve=>setTimeout(resolve,20));
           }
           expect(done).toBe(false);
+          expect(observed).toBe(true);
           await client.query("COMMIT");
           return await work;
         } catch(e){await client.query("ROLLBACK");throw e;}

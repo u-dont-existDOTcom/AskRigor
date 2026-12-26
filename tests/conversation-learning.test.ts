@@ -16,7 +16,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp") {
+async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp", learningConfigured = true) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-replay-test-signature-0123456789");
   const service = new ResearchContributorAccessService({
     store: new InMemoryResearchContributorAccessStore(),
@@ -32,7 +32,7 @@ async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp")
   const options = {
     researchContributorAccessService: service, researchAccessRequired: true, findingsLibrary: false, mcpSurface: surface,
     geminiFinalCheckEnabled: surface === "/mcp/gemini",
-    followUpSignals: { record }, lessonSubmission: lesson,
+    followUpSignals: learningConfigured ? { record } : undefined, lessonSubmission: lesson,
     secondReader: { enabled: false, readAnswer: async () => ({ status: "skipped", reason: "fixture" }) },
     meaningJudge: { enabled: false, judge: async () => { throw Error("no inference"); } },
   } satisfies Parameters<typeof registerTools>[1];
@@ -55,6 +55,16 @@ async function session(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini" = "/mcp")
 }
 
 describe("Learning from follow-ups", () => {
+  it("ignores a stale contribution when the server switch is off, without rejecting the ordinary check", async () => {
+    const { service, key, record, inspect, finalize } = await session("/mcp", false);
+    await service.setConversationLearning(key, true);
+    expect((await inspect()).structuredContent).not.toHaveProperty("conversation_learning");
+    const ordinary = await finalize(undefined, { later_inputs: {} });
+    const stale = await finalize(SIGNAL, { later_inputs: { follow_up: SIGNAL } });
+    expect(stale.structuredContent?.status).toEqual(ordinary.structuredContent?.status);
+    expect(stale.isError).not.toBe(true);
+    expect(record).not.toHaveBeenCalled();
+  });
   it.each(["/mcp", "/mcp/claude"] as const)("rechecks the account on %s and saves only a fixed signal", async surface => {
     const { service, key, record, lesson, inspect, finalize } = await session(surface);
     expect((await inspect()).structuredContent).toMatchObject({ conversation_learning: false });
