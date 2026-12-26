@@ -320,7 +320,7 @@ describe("production living-evidence deployment", () => {
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
     // (Atlas news, stage 1), plus 0060’s lookup by digest and position and 0079’s four declaration/override functions, plus the reader-holds-copy, 0080 tag-correction and 0081 report/row grants, and 0083’s three claim-source functions.
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(90);
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(92);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -776,6 +776,13 @@ describe("production living-evidence deployment", () => {
     expect(tags).toContain("REVOKE ALL ON TABLE atlas_topic_tag_overrides FROM askrigor_reader;");
     expect(tags).toContain("GRANT SELECT ON atlas_topic_tags_visible TO askrigor_reader;");
     expect(provision).not.toContain("erase_atlas_tag_override");
+    const traditions = await read("packages/evidence-repository/migrations/0089_atlas_traditions.sql");
+    for (const name of ["inspect_atlas_traditions", "set_atlas_traditions"]) {
+      expect(traditions).toContain("REVOKE ALL ON FUNCTION " + name + "(");
+      expect(signature(provision,"GRANT EXECUTE ON FUNCTION living_evidence." + name + "("))
+        .toBe(signature(traditions,"REVOKE ALL ON FUNCTION " + name + "("));
+      expect(access).not.toContain(name);
+    }
     const readerPlaces = await read("packages/evidence-repository/migrations/0081_atlas_report_glance_reader_places.sql");
     for (const name of ATLAS_REPORT_GLANCE_READER_FUNCTIONS) {
       expect(readerPlaces).toContain(`REVOKE ALL ON FUNCTION ${name}(`);

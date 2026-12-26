@@ -65,6 +65,8 @@ export class InMemoryAtlasTraditionStore implements AtlasTraditionStore {
     checked(input);
     if (this.state.revision !== input.revision) return false;
     const change = input.change;
+    if (change !== undefined && this.state.sets.some(row=>row.item===change.item && row.atlasNumber!==change.atlasNumber))
+      throw new AtlasTraditionError();
     const sets = change === undefined ? this.state.sets :
       [...this.state.sets.filter(row => row.atlasNumber !== change.atlasNumber),
         ...(change.labels.length === 0 ? [] : [change])];

@@ -1122,10 +1122,8 @@ export function quickAnswerMisses(finding: ShownFinding): boolean {
 }
 function quickAnswerWords(finding: ShownFinding): string {
   if (finding.kept) return "";
-  if (finding.challenge !== null) {
-    return finding.challenge.verdict === "pass" ? `${QUICK_ANSWER_MISSES_IT} ` : `${SHOWN_AS_A_CHALLENGE} `;
-  }
-  return finding.shownBy === "quick_answer_test" && finding.shownTestVerdict === "pass" ? `${QUICK_ANSWER_MISSES_IT} ` : "";
+  if (quickAnswerMisses(finding)) return `${QUICK_ANSWER_MISSES_IT} `;
+  return finding.challenge !== null ? `${SHOWN_AS_A_CHALLENGE} ` : "";
 }
 
 /** The usual view a finding challenges, with its source's link, as a sentence. */

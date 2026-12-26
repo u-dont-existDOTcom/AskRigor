@@ -63,7 +63,10 @@ BEGIN
     END LOOP;
     IF jsonb_array_length(change -> 'labels') = 0 THEN
       -- Clearing a stale or hidden set is always possible, using its exact stored identity.
-      DELETE FROM atlas_tradition_sets WHERE atlas_number = expected_f AND publication_number = expected_p;
+      DELETE FROM atlas_tradition_sets WHERE atlas_number = expected_f AND publication_number = expected_p
+        AND label_set ->> 'binding' = change ->> 'binding'
+        AND label_set -> 'version' = change -> 'version'
+        AND label_set ->> 'publicationChangedAt' = change ->> 'publicationChangedAt';
       IF NOT FOUND THEN RAISE EXCEPTION 'ATLAS_TRADITION_INPUT_INVALID'; END IF;
     ELSE
       -- The public TS reader has already checked the full public/person/reader-summary projection.

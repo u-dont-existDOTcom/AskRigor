@@ -82,6 +82,8 @@ export class AtlasTraditionReview {
         } else {
           if (candidate === undefined || candidate.identity.binding !== binding)
             return invalid("This publication has no matching current public reader summary. Nothing was saved; list and check it again.");
+          if (prior !== undefined && prior.atlasNumber !== candidate.identity.atlasNumber)
+            return invalid("This publication has moved to another canonical finding. Clear the listed old label set with its binding before labelling the new finding.");
           change = {...candidate.identity,labels};
         }
         sets = [...sets.filter(set=>set.atlasNumber !== change!.atlasNumber), ...(change.labels.length ? [change] : [])];

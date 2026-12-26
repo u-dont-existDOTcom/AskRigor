@@ -1922,7 +1922,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       // After the ordinary request admission. Only label-bearing publications are read;
       // a failed optional catalogue never prevents an ordinary Atlas page from loading.
       const traditionContext = atlasTraditionsContext.getStore();
-      if (traditionContext !== undefined && source !== undefined && method !== "POST" && route.kind!=="sitemap") {
+      if (traditionContext !== undefined && source !== undefined && method !== "POST" && route.kind!=="sitemap" && route.kind!=="finding") {
         traditionContext.catalog = await loadTraditionCatalog(source).catch(()=>undefined);
       }
       if (route.kind === "search") {

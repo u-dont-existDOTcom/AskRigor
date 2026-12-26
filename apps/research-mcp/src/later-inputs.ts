@@ -875,6 +875,11 @@ export function withLaterInputs(
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }
+      if (tool === "review_research_contribution") {
+        for (const field of ["traditionPreview", "traditionEdit"]) {
+          if (Object.hasOwn(raw, field)) return inputError([field + ": give this input only in later_inputs."]);
+        }
+      }
       // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.
       if (tool === "validate_review_method_audit" && Object.hasOwn(raw, "review_decision_map")) {
         return inputError(["review_decision_map: give it only in later_inputs.review_decision_map."]);

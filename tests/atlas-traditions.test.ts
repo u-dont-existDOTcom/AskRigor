@@ -1,10 +1,14 @@
+import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, InMemoryAtlasTraditionStore,
+import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, InMemoryAtlasTraditionStore, InMemoryAtlasReviewStore, InMemoryAtlasCanonicalStore,
   type AtlasPageFinding, type AtlasPagePublication, type AtlasPageSource, type AtlasPersonReading } from "@askrigor/evidence-repository";
 import { shownFindings } from "../apps/research-mcp/src/atlas/page-data.js";
 import { ATLAS_READER_TEXTS, readerEvidenceDigest, readerFindingDigest, type AtlasReaderText } from "../apps/research-mcp/src/atlas/reader-texts.js";
@@ -142,6 +146,17 @@ it("W121: four actual routes, a dual label, recorded quick-answer mark, thin-sec
     expect(f.readsOfLabels()).toBe(before);
   }
 });
+it("W121: when every section is thin the index and every section answer not found, without a tab",async()=>{
+  const f=await fixture([2,2,2,2]);
+  await withServer(f.source,true,true,async get=>{
+    expect((await get(traditionsPath())).status).toBe(404);
+    for (const section of ATLAS_TRADITIONS) expect((await get(traditionsPath(section.key))).status).toBe(404);
+    const detail=await get(findingPath(number(0)));
+    expect(detail.status).toBe(200);
+    expect(detail.body).not.toContain(traditionsPath());
+    expect(detail.body).not.toContain(line(0));
+  });
+});
 it("W121: stale revision, withdrawn, merged/reassigned, edited, retracted and held labels cannot appear",async()=>{
   const f=await fixture();
   const state=await f.store.inspect();
@@ -194,6 +209,30 @@ it("W121: named-person reading and unread finding use the existing gate, not a t
   const preview=await f.review.run({action:"list_traditions",traditionPreview:number(0)});
   expect(preview).toMatchObject({ok:true,traditions:{preview:{item:number(0),eligible:false}}});
   expect(JSON.stringify(preview)).not.toContain(named);
+});
+
+it("W121: the registered review actions require the primary reviewer and return the preview and binding",async()=>{
+  const f=await fixture([0,0,0,0]);
+  const review=new AtlasReview({store:new InMemoryAtlasReviewStore(),reader:new InMemoryAtlasCanonicalStore(),
+    inbox:{} as never,version:"test",build:"synthetic",protocols:async()=>[],traditions:{store:f.store,source:f.source}} as never);
+  let registered!: (input:Record<string,unknown>,extra?:unknown)=>Promise<CallToolResult>;
+  registerTools({registerTool(name:string,_config:unknown,execute:typeof registered){
+    if(name==="review_research_contribution")registered=execute;
+  }} as unknown as McpServer,{atlasReviewEnabled:true,atlasReview:review,allowedReviewerSubjects:new Set(["synthetic-primary"]),
+    additionalFindingsReviewerSubjects:new Set(["synthetic-delegated"]),findingsLibrary:false,mcpSurface:"/mcp/claude"});
+  const auth=(subject:string)=>({authInfo:{token:"synthetic",clientId:"synthetic",scopes:["cases:review"],
+    expiresAt:Math.floor(Date.now()/1000)+600,extra:{subject}}});
+  const list={action:"list_traditions",later_inputs:{traditionPreview:number(0)}};
+  const preview=await registered(list,auth("synthetic-primary"));
+  expect(preview.structuredContent).toMatchObject({ok:true,traditions:{revision:0,preview:{item:number(0),eligible:true}}});
+  const result=preview.structuredContent as {traditions:{preview:{binding:string},revision:number}};
+  const edit={action:"label_traditions",later_inputs:{traditionEdit:{revision:result.traditions.revision,reviewedPublicText:true,
+    change:{item:number(0),binding:result.traditions.preview.binding,labels:[label(0)]}}}};
+  for(const request of [list,edit]){
+    expect((await registered(request,auth("synthetic-delegated"))).structuredContent).toMatchObject({ok:false,error:{code:"owner_reviewer_required"}});
+  }
+  expect((await registered(edit,auth("synthetic-primary"))).structuredContent).toMatchObject({ok:true,outcome:"traditions_labeled"});
+  expect((await f.store.inspect()).sets).toHaveLength(1);
 });
 it.skipIf(process.env.GITHUB_ACTIONS!=="true")("W121: four genuine reader pages fit a 375px viewport; capture hosted pictures",async()=>{
   const f=await fixture();
