@@ -114,6 +114,8 @@ it("W111 ordinary control, no study, book or coverage declaration", async () => 
   const r = await final("passing", input);
   expect(out(r).status).toMatch(/^ready/);
   if (PRINT) print("ordinary", "person-answer", input.answer_draft);
+  // The paired #830 result was 12,698 UTF-8 bytes. The joined result must not grow.
+  if (!BASE) expect(bytes(r)).toBeLessThanOrEqual(12698);
 }, 30_000);
 
 it("W111 real study question, with only synthetic upstream data", async () => {
@@ -159,7 +161,7 @@ it("W111 book passage across two turns", async () => {
     topic: { key: "invented-reading-rooms", label: "Invented reading rooms" },
     public_value: { scope: "public", who_else: "Readers of the book", what_it_changes: "Recognizing the opening date." },
     findings: [{ claim: PASSAGE, answer_quote: PASSAGE, certainty: "low", applies_to: "Readers of the register.",
-      kind: "correction", direction: "descriptive", subject: "reading room", subject_type: "other",
+      kind: "correction", direction: "descriptive", subject: "reading room", subject_type: "practice",
       sources: [], tags: [], why_not_usual: "The book is rarely cited.", what_would_change_it: "An earlier edition.",
       ...(BASE ? {} : { record_citations: [{ kind: "book", identifier: "Cedar Reading Rooms", edition_or_version: "Second edition",
         locator: "Chapter three", passage: PASSAGE, claim: PASSAGE, url: BOOK, read_receipt: receipt }] }) }],
@@ -169,7 +171,10 @@ it("W111 book passage across two turns", async () => {
   const first = await final("one-final", input);
   expect(out(first).status).toMatch(/^ready/);
   expect(out(first).carry_forward).toBeDefined();
-  if (!BASE) expect(words(first)).toContain("record_citations");
+  if (!BASE) {
+    expect(words(first)).toContain("record_citations");
+    expect(out(first).findings_card?.status).toBe("checked");
+  }
   print("book", "one-person-answer", input.answer_draft);
   const q2 = "And was that the western room, not the eastern room?";
   const secondStart = await start("two", q2, PASSAGE, [task("Confirm which room the sentence names")]);
@@ -177,8 +182,10 @@ it("W111 book passage across two turns", async () => {
     primary_outcome: "Western room opening", user_observations: [observation], carried_state: out(first).carry_forward };
   const continued = await final("two-final", second);
   expect(out(continued).status).toMatch(/^ready/);
-  expect(out(continued).carry_forward_note).toContain("valid AskRigor signature");
-  if (!BASE) expect(out(continued).carry_forward_note).toContain("never from another");
+  if (!BASE) {
+    expect(out(continued).carry_forward_note).toContain("valid AskRigor signature");
+    expect(out(continued).carry_forward_note).toContain("never from another");
+  } else expect(out(continued).carry_forward_note).toBeUndefined();
   print("book", "two-person-answer", second.answer_draft);
 }, 30_000);
 
@@ -190,13 +197,16 @@ it("W111 two planned searches, only one ran", async () => {
     exposure: "visiting", route: "in person", duration: "one visit", outcome: "opening hours" });
   const { plain, menu } = await start("one", q, claim, ["r/readingrooms", "r/libraryrooms"].map(target =>
     ({ ...task("Search " + target), ...(BASE ? {} : { coverage: community(target) }) })));
-  await call("search-one", "search_reddit_threads", { query: QUERY, subreddit: "readingrooms" });
+  const searched = await call("search-one", "search_reddit_threads", { query: QUERY, subreddit: "readingrooms" });
+  const searchReceipt = searched.structuredContent?.research_receipt;
+  expect(typeof searchReceipt).toBe("string");
   expect(search).toHaveBeenCalledTimes(1);
   const input = { ...common(q, claim, plain), community_evidence: "researched",
     principal_communities: [{ name: "r/readingrooms", platform: "reddit" }, { name: "r/libraryrooms", platform: "reddit" }],
-    community_searches: [{ community: "r/readingrooms", platform: "reddit", queries: [QUERY], threads_read: [], no_relevant_reports: true }],
+    receipts: [plain, searchReceipt],
+    community_searches: [{ community: "r/readingrooms", platform: "reddit", queries: [QUERY], threads_read: [], access_boundary: "no_relevant_results" }],
     answer_draft: claim + " The second community was not searched." };
-  const result = await final("one-final", BASE ? input : { ...input, receipts: [plain, menu.coverage_receipt],
+  const result = await final("one-final", BASE ? input : { ...input, receipts: [plain, searchReceipt, menu.coverage_receipt],
     later_inputs: { ...input.later_inputs, research_coverage: { plan: menu.coverage_plan,
       results: [{ task: 1, source: "community", state: "searched", query: QUERY, answer_quote: claim, matching_reports: 0 },
         { task: 2, source: "community", state: "pending", reason: "The search did not run." }] } } });

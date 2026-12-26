@@ -261,37 +261,62 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Retain both parents' checks: the funding core is shorter, so the observed optional-guide and core
-    // boundaries move with it. The exact boundary probes will be verified on the joined build.
-    for (const [targetLength, status] of [[369, "here"], [515, "here"], [725, "here"], [1229, "here"],
-      [1375, "here"], [1376, "here"], [1585, "here"], [1605, "here"], [1606, "load_it"], [1627, "load_it"]] as const) {
+    // Measure the adjacent transitions on the actual current protocol, rather than adjusting a
+    // historical target-length constant when wording or the core changes. Both modes must make
+    // exactly the same choice, and every measured response must fit and preserve signed claims.
+    const coverage = "coverage {kind: historical_route or regional_product";
+    const cache = new Map<number, { status: unknown; hasCoverage: boolean }>();
+    async function probe(targetLength: number) {
+      if (cache.has(targetLength)) return cache.get(targetLength)!;
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
-      expect(old.status).toBe(status);
       const plain = await registration("on", target);
-      expect(plain.status).toBe(status);
-      expect(plain.nextStep).not.toContain("Add a task with coverage");
-      expect(plain.text.split("coverage {kind: historical_route or regional_product").length).toBeLessThanOrEqual(2);
-      // Adjacent measured boundaries for this synthetic registration: the optional guide
-      // fits through 1375, is absent at 1376–1605 while the core remains, and the core moves
-      // to load_it at 1606. Assert both response surfaces and both wording modes.
-      const coverage = "coverage {kind: historical_route or regional_product";
-      for (const result of [old, plain]) {
-        expect(result.nextStep).not.toContain(coverage);
-        if (targetLength <= 1375 || targetLength >= 1606) expect(result.text).toContain(coverage);
-        else expect(result.text).not.toContain(coverage);
-      }
+      expect(plain.status, String(targetLength)).toBe(old.status);
       expect(plain.core).toEqual(old.core);
       expect(plain.claims).toEqual(old.claims);
-      if (status === "here") {
+      for (const result of [old, plain]) {
+        expect(result.nextStep).not.toContain(coverage);
+        expect(result.text.split(coverage).length).toBeLessThanOrEqual(2);
+      }
+      const hasCoverage = old.text.includes(coverage);
+      expect(plain.text.includes(coverage)).toBe(hasCoverage);
+      if (old.status === "here") {
         expect(old.claims.hrp).toBe((old.core as { scope_sha256: string }).scope_sha256.slice(0, hrpCore.HRP_CORE_DIGEST_CHARACTERS));
       } else {
+        expect(old.status).toBe("load_it");
         expect(old.core).toBeUndefined();
         expect(old.claims.hrp).toBeUndefined();
         expect(plain.text).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
         expect(plain.nextStep).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
       }
+      const result = { status: old.status, hasCoverage };
+      cache.set(targetLength, result);
+      return result;
     }
+    // Known endpoints: small enough for the core and coverage guide, and large enough
+    // that the core must be loaded separately. Bisect for the exact adjacent boundary.
+    const first = 369, last = 1627;
+    expect(await probe(first)).toEqual({ status: "here", hasCoverage: true });
+    expect(await probe(last)).toEqual({ status: "load_it", hasCoverage: true });
+    let low = first, high = last;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if ((await probe(middle)).status === "here") low = middle; else high = middle;
+    }
+    const lastCore = low, firstLoad = high;
+    expect(await probe(lastCore)).toEqual({ status: "here", hasCoverage: false });
+    expect(await probe(firstLoad)).toEqual({ status: "load_it", hasCoverage: true });
+    low = first; high = lastCore;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      const result = await probe(middle);
+      expect(result.status).toBe("here");
+      if (result.hasCoverage) low = middle; else high = middle;
+    }
+    expect(await probe(low)).toEqual({ status: "here", hasCoverage: true });
+    expect(await probe(high)).toEqual({ status: "here", hasCoverage: false });
+    expect(high).toBeLessThanOrEqual(lastCore);
+    console.log("W111 measured result-size transitions", { lastCoverageWithCore: low, firstNoCoverageWithCore: high, lastCore, firstLoad });
   });
 
   it("(b) gives the core reading order and selects only the needed further sections", async () => {

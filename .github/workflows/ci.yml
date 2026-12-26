@@ -74,7 +74,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Install and build joined line
         run: npm ci && npm run build
+      - name: Verify size transition and previous W101 conversation fixtures
+        run: npx vitest run tests/plain-guidance.test.ts tests/w101-conversations.test.ts
       - name: Run complete joined conversations
+        if: always()
         env:
           ASKRIGOR_W111_PRINT: "1"
         run: npx vitest run tests/w111-conversations.test.ts
