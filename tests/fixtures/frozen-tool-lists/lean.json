@@ -8248,6 +8248,9 @@
                     "comment_search_words"
                   ],
                   "additionalProperties": true
+                },
+                "run": {
+                  "type": "string"
                 }
               },
               "required": [

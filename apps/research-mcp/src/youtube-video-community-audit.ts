@@ -140,7 +140,8 @@ export const youtubeVideoCommunityAuditOutputSchema = z.object({
   targeted_comments: targetedCommentResultSchema.optional(),
   next_call: z.union([z.object({
     product_identity: productIdentitySchema.optional(),
-    later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict()
+    later_inputs: z.object({ comment_search_words: targetCommentWordsSchema }).strict(),
+    run: z.string().optional()
   }).strict(), z.object({
     product_identity: productIdentitySchema.optional(), comment_search_words: targetCommentWordsSchema,
     run: z.string().optional()
@@ -623,7 +624,7 @@ export async function auditYoutubeVideoCommunity(
       ? { ...targeted, note: targeted.note + TARGET_NEXT_CALL_NOTE } : targeted,
     ...(continuationToken === undefined || words === undefined ? {} : { next_call: {
       ...(identity === undefined ? {} : { product_identity: identity }),
-      later_inputs: { comment_search_words: words }
+      comment_search_words: words
     } }),
     ...(sample === undefined ? {} : { sample }),
     receipt: {

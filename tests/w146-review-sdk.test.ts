@@ -58,8 +58,7 @@ describe("W146 review 1 — published output schemas are open unions, not exclus
         const next = result.structuredContent?.next_call;
         expect(next).not.toHaveProperty("continuation_token");
         const repeated = shape === "no matches" ? ["imagined-nonmatch"] : words;
-        expect(next).toMatchObject(surface.startsWith("gemini") ? { comment_search_words: repeated } :
-          { later_inputs: { comment_search_words: repeated } });
+        expect(next).toEqual({ comment_search_words: repeated });
         expect(result.structuredContent?.targeted_comments).toMatchObject({
           note: expect.stringContaining("send the arguments in next_call with the continuation_token of this result")
         });

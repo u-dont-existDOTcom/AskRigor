@@ -208,7 +208,7 @@ export function deferredTargetedComments(result: Searched, providerCount: string
   const unread = difference !== undefined && difference > 0n ? difference.toString() : "unknown";
   const first = unread === "unknown" ? "The number of comments still unread is unknown." : `${unread} comments are still unread.`;
   const next = canContinue ? " Go on with next_call; the matching comments come with the last step." :
-    " The audit did not finish; matching comments are withheld.";
+    " The audit did not finish; matching comments are withheld. search_youtube_comments can look for single comments by one of these words, as leads only.";
   return { ...result, comments_still_unread: unread, guidance: first + next +
     " The number is based on the provider's reported total, not a proven census. If you stop here, say you read only part. These sought counts and eventual matches are individual leads, never a share, direction, or how common an experience is." };
 }

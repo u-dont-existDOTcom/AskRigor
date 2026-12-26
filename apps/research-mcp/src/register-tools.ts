@@ -2550,11 +2550,16 @@ function defineResearchOperations(
       } finally {
         releaseLongSlot?.();
       }
-      if (options.mcpSurface === "/mcp/gemini" && result.next_call !== undefined && "later_inputs" in result.next_call) {
-        const { later_inputs, ...next } = result.next_call;
+      if (result.next_call !== undefined) {
+        const next = result.next_call;
+        const words = "later_inputs" in next ? next.later_inputs.comment_search_words : next.comment_search_words;
+        const repeated = (extra as ResearchOperationExtra | undefined)?.youtubeAuditWordsInLaterInputs === true
+          ? { later_inputs: { comment_search_words: words } } : { comment_search_words: words };
         const run = (extra as ResearchOperationExtra | undefined)?.geminiRunForNextCall;
-        result = { ...result, next_call: { ...next, comment_search_words: later_inputs.comment_search_words,
-          ...(run === undefined ? {} : { run }) } };
+        result = { ...result, next_call: {
+          ...(next.product_identity === undefined ? {} : { product_identity: next.product_identity }),
+          ...repeated, ...(run === undefined ? {} : { run })
+        } };
       }
       // The reminders come once the audit's comments can be used, not on its continuation pages or a failure.
       const usable = result.receipt.completion_state !== "incomplete" && result.receipt.synthesis_lock === "pass";
