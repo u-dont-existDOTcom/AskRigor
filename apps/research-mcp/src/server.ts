@@ -286,8 +286,7 @@ function leanAccount(request: IncomingMessage, service: ResearchContributorAcces
   return isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
-/** W116: one exact full pseudonymous account key, never a reference prefix or caller header. */
-export /** The SDK's SSE response can replace an earlier Cache-Control header at writeHead.
+/** The SDK's SSE response can replace an earlier Cache-Control header at writeHead.
  * Keep its no-cache/no-transform behavior and forbid storage of the account-specific response.
  * Only a selected candidate request installs this response-local wrapper.
  */
@@ -314,7 +313,8 @@ function protectReferenceCache(response: ServerResponse): void {
   } as typeof response.writeHead;
 }
 
-function referenceCatalogForRequest(request: IncomingMessage, signIn: SignInState | undefined,
+/** W116: one exact full pseudonymous account key, never a reference prefix or caller header. */
+export function referenceCatalogForRequest(request: IncomingMessage, signIn: SignInState | undefined,
   service: ResearchContributorAccessService | undefined): boolean {
   if (process.env.ASKRIGOR_TOOL_REFERENCE_CATALOG !== "account" || signIn?.state !== "accepted" || service === undefined) return false;
   const selected = process.env.ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY?.trim().toLowerCase();
