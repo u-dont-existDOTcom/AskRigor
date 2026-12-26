@@ -1,8 +1,8 @@
-name: W130 opt-in request-cost measurement
+name: W130 same-host request-cost comparison
 on:
   push:
     branches: [gpt/f19-w130-cheaper-requests]
-    paths: [scripts/profile-mcp-request-cost.mts, .github/workflows/w130-request-cost.yml]
+    paths: [scripts/profile-mcp-request-cost.mts, .github/workflows/w130-request-cost.yml, tests/request-declarations.test.ts]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -22,30 +22,53 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: Profile synthetic HTTP requests with isolated PostgreSQL
+      - name: Build both exact revisions
         shell: bash
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          git diff --exit-code b9233fa3f8ad6e9655287d23ea1581f3ee3b60db -- apps packages protocols || {
-            # Later approved comparisons use the same harness; baseline must have unchanged application code.
-            exit 1
-          }
-          # Keep all benchmark traffic inside a new network namespace. No live DNS or route exists.
-          # The hosted runner supplies PostgreSQL; no software package is installed beyond npm ci.
+          git worktree add --detach "$RUNNER_TEMP/w130-base" b9233fa3f8ad6e9655287d23ea1581f3ee3b60db
+          npm ci
+          npm run build
+          cp scripts/profile-mcp-request-cost.mts "$RUNNER_TEMP/w130-base/scripts/"
+          (cd "$RUNNER_TEMP/w130-base"; npm ci; npm run build)
+      - name: Isolated frozen-list and validation tests, then both arms
+        shell: bash
+        run: |
+          set -euo pipefail
           scratch="$(mktemp -d)"
           trap 'rm -rf "$scratch"' EXIT
           cat > "$scratch/profile.sh" <<'RUN'
           set -euo pipefail
           pg="$(pg_config --bindir)"
-          "$pg/initdb" -D "$1/db" --auth=trust >/dev/null
-          "$pg/pg_ctl" -D "$1/db" -l "$1/pg.log" -o "-h 127.0.0.1 -p 55432 -k $1" -w start >/dev/null
-          trap '"$pg/pg_ctl" -D "$1/db" -m immediate -w stop >/dev/null' EXIT
-          "$pg/createdb" -h 127.0.0.1 -p 55432 w130
-          env -i PATH="$PATH" HOME="$HOME" W130_ISOLATED=yes W130_ATTRIBUTION_ONLY=yes DATABASE_URL="postgresql://$(id -un)@127.0.0.1:55432/w130" \
-            "$2" --import tsx scripts/profile-mcp-request-cost.mts
+          root="$PWD"
+          base="$3"
+          env -i PATH="$PATH" HOME="$HOME" "$2" node_modules/vitest/vitest.mjs run tests/frozen-tool-lists.test.ts tests/tool-list-currency.test.ts tests/request-declarations.test.ts
+          for arm in base candidate; do
+            if [ "$arm" = base ]; then cd "$base"; else cd "$root"; fi
+            echo "W130_ARM $arm"
+            git rev-parse HEAD
+            mkdir "$1/$arm"
+            db="$1/$arm/db"
+            "$pg/initdb" -D "$db" --auth=trust >/dev/null
+            "$pg/pg_ctl" -D "$db" -l "$1/$arm/pg.log" -o "-h 127.0.0.1 -p 55432 -k $1/$arm" -w start >/dev/null
+            trap '"$pg/pg_ctl" -D "$db" -m immediate -w stop >/dev/null' EXIT
+            "$pg/createdb" -h 127.0.0.1 -p 55432 w130
+            env -i PATH="$PATH" HOME="$HOME" W130_ISOLATED=yes DATABASE_URL="postgresql://$(id -un)@127.0.0.1:55432/w130" \
+              "$2" --expose-gc --import tsx scripts/profile-mcp-request-cost.mts | tee "$1/$arm.log"
+            "$pg/pg_ctl" -D "$db" -m immediate -w stop >/dev/null
+            trap - EXIT
+          done
+          python3 - "$1" <<'PY'
+          import json,sys
+          def load(arm,marker):
+              return [json.loads(x.split(marker+" ",1)[1]) for x in open(sys.argv[1]+"/"+arm+".log") if x.startswith(marker+" ")]
+          assert load("base","W130_PARITY")==load("candidate","W130_PARITY"),"Byte or validation count mismatch"
+          a=load("base","W130_MIX"); b=load("candidate","W130_MIX")
+          assert len(a)==len(b)==3
+          ratios=[round(y["perMinute"]/x["perMinute"],3) for x,y in zip(a,b)]
+          print("W130_GATE",json.dumps({"ratios":ratios,"minimum":min(ratios),"passed":min(ratios)>=1.8}))
+          PY
           RUN
           chmod 700 "$scratch/profile.sh"
-          sudo unshare --net --fork bash -c 'ip link set lo up; exec runuser -u "$1" -- bash "$2/profile.sh" "$2" "$3"' _ "$(id -un)" "$scratch" "$(command -v node)"
+          sudo unshare --net --fork bash -c 'ip link set lo up; exec runuser -u "$1" -- bash "$2/profile.sh" "$2" "$3" "$4"' _ "$(id -un)" "$scratch" "$(command -v node)" "$RUNNER_TEMP/w130-base"

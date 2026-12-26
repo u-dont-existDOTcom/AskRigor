@@ -1,5 +1,7 @@
 // W130 measurement only. Run on a disposable, loopback-only hosted runner.
 // No real identities, sources or provider credentials. Never print tokens, request bodies, or profile paths.
+import { createHash } from "node:crypto";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fork } from "node:child_process";
 import { Session } from "node:inspector";
 import { performance } from "node:perf_hooks";
@@ -18,6 +20,7 @@ import { countGeminiLinks, disconnectGeminiLinks } from "../apps/research-mcp/sr
 
 const secret = "synthetic-w130-finalization-signing-secret-only";
 const subject = PERSON;
+const secondSubject = "w130-other-synthetic-person";
 const issuer = new URL("https://issuer.example/");
 const mainResource = new URL("https://mcp.example/mcp");
 const claudeResource = new URL("https://mcp.example/mcp/claude");
@@ -89,7 +92,7 @@ async function serve() {
   const {publicKey,privateKey}=await generateKeyPair("RS256");
   const jwks=createLocalJWKSet({keys:[{...await exportJWK(publicKey),kid:"w130"}]});
   const resource=url=>createJwtOAuthResourceServer({resourceUrl:url,issuerUrl:issuer,jwks,allowedClientIds:["fixture"],reviewerSubjects:[]});
-  const token=url=>new SignJWT({iss:issuer.href,aud:url.href,client_id:"fixture",scope:"research:use",sub:subject})
+  const token=(url,person=subject)=>new SignJWT({iss:issuer.href,aud:url.href,client_id:"fixture",scope:"research:use",sub:person})
     .setExpirationTime("30m").setProtectedHeader({alg:"RS256",kid:"w130"}).sign(privateKey);
   const fixture=await startGeminiFixture({rows:store.geminiSignInRows()});
   const linked=await linkToCode(fixture,new Browser(fixture.baseUrl));
@@ -108,6 +111,12 @@ async function serve() {
     geminiSignIn:{server:fixture.server,routes:fixture.routes,links:{count:s=>countGeminiLinks(fixture.server,s),
       disconnect:s=>disconnectGeminiLinks(fixture.server,s)},noteResourceCheck:()=>{},stop:()=>{}}});
   await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve)});
+  const validationCounts={validateToolInput:0,validateToolOutput:0};
+  for(const method of Object.keys(validationCounts)){
+    const original=McpServer.prototype[method];
+    if(typeof original!=="function")throw Error("SDK validation counter unavailable: "+method);
+    McpServer.prototype[method]=function(...args){validationCounts[method]++;return original.apply(this,args)};
+  }
   const inspector=new Session();inspector.connect();
   const inspect=(method,params={})=>new Promise((resolve,reject)=>inspector.post(method,params,(err,result)=>err?reject(err):resolve(result)));
   await inspect("Profiler.enable");await inspect("Profiler.setSamplingInterval",{interval:250});
@@ -130,10 +139,14 @@ async function serve() {
     try{
       if(msg==="begin"){dbMs=0;dbCalls=0;callbackQueries=0;await inspect("Profiler.start");cpu=process.cpuUsage();started=true;process.send({ready:true});}
       if(msg==="end"){started=false;const usage=process.cpuUsage(cpu);const {profile}=await inspect("Profiler.stop");process.send({cpuMs:fixed((usage.user+usage.system)/1000),dbMs:fixed(dbMs),dbCalls,callbackQueries,...profileShares(profile)});}
+      if(msg==="validation"){process.send({validationCounts});}
+      if(msg==="memory"){global.gc?.();const {rss,heapUsed}=process.memoryUsage();process.send({rss,heapUsed});}
+      if(msg==="dev-first"){process.env.ASKRIGOR_DEV_ACCOUNT_KEYS=access.accountKeyForSubject(subject);process.send({ready:true});}
+      if(msg==="dev-second"){await access.acceptFreeContributor(secondSubject,agreement);process.env.ASKRIGOR_DEV_ACCOUNT_KEYS=access.accountKeyForSubject(secondSubject);process.send({ready:true});}
       if(msg==="quit"){inspector.disconnect();await new Promise(r=>server.close(r));await fixture.close();await store.close();process.exit(0)}
     }catch(e){process.send({failure:String(e?.name??"Error")});process.exit(1)}
   });
-  process.send({port:server.address().port,tokens:{chatgpt:await token(mainResource),claude:await token(claudeResource),gemini:opaque},
+  process.send({port:server.address().port,tokens:{chatgpt:await token(mainResource),claude:await token(claudeResource),gemini:opaque, second:await token(mainResource,secondSubject)},
     geminiRun:issueGeminiRun({secret,account:subject,route:GEMINI_RUN_ROUTE},Date.now())});
 }
 
@@ -174,8 +187,44 @@ async function client(){
       }
       return elapsed;
     }
-    return {child,command,send,quit:async()=>{const exited=once(child,"exit");child.send("quit");const [code]=await exited;if(code!==0)throw Error("server close failed")}};
+    async function exact(person,data){
+      const response = await fetch("http://127.0.0.1:"+ready.port+"/mcp",{method:"POST",headers:{
+        "accept":"application/json, text/event-stream","content-type":"application/json","authorization":"Bearer "+ready.tokens[person],
+        "user-agent":"openai-mcp/w130-fixture"},body:JSON.stringify(data)});
+      const raw = await response.text();
+      if(response.status!==200)throw Error("parity HTTP "+response.status);
+      const wire = raw.startsWith("{")?raw:raw.split("\n").find(l=>l.startsWith("data: ")).slice(6);
+      return {wire,rpc:JSON.parse(wire)};
+    }
+    return {child,command,send,exact,quit:async()=>{const exited=once(child,"exit");child.send("quit");const [code]=await exited;if(code!==0)throw Error("server close failed")}};
   };
+  // Interleaved distinct accounts: ordinary unenrolled and active developer, then change the dev switch
+  // and enroll the second account. Verify each deterministic wire reply and compare its ordered digest across arms.
+  {
+    const c=await spawnServer();
+    try{
+      const hashes=[];
+      for(const [phase,dev] of [["dev-first","chatgpt"],["dev-second","second"]]){
+        await c.command(phase);
+        for(let round=0;round<24;round++){
+          const results=await Promise.all(["chatgpt","second"].flatMap(person=>[
+            [person,post("chatgpt","tools/list"),"list"],
+            [person,call("chatgpt","get_protocol_manifest",{protocol:"hrp"}),"manifest"],
+            [person,call("chatgpt","get_protocol_manifest",{protocol:42}),"invalid"],
+            [person,call("chatgpt","manage_research_access",{action:"set_findings_save",findingsSave:false}),"switch"],
+          ].map(async ([person,data,kind])=>{
+            const {wire,rpc}=await c.exact(person,data);
+            if(kind==="switch" && (rpc.result?.structuredContent?.ok===true)!==(person===dev))throw Error("account switch not isolated");
+            if(kind==="invalid" && rpc.result?.isError!==true && !rpc.error)throw Error("invalid input accepted");
+            if(kind==="list" && !rpc.result?.tools?.length)throw Error("missing tool list");
+            return createHash("sha256").update(wire).digest("hex");
+          })));
+          hashes.push(...results);
+        }
+      }
+      console.log("W130_PARITY",JSON.stringify({n:hashes.length,sha256:createHash("sha256").update(hashes.join("")).digest("hex"),...(await c.command("validation"))}));
+    }finally{await c.quit()}
+  }
   for(const surface of surfaces)for(const kind of kinds){
     const c=await spawnServer(), latencies=[],profiles={};
     try {
@@ -196,6 +245,15 @@ async function client(){
         latencies.push(await c.send(surfaces[i%3],kinds[Math.floor(i/3)%6]))}}));
       const seconds=(performance.now()-t0)/1000;
       console.log("W130_MIX",JSON.stringify({concurrency,n,perMinute:fixed(n*60/seconds),medianMs:percentile(latencies,.5),p95Ms:percentile(latencies,.95)}));
+    }finally{await c.quit()}
+  }
+  if(!attributionOnly){
+    const c=await spawnServer();
+    try {
+      const before=await c.command("memory");
+      for(let i=0;i<1000;i++)await c.send(surfaces[i%3],kinds[Math.floor(i/3)%6]);
+      const after=await c.command("memory");
+      console.log("W130_MEMORY",JSON.stringify({n:1000,before,after}));
     }finally{await c.quit()}
   }
 }
