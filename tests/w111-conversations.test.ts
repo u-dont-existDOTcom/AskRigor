@@ -30,7 +30,20 @@ const words = (r: CallToolResult) => r.content.flatMap(block => block.type === "
 type Data = Record<string, unknown>;
 type Handler = (args: unknown, extra: unknown) => Promise<CallToolResult>;
 const bytes = (s: unknown) => Buffer.byteLength(JSON.stringify(s), "utf8");
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+// The self-replay uses the same fixed clock and synthetic turn ID on both sides. Keep normal
+// conversation tests and the historical #833 replay on their previous clock and random source.
+const replayClock = vi.hoisted(() => ({ fixedTurn: false }));
+vi.mock("node:crypto", async (importOriginal) => {
+  const crypto = await importOriginal<typeof import("node:crypto")>();
+  return { ...crypto, randomBytes: (size: number) =>
+    replayClock.fixedTurn && size === 8 ? Buffer.alloc(size, 7) : crypto.randomBytes(size) };
+});
+afterEach(() => {
+  replayClock.fixedTurn = false;
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 function print(id: string, kind: string, value: unknown) {
   if (PRINT) console.log("W111-BEGIN " + (BASE ? "BASE" : "JOIN") + " " + id + "/" + kind + "\n" +
     JSON.stringify(value, null, 2) + "\nW111-END " + id + "/" + kind);
@@ -130,13 +143,22 @@ it("W111 ordinary control, no study, book or coverage declaration", async () => 
 // The normal hosted workflow fetches the exact PR base for replay. As with the explorer
 // comparison, archive that source without changing the branch or contacting a provider.
 const W119_BASE = "8cec4e76580b40bb2570ecdcd9feee1d2f51d117";
-it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus joined ordinary off result",async()=>{
+const replayBase = process.env.ASKRIGOR_EXPLORER_BASE;
+// W213 also permits an explicit self-replay, keeping the historical #833 comparison pinned.
+const selfReplay = replayBase !== undefined && replayBase !== "" &&
+  replayBase === execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+it.runIf(replayBase === W119_BASE || selfReplay)("W119 exact #833 or W213 self-base versus joined ordinary off result",async()=>{
+  if (selfReplay) {
+    replayClock.fixedTurn = true;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-27T12:00:00Z"));
+  }
   vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
   vi.stubEnv("ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN","disabled");
   const dir=mkdtempSync(resolve(".w119-baseline-"));
   try {
     const archive=join(dir,"base.tar");
-    execFileSync("git",["archive","--output",archive,W119_BASE,"apps/research-mcp","packages","protocols","tsconfig.base.json"]);
+    execFileSync("git",["archive","--output",archive,replayBase!,"apps/research-mcp","packages","protocols","tsconfig.base.json"]);
     execFileSync("tar",["-xf",archive,"-C",dir]);
     const {registerTools:baseRegister}:typeof import("../apps/research-mcp/src/register-tools.js") =
       await import(/* @vite-ignore */ join(dir,"apps/research-mcp/src/register-tools.ts"));
@@ -149,12 +171,14 @@ it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus
       return {r,sizes:{wire:bytes(r),text:Buffer.byteLength(words(r),"utf8"),structured:bytes(r.structuredContent)}};
     };
     const base=await run(baseRegister),joined=await run(registerTools);
-    console.log("W119 exact base versus join ordinary off",JSON.stringify({base:base.sizes,joined:joined.sizes,
+    console.log("W119 exact base versus join ordinary off",JSON.stringify({selfReplay,base:base.sizes,joined:joined.sizes,
       delta:joined.sizes.wire-base.sizes.wire}));
     for(const key of ["checked_answer","plain_answer_note","check_line","limits","caveats"] as const) {
       expect(base.r.structuredContent?.[key],key).toBeDefined();
       expect(joined.r.structuredContent?.[key],key).toEqual(base.r.structuredContent?.[key]);
     }
+    // For a self-base every result byte, including both signed tokens and the text mirror, must agree.
+    if (selfReplay) expect(JSON.stringify(joined.r)).toBe(JSON.stringify(base.r));
     expect(words(joined.r)).not.toContain("This person's saved AskRigor answer preferences.");
     expect(words(joined.r)).not.toContain("Would you like to propose this unanswered question");
   } finally {rmSync(dir,{recursive:true,force:true});}

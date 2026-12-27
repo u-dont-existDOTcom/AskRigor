@@ -31,7 +31,7 @@ export const auditableDocumentBlockSchema = z.object({
 
 export const auditableDocumentIndexSchema = z.object({
   source: z.object({
-    provider: z.enum(["europe_pmc", "unpaywall_open_location", "direct_candidate", "client_supplied", "owner_library"]),
+    provider: z.enum(["europe_pmc", "ncbi_pmc", "unpaywall_open_location", "direct_candidate", "client_supplied", "owner_library"]),
     retrieval_provider: z.literal("owner_library").optional(),
     public_basis: publicBasisSchema.optional(),
     primary_identifier: z.string().min(1).max(2_048),
@@ -77,9 +77,10 @@ export function toAuditableDocumentIndex(
   }
   const document = auditableDocumentIndexSchema.parse({
     source: {
-      provider: "europe_pmc",
+      provider: index.source.provider ?? "europe_pmc",
       primary_identifier: index.source.pmcid,
-      canonical_url: `https://europepmc.org/articles/${index.source.pmcid}`,
+      canonical_url: index.source.provider === "ncbi_pmc" ? `https://pmc.ncbi.nlm.nih.gov/articles/${index.source.pmcid}/` : `https://europepmc.org/articles/${index.source.pmcid}`,
+      ...(index.source.version === undefined ? {} : { version: index.source.version }),
       pmcid: index.source.pmcid,
       ...(index.source.pmid === undefined ? {} : { pmid: index.source.pmid }),
       ...(index.source.doi === undefined ? {} : { doi: index.source.doi }),

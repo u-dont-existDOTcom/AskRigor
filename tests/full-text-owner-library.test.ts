@@ -180,7 +180,10 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     else expect(result.access_boundary).toContain(sentence);
     expect(fetch).toHaveBeenCalled();
     for (const [url] of fetch.mock.calls) {
-      expect(String(url)).toBe(`https://www.ebi.ac.uk/europepmc/webservices/rest/${pmcid}/fullTextXML`);
+      if (new globalThis.URL(String(url)).hostname === "eutils.ncbi.nlm.nih.gov") {
+        expect(new globalThis.URL(String(url)).searchParams.get("db")).toBe("pmc");
+        expect(new globalThis.URL(String(url)).searchParams.get("id")).toBe(pmcid.slice(3));
+      } else expect(String(url)).toBe(`https://www.ebi.ac.uk/europepmc/webservices/rest/${pmcid}/fullTextXML`);
     }
     expect(downloads).toBe(0);
     expect(calls).toEqual([]);

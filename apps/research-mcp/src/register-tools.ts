@@ -6217,7 +6217,7 @@ export async function invokeOpenFullTextMcp(
   const receipt = openFullTextResearchReceipt(operationId, result.body, visual);
   const output = result.body as Parameters<typeof canSignFullTextLead>[0] & Parameters<typeof failedPrimaryRoutes>[0];
   const failed = failedPrimaryRoutes(output);
-  const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
+  const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", ncbi_pmc: "NCBI PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
   const routeList = [...new Set(failed.map((attempt) =>
     `${routeNames[attempt.route!] ?? attempt.route}: ${attempt.http_status === undefined
       ? attempt.failure_kind ?? "error" : `HTTP ${attempt.http_status}`}`))].sort().join(", ");
@@ -6374,7 +6374,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
       return researchReceipt("full_text_route_failure", {
         doi: output.requested_doi,
         pmid: output.requested_pmid,
-        pmcid: failed.find(({ route, identifier }) => route === "europe_pmc" && identifier?.startsWith("PMC"))?.identifier
+        pmcid: failed.find(({ route, identifier }) => (route === "europe_pmc" || route === "ncbi_pmc") && identifier?.startsWith("PMC"))?.identifier
           ?? output.requested_pmcid,
         routes: [...new Set(failed.map(({ route }) => route!))].sort(),
         http: [...new Set(failed.map(({ http_status, failure_kind }) =>
@@ -6423,6 +6423,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
       retrieval_provider: "client_search_index",
       host: new URL(source.canonical_url).hostname
     } : {}),
+    ...(source.provider === "ncbi_pmc" ? { retrieval_provider: "ncbi_pmc" } : {}),
     ...(kind === "full_text_read" ? {} : { status: output.audit_receipt?.audit_status ?? "validated" }),
     ...(kind === "study_audit" && visual ? { vis:visual.vis, vref:visual.vref, vlim:visual.vlim || undefined } : {}),
     ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {}),

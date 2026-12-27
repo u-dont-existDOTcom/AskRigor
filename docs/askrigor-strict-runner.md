@@ -84,8 +84,18 @@ line-ending normalization to `\n`, trailing whitespace removal on each line, and
 trimming the whole text. No words, internal spacing, punctuation, case or Unicode
 characters are otherwise normalized. After the draft, the message may give only the
 closing lines that call gave for the answer's end, which it writes after reading the
-draft: its plain-answer note and saved line when it gives them, then its check line.
+draft: the old full plain-answer note if the server still asks for it, its saved line,
+its check line and its share offer when it gives them.
 Each must stand on a line of its own, exactly as the check wrote it, in that order.
+The runner asks the AI to put its one- or two-sentence quick-answer comparison
+in the last paragraph of the draft before the first final check, headed
+`Quick-answer comparison:`. When the server asks for the short comparison,
+its full note is not a permitted extra closing line. The comparison is already
+covered by the exact-draft gate. If the check asks for a short comparison but
+that last paragraph is missing or empty, the runner reports the absence in
+one line below its footer, without using a fix round. This is a local presence
+check, not a judgment that the comparison is right. A receipt without recognizable
+short-ending guidance retains the older exact-note behavior.
 A closing line reworded or translated into the answer's language is not compared by
 meaning: the runner sends the AI back for the lines as written. A retry must pass the expected `carried_state` for this thread. While
 research is pending, a retry in this turn can use the expected state or the

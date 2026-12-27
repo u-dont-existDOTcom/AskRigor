@@ -2101,12 +2101,12 @@ describe("evidence explorer switch and text fallback", () => {
     await run("tar", ["-xf", archive, "-C", baseDirectory]);
     const source = join(baseDirectory, "apps/research-mcp/src");
     ({ registerTools: mainRegister } = await import(/* @vite-ignore */ join(source, "register-tools.ts")));
-    const { finalizeResearchRuntimeInputSchema }: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
+    const baseGate: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
       await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
-    // The accepted #861 base now has W173, so compare its short ending byte for byte.
-    // Older bases alone use the existing exact old-heading substitution.
-    const baseGate = await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
+    // W213: only a pre-W173 base needs the old full-note heading and provenance wording.
+    // Decide from the archived base itself, not its SHA or the current candidate.
     baseHasShortComparison = typeof baseGate.comparisonClosingGuidanceOf === "function";
+    const { finalizeResearchRuntimeInputSchema } = baseGate;
     const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
       { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
     ]);

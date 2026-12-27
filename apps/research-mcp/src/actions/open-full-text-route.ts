@@ -119,7 +119,7 @@ const blockSegmentSchema = z.object({
   source_block_text_sha256: z.string().regex(/^[a-f0-9]{64}$/u)
 }).strict();
 const sourceSchema = z.object({
-  provider: z.enum(["europe_pmc", "unpaywall_open_location", "direct_candidate", "client_supplied", "owner_library"]),
+  provider: z.enum(["europe_pmc", "ncbi_pmc", "unpaywall_open_location", "direct_candidate", "client_supplied", "owner_library"]),
   retrieval_provider: z.literal("owner_library").optional(),
   public_basis: publicBasisSchema.optional(),
   primary_identifier: z.string(),
@@ -135,8 +135,8 @@ const sourceSchema = z.object({
   identity_verification: z.enum(["pmcid_exact", "doi_exact", "pii_exact", "title_match"])
 }).strict();
 const discoveryAttemptSchema = z.object({
-  route: z.enum(["europe_pmc", "unpaywall", "candidate", "owner_library"]),
-  result: z.enum(["indexed", "not_found", "inaccessible", "fetch_blocked", "error", "partial_text", "abstract_only", "identity_mismatch", "not_public"]),
+  route: z.enum(["europe_pmc", "ncbi_pmc", "unpaywall", "candidate", "owner_library"]),
+  result: z.enum(["indexed", "not_found", "inaccessible", "fetch_blocked", "error", "partial_text", "abstract_only", "identity_mismatch", "not_public", "cancelled"]),
   identifier: z.string().optional(),
   http_status: z.number().int().optional(),
   failure_kind: z.enum(["timeout", "network"]).optional(),
