@@ -840,6 +840,8 @@ async function verify(
     await verifyResearchDossiers({ admin, restricted, service, reviewUrl, readerUrl, checks });
     // 16 Nov 2026: the index for the proposal lookup by idempotency key (0038).
     await verifyProposalIdempotencyIndex({ admin, store, service, checks });
+    const current = new PostgresEvidenceRepository({ connectionString: adminUrl, schema: SCHEMA });
+    try { await current.migrate(); } finally { await current.close(); }
     // Atlas news, stage 1 (0043): staged by the access role, committed whole or not at all by the review role, closed to
     // every role's table reads, the reader's included.
     await verifyAtlasNews({ admin, accessUrl, reviewUrl, readerUrl, checks });
@@ -2013,26 +2015,35 @@ async function verifyResearchDossiers(context: {
   const tables = ["dossier_reader_account", "dossier_reader_pair", "dossier_reader_job",
     "dossier_privacy_marks", "research_dossiers", "research_dossier_versions", "research_dossier_identifiers",
     "research_dossier_requests", "research_dossier_events"];
-  const snapshot = async () => JSON.stringify({
-    tables: (await admin.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
+  const snapshot = async (db: Pick<Pool, "query"> = admin) => JSON.stringify({
+    tables: (await db.query(`SELECT c.relname, c.relacl::text AS acl FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = $1 AND c.relname LIKE 'research_dossier%'
       ORDER BY c.relname`, [SCHEMA])).rows,
-    constraints: (await admin.query(`SELECT conrelid::regclass::text AS on_table, conname,
+    constraints: (await db.query(`SELECT conrelid::regclass::text AS on_table, conname,
       pg_get_constraintdef(oid) AS definition FROM pg_constraint
       WHERE conrelid::regclass::text LIKE '${SCHEMA}.research_dossier%' ORDER BY 1, 2`)).rows,
-    triggers: (await admin.query(`SELECT tgrelid::regclass::text AS on_table, tgname FROM pg_trigger
+    triggers: (await db.query(`SELECT tgrelid::regclass::text AS on_table, tgname FROM pg_trigger
       WHERE NOT tgisinternal AND (tgrelid::regclass::text LIKE '${SCHEMA}.research_dossier%'
         OR tgname = 'research_dossiers_withdraw_on_revocation') ORDER BY 1, 2`)).rows,
-    functions: (await admin.query(`SELECT p.proname, p.prosecdef, p.proacl::text AS acl FROM pg_proc p
+    functions: (await db.query(`SELECT p.proname, p.prosecdef, p.proacl::text AS acl FROM pg_proc p
       JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = $1 AND p.proname LIKE '%research_dossier%'
       ORDER BY p.proname`, [SCHEMA])).rows,
   });
   const original = await snapshot();
   const migration = (await readFile(resolve("packages/evidence-repository/migrations/0037_research_dossiers.sql"), "utf8"))
     .replaceAll("__SCHEMA__", SCHEMA);
-  await admin.query(migration);
-  await admin.query(migration);
-  assert(await snapshot() === original, "DOSSIER_MIGRATION_NOT_IDEMPOTENT");
+  // Replaying 0037 alone deliberately reinstalls its v6-only append. Preserve
+  // that old migration's idempotence check, but do not leave those historical
+  // function bodies in place for the current-edition tests.
+  const replay = await admin.connect();
+  try {
+    await replay.query("BEGIN");
+    await replay.query(migration);
+    await replay.query(migration);
+    assert(await snapshot(replay) === original, "DOSSIER_MIGRATION_NOT_IDEMPOTENT");
+  } finally {
+    try { await replay.query("ROLLBACK"); } finally { replay.release(); }
+  }
   checks.push("dossier_migration_0037_applied_and_safe_to_run_again");
 
   // No table or sequence right for any role, PUBLIC or the canonical reader; each function for its one role.
@@ -2215,33 +2226,6 @@ async function verifyResearchDossiers(context: {
     assert((await cmd("settle", { ...write, payload: { ...payload, question: "Changed" } })).status === "unavailable",
       "READER_MUTATION");
     const stored = await cmd("settle", write);
-    if (stored.status !== "stored") {
-      // Identify the failing guard in an isolated copy; all effects roll back.
-      const db = await admin.connect();
-      try {
-        await db.query("BEGIN");
-        const sql = (await db.query(`SELECT prosrc FROM pg_proc WHERE oid = '${SCHEMA}.dossier_reader(text,jsonb)'::regprocedure`)).rows[0].prosrc as string;
-        let guard = 0;
-        const probe = sql.replaceAll("RETURN denied;", () =>
-          `RETURN jsonb_build_object('status', 'guard_${++guard}');`);
-        await db.query(`CREATE FUNCTION pg_temp.diagnostic_reader(op text,q jsonb) RETURNS jsonb
-          LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$ ${probe} $probe$`);
-        const diag = (await db.query("SELECT pg_temp.diagnostic_reader('settle',$1) AS answer",
-          [{ ...write, coveredNotices: [RESEARCH_USE_NOTICE_VERSION, V6] }])).rows[0].answer;
-        const comparison = (await db.query(`SELECT
-          j.candidate->'payload' = $2::jsonb->'payload' AS before_stamp_equal,
-          jsonb_set(j.candidate->'payload','{stamp,saved_at}',$2::jsonb->'savedAt') = $2::jsonb->'payload' AS payload_equal,
-          j.digest = $2::jsonb->>'digest' AS digest_equal,
-          j.claimed_until > clock_timestamp() AS live_claim,
-          ${SCHEMA}.dossier_save_allowed(j.account_key) AS account_allowed,
-          a.notice_version = $3 AS current_notice
-          FROM ${SCHEMA}.dossier_reader_job j JOIN ${SCHEMA}.research_use_accounts a USING(account_key)
-          WHERE j.ticket_hash=$1`, [second.ticket, write, RESEARCH_USE_NOTICE_VERSION])).rows[0];
-        console.error("Reader diagnostic", JSON.stringify({ diag: diag.status, comparison }));
-      } finally {
-        try { await db.query("ROLLBACK"); } finally { db.release(); }
-      }
-    }
     assert(stored.status === "stored", "READER_NEXT_STORE_" + String(stored.status));
     const repeated = await cmd("peek", second);
     assert(stableJson(repeated) === stableJson(stored), "LOST_REPLY_" + String(repeated.status));
