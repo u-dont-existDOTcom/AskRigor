@@ -32,6 +32,7 @@ export {
 } from "./europe-pmc.js";
 export {
   fetchEuropePmcFullText,
+  fetchNcbiPmcFullText,
   type EuropePmcFullTextArticle
 } from "./europe-pmc-full-text.js";
 export {
