@@ -21,7 +21,7 @@ import {
 } from "../apps/research-mcp/src/gemini-video-tool.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
-import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { BRACKET_FORM } from "../apps/research-mcp/src/source-reading.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
@@ -124,7 +124,22 @@ describe("extract_youtube_video_claims", () => {
     expect(output.caveats).toHaveLength(5);
     expect(output.caveats[4]).toMatchObject({ kind: "funding", start: "12:20", link: `https://www.youtube.com/watch?v=${VIDEO}&t=740s`,
       quote: report.caveats[4].quote });
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 1 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "health", n: 1, more_claims_not_listed: false });
+  });
+
+  it("preserves the reported truncation in the signed receipt even for forty listed claims", async () => {
+    const { deps } = dependencies();
+    const claims = Array.from({ length: 40 }, () => REPORT.claims[0]!);
+    deps.advance.mockResolvedValueOnce(complete({ ...REPORT, claims, more_claims_not_listed: true }));
+    const done = await extractYoutubeVideoClaims({ video: VIDEO }, deps);
+    expect(done.result.structuredContent).toMatchObject({ coverage: "whole_video", more_claims_not_listed: true });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900,
+      claim_domain: "health", n: 40, more_claims_not_listed: true });
+    const token = issueResearchReceipt("youtube_video_claims", done.receipt!, { secret: SECRET });
+    expect(verifyResearchReceipt(token, { secret: SECRET })).toMatchObject({
+      ok: true, kind: "youtube_video_claims", claims: { n: "40", more_claims_not_listed: "true",
+        coverage: "whole_video", duration_seconds: "900", claim_domain: "health" }
+    });
   });
 
   it("reads only an ID from a pasted link, dropping share codes and times", () => {
@@ -336,7 +351,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output.source_note).toMatch(/^Gemini's transcription and description of the video, not checked by AskRigor/u);
     expect(output.source_note).toContain("read its description with get_youtube_video for affiliate links");
     expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 2 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "health", n: 2, more_claims_not_listed: false });
   });
 
   it("keeps explicit health identical to the default, including empty and silent results", async () => {
@@ -374,7 +389,7 @@ describe("extract_youtube_video_claims", () => {
       status: "complete", claim_domain: "other", spoken_language: "fr", coverage: "whole_video",
       claims: [{ id: `${VIDEO}:other#1`, speaker: "guest", quote, link: `https://www.youtube.com/watch?v=${VIDEO}&t=12s` }]
     });
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", claim_domain: "other", n: 1 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "other", n: 1, more_claims_not_listed: false });
     expect(charge).toHaveBeenCalledExactlyOnceWith(900);
   });
 
@@ -384,7 +399,7 @@ describe("extract_youtube_video_claims", () => {
       deps.advance.mockResolvedValueOnce(complete({ ...REPORT, spoken_language, claims: [] }));
       const done = await extractYoutubeVideoClaims({ video: VIDEO, claim_domain: "other" }, deps);
       const empty = spoken_language === "zxx" ? "no_speech" : "no_claims_listed";
-      expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", claim_domain: "other", n: 0, empty });
+      expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "other", n: 0, more_claims_not_listed: false, empty });
       expect(done.result.structuredContent).toMatchObject({ status: "empty", claim_domain: "other", empty_reason: empty });
       expect(text(done)).toContain(empty === "no_speech" ? "heard nobody speak" : "may have missed claims");
       expect(text(done)).toContain("claims of any kind");
@@ -410,7 +425,7 @@ describe("extract_youtube_video_claims", () => {
       at: "04:10",
       moment: { link: `https://www.youtube.com/watch?v=${VIDEO}&t=250s`, said: "Two grams." }
     });
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", n: 0 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", coverage: "partial", duration_seconds: 900, n: 0, moment_start: "04:10", moment_end: "04:40" });
   });
 
   // Server fix 8 (Codex's red team of 17 Nov 2026, from the coconut run): an empty reading is not a reading.
@@ -427,7 +442,7 @@ describe("extract_youtube_video_claims", () => {
     // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
     expect(text(done)).not.toContain('"the video read by Gemini, not audited"');
     expect(text(done)).toContain('"part of the video read by Gemini, not audited"');
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", n: 0 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", coverage: "partial", duration_seconds: 900, n: 0, moment_start: "04:10", moment_end: "04:40" });
   });
 
   it("reports a whole-video reading with speech and no claim as empty, never complete, with its reason (test 4)", async () => {
@@ -444,7 +459,7 @@ describe("extract_youtube_video_claims", () => {
     expect(text(done)).toContain("never say the video makes no claim, or what it says, from this result");
     expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
     // Test 7: its receipt keeps n=0 and says why; the reading ran, so the daily limit counted it.
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_claims_listed" });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 216, claim_domain: "health", n: 0, more_claims_not_listed: false, empty: "no_claims_listed" });
     expect(charge).toHaveBeenCalledWith(216);
     // The output check takes it, though the published schema is as it was.
     const tool = RESEARCH_OPERATIONS.find(({ name }) => name === "extract_youtube_video_claims")!;
@@ -462,7 +477,7 @@ describe("extract_youtube_video_claims", () => {
       expect(text(done), language).toMatch(/^Gemini read the whole video \(00:00 to 15:00\) and heard nobody speak/u);
       expect(text(done)).not.toContain("the video read by Gemini, not audited");
       expect(text(done), language).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
-      expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_speech" });
+      expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "health", n: 0, more_claims_not_listed: false, empty: "no_speech" });
     }
   });
 
@@ -481,7 +496,7 @@ describe("extract_youtube_video_claims", () => {
       expect(text(done), language).not.toMatch(/speech in\s*[,.]/u);
       expect(text(done), language).toContain("Gemini gave no spoken language, so the video's language is unknown");
       expect(text(done), language).toContain("never say the video makes no claim, or what it says, from this result");
-      expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_claims_listed" });
+      expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "health", n: 0, more_claims_not_listed: false, empty: "no_claims_listed" });
     }
   });
 
@@ -491,7 +506,7 @@ describe("extract_youtube_video_claims", () => {
     const done = await extractYoutubeVideoClaims({ video: VIDEO }, deps);
     expect(done.result.structuredContent).toMatchObject({ status: "complete", coverage: "whole_video" });
     expect(done.result.structuredContent).not.toHaveProperty("empty_reason");
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 2 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "health", n: 2, more_claims_not_listed: false });
   });
 
   it("deletes the stored reading of an expired or refused continuation", async () => {
@@ -617,7 +632,7 @@ describe("extract_youtube_video_claims", () => {
     const done = await extractYoutubeVideoClaims({ video: VIDEO }, read.deps);
     expect(done.unread).toBeUndefined();
     expect(done.pending).toBeUndefined();
-    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 2 });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900, claim_domain: "health", n: 2, more_claims_not_listed: false });
     const pendingDeps = dependencies();
     pendingDeps.deps.advance.mockResolvedValue(progress(0));
     const pending = await extractYoutubeVideoClaims({ video: VIDEO }, pendingDeps.deps);
@@ -745,7 +760,8 @@ describe("extract_youtube_video_claims through MCP", () => {
     expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({
       ok: true,
       kind: "youtube_video_claims",
-      claims: { video: VIDEO, mode: "claims", n: "2", ...choice }
+      claims: { video: VIDEO, mode: "claims", n: "2", coverage: "whole_video", duration_seconds: "900",
+        more_claims_not_listed: "false", claim_domain: domain }
     });
   });
 

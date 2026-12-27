@@ -195,9 +195,12 @@ const DELETION_RETRY =
 /** What the MCP tool hands back: its result, and the claims to sign when it completed or ended without reading. */
 export interface VideoClaimsToolOutcome {
   result: CallToolResult;
-  /** empty: why a whole-video reading listed nothing (server fix 8, C2); n stays 0. */
-  receipt?: { video: string; mode: "claims" | "moment"; n: number; claim_domain?: "other";
-    empty?: typeof VIDEO_EMPTY_REASONS[number] };
+  /** Coverage is the scope of the report, not proof that Gemini heard every word or saw every frame. */
+  receipt?: { video: string; duration_seconds: number } & (
+    | { mode: "claims"; coverage: "whole_video"; n: number; claim_domain: "health" | "other";
+        more_claims_not_listed: boolean; empty?: typeof VIDEO_EMPTY_REASONS[number] }
+    | { mode: "moment"; coverage: "partial"; n: 0; moment_start: string; moment_end: string }
+  );
   // AskRigor#359: a call that ended without reading a video whose ID it had, with its refusal's code, so the final
   // check can tell a video that was read from one whose title and description were all the answer had.
   unread?: { video: string; code: string };
@@ -513,8 +516,12 @@ function completedResult(
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output
     ),
-    receipt: { video: videoId, mode: report.mode, n: claims, ...(broad ? { claim_domain: "other" as const } : {}),
-      ...(empty === undefined ? {} : { empty }) }
+    receipt: report.mode === "claims"
+      ? { video: videoId, mode: "claims", coverage: "whole_video", duration_seconds: duration, n: claims,
+          claim_domain: broad ? "other" : "health", more_claims_not_listed: report.claims.more_claims_not_listed,
+          ...(empty === undefined ? {} : { empty }) }
+      : { video: videoId, mode: "moment", coverage: "partial", duration_seconds: duration, n: 0,
+          moment_start: report.moment.start, moment_end: report.moment.end }
   };
 }
 
