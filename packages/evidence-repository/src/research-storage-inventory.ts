@@ -37,6 +37,31 @@ export const candidateRowAuthoredPositions: Readonly<Record<number, string>> = {
   9: "The caller's provisional description of outcome and horizon.",
   11: "The caller's words about why the candidate surfaced.",
 };
+// W185: retired same-depth fields no longer belong to any declared schema.
+// Raw historical records and obsolete caller inputs still need their original
+// storage decisions, especially typed source IDs and authored explanations.
+// These are used by the projector only; they cannot satisfy active schema coverage.
+export const retiredResearchStorageInventory: Readonly<Record<string, Directions>> = {
+  finalize_research: {
+    input: {
+      keep: [
+        "balance.applies", "balance.nonaction", "balance.outcomes.*.kind", "balance.outcomes.*.outcome",
+        "balance.outcomes.*.state", "balance.same_group", "balance.sources.*.side",
+        "later_inputs.balance.applies", "later_inputs.balance.nonaction", "later_inputs.balance.outcomes.*.kind",
+        "later_inputs.balance.outcomes.*.outcome", "later_inputs.balance.outcomes.*.state",
+        "later_inputs.balance.same_group", "later_inputs.balance.sources.*.side",
+      ],
+      mixed_source: ["balance.sources.*.id", "later_inputs.balance.sources.*.id"],
+      authored: {
+        "balance.reason": "Caller’s explanation for the declared reason.",
+        "later_inputs.balance.reason": "Caller’s explanation for the declared reason.",
+      },
+    },
+    output: {},
+  },
+  manage_research_access: { input: {}, output: { keep: ["researchTrial.sameDepth"] } },
+};
+
 export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "$carried_state": {
     input: {
@@ -460,9 +485,8 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "later_inputs.evidence_match.*.chance.state", "later_inputs.evidence_match.*.fit", "later_inputs.evidence_match.*.layer", "later_inputs.finding_responses", "later_inputs.findings_ledger",
         "absence_claims.*.state", "absence_claims.*.studies", "absence_claims.*.studies.*", "ai_readings", "another_pass_estimate",
         "answer_language", "atlas_reuse.*.lead_only", "atlas_reuse.*.number",
-        "atlas_reuse.*.relation", "audit_limits.*.area", "balance.applies",
-        "balance.nonaction", "balance.outcomes.*.kind", "balance.outcomes.*.outcome", "balance.outcomes.*.state", "balance.same_group",
-        "balance.sources.*.side", "binary_results.*.better", "binary_results.*.comparator", "binary_results.*.comparator_events", "binary_results.*.comparator_total",
+        "atlas_reuse.*.relation", "audit_limits.*.area",
+        "binary_results.*.better", "binary_results.*.comparator", "binary_results.*.comparator_events", "binary_results.*.comparator_total",
         "binary_results.*.follow_up", "binary_results.*.nnh", "binary_results.*.nnt", "binary_results.*.option", "binary_results.*.option_events",
         "binary_results.*.option_total", "binary_results.*.outcome", "carried_state", "caveat_renderings.*.caveat",
         "claim_coverage.*.status", "commercial_review_applicability.products.*", "commercial_review_applicability.status", "community_evidence",
@@ -502,9 +526,9 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "key_sources.*.read_depth", "key_sources.*.status", "key_sources.*.target_components", "key_sources.*.target_dose_or_intensity",
         "key_sources.*.target_frequency_and_duration", "key_sources.*.target_outcome", "key_sources.*.target_population", "key_sources.*.target_time_horizon",
         "lab_preparation.status", "later_inputs.ai_readings", "later_inputs.another_pass_estimate",
-        "later_inputs.audit_limits.*.area", "later_inputs.balance.applies", "later_inputs.balance.nonaction",
-        "later_inputs.balance.outcomes.*.kind", "later_inputs.balance.outcomes.*.outcome", "later_inputs.balance.outcomes.*.state", "later_inputs.balance.same_group",
-        "later_inputs.balance.sources.*.side", "later_inputs.claim_coverage.*.status", "later_inputs.community_evidence", "later_inputs.community_leads.*.lead",
+        "later_inputs.audit_limits.*.area",
+       
+        "later_inputs.claim_coverage.*.status", "later_inputs.community_evidence", "later_inputs.community_leads.*.lead",
         "later_inputs.community_leads.*.state", "later_inputs.community_leads.*.studies", "later_inputs.community_reading.*.receipt_index", "later_inputs.community_reading.*.records_read",
         "later_inputs.community_reading.*.reports_used", "later_inputs.documentary_evidence.*.answer_relation", "later_inputs.documentary_evidence.*.answer_scope",
         "later_inputs.documentary_evidence.*.source_relation", "later_inputs.documentary_evidence.*.source_scope", "later_inputs.effect_review", "later_inputs.findings_card.findings.*.applies_to",
@@ -574,7 +598,6 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "atlas_reuse.*.answer_quote": "Caller-supplied wording or quoted passage (answer_quote).",
         "audit_limits.*.quote": "Caller-supplied wording or quoted passage (quote).",
         "audit_limits.*.reason": "Caller’s explanation for the declared reason.",
-        "balance.reason": "Caller’s explanation for the declared reason.",
         "binary_results.*.harms_quote": "Caller-supplied wording or quoted passage (harms_quote).",
         "binary_results.*.quote": "Caller-supplied wording or quoted passage (quote).",
         "caveat_renderings.*.text": "Text submitted by the caller, not a source identifier.",
@@ -631,7 +654,6 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "later_inputs.asked": "The caller’s answer, draft or supplied question text (asked).",
         "later_inputs.audit_limits.*.quote": "Caller-supplied wording or quoted passage (quote).",
         "later_inputs.audit_limits.*.reason": "Caller’s explanation for the declared reason.",
-        "later_inputs.balance.reason": "Caller’s explanation for the declared reason.",
         "later_inputs.claim_coverage.*.reason": "Caller’s explanation for the declared reason.",
         "later_inputs.community_leads.*.answer_quote": "Caller-supplied wording or quoted passage (answer_quote).",
         "later_inputs.community_leads.*.reason": "Caller’s explanation for the declared reason.",
@@ -714,7 +736,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
       ],
       mixed_source: [
         "later_inputs.evidence_match.*.chance.source_ids.*", "later_inputs.evidence_match.*.source_ids.*",
-        "audit_limits.*.source", "balance.sources.*.id", "funding_recommendations.*.sources.*", "funding_recommendations.*.against_interest.*", "source_lines.*.source", "later_inputs.audit_limits.*.source", "later_inputs.balance.sources.*.id", "later_inputs.funding_recommendations.*.sources.*", "later_inputs.funding_recommendations.*.against_interest.*", "later_inputs.source_lines.*.source", "evidence_match.*.chance.source_ids.*", "evidence_match.*.source_ids.*", "plain_answer_comparison.*.sources", "funding_recommendations.*.against_interest", "later_inputs.funding_recommendations.*.against_interest",
+        "audit_limits.*.source", "funding_recommendations.*.sources.*", "funding_recommendations.*.against_interest.*", "source_lines.*.source", "later_inputs.audit_limits.*.source", "later_inputs.funding_recommendations.*.sources.*", "later_inputs.funding_recommendations.*.against_interest.*", "later_inputs.source_lines.*.source", "evidence_match.*.chance.source_ids.*", "evidence_match.*.source_ids.*", "plain_answer_comparison.*.sources", "funding_recommendations.*.against_interest", "later_inputs.funding_recommendations.*.against_interest",
         "community_leads.*.from.*", "community_reading.*.source", "findings_card.findings.*.backing.*.source", "findings_card.findings.*.numbers.*.source", "findings_card.findings.*.record_citations.*.identifier", "findings_card.findings.*.sources.*",
         "key_sources.*.id", "later_inputs.community_leads.*.from.*", "later_inputs.community_reading.*.source", "later_inputs.findings_card.findings.*.backing.*.source", "later_inputs.findings_card.findings.*.numbers.*.source", "later_inputs.findings_card.findings.*.record_citations.*.identifier",
         "later_inputs.findings_card.findings.*.sources.*", "later_inputs.key_sources.*.id", "later_inputs.plain_answer_comparison.*.sources.*", "later_inputs.source_reading.*.source", "plain_answer_comparison.*.sources.*", "source_reading.*.source",
@@ -1076,7 +1098,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "researchMenu.tasks.*.n", "researchMenu.tasks.*.person_asked", "researchMenu.went_ahead", "researchMenu.went_on_as_asked", "researchRequest.duplicate",
         "researchRequest.id", "researchRequest.page", "researchTrial.claimAccounting", "researchTrial.closingComparison", "researchTrial.evidenceMatch", "researchTrial.fullProtocol",
         "researchTrial.geminiFinalCheck", "researchTrial.healthDeclaration", "researchTrial.hrpCore", "researchTrial.indirectEvidence", "researchTrial.ownAiPlanAdditions", "researchTrial.ownAiPlanner",
-        "researchTrial.panelAnswer", "researchTrial.sameDepth", "researchTrial.tableFacts", "researchTrial.until", "research_dossier_request.guards", "research_dossier_request.instruction", "research_dossier_request.shape",
+        "researchTrial.panelAnswer", "researchTrial.tableFacts", "researchTrial.until", "research_dossier_request.guards", "research_dossier_request.instruction", "research_dossier_request.shape",
         "research_plan.about", "research_plan.danger_signs.*.how_soon", "research_plan.danger_signs.*.sign", "research_plan.danger_signs.*.where", "research_plan.from_asked", "research_plan.lane",
         "research_plan.person_said_go_on", "research_plan.questions.*.question", "research_plan.questions.*.would_change", "research_plan.searches", "research_plan.source", "research_plan.sources.*",
         "research_plan.steering_choice", "research_plan.urgent_now", "research_plan_not_used", "retention_days", "sense_check.first_reader", "sense_check.instruction",

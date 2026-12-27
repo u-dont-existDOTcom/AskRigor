@@ -1,5 +1,5 @@
 import type { ResearchInputFingerprint } from "./research-input-fingerprint.js";
-import { researchStorageInventory, receiptStorageDecisions, storageDecisionEntries, recordingAuthoredFields, candidateRowAuthoredPositions, type StorageDecision } from "./research-storage-inventory.js";
+import { researchStorageInventory, retiredResearchStorageInventory, receiptStorageDecisions, storageDecisionEntries, recordingAuthoredFields, candidateRowAuthoredPositions, type StorageDecision } from "./research-storage-inventory.js";
 import { isYoutubeAddress, wholeReceipt, protectedReceiptKind, wholeProtectedKind } from "./research-storage-whole-value.js";
 import { isYouTubeVideoId } from "./research-source-identifier.js";
 
@@ -62,6 +62,13 @@ const fieldDecisions = new Map<string, Map<string, StorageDecision>>();
 for (const [tool, directions] of Object.entries(researchStorageInventory)) {
   for (const direction of ["input", "output"] as const) {
     fieldDecisions.set(tool + ":" + direction, new Map(storageDecisionEntries(directions[direction])));
+  }
+}
+// Retired fields are classified for storage only, never for runtime acceptance.
+for (const [tool, directions] of Object.entries(retiredResearchStorageInventory)) {
+  for (const direction of ["input", "output"] as const) {
+    const fields = fieldDecisions.get(tool + ":" + direction)!;
+    for (const [path, decision] of storageDecisionEntries(directions[direction])) fields.set(path, decision);
   }
 }
 for (const [tool, decisions] of Object.entries(actionInputDecisions)) fieldDecisions.set(tool + ":input", new Map(Object.entries(decisions)));

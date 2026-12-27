@@ -10,7 +10,7 @@ import { carriedStateSchema } from "../apps/research-mcp/src/carried-state.js";
 import { finalizeResearchRuntimeInputSchema, CLOSING_COMPARISON_LATER_INPUTS } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { RESEARCH_RECEIPT_KINDS, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { GEMINI_RUN_TOOLS } from "../apps/research-mcp/src/gemini-run-receipts.js";
-import { researchStorageInventory, receiptStorageDecisions, geminiReceiptStorageDecisions, storageDecisionEntries, candidateRowAuthoredPositions, recordingAuthoredFields, type StorageFields, type StorageDecision } from "../packages/evidence-repository/src/research-storage-inventory.js";
+import { researchStorageInventory, retiredResearchStorageInventory, receiptStorageDecisions, geminiReceiptStorageDecisions, storageDecisionEntries, candidateRowAuthoredPositions, recordingAuthoredFields, type StorageFields, type StorageDecision } from "../packages/evidence-repository/src/research-storage-inventory.js";
 import { callerCandidateListSchema } from "../apps/research-mcp/src/caller-candidate-list.js";
 import * as wholeValueNet from "../packages/evidence-repository/src/research-storage-whole-value.js";
 import { storedResearchQuestion } from "../packages/evidence-repository/src/research-record.js";
@@ -189,6 +189,22 @@ it("requires one storage decision for every declared input/output leaf in all fo
     for (const path of paths) if (!leaves.has(path)) errors.push(key + ": stale decision for " + path);
     if (direction === "output" && isYoutubeResearchTool(tool)) expect(Object.keys(declared)).toEqual(["omit_result"]);
   }
+  // Retired classifications are separate and must never overlap a declared schema.
+  let retired = 0;
+  for (const [tool, directions] of Object.entries(retiredResearchStorageInventory)) {
+    for (const direction of ["input", "output"] as const) {
+      const key = tool + ":" + direction;
+      const entries = storageDecisionEntries(directions[direction]);
+      expect(actual.has(key), key).toBe(true);
+      expect(new Set(entries.map(([path]) => path)).size, key).toBe(entries.length);
+      errors.push(...authoredReasonErrors(directions[direction].authored, key + " retired"));
+      for (const [path] of entries) {
+        retired++;
+        if (actual.get(key)?.has(path)) errors.push(key + ": retired path is active: " + path);
+      }
+    }
+  }
+  expect(retired).toBe(19);
   for (const tool of Object.keys(researchStorageInventory)) expect(actual.has(tool + ":input"), tool).toBe(true);
   errors.push(...authoredReasonErrors(recordingAuthoredFields, "recording metadata"),
     ...authoredReasonErrors(candidateRowAuthoredPositions, "candidate row"));
@@ -225,6 +241,16 @@ it("projects structured aliases, ordinary and Gemini YouTube receipts and result
   const safe = storedResearchResult("finalize_research", result, undefined, fp);
   expect(safe).toEqual({ structuredContent: { arguments: expected }, content: [{ type: "text", text: JSON.stringify({ arguments: expected }) }] });
   expect(storedResearchResult("finalize_research", safe, undefined, fp)).toEqual(safe);
+});
+
+it("keeps the old same-depth storage privacy decisions for both raw input forms", () => {
+  const fp = researchInputFingerprint(Buffer.alloc(32, 19), "b".repeat(64));
+  const id = "FakeVid1234";
+  const reason = "https://www.youtube.com/watch?v=" + id;
+  const balance = { reason, sources: [{ id, side: "benefit" }] };
+  const projectedBalance = { reason, sources: [{ id: { fingerprint: fp("video_id", id) }, side: "benefit" }] };
+  expect(storedResearchArguments("finalize_research", { balance, later_inputs: { balance } }, undefined, fp))
+    .toEqual({ balance: projectedBalance, later_inputs: { balance: projectedBalance } });
 });
 
 it("projects cross-tool typed sources, finalization outputs and signed receipts while retaining exact authored text", () => {
