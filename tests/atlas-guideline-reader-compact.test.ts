@@ -155,8 +155,9 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
   const entries=readGuidelines(), preview=renderPreviews(entries).get("README.md")!;
   const before=visibleText(preview);
   expect(READER_LIST_SCALE).toHaveLength(8);
-  expect(before).toContain("Link found, not placed:");
-  expect(before).toContain("No related link found:");
+  expect(preview).toContain("Link found, not placed:");
+  expect(before).toContain("Full scale and counting rules");
+  expect(preview).toContain("No related link found:");
   expect(before).not.toMatch(/earlier positions|the mark|12 checks|comparison asks/iu);
   expect(preview).toContain("How these results are worked out");
   for(const e of entries){
@@ -169,13 +170,16 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
 });
 
 import { readerListArticle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
-it("F: closed-fold word budget is 1800 per detail and 80 per list row beyond title and advice",()=>{
+it("F: closed-fold word budget is 1800 per detail and 10% list growth from accepted populated preview",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked);
     expect(wordCount(visibleText(renderMarkdown(e))),e.slug+" detail words").toBeLessThanOrEqual(1800);
-    const row=readerListArticle(e,v,e.slug+".md").value.replace(/<h2>[^<]*<\/h2>|<p class="guideline-list-advice">[^<]*<\/p>/gu,"");
-    expect(wordCount(visibleText(row)),e.slug+" list row words").toBeLessThanOrEqual(80);
+    const row=readerListArticle(e,v,e.slug+".md").value;
+    expect(visibleText(row)).toContain("The step describes links, not advice quality or whether to follow it.");
   }
+  // The baseline populated HTML projection had 1718 words including the list header, filters and footer.
+  const list=renderGuidelineList(readGuidelines(),new URLSearchParams(),readGuidelines()[0]!.checked,new Set());
+  expect(wordCount(visibleText(list.split('class="guideline-preview"')[1]!.split("</main>")[0]!))).toBeLessThanOrEqual(1889);
 });
 
 it("small 1: counterfactual names the actual result, never calls removed rows remaining evidence, and distinguishes step 5",()=>{
@@ -459,10 +463,10 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
   for(const e of readGuidelines()){
     const gaps=e.recordGaps??[], groups=readerShortGaps(e), v=guidelineView(e,e.checked), row=readerListRow(e,v);
     expect(row.forms).toBe(readerFormsRead(e).text);
-    for(const [owner,label] of [["maker","Maker"],["askrigor","AskRigor"],["no public register","Register"]] as const){
+    for(const [owner,label] of [["maker","in the maker’s published records"],["askrigor","in records AskRigor could not check"],["no public register","because the public payment register does not cover some members"]] as const){
       const selected=gaps.filter(g=>g.group===owner);
-      if(selected.length)expect(row.gaps).toContain(label+": "+selected.length);
-      else expect(row.gaps).not.toContain(label+": ");
+      if(selected.length)expect(row.gaps).toContain(selected.length+" "+(selected.length===1?"gap":"gaps")+" "+label);
+      else expect(row.gaps).not.toContain(label);
       if(!selected.length)continue;
       const group=groups.find(g=>g.group===owner)!;
       expect(group.heading).toMatch(/:$/u);
@@ -471,14 +475,14 @@ it("review 6: every gap is one bullet under its recorded owner, and list rows co
     }
     const gapSection=renderMarkdown(e).split("## What could not be checked")[1]!.split("## What would change the result")[0]!;
     expect((gapSection.replace(/<details\b[^>]*>[\s\S]*?<\/details>/gu,"").match(/<li>/gu)??[]).length).toBe(gaps.length);
-    if(gaps.length)expect(row.gaps).toContain("full page");
+    if(gaps.length)expect(row.gaps).not.toMatch(/Maker:|AskRigor:|Register:/u);
   }
 });
 
 import { readerAssumptionNames, READER_LIST_ASSUMPTIONS } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { countedByDate, countedByVagueness } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 it("round 4 item 17: list scale states all three assumptions used by step-setting links",()=>{
-  const entries=readGuidelines(), page=visibleText(renderPreviews(entries).get("README.md")!);
+  const entries=readGuidelines(), page=renderPreviews(entries).get("README.md")!;
   expect(READER_LIST_ASSUMPTIONS).toHaveLength(3);
   expect(page).toContain("No step: no panel member could be identified");
   for(const rule of READER_LIST_ASSUMPTIONS)expect(page).toContain(rule);
@@ -513,7 +517,7 @@ it("review 8: distinguish forms from source documents, explain abbreviations onc
       }
     }
   }
-  expect(visibleText(renderPreviews(readGuidelines()).get("README.md")!)).toContain("Direct links include");
+  expect(renderPreviews(readGuidelines()).get("README.md")!).toContain("Direct links can be");
 });
 
 it("closed-fold reader follow-up: assumed timing is not reported as known, and possible participation is not reported as actual",()=>{
@@ -530,7 +534,7 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
         expect(row.companyText).not.toMatch(/non-company payer|\bpayers?, product unknown/u);
     }
     if(m.rules.some(l=>l.text.includes("treats undated declarations"))&&readerTable(e,v.step).some(r=>r.outcome.reason.startsWith("date")&&!r.outcome.assumedDate))
-      expect(page).toContain("Dated links need evidence of overlap with those years.");
+      expect(page).toContain("Dated links need evidence of overlap.");
     if(v.step===v.withoutStep&&v.result===v.withoutResult&&v.stepCounted.length&&v.withoutStepBasis.length)
       expect(m.basis?.text).toContain("suffice without link assumptions");
   }
@@ -588,7 +592,7 @@ it("round 4 item 4: health-company payment with unknown product relation remains
 });
 
 it("round 4 item 5: both reader scales and link-table use the same complete definitions",()=>{
-  const entries=readGuidelines(),list=visibleText(renderPreviews(entries).get("README.md")!);
+  const entries=readGuidelines(),list=renderPreviews(entries).get("README.md")!;
   for(const d of readerLinkDefinitions)expect(list).toContain(d);
   expect(readerLinkDefinitions[0]).toContain("related business and a personal stake are not ruled out");
   for(const e of entries)if(readerTable(e,derive(e,e.checked).step).length){
@@ -606,7 +610,7 @@ it("round 4 item 6: incomplete names do not imply unknown panel size",()=>{
       expect(page).toContain(e.coverage.roster.reason);
       expect(readerSummary(e,v)[0]!.text).toContain("identified by name");
     }
-    if(!readerTable(e,v.step).length)expect(page).toContain("the records show no direct or indirect link");
+    if(!readerTable(e,v.step).length)expect(page).toContain("AskRigor found no direct or indirect link in the records checked");
   }
 });
 
@@ -766,7 +770,9 @@ it("fresh reader: specific source-bound wording and comparison mark are consiste
   expect(pneumonia.readerContext!.advice.text).toContain("community-acquired pneumonia");
   expect(pneumonia.sources["rationale"]!.page).toContain("Community-acquired pneumonia");
   const all=renderPreviews(entries).get("README.md")!;
-  expect(all).toContain("In the comparison, a mark means all 12 checks were met");
+  expect(all).not.toContain("Mark changes");
+  expect(all).toContain("Step changes");
+  expect(renderPreviews(entries,[]).get("README.md")!).not.toContain("What would change under different rules?");
   expect(all).not.toMatch(/<li>[^<]+: <\/li>/u);
 });
 

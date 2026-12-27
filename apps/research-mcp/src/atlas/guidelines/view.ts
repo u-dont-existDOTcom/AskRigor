@@ -420,7 +420,8 @@ function readerEvidence(e: GuidelineEntry, result: Result) {
   for (const r of rows) {
     const t = r.tie;
     if (t.kind === "ownership") {
-      known.push(line(`Company founding, set-up or ownership link (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
+      const label=specificLinkKind(t) ?? "company founding, set-up or ownership link";
+      known.push(line(`${label.charAt(0).toUpperCase()+label.slice(1)} (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " "+OVERLAP_MARK.charAt(0).toUpperCase()+OVERLAP_MARK.slice(1)+"." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
       continue;
     }
     if (t.inField === "unknown" && !namedUnderResult(r)) continue;

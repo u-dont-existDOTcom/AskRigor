@@ -1,3 +1,5 @@
+import { firstListParticipation } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { participation } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 import { readerRowCompanies } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { describe, expect, it } from "vitest";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
@@ -99,8 +101,8 @@ it("J: each entry supplies its own reporting period and only the calculation rul
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked);
     const lines=firstReporting(e,v);
-    expect(lines.at(-1)?.text).toBe("The years members had to report: "+e.period);
-    expect(lines.some(l=>l.text.includes("without dates within the years"))).toBe([...v.stepCounted,...v.industryCounted].some(r=>r.undated));
+    expect(lines.at(-1)?.text).toBe("Reporting years: "+e.period);
+    expect(lines.some(l=>l.text.includes("dates are not confirmed"))).toBe([...v.stepCounted,...v.industryCounted].some(r=>r.undated));
     const selected=stepLinks(e,v.step).counted;
     expect(lines.some(l=>l.text.includes("still counts toward the step")&&l.text.includes("not counted among those who decided"))).toBe(selected.some(({p})=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"));
   }
@@ -160,7 +162,7 @@ it("A–K: exact ten-section first view, paired labels, all gap groups, marked s
     expect(sections.map(s=>s.title)).toEqual(headings);
     for(const s of [visible,article]){
       expect(s.match(/What the records show:/gu)).toHaveLength(1);
-      expect(s.match(/How complete the records are:/gu)).toHaveLength(1);
+      expect(s.match(/Records (?:incomplete|complete)\b/gu)).not.toBeNull();
     }
     expect(sections[0]!.body.value).toContain(escapeHtml(e.issuer));
     expect(sections[0]!.body.value).toContain(e.publicationDate.slice(0,4));
@@ -220,11 +222,18 @@ it("list names confirmed versus possible participation from the selected member 
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), selected=stepLinks(e,v.step).counted;
     if((v.step!==2&&v.step!==3)||!selected.length)continue;
-    const text=firstListFact(e,v);
+    const text=firstListParticipation(e,v);
     const known=selected.filter(({p})=>p.leftDiscussion==="no"||p.decided==="yes"&&p.leftDecision==="no").length;
-    if(!known)expect(text).toContain("may have participated");
-    else if(known===selected.length)expect(text).toMatch(/discussed it|took part/u);
-    else expect(text).toContain(known+" confirmed participants; "+(selected.length-known)+" assumed");
+    expect(text).toContain("Counted does not mean voted.");
+    if(selected.length>1){
+      if(!known)expect(text).toContain("unconfirmed for all "+selected.length+" members");
+      else if(known===selected.length)expect(text).toContain("All "+known+" members");
+      else expect(text).toContain(known+" of "+selected.length+" members whose links set the step");
+    } else {
+      const p=selected[0]!.p;
+      expect(text).toContain(p.draftingExclusion?.text??participation(e,p));
+    }
+
   }
 });
 

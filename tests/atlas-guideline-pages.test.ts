@@ -1,3 +1,4 @@
+import { specificLinkKind } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
@@ -342,8 +343,8 @@ describe("the words and payment lists readers see", () => {
     for (const n of [0,1,2,3,4,5]) {
       const e=atStep(n),v=guidelineView(e,day);
       for (const page of [renderGuidelineList([e],new URLSearchParams(),day,new Set()),renderPreviews([e]).get("README.md")!]){
-        expect(page).toContain("Step 1 is the most concern");
-        expect(page).toContain("step 5 the least");
+        expect(page).toContain("Step 1 means greatest concern about links");
+        expect(page).toContain("step 5 least");
         expect(page).toContain("No related link found:");
         expect(page).toContain(escapeHtml(firstListFact(e,v)).split(" (")[0]!);
         expect(page).toContain("free of personal payments from, or personal ownership stakes in, health companies");
@@ -506,12 +507,13 @@ describe("the words and payment lists readers see", () => {
         expect(first).toContain("A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
         if(!v.step)expect(first).toContain("This is not a step.");
         expect(first).toContain('data-result="'+firstScaleKey(v)+'" aria-current="true"');
-        expect(first).toContain("Counted in the decision means");
+        expect(first).toContain("counted does not mean voted");
       }
     }
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page).not.toContain("For the scale, every listed member");
       expect(page).toContain("an assigned step of 3, 4 or 5.");
+      expect(page).toContain("Mark changes");
       expect(page).not.toContain("a step from 2 to 5.");
       expect(page).not.toContain("a step from 1 to 5");
     }
@@ -543,19 +545,22 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
-  it("says no displayed recommendation has the mark only when that is true of the actual nonempty list", () => {
-    const notice = "None of the recommendations on this list currently displays the mark.";
+  it("shows mark columns only when a displayed recommendation has a mark, and no table when empty", () => {
     const entries = readGuidelines();
     const marked = atStep(5);
     const unmarked = { ...atStep(2), slug: "other-panel", title: "Other panel", country: "Elsewhere" };
-    for (const [items, expected] of [[entries, true], [[unmarked], true], [[marked], false], [[marked, unmarked], false], [[], false]] as const) {
-      expect(renderGuidelineList(items, new URLSearchParams(), day, new Set()).includes(notice)).toBe(expected);
-      expect(renderPreviews([...items]).get("README.md")!.includes(notice)).toBe(expected);
+    for (const [items, expected] of [[entries, false], [[unmarked], false], [[marked], true], [[marked, unmarked], true], [[], false]] as const) {
+      for(const page of [renderGuidelineList(items, new URLSearchParams(), day, new Set()),renderPreviews([...items]).get("README.md")!]){
+        expect(page.includes("Mark changes")).toBe(expected);
+        expect(page.includes("What would change under different rules?")).toBe(items.length>0);
+        expect(page.includes("Step changes")).toBe(items.length>0);
+        expect(page.includes("A process and disclosure mark may appear")).toBe(expected);
+      }
     }
-    expect(renderGuidelineList([marked, unmarked], new URLSearchParams({ country: unmarked.country }), day, new Set())).toContain(notice);
-    expect(renderGuidelineList([marked], new URLSearchParams(), day, new Set([marked.slug]))).toContain(notice);
-    expect(renderGuidelineList([marked], new URLSearchParams(), day, undefined)).toContain(notice);
-    expect(renderGuidelineList([marked], new URLSearchParams({ country: "Absent" }), day, new Set())).not.toContain(notice);
+    expect(renderGuidelineList([marked, unmarked], new URLSearchParams({ country: unmarked.country }), day, new Set())).not.toContain("Mark changes");
+    expect(renderGuidelineList([marked], new URLSearchParams(), day, new Set([marked.slug]))).not.toContain("Mark changes");
+    expect(renderGuidelineList([marked], new URLSearchParams(), day, undefined)).not.toContain("Mark changes");
+    expect(renderGuidelineList([marked], new URLSearchParams({ country: "Absent" }), day, new Set())).not.toContain("What would change under different rules?");
   });
 
   it("separates workplace money from direct payments and explains zero comparison changes", () => {
@@ -568,13 +573,13 @@ describe("the words and payment lists readers see", () => {
     for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) expect(page).toContain(paymentExplanation);
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page).toContain(paymentExplanation);
-      expect(page).toContain("A zero in a change column does not mean there was no workplace funding or that no individual check changed.");
+      expect(page).toContain("A zero does not mean there were no links or changes to checks.");
     }
   });
 
   it("explains the failed two-condition funding check without implying commercial interference", () => {
     for (const e of readGuidelines().filter(e => e.slug.startsWith("uspstf-"))) {
-      const row = guidelineView(e, day).checks.find(c => c.statement === "It names the funder and shows that the funder did not shape the advice.")!;
+      const row = guidelineView(e, day).checks.find(c => c.statement === "It names the funder and shows no funder role in panel selection, developing or drafting advice, or final approval.")!;
       expect(row.outcome).toBe(OUTCOME.unmet);
       expect(row.text).toContain("AHRQ, a US federal agency, is named as funder");
       expect(row.text).toContain("helped write and prepare the recommendation");
@@ -697,7 +702,7 @@ describe("the words and payment lists readers see", () => {
     const entry = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
     for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)]) {
       expect(page).toContain("counted within reporting years by rule; dates not confirmed");
-      expect(page).toContain("counted because the declaration does not rule out an overlap");
+      expect(page).toContain("counted because related business and a personal stake are not ruled out");
       expect(page).toContain("The gaps leave open worse step 1.");
     }
   });
@@ -808,7 +813,7 @@ describe("the words and payment lists readers see", () => {
 
   it("explains the statements directly instead of reversing the answer to a question", () => {
     const entries = [atStep(3)];
-    const sentence = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
+    const sentence = "True: records support the whole statement. Not true: records contradict at least one part. Can't tell from the records checked: records neither establish the whole statement nor contradict a part. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
     const previews = renderPreviews(entries);
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), previews.get("README.md")!, renderGuideline(entries[0]!, day, false), previews.get(entries[0]!.slug + ".md")!]) {
       expect(page.replaceAll("&#39;", "'")).toContain(sentence);
@@ -1084,7 +1089,7 @@ it("records the disclosed ESGE spinoff as an ownership link without inventing a 
   expect(tie.refs).toContain("bisschops"); expect(tieLevel(tie)).toBe("direct");
   expect(derive(e, day)).toMatchObject({step:2,industry:"Yes",withoutStep:0,withoutIndustry:"Can't tell"});
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-    expect(page).toContain("counted because the declaration does not rule out an overlap");
+    expect(page).toContain("counted because related business and a personal stake are not ruled out");
     expect(page).toContain("personal stake");
   }
 });
@@ -1379,9 +1384,10 @@ it("labels founding and setting up a company without asserting that a personal s
   for (const e of readGuidelines()) {
     const v = guidelineView(e, day);
     for (const p of e.people) for (const t of p.ties.filter(t => t.kind === "ownership")) {
-      const label = "Company founding, set-up or ownership link (" + t.payer + ")";
+      const kind = specificLinkKind(t) ?? "company founding, set-up or ownership link";
+      const label = kind.charAt(0).toUpperCase()+kind.slice(1)+" (" + t.payer + ")";
       expect(v.readerEvidence.known.some(l => l.text.includes(label)), e.slug).toBe(true);
-      expect(memberView(e, p).lines.some(l => l.text.includes("company founding, set-up or ownership link")), e.slug).toBe(true);
+      expect(memberView(e, p).lines.some(l => l.text.includes(kind)), e.slug).toBe(true);
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         expect(page, e.slug).toContain(escapeHtml(label));
         expect(page, e.slug).not.toContain("Ownership interest (");
@@ -1503,7 +1509,8 @@ it("shows fixed explanations only with the records or results that use them, acr
       expect(page.includes(totals), e.slug).toBe(v.hasPaymentTotals);
       expect(page.includes(" total of "), e.slug).toBe(v.hasPaymentTotals);
       expect(page.includes(practice), e.slug).toBe(e.people.some(p => p.ties.some(t => t.kind === "practice")));
-      expect(page, e.slug).not.toContain("separate three-year check");
+      if(e.slug.startsWith("ash-"))expect(page, e.slug).toContain("separate three-year check");
+      else expect(page, e.slug).not.toContain("separate three-year check");
       expect(page, e.slug).not.toContain("Payments in the three years before publication —");
       expect(page, e.slug).toContain("Broadcast and social media are not searched.");
     }
@@ -2060,7 +2067,7 @@ it("reader distinguishes unrecorded links from a completed check and explains re
   for(const e of readGuidelines()){
     const tally=readerTally(e),v=guidelineView(e,e.checked);
     if(tally.none.length&&(!e.coverage.money.complete||!e.coverage.study.complete))
-      expect(tally.lines.some(l=>l.text.includes("does not mean every record was checked"))).toBe(true);
+      expect(tally.lines.some(l=>l.text.includes("does not establish that none exists or that every record was checked"))).toBe(true);
     for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]){
       const records=page.indexOf("What the records show"), period=page.indexOf("Reporting years for this recommendation:",records);
       const first=page.indexOf("guideline-link-table",records);
@@ -2074,7 +2081,7 @@ it("reader distinguishes unrecorded links from a completed check and explains re
 it("reader funding check states a drafting-role qualification before the adverse finding reason",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked);
-    const index=v.checks.findIndex(c=>c.statement=== "It names the funder and shows that the funder did not shape the advice.");
+    const index=v.checks.findIndex(c=>c.statement=== "It names the funder and shows no funder role in panel selection, developing or drafting advice, or final approval.");
     if(index>=0&&v.checks[index]!.text.includes("not a finding of commercial influence"))
       expect(readerCheckReason(e,v,index)[0]!.text).toContain("not a finding of commercial influence");
   }

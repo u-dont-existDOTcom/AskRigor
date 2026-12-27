@@ -483,11 +483,13 @@ export function firstParticipation(e:GuidelineEntry,v:ReaderView):Line[] {
     const p=members[0]!;
     const restriction=p.draftingExclusion;
     out.push(readerLine((restriction?restriction.text+" ":participation(e,p)+" ")+COUNTED_NOT_VOTED,[...p.refs,...(restriction?.refs??[])]));
+  } else if(e.votingRule&&members.some(p=>votingRuleApplies(e,p))&&members.every(p=>p.leftDiscussion==="no"&&memberDecisionFact(e,p).kind==="unknown")) {
+    out.push(readerLine("All "+members.length+" members whose links set the step discussed the advice. Voting restrictions may cover them; individual voters unknown. "+COUNTED_NOT_VOTED,[...members.flatMap(p=>p.refs),...e.votingRule.refs]));
   } else {
     const known=members.filter(p=>p.leftDiscussion==="no"||memberDecisionFact(e,p).kind==="recorded").length;
     const decisions=members.filter(p=>memberDecisionFact(e,p).kind==="recorded").length;
     const restricted=members.filter(p=>["required","development","withdrawn","not-deciding"].includes(memberDecisionFact(e,p).kind));
-    out.push(readerLine(known===0?"Participation in discussion or decision is unconfirmed for all "+members.length+" members. "+COUNTED_NOT_VOTED:known+" of "+members.length+" members are recorded as taking part; "+(members.length-known)+(members.length-known===1?" has":" have")+" unconfirmed participation. "+decisions+(decisions===1?" is":" are")+" recorded as deciding. "+COUNTED_NOT_VOTED,[...members.flatMap(p=>p.refs)]));
+    out.push(readerLine(known===0?"Participation in discussion or decision is unconfirmed for all "+members.length+" members whose links set the step. "+COUNTED_NOT_VOTED:known+" of "+members.length+" members whose links set the step are recorded as taking part; "+(members.length-known)+(members.length-known===1?" has":" have")+" unconfirmed participation. "+decisions+(decisions===1?" is":" are")+" recorded as deciding. "+COUNTED_NOT_VOTED,[...members.flatMap(p=>p.refs)]));
     for(const p of restricted)out.push(readerLine(memberDecisionFact(e,p).text,p.refs));
   }
   const assumption=participationAssumption(e,v);

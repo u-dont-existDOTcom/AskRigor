@@ -2831,11 +2831,11 @@
 <li><a href="#src-prior">PDF p. 6</a></li></ul></details></li>
 <li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li></ul></section><section><h3>Links the records show</h3><ul>
-<li>Company founding, set-up or ownership link (Humana, Inc); indirect link. The 2024 report describes Medicare insurance coverage, not an AML treatment product.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>Shares held in a basic stock portfolio (Humana, Inc); indirect link. The 2024 report describes Medicare insurance coverage, not an AML treatment product.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></li>
-<li>Company founding, set-up or ownership link (JNJ Inc.); direct link. The company reports an AML-directed treatment trial.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>Shares held in a basic stock portfolio (JNJ Inc.); direct link. The company reports an AML-directed treatment trial.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li></ul></details></li>

@@ -68,13 +68,13 @@ import { firstWho } from "../apps/research-mcp/src/atlas/guidelines/reader-rebui
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
 it("a single identified member with an unread declaration is not presented as fully checked", () => {
   const e=readGuidelines().find(e=>e.slug==="bmj-2025-colonoscopy-polyp-detection")!;
-  const sentence="For the identified member, whose declaration AskRigor has not read, the records show no direct or indirect link.";
-  expect(firstWho(e,guidelineView(e,e.checked)).some(l=>l.text===sentence)).toBe(true);
+  const sentence="AskRigor found no direct or indirect link in the records checked for the identified member, whose declaration AskRigor has not read.";
+  expect(firstWho(e,guidelineView(e,e.checked)).some(l=>l.text.startsWith(sentence)&&l.text.includes("This does not establish that the panel had no links."))).toBe(true);
   expect(renderGuideline(e,e.checked,false)).toContain(sentence);
   expect(renderMarkdown(e)).toContain(sentence);
   const fullyRead=atStep(5);
   fullyRead.people=fullyRead.people.slice(0,1);
-  expect(firstWho(fullyRead,guidelineView(fullyRead,day)).some(l=>l.text==="For the identified member, the records show no direct or indirect link.")).toBe(true);
+  expect(firstWho(fullyRead,guidelineView(fullyRead,day)).some(l=>l.text==="AskRigor found no direct or indirect link in the records checked for the identified member.")).toBe(true);
 });
 
 it("an incomplete set of declarations qualifies the no-link sentence for a larger invented panel", () => {
