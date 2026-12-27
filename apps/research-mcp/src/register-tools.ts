@@ -5862,17 +5862,18 @@ function registerOpenFullTextMcpTools(
   options: RegisterToolsOptions
 ): void {
   const infoAccess = options.infoAccess ?? infoAccessClientFromEnv();
-  async function libraryRuntime(extra: ResearchOperationExtra | undefined, budget: FullTextBudget): Promise<AcquireOpenFullTextRuntime> {
+  async function libraryRuntime(extra: ResearchOperationExtra | undefined, budget?: FullTextBudget): Promise<AcquireOpenFullTextRuntime> {
     // From the call's start, so its earlier routes' time counts too.
-    const libraryDeadline = Date.now() + Math.min(LIBRARY_CALL_DEADLINE_MS, FULL_TEXT_RETRIEVAL_MS - budget.elapsed);
-    let runtime: AcquireOpenFullTextRuntime = { budget };
+    const libraryDeadline = Date.now() + Math.min(LIBRARY_CALL_DEADLINE_MS, FULL_TEXT_RETRIEVAL_MS - (budget?.elapsed ?? 0));
+    let runtime: AcquireOpenFullTextRuntime = budget === undefined ? {} : { budget };
     const auth = authorizedSubject(extra as ResearchOperationExtra | undefined, options.oauthResourceMetadataUrl, options.signIn);
     if (infoAccess !== undefined && "subject" in auth) {
       // Owner answer 157a (2026-10-22): every active research account, free contributor or paid private, reads the
       // library under the same public-basis rule. researchUseAccount gives none for an unregistered or revoked
       // account, a free account without the current notice, or a lapsed paid entitlement.
       const access = options.allowedReviewerSubjects?.has(auth.subject) === true ? "owner" :
-        (await budget.run("", 4_000, () => researchUseAccount(extra, options.researchContributorAccessService)).catch(() => undefined)) !== undefined
+        (await (budget === undefined ? researchUseAccount(extra, options.researchContributorAccessService) :
+          budget.run("", 4_000, () => researchUseAccount(extra, options.researchContributorAccessService)).catch(() => undefined))) !== undefined
           ? "public_only" : undefined;
       if (access !== undefined) runtime = { budget, ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline, fullTextSignal()) } };
     }

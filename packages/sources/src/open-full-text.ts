@@ -219,7 +219,7 @@ export async function acquireOpenFullText(
   async function unpaywall(metadataOnly = false): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData> | undefined> {
   const label = metadataOnly ? "Unpaywall metadata" : "Unpaywall PDFs";
   if (doi !== undefined && unpaywallConfig === undefined) {
-    attempts.push({ route: "unpaywall", result: "error", identifier: doi });
+    if (budget === undefined) attempts.push({ route: "unpaywall", result: "error", identifier: doi });
   } else if (doi !== undefined && unpaywallConfig !== undefined) {
     try {
       const result = await route(label, () => (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig,
