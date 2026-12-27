@@ -3908,6 +3908,7 @@ export function finalizeResearch(
   // claiming less among them, is a note. Each key source's reading goes back in the result, for the answer to say
   // before a check blocks, and for the panel to list under a passing one, apart when AskRigor's receipts don't show it.
   const sourceReadings: SourceReadingCheck[] = [];
+  const nonKeyReadingSources: string[] = [];
   {
     const keyIds = input.key_sources.map(({ id }) => normalizeIdentifier(id));
     const entries = new Map<string, Array<SourceReadingQuote & { reading: AnswerReading }>>();
@@ -3917,7 +3918,8 @@ export function finalizeResearch(
       const entry = given as SourceReadingQuote & { reading: AnswerReading };
       const key = normalizeIdentifier(entry.source);
       if (!keyIds.includes(key)) {
-        addStep("declaration", rule`source_reading names ${entry.source}, which key_sources does not list: give each key source's id as key_sources gives it, or leave the entry out.`);
+        // Only the separate own-account check can tell whether this exact non-key source needs an own_* entry.
+        nonKeyReadingSources.push(entry.source);
       } else {
         entries.set(key, [...(entries.get(key) ?? []), entry]);
       }
@@ -4139,6 +4141,7 @@ export function finalizeResearch(
   // finding; a forum thread read or found here; a YouTube video a receipt names; a ClinicalTrials.gov trial a search
   // listed or an individually fetched registration. Everything else is the module's.
   let ownReading: OwnReadingOutput | undefined;
+  const unrecordedReadingSources = new Set<string>();
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     const videoReceipts = (video: string) => verified.filter(({ kind, claims }) => kind.startsWith("youtube_") &&
@@ -4192,6 +4195,12 @@ export function finalizeResearch(
     if (check.step !== undefined) addBlockingStep("read_depth", "answer_draft", check.step);
     for (const note of check.notes) addStep("declaration", note);
     ownReading = check.output;
+    for (const { source } of check.unrecorded) unrecordedReadingSources.add(source);
+  }
+  for (const source of nonKeyReadingSources) {
+    addStep("declaration", unrecordedReadingSources.has(source.trim())
+      ? rule`source_reading names ${source}, an unrecorded link or source marker: use only an own_* reading for this source, with the exact link or marker and the answer's words about its reading.`
+      : rule`source_reading names ${source}, which key_sources does not list: give each key source's id as key_sources gives it, or leave the entry out.`);
   }
   // A key study's headline figures, as its audit recomputed them (owner
   // questions 87 and 89, issues #329 and #331): a study whose own data

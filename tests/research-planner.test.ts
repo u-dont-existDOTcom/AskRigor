@@ -3120,9 +3120,9 @@ describe("the development trial for planning in the caller", () => {
       ...submitted.reply, tasks: [{ ...incompleteTask, kind: badValue, sources: 99 }, ...submitted.reply.tasks.slice(1)],
     } }));
     const problems = refused.structuredContent?.problems as string[];
-    expect(problems).toContain("own_ai_plan.reply.tasks.0.person_asked is missing.");
-    expect(problems.some(problem => problem.startsWith("own_ai_plan.reply.tasks.0.kind must be one of: study_search,"))).toBe(true);
-    expect(problems).toContain("own_ai_plan.reply.tasks.0.sources must be at most 10.");
+    expect(problems).toContain("own_ai_plan.reply.task 1.person_asked is missing.");
+    expect(problems.some(problem => problem.startsWith("own_ai_plan.reply.task 1.kind must be one of: study_search,"))).toBe(true);
+    expect(problems).toContain("own_ai_plan.reply.task 1.sources must be at most 10.");
     for (const problem of problems) expect(words(refused)).toContain(problem);
     expect(words(refused)).not.toContain(badValue);
     const missingStatus = await call(submit(token, { ...submitted, status: undefined }));
@@ -3134,6 +3134,18 @@ describe("the development trial for planning in the caller", () => {
       "own_ai_plan.requirements.options_checklist.status must be one of: required, not_applicable.",
     ]);
     expect(words(wrongChecklistStatus)).not.toContain(badValue);
+  });
+
+  it("W194: names task 3 and the actual 181-character length without repeating its text", async () => {
+    const { call } = await fixture("dev");
+    const token = from(await call(registration));
+    const long = "SYNTHETIC_PRIVATE_TEXT".padEnd(181, "x");
+    const tasks = submitted.reply.tasks.map((task, index) => index === 2 ? { ...task, task: long } : task);
+    const refused = await call(submit(token, { ...submitted, reply: { ...submitted.reply, tasks } }));
+    const problem = "own_ai_plan.reply.task 3.task must have at most 180 characters; it has 181 characters.";
+    expect(refused.structuredContent?.problems).toContain(problem);
+    expect(words(refused)).toContain(problem);
+    expect(words(refused)).not.toContain("SYNTHETIC_PRIVATE_TEXT");
   });
 
   it("W64: lists only allowed fields at each object, never strange extra names or values", async () => {
@@ -3150,7 +3162,7 @@ describe("the development trial for planning in the caller", () => {
     const wrongNested = await call(submit(token, { ...submitted, reply: { ...submitted.reply,
       tasks: [{ ...submitted.reply.tasks[0]!, [strangeKey]: strangeValue }, ...submitted.reply.tasks.slice(1)] } }));
     expect(wrongNested.structuredContent?.problems).toEqual([
-      "own_ai_plan.reply.tasks.0 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, coverage, claims.",
+      "own_ai_plan.reply.task 1 has a field its shape doesn't have; it takes: task, kind, could_change, person_asked, sources, discovery, coverage, claims.",
     ]);
     for (const refused of [wrongOuter, wrongFallback, wrongNested]) {
       expect(refused.structuredContent?.ok).toBe(false);

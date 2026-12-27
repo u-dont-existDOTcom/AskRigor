@@ -6146,7 +6146,7 @@ export async function invokeOpenFullTextMcp(
     `${routeNames[attempt.route!] ?? attempt.route}: ${attempt.http_status === undefined
       ? attempt.failure_kind ?? "error" : `HTTP ${attempt.http_status}`}`))].sort().join(", ");
   const failureText = failed.length > 0 && output.public_copy_search?.status !== "declared"
-    ? ` ${LEAD_RECEIPT_SEARCH}`
+    ? ` No failure receipt was signed yet. ${LEAD_RECEIPT_SEARCH}`
     : failed.length > 0 && receipt !== undefined
       ? ` A full-text service failed (${routeList}), and the research_receipt records it. ` +
         "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +

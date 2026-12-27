@@ -136,11 +136,15 @@ export const openDiscoveryLeadSchema = z.object({
 }).strict();
 export type OpenDiscoveryLead = z.output<typeof openDiscoveryLeadSchema>;
 
+export const OPEN_DISCOVERY_ROW_GUIDANCE = 'Each lead is {family, state: "followed_up", search_query, answer_quote} ' +
+  "with the exact query of its named literature search (pass that receipt) and the answer's sentence on what it found; " +
+  'or {family, state: "not_followed_up", reason} with why (10 to 300 characters).';
+
 export const OPEN_DISCOVERY_DESCRIPTION = "Whether the question was an open request for ways to address a health " +
   "problem or goal (HRP OpenDiscoveryBeforeShortlist), as {open, leads}: open false for a question confined to named " +
   "options, standard care, a diagnosis or a look-up, or an emergency; open true with leads, each family of treatments " +
-  "the open discovery search turned up that neither the question nor your plain answer named: {family, state, " +
-  "search_query, answer_quote, reason}. An empty list means it turned up nothing new. AskRigor checks the searches " +
+  "the open discovery search turned up that neither the question nor your plain answer named. " +
+  OPEN_DISCOVERY_ROW_GUIDANCE + " An empty list means it turned up nothing new. AskRigor checks the searches " +
   "against this call's receipts; what it finds are notes, and a missing discovery search or a family not followed up " +
   "is a limit.";
 
@@ -271,7 +275,7 @@ export function reviewOpenDiscovery(raw: unknown, context: OpenDiscoveryContext)
           notes.push({ kind: "declaration", note: joinRules(rule`open_discovery.leads[${place}]: dropped: `,
             fields.length === 0 ? rule`the entry is not usable; `
               : rule`${fields.join(", ")} ${fields.length === 1 ? rule`is` : rule`are`} not usable; `,
-            "give {family, state, search_query, answer_quote, reason} as the field descriptions say.") });
+            OPEN_DISCOVERY_ROW_GUIDANCE) });
           return [];
         });
         if (leads.length > OPEN_DISCOVERY_LIMITS.leads) {

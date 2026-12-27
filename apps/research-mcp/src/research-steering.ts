@@ -33,7 +33,7 @@ import {
   notOnPlanLines,
   type ClaimAccount,
 } from "./claim-accounting.js";
-import { DISCOVERY_SEARCH_SOURCE_NAMES, DISCOVERY_SEARCH_TOOLS, discoverySearchSchema, type DiscoverySearch }
+import { DISCOVERY_SEARCH_SOURCE_NAMES, DISCOVERY_SEARCH_TOOLS, discoverySearchSchema, OPEN_DISCOVERY_ROW_GUIDANCE, type DiscoverySearch }
   from "./open-discovery.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { RESEARCH_COVERAGE_TASK_GUIDE, RESEARCH_COVERAGE_TASK_SHAPE, researchCoverageTaskSchema, type ResearchCoverageTask }
@@ -872,12 +872,12 @@ export const OPEN_HEALTH_OPTIONS_AT_THE_SCREEN = "For open health-problem or hea
 export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to address a health problem or goal, load " +
   "HRP TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist: before choosing options to read, the " +
   "menu's first task is an open discovery search (discovery true), seeded only by the condition, its stage and the " +
-  "outcomes that matter, never by a treatment's name or a study design, each call with later_inputs.discovery true: " +
+  "outcomes that matter, never by a treatment's name or a study design, each search call with later_inputs.discovery true: " +
   "in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes, treatment " +
   "or therapy) joined by AND over about the last five years, in their own order; in ClinicalTrials.gov the " +
   "condition's names, newest first (later_inputs.sort date); each in large pages, read past the first page. When " +
   "people's reports could matter, search them the same way first, in people's own words, with search_reddit_threads " +
-  "and the YouTube scout or search_youtube (later_inputs.discovery true). A task after it follows up by name the " +
+  "and the YouTube scout or search_youtube (later_inputs.discovery true on searches only, not thread reads or video audits). A task after it follows up by name the " +
   "families of treatments it turns up, and those people's reports discuss (later_inputs.community_leads). Do not " +
   "widen requests confined to named options, standard care, a diagnosis or a lookup; urgent action comes first.";
 
@@ -895,7 +895,7 @@ export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to add
  */
 export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscoveryBeforeShortlist): do it first, " +
   "before choosing options to read, by the condition, its stage and the outcomes that matter, never by a " +
-  "treatment's name or a study design, each call with later_inputs.discovery true and the order its search gives, " +
+  "treatment's name or a study design, each search call with later_inputs.discovery true and the order its search gives, " +
   "in large pages (page_size 100 in PubMed and Europe PMC, 50 in the registry), reading past the first page (the " +
   "next cursor or page_token, with the same query and order) while new families of treatments keep appearing, and " +
   "paging through the registry.";
@@ -903,7 +903,8 @@ export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its o
   "turned up that neither the question nor your plain answer named (by the family's own name, not only the one " +
   "option a record or report named), or say in the answer why not; give a striking " +
   "result without a comparison group as a research priority, never ranked against results tested against one; and " +
-  "declare them in finalize_research's later_inputs.open_discovery, and the families people's reports discuss in " +
+  "declare them in finalize_research's later_inputs.open_discovery as {open: true, leads}. " +
+  OPEN_DISCOVERY_ROW_GUIDANCE + " An empty leads list means nothing new turned up. Put the families people's reports discuss in " +
   "later_inputs.community_leads, each searched in studies by name or with why not.";
 
 // 17 Dec 2026 physics-video run: the default was health-only and the corrective hint arrived after the single reading.
@@ -924,9 +925,9 @@ export function discoveryGoAhead(result: Pick<ResearchPlanResult, "tasks" | "rec
   const searches = result.discovery_searches ?? [];
   const numbers = tasks.map(({ n }) => n);
   return `Task ${numbers[0]} ${DISCOVERY_GO_AHEAD}` + numbers.slice(1).map((n) => ` Task ${n} searches people's ` +
-    "reports the same way first, in people's own words, each call with later_inputs.discovery true, in large pages " +
-    "(page_size 50 on YouTube), reading past the first page while new families of treatments keep appearing, and " +
-    "reads the threads and videos it turns up.").join("") + (searches.length === 0 ? ""
+    "reports the same way first, in people's own words, each search call with later_inputs.discovery true, in large pages " +
+    "(page_size 50 on YouTube), reading past the first page while new families of treatments keep appearing. Then it " +
+    "reads the threads and videos it turns up without later_inputs.discovery on thread reads or video audits.").join("") + (searches.length === 0 ? ""
     : ` Its searches, as AskRigor's plan wrote them: ${searches.map(({ source, query, sort }) =>
       `${DISCOVERY_SEARCH_SOURCE_NAMES[source]} (${DISCOVERY_SEARCH_TOOLS[source]}) ${JSON.stringify(query)}, ` +
       (source === "reddit" ? `sort ${sort === "date" ? "new" : sort === "citations" ? "top" : "relevance"}`

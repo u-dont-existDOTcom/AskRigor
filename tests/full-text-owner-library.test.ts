@@ -398,7 +398,7 @@ describe("owner library sign-in and configuration", () => {
       ...(code === "timeout" ? { failure_kind: "timeout" } : {}) };
     expect(result.data.discovery_attempts.at(-1)).toEqual(attempt);
     expect(result.data.public_copy_search).toEqual({ status: "declared", query_count: 2 });
-    const couldNotSupply = " The owner library could not supply this paper, so repeating the call is unlikely to help.";
+    const couldNotSupply = " The owner library could not supply this paper; retrying that library alone is unlikely to help.";
     const stayedBusy = " The owner library stayed busy with other requests, so the same call may work in a minute.";
     const outOfTime = " The owner library did not answer within this call's time, so the same call may work in a minute.";
     const boundary = "No supplied or primary-route or owner-library copy was admitted. The public-copy search is declared." +

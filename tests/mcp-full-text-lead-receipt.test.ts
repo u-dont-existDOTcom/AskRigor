@@ -289,7 +289,7 @@ describe("MCP full-text lead receipts", () => {
       acquire.mockResolvedValueOnce({ ...result, data: { ...result.data, public_copy_search } });
       const output = await acquireOnce();
       expect(output.receipt).toBeUndefined();
-      expect(output.text).toContain("A lead receipt needs the public-copy search recorded:");
+      expect(output.text).toContain("No failure receipt was signed yet. A lead receipt needs the public-copy search recorded:");
       expect(output.output).toHaveProperty("structuredContent.full_text_guidance", LEAD_RECEIPT_SEARCH);
       expect(output.text).toContain("pass the searches you actually ran as public_copy_search");
     });

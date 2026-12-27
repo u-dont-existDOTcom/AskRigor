@@ -212,10 +212,14 @@ const literature = new Set(["study_search", "trial_registry"]);
 const community = new Set(["forum_thread", "video_comments"]);
 const lightReading = new Set(["full_text", "trial_registry", "other"]);
 
-const shapeField = (field: string, path: readonly PropertyKey[] = []) => [field, ...path].join(".");
+const shapeField = (field: string, path: readonly PropertyKey[] = []) => {
+  const at = path.findIndex((part, index) => part === "tasks" && typeof path[index + 1] === "number");
+  return at === -1 ? [field, ...path].join(".") :
+    [field, ...path.slice(0, at), `task ${Number(path[at + 1]) + 1}`, ...path.slice(at + 2)].join(".");
+};
 const shapeFallback = (field: string) => field + " needs the value specified in the planning instructions.";
 
-/** Use the schema side of the issue, never its default message, input value or extra keys. */
+/** Use schema bounds and length counts, never the default message, submitted text or extra keys. */
 function ownAiShapeProblem(issue: z.core.$ZodRawIssue, field: string): string {
   const name = shapeField(field, issue.path);
   if (issue.input === undefined) return name + " is missing.";
@@ -235,8 +239,10 @@ function ownAiShapeProblem(issue: z.core.$ZodRawIssue, field: string): string {
       (issue.inclusive ? "at least" : "more than");
     if (issue.origin === "number") return name + " must be " + bound + " " + String(limit) + ".";
     if (issue.origin === "string" || issue.origin === "array") {
+      const length = issue.origin === "string" && typeof issue.input === "string" ? issue.input.length : undefined;
       return name + " must have " + bound + " " + String(limit) +
-        (issue.origin === "string" ? " characters." : " items.");
+        (issue.origin === "string" ? " characters" : " items") +
+        (length === undefined ? "." : `; it has ${length} characters.`);
     }
   }
   return shapeFallback(name);
