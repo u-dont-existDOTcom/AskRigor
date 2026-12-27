@@ -13,6 +13,20 @@
   },
   "switches": [
     {
+      "id": "audit-step-measurement",
+      "setting": "ASKRIGOR_AUDIT_STEPS",
+      "modes": ["form", "page"],
+      "who": "owner_tool",
+      "gates": "Measurement only in an isolated closed process; stays unset on the server. Both arms use identical steps with no audit or receipt change.",
+      "owner_answer": "Coordinator acceptance of W200; see docs/design-decisions/research.md#audit-step-measurement.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Compare today, page and form in W199 before any ordinary delivery decision.",
+      "next_step_due": null,
+      "code": ["apps/research-mcp/src/audit-steps.ts#auditStepSettingFromEnv"]
+    },
+    {
       "id": "material-visual-evidence",
       "setting": "ASKRIGOR_MATERIAL_VISUAL_EVIDENCE",
       "modes": [
@@ -1614,6 +1628,11 @@
     }
   ],
   "configuration": [
+    {
+      "setting": "ASKRIGOR_AUDIT_STEPS_SET",
+      "what": "Measurement only, stays unset on the server; three selects the same three steps in either arm.",
+      "code": ["apps/research-mcp/src/audit-steps.ts#auditStepSettingFromEnv"]
+    },
     {
       "setting": "ASKRIGOR_TOOL_REFERENCE_ACCOUNT_KEY",
       "what": "Exact full 64-hex derived development account key for the one-account candidate reference catalog; unset, partial, list or invalid values select no account.",

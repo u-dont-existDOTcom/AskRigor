@@ -14,6 +14,7 @@ import { acquireStudyVisual } from "@askrigor/sources";
 import { checkVisualAudit, visualAuditSchema, VISUAL_INPUT, type VisualSummary } from "./actions/visual-audit.js";
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
+import { auditStepDescription, auditStepSettingFromEnv, withAuditStepsAtTextEnd } from "./audit-steps.js";
 import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -6402,6 +6403,7 @@ export function registerTools(
     ? RESEARCH_OPERATIONS
     : collectResearchOperations(options);
   const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true;
+  const auditSteps = options.mcpSurface === "/mcp/gemini" ? { mode: "off", set: "ten" } as const : auditStepSettingFromEnv();
   // Every tool on every MCP surface (/mcp, /mcp/claude, /mcp/gemini) is registered here and nowhere else, so each
   // result reaches a client that reads only text with its payload in the text too (lesson #59, tool-result.ts). The
   // Custom GPT Action adapter calls operation.execute itself and returns structured output alone.
@@ -6426,13 +6428,17 @@ export function registerTools(
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const opening = options.mcpSurface === "/mcp/gemini" && operation.name === "load_protocol"
       ? withGeminiOpeningPreferences(handler, options) : handler;
-    const execute = withCallRecord(operation.name, opening, recording);
+    const execute = withAuditStepsAtTextEnd(operation.name, withCallRecord(operation.name, opening, recording), auditSteps);
     if (options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp") {
       const lean = leanPublication(operation, execute, options.plainReferenceCatalog === true);
-      register(operation.name, lean.config, withObservedToolResult(forTextClients(operation.name, lean.withReference)));
+      register(operation.name, { ...lean.config, description: auditStepDescription(operation.name, lean.config.description, auditSteps) },
+        withObservedToolResult(forTextClients(operation.name, lean.withReference)));
       continue;
     }
-    register(operation.name, operation.mcpConfig, withObservedToolResult(forTextClients(operation.name, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
+    const config = operation.mcpConfig as { description: string };
+    const description = auditStepDescription(operation.name, config.description, auditSteps);
+    register(operation.name, description === config.description ? config : { ...config, description },
+      withObservedToolResult(forTextClients(operation.name, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
       : execute)));
   }

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { noteAuditStepTextEnd } from "../audit-steps.js";
 
 import {
   acquireOpenFullText,
@@ -524,6 +525,7 @@ export function createOpenFullTextExecutor(
       const output = availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
       noteAdmittedDocument(data.document_index);
       const withBoundary = accessBoundary === undefined ? output : { ...output, access_boundary: accessBoundary };
+      noteAuditStepTextEnd(false, page.cursor.exhausted);
       return { ...withBoundary, ...fields };
     },
     async continue(input) {
@@ -552,6 +554,7 @@ export function createOpenFullTextExecutor(
           ...(state.index.source.pmid === undefined ? {} : { requested_pmid: state.index.source.pmid }),
           discovery_attempts: []
         }, state.index, parsedHandle, page);
+        noteAuditStepTextEnd(state.cursor.exhausted, page.cursor.exhausted);
         return { ...output, ...fields };
       } catch (error) {
         store.rollback(parsedHandle);
