@@ -505,10 +505,10 @@ export function createOpenFullTextExecutor(
           (journalWorkingCopy ? "Numbers can differ from the published article. " : "") +
           "Keep the audit tied to this version; do not describe it as a different edition."
         : undefined;
-      const manuscriptBoundary = version !== undefined && /^(?:preprint|accepted manuscript|acceptedVersion|submittedVersion)$/iu.test(version)
+      const manuscriptBoundary = budget !== undefined && version !== undefined && /^(?:preprint|accepted manuscript|acceptedVersion|submittedVersion)$/iu.test(version)
         ? "Version of the admitted copy: " + version + ". Do not treat this as the published article; audit this version only." : undefined;
       const timingBoundary = budget === undefined ? undefined : budget.describe();
-      const accessBoundary = [priorTiming && bodyBoundary ? bodyBoundary.replace(priorTiming, "").trim() : bodyBoundary, versionBoundary, manuscriptBoundary, timingBoundary].filter((note) => note !== undefined).join(" ") || undefined;
+      const accessBoundary = [priorTiming && bodyBoundary ? bodyBoundary.replace(priorTiming, "").trim() : bodyBoundary, versionBoundary, manuscriptBoundary, timingBoundary].filter(Boolean).join(" ") || undefined;
       const extraMetadataCharacters = serializedSize({
         source: data.document_index.source,
         discovery_attempts: data.discovery_attempts,

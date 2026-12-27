@@ -149,7 +149,7 @@ export async function acquireOpenFullText(
     const query = doi !== undefined ? `DOI:"${doi}"` : pmcid !== undefined
       ? `EXT_ID:"${pmcid}" AND SRC:PMC` : `EXT_ID:"${pmid}" AND SRC:MED`;
     const result = await route("Europe PMC metadata", () => (runtime.searchEuropePmc ?? searchEuropePmc)({ query, pageSize: 10,
-      ...(suppliedTexts.length > 0 ? { resultType: "core" as const } : {}) }), earlyCandidates ? Math.min(cutoff, 5_000) : cutoff);
+      ...(suppliedTexts.length > 0 ? { resultType: "core" as const } : {}) }), earlyCandidates ? Math.min(cutoff, (budget?.elapsed ?? 0) + 5_000) : cutoff);
     if (result.access_status === "complete") {
       const records = result.data.filter((record) => doi !== undefined
         ? record.doi !== undefined && normalizeDoi(record.doi) === doi
@@ -167,7 +167,7 @@ export async function acquireOpenFullText(
   } catch (error) { if (!missed("Europe PMC metadata")) attempts.push({ route: "europe_pmc", result: "error", ...upstreamFailureDetails(error) }); }
   if (resolvedPmcid !== undefined) {
     try {
-      const result = await route("Europe PMC XML", () => (runtime.fetchEuropePmcFullText ?? fetchEuropePmcFullText)(resolvedPmcid!), earlyCandidates ? Math.min(cutoff, 10_000) : cutoff);
+      const result = await route("Europe PMC XML", () => (runtime.fetchEuropePmcFullText ?? fetchEuropePmcFullText)(resolvedPmcid!), earlyCandidates ? Math.min(cutoff, (budget?.elapsed ?? 0) + 10_000) : cutoff);
       if ((result.access_status === "complete" || result.access_status === "partial") && "xml" in result.data) {
         const article = result.data as EuropePmcFullTextArticle;
         if (doi !== undefined && article.doi !== undefined && normalizeDoi(article.doi) !== doi ||
