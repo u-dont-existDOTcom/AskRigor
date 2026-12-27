@@ -347,7 +347,7 @@ describe("Atlas record citations through private save, owner review and promotio
     const preview = await inspect();
     expect(preview.structured.checks, preview.text).toMatchObject({ sourceStatus: "passed", wouldBecome: "checked" });
     expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
-    expect(preview.text).toContain("Locator supplied by the researcher. Issuer and record identity unverified.");
+    expect(preview.text).toContain("The researcher supplied the location in the citation. Issuer and record identity unverified.");
     expect(preview.text).toContain(RECORD.issuer);
     expect(preview.text).toContain("receipt bases: none; matched record passage");
     expect(preview.structured.checks.bases).toEqual([]);
@@ -619,7 +619,7 @@ describe("Atlas record citations through private save, owner review and promotio
     const receipt = found.evidence.receipt;
     // Exercise the renderer's independent escaping seam even for a string that the earlier privacy screen rejects.
     const html = renderAtlasFinding({ ...model, finding: { ...model.finding, recordCitations: [
-      found,
+      { ...found, evidence: { ...found.evidence, locator_matches_section: true } },
       { ...found, identifier: "Missing register", passage: "An invented <script> & quotation.",
         evidence: { passage: "not_found", receipt } },
       { ...found, identifier: "Unread register", evidence: { passage: "unread" } },
@@ -634,7 +634,9 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(section).toContain("AskRigor did not find a whole-line or whole-sentence match on the page it read.");
     expect(section).toContain("AskRigor could not read this source.");
     expect(section.match(/Issuer and record identity unverified\./gu)).toHaveLength(3);
-    expect(section.match(/<summary>Read receipt<\/summary>/gu)).toHaveLength(2);
+    expect(section).toContain("The location given in the citation matches the page section.");
+    expect(section.match(/The researcher supplied the location in the citation\./gu)).toHaveLength(2);
+    expect(section.match(/<summary>Fingerprints of the text that was read<\/summary>/gu)).toHaveLength(2);
     for (const digest of [receipt.receipt_sha256, receipt.page_digest, receipt.text_digest]) {
       expect(section.split(digest)).toHaveLength(3);
     }

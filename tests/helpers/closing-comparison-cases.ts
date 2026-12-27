@@ -196,5 +196,5 @@ export function expectedFundingDeclarationCount(result: Record<string, unknown>,
   if (total === undefined) return result;
   return Object.fromEntries(Object.entries(result).flatMap(([key, value]) => key !== "finalization_receipt"
     ? [[key, value]] : [[key, value], ["study_funding_count",
-      `Study funding declarations: 0 of ${total} key studies by interested parties; 1 of ${total} with a lesser tie.`]]));
+      `Study funding as declared: 0 of ${total} key studies by parties with a stake in the result; 1 of ${total} with a weaker tie to such a party.`]]));
 }

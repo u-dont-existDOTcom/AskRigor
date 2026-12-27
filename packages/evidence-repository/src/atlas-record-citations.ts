@@ -114,5 +114,5 @@ export function atlasRecordEvidenceLabel({ evidence }: CheckedAtlasRecordCitatio
 
 export function atlasRecordLocatorLabel({ evidence }: CheckedAtlasRecordCitation): string {
   return evidence.passage === "found" && evidence.locator_matches_section
-    ? "Locator matches the page section." : "Locator supplied by the researcher.";
+    ? "The location given in the citation matches the page section." : "The researcher supplied the location in the citation.";
 }

@@ -6255,9 +6255,9 @@ export function finalizeResearch(
   });
   // A signature proves the state was issued by AskRigor, not its conversation provenance.
   const stateInputNote = carriedInvalid || parsed.droppedCarriedState
-    ? "The supplied state did not verify."
-    : input.carried_state !== undefined ? "The supplied state has a valid AskRigor signature."
-    : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
+    ? "AskRigor could not verify the information supplied to carry the conversation forward."
+    : input.carried_state !== undefined ? "The information supplied to carry the conversation forward has a valid AskRigor signature."
+    : input.round_token === undefined ? undefined : "This retry did not include information about the earlier conversation for carrying it forward.";
   const hasReplacement = carry !== undefined && carry !== "too_large";
   if (stateInputNote !== undefined || carry === "too_large") {
     output.carry_forward_note = [
@@ -8838,14 +8838,14 @@ function productIdentityDeclarations(
     const { community, product, target, shortfall } = group[0]!;
     if (group.some((entry) => entry.target !== target || entry.shortfall !== shortfall)) {
       out.addStep("declaration", rule`Give one written-review reading target and shortfall for ${product} in ${community}.`);
-      const limit = `The declared written-review reading targets or shortfall reasons for ${product} in ${community} disagree; intended coverage is unconfirmed.`;
+      const limit = `The AI gave conflicting information about how many written reviews of ${product} in ${community} it planned to read or why it read fewer. AskRigor cannot confirm how many it intended to cover.`;
       out.requireLimit(rule`${limit}`, limit);
       continue;
     }
     const matching = matchingCounts.get(key) ?? [];
     if (matching.length > 1) {
       out.addStep("declaration", rule`Give one combined written-review count for ${product} in ${community} so a review is counted once.`);
-      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community}, but the distinct number reached is unconfirmed.`;
+      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community}, but AskRigor cannot confirm how many different reviews it reached.`;
       out.requireLimit(rule`${limit}`, limit);
       continue;
     }

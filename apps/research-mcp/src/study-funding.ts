@@ -152,8 +152,8 @@ export function checkStudyFunding({
   const lesser = sources.filter(({ status }) => status === "lesser_tie").length;
   // This is a count of declarations, not a material limit or a judgment of independence.
   const declarationCount = interested + lesser === 0 ? undefined :
-    `Study funding declarations: ${interested} of ${sources.length} key studies by interested parties; ` +
-    `${lesser} of ${sources.length} with a lesser tie.`;
+    `Study funding as declared: ${interested} of ${sources.length} key studies by parties with a stake in the result; ` +
+    `${lesser} of ${sources.length} with a weaker tie to such a party.`;
   const statusesFor = (ids: readonly string[]) => ids.filter((id) => !isForumThread(id)).map((id) => entries.get(normalizeId(id)) ?? "not_checked");
   const againstInterest = new Set<string>();
 

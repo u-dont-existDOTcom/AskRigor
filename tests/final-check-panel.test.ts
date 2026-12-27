@@ -1891,14 +1891,14 @@ describe("evidence explorer switch and text fallback", () => {
       const interested = declaredStudies.filter(({ funding }) => funding === "interested_party").length;
       const lesser = declaredStudies.filter(({ funding }) => funding === "lesser_tie").length;
       const expectedCount = interested + lesser === 0 ? undefined :
-        `Study funding declarations: ${interested} of ${declaredStudies.length} key studies by interested parties; ` +
-        `${lesser} of ${declaredStudies.length} with a lesser tie.`;
+        `Study funding as declared: ${interested} of ${declaredStudies.length} key studies by parties with a stake in the result; ` +
+        `${lesser} of ${declaredStudies.length} with a weaker tie to such a party.`;
       const countLine = expectedCount === undefined ? undefined : `${expectedCount} (For the panel; no further check.)`;
       if (baseFundingGuidance === undefined) {
         expect(base.result.structuredContent?.study_funding_count).toBeUndefined();
         expect(off!.result.structuredContent?.study_funding_count).toBe(expectedCount);
         const summary = first?.type === "text" ? first.text.split("\n") : [];
-        expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
+        expect(summary.filter((line) => line.startsWith("Study funding as declared:")))
           .toEqual(countLine === undefined ? [] : [countLine]);
         expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(off!.result.structuredContent!)) });
       }
@@ -2699,12 +2699,12 @@ describe("C's checked Markdown view", () => {
 
 describe("rendered final check result", () => {
   it("shows declared study funding counts outside the folded limits on every check status", () => {
-    const count = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    const count = "Study funding as declared: 1 of 2 key studies by parties with a stake in the result; 1 of 2 with a weaker tie to such a party.";
     for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
       const root = render({ status, study_funding_count: count, limits: [] });
       expect(root.children.filter(({ textContent }) => textContent === count)).toHaveLength(1);
     }
-    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding declarations:");
+    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding as declared:");
   });
 
 
