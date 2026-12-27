@@ -62,7 +62,7 @@ import { geminiResultEvidence } from "./gemini-result-evidence.js";
 import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
   isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
-import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
+import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds, pivotalReadingHolds, type PivotalReadingPart, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
@@ -205,7 +205,7 @@ import {
   planIndirectModeFromEnv,
   plainGuidanceHolds,
   plainGuidanceModeFromEnv,
-  checkedDraftPanelAnswerModeFromEnv, ownAiPlannerModeFromEnv,
+  pivotalReadingModeFromEnv, checkedDraftPanelAnswerModeFromEnv, ownAiPlannerModeFromEnv,
   askrigorBuildCommitFromEnv,
   SERVICE_VERSION
 } from "./config.js";
@@ -1811,7 +1811,8 @@ function defineResearchOperations(
         const total = pubmedTotal(result);
         return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total, doiSurface(extra)) +
             discoverySearchText("PubMed", sort, applied, discovery) +
-            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini"), result),
+            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini") +
+            pivotalSearchNote(result, pivotalReadingForCall(options, extra, "early")), result),
           literatureSearchReceipt("pubmed", query, result, total, date_range,
             { discovery, sort: applied, later: cursor !== undefined }));
       } catch (error) {
@@ -1854,7 +1855,8 @@ function defineResearchOperations(
           abstract ? "abstract_only" : "metadata_only", options.mcpSurface !== "/mcp/gemini")}`;
         return withResearchReceipt(pubmedToolResult(
           `PubMed record ${pmid} retrieval finished with access status ${result.access_status}.${reading}` +
-            angleBracketDoiNote(result.data, doiSurface(extra)),
+            angleBracketDoiNote(result.data, doiSurface(extra)) +
+            (receipt !== undefined && pivotalReadingForCall(options, extra, "early") ? pivotalRecordNote(record, abstract) : ""),
           result
         ), receipt);
       } catch (error) {
@@ -1882,7 +1884,7 @@ function defineResearchOperations(
       // Owner answer 283a (9 Nov 2026): later_inputs.index all_journals searches OpenAlex instead (later-inputs.ts).
       if ((args as { index?: unknown }).index === "all_journals") {
         return searchAllJournals(query, date_range, page_size, cursor,
-          { discovery, sort, finalCheck: options.mcpSurface !== "/mcp/gemini" },
+          { discovery, sort, finalCheck: options.mcpSurface !== "/mcp/gemini", pivotalEarly: pivotalReadingForCall(options, extra, "early") },
           (extra as ResearchOperationExtra | undefined)?.geminiResultBytes);
       }
       const sections = europePmcSections(query);
@@ -1905,14 +1907,15 @@ function defineResearchOperations(
           ? await searchPubmedInstead(query, date_range, page_size) : undefined;
         if (instead !== undefined) {
           return europePmcFromPubmed(result, query, date_range, instead, doiSurface(extra),
-            options.mcpSurface !== "/mcp/gemini");
+            options.mcpSurface !== "/mcp/gemini", pivotalReadingForCall(options, extra, "early"));
         }
         const total = europePmcTotal(result);
         return withResearchReceipt(europePmcToolResult(
           `Europe PMC search returned ${result.pagination.returned} record(s); access status ${result.access_status}.` +
             smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data, doiSurface(extra)) +
             discoverySearchText("Europe PMC", sort, sort, discovery) +
-            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini"),
+            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini") +
+            pivotalSearchNote(result, pivotalReadingForCall(options, extra, "early")),
           { ...result, ...scope }
         ), literatureSearchReceipt("europepmc", query, result, total, date_range,
           { discovery, sort, later: cursor !== undefined }));
@@ -4527,7 +4530,16 @@ function researchSwitchModes(): ResearchSwitchModes {
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
     ownAiPlanner: ownAiPlannerModeFromEnv(),
-    evidenceMatch: evidenceMatchModeFromEnv(), panelAnswer: checkedDraftPanelAnswerModeFromEnv() };
+    evidenceMatch: evidenceMatchModeFromEnv(), panelAnswer: checkedDraftPanelAnswerModeFromEnv(), pivotalReading: pivotalReadingModeFromEnv() };
+}
+
+/** W196: this signed-in dev account's current trial window, never a caller's assertion. */
+function pivotalReadingForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined, part: PivotalReadingPart): boolean {
+  if (pivotalReadingModeFromEnv() !== "trial") return false;
+  const key = callAccountKey(extra, options.researchContributorAccessService);
+  return key !== undefined && pivotalReadingHolds(researchSwitchModes(),
+    (options.researchTrialWindows ?? researchTrialWindows).window(key),
+    isDevAccount(key, devAccountKeysFromEnv()), part);
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -5011,6 +5023,22 @@ function pubmedSearchText(result: PubmedSearchPage, total: number | undefined, s
     smallLiteratureSearchNote(total) + literatureOutageNote("pubmed", result.error) + angleBracketDoiNote(result.data, surface);
 }
 
+/** W196. One action per result page; never infer relevance or access from a free-copy flag. */
+const PIVOTAL_SEARCH_NOTE = "If your advice will rest on a study here, open it now with acquire_open_full_text using its DOI, PMCID or PMID. Read its methods and results before you write. Respect urgent action and explicit time choices.";
+export function pivotalSearchNote(page: { pagination: { returned: number }; error?: unknown }, enabled: boolean): string {
+  return enabled && page.error === undefined && page.pagination.returned > 0 ? " " + guidancePart(PIVOTAL_SEARCH_NOTE) : "";
+}
+export function pivotalRecordNote(record: PubmedRecord | undefined, abstract: boolean): string {
+  const doi = normalizeDoiIdentifier(record?.doi);
+  const pmcid = record?.pmcid;
+  const by = [doi === undefined ? undefined : "doi " + escapedDoi(doi),
+    pmcid === undefined ? undefined : "pmcid " + pmcid].filter(Boolean).join(" and ");
+  if (!by) return "";
+  return " " + guidancePart("You have this study's " + (abstract ? "abstract" : "citation") +
+    ", not its full text. If your advice rests on it, open it now: acquire_open_full_text with " + by +
+    ". Read its methods and results before you write. Respect urgent action and explicit time choices.");
+}
+
 /**
  * W55 point 3 (owner answer 493): a literature search that listed any record says, once, how a study it alone found was
  * read: found in a search, not read. On Gemini (finalCheck false) the sentence stops at the answer's words.
@@ -5066,13 +5094,13 @@ function europePmcFromPubmed(
   dateRange: { start: string; end: string } | undefined,
   { result, total }: PubmedInstead,
   surface: McpSurface | "action",
-  finalCheck = true
+  finalCheck = true, pivotalEarly = false
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
   const note = guidancePart(PUBMED_INSTEAD_NOTE) + (result.pagination.next_cursor === undefined ? "" : guidancePart(PUBMED_INSTEAD_NEXT_PAGE));
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
-      `${note} ${pubmedSearchText(result, total, surface)}${searchReadingNote(result.pagination.returned, finalCheck)}`,
+      `${note} ${pubmedSearchText(result, total, surface)}${searchReadingNote(result.pagination.returned, finalCheck)}${pivotalSearchNote(result, pivotalEarly)}`,
     // The Custom GPT's Actions return no receipt (actions/research-routes.ts leaves out the result's own).
     { ...failed, pubmed_search_instead: { note: note.trim(), ...result,
       ...(receipt === undefined || surface === "action" ? {} : { research_receipt: receipt }) } }
@@ -5103,10 +5131,11 @@ async function searchAllJournals(
   pageSize: number | undefined,
   cursor: string | undefined,
   // AskRigor#527: the open discovery search's mark and its order; OpenAlex takes both orders.
-  { discovery = false, sort, finalCheck = true }: {
+  { discovery = false, sort, finalCheck = true, pivotalEarly = false }: {
     discovery?: boolean; sort?: SearchSort | undefined;
     /** W55 point 3: false on Gemini, whose sentence stops at the answer's words. */
     finalCheck?: boolean;
+    pivotalEarly?: boolean;
   } = {},
   geminiBytes?: ResearchOperationExtra["geminiResultBytes"]
 ): Promise<CallToolResult> {
@@ -5131,7 +5160,7 @@ async function searchAllJournals(
     const result = start === 0 || read.error !== undefined ? read : fromRecord(read, start, cursor!);
     const total = totalOf(result);
     const code = result.error?.code;
-    const note = code === undefined ? (result.pagination.returned > 0 ? ALL_JOURNALS_READ_NOTE : "")
+    const note = code === undefined ? (result.pagination.returned > 0 && !pivotalEarly ? ALL_JOURNALS_READ_NOTE : "")
       : code === "openalex_rate_limited" ? ALL_JOURNALS_LIMIT_NOTE
       : ["openalex_upstream_unavailable", "openalex_response_invalid", "openalex_unreachable", "openalex_request_failed"]
         .includes(code) ? ALL_JOURNALS_OUTAGE_NOTE : "";
@@ -5149,7 +5178,7 @@ async function searchAllJournals(
     return fittedAllJournalsResult(result, text,
       (page) => geminiBytes === undefined ? literatureSearchReceipt("openalex", query, page, total, dateRange,
         { discovery, sort, later: cursor !== undefined }) : undefined,
-      whole ? (shown) => wholeSearchCursor(start + shown) : undefined, geminiBytes);
+      whole ? (shown) => wholeSearchCursor(start + shown) : undefined, geminiBytes, pivotalEarly);
   } catch (error) {
     return sourceCallFailureGuidance(europePmcToolResult(
       "OpenAlex (all journals) search retrieval failed; access status error.",
@@ -5210,16 +5239,16 @@ export function allJournalsShownSentence(shown: number, returned: number, contin
  */
 function fittedAllJournalsResult<Page extends { data: unknown[]; pagination: { returned: number; next_cursor?: string;
   exhausted?: boolean }; error?: unknown }>(page: Page, text: string, receiptFor: (page: Page) => string | undefined,
-  continuation?: (shown: number) => string, bytes = clientResultBytes): CallToolResult {
+  continuation?: (shown: number) => string, bytes = clientResultBytes, pivotalEarly = false): CallToolResult {
   const returned = page.data.length;
   const build = (shown: number): CallToolResult => {
-    if (shown >= returned) return withResearchReceipt(europePmcToolResult(text, page), receiptFor(page));
+    if (shown >= returned) return withResearchReceipt(europePmcToolResult(text + pivotalSearchNote(page, pivotalEarly), page), receiptFor(page));
     const { next_cursor: _skipped, ...pagination } = page.pagination;
     const next = continuation === undefined || shown === 0 ? undefined : continuation(shown);
     const cut = { ...page, data: page.data.slice(0, shown), pagination: { ...pagination, returned: shown,
       ...(next === undefined ? {} : { next_cursor: next }), exhausted: false },
       records_shown: { shown, of: returned } } as Page;
-    return withResearchReceipt(europePmcToolResult(text + allJournalsShownSentence(shown, returned, next !== undefined),
+    return withResearchReceipt(europePmcToolResult(text + pivotalSearchNote(cut, pivotalEarly) + allJournalsShownSentence(shown, returned, next !== undefined),
       cut), receiptFor(cut));
   };
   const fits = (result: CallToolResult) => bytes(result) <= MCP_RESULT_MAX_BYTES;

@@ -183,7 +183,7 @@ import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { openWorkFor, planWork } from "./open-work.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
-  researchTrialText, trialOffered, type ResearchSwitchModes,
+  researchTrialText, trialOffered, pivotalReadingPartsSchema, pivotalReadingHolds, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
 import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
@@ -625,6 +625,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
     panelAnswer: z.boolean().optional(),
+    pivotalReading: pivotalReadingPartsSchema.optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -1956,6 +1957,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               error: { code: "trial_off", message: TRIAL_OFF_NOTHING_CHANGED } }),
             isError: true,
           };
+        }
+        if (Object.values(parsed.researchTrial?.pivotalReading ?? {}).some((on) => on === true) && trial.modes.pivotalReading !== "trial") {
+          return accessError("invalid_request", "The pivotal study reading trial is off on this server. Nothing was changed.");
         }
         if (parsed.researchTrial?.panelAnswer === true && trial.modes.panelAnswer !== "trial") {
           return accessError("invalid_request", "The checked-answer panel trial is off on this server. Nothing was changed.");

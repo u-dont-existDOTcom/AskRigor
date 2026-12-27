@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // Owner answers 413a and 412a, and promise P90 (24 November 2026): three changes to research, each behind a switch of its
 // own, and a test window that turns any of them on for one dev account for at most two hours, in memory only, so the same
@@ -33,6 +34,7 @@ import {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -191,7 +193,10 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
     await handlers.get("manage_research_access")!(input, { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } }) as Result;
   const set = (researchTrial: unknown, subject?: string) => call({ action: "set_research_trial", later_inputs: { researchTrial } }, subject);
-  return { call, set, service, windows };
+  const research = (name: string, input: unknown, subject = "auth0|dev") =>
+    handlers.get(name)!(input, { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } }) as Promise<Result>;
+  return { call, set, service, windows, research };
 }
 const ON = { claimAccounting: true, hrpCore: true, indirectEvidence: true, fullProtocol: true, minutes: 30 };
 
@@ -443,5 +448,61 @@ describe("a switch in mode trial", () => {
     expect(await holds("off")).toEqual([false, false, false]);
     expect(await holds("dev")).toEqual([true, true, false]);
     expect(await holds("on")).toEqual([true, true, true]);
+  });
+});
+
+describe("W196 pivotal reading window and early delivery", () => {
+  it("keeps arms independent, isolated and expiring; the trial alone has no effect", async () => {
+    let now = START;
+    const { set, call, research, windows, service } = await tool({}, createResearchTrialWindows(() => now));
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    vi.stubEnv("NCBI_TOOL", "askrigor-test");
+    vi.stubEnv("NCBI_EMAIL", "test@example.test");
+    const record = await readFile(new URL("fixtures/pubmed/efetch-record.xml", import.meta.url), "utf8");
+    const fetch = vi.fn(async () => new Response(record));
+    vi.stubGlobal("fetch", fetch);
+    const get = (subject?: string) => research("fetch_pubmed_record", { pmid: "40123456" }, subject);
+    const before = await get();
+    expect(said(before)).not.toContain("open it now");
+    const inspect = await call({ action: "inspect" });
+    const on = await set({ ...ON, pivotalReading: { early: true } });
+    expect(on.structuredContent).toMatchObject({ ok: true, researchTrial: {
+      pivotalReading: { early: true, select: false, late: false } } });
+    expect(said(on)).toContain("early on, select off, late off");
+    const withCue = await get();
+    expect(withCue.isError).not.toBe(true);
+    expect(said(withCue)).toContain("open it now: acquire_open_full_text with doi 10.1234/recorded.example");
+    expect(withCue.structuredContent?.ai_guidance).toEqual(expect.arrayContaining([
+      expect.stringContaining("open it now: acquire_open_full_text")]));
+    expect(said(await get("auth0|dev2"))).not.toContain("open it now");
+    expect(said(await get("auth0|person"))).not.toContain("open it now");
+    expect(said(await call({ action: "inspect" }))).toBe(said(inspect));
+    expect((await set({ ...ON, pivotalReading: { early: true } }, "auth0|person")).isError).toBe(true);
+    expect((await set({ ...ON, pivotalReading: { select: true, late: true } })).structuredContent)
+      .toMatchObject({ researchTrial: { pivotalReading: { early: false, select: true, late: true } } });
+    expect(said(await get())).not.toContain("open it now");
+    await set({ ...ON, pivotalReading: { early: true, late: true, select: true } });
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "on");
+    expect(said(await get())).not.toContain("open it now");
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    now += 31 * MINUTE;
+    expect(windows.window(service.accountKeyForSubject("auth0|dev"))).toBeUndefined();
+    expect(said(await get())).not.toContain("open it now");
+    expect(fetch).toHaveBeenCalledTimes(7);
+  });
+
+  it("uses one action for a literature page and none for an empty page", async () => {
+    const { set, research } = await tool();
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    await set({ ...ON, pivotalReading: { early: true } });
+    const fixture = JSON.parse(await readFile(new URL("fixtures/europe-pmc/search-page-1.json", import.meta.url), "utf8"));
+    const rows = Array.from({ length: 30 }, (_, n) => ({ ...fixture.resultList.result[0], id: String(99_000_000 + n) }));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 30, resultList: { result: rows } })));
+    const result = await research("search_europe_pmc", { query: "synthetic example", page_size: 30 });
+    expect(result.isError).not.toBe(true);
+    expect(said(result).match(/open it now with acquire_open_full_text/gu)).toHaveLength(1);
+    expect((result.structuredContent?.ai_guidance as string[]).filter(line => line.includes("open it now"))).toHaveLength(1);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 0, resultList: { result: [] } })));
+    expect(said(await research("search_europe_pmc", { query: "empty example" }))).not.toContain("open it now");
   });
 });

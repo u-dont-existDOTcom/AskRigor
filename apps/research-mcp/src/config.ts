@@ -586,6 +586,11 @@ export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENC
 }
 
 /** C trial: unset, unknown and all values other than trial are off. Only a development account window can activate it. */
+/** W196: no production or dev-wide activation; only an explicit test window. */
+export function pivotalReadingModeFromEnv(value = process.env.ASKRIGOR_PIVOTAL_READING): "off" | "trial" {
+  return value === "trial" ? "trial" : "off";
+}
+
 export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "trial" {
   return value === "trial" ? "trial" : "off";
 }
