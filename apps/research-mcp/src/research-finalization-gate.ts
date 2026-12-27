@@ -6077,7 +6077,7 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
-    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.hasAgainstInterest) : [];
+    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.allAgainstInterest) : [];
   let requestDigest: string | undefined;
   // Owner review of W136: no research-request offer or ineligibility note in a declared
   // pre-triage emergency or beside the correction question. The existing save priority

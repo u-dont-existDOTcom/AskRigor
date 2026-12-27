@@ -155,7 +155,7 @@ export function checkStudyFunding({
     `Study funding declarations: ${interested} of ${sources.length} key studies by interested parties; ` +
     `${lesser} of ${sources.length} with a lesser tie.`;
   const statusesFor = (ids: readonly string[]) => ids.filter((id) => !isForumThread(id)).map((id) => entries.get(normalizeId(id)) ?? "not_checked");
-  const againstInterest = new Set<string>();
+  const againstInterest = new Map<string, boolean>();
 
   for (const recommendation of recommendations ?? []) {
     const { recommendation: label, sources: cited, against_interest, independent_search, registry_count } = recommendation;
@@ -174,9 +174,12 @@ export function checkStudyFunding({
     if (!directionReadable) {
       limits.push(`${FUNDING_DIRECTION_UNREADABLE}${label} could not be read from the declaration.`);
     }
-    // Only a readable declaration takes the card's caution off: an unreadable one removes nothing.
     const againstIds = new Set(directionReadable ? against_interest.map(normalizeId) : []);
-    for (const id of againstIds) againstInterest.add(id);
+    // Every recommendation citing an interested source must be readable and name it against interest.
+    // A contradictory or unreadable direction cannot be overwritten by a later recommendation.
+    for (const id of sourceIds) {
+      againstInterest.set(id, againstInterest.get(id) !== false && againstIds.has(id));
+    }
     const statuses = statusesFor(sources);
     const noStakeFound = statuses.includes("no_stake_found");
     if (!noStakeFound && statuses.includes("not_checked")) {
@@ -207,8 +210,12 @@ export function checkStudyFunding({
       limits.push(...describeRegistryCount(registry_count, label, registrySearchPassed));
     }
   }
-  return { notes, limits, declarationCount, statusesFor, hasAgainstInterest: (ids: readonly string[]) =>
-    ids.some((id) => againstInterest.has(normalizeId(id))) };
+  const allAgainstInterest = (ids: readonly string[]): boolean => {
+    const interestedIds = ids.filter((id) => statusesFor([id]).some((status) =>
+      status === "interested_party" || status === "lesser_tie"));
+    return interestedIds.length > 0 && interestedIds.every((id) => againstInterest.get(normalizeId(id)) === true);
+  };
+  return { notes, limits, declarationCount, statusesFor, allAgainstInterest };
 }
 
 export const isFundingLimit = (limit: string): boolean =>
@@ -222,11 +229,11 @@ type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
 export function signedFundingFlags(
   findings: ReadonlyArray<{ sources: readonly string[] }>,
   statusesFor: (ids: readonly string[]) => FundingStatus[],
-  hasAgainstInterest: (ids: readonly string[]) => boolean
+  allAgainstInterest: (ids: readonly string[]) => boolean
 ): string[] {
   return findings.flatMap(({ sources }, index) => {
     const flag = fundingFlag(statusesFor(sources));
-    return flag === undefined || ((flag === "interested_party_only" || flag === "independence_unconfirmed") && hasAgainstInterest(sources)) ? [] : [`${index + 1}:${flag}`];
+    return flag === undefined || ((flag === "interested_party_only" || flag === "independence_unconfirmed") && allAgainstInterest(sources)) ? [] : [`${index + 1}:${flag}`];
   });
 }
 
