@@ -614,22 +614,29 @@ describe("video reading limits", () => {
     expect(complete.limits).not.toContain(omissions);
   });
 
-  it("keeps the earlier claim-list and moment limits after a later complete broader reading", () => {
-    const result = check([truncated(), receipt({ mode: "moment", coverage: "partial", duration_seconds: 900,
-      n: 0, moment_start: "04:10", moment_end: "04:40" }), receipt({ mode: "claims", coverage: "whole_video",
+  it("keeps the earlier claim-list limit but removes the moment limit when a whole reading also exists", () => {
+    const result = check([receipt({ mode: "moment", coverage: "partial", duration_seconds: 900,
+      n: 0, moment_start: "04:10", moment_end: "04:40" }), truncated(), receipt({ mode: "claims", coverage: "whole_video",
       duration_seconds: 900, claim_domain: "other", n: 1, more_claims_not_listed: false })], [...health, `${video}:other#1`]);
     expect(result.status).toBe("ready_with_limits");
-    expect(result.limits).toEqual(expect.arrayContaining([omissions, moment]));
-    expect(render(result).all("li").map((item) => item.textContent)).toEqual(expect.arrayContaining([omissions, moment]));
+    expect(result.limits).toContain(omissions);
+    expect(result.limits).not.toContain(moment);
+    expect(render(result).all("li").map((item) => item.textContent)).toContain(omissions);
+    expect(render(result).all("li").map((item) => item.textContent)).not.toContain(moment);
     expect(result.notes?.join(" ")).not.toContain("have no status in later_inputs.claim_coverage");
   });
 
   it("keeps the omission state unknown for old receipts and the bounds unknown for old moment receipts", () => {
-    const result = check([receipt({ mode: "claims", n: 1 }), receipt({ mode: "moment", n: 0 })], health.slice(0, 1));
-    expect(result.limits).toEqual(expect.arrayContaining([unknown,
-      `Video ${video}: Gemini reported only a moment, not the whole video in that reading.`]));
+    const result = check([receipt({ mode: "claims", n: 1 })], health.slice(0, 1));
+    expect(result.limits).toContain(unknown);
     expect(result.limits).not.toContain(omissions);
     expect(render(result).all("li").map((item) => item.textContent)).toContain(unknown);
+    const onlyMoment = check([receipt({ mode: "moment", n: 0 })], []);
+    expect(onlyMoment.limits).toContain(`Video ${video}: Gemini reported only a moment, not the whole video in that reading.`);
+    // A legacy whole-video reading also supersedes a moment, in either receipt order.
+    const both = check([receipt({ mode: "claims", n: 1 }), receipt({ mode: "moment", n: 0 })], health.slice(0, 1));
+    expect(both.limits).toContain(unknown);
+    expect(both.limits).not.toContain(`Video ${video}: Gemini reported only a moment, not the whole video in that reading.`);
   });
 });
 

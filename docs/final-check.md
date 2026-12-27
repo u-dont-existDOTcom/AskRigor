@@ -1143,7 +1143,8 @@ markers no reader could follow and never called `finalize_research`:
   `limited` entry without a reason, are notes too. Limit: whether the answer really assesses a claim is meaning, which
   the check doesn't judge; it reads only the declared statuses, and claims a person pastes as text have no ids.
   Separately, every passed video receipt reporting an incomplete claim list or a moment adds a limit to the panel
-  and the answer guidance. A later complete list does not remove an earlier limit, even for the same video.
+  and the answer guidance. A whole-video reading in either domain supersedes the moment-only limit for the same
+  video, but does not remove an earlier claim-list limit.
   Old claim receipts leave the state of the list unknown. None of these limits is a new blocking check.
   When a video is not read, its same-cut public player captions or a supplied time-coded transcript can be the AI's
   own reading. The AI names the video, span, language, pictures and remaining span not read, and uses the existing

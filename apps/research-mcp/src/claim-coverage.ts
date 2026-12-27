@@ -70,11 +70,17 @@ export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] 
 /** The limits of every passed reading, not just the latest list in each domain. */
 export function videoReadingLimits(receipts: readonly ClaimsReceipt[]): string[] {
   const limits = new Set<string>();
+  // A whole-video reading in either domain supersedes the video's moment-only coverage limit.
+  // A historical claims receipt also represents the whole video; it gives no proof of list completeness.
+  const whole = new Set(receipts.flatMap(({ kind, claims }) =>
+    kind === "youtube_video_claims" && claims.mode === "claims" && claims.coverage !== "partial" &&
+    typeof claims.video === "string" ? [claims.video] : []));
   for (const { kind, claims } of receipts) {
     if (kind !== "youtube_video_claims" || typeof claims.video !== "string" ||
         !/^[A-Za-z0-9_-]{11}$/u.test(claims.video)) continue;
     const video = `Video ${claims.video}`;
     if (claims.mode === "moment" || claims.coverage === "partial") {
+      if (whole.has(claims.video)) continue;
       const start = typeof claims.moment_start === "string" ? parseVideoTime(claims.moment_start) : undefined;
       const end = typeof claims.moment_end === "string" ? parseVideoTime(claims.moment_end) : undefined;
       const duration = Number(claims.duration_seconds);
