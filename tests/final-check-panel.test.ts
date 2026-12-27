@@ -963,7 +963,7 @@ describe("evidence explorer switch and text fallback", () => {
         "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. "
       : "") + "For a later answer, send the published reported_model at the top level and use " +
       "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
-      (passing && check?.plain_answer_note !== undefined ? (fromBase ? " Keep these details with the saved comparison too."
+      (passing && check?.plain_answer_note !== undefined ? (fromBase && !baseHasShortComparison ? " Keep these details with the saved comparison too."
         : " Keep these details if saving the full comparison.") : "");
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
@@ -1319,7 +1319,7 @@ describe("evidence explorer switch and text fallback", () => {
           guidance.push(retry);
         }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: (fromBase ? block.text : withOldComparisonText(result, block.text)).split("\n")
+          ? { ...block, text: (fromBase || baseHasShortComparison ? block.text : withOldComparisonText(result, block.text)).split("\n")
             .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
         // W140 permits only the delivery field to differ from the base.
@@ -1430,6 +1430,7 @@ describe("evidence explorer switch and text fallback", () => {
   let baseNote: string | undefined;
   let baseDirectory: string | undefined;
   let baseFundingGuidance: string | undefined;
+  let baseHasShortComparison = false;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     const baseRef = configuredBase !== undefined ? configuredBase || undefined
@@ -1448,8 +1449,12 @@ describe("evidence explorer switch and text fallback", () => {
     await run("tar", ["-xf", archive, "-C", baseDirectory]);
     const source = join(baseDirectory, "apps/research-mcp/src");
     ({ registerTools: mainRegister } = await import(/* @vite-ignore */ join(source, "register-tools.ts")));
-    const { finalizeResearchRuntimeInputSchema }: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
+    const baseGate: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
       await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
+    // W213: only a pre-W173 base needs the old full-note heading and provenance wording.
+    // Decide from the archived base itself, not its SHA or the current candidate.
+    baseHasShortComparison = typeof baseGate.comparisonClosingGuidanceOf === "function";
+    const { finalizeResearchRuntimeInputSchema } = baseGate;
     const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
       { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
     ]);
