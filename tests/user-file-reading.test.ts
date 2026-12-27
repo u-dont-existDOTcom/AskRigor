@@ -52,6 +52,13 @@ describe("a chat file of a publicly registered paper", () => {
     expect(panel.plain_text).toContain(title);
     expect(panel.rows[0]?.depth).toBe("other");
   });
+  it("offers the file route on the ordinary full-read refusal even without a file declaration or registered title", () => {
+    const plain = issueResearchReceipt("doi_resolution", { doi: DOI }, options);
+    const result = finalizeResearch(call({ receipts: [plain, lead], reading: "full_text_read", note: "Full text read" }), options);
+    expect(result.status).toBe("not_ready");
+    expect(result.next_steps.join(" ")).toContain("If the person gave you this paper as a file in this chat, call resolve_doi for its DOI with later_inputs.user_file: true and follow its result.");
+    expect(result.user_file_readings).toBeUndefined();
+  });
   it("accepts one failed public attempt, but not no attempt or an attempt on another DOI", () => {
     expect(finalizeResearch(call({ receipts: [record, failure] }), options).status).toBe("ready_with_limits");
     for (const receipts of [[record], [record, issueResearchReceipt("full_text_lead", {
