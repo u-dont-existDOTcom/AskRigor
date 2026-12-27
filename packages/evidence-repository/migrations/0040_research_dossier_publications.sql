@@ -9,7 +9,7 @@ SET search_path TO __SCHEMA__, public;
 -- is one write: the copy is written in its final state, never shown and then kept.
 --
 -- Consent is the database's own: an account's copy is written only when its accepted notice is one that
--- research_dossier_public_notices lists. The table is empty, so nothing can be published: notice v8, which says that
+-- research_dossier_public_notices lists. The table is empty, so nothing can be published: notice v7, which says that
 -- dossiers appear on the Atlas, is added there by its release, on the owner's yes, never here.
 --
 -- The copy follows its private version: a withdrawn or rejected version's copy leaves the pages, and an erased
@@ -186,7 +186,7 @@ CREATE TABLE IF NOT EXISTS research_dossier_public_generation (
 );
 
 COMMENT ON TABLE research_dossier_public_notices IS
-  'AskRigor#477 stage 2: the free contributor notices whose yes covers a dossier on the public Atlas. Empty until notice v8 is released on the owner''s yes.';
+  'AskRigor#477 stage 2: the free contributor notices whose yes covers a dossier on the public Atlas. Empty until notice v7 is released on the owner''s yes.';
 COMMENT ON TABLE research_dossier_publications IS
   'AskRigor#477 stage 2: a dossier''s public number (D-1001 onward), which never shows its private ARD number.';
 COMMENT ON TABLE research_dossier_public_versions IS
