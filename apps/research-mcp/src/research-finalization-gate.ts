@@ -2237,6 +2237,9 @@ export function finalizeResearch(
       evidenceMatch: options.evidenceMatch === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes, rawInput);
   const input = parsed.data;
+  const rawLater = rawInput !== null && typeof rawInput === "object"
+    ? (rawInput as Record<string, unknown>).later_inputs : undefined;
+  const suppliedLaterKeySources = rawLater !== null && typeof rawLater === "object" && Object.hasOwn(rawLater, "key_sources");
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
@@ -3663,6 +3666,8 @@ export function finalizeResearch(
     const fundingNeedsFullRead = needsFullFundingRead(source.funding) &&
       source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited";
     if (!threadRead && (source.funding === undefined || fundingNeedsFullRead)) {
+      // A connector without later_inputs cannot supply the missing declaration; use the existing version-aware refresh note.
+      if (source.funding === undefined && !suppliedLaterKeySources) missingDeclaration = true;
       const guidance = joinRules(rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`,
         " Send the complete list in later_inputs.key_sources, with id and status for each source.");
       addBlockingStep("funding", "declaration", fundingNeedsFullRead

@@ -4606,6 +4606,25 @@ describe("funding declarations at the final check", () => {
       `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked. Send the complete list in later_inputs.key_sources, with id and status for each source.`,
     ]);
     expect(checked.next_step_kinds).toEqual(["declaration"]);
+    expect(checked.notes).toContain(TOOL_LIST_REFRESH_HINT);
+  });
+
+  it("W263 A4: the missing funding list gets version-aware refresh advice, not a new blocking step", () => {
+    const key_sources = request.key_sources.map(key => ({ ...key, funding: undefined }));
+    const version = "abcdef0123456789";
+    const current = finalizeResearchRaw({ ...request, key_sources, tool_list_version: version },
+      { ...options, toolListVersion: version });
+    expect(current.status).toBe("not_ready");
+    expect(current.next_step_kinds).toEqual(["declaration"]);
+    expect(current.notes).not.toContain(TOOL_LIST_REFRESH_HINT);
+    expect(current.notes.join(" ")).not.toContain("refresh");
+    const old = finalizeResearchRaw({ ...request, key_sources, tool_list_version: "abcdef0123456788" },
+      { ...options, toolListVersion: version });
+    expect(old.next_step_kinds).toEqual(["declaration"]);
+    expect(old.notes.join(" ")).toContain("copy of AskRigor's tools is older");
+    const supplied = finalizeResearchRaw({ ...request, later_inputs: { key_sources } }, options);
+    expect(supplied.next_step_kinds).toEqual(["declaration"]);
+    expect(supplied.notes).not.toContain(TOOL_LIST_REFRESH_HINT);
   });
 
   it("R9 cost: first record/abstract-only check holds without funding, and not_checked avoids that extra round", () => {
