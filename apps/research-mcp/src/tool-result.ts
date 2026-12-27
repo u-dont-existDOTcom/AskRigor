@@ -6,6 +6,7 @@ import type {
   ResearchCallRecordEntry, ResearchCallRecordStore, ResearchPlanDecision, ResearchPlanLane,
 } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
+import { withAppToolAvailability } from "./app-tool-availability.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
 
 export const INSPECT_REMINDER_WAIT_MS = 300;
@@ -314,6 +315,10 @@ export function withoutGuidanceField(value: Record<string, unknown>): Record<str
  * content, error results included, its JSON. Canonical structured fields are never changed; missing explicitly declared guidance is delivered separately.
  */
 export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
+  return withAppToolAvailability(packResultForClient(tool, result, chatGpt));
+}
+
+function packResultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
   const structured = result.structuredContent;
   const protocolPage = tool === PROTOCOL_PAGE_TOOL && result.isError !== true && structured?.ok === true &&
     typeof structured.text === "string";
@@ -352,11 +357,12 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
  * structured content alone, as Claude Code does, reads less.
  */
 export function clientResultBytes(result: CallToolResult, chatGpt = guidanceScope.getStore()?.chatGpt ?? true): number {
-  const text = result.content.reduce((sum, block) => sum + (block.type === "text" ? Buffer.byteLength(block.text, "utf8") : 0), 0);
-  // The existing raw-result budgets must include the extra structured delivery
-  // before making optional additions. ChatGPT keeps its old budget exactly.
+  // Include the same app-availability direction used at delivery when deciding
+  // how much optional result text fits. Full-catalog clients get the old bytes.
   const structured = chatGpt ? result.structuredContent : guidanceStructuredContent(result);
-  return text + (structured === undefined ? 0 : Buffer.byteLength(JSON.stringify(structured), "utf8"));
+  const delivered = withAppToolAvailability(structured === result.structuredContent ? result : { ...result, structuredContent: structured });
+  const text = delivered.content.reduce((sum, block) => sum + (block.type === "text" ? Buffer.byteLength(block.text, "utf8") : 0), 0);
+  return text + (delivered.structuredContent === undefined ? 0 : Buffer.byteLength(JSON.stringify(delivered.structuredContent), "utf8"));
 }
 
 /** The content with a sentence added to its first text block, the summary. */

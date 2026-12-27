@@ -6493,18 +6493,21 @@ function studyFigureClaims(check: ReportedFiguresCheck | undefined): ResearchRec
 
 export const RESEARCH_OPERATIONS = Object.freeze(collectResearchOperations());
 
+/** The standard publication and registration use this same operation array. */
+export function researchOperationsFor(options: RegisterToolsOptions = {}): readonly RegisteredResearchOperation[] {
+  return Object.keys(options).length === 0 ? RESEARCH_OPERATIONS : collectResearchOperations(options);
+}
+
 export function registerTools(
   server: McpServer,
   options: RegisterToolsOptions = {},
+  operations = researchOperationsFor(options),
 ): void {
   const register = server.registerTool.bind(server) as unknown as (
     name: string,
     config: unknown,
     execute: ResearchOperationHandler
   ) => unknown;
-  const operations = Object.keys(options).length === 0
-    ? RESEARCH_OPERATIONS
-    : collectResearchOperations(options);
   const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true;
   // Every tool on every MCP surface (/mcp, /mcp/claude, /mcp/gemini) is registered here and nowhere else, so each
   // result reaches a client that reads only text with its payload in the text too (lesson #59, tool-result.ts). The

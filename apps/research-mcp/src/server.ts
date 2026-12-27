@@ -103,14 +103,15 @@ import {
 } from "./rate-limit.js";
 import { createAccountKindCache, createAccountRequestLimiter, requestLimitMessage, type AccountRequestLimiter,
   type AccountKind, type LimitRefusal } from "./account-request-limit.js";
-import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
+import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools, researchOperationsFor } from "./register-tools.js";
 import {
   type RunningVersions,
   VERSION_PATH,
   runningVersionsOf,
   versionPayload,
 } from "./version.js";
-import { installGeminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
+import { geminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
+import { appToolAvailability, registerWithAppToolAvailability } from "./app-tool-availability.js";
 import {
   createPrivateResearchOrchestrationHandler,
   type PrivateResearchOrchestrationHandler
@@ -227,6 +228,11 @@ export function createAskRigorServer(
 ): McpServer {
   const running = options.runningVersions;
   const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
+  const registrationOptions = profile === "gemini"
+    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } as const : options;
+  const operations = researchOperationsFor(registrationOptions);
+  const geminiCatalog = profile === "gemini" ? geminiCompatibleToolCatalog(geminiFinalCheckEnabled) : undefined;
+  const availability = appToolAvailability(operations, geminiCatalog ?? operations);
   const server = new McpServer(
     {
       name: profile === "gemini" ? GEMINI_COMPATIBLE_SERVICE_NAME : SERVICE_NAME,
@@ -234,10 +240,9 @@ export function createAskRigorServer(
       version: running === undefined ? SERVICE_VERSION : `${SERVICE_VERSION}+${semverBuildMetadata(running)}`,
       ...(running === undefined ? {} : { title: "AskRigor" })
     },
-    { instructions: profile === "gemini" ? geminiServerInstructions(geminiFinalCheckEnabled) : SERVER_INSTRUCTIONS }
+    { instructions: availability.opening(profile === "gemini" ? geminiServerInstructions(geminiFinalCheckEnabled) : SERVER_INSTRUCTIONS) }
   );
-  registerTools(server, profile === "gemini"
-    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+  registerWithAppToolAvailability(server, availability, () => registerTools(server, registrationOptions, operations));
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -259,8 +264,8 @@ export function createAskRigorServer(
       }],
     }));
   }
-  if (profile === "gemini") {
-    installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
+  if (geminiCatalog !== undefined) {
+    server.server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: geminiCatalog }));
   }
   if (options.plainReferenceCatalog === true) {
     const surface = profile === "gemini" ? "gemini" : options.leanCatalog ? "lean"

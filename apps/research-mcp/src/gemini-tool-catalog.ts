@@ -1,5 +1,3 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
 import { LATER_INPUTS_DESCRIPTION } from "./later-inputs.js";
@@ -89,7 +87,7 @@ const GEMINI_FUNCTION_SCHEMA_KEYS = new Set([
   "$defs"
 ]);
 
-export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck: boolean): void {
+export function geminiCompatibleToolCatalog(finalCheck: boolean) {
   const operations = RESEARCH_OPERATIONS
     .filter(({ name }) => ![
       "review_evidence_gap_submissions",
@@ -152,7 +150,7 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
     tools = compactTools(descriptionLimit);
   }
 
-  server.server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
+  return tools;
 
   function compactTools(maximumCharacters: number) {
     return fullTools.map((tool) => ({

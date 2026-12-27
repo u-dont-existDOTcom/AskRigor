@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorServer, type AskRigorMcpServerOptions } from "../apps/research-mcp/src/server.js";
 import { toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
+import { appToolAvailability } from "../apps/research-mcp/src/app-tool-availability.js";
 
 const SURFACES = ["mcp", "claude", "lean", "gemini-on", "gemini-off"] as const;
 type Surface = typeof SURFACES[number];
@@ -182,4 +183,25 @@ describe("W243 real catalog/response contract", () => {
       });
     }
   });
+});
+
+it("one exact availability note in each model view, with the original canonical block intact", () => {
+  const all = [{ name: "tool_a" }, { name: "tool_b" }, { name: "tool_c" }];
+  const available = appToolAvailability(all, [all[0]!]);
+  const untouched: CallToolResult = { content: [{ type: "text", text: "tool_a tool_b_suffix not_tool_c" }],
+    structuredContent: { text: "No missing tool named." } };
+  expect(available.result(untouched)).toBe(untouched);
+  const original: CallToolResult = { content: [{ type: "text", text: "Summary." },
+    { type: "text", text: "Exact canonical page: tool_c and tool_b." }],
+    structuredContent: { text: "Exact canonical page: tool_c and tool_b.", next_steps: ["Use tool_b"], ai_guidance: ["Keep this."] } };
+  const result = available.result(original);
+  const expected = noticeOf(["tool_b", "tool_c"]);
+  expect(result.content[0]).toEqual({ type: "text", text: "Summary.\n" + expected });
+  expect(result.content[1]).toBe(original.content[1]);
+  expect(result.structuredContent?.text).toBe(original.structuredContent?.text);
+  expect(result.structuredContent?.next_steps).toBe(original.structuredContent?.next_steps);
+  expect(result.structuredContent?.ai_guidance).toEqual(["Keep this.", expected]);
+  expect(available.result(result)).toBe(result);
+  expect(available.opening("tool_b, tool_b.")).toBe("tool_b, tool_b.\n" + noticeOf(["tool_b"]));
+  expect(appToolAvailability(all, all).result(original)).toBe(original);
 });
