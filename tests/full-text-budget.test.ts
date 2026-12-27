@@ -97,11 +97,11 @@ describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
     });
     if (finishedAt < 44_000) {
       expect(result.status).toBe("full_text_available");
-      expect(result).toHaveProperty("document_handle");
+      expect(result).toHaveProperty("coverage_receipt.document_handle", expect.stringMatching(/^aft1_/u));
       expect(JSON.stringify(result)).not.toContain("Route times:");
     } else {
       expect(result.status).toBe("possibly_useful_lead");
-      expect(result).not.toHaveProperty("document_handle");
+      expect(result).not.toHaveProperty("coverage_receipt");
       expect(result.access_boundary).toContain("Route times:");
       expect(result.access_boundary).toContain("https://pmc.ncbi.nlm.nih.gov/articles/PMC1234567/");
     }
