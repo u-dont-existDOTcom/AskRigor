@@ -72,6 +72,8 @@ describe("PMC EFetch fallback", () => {
     expect(result.error?.retryable).toBe(false);
     expect(result.data.access_boundary).toContain(`https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`);
     expect(result.data.access_boundary).toContain("only front matter");
+    expect(result.data.access_boundary).toContain("PMC is unlikely to give AskRigor this paper's body, so don't repeat this call for it.");
+    expect(result.data.access_boundary).not.toContain("PMC does not give this paper");
     expect(result.data.access_boundary).toContain('AskRigor checks its identity and completeness; its server does not fetch that page.');
     expect(result.data.discovery_attempts).toEqual([
       expect.objectContaining({ route: "europe_pmc", result: "error" }),

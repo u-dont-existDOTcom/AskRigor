@@ -583,6 +583,10 @@ describe("W221 ten replies both halves, unchanged search/server disclosures, no 
       expect(result.text.match(/https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC1234567\//g)).toHaveLength(1);
     }
     if (expected.front) { expect(result.text).toContain(W221_FRONT); expect(output.access_boundary).toContain(W221_FRONT); }
+    if (scenario === "front_up_503") {
+      expect(result.text).toContain("PMC is unlikely to give AskRigor this paper's body.");
+      expect(result.text).not.toContain("don't repeat this call for it");
+    }
     if (!full && !terminal) { expect(result.text).toContain(W221_SEARCH_DISCLOSURE); expect(output.access_boundary).toContain(W221_SEARCH_DISCLOSURE); }
     if (full) {
       expect(result.text).not.toMatch(/Route times:|Try acquire_open_full_text again/u);

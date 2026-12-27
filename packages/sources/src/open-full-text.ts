@@ -411,10 +411,12 @@ export async function acquireOpenFullText(
     attempt.http_status !== undefined && (attempt.http_status === 429 || attempt.http_status >= 500 && attempt.http_status < 600));
   const pmcPage = resolvedPmcid === undefined ? "" :
     ` Read https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/ if accessible and pass public text as candidate_texts (retrieved_via client_search_index). AskRigor checks its identity and completeness; its server does not fetch that page.`;
-  const frontAdvice = " PMC is unlikely to give AskRigor this paper's body, so don't repeat this call for it.";
+  const frontAdvice = " PMC is unlikely to give AskRigor this paper's body" +
+    (hasFailedFullTextAcquisition({ discovery_attempts: attempts, candidates, acquisition_state: state })
+      ? "." : ", so don't repeat this call for it.");
   const pmcBoundary = budget !== undefined ? pmcPage + (ncbiFrontOnly ? frontAdvice : "")
     : ncbiFrontOnly
-      ? ` NCBI PMC returned only front matter for ${resolvedPmcid}; PMC does not give this paper's body to programs through EFetch.` + pmcPage + frontAdvice
+      ? ` NCBI PMC returned only front matter for ${resolvedPmcid}.` + pmcPage + frontAdvice
       : europePmcFailure === undefined ? ""
       : ` Europe PMC's full-text service failed for ${resolvedPmcid} (HTTP ${europePmcFailure.http_status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual. Its server does not fetch that page.`;
 
