@@ -1,3 +1,4 @@
+import { undoW226Universal } from "./undo-w226-tool-list-currency.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -22,6 +23,7 @@ export function undoW191Hrp(text: string): string {
 }
 
 export function undoW191Universal(text: string): string {
+  text = undoW226Universal(text);
   if (!text.includes('<Protocol name="AskRigor.com universal saved instructions" version="20.5.53"')) return text;
   return rewind(text, record().universal, "W191_UNIVERSAL");
 }
