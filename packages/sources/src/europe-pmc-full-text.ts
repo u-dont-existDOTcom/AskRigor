@@ -42,6 +42,7 @@ export interface EuropePmcFullTextArticle {
   title?: string;
   license?: string;
   format: "jats_xml";
+  abstract_item?: true;
   document_completeness: "full_text_with_body" | "front_matter_only";
   content_sha256: string;
   content_bytes: number;
@@ -57,6 +58,10 @@ export interface PmcFullTextFetchOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   maxRetries?: 0;
+}
+export const PMC_ABSTRACT_LIMIT = "PMC labels this item an abstract or a collection of abstracts. Reading it whole is not reading a full report of any study in it.";
+export function pmcAbstractBoundary(pmcid: string): string {
+  return `PMC labels ${pmcid} an abstract, so this is the whole published item and not a full report of a study. Search by its title and authors for a later full paper. Until one is read, cite it as conference_abstract or abstract_only.`;
 }
 type PmcXmlProvider = "europe_pmc" | "ncbi_pmc";
 type PmcFullTextResult = ProvenanceEnvelope<EuropePmcFullTextArticle | Record<string, never>>;
@@ -112,7 +117,7 @@ async function fetchPmcFullText(pmcid: string, provider: PmcXmlProvider, options
       accessStatus: fullBody ? "complete" : "partial",
       limitations: [
         "Full-text retrieval does not establish study validity, reproducibility, or applicability.",
-        ...(fullBody
+        ...(article.abstract_item ? [fullBody ? PMC_ABSTRACT_LIMIT : pmcAbstractBoundary(normalizedPmcid)] : fullBody
           ? []
           : [ncbi ? "NCBI PMC supplies only front matter for this paper through EFetch; open its PMC page to read it if available." : "Europe PMC returned article front matter without a body; treat the document as partial."])
       ],
@@ -236,6 +241,13 @@ function parseArticle(xml: string, expectedPmcid: string, provider: PmcXmlProvid
     return cleanText(textOf(meta?.["meta-name"])) === "pmc-prop-manuscript" &&
       cleanText(textOf(meta?.["meta-value"])) === "yes";
   });
+  const abstractItem = String(article["@_article-type"] ?? "").trim().toLowerCase() === "abstract";
+  const direct = (value: unknown, tag: string): unknown =>
+    asRecord(arrayOf(value).find(child => asRecord(child)?.[tag] !== undefined))?.[tag];
+  const orderedArticle = direct(ncbi ? direct(ordered, "pmc-articleset") : ordered, "article");
+  const firstAbstract = direct(direct(direct(orderedArticle, "front"), "article-meta"), "abstract");
+  const length = (value: unknown): number => [...(cleanText(orderedTextOf(value)) ?? "")].length;
+  const abstractOnly = abstractItem && firstAbstract !== undefined && length(direct(orderedArticle, "body")) <= length(firstAbstract);
   const contentBytes = Buffer.byteLength(xml, "utf8");
 
   return {
@@ -247,7 +259,8 @@ function parseArticle(xml: string, expectedPmcid: string, provider: PmcXmlProvid
     ...(title === undefined ? {} : { title }),
     ...(licenseText === undefined ? {} : { license: licenseText }),
     format: "jats_xml",
-    document_completeness: article.body === undefined
+    ...(abstractItem && (firstAbstract !== undefined || article.body !== undefined) ? { abstract_item: true as const } : {}),
+    document_completeness: article.body === undefined || abstractOnly
       ? "front_matter_only"
       : "full_text_with_body",
     content_sha256: createHash("sha256").update(xml, "utf8").digest("hex"),

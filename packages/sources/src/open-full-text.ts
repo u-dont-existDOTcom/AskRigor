@@ -6,7 +6,7 @@ import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/co
 import { type AuditableDocumentIndex, toAuditableDocumentIndex } from "./auditable-document-index.js";
 import { acquireCandidateFullText, acquireSuppliedCandidateFullText, htmlFragmentIdentifiesArticle, type AdmittedHtmlMarkup, type CandidateFullTextRuntime } from "./candidate-full-text.js";
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { fetchEuropePmcFullText, fetchNcbiPmcFullText, type EuropePmcFullTextArticle } from "./europe-pmc-full-text.js";
+import { fetchEuropePmcFullText, fetchNcbiPmcFullText, PMC_ABSTRACT_LIMIT, pmcAbstractBoundary, type EuropePmcFullTextArticle } from "./europe-pmc-full-text.js";
 import { searchEuropePmc, type EuropePmcRecord } from "./europe-pmc.js";
 import { admitFullText, classifySource, candidateUrlsSchema, candidateTextsSchema, checkPublicCopySearch, publicCopySearchSchema, titleVariants, hasFailedFullTextAcquisition, sourceClassRank, type AcquisitionState, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate, type PublicCopySearch, type PublicCopySearchResult, type PublicBasis, type FullTextAdmission } from "./full-text-admission.js";
 import { indexJatsStudyDocument } from "./jats-study-index.js";
@@ -141,11 +141,21 @@ export async function acquireOpenFullText(
       identity = { ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), article.title),
         ...(identity.title === undefined && article.title !== undefined ? { title: article.title } : {}),
         ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
+      if (article.abstract_item && article.document_completeness === "front_matter_only") {
+        const boundary = pmcAbstractBoundary(article.pmcid);
+        return errorEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,
+          pagination: { exhausted: true }, returned: 0, accessStatus: "partial", limitations: [boundary],
+          code: "open_full_text_not_auditable", message: boundary, retryable: false,
+          data: { ...requested, outcome: "possibly_useful_lead", discovery_attempts: attempts,
+            acquisition_state: "ABSTRACT_ONLY", access_boundary: boundary }
+        }) as ProvenanceEnvelope<OpenFullTextAcquisitionData>;
+      }
       if (auditable !== undefined && rawIndex !== undefined) {
             const visuals = rawIndex.unread_visual_components;
             const listed = (names: string[], more: number): string =>
               names.join(", ") + (more === 0 ? "" : ` and ${more} more`);
             const coverageNotes = [
+              article.abstract_item ? PMC_ABSTRACT_LIMIT : "",
               article.provider === "ncbi_pmc" ? "NCBI PMC EFetch supplied the article body." +
                 (article.version === "author_manuscript" ? " This is the author manuscript, not necessarily the published version." : "") : "",
               rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
@@ -353,14 +363,14 @@ async function racePmcFullText(pmcid: string, doi: string | undefined, pmid: str
   });
   const early = await Promise.race([e, delay]);
   cancelDelay();
-  if (early?.auditable !== undefined) return [early];
+  if (early?.auditable !== undefined || (early?.article?.abstract_item && early.article.document_completeness === "front_matter_only")) return [early];
   const n = probePmc("ncbi_pmc", pmcid, doi, pmid, ncbi.signal, runtime);
   if (early !== undefined) return [early, await n];
   // Both are now running. An admitted body or definitive NCBI front matter ends the PMC race.
   const first = await Promise.race([e, n]);
   const firstIsEurope = first.attempt.route === "europe_pmc";
   const other = firstIsEurope ? n : e;
-  if (first.auditable !== undefined || (!firstIsEurope && first.article?.document_completeness === "front_matter_only")) {
+  if (first.auditable !== undefined || ((!firstIsEurope || first.article?.abstract_item) && first.article?.document_completeness === "front_matter_only")) {
     (firstIsEurope ? ncbi : europe).abort();
     return [first, { attempt: { route: firstIsEurope ? "ncbi_pmc" : "europe_pmc", result: "cancelled", identifier: pmcid } }];
   }
@@ -385,6 +395,8 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
         (pmid !== undefined && article.pmid !== undefined && article.pmid !== pmid)) {
       return { attempt: attempt("identity_mismatch") };
     }
+    if (article.abstract_item && article.document_completeness === "front_matter_only")
+      return { attempt: attempt("abstract_only"), article };
     // Front matter alone is a definitive service response, even if there is nothing in it that the text index can use.
     let rawIndex: ReturnType<typeof indexJatsStudyDocument>;
     try { rawIndex = indexJatsStudyDocument(article); }
