@@ -38,6 +38,7 @@ import {
   createJwtOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { GEMINI_RUN_ROUTE, openGeminiRun, verifyGeminiResult } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { auditYoutubeCommunity } from "../apps/research-mcp/src/youtube-community-audit.js";
@@ -226,8 +227,25 @@ function canonicalWire(wire: string): string {
   expect(wire.split(fragment)).toHaveLength(2);
   return wire.replace(fragment, "");
 }
-function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
-  wire = canonicalWire(wire);
+// W243 adds exactly one missing-tool direction to this legacy reply when its actual
+// advertised catalog lacks one of the named tools. Reverse that one fragment
+// before the original historical digests, not any other bytes or declarations.
+function rewindW243Notice(wire: string, served: ReadonlySet<string>): string {
+  const known = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
+  const result = JSON.parse(wire).result;
+  const strings = (value: unknown): string[] => typeof value === "string" ? [value]
+    : value !== null && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+  const missing = [...new Set(strings(result).flatMap(value => value.match(/[A-Za-z0-9_]+/gu) ?? [])
+    .filter(name => known.has(name) && !served.has(name)))].sort();
+  if (!missing.length) return wire;
+  const notice = "Missing AskRigor tools in this app: " + missing.join(", ") +
+    ". Steps using them cannot be done here; say in the answer what was not checked.";
+  return replaceOneWireText(wire, "\n" + notice, "");
+}
+
+function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string,
+  served: ReadonlySet<string>, mode?: string): void {
+  wire = rewindW243Notice(canonicalWire(wire), served);
   // W239 is a wording-only change to the runtime description; both parents
   // retain their original exact digests after reversing this one fragment.
   wire = replaceOneWireText(wire,
@@ -533,7 +551,18 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const baseline = await list(ordinaryToken);
     const baselineList = JSON.parse(baseline).result;
     expect(baselineList.tools).toHaveLength(23);
-    expect(createHash("sha256").update(JSON.stringify(baselineList)).digest("hex")).toBe(baselineCatalogSha);
+    // W243 publishes exactly the previously missing version value. Restore
+    // only the old description for the historical catalog digest/size proof.
+    const unversioned = (catalog: typeof baselineList) => {
+      const old = structuredClone(catalog);
+      const field = old.tools.find(({ name }: { name: string }) => name === "get_protocol_manifest").inputSchema.properties.tool_list_version;
+      const version = field.description.match(/^([0-9a-f]{16}) \(send this tool-list version\)\.$/u)?.[1];
+      expect(version).toBeDefined();
+      field.description = "The version of AskRigor's tool list this app. Length: ≤100.";
+      expect(version).toBe(digestCanonicalJson(old.tools).slice(0, 16));
+      return old;
+    };
+    expect(createHash("sha256").update(JSON.stringify(unversioned(baselineList))).digest("hex")).toBe(baselineCatalogSha);
     const query = "Synthetic Gemini catalog parity";
     vi.mocked(searchOpenAlex).mockResolvedValue(okEnvelope({
       provider: "openalex", recordType: "openalex_search_result", query: { query },
@@ -562,14 +591,15 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
     // Owner answer 499a and W146: 24,695 bytes with the new video audit input; off catalog is unchanged.
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_695);
+    expect(Buffer.byteLength(JSON.stringify(unversioned(enabledList)))).toBe(24_695);
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBeLessThan(24_700);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
     expect(searchOpenAlex).toHaveBeenCalledWith(expect.objectContaining({ query }));
 
     // The first unauthenticated catalog must not pin the version for the signed-in developer.
-    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(catalog.tools).slice(0, 16);
+    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(unversioned(catalog).tools).slice(0, 16);
     const manifest = (token: string, version: string) => geminiWireResult(base, "tools/call", token, {
       name: "get_protocol_manifest", arguments: { protocol: "hrp", tool_list_version: version },
     });
@@ -696,8 +726,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(wire, mode).toContain(current);
       expect(wire, mode).not.toContain(previous);
       // Preserve both parent wire results except for their independently specified guidance additions.
+      const served = new Set<string>(JSON.parse(await geminiWireResult(base, "tools/list", token)).result.tools.map(({ name }: { name: string }) => name));
       expectLegacyFundingWire(canonicalWire(wire).replaceAll(current, previous), "c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71",
-        "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", mode);
+        "d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb", served, mode);
     }
   });
 
@@ -737,8 +768,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       if (block.text === original) block.text = JSON.stringify(withoutGuidanceField(reply.structuredContent));
     }
     // Preserve both parent wire results except for their independently specified guidance additions.
+    const served = new Set<string>(JSON.parse(await geminiWireResult(base, "tools/list", token)).result.tools.map(({ name }: { name: string }) => name));
     expectLegacyFundingWire(JSON.stringify(message), "59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5",
-      "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2");
+      "30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2", served);
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
     expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },

@@ -58,7 +58,8 @@ export function appToolAvailability(operations: readonly NamedTool[], catalog: r
       const previous = structured?.ai_guidance;
       // Each model view gets the same direction once. The JSON text mirror was
       // made before this delivery-only field, and is left byte-for-byte intact.
-      const changed = { ...result, content, ...(structured === undefined ? {} : {
+      // Refusals keep the existing text-only guidance convention.
+      const changed = { ...result, content, ...(structured === undefined || result.isError === true ? {} : {
         structuredContent: { ...structured, ai_guidance: [...(Array.isArray(previous) ? previous : []), ...notes] },
       }) };
       decorated.add(changed);
