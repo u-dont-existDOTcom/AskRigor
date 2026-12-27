@@ -35,7 +35,7 @@ export function sourceFirstIdDigest(id: string | undefined): string | undefined 
 
 export const SOURCE_FIRST_REGISTER = "Urgent action comes first. When the question depends on a source (link, video, file or excerpt), give " +
   'later_inputs.source_first="supplied" even for an attachment. Keep the original term and leave its meaning and attribution open until reading. ' +
-  "If known, give later_inputs.source_first_id: the exact identifier of that supplied source you would use in key_sources, not one found later. " +
+  "For a file, give its public DOI as later_inputs.source_first_id if known; otherwise leave source_first_id out, never give a file name. For another supplied source, if known, give later_inputs.source_first_id: the exact identifier of that supplied source you would use in key_sources, not one found later. " +
   'Use "incidental" only for unrelated links, "ambiguous_term" for a genuinely ambiguous term without a source; otherwise omit source_first. ' +
   "For a named video, give later_inputs.asked with the person's actual words including its link. For a framing reply repeat registration " +
   "with the prior source_first_receipt. No paid plan or first look for a marked question. ";

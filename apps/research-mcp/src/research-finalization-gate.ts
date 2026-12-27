@@ -1,5 +1,5 @@
 import { screenFindingsText, terminalFindingsPrivacyReason } from "./findings/text-screen.js";
-import { cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
+import { FILE_ONLY_FINDINGS_GUIDANCE, cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
 import { USER_FILE_READING, userFileDepthSchema, userFileReadingSchema, userFileReadingWords, type UserFileReading }
@@ -263,7 +263,7 @@ export const FINALIZE_RESEARCH_CONTRACT = "2026-10-07";
 const TOOL_LIST_REFRESH_RULE = joinRules("If this chat's AskRigor tool has no such field, its tool list is outdated: ",
   "tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that ",
   "refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, ",
-  "its tool list is current: give the field, and say nothing to the user about refreshing.");
+  "this step needs no refresh: give the field.");
 export const TOOL_LIST_REFRESH_HINT = ruleText(TOOL_LIST_REFRESH_RULE);
 
 // acquire_open_full_text signs a lead receipt only when the exact public-copy searches are recorded with it
@@ -2113,7 +2113,8 @@ export interface FinalizeResearchOptions {
   /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
   onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
   /** Advisory only, public DOI identities already tied to a key source; never changes the check. */
-  onPublicationNoticeSources?: (dois: readonly string[], pubmedKeys: readonly string[]) => void;
+  onPublicationNoticeSources?: (dois: readonly string[], pubmedKeys: readonly string[],
+    cardDois: readonly string[], cardPubmedKeys: readonly string[]) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -3082,7 +3083,6 @@ export function finalizeResearch(
           continue;
         }
         if (audit.state === "completed_with_access_boundary") {
-          requireLimit(rule`Comments on video ${video} were only partly accessible; treat its community signal as bounded.`);
           if (audit.identifierBoundaryRecords !== undefined) {
             caveats.push(`The audit of ${videoLink(video, "this video")} stopped at ${audit.identifierBoundaryRecords} ` +
               "comments, before the end of its comments, so no complete-corpus claim is made.");
@@ -3098,9 +3098,8 @@ export function finalizeResearch(
       }
       if (partlyRead.length > 0) {
         caveats.push(partlyRead.length === 1
-          ? `Some comments on ${videoLink(partlyRead[0]!, "this video")} could not be read, so its comment evidence is incomplete.`
-          : "Some comments could not be read on these videos, so their comment evidence is incomplete: " +
-            `${partlyRead.map((video, index) => videoLink(video, `video ${index + 1}`)).join(", ")}.`);
+          ? `Some comments on ${videoLink(partlyRead[0]!, "this video")} couldn't be read, so its comments show only part of what people wrote.`
+          : `Some comments on ${partlyRead.map((video, index) => videoLink(video, `video ${index + 1}`)).join(", ")} couldn't be read, so their comments show only part of what people wrote.`);
       }
       if (unfinished.length > 0) {
         caveats.push(unfinished.length === 1
@@ -3658,16 +3657,22 @@ export function finalizeResearch(
     checkedInAtlas(sourceId) || threadReadHere(sourceId);
   const keyLinks = input.key_sources.map((source) => sourceLinks(source.id));
   if (options.onPublicationNoticeSources !== undefined && input.answer_draft !== undefined) {
+    // Bind card papers to the same receipt-linked identities the answer uses. This does not expand the lookup.
+    const cardIds = new Set((input.findings_card?.findings ?? []).flatMap(finding =>
+      finding.sources.flatMap(source => sourceLinks(source).linkIds)));
     const targets = input.key_sources.flatMap((source, index) => {
       if (!foundHere(source.id) || threadReadHere(source.id)) return [];
       const {id, pubmedDoi, linkIds} = keyLinks[index]!;
       const doi = isDoi(id) ? id : pubmedDoi || linkIds.find(isDoi);
       const pmid = isPmid(id) ? id : linkIds.find(isPmid);
-      return [{doi, pubmed: pmid === undefined ? doi : "pmid:" + pmid}];
+      return [{doi, pubmed: pmid === undefined ? doi : "pmid:" + pmid, card: linkIds.some(key => cardIds.has(key))}];
     });
+    const cardTargets = targets.filter(target => target.card);
     options.onPublicationNoticeSources(
       [...new Set(targets.flatMap(target => target.doi ?? []))],
-      [...new Set(targets.flatMap(target => target.pubmed ?? []))]);
+      [...new Set(targets.flatMap(target => target.pubmed ?? []))],
+      [...new Set(cardTargets.flatMap(target => target.doi ?? []))],
+      [...new Set(cardTargets.flatMap(target => target.pubmed ?? []))]);
   }
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
   // to it or by its identifier in the prose a reader sees (the owner, 5 Nov 2026; source-reading.ts).
@@ -4339,7 +4344,7 @@ export function finalizeResearch(
     const explicit = unwatched.get(video)?.from;
     // The AI may have read a separate text (e.g. the same-cut captions) rather than watched the video.
     // Do not attest that text, or falsely say that it used only the title and description.
-    if (explicit === undefined && target?.video_id === video && target.described_from === "source_text") {
+    if (target?.video_id === video && target.described_from === "source_text") {
       const limit = `AskRigor did not watch ${videoLink(video, "this video")}; the AI describes the target from text it reports reading, not from an AskRigor video reading.`;
       caveatOnce(rule`${limit}`, limit);
       continue;
@@ -4365,7 +4370,7 @@ export function finalizeResearch(
     if (video === undefined && (describedFrom === "video_read" || describedFrom === "description_only")) {
       addStep("declaration", joinRules(rule`named_target is described_from ${describedFrom} without video_id: give the video's `, "11-character ID."));
     } else if (describedFrom === "video_read" && video !== undefined && !videosRead.has(video)) {
-      addStep("declaration", unfinishedReadings.has(video) ? joinRules(joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims had not finished reading video `, rule`${video}: finish the reading with its continuation_token and pass the research_receipt it returns, or give `), "described_from as the case is, description_only or person.") : videosUnread.has(video) ? joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims could not read video `, rule`${video}: give described_from as the case is, description_only or person.`) : joinRules(joinRules(rule`named_target is described_from video_read, but no research_receipt passed here shows that `, rule`extract_youtube_video_claims read video ${video}: read it and pass the research_receipt it returns, or `), "give described_from as the case is."));
+      addStep("declaration", unfinishedReadings.has(video) ? joinRules(joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims had not finished reading video `, rule`${video}: finish the reading with its continuation_token and pass the research_receipt it returns, or give `), "described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself).") : videosUnread.has(video) ? joinRules(rule`named_target is described_from video_read, but extract_youtube_video_claims could not read video `, rule`${video}: give described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself).`) : joinRules(joinRules(rule`named_target is described_from video_read, but no research_receipt passed here shows that `, rule`extract_youtube_video_claims read video ${video}: read it and pass the research_receipt it returns, or `), "give described_from as the case is."));
     }
     const entry = video === undefined ? undefined : unwatched.get(video);
     const declared = describedFrom === "person" ? "person" : describedFrom === "description_only"
@@ -5158,7 +5163,8 @@ export function finalizeResearch(
       cardRequested = true;
       requireDeclaration(
         joinRules(joinRules(joinRules(joinRules(joinRules((options.findings === "save" ? joinRules("Give findings_card with answer_draft: this account's research is saved to AskRigor's findings library for ", "the owner's review.") : joinRules("Give findings_card with answer_draft: the answer offers to save its findings to AskRigor's findings ", "library, and they are saved only if the user says yes.")), " Put in the answer's best findings, none the user corrected, and no personal details, and say in "), "public_value whether they would help anyone beyond this person. Within the five-finding limit, prioritize the answer's decision-changing findings, including its primary result and distinct secondary results, uncertain adverse or unintended effects included; preserve the actual comparator, certainty and reading depth."), " A public card also gives its topic, and each finding its kind, subject, subject_type, direction, numbers "), "(for an effect, harm or overlooked_option) and searches (for nothing_found), as the findings description "), "says. With no finding that a plain web search of the problem wouldn't already give, send no card.",
-          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + ` ${OFFICIAL_WARNINGS_REQUEST}`,
+          (options.researchDossierAsk === true ? ` ${RESEARCH_DOSSIER_CARD_SENTENCE}` : "") + ` ${OFFICIAL_WARNINGS_REQUEST}` +
+            (fileEntries.length > 0 ? " " + FILE_ONLY_FINDINGS_GUIDANCE : ""),
           // Owner answer 219b: once comments were read, each finding says whether it draws on them.
           !commentsRead ? "" : joinRules(" This research read YouTube comments, so each finding also gives ",
             "draws_on_youtube_comments: true when any part of it rests on what commenters wrote, false when none does; ",
@@ -6411,6 +6417,7 @@ export function finalizeResearch(
   }
   if (fullResearchPending) FULL_RESEARCH_PENDING.add(parsedOutput);
   if (cardRequested) FINDINGS_CARD_REQUESTED.add(parsedOutput);
+  if (fileOnlySources.size > 0) FILE_ONLY_SOURCES.set(parsedOutput, new Set([...fileOnlySources].flatMap(id => linkedPapers.identifiers(id))));
   if (passed && draft !== undefined && sourceLines.length > 0 && options.sourceLineLookups === undefined) {
     SOURCE_LINE_REQUESTS.set(parsedOutput, sourceLineRequests);
   }
@@ -6728,6 +6735,12 @@ const MEANING_JUDGE_SOURCES = new WeakMap<FinalizeResearchOutput, MeaningJudgeSo
 
 // The results whose check asked for a findings card that did not come (Codex's review of 17 Nov 2026, finding 5).
 const FINDINGS_CARD_REQUESTED = new WeakSet<FinalizeResearchOutput>();
+const FILE_ONLY_SOURCES = new WeakMap<FinalizeResearchOutput, ReadonlySet<string>>();
+
+/** Request-local file-only papers and their signed bibliographic aliases; never the uploaded file. */
+export function fileOnlySourcesOf(result: FinalizeResearchOutput): ReadonlySet<string> | undefined {
+  return FILE_ONLY_SOURCES.get(result);
+}
 const FULL_RESEARCH_PENDING = new WeakSet<FinalizeResearchOutput>();
 
 /** Publishing or additional optional review waits while verified full-research actions remain. */

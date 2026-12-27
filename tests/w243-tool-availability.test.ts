@@ -8,6 +8,12 @@ import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js"
 import { createAskRigorServer, type AskRigorMcpServerOptions } from "../apps/research-mcp/src/server.js";
 import { toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
 import { appToolAvailability } from "../apps/research-mcp/src/app-tool-availability.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "../apps/research-mcp/src/result-size-limits.js";
+import { PublicationNotices } from "../apps/research-mcp/src/publication-notices.js";
+import { AtlasSourceCheckCache } from "../apps/research-mcp/src/findings/source-checks.js";
+import { GEMINI_RUN_ROUTE, issueGeminiRun, openGeminiRun, signGeminiResult } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import type { PubmedNoticeLookup, PubmedNoticeRecord } from "@askrigor/sources";
 
 const SURFACES = ["mcp", "claude", "lean", "gemini-on", "gemini-off"] as const;
 type Surface = typeof SURFACES[number];
@@ -23,7 +29,7 @@ const ORDINARY_WIRE = {
 const NOTICE_START = "Missing AskRigor tools in this app: ";
 const noticeOf = (names: string[]) => NOTICE_START + names.join(", ") +
   ". Steps using them cannot be done here; say in the answer what was not checked.";
-const GEMINI_CONTRACT = "This app's final check takes the inputs its tool description names and returns passed or blocked.";
+const GEMINI_CONTRACT = "This app's final check takes only the inputs its tool description names; leave out later_inputs, source_lines and funding fields. Show quotes, who paid and how you read each source in the answer itself.";
 const GEMINI_NOTICE = "This connector can't show AskRigor's research notice. Tell the person to remove AskRigor " +
   "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
   "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here.";
@@ -38,8 +44,8 @@ function optionsOf(surface: Surface): AskRigorMcpServerOptions {
 }
 
 async function withClient(surface: Surface, action: (client: Client, names: Set<string>, version: string,
-  call: (name: string, args: Record<string, unknown>) => Promise<CallToolResult>) => Promise<void>, active = true, developer = false) {
-  const options = optionsOf(surface);
+  call: (name: string, args: Record<string, unknown>) => Promise<CallToolResult>) => Promise<void>, active = true, developer = false, extraOptions?: Partial<AskRigorMcpServerOptions>) {
+  const options = { ...optionsOf(surface), ...extraOptions };
   const version = await toolListVersionOf(createAskRigorServer(profileOf(surface), options));
   const service = new ResearchContributorAccessService({
     store: new InMemoryResearchContributorAccessStore(),
@@ -103,6 +109,7 @@ describe("W243 real catalog/response contract", () => {
   it.each(SURFACES)("%s — opening, manifest, all section pages, and refused load use actual list", async surface => {
     await withClient(surface, async (client, names, version, call) => {
       const errors: string[] = [];
+      const geminiSizes: { label: string; runtime: boolean; text: number; structured: number }[] = [];
       const wire = createHash("sha256");
       const inspect = (label: string, result: CallToolResult) => {
         const { text, structured } = views(result);
@@ -124,18 +131,39 @@ describe("W243 real catalog/response contract", () => {
         const index = await call("load_protocol", { protocol, section: "index" });
         expect(index.structuredContent?.ok).toBe(true);
         inspect(protocol + " index", index);
-        const sections = index.structuredContent?.index as { name: string; pages: number }[];
+        const sections = index.structuredContent?.index as { name: string; pages: number; runtime: boolean }[];
         expect(sections.length).toBeGreaterThan(0);
         for (const section of sections) {
           for (let page = 1; page <= section.pages; page++) {
             const result = await call("load_protocol", { protocol, section: section.name, page });
             expect(result.structuredContent?.ok, protocol + " " + section.name + " " + page).toBe(true);
-            inspect(protocol + " " + section.name + " " + page, result);
+            const label = protocol + " " + section.name + " " + page;
+            inspect(label, result);
+            if (surface === "gemini-on" && typeof result.structuredContent?.text === "string" &&
+                /(?:^|[^A-Za-z0-9_])finalize_research(?:$|[^A-Za-z0-9_])/u.test(result.structuredContent.text)) {
+              const { text, structured } = views(result);
+              expect(text, label).toContain(GEMINI_CONTRACT);
+              expect(structured, label).toContain(GEMINI_CONTRACT);
+              const textBytes = result.content.reduce((bytes, block) => bytes +
+                (block.type === "text" ? Buffer.byteLength(block.text, "utf8") : 0), 0);
+              const structuredBytes = Buffer.byteLength(JSON.stringify(result.structuredContent), "utf8");
+              geminiSizes.push({ label, runtime: section.runtime, text: textBytes, structured: structuredBytes });
+              // The old full-size maintenance pages already have a 40,000-byte
+              // canonical-text cap before metadata. Do not change canonical paging.
+              // Runtime section results containing this note fit the result budget.
+              const limit = section.runtime ? MCP_RESULT_MAX_BYTES : CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS;
+              expect(textBytes, label).toBeLessThanOrEqual(limit);
+              expect(structuredBytes, label).toBeLessThanOrEqual(limit);
+            }
           }
         }
         const refused = await call("load_protocol", { protocol, section: "index", page: 0 });
         expect(refused.isError).toBe(true);
         inspect(protocol + " invalid page", refused);
+      }
+      if (surface === "gemini-on") {
+        expect(geminiSizes.length).toBeGreaterThan(0);
+        console.info("W259_GEMINI_PROTOCOL_SIZE " + JSON.stringify(geminiSizes));
       }
       const digest = wire.digest("hex");
       console.info("W243_WIRE " + surface + " " + digest);
@@ -202,6 +230,75 @@ describe("W243 real catalog/response contract", () => {
       });
     }
   });
+});
+
+it("W259: Gemini's registered finalizer looks up signed study links omitted from key_sources, without crediting them as declared", async () => {
+  const secret = "synthetic-w259-gemini-signing-secret";
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+  try {
+    const binding = { secret, account: SUBJECT, route: GEMINI_RUN_ROUTE };
+    const at = Date.now() - 1_000;
+    const run = issueGeminiRun(binding, at);
+    const scope = openGeminiRun(binding, run, at)!;
+    const declared = { doi: "10.88888/w259-declared", pmid: "987654323401" };
+    const linked = { doi: "10.88888/w259-linked", pmid: "987654323402" };
+    const unlinked = { doi: "10.88888/w259-unlinked", pmid: "987654323403" };
+    const unsigned = "https://doi.org/10.88888/w259-unsigned";
+    const note = "10.88888/w259-linked-notice";
+    const unseenNote = "10.88888/w259-unlinked-notice";
+    const signed = [declared, linked, unlinked].map(({ doi, pmid }) => signGeminiResult(binding, scope, {
+      tool: "fetch_pubmed_record", started: at + 1, issued: at + 2,
+      sources: [{ ids: ["doi:" + doi, "pmid:" + pmid], urls: [], depth: "abstract" }],
+    })!);
+    const pubmedRecords = new Map<string, PubmedNoticeRecord>([
+      ["pmid:" + declared.pmid, { ...declared, publicationTypes: ["Journal Article"], links: [] }],
+      ["pmid:" + linked.pmid, { ...linked, publicationTypes: ["Journal Article"],
+        links: [{ refType: "ExpressionOfConcernIn", doi: note }] }],
+      ["pmid:" + unlinked.pmid, { ...unlinked, publicationTypes: ["Journal Article"],
+        links: [{ refType: "RetractionIn", doi: unseenNote }] }],
+    ]);
+    const read = new Map<string, PubmedNoticeRecord>();
+    const lookup = vi.fn(async (keys: readonly string[]) => {
+      const outcomes = new Map<string, PubmedNoticeLookup>();
+      for (const key of keys) {
+        const record = pubmedRecords.get(key);
+        if (record) {
+          read.set(key, record);
+          outcomes.set(key, { state: "checked", record });
+        } else outcomes.set(key, { state: "not_checked" });
+      }
+      return outcomes;
+    });
+    const batch = vi.fn(async (_dois: readonly string[]) => new Map());
+    const publicationNotices = new PublicationNotices({
+      one: async () => { throw new Error("Unexpected single lookup"); }, batch,
+    }, new AtlasSourceCheckCache(), 2_000, { record: key => read.get(key), lookup });
+    await withClient("gemini-on", async (_client, _names, _version, call) => {
+      const quote = "I read the abstract.";
+      const declaredUrl = "https://pubmed.ncbi.nlm.nih.gov/" + declared.pmid + "/";
+      const result = await call("finalize_research", {
+        run, receipts: signed, sections: [],
+        key_sources: [{ id: "PMID:" + declared.pmid, url: declaredUrl, depth: "abstract", quote }],
+        // A DOI link to the omitted signed record must resolve to that receipt's
+        // PMID lookup. The unlinked signed study and unsigned link get no lookup.
+        answer_draft: quote + " [Declared](" + declaredUrl + "). [Linked](https://doi.org/" +
+          linked.doi + "). [Unsigned](" + unsigned + ").",
+      });
+      expect(result.isError).not.toBe(true);
+      expect(batch.mock.calls.map(([dois]) => dois)).toEqual([[declared.doi, linked.doi]]);
+      expect(lookup.mock.calls.map(([keys]) => keys)).toEqual([["pmid:" + declared.pmid, "pmid:" + linked.pmid]]);
+      expect(result.structuredContent).toMatchObject({ status: "passed", matched_source_links: 1,
+        problems: [], unmatched_links: [unsigned], refused_receipts: [] });
+      expect(result.structuredContent?.relay).toContain("AskRigor matched 1 declared source link and checked the declared reading depth.");
+      expect(result.structuredContent?.relay).toContain("Other links lacked AskRigor receipts.");
+      expect(result.structuredContent?.publication_notice_guidance).toContain(note);
+      expect(result.structuredContent?.publication_notice_guidance).toContain("expression of concern");
+      expect(JSON.stringify(result.content)).toContain(note);
+      expect(JSON.stringify(result)).not.toContain(unseenNote);
+    }, true, false, { publicationNotices });
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
 
 it("one exact availability note in each model view, with the original canonical block intact", () => {

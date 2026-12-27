@@ -25,6 +25,8 @@ import { cardTexts, OFFICIAL_WARNINGS_REQUEST, screenFindingsText, type Findings
 /** How the final check's note asking a free contributor's research for its card starts (research-finalization-gate.ts). */
 export const FINDINGS_CARD_REQUEST_START = "Give findings_card with answer_draft: this account's research is saved";
 
+export const FILE_ONLY_FINDINGS_GUIDANCE = "Leave out any finding that rests only on the file the person gave you, even if it decides the answer.";
+
 export const FINDINGS_CARD_REMINDER = "This check passed with no findings_card, though this account's research is " +
   "saved to AskRigor's findings library: the card belongs to this answer, not a later one. Before giving the answer, " +
   "call finalize_research once more in this turn with the same answer_draft, carried_state and round_token, and " +
@@ -113,6 +115,7 @@ export interface FindingsCardReminderInput {
   turnAlreadyPassed: boolean;
   /** The check asked for a card and none came (findingsCardRequested), whether or not its notes show the request. */
   cardRequested: boolean;
+  fileReadingDeclared?: boolean;
   /** A rejected card can be corrected once unless a key or explicit instruction-override text makes it terminal. */
   repairableRefusal?: boolean;
 }
@@ -121,7 +124,8 @@ export interface FindingsCardReminderInput {
 export function findingsCardReminder(input: FindingsCardReminderInput): string | undefined {
   const passed = input.status === "ready" || input.status === "ready_with_limits";
   if (input.findings !== "save" || !input.savingOn || !passed || input.turnAlreadyPassed) return undefined;
-  if (input.cardStatus === "absent" && input.cardRequested) return FINDINGS_CARD_REMINDER;
+  if (input.cardStatus === "absent" && input.cardRequested) return FINDINGS_CARD_REMINDER +
+    (input.fileReadingDeclared ? " " + FILE_ONLY_FINDINGS_GUIDANCE : "");
   if (input.cardStatus === "rejected" && input.repairableRefusal) return FINDINGS_CARD_RETRY;
   return undefined;
 }

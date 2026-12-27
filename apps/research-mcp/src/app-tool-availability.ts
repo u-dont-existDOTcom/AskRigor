@@ -45,7 +45,7 @@ export function appToolAvailability(operations: readonly NamedTool[], catalog: r
       const slimCheck = geminiFinalCheck && (structured?.protocol === "hrp" || structured?.protocol === "universal") &&
         typeof structured.text === "string" &&
         /(?:^|[^A-Za-z0-9_])finalize_research(?:$|[^A-Za-z0-9_])/u.test(structured.text)
-        ? "This app's final check takes the inputs its tool description names and returns passed or blocked." : undefined;
+        ? "This app's final check takes only the inputs its tool description names; leave out later_inputs, source_lines and funding fields. Show quotes, who paid and how you read each source in the answer itself." : undefined;
       const notes = [missing, slimCheck].filter((note): note is string => note !== undefined);
       if (notes.length === 0) return result;
       const extra = notes.join("\n");

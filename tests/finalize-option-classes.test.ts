@@ -166,7 +166,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
         next_step_kinds: [],
         notes: [
           "option_classes is missing: the answer compares treatment options, so option_classes lists each materially plausible class of treatment and whether it was searched by name: researched, with the exact search_query of a literature search passed here and the answer's sentence on what it found as answer_quote; not_researched; or inaccessible, when its research was out of reach (at least one entry).",
-          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, its tool list is current: give the field, and say nothing to the user about refreshing."
+          "If this chat's AskRigor tool has no such field, its tool list is outdated: tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, this step needs no refresh: give the field."
         ],
         status: "ready"
       });

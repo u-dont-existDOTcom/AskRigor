@@ -16,7 +16,7 @@ const failure = issueResearchReceipt("full_text_route_failure", {
 const fullRead = issueResearchReceipt("full_text_read", { doi: DOI, content: "b".repeat(16) }, options);
 const words = "Full article read in this chat from your file; not checked by AskRigor";
 const fileFundingLimit = "AskRigor didn't check who paid for \"Invented study\" (10.1000/example). " +
-  "Anything the answer says about it is the AI's own reading of your file.";
+  "What the answer says about that from your file is the AI's own reading.";
 const draft = (note: string) => "[Invented study](https://doi.org/" + DOI + ") (" + note + "). The invented result was 12 units.";
 function call({ note = words, depth = "full_text_read", reading = "user_file", quote = note,
   receipts = [record, lead], id = DOI, status = "lead_only", funding = "not_checked",

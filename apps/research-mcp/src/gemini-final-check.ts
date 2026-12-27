@@ -301,6 +301,14 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   const matched = new Set<string>();
   const noticeDois = new Set<string>();
   const noticePubmedKeys = new Set<string>();
+  const addNoticeSource = (source: SourceEvidence) => {
+    const pmid = source.ids.find(identity => identity.startsWith("pmid:"));
+    for (const identity of source.ids) if (identity.startsWith("doi:")) {
+      noticeDois.add(identity.slice(4));
+      if (pmid === undefined) noticePubmedKeys.add(identity.slice(4));
+    }
+    if (pmid !== undefined) noticePubmedKeys.add(pmid);
+  };
   for (const [index, key] of input.key_sources.entries()) {
     const id = sourceIdentifier(key.id);
     const url = sourceUrl(key.url);
@@ -313,14 +321,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
       problems.push({ check: 1, source: number, code: "source_receipt_missing" });
     } else if (inDraft) {
       matched.add(linkKey(url));
-      for (const candidate of candidates.filter(candidate => linkMatches(candidate, url))) {
-        const pmid = candidate.ids.find(identity => identity.startsWith("pmid:"));
-        for (const identity of candidate.ids) if (identity.startsWith("doi:")) {
-          noticeDois.add(identity.slice(4));
-          if (pmid === undefined) noticePubmedKeys.add(identity.slice(4));
-        }
-        if (pmid !== undefined) noticePubmedKeys.add(pmid);
-      }
+      for (const candidate of candidates.filter(candidate => linkMatches(candidate, url))) addNoticeSource(candidate);
     }
     if (!inDraft) problems.push({ check: 1, source: number, code: "draft_link_missing" });
     if (!candidates.some(({ depth }) => SOURCE_DEPTHS.indexOf(depth) >= SOURCE_DEPTHS.indexOf(key.depth))) {
@@ -328,6 +329,16 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     }
     if (key.quote.trim() === "" || !draft.prose.some((line) => line.includes(key.quote))) {
       problems.push({ check: 2, source: number, code: "reading_disclosure_missing" });
+    }
+  }
+  // Signed study identities linked in the actual draft also deserve a notice
+  // lookup, even if omitted from key_sources. This does not credit a declared
+  // source link, change any depth check, or look up an unsigned link.
+  for (const url of draft.links) {
+    const key = linkKey(url);
+    if (matched.has(key)) continue;
+    for (const candidate of byIdentity.get(key) ?? []) {
+      if (linkMatches(candidate, url)) addNoticeSource(candidate);
     }
   }
   if (refused.length > 0) problems.push({ check: 1, code: "receipts_refused" });

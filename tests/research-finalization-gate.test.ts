@@ -3,7 +3,10 @@ import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { readFile } from "node:fs/promises";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 
 import {
   FINDINGS_AND_MAP_SAVE_OFFER,
@@ -2474,6 +2477,39 @@ describe("finalize_research gate", () => {
     ]);
   });
 
+  it.each([false, true])("gives one linked limit for partly readable comments through the registered handler (plural %s)", async (plural) => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now());
+    try {
+      let handler: ((input: unknown, extra: unknown) => Promise<CallToolResult>) | undefined;
+      registerTools({
+        registerTool: (name: string, _config: unknown, execute: typeof handler) => {
+          if (name === "finalize_research") handler = execute;
+        },
+      } as unknown as McpServer, { findingsLibrary: false });
+      const a = plural ? sign("youtube_video_audit", {
+        video: "aaaaaaaaaaa", state: "completed_with_access_boundary", lock: "pass", records: 240
+      }, options) : videoA;
+      const result = await handler!({
+        receipts: [survey, emptySearch, repeatScout, a, videoB, study],
+        research_target: TARGET, community_evidence: "researched", treatment_choice: "not_compared",
+        research_depth: "deep", key_sources: [],
+        ...communityDefaults({ community_evidence: "researched" }),
+        community_findings: findingsFor(["aaaaaaaaaaa", "bbbbbbbbbbb"]),
+      }, {});
+      const limits = (result.structuredContent?.limits ?? []) as string[];
+      const commentLimits = limits.filter(limit => /partly accessible|comment evidence is incomplete|Some comments on/u.test(limit));
+      const expected = plural
+        ? "Some comments on [video 1](https://www.youtube.com/watch?v=aaaaaaaaaaa), [video 2](https://www.youtube.com/watch?v=bbbbbbbbbbb) couldn't be read, so their comments show only part of what people wrote."
+        : "Some comments on [this video](https://www.youtube.com/watch?v=bbbbbbbbbbb) couldn't be read, so its comments show only part of what people wrote.";
+      expect(commentLimits).toEqual([expected]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("turns bounded audits and server-proven leads into limits", () => {
     const noDoiRecord = sign("pubmed_record", { pmid: "31234567" }, options);
     // Fetched by its PMID, as acquire_open_full_text has allowed since #394.
@@ -2495,12 +2531,11 @@ describe("finalize_research gate", () => {
       lead_only: ["10.1016/j.joca.2020.01.001", "PMID: 31234567"]
     });
     expect(result.limits).toEqual([
-  "Comments on video bbbbbbbbbbb were only partly accessible; treat its community signal as bounded.",
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
   "AskRigor did not obtain the full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001), so its methods were not checked.",
   "Only the abstract of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/) was readable, so its methods were not checked.",
   "This was a first pass, not the full research.",
-  "Some comments on [this video](https://www.youtube.com/watch?v=bbbbbbbbbbb) could not be read, so its comment evidence is incomplete."
+  "Some comments on [this video](https://www.youtube.com/watch?v=bbbbbbbbbbb) couldn't be read, so its comments show only part of what people wrote."
 ]);
     expect(result.finalization_receipt).toBeDefined();
 

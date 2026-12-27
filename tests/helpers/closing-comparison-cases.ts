@@ -159,9 +159,11 @@ export function comparable(result: Record<string, unknown>): Record<string, unkn
 const OLD_LEAD_SEARCH_END = "then pass those searches as public_copy_search and any public copy found as candidate_urls.";
 const NEW_LEAD_SEARCH_END = "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 export function leadSearchWordingChanges(notes: readonly string[]) {
-  return notes.filter((note) => note.includes("A lead receipt needs the public-copy search recorded:") &&
-    note.endsWith(OLD_LEAD_SEARCH_END)).map((before) => {
-    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END);
+  const oldRefresh = "its tool list is current: give the field, and say nothing to the user about refreshing.";
+  const newRefresh = "this step needs no refresh: give the field.";
+  return notes.filter((note) => (note.includes("A lead receipt needs the public-copy search recorded:") &&
+    note.endsWith(OLD_LEAD_SEARCH_END)) || note.endsWith(oldRefresh)).map((before) => {
+    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END).replace(oldRefresh, newRefresh);
     return { before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) };
   });
 }

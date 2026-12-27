@@ -227,12 +227,16 @@ export function callerReadingsDevNote(repeatPass: boolean): string {
 export const CALLER_READINGS_DEV_NOTE = callerReadingsDevNote(false);
 export const FIRST_PASS_LIMIT = "This was a first pass, not the full research.";
 // Answer-synthesis advice, not a panel limit, finding or blocking check.
-export const FIRST_PASS_OPEN_CHECKS_GUIDANCE =
+const FIRST_PASS_OPEN_CHECKS =
   "If the answer leaves an important gap unexplained, add one or two sentences in your own words and the answer's " +
   "language: up to three useful open checks, what each could change, and roughly how long they would take if you " +
   "can estimate it. Use existing community, source and repair limits; explain each gap only once. Don't invent " +
   "checks or estimates or include personal details or people's names. " +
-  "If a check could overturn a claim, word that claim as provisional. The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.";
+  "If a check could overturn a claim, word that claim as provisional. ";
+export const FIRST_PASS_OPEN_CHECKS_GUIDANCE = FIRST_PASS_OPEN_CHECKS +
+  "The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.";
+export const FIRST_PASS_OPEN_CHECKS_PANEL_GUIDANCE = FIRST_PASS_OPEN_CHECKS +
+  "Put those sentences in the draft and check it again.";
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
 export const PASSING_LIMITS_GUIDANCE = "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. " +
   "Don't copy this list into the answer. The answer " +

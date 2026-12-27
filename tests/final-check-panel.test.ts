@@ -1476,6 +1476,50 @@ describe("evidence explorer switch and text fallback", () => {
     expect((await chat.finish(input, "other", true)).structuredContent).not.toHaveProperty("panel_answer");
   });
 
+  it("W259: an ordinary first pass, repeat pass and checked panel give compatible late-sentence guidance", async () => {
+    const { PublicationNotices } = await import("../apps/research-mcp/src/publication-notices.js");
+    const { AtlasSourceCheckCache } = await import("../apps/research-mcp/src/findings/source-checks.js");
+    const paper = "10.1000/depth";
+    const notice = "10.1000/w259-panel-correction";
+    const record: import("@askrigor/sources").PubmedNoticeRecord = {
+      pmid: "42", doi: paper, publicationTypes: ["Journal Article"],
+      links: [{ refType: "ErratumIn", doi: notice }],
+    };
+    const service = new PublicationNotices(undefined, new AtlasSourceCheckCache(), 2_000, {
+      record: key => key === paper ? record : undefined,
+      lookup: async () => new Map(),
+    });
+    const { finish, setPanelWindow } = await connector("/mcp", SECRET, registerTools,
+      { signIn: { state: "accepted" }, publicationNotices: service });
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    const input = withSourceReading({ ...fixture({
+      research_depth: "first_pass",
+      open_leads: [{direction: "studies", topic: "Earlier usage of the term", why: "Could change the historical interpretation."}],
+      another_pass_estimate: "About a quarter of an hour if accessible.",
+    }), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const first = await finish(input, "dev", true);
+    expect(first.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+    expect(first.structuredContent?.notes).toContainEqual(expect.stringContaining("The explanation alone needs no new check"));
+    expect(first.structuredContent?.publication_notice_guidance).toContain("Adding that sentence or fixing a bibliographic typo alone does not require another check.");
+    const repeat = await finish({ ...input, round_token: first.structuredContent!.round_token,
+      carried_state: first.structuredContent!.carry_forward }, "dev", true);
+    expect(repeat.structuredContent).toMatchObject({ status: "ready_with_limits", turn_already_passed: true, next_steps: [] });
+    const repeatNotice = "Name the notice in one short sentence beside that paper. If it changes what you say, correct that in the answer and say this correction wasn't checked.";
+    expect(repeat.structuredContent?.publication_notice_guidance).toContain(repeatNotice);
+    expect(JSON.stringify(repeat.content)).toContain(repeatNotice);
+    expect(JSON.stringify(repeat.structuredContent?.notes ?? [])).not.toContain("If the answer leaves an important gap unexplained");
+    expect(JSON.stringify(repeat)).not.toContain("Adding that sentence or fixing a bibliographic typo alone does not require another check.");
+    expect((await setPanelWindow()).structuredContent?.ok).toBe(true);
+    const panel = await finish(input, "dev", true);
+    expect(panel.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [], panel_answer: {state: "checked"} });
+    expect(panel.structuredContent?.notes).toContainEqual(expect.stringContaining("Put those sentences in the draft and check it again."));
+    expect(panel.structuredContent?.publication_notice_guidance).toContain("Name the notice beside that paper in the draft and check it again.");
+    expect(JSON.stringify(panel.content)).toContain("Name the notice beside that paper in the draft and check it again.");
+    expect(JSON.stringify(panel)).not.toContain("The explanation alone needs no new check");
+    expect(JSON.stringify(panel)).not.toContain("Adding that sentence or fixing a bibliographic typo alone does not require another check.");
+    expect(JSON.stringify(panel.structuredContent?.panel_answer)).not.toContain(notice);
+  });
+
   // W150 B7: the three C branches use the exact same delivery machinery as ordinary checks.
   async function panelDirections(call: () => Promise<CallToolResult>, inspect?: (declared: readonly string[]) => void) {
     let observed = false;
@@ -3597,17 +3641,33 @@ describe("rendered final check result", () => {
     expect(doc.root.all("pre")[0]!.textContent).toBe(link);
   });
 
-  it.each([false, undefined])("leaves the normal anchor alone when the host has no openLinks capability (%s)", async (capability) => {
+  it.each([false, undefined])("keeps the normal anchor and shows its address on click when the host has no openLinks capability (%s)", async (capability) => {
     const bridge = linkBridge(capability, async () => ({}));
-    bridge.result({ status: "ready", notes: ["[Source](https://example.org/article)"] });
-    const anchor = bridge.doc.root.all("a")[0]!;
-    expect(anchor.getAttribute("title")).toBe(anchor.getAttribute("href"));
-    expect(anchor.getAttribute("target")).toBe("_blank");
-    const click = anchor.click();
-    await click.settled;
-    expect(click.event.defaultPrevented).toBe(false);
+    const url = "https://example.org/article";
+    const link = "[Source](" + url + ")";
+    bridge.result({ status: "ready_with_limits", limits: [link], checked_answer: link,
+      panel_answer: { state: "checked", fingerprint: "c".repeat(64), disclosures: [] } });
+    const anchors = bridge.doc.root.all("a");
+    expect(anchors).toHaveLength(2);
+    for (const anchor of anchors) {
+      expect(anchor.getAttribute("title")).toBe(url);
+      expect(anchor.getAttribute("href")).toBe(url);
+      expect(anchor.getAttribute("target")).toBe("_blank");
+      const row = anchor.parentElement!;
+      expect(row.textContent).not.toContain(url);
+      const click = anchor.click();
+      await click.settled;
+      expect(click.event.defaultPrevented).toBe(false);
+      expect(bridge.request).not.toHaveBeenCalled();
+      const fallback = row.children[row.children.indexOf(anchor) + 1]!;
+      expect(fallback.tagName).toBe("bdi");
+      expect(fallback.textContent).toBe(" (" + url + ")");
+      const second = anchor.click();
+      await second.settled;
+      expect(second.event.defaultPrevented).toBe(false);
+      expect(row.children.filter(child => child.textContent.includes(url))).toEqual([fallback]);
+    }
     expect(bridge.request).not.toHaveBeenCalled();
-    expect(anchor.parentElement!.textContent).toBe("Source (example.org)");
   });
 
   it.each(["refused", "rejected", "thrown"] as const)("gives one plain copyable address when the host request is %s", async (failure) => {

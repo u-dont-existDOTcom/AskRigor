@@ -469,12 +469,16 @@ const shownAddresses = new WeakSet();
 // Sandbox popups may be blocked. Prefer the host's link capability, only on a click.
 root.addEventListener("click", async (event) => {
   const anchor = event.target?.closest?.("a[href]");
-  if (!anchor || !root.contains(anchor) || !app.getHostCapabilities()?.openLinks) return;
+  if (!anchor || !root.contains(anchor)) return;
   const url = anchor.getAttribute("href");
-  event.preventDefault();
-  try {
-    if (!(await app.openLink({ url })).isError) return;
-  } catch { /* The host could not open the link. */ }
+  if (app.getHostCapabilities()?.openLinks) {
+    event.preventDefault();
+    try {
+      if (!(await app.openLink({ url })).isError) return;
+    } catch { /* The host could not open the link. */ }
+  }
+  // Without the host capability, leave the ordinary anchor's default action
+  // intact. In either fallback case, also give a visible copyable address.
   if (!root.contains(anchor) || shownAddresses.has(anchor)) return;
   shownAddresses.add(anchor);
   const address = document.createElement("bdi");
