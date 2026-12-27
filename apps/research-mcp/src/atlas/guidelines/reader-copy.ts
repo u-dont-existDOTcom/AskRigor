@@ -11,7 +11,7 @@ export const timingRuleCopy = () => (METHOD_EXTENSIONS.declaredUndatedBeyondRela
 export const ownershipRuleCopy = () => "Founding, setting up or owning a health company, holding its shares or options, or holding a patent or royalty right on health technology can set the step. A direct link counts when its business is related to this advice, or " + (METHOD_EXTENSIONS.vagueRequiresKnownHealthCompany ? "when it is a health company and" : "when") + " the declaration and public records are too vague to rule out business related to the advice. AskRigor marks this assumption even if personal ownership is not established. A company role in a known different health field is indirect; a role known to carry no personal stake is indirect.";
 export const aboutCopy = () => "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + paymentCopy();
 export const listAboutCopy = () => "AskRigor checks how each recommendation on this list was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + paymentCopy();
-export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
+export const CHECK_RESULT_NOTE = "True: records support the whole statement. Not true: records contradict at least one part. Can't tell from the records checked: records neither establish the whole statement nor contradict a part. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
 export const listTwelveCopy = () => "The first two statements say the panel was free of personal payments from" + (METHOD_EXTENSIONS.ownershipFirstCheck ? ", or personal ownership stakes in," : "") + " health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
 export const LINK_NOTE = "A recorded link is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
 export const UNKNOWN = "Can't tell from the records checked";
@@ -52,7 +52,7 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   values: "It explains how patients’ priorities shaped the advice.",
   interests: "It publishes the money links each panel member reported.",
   voting: "It says who could vote and who stepped aside from this decision.",
-  funding: "It names the funder and shows that the funder did not shape the advice.",
+  funding: "It names the funder and shows no funder role in panel selection, developing or drafting advice, or final approval.",
   review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
   currency: "It gives a plan for keeping the advice up to date.",
 };

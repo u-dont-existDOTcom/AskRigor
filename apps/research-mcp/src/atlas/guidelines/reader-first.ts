@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, memberDecisionFact, withdrawalCountingLine, rosterScope, separateMethodologyChair, majorityPopulation, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence, NICE_INTERESTS_REGISTER, specificLinkKind, conciseLinkKind } from "./reader-copy.js";
+import { CHECK_RESULT_NOTE, SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence, NICE_INTERESTS_REGISTER, specificLinkKind, conciseLinkKind } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -681,7 +681,7 @@ export function readerChecks(v: ReaderView) {
     checks:v.checks.filter(c=>c.outcome===outcome),
   }));
 }
-export const READER_CHECKS_INTRO = () => "The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.";
+export const READER_CHECKS_INTRO = () => "The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported. " + CHECK_RESULT_NOTE;
 
 // Each classified kind has a concrete reason, not a pointer to a separate method page.
 export function readerLinkReasons(e: GuidelineEntry) {
