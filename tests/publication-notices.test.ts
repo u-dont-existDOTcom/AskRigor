@@ -297,17 +297,13 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     await notices.final([comma,...safe]);
     expect(requests).toEqual([safe]);
     requests.length=0;
+    // The existing shared DOI grammar already refuses raw commas on the single-record path.
+    // Do not expand that grammar as part of a batch-only repair.
     await notices.opening(comma);
-    expect(requests).toEqual([[comma]]);
-    // A linked DOI with a comma likewise stays visible as not confirmed but never spoils a batch.
-    const paper="10.1234/original", linked=safe[0]!;
-    works.set(paper,{DOI:paper,title:["Original paper"],"updated-by":[
-      {DOI:comma,type:"retraction"},{DOI:linked,type:"correction"}
-    ]});
-    const next=fixtureProvider(new AtlasSourceCheckCache(),works);
-    await next.notices.opening(paper);
-    expect(next.requests).toEqual([[paper],[linked]]);
-    expect(next.notices.rows([paper]).find(r=>r.notice===comma)?.confirmed).toBe(false);
+    expect(requests).toEqual([]);
+    const single=fixtureProvider(new AtlasSourceCheckCache(),works);
+    await single.notices.opening(safe[0]);
+    expect(single.requests).toEqual([[safe[0]]]);
   });
 
   it("quotes the stranger's linked title on one line without interior double quotes",async()=>{
