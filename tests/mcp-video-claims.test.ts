@@ -168,7 +168,11 @@ describe("extract_youtube_video_claims", () => {
       `https://notyoutube.com/watch?v=${VIDEO}`,
       "https://www.youtube.com/watch?v=short",
       "https://www.youtube.com/@channel",
-      "my knee video"
+      "my knee video",
+      "https://user:pass@www.youtube.com/watch?v=" + VIDEO,
+      "https://www.youtube.com:443/watch?v=" + VIDEO,
+      "https://www.youtube.com/watch?v=" + VIDEO + "&v=other",
+      "https://youtu.be/" + VIDEO + "/extra"
     ]) {
       expect(parseVideoReference(link), link).toBeUndefined();
     }

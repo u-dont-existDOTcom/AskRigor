@@ -353,15 +353,26 @@ export const youtubeCommentDataSchema = z.object({
 }).strict();
 export const youtubeCommentFailureDataSchema = z.object({}).strict();
 
+/** Recognize an ID or a pasted video address, without forwarding any part of the address except its ID.
+ * Match the raw host and path before parsing parameters: URL normalization must not accept credentialed
+ * addresses, ports, escaped IDs, backslashes, dot segments or other hosts. */
 export const parseYoutubeVideoId = (input: string): string | undefined => {
   if (typeof input !== "string") return undefined;
-  if (VIDEO_ID_PATTERN.test(input)) return input;
-  const youtuBe = /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})$/.exec(input);
-  if (youtuBe !== null) return youtuBe[1];
-  const watch = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(input);
-  if (watch !== null) return watch[1];
-  const shorts = /^https:\/\/www\.youtube\.com\/shorts\/([A-Za-z0-9_-]{11})$/.exec(input);
-  return shorts?.[1];
+  const value = input.trim();
+  if (VIDEO_ID_PATTERN.test(value)) return value;
+  if (/[\u0000-\u0020\u007f\\]/u.test(value)) return undefined;
+  const address = /^(?:https?:\/\/)?((?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be))(\/[^?#]*)(?:\?([^#]*))?(?:#(.*))?$/iu.exec(value);
+  if (address === null) return undefined;
+  const [, authority, path, query, fragment] = address;
+  if (query?.endsWith("&") || query === "" || fragment === "") return undefined;
+  const host = authority!.toLowerCase().replace(/^(?:www|m|music)\./u, "");
+  if (host === "youtu.be") return /^\/([A-Za-z0-9_-]{11})\/?$/u.exec(path!)?.[1];
+  if (path !== "/watch") return /^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})\/?$/u.exec(path!)?.[1];
+  // A single literal v parameter, not two conflicting IDs or an encoded ID.
+  const raw = query?.split("&").filter((parameter) => parameter.startsWith("v=")) ?? [];
+  if (raw.length !== 1 || new URLSearchParams(query).getAll("v").length !== 1) return undefined;
+  const id = raw[0]!.slice(2);
+  return VIDEO_ID_PATTERN.test(id) ? id : undefined;
 };
 
 export const searchYoutube = async (

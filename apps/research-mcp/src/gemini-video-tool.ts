@@ -12,6 +12,7 @@ import {
   geminiVideoCaveatSchema,
   getYoutubeVideo,
   parseVideoTime,
+  parseYoutubeVideoId,
   type GeminiVideoAdvance,
   type GeminiVideoBoundaryCode,
   type GeminiVideoClaimsReport,
@@ -400,31 +401,8 @@ async function readVideoClaims(
   return completedResult(pass, step.report, step.usage);
 }
 
-/**
- * The 11-character ID from an ID or a YouTube link: watch, youtu.be, Shorts,
- * live and embed links, on www, m and music hosts, with any other
- * parameters. Only the ID goes on; the rest of the link (a share code, say)
- * is dropped.
- */
-export function parseVideoReference(text: string): string | undefined {
-  const trimmed = text.trim();
-  if (/^[A-Za-z0-9_-]{11}$/u.test(trimmed)) return trimmed;
-  let url: URL;
-  try {
-    url = new URL(/^https?:\/\//iu.test(trimmed) ? trimmed : `https://${trimmed}`);
-  } catch {
-    return undefined;
-  }
-  const host = url.hostname.toLowerCase().replace(/^(?:www|m|music)\./u, "");
-  let id: string | null | undefined;
-  if (host === "youtu.be") id = url.pathname.split("/")[1];
-  else if (host === "youtube.com") {
-    id = url.pathname === "/watch"
-      ? url.searchParams.get("v")
-      : /^\/(?:shorts|live|embed)\/([^/]+)\/?$/u.exec(url.pathname)?.[1];
-  }
-  return typeof id === "string" && /^[A-Za-z0-9_-]{11}$/u.test(id) ? id : undefined;
-}
+/** The direct reader and comment tools use the same strict public video reference parser. */
+export const parseVideoReference = parseYoutubeVideoId;
 
 /** A time in a pasted address is a hint for refusal guidance only, never a request to read a moment. */
 function videoAddressTime(reference: string): number | undefined {

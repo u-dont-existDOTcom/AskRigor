@@ -116,6 +116,17 @@ it("keeps unread records out of analysis counts when an Action trims its sample"
 });
 
 describe("adaptive per-video YouTube community audit", () => {
+  it("accepts a timestamped address and sends only the video ID to the audit dependencies", async () => {
+    const dependencies = completeDependencies([]);
+    const result = await auditYoutubeVideoCommunity({
+      video_id_or_url: "https://www.youtube.com/watch?v=XpZHKGGCK-o&t=540s&si=private-share-code"
+    }, CONFIG, { now: () => NOW, dependencies });
+    expect(result.video_id).toBe(VIDEO_ID);
+    expect(dependencies.get_video).toHaveBeenCalledWith(VIDEO_ID, expect.anything(), expect.anything());
+    expect(JSON.stringify(vi.mocked(dependencies.get_segment!).mock.calls)).not.toContain("private-share-code");
+    expect(JSON.stringify(vi.mocked(dependencies.get_segment!).mock.calls)).not.toContain("540s");
+  });
+
   it("returns all 399 records with explicit provider, retrieved, and analyzed counts", async () => {
     const dependencies = completeDependencies(makeComments(399));
 
