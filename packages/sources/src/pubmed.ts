@@ -437,7 +437,7 @@ export async function lookupPubmedNoticeRecords(keys: readonly string[], config:
   const requestOptions = () => {
     const remaining = Math.floor(deadline - performance.now());
     if (remaining <= 0) throw new Error("Supplementary lookup deadline");
-    return {timeoutMs: remaining, maxRetries: 0, beforeAttempt: () => {
+    return {timeoutMs: remaining, maxRetries: 0 as const, beforeAttempt: () => {
       if (!takeSlot(hasKey)) throw new Error("Supplementary PubMed slot unavailable");
     }};
   };

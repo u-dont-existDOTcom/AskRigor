@@ -2097,9 +2097,9 @@ function defineResearchOperations(
       } catch (_error) {
         const failure = crossrefRetractionFailure();
         const limitation = "PubMed publication notices not checked.";
+        const envelope = {...failure, limitations:[...failure.limitations, limitation]};
         return sourceCallFailureGuidance(crossrefToolResult(
-          "Crossref retraction-status lookup finished with status unknown; access status error. " + limitation,
-          {...failure, limitations:[...failure.limitations, limitation]}
+          "Crossref retraction-status lookup finished with status unknown; access status error. " + limitation, envelope
         ), "crossref_retraction", _error);
       }
     }

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { checkRetractionStatus, fetchPubmedRecord, lookupPubmedNoticeRecords,
   pubmedNoticeMetadata, PubmedNoticeIndex, pubmedNoticeIndex, type PubmedNoticeRecord } from "@askrigor/sources";
 import { createRequestPacer } from "../packages/sources/src/ncbi-pacing.js";
@@ -31,7 +33,7 @@ const base: CallToolResult = {content:[{type:"text",text:"unchanged source text"
   structuredContent:{status:"ready",limitations:["old"]}};
 const generic = (links: PubmedNoticeRecord["links"], publicationTypes: string[]= ["Journal Article"]): PubmedNoticeRecord =>
   ({pmid:"42",doi:"10.1234/example",publicationTypes,links});
-afterEach(()=>{vi.unstubAllGlobals(); pubmedNoticeIndex.clear();});
+afterEach(()=>{vi.unstubAllGlobals(); vi.unstubAllEnvs(); pubmedNoticeIndex.clear();});
 
 describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
   it("reads a fetched record once and reuses it for exact DOI and PMID, including final and subsequent pages",async()=>{
@@ -158,6 +160,26 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
       expect(output.envelope.data).toEqual(original.data);
       expect(output.envelope.limitations.at(-1)).toContain("PubMed");
     }
+    expect(requests).toHaveLength(2);
+  });
+  it.each(["/mcp","/mcp/claude","/mcp/gemini"] as const)("the actual record and status tools carry the mark on %s",async surface=>{
+    const requests=fixture();
+    vi.stubEnv("NCBI_TOOL",config.tool); vi.stubEnv("NCBI_EMAIL",config.email);
+    vi.stubEnv("CROSSREF_MAILTO",crossref.mailto);
+    const handlers=new Map<string,(input:Record<string,unknown>,extra?:unknown)=>Promise<CallToolResult>>();
+    registerTools({registerTool:(name:string,_config:unknown,execute:(input:Record<string,unknown>,extra?:unknown)=>Promise<CallToolResult>)=>{
+      handlers.set(name,execute);
+    }} as unknown as McpServer,{mcpSurface:surface});
+    const extra=surface==="/mcp"?{_meta:{"openai/locale":"en-US"}}:{};
+    const record=await handlers.get("fetch_pubmed_record")!({pmid:"39466236"},extra);
+    expect(record.isError).not.toBe(true);
+    expect(JSON.stringify(record.structuredContent)).toContain("free copies can still be the old text");
+    expect(JSON.stringify(record.content)).toContain("free copies can still be the old text");
+    const status=await handlers.get("check_retraction_status")!({identifier:paper},extra);
+    expect(status.isError).not.toBe(true);
+    expect(JSON.stringify(status.structuredContent)).toContain('"status":"unknown"');
+    expect(JSON.stringify(status.structuredContent)).toContain("PubMed has a mark");
+    expect(JSON.stringify(status.content)).toContain("PubMed has a mark");
     expect(requests).toHaveLength(2);
   });
   it("expires cache and refuses ambiguous DOI aliases rather than equating versions",()=>{
