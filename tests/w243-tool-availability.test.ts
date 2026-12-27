@@ -179,7 +179,12 @@ describe("W243 real catalog/response contract", () => {
         const { text, structured } = views(result);
         expect(result.structuredContent?.text).toContain("finalize_research");
         expect(problem(text, structured, names), surface).toBeUndefined();
-        if (surface === "gemini-on") expect(text, surface).toContain(GEMINI_CONTRACT);
+        if (surface === "gemini-on") {
+          expect(text.split(GEMINI_CONTRACT)).toHaveLength(2);
+          expect(structured.split(GEMINI_CONTRACT)).toHaveLength(2);
+        } else {
+          expect(text).not.toContain(GEMINI_CONTRACT);
+        }
       });
     }
   });

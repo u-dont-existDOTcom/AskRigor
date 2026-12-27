@@ -5,7 +5,7 @@ import { CallToolRequestSchema, type CallToolResult } from "@modelcontextprotoco
 type NamedTool = { readonly name: string };
 
 /** The exact operation names and the exact catalog this server publishes, not a second surface allowlist. */
-export function appToolAvailability(operations: readonly NamedTool[], catalog: readonly NamedTool[]) {
+export function appToolAvailability(operations: readonly NamedTool[], catalog: readonly NamedTool[], geminiFinalCheck = false) {
   const served = new Set(catalog.map(({ name }) => name));
   const absent = new Set(operations.map(({ name }) => name).filter(name => !served.has(name)));
   const decorated = new WeakSet<CallToolResult>();
@@ -35,23 +35,31 @@ export function appToolAvailability(operations: readonly NamedTool[], catalog: r
     },
     result(result: CallToolResult): CallToolResult {
       if (decorated.has(result)) return result;
-      const extra = notice([
+      const structured = result.structuredContent;
+      const missing = notice([
         result.content.filter(block => block.type === "text").map(block => block.text),
-        result.structuredContent,
+        structured,
       ]);
-      if (extra === undefined) return result;
+      // The ordinary protocol describes the ordinary finalizer. Gemini's
+      // enabled check is a different contract; the canonical bytes stay intact.
+      const slimCheck = geminiFinalCheck && (structured?.protocol === "hrp" || structured?.protocol === "universal") &&
+        typeof structured.text === "string" &&
+        /(?:^|[^A-Za-z0-9_])finalize_research(?:$|[^A-Za-z0-9_])/u.test(structured.text)
+        ? "This app's final check takes the inputs its tool description names and returns passed or blocked." : undefined;
+      const notes = [missing, slimCheck].filter((note): note is string => note !== undefined);
+      if (notes.length === 0) return result;
+      const extra = notes.join("\n");
       // The first text block is the summary, not the canonical protocol page at
       // the end. Do not modify signed/hashed source or protocol bytes or receipts.
       const first = result.content.findIndex(block => block.type === "text");
       const content: CallToolResult["content"] = first < 0 ? [{ type: "text", text: extra }, ...result.content]
         : result.content.map((block, index) => index === first && block.type === "text"
           ? { ...block, text: block.text + "\n" + extra } : block);
-      const structured = result.structuredContent;
       const previous = structured?.ai_guidance;
       // Each model view gets the same direction once. The JSON text mirror was
       // made before this delivery-only field, and is left byte-for-byte intact.
       const changed = { ...result, content, ...(structured === undefined ? {} : {
-        structuredContent: { ...structured, ai_guidance: [...(Array.isArray(previous) ? previous : []), extra] },
+        structuredContent: { ...structured, ai_guidance: [...(Array.isArray(previous) ? previous : []), ...notes] },
       }) };
       decorated.add(changed);
       return changed;
