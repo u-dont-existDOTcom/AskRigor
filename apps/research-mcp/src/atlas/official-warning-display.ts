@@ -65,7 +65,7 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
         const basis = { human_rate: "Rate in people", reports_unknown_rate: "Reports with unknown rate",
           animals: "Animal evidence", blood_levels: "Blood levels", not_stated: "Basis not stated" }[w.basis];
         const rate = w.rate === undefined ? "" : "events" in w.rate ? `; ${w.rate.events} of ${w.rate.denominator}`
-          : `; ${w.rate.reported} (underlying denominator unknown)`;
+          : `; ${w.rate.reported} (how many people used it isn't known)`;
         return `${w.warning} Evidence: ${basis}${rate}. ${w.evidence}`;
       }),
       ...(e.withdrawal === undefined ? [] : [`The source describes a withdrawal in ${e.country} in ${e.withdrawal.year} of ${e.product}: ${e.withdrawal.reason} Afterwards: ${e.withdrawal.after}`]),

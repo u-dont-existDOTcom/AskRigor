@@ -67,6 +67,17 @@ function sectionText(finding: Pick<ShownFinding, "officialWarnings" | "officialW
   return lines(parseFragment(rendered.value)).join("\n");
 }
 
+it("W185 explains the missing denominator in the rendered warning without changing known counts", () => {
+  const entry = {...exampleRead, warnings: [
+    { warning: "An invented symptom.", basis: "human_rate", evidence: "The source states this figure.", rate: { reported: "2%", denominator: "unknown" } },
+    { warning: "Another invented symptom.", basis: "human_rate", evidence: "The source gives counts.", rate: { events: 1, denominator: 50 } },
+  ]};
+  const text = sectionText({officialWarnings: shownOfficialWarnings({entries:[entry]})});
+  expect(text).toContain("An invented symptom. Evidence: Rate in people; 2% (how many people used it isn't known). The source states this figure.");
+  expect(text).toContain("Another invented symptom. Evidence: Rate in people; 1 of 50. The source gives counts.");
+  expect(text).not.toContain("denominator");
+});
+
 describe("W72 words for a newcomer and complete rendered sections", () => {
   const withheld = "Official warnings\nOfficial warnings are on record for this page. They are not shown until their text has been checked for statements about people.";
   it("uses the owner's plain wording both for an entire withheld declaration and for a withheld source", () => {
