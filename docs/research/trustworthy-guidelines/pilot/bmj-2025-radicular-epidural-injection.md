@@ -9,10 +9,10 @@
 <li><a href="#src-reader-strength">BMJ Best Practice, GRADE recommendations</a></li></ul></details></p><p>BMJ Rapid Recommendations’ certainty: For pain relief compared with a simulated injection, the panel rated the evidence moderate for a local anaesthetic plus a steroid, and low for either one alone.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></p><details><summary>Read the recommendation’s exact wording</summary><blockquote>We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
-<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details></details>
 
 ## What this page is
 
@@ -20,7 +20,30 @@
 
 ## The result
 
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link could have taken part in discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. An indirect member link counts through discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>0 of 4 members setting the step are recorded as taking part; 4 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-round24-last-declaration-9">Appendix 1, saved 12 December copy, PDF p. 10, member row</a></li>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
+<li><a href="#src-process-round24-last-declaration-12">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Without counting 4 members with unconfirmed participation, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-round24-last-declaration-9">Appendix 1, saved 12 December copy, PDF p. 10, member row</a></li>
+<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
+<li><a href="#src-process-round24-last-declaration-12">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>4 links are counted because the dates were not published. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>This could be step 1 (worse), because the funder&#39;s potential direct gain is not fully established.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -66,22 +89,11 @@
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
-<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>4 links are counted because the dates were not published. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
-<li><a href="#src-research">Archive PDF p. 10, Sadeghirad, Contractual research</a></li>
-<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
-<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
-<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
-<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
-<li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
-<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p>
+<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p>
 
 ## The scale
 
-<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.</li><li data-result="step-2">Step 2: A member with a direct link took or could have taken part in discussion or decision.</li><li data-result="step-3" aria-current="true">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies. <strong class="step-3">Current result</strong></li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>Counted in the decision means the member could decide unless records say otherwise; an individual vote need not be known. The scale also counts members who took or may have taken part in discussion.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
+<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.</li><li data-result="step-2">Step 2: A member with a direct link took or could have taken part in discussion or decision.</li><li data-result="step-3" aria-current="true">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies. <strong class="step-3">Current result</strong></li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
 
 ## Who the result rests on
 
@@ -221,13 +233,7 @@
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>A listed member with decision participation unknown counts as able to decide, not as known to have voted.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>4 members setting the step have unconfirmed participation. Without counting them, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-9">Appendix 1, saved 12 December copy, PDF p. 10, member row</a></li>
-<li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
-<li><a href="#src-process-round24-last-declaration-12">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>The years members had to report: Form dates and reporting years remain incomplete; another edition cannot establish them.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>The years members had to report: Form dates and reporting years remain incomplete; another edition cannot establish them.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -1554,4 +1560,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Epidural injections for long-lasting pain from spinal nerves</h2><p class="guideline-list-maker">BMJ (medical journal) Rapid Recommendations · 2025</p><p class="guideline-list-advice">BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 4 of 22 listed members have indirect links (workplace funding, company role, and fees) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted because the dates were not published. Without those links the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/bmj-2025-radicular-epidural-injection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 24 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list. See the detail page for gaps by owner: Maker: 2; AskRigor: 4.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 4 of 22 listed members have indirect links (workplace funding, company role, and fees) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted because the dates were not published. Without those links the result would be Link found, not placed.</p><p>0 of 4 members setting the step are recorded as taking part; 4 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted. Without counting 4 members with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/bmj-2025-radicular-epidural-injection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 24 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list. See the detail page for gaps by owner: Maker: 2; AskRigor: 4.</p></details></article></details>

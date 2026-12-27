@@ -165,7 +165,7 @@ export const READER_LIST_SCALE=[
 export const READER_LIST_LINK_TERM="A qualifying link is direct or indirect under the rules below.";
 export const READER_LIST_ASSUMPTIONS=[
   "AskRigor counts links declared without dates within reporting years unless evidence rules them out; dated records need evidence of overlap.",
-  "AskRigor counts listed members as able to decide unless the record says otherwise. A member who left the decision still counts toward the step unless the record also shows withdrawal from discussion; this member is not counted among those who decided.",
+  "AskRigor counts listed members as able to decide unless records say otherwise. Counted does not mean voted. A member excluded from the decision can still count through discussion unless records establish withdrawal from discussion.",
   "AskRigor counts a health-company role as direct if it is too vague to rule out overlap with the advice and the record does not exclude a personal stake.",
 ];
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {

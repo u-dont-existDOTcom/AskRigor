@@ -9,10 +9,10 @@
 <li><a href="#src-reader-strength">Discussion, weak recommendation</a></li></ul></details></p><p>European Society of Gastrointestinal Endoscopy’s certainty: The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. The evidence gives a separate certainty rating for each outcome.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><details><summary>Read the recommendation’s exact wording</summary><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></details>
 
 ## What this page is
 
@@ -20,7 +20,28 @@
 
 ## The result
 
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>This could be step 1 (worse), because the leader is not identified; the funder is not identified; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A direct link counts through discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>3 of 3 members setting the step are recorded as taking part; 0 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>4 links are counted because the dates were not published; 1 of those links is counted because the declaration does not rule out an overlap. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
+<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
+<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
+<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
+<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
+<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
+<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
+<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
+<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p><p>This could be step 1 (worse), because the leader is not identified; the funder is not identified; members with unread declarations could form a direct-link majority with direct or not-placed links.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -44,29 +65,11 @@
 <li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
 <li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li>
 <li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
-<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></p><p>4 links are counted because the dates were not published; 1 of those links is counted because the declaration does not rule out an overlap. Without those links the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (18)</summary><ul>
-<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
-<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
-<li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
-<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
-<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
-<li><a href="#src-cade-olympus">Olympus announcement 9 October 2020</a></li>
-<li><a href="#src-cade-mayoly">Mayoly company description</a></li>
-<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
-<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
-<li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li>
-<li><a href="#src-cade-fujifilm">Fujifilm announcement 29 April 2020</a></li>
-<li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li>
-<li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
-<li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
-<li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
-<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></p>
 
 ## The scale
 
-<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.</li><li data-result="step-2" aria-current="true">Step 2: A member with a direct link took or could have taken part in discussion or decision. <strong class="step-2">Current result</strong></li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>Counted in the decision means the member could decide unless records say otherwise; an individual vote need not be known. The scale also counts members who took or may have taken part in discussion.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
+<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links.</li><li data-result="step-2" aria-current="true">Step 2: A member with a direct link took or could have taken part in discussion or decision. <strong class="step-2">Current result</strong></li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
 
 ## Who the result rests on
 
@@ -1588,4 +1591,4 @@ DISCOVERYTM de PENTAX Medical</q></details></li>
 </details>
 
 <details><summary>List row</summary><article><h2>Using a computer to help find polyps during screening and follow-up checks</h2><p class="guideline-list-maker">European Society of Gastrointestinal Endoscopy · 2025</p><p class="guideline-list-advice">The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 3 of 23 listed members have direct links (fees and company role) and discussed it.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted because the dates were not published; 1 of those links is counted because the declaration does not rule out an overlap. Without those links the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/esge-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 23 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 6.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 3 of 23 listed members have direct links (fees and company role) and discussed it.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted because the dates were not published; 1 of those links is counted because the declaration does not rule out an overlap. Without those links the result would be Link found, not placed.</p><p>3 of 3 members setting the step are recorded as taking part; 0 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted.</p><p><a href="/atlas/guidelines/esge-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 23 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 6.</p></details></article></details>

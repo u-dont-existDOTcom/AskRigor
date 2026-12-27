@@ -5,8 +5,8 @@
 <p>American Society of Hematology, 2026.</p><p>The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded after initial and post-remission treatment [after signs of cancer decreased] with a hypomethylating drug or low-dose cytarabine [types of cancer medicine] continue treatment until the cancer gets worse or side effects become unacceptable, rather than stopping after a fixed number of rounds.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 3</a></li></ul></details></p><p>American Society of Hematology’s recommendation strength: Conditional — Different choices may suit different patients, depending on their priorities.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-strength">Interpretation of strong and conditional recommendations, p. 4</a></li></ul></details></p><p>American Society of Hematology’s certainty: Very low.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 3</a></li></ul></details></p><blockquote>For older adults with AML who achieve a response after receiving HMA- or LDAC-based induction and postremission therapy, the ASH guideline panel suggests continuing therapy indefinitely until progression or unacceptable toxicity over stopping therapy after a finite number of cycles (conditional recommendation based on very low certainty in the evidence of effects ⨁◯◯◯).</blockquote><details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-wording">PDF p. 3</a></li></ul></details>
+<li><a href="#src-wording">PDF p. 3</a></li></ul></details></p><details><summary>Read the recommendation’s exact wording</summary><blockquote>For older adults with AML who achieve a response after receiving HMA- or LDAC-based induction and postremission therapy, the ASH guideline panel suggests continuing therapy indefinitely until progression or unacceptable toxicity over stopping therapy after a finite number of cycles (conditional recommendation based on very low certainty in the evidence of effects ⨁◯◯◯).</blockquote><details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 3</a></li></ul></details></details>
 
 ## What this page is
 
@@ -14,7 +14,85 @@
 
 ## The result
 
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 1 of 5. A panel leader has a direct link and more than half the members counted in the decision have direct links.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>1 link is counted because the dates were not published. Without it the result would be the same: step 1.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 1 of 5. A panel leader has a direct link and 12 of 20 members counted in the decision have direct links.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>The majority is counted among 19 of the listed panel members and the methodology co-chair. 19 of 20 counted people are recorded as deciding; 1 have unknown decision participation. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (78)</summary><ul>
+<li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
+<li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
+<li><a href="#src-form-date-0">Participant form, PDF p. 114</a></li>
+<li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
+<li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
+<li><a href="#src-form-date-1">Participant form, PDF p. 130</a></li>
+<li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
+<li><a href="#src-signed-form-2">Participant form, PDF p. 134</a></li>
+<li><a href="#src-form-date-2">Participant form, PDF p. 147</a></li>
+<li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
+<li><a href="#src-signed-form-4">Participant form, PDF p. 169</a></li>
+<li><a href="#src-form-date-4">Participant form, PDF p. 181</a></li>
+<li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
+<li><a href="#src-signed-form-5">Participant form, PDF p. 186</a></li>
+<li><a href="#src-form-date-5">Participant form, PDF p. 199</a></li>
+<li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
+<li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
+<li><a href="#src-form-date-6">Participant form, PDF p. 215</a></li>
+<li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
+<li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
+<li><a href="#src-form-date-7">Participant form, PDF p. 233</a></li>
+<li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
+<li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
+<li><a href="#src-form-date-8">Participant form, PDF p. 252</a></li>
+<li><a href="#src-member-9">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-271-4">ASH participant declaration, PDF p. 271</a></li>
+<li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
+<li><a href="#src-form-date-9">Participant form, PDF p. 268</a></li>
+<li><a href="#src-member-10">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-287-4">ASH participant declaration, PDF p. 287</a></li>
+<li><a href="#src-signed-form-10">Participant form, PDF p. 272</a></li>
+<li><a href="#src-form-date-10">Participant form, PDF p. 284</a></li>
+<li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
+<li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
+<li><a href="#src-form-date-11">Participant form, PDF p. 300</a></li>
+<li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
+<li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
+<li><a href="#src-form-date-12">Participant form, PDF p. 316</a></li>
+<li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-336-4">ASH participant declaration, PDF p. 336</a></li>
+<li><a href="#src-signed-form-13">Participant form, PDF p. 320</a></li>
+<li><a href="#src-form-date-13">Participant form, PDF p. 333</a></li>
+<li><a href="#src-member-14">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-353-4">ASH participant declaration, PDF p. 353</a></li>
+<li><a href="#src-signed-form-14">Participant form, PDF p. 337</a></li>
+<li><a href="#src-form-date-14">Participant form, PDF p. 350</a></li>
+<li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
+<li><a href="#src-signed-form-15">Participant form, PDF p. 354</a></li>
+<li><a href="#src-form-date-15">Participant form, PDF p. 366</a></li>
+<li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-386-4">ASH participant declaration, PDF p. 386</a></li>
+<li><a href="#src-signed-form-16">Participant form, PDF p. 370</a></li>
+<li><a href="#src-form-date-16">Participant form, PDF p. 383</a></li>
+<li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
+<li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
+<li><a href="#src-form-date-17">Participant form, PDF p. 400</a></li>
+<li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>
+<li><a href="#src-signed-form-18">Participant form, PDF p. 404</a></li>
+<li><a href="#src-form-date-18">Participant form, PDF p. 416</a></li>
+<li><a href="#src-member-19">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-form-1-435-4">ASH participant declaration, PDF p. 435</a></li>
+<li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
+<li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>1 link is counted because the dates were not published. Without it the result would be the same: step 1.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
 <li><a href="#src-form-1-422-3">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-jnj-ownership-business">J&amp;J trial NCT05453903, study and start date</a></li>
@@ -107,7 +185,7 @@
 
 ## The scale
 
-<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1" aria-current="true">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links. <strong class="step-1">Current result</strong></li><li data-result="step-2">Step 2: A member with a direct link took or could have taken part in discussion or decision.</li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>Counted in the decision means the member could decide unless records say otherwise; an individual vote need not be known. The scale also counts members who took or may have taken part in discussion.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
+<p>Step 1 means greatest concern about links, step 5 least.</p><p>Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and running or funding a study the panel used as direct evidence.</p><p>Indirect links include health-company payments about other products, workplace funding from health companies, company roles in another health field or without a personal stake, society offices writing guidelines on the same subject, related research roles not used as direct evidence, earlier roles with no known view on this advice, and income from providing treatment.</p><ol class="guideline-scale first-view-scale"><li data-result="step-1" aria-current="true">Step 1: A leader has a direct link, a funder stands to gain directly, or a majority counted in the decision have direct links. <strong class="step-1">Current result</strong></li><li data-result="step-2">Step 2: A member with a direct link took or could have taken part in discussion or decision.</li><li data-result="step-3">Step 3: A funder could benefit indirectly, or a member counted in discussion or decision has an indirect link; neither step 1 nor 2 applies.</li><li data-result="step-4">Step 4: Complete records show all members with direct or indirect links stayed out of discussion and decision; none led the panel and no funder link counts.</li><li data-result="step-5">Step 5: Complete panel and funder records show no direct or indirect link.</li><li data-result="No step">No step: no panel member could be identified.</li><li data-result="Link found, not placed">Link found, not placed: a link is recorded but the missing facts prevent assigning a step.</li><li data-result="No related link found">No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5.</li></ol><p>The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.</p><p>Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.</p>
 
 ## Who the result rests on
 
@@ -12059,4 +12137,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>How long to continue treatment in older adults whose acute myeloid leukemia has responded</h2><p class="guideline-list-maker">American Society of Hematology · 2026</p><p class="guideline-list-advice">The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded after initial and post-remission treatment [after signs of cancer decreased] with a hypomethylating drug or low-dose cytarabine [types of cancer medicine] continue treatment until the cancer gets worse or side effects become unacceptable, rather than stopping after a fixed number of rounds.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 1 of 5. 12 of 20 members counted in the decision have direct links, including a leader.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted because the dates were not published. Without it the result would be the same: step 1.</p><p><a href="/atlas/guidelines/ash-aml-treatment-duration-2026">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 21 member forms (20 listed panel members and the methodology co-chair). See the detail page for gaps by owner: Maker: 1; AskRigor: 2.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 1 of 5. 12 of 20 members counted in the decision have direct links, including a leader.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted because the dates were not published. Without it the result would be the same: step 1.</p><p>The majority is counted among 19 of the listed panel members and the methodology co-chair. 19 of 20 counted people are recorded as deciding; 1 have unknown decision participation. Counted does not mean voted.</p><p><a href="/atlas/guidelines/ash-aml-treatment-duration-2026">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 21 member forms (20 listed panel members and the methodology co-chair). See the detail page for gaps by owner: Maker: 1; AskRigor: 2.</p></details></article></details>

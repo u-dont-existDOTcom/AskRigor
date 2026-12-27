@@ -118,7 +118,7 @@ it("K: earlier-position facts, source checks and missing checks are present, wit
 });
 
 import { readerFirstSections, readerListArticle, readerListIntro, guidelineSharedReviewText, readerSections, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
-import { firstListFact, participationAssumption, firstDocumentCount, firstMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { firstListFact, participationAssumption, firstParticipation, firstDocumentCount, firstMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 import { readerShortGaps, readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
@@ -190,7 +190,7 @@ it("reader recheck: participation in possible moves is the same counted particip
     const v=guidelineView(e,e.checked), lines=firstMoves(e,v).map(l=>l.text);
     expect(lines.some(l=>l.startsWith("Step 2: Records")&&l.includes("who joined the discussion or decision"))).toBe(false);
     const a=participationAssumption(e,v);
-    if(a)expect(firstReporting(e,v).some(l=>l.text.includes(a.count+" "+(a.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation"))).toBe(true);
+    if(a)expect(firstParticipation(e,v).some(l=>l.text.includes("Without counting ")&&l.text.includes("unconfirmed participation"))).toBe(true);
     if(e.votingRule)expect(firstWho(e,v).some(l=>l.text.startsWith("It may cover"))).toBe(false);
     const evidence=firstEvidence(e,v);
     const overlap=evidence.other.some(r=>[...evidence.setting,...evidence.unresolved].some(x=>x.p===r.p));

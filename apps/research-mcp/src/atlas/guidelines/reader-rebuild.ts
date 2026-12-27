@@ -10,15 +10,13 @@ export function firstResult(e:GuidelineEntry,v:ReaderView) {
   const setting=stepLinks(e,v.step);
   if(v.step===1) {
     const reasons=[...(setting.leaders.length?["a panel leader has a direct link"]:[]),
-      ...(setting.majority?["more than half the members counted in the decision have direct links"]:[]),
+      ...(setting.majority?[decisionGroupWords(setting.linkedGroup)+" have direct links"]:[]),
       ...(setting.payers.length?["a funder stands to gain directly from the advice"]:[])];
     const why=readerList(reasons);
     return "Step 1 of 5. "+why.charAt(0).toUpperCase()+why.slice(1)+".";
   }
-  const known=setting.counted.some(({p})=>p.leftDiscussion==="no"||p.decided==="yes"&&p.leftDecision==="no");
-  const tookPart=known?"took part":"could have taken part";
-  if(v.step===2)return "Step 2 of 5. A member with a direct link "+tookPart+" in discussion or decision.";
-  if(v.step===3)return "Step 3 of 5. "+(setting.counted.length?"A member with an indirect link "+tookPart+" in discussion or decision":"A funder could benefit indirectly")+(setting.counted.length&&setting.payers.length?"; a funder could also benefit indirectly":"")+", and no direct link sets a worse step.";
+  if(v.step===2)return "Step 2 of 5. A direct link counts through discussion or decision.";
+  if(v.step===3)return "Step 3 of 5. "+(setting.counted.length?"An indirect member link counts through discussion or decision":"A funder could benefit indirectly")+(setting.counted.length&&setting.payers.length?"; a funder could also benefit indirectly":"")+", and no direct link sets a worse step.";
   if(v.step===4)return "Step 4 of 5. Complete records show that members with direct or indirect links stayed out of both discussion and decision, none led the panel and no funder link counts.";
   if(v.step===5)return "Step 5 of 5. Complete records show no direct or indirect member or funder link.";
   if(v.result==="No step")return "No step: no panel member could be identified.";
@@ -96,7 +94,7 @@ export const FIRST_SCALE = [
 export const firstScaleKey=(v:ReaderView)=>v.step?"step-"+v.step:v.result;
 export const FIRST_SCALE_DEFINITIONS=[
   DIRECT_LINK_DEFINITION,INDIRECT_LINK_DEFINITION,
-  "Counted in the decision means the member could decide unless records say otherwise; an individual vote need not be known. The scale also counts members who took or may have taken part in discussion.",
+  "The scale counts eligible members unless records rule them out; counted does not mean voted. Discussion can also count.",
   "Not placed: missing facts prevent classifying a link. Not counted: the rules exclude the recorded link.",
 ];
 
@@ -279,8 +277,6 @@ export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
     const text=withdrawalCountingLine(e,p);
     if(!rules.some(l=>l.text===text))rules.push(readerLine(text,[...roster,...p.refs]));
   }
-  const assumption=participationAssumption(e,v);
-  if(assumption)rules.push(readerLine(assumption.count+" "+(assumption.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation. Without counting "+(assumption.count===1?"that member":"them")+", the result would be "+resultWord(assumption.withoutStep,assumption.withoutResult)+".",assumption.refs));
   return [...rules,readerLine("The years members had to report: "+e.period,v.reportingPeriod.refs)];
 }
 export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
@@ -442,8 +438,30 @@ export function participationAssumption(e:GuidelineEntry,v:ReaderView) {
   const result=derive(absent,e.checked);
   return {count:assumed.length,withoutStep:result.step,withoutResult:result.result,refs:assumed.flatMap(p=>p.refs)};
 }
+export const COUNTED_NOT_VOTED = "Counted does not mean voted.";
+export function firstParticipation(e:GuidelineEntry,v:ReaderView):Line[] {
+  const setting=stepLinks(e,v.step), members=setting.counted.map(m=>m.p);
+  if(!members.length||v.step===4)return [];
+  const out:Line[]=[];
+  if(setting.majority){
+    const eligible=e.people.filter(countedInDecision);
+    const recorded=eligible.filter(p=>memberDecisionFact(e,p).kind==="recorded").length;
+    out.push(readerLine((majorityPopulation(e)?majorityPopulation(e)+" ":"")+recorded+" of "+eligible.length+" counted people are recorded as deciding; "+(eligible.length-recorded)+" have unknown decision participation. "+COUNTED_NOT_VOTED, eligible.flatMap(p=>p.refs)));
+  } else if(members.length===1){
+    const p=members[0]!;
+    const restriction=p.draftingExclusion;
+    out.push(readerLine((restriction?restriction.text+" ":participation(e,p)+" ")+COUNTED_NOT_VOTED,[...p.refs,...(restriction?.refs??[])]));
+  } else {
+    const known=members.filter(p=>p.leftDiscussion==="no"||memberDecisionFact(e,p).kind==="recorded").length;
+    const decisions=members.filter(p=>memberDecisionFact(e,p).kind==="recorded").length;
+    const restricted=members.filter(p=>["required","development","withdrawn","not-deciding"].includes(memberDecisionFact(e,p).kind));
+    out.push(readerLine(known+" of "+members.length+" members setting the step are recorded as taking part; "+(members.length-known)+" have unconfirmed participation. "+decisions+" are recorded as deciding. "+COUNTED_NOT_VOTED,[...members.flatMap(p=>p.refs)]));
+    for(const p of restricted)out.push(readerLine(memberDecisionFact(e,p).text,p.refs));
+  }
+  const assumption=participationAssumption(e,v);
+  if(assumption)out.push(readerLine("Without counting "+(assumption.count===1?"the member with unconfirmed participation":assumption.count+" members with unconfirmed participation")+", the result would be "+resultWord(assumption.withoutStep,assumption.withoutResult)+".",assumption.refs));
+  return out;
+}
 export function firstListParticipation(e:GuidelineEntry,v:ReaderView) {
-  // The list already explains this rule once above all rows. State the
-  // particular dependence in the detail, instead of repeating an assumed result.
-  return "";
+  return firstParticipation(e,v).map(l=>l.text).join(" ");
 }
