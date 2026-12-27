@@ -5,21 +5,47 @@ on:
 permissions:
   contents: read
 jobs:
-  inventory:
+  byte-comparison:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Inventory active references and historical evidence
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Compare existing fixtures at exact baseline and candidate
+        shell: bash
         run: |
-          echo '=== same-depth occurrences by file ==='
-          git grep -ilE 'sameDepth|ASKRIGOR_SAME_DEPTH|same[-_ ]depth|balanceLimits|balanceSchema|balanceFormNotes|splitBalance|BALANCED_READING|Reading behind each side|later_inputs\.balance' -- . ':!docs/audits/**' ':!docs/superpowers/plans/**' ':!evaluation/**' || true
-          echo '=== evaluation and audits by file ==='
-          git grep -ilE 'same[-_ ]depth|sameDepth|ASKRIGOR_SAME_DEPTH|harms.depth.trial|no gain|failed trial|trial failed' -- docs/audits evaluation docs/design-decisions || true
-          echo '=== retired and failed trial records ==='
-          git grep -inE 'failed trial|trial failed|trial.{0,80}(no gain|no improvement|no better|was worse|did not improve|didn.t improve)|retired switch|remove.{0,35}switch' -- docs/design-decisions docs/switches.json docs/audits ':!docs/audits/**/generated/**' | cut -c1-240 | head -200 || true
-          echo '=== workflows ==='
-          ls .github/workflows
-          echo '=== existing fixtures ==='
-          git ls-files tests/fixtures | grep -E 'planner|balance|same-depth|finaliz|final-check|research-trial' | head -100 || true
+          git fetch --no-tags --depth=1 origin 0906c1819730170e73ff6d3a178da2c2f928e9c6 4b0b4b371b0773b94e0fcd71fe7761262a512095
+          cat >/tmp/w185-probes.json <<'EOF'
+          {"tests/research-planner.test.ts":"\nimport { writeFileSync as w185Write } from \"node:fs\";\nimport { researchPlannerRubric as w185Rubric } from \"../apps/research-mcp/src/research-planner.js\";\nimport { ownAiPlannerRequest as w185Own } from \"../apps/research-mcp/src/own-ai-planner.js\";\nit(\"W185 byte proof: all planner combinations\", () => {\n  const out = [];\n  for (const accounting of [false,true]) for (const indirect of [false,true])\n    for (const firstLook of [false,true]) for (const anyField of [false,true])\n      for (const sourceFirst of [false,true]) {\n        const rules = { accounting, indirect, firstLook, anyField, sourceFirst };\n        out.push({rubric:w185Rubric(rules), own:w185Own(rules, \"receipt\")});\n      }\n  w185Write(process.env.W185_OUT + \"/planner.json\", JSON.stringify(out));\n  expect(out).toHaveLength(32);\n});","tests/hrp-core.test.ts":"\nimport { writeFileSync as w185Write } from \"node:fs\";\nvi.mock(\"node:crypto\", async (original) => {\n  const actual = await original<typeof import(\"node:crypto\")>();\n  return {...actual, randomBytes: (size: number) => Buffer.alloc(size, 0x5a)};\n});\nit(\"W185 byte proof: registration in both clients\", async () => {\n  vi.useFakeTimers({toFake:[\"Date\"]});\n  vi.setSystemTime(new Date(\"2026-12-26T12:00:00Z\"));\n  vi.stubEnv(\"ASKRIGOR_SAME_DEPTH\", process.env.W185_MODE ?? \"off\");\n  try {\n    const out = [];\n    for (const lane of [\"research\",\"light\"]) for (const chatGpt of [true,false])\n      for (const subject of [\"auth0|dev\",\"auth0|person\"]) {\n        const p = planner({lane});\n        const {register} = await server(\"on\", {researchPlanner:p});\n        const result = await register({subject,chatGpt});\n        expect(result.isError).not.toBe(true);\n        out.push(result);\n      }\n    w185Write(process.env.W185_OUT + \"/registration.json\", JSON.stringify(out));\n    expect(out).toHaveLength(8);\n  } finally { vi.useRealTimers(); }\n});","tests/apify-source-fit-shadow-connector.test.ts":"\nimport { writeFileSync as w185Write } from \"node:fs\";\nit(\"W185 byte proof: finalizer exact signed fixture results\", async () => {\n  const { finalize, research, pending, plan, lane, fetch } = await connector();\n  vi.stubEnv(\"ASKRIGOR_SAME_DEPTH\", process.env.W185_MODE ?? \"off\");\n  const out = [];\n  for (const raw of [input, research, pending]) for (const who of [OWNER,OTHER])\n    out.push(await finalize(\"off\",raw,who));\n  expect(plan).not.toHaveBeenCalled(); expect(lane).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();\n  w185Write(process.env.W185_OUT + \"/finalizer.json\",JSON.stringify(out));\n  expect(out).toHaveLength(6);\n});","tests/research-trial.test.ts":"\nimport { writeFileSync as w185Write } from \"node:fs\";\nit(\"W185 byte proof: unchanged trial window results\", async () => {\n  vi.stubEnv(\"ASKRIGOR_SAME_DEPTH\", process.env.W185_MODE ?? \"off\");\n  const {set} = await tool({claims:\"trial\", core:\"trial\",indirect:\"trial\",full:\"trial\"},createResearchTrialWindows(()=>START));\n  const out = [await set({...ON,sameDepth:false}),await set({ ...ON, sameDepth: true }),await set({...ON,minutes:0})];\n  expect(out.some(r=>r.isError)).toBe(false);\n  w185Write(process.env.W185_OUT + \"/window.json\",JSON.stringify(out));\n});","tests/final-check-panel.test.ts":"\nimport { writeFileSync as w185Write } from \"node:fs\";\nit(\"W185 byte proof: panel fixture trees\", () => {\n  const out = [\"ready\",\"ready_with_limits\",\"not_ready\",\"stopped\"].map(status=>render({\n    status,checked_answer:\"A change of 12%.\",limits:[\"A limit.\", \"A second limit.\"],\n    study_funding_count:\"Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.\",\n    plain_answer_note:\"A note.\"\n  }));\n  w185Write(process.env.W185_OUT + \"/panel.json\",JSON.stringify(out,(_key,value)=>value instanceof Map?[...value]:value));\n  expect(out).toHaveLength(4);\n});"}
+          EOF
+          cat >/tmp/w185-append.py <<'PY'
+          import json
+          from pathlib import Path
+          for name, addition in json.loads(Path("/tmp/w185-probes.json").read_text()).items():
+              path=Path(name)
+              with path.open("a") as f: f.write("\n" + addition + "\n")
+                    PY
+          run_proof() {
+            local commit="$1" mode="$2" out="$3"
+            git checkout --detach "$commit"
+            python3 /tmp/w185-append.py
+            mkdir -p "$out"
+            W185_OUT="$out" W185_MODE="$mode" npm run test:run -- tests/research-planner.test.ts tests/hrp-core.test.ts tests/apify-source-fit-shadow-connector.test.ts tests/research-trial.test.ts tests/final-check-panel.test.ts -t 'W185 byte proof'
+            git restore tests/research-planner.test.ts tests/hrp-core.test.ts tests/apify-source-fit-shadow-connector.test.ts tests/research-trial.test.ts tests/final-check-panel.test.ts
+            sha256sum "$out"/*.json
+          }
+          run_proof 0906c1819730170e73ff6d3a178da2c2f928e9c6 off /tmp/w185-before
+          run_proof 4b0b4b371b0773b94e0fcd71fe7761262a512095 off /tmp/w185-after-off
+          diff -r /tmp/w185-before /tmp/w185-after-off
+          run_proof 4b0b4b371b0773b94e0fcd71fe7761262a512095 trial /tmp/w185-after-trial
+          diff -r /tmp/w185-before /tmp/w185-after-trial
+          echo 'W185 byte comparison: all five output files identical, both candidate settings'
+      - name: Confirm remaining trial references are compatibility or history
+        run: |
+          git grep -inE 'ASKRIGOR_SAME_DEPTH|sameDepth|same[-_]depth|balanceLimits|balanceSchema|balanceFormNotes|splitBalance|BALANCED_READING|Reading behind each side|later_inputs\.balance' -- apps packages tests docs ':!docs/audits/**' ':!docs/superpowers/plans/**' | cut -c1-200 || true
