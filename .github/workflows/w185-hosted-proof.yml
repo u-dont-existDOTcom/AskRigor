@@ -30,7 +30,7 @@ jobs:
           for name, addition in json.loads(Path("/tmp/w185-probes.json").read_text()).items():
               path=Path(name)
               with path.open("a") as f: f.write("\n" + addition + "\n")
-                    PY
+          PY
           run_proof() {
             local commit="$1" mode="$2" out="$3"
             git checkout --detach "$commit"
