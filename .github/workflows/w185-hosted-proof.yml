@@ -1,0 +1,25 @@
+name: W185 hosted proof
+on:
+  push:
+    branches: [gpt/f21-w185-proof]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inventory active references and historical evidence
+        run: |
+          echo '=== same-depth occurrences by file ==='
+          git grep -ilE 'sameDepth|ASKRIGOR_SAME_DEPTH|same[-_ ]depth|balanceLimits|balanceSchema|balanceFormNotes|splitBalance|BALANCED_READING|Reading behind each side|later_inputs\.balance' -- . ':!docs/audits/**' ':!docs/superpowers/plans/**' ':!evaluation/**' || true
+          echo '=== evaluation and audits by file ==='
+          git grep -ilE 'same[-_ ]depth|sameDepth|ASKRIGOR_SAME_DEPTH|harms.depth.trial|no gain|failed trial|trial failed' -- docs/audits evaluation docs/design-decisions || true
+          echo '=== retired and failed trial records ==='
+          git grep -inE 'failed trial|trial failed|trial.{0,80}(no gain|no improvement|no better|was worse|did not improve|didn.t improve)|retired switch|remove.{0,35}switch' -- docs/design-decisions docs/switches.json docs/audits ':!docs/audits/**/generated/**' | cut -c1-240 | head -200 || true
+          echo '=== workflows ==='
+          ls .github/workflows
+          echo '=== existing fixtures ==='
+          git ls-files tests/fixtures | grep -E 'planner|balance|same-depth|finaliz|final-check|research-trial' | head -100 || true
