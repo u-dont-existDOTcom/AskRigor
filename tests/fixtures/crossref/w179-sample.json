@@ -1,0 +1,3159 @@
+{
+  "cases": [
+    {
+      "type": "retraction",
+      "notice": "10.3934/dcdss.2019064",
+      "paper": "10.3934/dcdss.2019064"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1109/icbbe.2011.5781196",
+      "paper": "10.1109/icbbe.2011.5781196"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1007/s11276-021-02688-x",
+      "paper": "10.1007/s11276-021-02688-x"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1142/s0218213018930016",
+      "paper": "10.1142/s0218213018500276"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.matpr.2021.04.004",
+      "paper": "10.1016/j.matpr.2021.04.004"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1155/2023/9862578",
+      "paper": "10.1155/2022/4600751"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1155/2023/9753452",
+      "paper": "10.1155/2021/5549842"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.tsc.2021.100865",
+      "paper": "10.1016/j.tsc.2021.100865"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.matpr.2020.09.362",
+      "paper": "10.1016/j.matpr.2020.09.362"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.ajps.2015.11.007",
+      "paper": "10.1016/j.ajps.2015.11.007"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1371/journal.pone.0343197",
+      "paper": "10.1371/journal.pone.0317277"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1109/icmss.2009.5302236",
+      "paper": "10.1109/icmss.2009.5302236"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.5194/bg-8-2867-2011",
+      "paper": "10.5194/bg-8-2427-2011"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1007/s00500-022-07709-1",
+      "paper": "10.1007/s00500-019-04032-0"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1088/2053-1591/ad3c38",
+      "paper": "10.1088/2053-1591/abc21d"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.matpr.2022.03.221",
+      "paper": "10.1016/j.matpr.2022.03.221"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1109/qpain69676.2026.11752280",
+      "paper": "10.1109/qpain69676.2026.11546425"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.cveq.2023.11.003",
+      "paper": "10.1016/j.cveq.2023.11.003"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1038/s41401-024-01433-2",
+      "paper": "10.1038/aps.2016.98"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1155/2023/9765821",
+      "paper": "10.1155/2022/6390812"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1155/2023/9850109",
+      "paper": "10.1155/2022/8173768"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.2174/1874120701610010112",
+      "paper": "10.2174/1874120701509010322"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.2147/ott.s369946",
+      "paper": "10.2147/ott.s217745"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1016/j.matpr.2021.03.668",
+      "paper": "10.1016/j.matpr.2021.03.668"
+    },
+    {
+      "type": "retraction",
+      "notice": "10.1371/journal.pone.0302484",
+      "paper": "10.1371/journal.pone.0298220"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.carbpol.2026.125417",
+      "paper": "10.1016/j.carbpol.2020.116829"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.biopha.2022.113856",
+      "paper": "10.1016/j.biopha.2018.12.067"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1038/s41598-026-78896-2",
+      "paper": "10.1038/s41598-017-18178-0"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1177/10778012251369646",
+      "paper": "10.1177/1077801220975495"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.3389/fphar.2016.00190",
+      "paper": "10.3389/fphar.2015.00313"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1007/s00784-019-03013-9",
+      "paper": "10.1007/s00784-009-0355-4"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1002/1873-3468.14094",
+      "paper": "10.1016/j.febslet.2012.03.053"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1038/s41417-020-0165-z",
+      "paper": "10.1038/cgt.2016.51"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.nmni.2024.101346",
+      "paper": "10.1016/j.nmni.2017.10.011"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1007/s00395-018-0676-z",
+      "paper": "10.1007/s00395-017-0604-7"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1007/s00404-024-07635-7",
+      "paper": "10.1007/s00404-013-2714-2"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1038/s41598-026-39507-2",
+      "paper": "10.1038/s41598-017-12998-w"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.bja.2026.03.014",
+      "paper": "10.1016/j.bja.2026.01.041"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1186/s13098-026-02318-6",
+      "paper": "10.1186/1758-5996-6-88"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.cell.2016.03.038",
+      "paper": "10.1016/j.cell.2006.03.044"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1111/cas.16155",
+      "paper": "10.1111/j.1349-7006.2011.02107.x"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.nmni.2024.101383",
+      "paper": "10.1016/j.nmni.2016.06.013"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1093/jcr/ucz051",
+      "paper": "10.1093/jcr/ucx061"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1080/21691401.2020.1836778",
+      "paper": "10.1080/21691401.2019.1671428"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1371/journal.pone.0279800",
+      "paper": "10.1371/journal.pone.0159705"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1007/s00477-019-01676-0",
+      "paper": "10.1007/s00477-015-1056-y"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.rser.2024.114445",
+      "paper": "10.1016/j.rser.2021.111968"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1016/j.envres.2024.120674",
+      "paper": "10.1016/j.envres.2022.113276"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1007/s11033-026-11587-3",
+      "paper": "10.1007/s11033-012-2120-z"
+    },
+    {
+      "type": "expression_of_concern",
+      "notice": "10.1111/codi.70065",
+      "paper": "10.1111/j.1463-1318.2010.02405.x"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1371/journal.pone.0249968",
+      "paper": "10.1371/journal.pone.0237708"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1177/2167702620906144",
+      "paper": "10.1177/2167702619858424"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s10506-024-09392-z",
+      "paper": "10.1007/s10506-023-09382-7"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1038/300292a0",
+      "paper": "10.1038/299564a0"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s40430-025-06031-9",
+      "paper": "10.1007/s40430-025-05867-5"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1121/1.1906564",
+      "paper": "10.1121/1.1906523"
+    },
+    {
+      "type": "correction",
+      "notice": "10.36959/998/784",
+      "paper": "10.36959/998/784"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1080/14636778.2025.2550868",
+      "paper": "10.1080/14636778.2025.2527030"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1038/ijo.2014.54",
+      "paper": "10.1038/ijo.2014.20"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s13273-025-00540-3",
+      "paper": "10.1007/s13273-025-00531-4"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s40263-025-01187-3",
+      "paper": "10.1007/s40263-025-01182-8"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1080/10508406.2014.951300",
+      "paper": "10.1080/10508406.2013.856793"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1037/h0020014",
+      "paper": "10.1037/h0034333"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s00737-023-01321-4",
+      "paper": "10.1007/s00737-018-0914-2"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1245/s10434-025-17552-x",
+      "paper": "10.1245/s10434-024-16545-6"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s11356-021-17702-0",
+      "paper": "10.1007/s11356-021-17258-z"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1128/iai.00602-10",
+      "paper": "10.1128/iai.01038-09"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1038/s41564-019-0606-3",
+      "paper": "10.1038/s41564-019-0576-5"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1088/1361-648x/ac47df",
+      "paper": "10.1088/1361-648x/ab8c8d"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1186/s12889-026-27346-9",
+      "paper": "10.1186/s12889-025-25529-4"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1039/d3an90045b",
+      "paper": "10.1039/d1an00478f"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1007/s40263-012-0011-4",
+      "paper": "10.1007/s40263-012-0003-4"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1186/s12979-021-00243-y",
+      "paper": "10.1186/s12979-020-00189-7"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1038/s41467-026-68461-w",
+      "paper": "10.1038/s41467-025-63591-z"
+    },
+    {
+      "type": "correction",
+      "notice": "10.1080/15226514.2020.1727650",
+      "paper": "10.1080/15226514.2019.1612842"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.adengl.2021.11.001",
+      "paper": "10.1016/j.adengl.2021.11.001"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd010938.pub2",
+      "paper": "10.1002/14651858.cd010938"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd001725.pub2",
+      "paper": "10.1002/14651858.cd001725"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd009797.pub2",
+      "paper": "10.1002/14651858.cd009797"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd011533.pub2",
+      "paper": "10.1002/14651858.cd011533"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.2514/6.2019-2957.c1",
+      "paper": "10.2514/6.2019-2957"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd004855.pub2",
+      "paper": "10.1002/14651858.cd004855"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.urology.2024.02.013",
+      "paper": "10.1016/j.urology.2023.09.071"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.igie.2024.05.016",
+      "paper": "10.1016/j.igie.2023.07.001"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.6028/nist.ir.8441.ipd",
+      "paper": "10.6028/nist.ir.8441.ipd"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd008263.pub3",
+      "paper": "10.1002/14651858.cd008263"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd008263.pub3",
+      "paper": "10.1002/14651858.cd008263.pub2"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd012068.pub2",
+      "paper": "10.1002/14651858.cd012068"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.2514/6.2020-1919.c1",
+      "paper": "10.2514/6.2020-1919"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.2514/6.2021-2567.c1",
+      "paper": "10.2514/6.2021-2567"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.prps.2019.01.004",
+      "paper": "10.1016/j.prps.2019.01.004"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd002066.pub2",
+      "paper": "10.1002/14651858.cd002066"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd009762.pub2",
+      "paper": "10.1002/14651858.cd009762"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1002/14651858.cd002075.pub2",
+      "paper": "10.1002/14651858.cd002075"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.biopha.2010.08.003",
+      "paper": "10.1016/j.biopha.2010.08.003"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.jinf.2005.12.016",
+      "paper": "10.1016/j.jinf.2005.12.016"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.2514/6.2020-2619.c1",
+      "paper": "10.2514/6.2020-2619"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.memsci.2021.120059",
+      "paper": "10.1016/j.memsci.2021.120059"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.jinf.2005.11.041",
+      "paper": "10.1016/j.jinf.2005.11.041"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1016/j.matpr.2022.04.191",
+      "paper": "10.1016/j.matpr.2022.04.191"
+    },
+    {
+      "type": "withdrawal",
+      "notice": "10.1177/09612033211026424",
+      "paper": "10.1177/09612033211014271"
+    }
+  ],
+  "records": {
+    "10.1002/14651858.cd001725": {
+      "DOI": "10.1002/14651858.cd001725",
+      "title": [
+        "Immunoglobulin for preventing respiratory syncytial virus infection"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd001725.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd001725.pub2": {
+      "DOI": "10.1002/14651858.cd001725.pub2",
+      "title": [
+        "Immunoglobulin for preventing respiratory syncytial virus infection"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd001725",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd002066": {
+      "DOI": "10.1002/14651858.cd002066",
+      "title": [
+        "Opioids for the palliation of breathlessness in advanced disease and terminal illness."
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd002066.pub2",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1002/14651858.cd002066.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd002066.pub2": {
+      "DOI": "10.1002/14651858.cd002066.pub2",
+      "title": [
+        "Opioids for the palliation of breathlessness in advanced disease and terminal illness"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd002066",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1002/14651858.cd002066",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd002075.pub2": {
+      "DOI": "10.1002/14651858.cd002075.pub2",
+      "title": [
+        "Commercial hospital discharge packs for breastfeeding women"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd002075",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd004855": {
+      "DOI": "10.1002/14651858.cd004855",
+      "title": [
+        "Interventions for helping people recognise early signs of recurrence in depression"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd004855.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd004855.pub2": {
+      "DOI": "10.1002/14651858.cd004855.pub2",
+      "title": [
+        "Interventions for helping people recognise early signs of recurrence in depression"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd004855",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd008263": {
+      "DOI": "10.1002/14651858.cd008263",
+      "title": [
+        "Topical and systemic antifungal therapy for the symptomatic treatment of chronic rhinosinusitis and allergic fungal sinusitis"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd008263.pub3",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1002/14651858.cd008263.pub2",
+          "type": "new_version"
+        }
+      ]
+    },
+    "10.1002/14651858.cd008263.pub2": {
+      "DOI": "10.1002/14651858.cd008263.pub2",
+      "title": [
+        "Topical and systemic antifungal therapy for the symptomatic treatment of chronic rhinosinusitis"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd008263.pub3",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1002/14651858.cd008263.pub3",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd008263",
+          "type": "new_version"
+        }
+      ]
+    },
+    "10.1002/14651858.cd008263.pub3": {
+      "DOI": "10.1002/14651858.cd008263.pub3",
+      "title": [
+        "Topical and systemic antifungal therapy for the symptomatic treatment of chronic rhinosinusitis"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd008263.pub2",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1002/14651858.cd008263",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1002/14651858.cd008263.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd009762": {
+      "DOI": "10.1002/14651858.cd009762",
+      "title": [
+        "Vitamin D supplementation for preventing recurrent stroke and vascular events in patients with stroke or transient ischaemic attack"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd009762.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd009762.pub2": {
+      "DOI": "10.1002/14651858.cd009762.pub2",
+      "title": [
+        "Vitamin D supplementation for preventing recurrent stroke and vascular events in patients with stroke or transient ischaemic attack"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd009762",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd009797": {
+      "DOI": "10.1002/14651858.cd009797",
+      "title": [
+        "Gingival retraction for fixed prosthodontic treatment"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd009797.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd009797.pub2": {
+      "DOI": "10.1002/14651858.cd009797.pub2",
+      "title": [
+        "Gingival retraction for fixed prosthodontic treatment"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd009797",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd010938": {
+      "DOI": "10.1002/14651858.cd010938",
+      "title": [
+        "Complementary and alternative medicine treatments for atopic eczema"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd010938.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd010938.pub2": {
+      "DOI": "10.1002/14651858.cd010938.pub2",
+      "title": [
+        "Complementary and alternative medicine treatments for atopic eczema"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd010938",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd011533": {
+      "DOI": "10.1002/14651858.cd011533",
+      "title": [
+        "Surgical management for localised penile cancer"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd011533.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd011533.pub2": {
+      "DOI": "10.1002/14651858.cd011533.pub2",
+      "title": [
+        "Surgical management for localised penile cancer"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd011533",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd012068": {
+      "DOI": "10.1002/14651858.cd012068",
+      "title": [
+        "Non-acute percutaneous coronary intervention versus medical therapy in patients with ischaemic heart disease"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/14651858.cd012068.pub2",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/14651858.cd012068.pub2": {
+      "DOI": "10.1002/14651858.cd012068.pub2",
+      "title": [
+        "Non-acute percutaneous coronary intervention versus medical therapy in patients with ischaemic heart disease"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1002/14651858.cd012068",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1002/1873-3468.14094": {
+      "DOI": "10.1002/1873-3468.14094",
+      "title": [
+        "Expression of Concern"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.febslet.2012.03.053",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.febslet.2012.03.053",
+          "type": "erratum"
+        }
+      ]
+    },
+    "10.1007/s00395-017-0604-7": {
+      "DOI": "10.1007/s00395-017-0604-7",
+      "title": [
+        "RETRACTED ARTICLE: Compensatory role of the NBCn1 sodium/bicarbonate cotransporter on Ca2+-induced mitochondrial swelling in hypertrophic hearts"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00395-018-0680-3",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1007/s00395-018-0676-z",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1007/s00395-018-0680-3",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1007/s00395-018-0676-z": {
+      "DOI": "10.1007/s00395-018-0676-z",
+      "title": [
+        "Editorial Expression of Concern to: Compensatory role of the NBCn1 sodium/bicarbonate cotransporter on Ca2+-induced mitochondrial swelling in hypertrophic hearts"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00395-018-0680-3",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s00395-017-0604-7",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s00404-013-2714-2": {
+      "DOI": "10.1007/s00404-013-2714-2",
+      "title": [
+        "Efficacy of combined metformin–letrozole in comparison with bilateral ovarian drilling in clomiphene-resistant infertile women with polycystic ovarian syndrome"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00404-013-2714-2",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1007/s00404-024-07635-7",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s00404-024-07635-7": {
+      "DOI": "10.1007/s00404-024-07635-7",
+      "title": [
+        "Expression of Concern: Efficacy of combined metformin-letrozole in comparison with bilateral ovarian drilling in clomiphene-resistant infertile women with polycystic ovarian syndrome"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s00404-013-2714-2",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s00477-015-1056-y": {
+      "DOI": "10.1007/s00477-015-1056-y",
+      "title": [
+        "Potential of adaptive neuro-fuzzy inference system for evaluation of drought indices"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00477-019-01676-0",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1007/s00477-019-01676-0",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s00477-019-01676-0": {
+      "DOI": "10.1007/s00477-019-01676-0",
+      "title": [
+        "Expression of Concern: Potential of adaptive neuro-fuzzy inference system for evaluation of drought indices"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s00477-015-1056-y",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1007/s00477-015-1056-y",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s00500-019-04032-0": {
+      "DOI": "10.1007/s00500-019-04032-0",
+      "title": [
+        "RETRACTED ARTICLE: Building the electronic evidence analysis model based on association rule mining and FP-growth algorithm"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00500-022-07709-1",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1007/s00500-022-07709-1",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1007/s00500-022-07709-1": {
+      "DOI": "10.1007/s00500-022-07709-1",
+      "title": [
+        "Retraction Note: Building the electronic evidence analysis model based on association rule mining and FP-growth algorithm"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s00500-019-04032-0",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1007/s00500-019-04032-0",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1007/s00737-018-0914-2": {
+      "DOI": "10.1007/s00737-018-0914-2",
+      "title": [
+        "Childhood adversity and sleep are associated with symptom severity in perinatal women presenting for psychiatric care"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00737-023-01321-4",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s00737-023-01321-4": {
+      "DOI": "10.1007/s00737-023-01321-4",
+      "title": [
+        "Correction to: Childhood adversity and sleep are associated with symptom severity in perinatal women presenting for psychiatric care"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s00737-018-0914-2",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s00784-009-0355-4": {
+      "DOI": "10.1007/s00784-009-0355-4",
+      "title": [
+        "Two-year clinical performance of glass ionomer and resin composite restorations in xerostomic head- and neck-irradiated cancer patients"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s00784-019-03013-9",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s00784-019-03013-9": {
+      "DOI": "10.1007/s00784-019-03013-9",
+      "title": [
+        "Expression of concern"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s00784-009-0355-4",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s10506-023-09382-7": {
+      "DOI": "10.1007/s10506-023-09382-7",
+      "title": [
+        "Reasoning with inconsistent precedents"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s10506-024-09392-z",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s10506-024-09392-z": {
+      "DOI": "10.1007/s10506-024-09392-z",
+      "title": [
+        "Correction to: Reasoning with inconsistent precedents"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s10506-023-09382-7",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s11033-012-2120-z": {
+      "DOI": "10.1007/s11033-012-2120-z",
+      "title": [
+        "Role of autophagy in early brain injury after subarachnoid hemorrhage in rats"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s11033-012-2120-z",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1007/s11033-026-11587-3",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s11033-026-11587-3": {
+      "DOI": "10.1007/s11033-026-11587-3",
+      "title": [
+        "Editorial Expression of Concern: Role of autophagy in early brain injury after subarachnoid hemorrhage in rats"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s11033-012-2120-z",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1007/s11276-021-02688-x": {
+      "DOI": "10.1007/s11276-021-02688-x",
+      "title": [
+        "RETRACTED ARTICLE: Research on feature point generation and matching method optimization in image matching algorithm"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s11276-021-02688-x",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1007/s11276-021-02688-x",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s11276-021-02688-x",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1007/s11276-021-02688-x",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1007/s11356-021-17258-z": {
+      "DOI": "10.1007/s11356-021-17258-z",
+      "title": [
+        "Determination of interactions of ferrihydrite-humic acid-Pb (II) system"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s11356-021-17702-0",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s11356-021-17702-0": {
+      "DOI": "10.1007/s11356-021-17702-0",
+      "title": [
+        "Correction to: Determination of interactions of ferrihydrite‑humic acid‑Pb (II) system"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s11356-021-17258-z",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s13273-025-00531-4": {
+      "DOI": "10.1007/s13273-025-00531-4",
+      "title": [
+        "Angelica gigas Nakai hot water extracts alleviate IL-6-induced ulcerative colitis by restoring intestinal barrier function"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s13273-025-00540-3",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s13273-025-00540-3": {
+      "DOI": "10.1007/s13273-025-00540-3",
+      "title": [
+        "Correction: Angelica gigas Nakai hot water extracts alleviate IL-6-induced ulcerative colitis by restoring intestinal barrier function"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s13273-025-00531-4",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s40263-012-0003-4": {
+      "DOI": "10.1007/s40263-012-0003-4",
+      "title": [
+        "Effect of Aripiprazole on Verbal Memory and Fluency in Schizophrenic Patients"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s40263-012-0011-4",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s40263-012-0011-4": {
+      "DOI": "10.1007/s40263-012-0011-4",
+      "title": [
+        "Erratum to: Effect of Aripiprazole on Verbal Memory and Fluency in Schizophrenic Patients"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s40263-012-0003-4",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s40263-025-01182-8": {
+      "DOI": "10.1007/s40263-025-01182-8",
+      "title": [
+        "The Evolution of Anti-CD20 Treatment for Multiple Sclerosis: Optimization of Antibody Characteristics and Function"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s40263-025-01187-3",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s40263-025-01187-3": {
+      "DOI": "10.1007/s40263-025-01187-3",
+      "title": [
+        "Correction: The Evolution of Anti‑CD20 Treatment for Multiple Sclerosis: Optimization of Antibody Characteristics and Function"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s40263-025-01182-8",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s40430-025-05867-5": {
+      "DOI": "10.1007/s40430-025-05867-5",
+      "title": [
+        "Numerical analysis of chemically reactive MHD slip flow of nanofluids over an elongated cylinder: effects of entropy generation, heat flux and double stratification"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1007/s40430-025-06031-9",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1007/s40430-025-06031-9": {
+      "DOI": "10.1007/s40430-025-06031-9",
+      "title": [
+        "Correction: Numerical analysis of chemically reactive MHD slip flow of nanofluids over an elongated cylinder: effects of entropy generation, heat flux and double stratification"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1007/s40430-025-05867-5",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1016/j.adengl.2021.11.001": {
+      "DOI": "10.1016/j.adengl.2021.11.001",
+      "title": [
+        "WITHDRAWN: How Has the COVID-19 Pandemic and Lockdown Affected Breslow Thickness in Cutaneous Melanoma?"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.adengl.2021.11.001",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.adengl.2021.11.001",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.adengl.2021.11.001",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.adengl.2021.11.001",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.ajps.2015.11.007": {
+      "DOI": "10.1016/j.ajps.2015.11.007",
+      "title": [
+        "WITHDRAWN: Factors affecting formation of microemulsions containing modified coconut oil"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.ajps.2015.11.007",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.ajps.2015.11.007",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.biopha.2010.08.003": {
+      "DOI": "10.1016/j.biopha.2010.08.003",
+      "title": [
+        "WITHDRAWN: Evaluation of antidiabetic effect of embelin from Embelia ribes in alloxan induced diabetes in rats"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.biopha.2010.08.003",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.biopha.2010.08.003",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.biopha.2018.12.067": {
+      "DOI": "10.1016/j.biopha.2018.12.067",
+      "title": [
+        "RETRACTED: Repression of long non-coding RNA MEG3 restores nerve growth and alleviates neurological impairment after cerebral ischemia-reperfusion injury in a rat model"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.biopha.2023.114726",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.biopha.2022.113856",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.biopha.2018.12.067",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.biopha.2022.113856",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.biopha.2023.114726",
+          "type": "erratum"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.biopha.2018.12.067",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.biopha.2022.113856": {
+      "DOI": "10.1016/j.biopha.2022.113856",
+      "title": [
+        "Expression of concern: Repression of long non-coding RNA MEG3 restores nerve growth and alleviates neurological impairment after cerebral ischemia-reperfusion injury in a rat model. [Biomedicine &amp; Pharmacotherapy 111 (2019) 1447–1457]"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.biopha.2018.12.067",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.biopha.2018.12.067",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.bja.2026.01.041": {
+      "DOI": "10.1016/j.bja.2026.01.041",
+      "title": [
+        "RETRACTED: Dexmedetomidine produces more sleep-like brain activity\n                        compared with propofol in human participants. Comment on Br J Anaesth 2026;\n                        136: 552–63"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.bja.2026.03.014",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.bja.2026.03.014",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.bja.2026.01.041",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.bja.2026.01.041",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.bja.2026.03.014": {
+      "DOI": "10.1016/j.bja.2026.03.014",
+      "title": [
+        "Expression of concern: “Dexmedetomidine produces more sleep-like brain activity compared with propofol in human participants. Comment on Br J Anaesth 2026; 136: 552–63”"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.bja.2026.01.041",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.carbpol.2020.116829": {
+      "DOI": "10.1016/j.carbpol.2020.116829",
+      "title": [
+        "Enhanced cell proliferation by electrical stimulation based on electroactive regenerated bacterial cellulose hydrogels"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.carbpol.2026.125417",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.carbpol.2026.125417",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.carbpol.2026.125417": {
+      "DOI": "10.1016/j.carbpol.2026.125417",
+      "title": [
+        "Expression of concern: “Enhanced cell proliferation by electrical stimulation based on electroactive regenerated bacterial cellulose hydrogels” [Carbohydrate Polymers 249 (2020) 116829]"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.carbpol.2020.116829",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.cell.2006.03.044": {
+      "DOI": "10.1016/j.cell.2006.03.044",
+      "title": [
+        "PPM1A Functions as a Smad Phosphatase to Terminate TGFβ Signaling"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.cell.2016.08.062",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.cell.2016.03.038",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.cell.2016.08.062",
+          "type": "addendum"
+        },
+        {
+          "DOI": "10.1016/j.cell.2016.03.038",
+          "type": "addendum"
+        }
+      ]
+    },
+    "10.1016/j.cell.2016.03.038": {
+      "DOI": "10.1016/j.cell.2016.03.038",
+      "title": [
+        "PPM1A Functions as a Smad Phosphatase to Terminate TGFβ Signaling"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.cell.2016.08.062",
+          "type": "addendum"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.cell.2006.03.044",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.cell.2006.03.044",
+          "type": "addendum"
+        }
+      ]
+    },
+    "10.1016/j.cveq.2023.11.003": {
+      "DOI": "10.1016/j.cveq.2023.11.003",
+      "title": [
+        "WITHDRAWN: Plants that Contaminate Feed and Forage and Poison Horses"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.cveq.2023.11.003",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.cveq.2023.11.003",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.envres.2022.113276": {
+      "DOI": "10.1016/j.envres.2022.113276",
+      "title": [
+        "RETRACTED: Citric acid-capped NiWO4/Bi2S3 and rGO-doped NiWO4/Bi2S3 nanoarchitectures for photocatalytic decontamination of emerging pollutants from the aqueous environment"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.envres.2024.120674",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.envres.2025.122893",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.envres.2022.113276",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.envres.2024.120674",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.envres.2025.122893",
+          "type": "erratum"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.envres.2022.113276",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.envres.2024.120674": {
+      "DOI": "10.1016/j.envres.2024.120674",
+      "title": [
+        "Expression of Concern: “Citric acid-capped NiWO4/Bi2S3 and rGO-doped NiWO4/Bi2S3 nanoarchitectures for photocatalytic decontamination of emerging pollutants from the aqueous environment” [Environ. Res., 212 (2022) 113276]"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.envres.2022.113276",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.envres.2022.113276",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.febslet.2012.03.053": {
+      "DOI": "10.1016/j.febslet.2012.03.053",
+      "title": [
+        "PIWIL4 regulates cervical cancer cell line growth and is involved in down‐regulating the expression of p14ARF and p53"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1002/1873-3468.14094",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1002/1873-3468.14094",
+          "type": "erratum"
+        }
+      ]
+    },
+    "10.1016/j.igie.2023.07.001": {
+      "DOI": "10.1016/j.igie.2023.07.001",
+      "title": [
+        "Angiosarcoma in gastroduodenal tract before and after the treatment with pazopanib: a case report (with video)"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.igie.2025.01.001",
+          "type": "erratum"
+        },
+        {
+          "DOI": "10.1016/j.igie.2024.05.016",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.igie.2024.05.016": {
+      "DOI": "10.1016/j.igie.2024.05.016",
+      "title": [
+        "WITHDRAWN: Angiosarcoma in gastroduodenal tract before and after the treatment with pazopanib: a case report (with video)"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.igie.2023.07.001",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.jinf.2005.11.041": {
+      "DOI": "10.1016/j.jinf.2005.11.041",
+      "title": [
+        "WITHDRAWN: Reduction in the Incidence of Nosocomial Clostridium Difficile Associated Diarrhoea by Introduction of Dedicated Domestic Task Teams"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.jinf.2005.11.041",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.jinf.2005.11.041",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.jinf.2005.12.016": {
+      "DOI": "10.1016/j.jinf.2005.12.016",
+      "title": [
+        "WITHDRAWN: Blind faith"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.jinf.2005.12.016",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.jinf.2005.12.016",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.matpr.2020.09.362": {
+      "DOI": "10.1016/j.matpr.2020.09.362",
+      "title": [
+        "WITHDRAWN: Unbalanced transportation problems with multiple fuzzy goals"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.matpr.2020.09.362",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.matpr.2020.09.362",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.matpr.2021.03.668": {
+      "DOI": "10.1016/j.matpr.2021.03.668",
+      "title": [
+        "WITHDRAWN: Impact of nano additives in constant speed diesel engine by using biodiesel blends as a fuel"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.matpr.2021.03.668",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.matpr.2021.03.668",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.matpr.2021.04.004": {
+      "DOI": "10.1016/j.matpr.2021.04.004",
+      "title": [
+        "WITHDRAWN: Mechanical properties of concrete made with coarse and fine recycled aggregates"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.matpr.2021.04.004",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.matpr.2021.04.004",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.matpr.2022.03.221": {
+      "DOI": "10.1016/j.matpr.2022.03.221",
+      "title": [
+        "WITHDRAWN: Mechanical properties of natural fiber reinforced polymer composites: A critical review"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.matpr.2022.03.221",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.matpr.2022.03.221",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.matpr.2022.04.191": {
+      "DOI": "10.1016/j.matpr.2022.04.191",
+      "title": [
+        "WITHDRAWN: Comparative evaluation of internal and marginal fit of interim crowns fabricated by CAD/CAM milling and two different 3D printing systems - An in vitro study"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.matpr.2022.04.191",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.matpr.2022.04.191",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.memsci.2021.120059": {
+      "DOI": "10.1016/j.memsci.2021.120059",
+      "title": [
+        "WITHDRAWN: New compact expressions for concentration-polarization of trace-ions in pressure-driven membrane processes"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.memsci.2021.120151",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.memsci.2021.120059",
+          "type": "withdrawal"
+        },
+        {
+          "DOI": "10.1016/j.memsci.2021.120151",
+          "type": "erratum"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.memsci.2021.120059",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.nmni.2016.06.013": {
+      "DOI": "10.1016/j.nmni.2016.06.013",
+      "title": [
+        "“Raoultibacter massiliensis” gen. nov., sp. nov., a new bacterium isolated from the human gut of a Saudi Bedouin"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.nmni.2024.101383",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.nmni.2024.101383",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.nmni.2017.10.011": {
+      "DOI": "10.1016/j.nmni.2017.10.011",
+      "title": [
+        "‘ Massilimalia timonensis ’ sp. nov., a new bacterium species isolated from human faeces after decontamination with alcohol"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.nmni.2024.101346",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.nmni.2024.101346",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.nmni.2024.101346": {
+      "DOI": "10.1016/j.nmni.2024.101346",
+      "title": [
+        "Expression of Concern: 'Massilimalia timonensis’ sp. nov., a new bacterium species isolated from human faeces after decontamination with alcohol"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.nmni.2017.10.011",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.nmni.2017.10.011",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.nmni.2024.101383": {
+      "DOI": "10.1016/j.nmni.2024.101383",
+      "title": [
+        "Expression of Concern: Raoultibacter massiliensis” gen. nov., sp. nov. , a new bacterium isolated from the human gut of a Saudi Bedouin"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.nmni.2016.06.013",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1016/j.nmni.2016.06.013",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.prps.2019.01.004": {
+      "DOI": "10.1016/j.prps.2019.01.004",
+      "title": [
+        "WITHDRAWN: La photo-expression : un outil pour accompagner le patient en éducation thérapeutique et pour évaluer son évolution"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.prps.2019.01.004",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.prps.2019.01.004",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.rser.2021.111968": {
+      "DOI": "10.1016/j.rser.2021.111968",
+      "title": [
+        "Green tax as a path to greener economy: A game theory approach on energy and final goods in Iran"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.rser.2024.114445",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.rser.2024.114445": {
+      "DOI": "10.1016/j.rser.2024.114445",
+      "title": [
+        "Expression of Concern: \"Green tax as a path to greener economy: A game theory approach on energy and final goods in Iran\" [Renew Sustain Energy Rev, 156 (2022) 111968]"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.rser.2021.111968",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1016/j.tsc.2021.100865": {
+      "DOI": "10.1016/j.tsc.2021.100865",
+      "title": [
+        "RETRACTED: Rethinking and reflecting on cooperation between schools and enterprises: Research into the concept of school enterprise cooperation"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.tsc.2021.100865",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.tsc.2021.100865",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.tsc.2022.101195",
+          "type": "erratum"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.tsc.2021.100865",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1016/j.tsc.2021.100865",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1016/j.urology.2023.09.071": {
+      "DOI": "10.1016/j.urology.2023.09.071",
+      "title": [
+        "Determining the Stone Free Rate of Retrograde Intrarenal Surgery. Which Radiological Technique? RIRSearch Study Group"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1016/j.urology.2024.02.013",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1016/j.urology.2024.02.013": {
+      "DOI": "10.1016/j.urology.2024.02.013",
+      "title": [
+        "WITHDRAWN: Editorial Comment"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1016/j.urology.2023.09.071",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1037/h0020014": {
+      "DOI": "10.1037/h0020014",
+      "title": [
+        "\"Performance of 14- to 22-Month-Old Black, Firstborn Male Infants on Two Tests of Cognitive Development: The Bayley Scales and the Infant Psychological Development Scale\": Erratum."
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1037/h0034333",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1037/h0034333": {
+      "DOI": "10.1037/h0034333",
+      "title": [
+        "Performance of 14- to 22-month-old black, firstborn male infants on two tests of cognitive development: The Bayley scales and the Infant Psychological Development Scale."
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1037/h0020014",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/299564a0": {
+      "DOI": "10.1038/299564a0",
+      "title": [
+        "Crystal structure of a microbial ribonuclease, RNase St"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/300292a0",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/300292a0": {
+      "DOI": "10.1038/300292a0",
+      "title": [
+        "Corrigenda"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/299564a0",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/aps.2016.98": {
+      "DOI": "10.1038/aps.2016.98",
+      "title": [
+        "RETRACTED ARTICLE: Physcion, a naturally occurring anthraquinone derivative, induces apoptosis and autophagy in human nasopharyngeal carcinoma"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/s41401-024-01433-2",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1038/s41401-024-01433-2",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1038/cgt.2016.51": {
+      "DOI": "10.1038/cgt.2016.51",
+      "title": [
+        "Cdc6 expression is induced by HPV16 E6 and E7 oncogenes and represses E-cadherin expression"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/s41417-020-0165-z",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1038/s41417-020-0165-z",
+          "type": "addendum"
+        }
+      ]
+    },
+    "10.1038/ijo.2014.20": {
+      "DOI": "10.1038/ijo.2014.20",
+      "title": [
+        "Impact of high-fat feeding on basic helix–loop–helix transcription factors controlling enteroendocrine cell differentiation"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/ijo.2014.54",
+          "type": "correction"
+        },
+        {
+          "DOI": "10.1038/ijo.2016.118",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1038/ijo.2016.118",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1038/ijo.2014.54",
+          "type": "erratum"
+        }
+      ]
+    },
+    "10.1038/ijo.2014.54": {
+      "DOI": "10.1038/ijo.2014.54",
+      "title": [
+        "Erratum: Impact of high-fat feeding on basic helix–loop–helix transcription factors controlling enteroendocrine cell differentiation"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/ijo.2016.118",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/ijo.2014.20",
+          "type": "correction"
+        },
+        {
+          "DOI": "10.1038/ijo.2014.20",
+          "type": "erratum"
+        }
+      ]
+    },
+    "10.1038/s41401-024-01433-2": {
+      "DOI": "10.1038/s41401-024-01433-2",
+      "title": [
+        "Retraction Note: Physcion, a naturally occurring anthraquinone derivative, induces apoptosis and autophagy in human nasopharyngeal carcinoma"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/aps.2016.98",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1038/aps.2016.98",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1038/s41417-020-0165-z": {
+      "DOI": "10.1038/s41417-020-0165-z",
+      "title": [
+        "Editorial expression of concern: Cdc6 expression is induced by\nHPV16 E6 and E7 oncogenes and represses E-cadherin expression"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/cgt.2016.51",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1038/cgt.2016.51",
+          "type": "addendum"
+        }
+      ]
+    },
+    "10.1038/s41467-025-63591-z": {
+      "DOI": "10.1038/s41467-025-63591-z",
+      "title": [
+        "SOX2 drives esophageal squamous carcinoma by reprogramming lipid metabolism and histone acetylation landscape"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/s41467-026-68461-w",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/s41467-026-68461-w": {
+      "DOI": "10.1038/s41467-026-68461-w",
+      "title": [
+        "Author Correction: SOX2 drives esophageal squamous carcinoma by reprogramming lipid metabolism and histone acetylation landscape"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/s41467-025-63591-z",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/s41564-019-0576-5": {
+      "DOI": "10.1038/s41564-019-0576-5",
+      "title": [
+        "A day in the life of marine sulfonates"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/s41564-019-0606-3",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/s41564-019-0606-3": {
+      "DOI": "10.1038/s41564-019-0606-3",
+      "title": [
+        "Publisher Correction: Marine microbiology: A day in the life of marine sulfonates"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/s41564-019-0576-5",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1038/s41598-017-12998-w": {
+      "DOI": "10.1038/s41598-017-12998-w",
+      "title": [
+        "Increased NK cell immunity in a transgenic mouse model of NKp46 overexpression"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/s41598-017-12998-w",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1038/s41598-026-39507-2",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1038/s41598-017-18178-0": {
+      "DOI": "10.1038/s41598-017-18178-0",
+      "title": [
+        "Econazole nitrate inhibits PI3K activity and promotes apoptosis in lung cancer cells"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1038/s41598-026-78896-2",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1038/s41598-026-39507-2": {
+      "DOI": "10.1038/s41598-026-39507-2",
+      "title": [
+        "Editorial Expression of Concern: Increased NK cell immunity in a transgenic mouse model of NKp46 overexpression"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/s41598-017-12998-w",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1038/s41598-026-78896-2": {
+      "DOI": "10.1038/s41598-026-78896-2",
+      "title": [
+        "Editorial Expression of Concern: Econazole nitrate inhibits PI3K activity and promotes apoptosis in lung cancer cells"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1038/s41598-017-18178-0",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1039/d1an00478f": {
+      "DOI": "10.1039/d1an00478f",
+      "title": [
+        "Supramolecular self-assembly of amantadine hydrochloride with ferulic acid\n                    <i>via</i>\n                    dual optimization strategy establishes a precedent of synergistic antiviral drug-phenolic acid nutraceutical cocrystal"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1039/d3an90045b",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1039/d3an90045b": {
+      "DOI": "10.1039/d3an90045b",
+      "title": [
+        "Correction: Supramolecular self-assembly of amantadine hydrochloride with ferulic acid\n                    <i>via</i>\n                    dual optimization strategy establishes a precedent of synergistic antiviral drug-phenolic acid nutraceutical cocrystal"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1039/d1an00478f",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/10508406.2013.856793": {
+      "DOI": "10.1080/10508406.2013.856793",
+      "title": [
+        "Applying an Activity Theory Lens to Designing Instruction for Learning About the Structure, Behavior, and Function of a Honeybee System"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1080/10508406.2014.951300",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/10508406.2014.951300": {
+      "DOI": "10.1080/10508406.2014.951300",
+      "title": [
+        "Corrigendum"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1080/10508406.2013.856793",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/14636778.2025.2527030": {
+      "DOI": "10.1080/14636778.2025.2527030",
+      "title": [
+        "The commercial dynamics of direct-to-consumer genome testing and law enforcement cooperation"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1080/14636778.2025.2550868",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/14636778.2025.2550868": {
+      "DOI": "10.1080/14636778.2025.2550868",
+      "title": [
+        "Correction"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1080/14636778.2025.2527030",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/15226514.2019.1612842": {
+      "DOI": "10.1080/15226514.2019.1612842",
+      "title": [
+        "Fate of mercury in a terrestrial biological lab process using <i>Polypogon monspeliensis</i> and <i>Cyperus odoratus</i>"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1080/15226514.2020.1727650",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/15226514.2020.1727650": {
+      "DOI": "10.1080/15226514.2020.1727650",
+      "title": [
+        "Correction"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1080/15226514.2019.1612842",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1080/21691401.2019.1671428": {
+      "DOI": "10.1080/21691401.2019.1671428",
+      "title": [
+        "Fyn gene silencing reduces oligodendrocytes apoptosis through inhibiting ERK1/2 phosphorylation in epilepsy"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1080/21691401.2020.1836778",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1080/21691401.2020.1836778": {
+      "DOI": "10.1080/21691401.2020.1836778",
+      "title": [
+        "Expression of Concern"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1080/21691401.2019.1671428",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1088/1361-648x/ab8c8d": {
+      "DOI": "10.1088/1361-648x/ab8c8d",
+      "title": [
+        "Coarse-graining in micromagnetic simulations of dynamic hysteresis loops"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1088/1361-648x/ac47df",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1088/1361-648x/ac47df": {
+      "DOI": "10.1088/1361-648x/ac47df",
+      "title": [
+        "Corrigendum: Coarse-graining in micromagnetic simulations of dynamic hysteresis loops (2020\n                    <i>J. Phys.: Condens. Matter</i>\n                    <b>32</b>\n                    35LT01)"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1088/1361-648x/ab8c8d",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1088/2053-1591/abc21d": {
+      "DOI": "10.1088/2053-1591/abc21d",
+      "title": [
+        "RETRACTED: The application of hierarchy MoS<sub>2</sub> particles for NIR induced drug delivery towards liver cancer treatment"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1088/2053-1591/ad3c38",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1088/2053-1591/ad3c38",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1088/2053-1591/ad3c38": {
+      "DOI": "10.1088/2053-1591/ad3c38",
+      "title": [
+        "Retraction: The application of hierarchy MoS\n                    <sub>2</sub>\n                    particles for NIR induced drug delivery towards liver cancer treatment (2020 Mater. Res. Express\n               7 105014)"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1088/2053-1591/abc21d",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1088/2053-1591/abc21d",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1093/jcr/ucx061": {
+      "DOI": "10.1093/jcr/ucx061",
+      "title": [
+        "Retracted: Witnessing Moral Violations Increases Conformity in Consumption"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1093/jcr/ucaa048",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1093/jcr/ucz051",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1093/jcr/ucz051": {
+      "DOI": "10.1093/jcr/ucz051",
+      "title": [
+        "Expression of Concern"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1093/jcr/ucx061",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1109/icbbe.2011.5781196": {
+      "DOI": "10.1109/icbbe.2011.5781196",
+      "title": [
+        "Notice of Retraction: Methodology of Basin Integrated Wastewater Treatment System Planning Based on Water Quality Objective - A Case Study in Beijing Nanshahe River"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1109/icbbe.2011.5781196",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1109/icbbe.2011.5781196",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1109/icmss.2009.5302236": {
+      "DOI": "10.1109/icmss.2009.5302236",
+      "title": [
+        "Notice of Retraction: Issues in the Bullwhip Effect Agricultural Supply Chain in Heilongjiang"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1109/icmss.2009.5302236",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1109/icmss.2009.5302236",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1109/qpain69676.2026.11546425": {
+      "DOI": "10.1109/qpain69676.2026.11546425",
+      "title": [
+        "Retracted: NLP-Enhanced Resume Screening Improving Candidate Selection Accuracy"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1109/qpain69676.2026.11752280",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1109/qpain69676.2026.11752280": {
+      "DOI": "10.1109/qpain69676.2026.11752280",
+      "title": [
+        "Retraction Notice: NLP-Enhanced Resume Screening Improving Candidate Selection Accuracy"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1109/qpain69676.2026.11546425",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1111/cas.16155": {
+      "DOI": "10.1111/cas.16155",
+      "title": [
+        "Expression of Concern: Hydroxychavicol, a\n                    <i>Piper betle</i>\n                    leaf component, induces apoptosis of CML cells through mitochondrial reactive oxygen species‐dependent JNK and endothelial nitric oxide synthase activation and overrides imatinib resistance"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1111/cas.16357",
+          "type": "correction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1111/j.1349-7006.2011.02107.x",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1111/codi.70065": {
+      "DOI": "10.1111/codi.70065",
+      "title": [
+        "<scp>EXPRESSION OF CONCERN</scp>\n                    : Medium‐Term Results of Stapled Transanal Rectal Resection (\n                    <scp>STARR</scp>\n                    ) for Obstructed Defecation and Symptomatic Rectal‐Anal Intussusception"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1111/j.1463-1318.2010.02405.x",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1111/j.1349-7006.2011.02107.x": {
+      "DOI": "10.1111/j.1349-7006.2011.02107.x",
+      "title": [
+        "Expression of Concern: Hydroxychavicol, a <i>Piper betle</i> leaf component, induces apoptosis of CML cells through mitochondrial reactive oxygen species‐dependent JNK and endothelial nitric oxide synthase activation and overrides imatinib resistance"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1111/cas.16155",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1111/j.1463-1318.2010.02405.x": {
+      "DOI": "10.1111/j.1463-1318.2010.02405.x",
+      "title": [
+        "EXPRESSION OF CONCERN: Medium‐term results of stapled transanal rectal resection (STARR) for obstructed defecation and symptomatic rectal‐anal intussusception"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1111/codi.70065",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1121/1.1906523": {
+      "DOI": "10.1121/1.1906523",
+      "title": [
+        "A Low “\n                    <i>Q</i>\n                    ” Directional Magnetostrictive Electroacoustic Transducer"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1121/1.1906564",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1121/1.1906564": {
+      "DOI": "10.1121/1.1906564",
+      "title": [
+        "Erratum: A Low “Q” Directional Magnetostrictive Electroacoustic Transducer"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1121/1.1906523",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1128/iai.00602-10": {
+      "DOI": "10.1128/iai.00602-10",
+      "title": [
+        "QseC Mediates\n                    <i>Salmonella enterica</i>\n                    Serovar Typhimurium Virulence\n                    <i>In Vitro</i>\n                    and\n                    <i>In Vivo</i>"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1128/iai.01038-09",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1128/iai.01038-09": {
+      "DOI": "10.1128/iai.01038-09",
+      "title": [
+        "QseC Mediates\n                    <i>Salmonella enterica</i>\n                    Serovar Typhimurium Virulence\n                    <i>In Vitro</i>\n                    and\n                    <i>In Vivo</i>"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1128/iai.00602-10",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1142/s0218213018500276": {
+      "DOI": "10.1142/s0218213018500276",
+      "title": [
+        "Natural Language Processing Approach for UML Class Model Generation from Software Requirement Specifications via SBVR"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1142/s0218213018930016",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1142/s0218213018930016": {
+      "DOI": "10.1142/s0218213018930016",
+      "title": [
+        "Notice of Retraction: \"Natural Language Processing Approach for UML Class Model Generation from Software Requirement Specifications via SBVR\""
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1142/s0218213018500276",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2021/5549842": {
+      "DOI": "10.1155/2021/5549842",
+      "title": [
+        "Detection Method and System of the Human Body Characteristic Index Based on TCM"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1155/2023/9753452",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2023/9753452",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2022/4600751": {
+      "DOI": "10.1155/2022/4600751",
+      "title": [
+        "Application of Contrast-Enhanced Ultrasound Combined with Elastic Imaging Technology in Differential Diagnosis of Salivary Gland Tumors"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1155/2023/9862578",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2023/9862578",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2022/6390812": {
+      "DOI": "10.1155/2022/6390812",
+      "title": [
+        "LncXIST Facilitates Iron Overload and Iron Overload-Induced Islet Beta Cell Injury in Type 2 Diabetes through miR-130a-3p/ALK2 Axis"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1155/2023/9765821",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2023/9765821",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2022/8173768": {
+      "DOI": "10.1155/2022/8173768",
+      "title": [
+        "[Retracted] Political Will and the Impact Assessment of the New Crown Epidemic on Economic and Social Development and Countermeasures"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1155/2023/9850109",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2023/9850109",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2023/9753452": {
+      "DOI": "10.1155/2023/9753452",
+      "title": [
+        "Retracted: Detection Method and System of the Human Body Characteristic Index Based on TCM"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1155/2021/5549842",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2021/5549842",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2023/9765821": {
+      "DOI": "10.1155/2023/9765821",
+      "title": [
+        "Retracted: LncXIST Facilitates Iron Overload and Iron Overload‐Induced Islet Beta Cell Injury in Type 2 Diabetes through miR‐130a‐3p/ALK2 Axis"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1155/2022/6390812",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2022/6390812",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2023/9850109": {
+      "DOI": "10.1155/2023/9850109",
+      "title": [
+        "Retracted: Political Will and the Impact Assessment of the New Crown Epidemic on Economic and Social Development and Countermeasures"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1155/2022/8173768",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2022/8173768",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1155/2023/9862578": {
+      "DOI": "10.1155/2023/9862578",
+      "title": [
+        "Retracted: Application of Contrast‐Enhanced Ultrasound Combined with Elastic Imaging Technology in Differential Diagnosis of Salivary Gland Tumors"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1155/2022/4600751",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1155/2022/4600751",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1177/09612033211014271": {
+      "DOI": "10.1177/09612033211014271",
+      "title": [
+        "WITHDRAWN: Hematological involvement in pediatric systemic lupus erythematosus: A multi-center study"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1177/09612033211026424",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1177/09612033211026424",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1177/09612033211026424": {
+      "DOI": "10.1177/09612033211026424",
+      "title": [
+        "Withdrawal of “Hematological involvement in pediatric systemic lupus erythematosus: A multi-center study”"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1177/09612033211014271",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1177/09612033211014271",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.1177/1077801220975495": {
+      "DOI": "10.1177/1077801220975495",
+      "title": [
+        "Second-Order Sexual Harassment: Violence Against the Silence Breakers Who Support the Victims"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1177/10778012251369646",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1177/10778012251369646",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1177/10778012251369646": {
+      "DOI": "10.1177/10778012251369646",
+      "title": [
+        "EXPRESSION OF CONCERN to Second-Order Sexual Harassment: Violence Against the Silence Breakers Who Support the Victims"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1177/1077801220975495",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1177/1077801220975495",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1177/2167702619858424": {
+      "DOI": "10.1177/2167702619858424",
+      "title": [
+        "An Upper Limit to Youth Psychotherapy Benefit? A Meta-Analytic Copula Approach to Psychotherapy Outcomes"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1177/2167702620906144",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1177/2167702620906144": {
+      "DOI": "10.1177/2167702620906144",
+      "title": [
+        "Corrigendum: An Upper Limit to Youth Psychotherapy Benefit? A Meta-Analytic Copula Approach to Psychotherapy Outcomes"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1177/2167702619858424",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1186/1758-5996-6-88": {
+      "DOI": "10.1186/1758-5996-6-88",
+      "title": [
+        "Neuroprotective effect of resveratrol in diabetic cerebral ischemic-reperfused rats through regulation of inflammatory and apoptotic events"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1186/s13098-026-02318-6",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1186/s12889-025-25529-4": {
+      "DOI": "10.1186/s12889-025-25529-4",
+      "title": [
+        "Prevalence of cigarette and e-cigarette dual use and associated factors among people who smoke in China aged 20–69 years"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1186/s12889-026-27346-9",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1186/s12889-026-27346-9": {
+      "DOI": "10.1186/s12889-026-27346-9",
+      "title": [
+        "Correction: Prevalence of cigarette and e-cigarette dual use and associated factors among people who smoke in China aged 20–69 years"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1186/s12889-025-25529-4",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1186/s12979-020-00189-7": {
+      "DOI": "10.1186/s12979-020-00189-7",
+      "title": [
+        "Classical and lectin complement pathways and markers of inflammation for investigation of susceptibility to infections among healthy older adults"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1186/s12979-021-00243-y",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1186/s12979-021-00243-y": {
+      "DOI": "10.1186/s12979-021-00243-y",
+      "title": [
+        "Correction to: Classical and lectin complement pathways and markers of inflammation for investigation of susceptibility to infections among healthy older adults"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1186/s12979-020-00189-7",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1186/s13098-026-02318-6": {
+      "DOI": "10.1186/s13098-026-02318-6",
+      "title": [
+        "Editorial Expression of Concern: Neuroprotective effect of resveratrol in diabetic cerebral ischemic-reperfused rats through regulation of inflammatory and apoptotic events"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1186/1758-5996-6-88",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1245/s10434-024-16545-6": {
+      "DOI": "10.1245/s10434-024-16545-6",
+      "title": [
+        "D2 Lymphadenectomy for Gastric Cancer: Advancements and Technical Considerations"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1245/s10434-025-17552-x",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1245/s10434-025-17552-x": {
+      "DOI": "10.1245/s10434-025-17552-x",
+      "title": [
+        "Correction: D2 Lymphadenectomy for Gastric Cancer: Advancements and Technical Considerations"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1245/s10434-024-16545-6",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0159705": {
+      "DOI": "10.1371/journal.pone.0159705",
+      "title": [
+        "Enterococcus durans TN-3 Induces Regulatory T Cells and Suppresses the Development of Dextran Sulfate Sodium (DSS)-Induced Experimental Colitis"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1371/journal.pone.0279800",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1371/journal.pone.0279800",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0237708": {
+      "DOI": "10.1371/journal.pone.0237708",
+      "title": [
+        "High-fat diet from parental generation exaggerates body and adipose tissue weights in pregnant offspring"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1371/journal.pone.0249968",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0249968": {
+      "DOI": "10.1371/journal.pone.0249968",
+      "title": [
+        "Correction: High-fat diet from parental generation exaggerates body and adipose tissue weights in pregnant offspring"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1371/journal.pone.0237708",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0279800": {
+      "DOI": "10.1371/journal.pone.0279800",
+      "title": [
+        "Expression of Concern: Enterococcus durans TN-3 Induces Regulatory T Cells and Suppresses the Development of Dextran Sulfate Sodium (DSS)-Induced Experimental Colitis"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1371/journal.pone.0159705",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.1371/journal.pone.0159705",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0298220": {
+      "DOI": "10.1371/journal.pone.0298220",
+      "title": [
+        "A comparative analysis of blended learning and traditional instruction: Effects on academic motivation and learning outcomes"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1371/journal.pone.0302484",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1371/journal.pone.0302484",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0302484": {
+      "DOI": "10.1371/journal.pone.0302484",
+      "title": [
+        "Retraction: A comparative analysis of blended learning and traditional instruction: Effects on academic motivation and learning outcomes"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1371/journal.pone.0298220",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1371/journal.pone.0298220",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0317277": {
+      "DOI": "10.1371/journal.pone.0317277",
+      "title": [
+        "RETRACTED: The artificial intelligence-based agricultural field irrigation warning system using GA-BP neural network under smart agriculture"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.1371/journal.pone.0343197",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1371/journal.pone.0343197",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.1371/journal.pone.0343197": {
+      "DOI": "10.1371/journal.pone.0343197",
+      "title": [
+        "Retraction: The artificial intelligence-based agricultural field irrigation warning system using GA-BP neural network under smart agriculture"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.1371/journal.pone.0317277",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.1371/journal.pone.0317277",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.2147/ott.s217745": {
+      "DOI": "10.2147/ott.s217745",
+      "title": [
+        "&lt;p&gt;MicroRNA-423 Drug Resistance and Proliferation of Breast Cancer Cells by Targeting ZFP36&lt;/p&gt;"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.2147/ott.s369946",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.2147/ott.s369946": {
+      "DOI": "10.2147/ott.s369946",
+      "title": [
+        "MicroRNA-423 Drug Resistance and Proliferation of Breast Cancer Cells by Targeting ZFP36 [Retraction]"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.2147/ott.s217745",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.2174/1874120701509010322": {
+      "DOI": "10.2174/1874120701509010322",
+      "title": [
+        "The Research on the Impact of Maca Polypeptide on Sport Fatigue"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.2174/1874120701610010112",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.2174/1874120701610010112": {
+      "DOI": "10.2174/1874120701610010112",
+      "title": [
+        "Retraction Notice: The Research on the Impact of Maca Polypeptide on Sport Fatigue"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.2174/1874120701509010322",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.2514/6.2019-2957": {
+      "DOI": "10.2514/6.2019-2957",
+      "title": [
+        "A New Approach to Determine the Most Efficient Supersonic Mach Number"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.2514/6.2019-2957.c1",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2019-2957.c1": {
+      "DOI": "10.2514/6.2019-2957.c1",
+      "title": [
+        "Withdrawal: A New Approach to Determine the Most Efficient Supersonic Mach Number"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.2514/6.2019-2957",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2020-1919": {
+      "DOI": "10.2514/6.2020-1919",
+      "title": [
+        "Kinematic and Dynamic Spacecraft Maneuver Simulators for Verification and Validation of Space Robotic Systems"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.2514/6.2020-1919.c1",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2020-1919.c1": {
+      "DOI": "10.2514/6.2020-1919.c1",
+      "title": [
+        "Withdrawal: Kinematic and Dynamic Spacecraft Maneuver Simulators for Verification and Validation of Space Robotic Systems"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.2514/6.2020-1919",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2020-2619": {
+      "DOI": "10.2514/6.2020-2619",
+      "title": [
+        "Withdrawn: Feasibility Assessment of Electric Tow Plane Concepts"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.2514/6.2020-2619.c1",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2020-2619.c1": {
+      "DOI": "10.2514/6.2020-2619.c1",
+      "title": [
+        "Withdrawal: Feasibility Assessment of Electric Tow Plane Concepts"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.2514/6.2020-2619",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2021-2567": {
+      "DOI": "10.2514/6.2021-2567",
+      "title": [
+        "Withdrawn: Numerical Study of the Boundary Layer Behavior on Morphing Trailing Edge Wing using intermittency Transition model"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.2514/6.2021-2567.c1",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.2514/6.2021-2567.c1": {
+      "DOI": "10.2514/6.2021-2567.c1",
+      "title": [
+        "Withdrawal: Numerical Study of the Boundary Layer Behavior on Morphing Trailing Edge Wing using intermittency Transition model"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.2514/6.2021-2567",
+          "type": "withdrawal"
+        }
+      ]
+    },
+    "10.3389/fphar.2015.00313": {
+      "DOI": "10.3389/fphar.2015.00313",
+      "title": [
+        "RETRACTED: Mechanism of Action of the Novel Nickel(II) Complex in Simultaneous Reactivation of the Apoptotic Signaling Networks Against Human Colon Cancer Cells"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.3389/fphar.2016.00190",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.3389/fphar.2016.00199",
+          "type": "retraction"
+        },
+        {
+          "DOI": "10.3389/fphar.2016.00190",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.3389/fphar.2016.00190": {
+      "DOI": "10.3389/fphar.2016.00190",
+      "title": [
+        "Expression of Concern: Mechanism of Action of the Novel Nickel(II) Complex in Simultaneous Reactivation of the Apoptotic Signaling Networks Against Human Colon Cancer Cells"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.3389/fphar.2015.00313",
+          "type": "expression_of_concern"
+        },
+        {
+          "DOI": "10.3389/fphar.2015.00313",
+          "type": "expression_of_concern"
+        }
+      ]
+    },
+    "10.36959/998/784": {
+      "DOI": "10.36959/998/784",
+      "title": [
+        "Congenital Anomalies of the Kidney and the Urinary Tract in Newborns from Lviv Region (West Ukraine) For 2006-2017"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.36959/998/784",
+          "type": "correction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.36959/998/784",
+          "type": "correction"
+        }
+      ]
+    },
+    "10.3934/dcdss.2019064": {
+      "DOI": "10.3934/dcdss.2019064",
+      "title": [
+        "Retraction: Jinling Wei, Jinming Zhang, Meishuang Dong, Fan Zhang, Yunmo Chen, Sha Jin and Zhike Han, Applications of mathematics to maritime search"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.3934/dcdss.2019064",
+          "type": "retraction"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.3934/dcdss.2019064",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.5194/bg-8-2427-2011": {
+      "DOI": "10.5194/bg-8-2427-2011",
+      "title": [
+        "Effects of water discharge and sediment load on evolution of modern Yellow River Delta, China, over the period from 1976 to 2009"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.5194/bg-8-2867-2011",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.5194/bg-8-2867-2011": {
+      "DOI": "10.5194/bg-8-2867-2011",
+      "title": [
+        "Editorial Note &amp;quot;Effects of water discharge and sediment load on evolution of modern Yellow River Delta, China, over the period from 1976 to 2009&amp;quot; published in Biogeosciences, 8, 2427–2435, 2011"
+      ],
+      "update-to": [
+        {
+          "DOI": "10.5194/bg-8-2427-2011",
+          "type": "retraction"
+        }
+      ]
+    },
+    "10.6028/nist.ir.8441.ipd": {
+      "DOI": "10.6028/nist.ir.8441.ipd",
+      "title": [
+        "Cybersecurity Framework Profile for Hybrid Satellite Networks\n\t\t\t\t\t\t(HSN)"
+      ],
+      "updated-by": [
+        {
+          "DOI": "10.6028/nist.ir.8441.ipd",
+          "type": "withdrawal"
+        }
+      ],
+      "update-to": [
+        {
+          "DOI": "10.6028/nist.ir.8441.ipd",
+          "type": "withdrawal"
+        }
+      ]
+    }
+  }
+}

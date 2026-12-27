@@ -213,3 +213,58 @@ it.each([true,false])("W150 B1 depth/funding correction then first-pass advice, 
     vi.unstubAllGlobals(); vi.unstubAllEnvs();
   }
 });
+
+
+// W179: actual full final check uses both MCP model views without changing the status,
+// next steps or published list. At this base Action has no finalize_research operation;
+// the controlled report is a distinct route and its published contract must not change.
+it("returns publication notice guidance through the full SDK final check, without a new gate or Action route", async()=>{
+  const {resetAtlasSourceCheckCacheForTests}=await import("../apps/research-mcp/src/findings/source-checks.js");
+  const {createResearchActionRoutes}=await import("../apps/research-mcp/src/actions/research-routes.js");
+  const input=withSourceReading(withCommunitySkip(base()),{check:{secret:SECRET}});
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET",SECRET);
+  vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY","false");
+  vi.stubEnv("CROSSREF_MAILTO","");
+  resetAtlasSourceCheckCacheForTests();
+  const server=createAskRigorServer();
+  const client=new Client({name:"w179-final-notice-test",version:"1"});
+  const [a,b]=InMemoryTransport.createLinkedPair();
+  await server.connect(b);await client.connect(a);
+  try {
+    const normal=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(normal.isError).not.toBe(true);
+    const listBefore=await client.listTools();
+    const note="10.1000/correction-depth";
+    vi.stubEnv("CROSSREF_MAILTO","notice-fixture@example.test");
+    const calls:string[][]=[];
+    vi.stubGlobal("fetch",vi.fn(async(url:URL)=>{
+      const parsed=new URL(url);expect(parsed.hostname).toBe("api.crossref.org");
+      const filter=parsed.searchParams.get("filter")!;
+      const ids=filter.split(",").map(part=>part.slice(4));calls.push(ids);
+      const paper={DOI,title:["Synthetic reading-depth declaration"],"updated-by":[{DOI:note,type:"correction",updated:{"date-parts":[[2026,12,1]]}}]};
+      const correction={DOI:note,title:["Correction to: Synthetic reading-depth declaration"],"update-to":[{DOI,type:"correction",updated:{"date-parts":[[2026,12,1]]}}]};
+      return new Response(JSON.stringify({status:"ok","message-type":"work-list",message:{items:[paper,correction].filter(r=>ids.includes(r.DOI))}}));
+    }));
+    const checked=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(checked.isError).not.toBe(true);
+    expect(checked.structuredContent?.publication_notice_guidance).toContain(note);
+    expect(checked.structuredContent?.publication_notice_guidance).toContain("not confirmed");
+    expect(JSON.stringify(checked.content)).toContain(note);
+    expect(checked.structuredContent?.status).toEqual(normal.structuredContent?.status);
+    expect(checked.structuredContent?.next_steps).toEqual(normal.structuredContent?.next_steps);
+    expect(await client.listTools()).toEqual(listBefore);
+    expect(calls).toEqual([[DOI]]);
+    expect(createResearchActionRoutes().some(r=>r.operationId==="finalize_research")).toBe(false);
+    // On a subsequent ordinary check the newly named notice takes the one batch slot.
+    const again=await client.callTool({name:"finalize_research",arguments:{...input}});
+    expect(again.isError).not.toBe(true);
+    expect(again.structuredContent?.publication_notice_guidance).toContain(note);
+    expect(again.structuredContent?.publication_notice_guidance).toContain("This answer relies on a paper with a publication notice:");
+    expect(again.structuredContent?.publication_notice_guidance).not.toContain("not confirmed");
+    expect(again.structuredContent?.status).toEqual(normal.structuredContent?.status);
+    expect(calls).toEqual([[DOI],[note]]);
+    console.log("W179 actual full check publication advisory, old/new status",normal.structuredContent?.status,checked.structuredContent?.status);
+  } finally {
+    await client.close();await server.close();vi.unstubAllEnvs();vi.unstubAllGlobals();resetAtlasSourceCheckCacheForTests();
+  }
+});

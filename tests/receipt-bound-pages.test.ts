@@ -80,6 +80,14 @@ describe("receipt-bound pages through the MCP endpoint", () => {
   beforeEach(async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
     vi.stubEnv("CROSSREF_MAILTO", crossrefConfig.mailto);
+    // W179 opens the exact public DOI in parallel. This suite supplies its own paper body
+    // and must also supply the no-notice Crossref record; individual metadata tests replace it.
+    vi.stubGlobal("fetch", vi.fn(async (input: URL | string) => {
+      const url = new URL(input);
+      expect(url.hostname).toBe("api.crossref.org");
+      expect(decodeURIComponent(url.pathname)).toBe("/works/" + DOI);
+      return new Response(JSON.stringify({status:"ok","message-type":"work",message:work}));
+    }));
     acquire.mockReset();
     server = createAskRigorServer();
     client = new Client({ name: "receipt-bound-pages-test", version: "1" });
