@@ -2952,6 +2952,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "used",
   "useful",
   "user",
+  "user_file",
   "user_supplied",
   "user_supplied_diagnosis",
   "v1",

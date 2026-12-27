@@ -1,3 +1,4 @@
+import { USER_FILE_INPUT_GUIDANCE, USER_FILE_EXAMPLES, USER_FILE_ACQUISITION_GUIDANCE, userFileReadingWords } from "./user-file-reading.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
@@ -2036,7 +2037,8 @@ function defineResearchOperations(
       outputSchema: doiResolutionEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ doi_or_citation, user_file }, extra) => {
+    async (input, extra) => {
+      const { doi_or_citation, user_file } = input as typeof input & { user_file?: true };
       try {
         let result = await resolveDoi(doi_or_citation, crossrefConfig());
         // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
@@ -2065,7 +2067,11 @@ function defineResearchOperations(
           options.mcpSurface !== "/mcp/gemini")}`;
         return withResearchReceipt(crossrefToolResult(
           `Crossref DOI resolution finished with access status ${result.access_status}.${reading}` +
-            angleBracketDoiNote(result.data, doiSurface(extra)),
+            angleBracketDoiNote(result.data, doiSurface(extra)) +
+            (user_file !== true || options.mcpSurface === "/mcp/gemini" ? "" :
+              publicFileTitle !== undefined && receipt !== undefined
+                ? " " + guidancePart(USER_FILE_INPUT_GUIDANCE + " " + USER_FILE_EXAMPLES)
+                : " " + guidancePart("A registered published-paper title was not confirmed. Keep the file reading in the chat only; do not claim a user_file reading in the final check.")),
           result
         ), receipt);
       } catch (_error) {
@@ -4185,6 +4191,10 @@ function defineResearchOperations(
         result.own_reading === undefined && !checkedInput.plain_answer_comparison?.some((entry) => (entry.sources?.length ?? 0) > 0) &&
         (checkedInput.funding_recommendations?.length ?? 0) === 0 &&
         (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
+      const ordinaryReadingNotes = result.user_file_readings === undefined ? result.source_reading :
+        result.source_reading?.filter(reading => !result.user_file_readings!.some(file => file.source === reading.source) ||
+          reading.reading === "full_text_read" || reading.reading === "full_text_audited" ||
+          reading.reading === "search_copy_read" || reading.reading === "search_copy_audited");
       const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
@@ -4228,7 +4238,10 @@ function defineResearchOperations(
           // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
           onceBracketForm(
             // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
-            (result.source_reading === undefined ? "" : `\n${sourceReadingGuidance(result.source_reading)}`) +
+            (ordinaryReadingNotes === undefined || (result.user_file_readings !== undefined && ordinaryReadingNotes.length === 0) ? "" : `\n${sourceReadingGuidance(ordinaryReadingNotes)}`) +
+            (result.user_file_readings === undefined ? "" :
+              `\n${guidancePart("For each user_file reading, keep the answer's own reading note from the draft; the panel shows the separately recorded public depth. Do not call the file audited or replace its note with record-only words. A separate public reading can be reported in addition. ")}` +
+              result.user_file_readings.map(file => file.name + ": " + userFileReadingWords(file)).join(" ")) +
             // The owner, 6 Nov 2026: the studies the answer links that aren't key sources, then why no reading is a limit
             // the answer may leave out, then how much AskRigor read in all.
             (result.linked_reading === undefined ? "" :
@@ -5931,7 +5944,15 @@ function registerOpenFullTextMcpTools(
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
       if (visualEvidence) runtime = { ...runtime, visualEvidence: true };
-      const opened = await invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
+      const { user_file, ...publicInput } = input as typeof input & { user_file?: true };
+      let opened = await invokeOpenFullTextMcp("acquire_open_full_text", publicInput, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
+      if (user_file === true && options.mcpSurface !== "/mcp/gemini" && !opened.isError) {
+        const guide = USER_FILE_ACQUISITION_GUIDANCE + USER_FILE_EXAMPLES;
+        const existing = opened.structuredContent?.full_text_guidance;
+        opened = { ...opened, content: [...opened.content, guidanceText(guide)],
+          ...(opened.structuredContent === undefined ? {} : { structuredContent: { ...opened.structuredContent,
+            full_text_guidance: (typeof existing === "string" ? existing + " " : "") + guide } }) };
+      }
       const source = opened.structuredContent?.source as {doi?: unknown; pmid?: unknown} | undefined;
       const actualDoi = normalizeDoiIdentifier(source?.doi);
       if (opened.structuredContent?.status === "full_text_available") {
@@ -6699,7 +6720,8 @@ function collectResearchOperations(
           ? optionalSignInSecurityMetadata()
           : researchUseSecurityMetadata();
       const evolving = withLaterInputs(name, config.inputSchema, execute,
-        name === "resolve_doi" && options.mcpSurface === "/mcp/gemini" ? {} : undefined,
+        options.mcpSurface === "/mcp/gemini" && (name === "resolve_doi" || name === "acquire_open_full_text")
+          ? Object.fromEntries(Object.entries(laterInputShape(name)).filter(([key]) => key !== "user_file")) : undefined,
         // Both validate their own input and word its problems in a result ChatGPT shows (RuntimeInputOptions.handler).
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :

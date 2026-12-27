@@ -3796,7 +3796,13 @@ export function finalizeResearch(
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
     } else if (!userFile && !needsCurrentAudit && ((source.read_depth === "full_text_audited" && !audited) ||
                (source.read_depth === "full_text_read" && !read))) {
-      const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      let step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      if (!read && isDoi(id) && (sourceReceipts.some(({ kind, claims }) =>
+          kind === "doi_resolution" && typeof claims.published_title === "string") ||
+        (suppliedRegistration?.claims.source_before === "supplied" &&
+          suppliedRegistration.claims.source_first_id === sourceFirstIdDigest(source.id)))) {
+        step = joinRules(step, " If the person gave you the file in this chat, use the published-paper file declaration: resolve its public DOI with later_inputs.user_file: true, try its public copy once, and pass both receipts. Use lead_only, the actual depth and later_inputs.source_reading with reading user_file and the answer's own reading note. Never send the file.");
+      }
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
         outsideDepthChecks.set(index, joinRules(
