@@ -443,7 +443,7 @@ describe("publishing at the save", () => {
       expect(JSON.stringify(rows.map(row => row.published))).not.toContain(omitted);
     }
     const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
-    for (const [number, expected] of [["P-1001", "Only studies from interested parties"], ["P-1002", "Who paid wasn't checked"]]) {
+    for (const [number, expected] of [["P-1001", "All cited studies declared to be from interested parties"], ["P-1002", "Who paid wasn't checked"]]) {
       const finding = (await loadAtlasFinding(source, number!))!;
       const html = renderAtlasFinding(finding);
       expect(html).toContain(expected!.replaceAll("'", "&#39;"));

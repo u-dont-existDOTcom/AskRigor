@@ -4705,7 +4705,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.next_steps).toEqual(baseline.next_steps);
     expect(checked.round).toEqual(baseline.round);
     expect(checked.limits).toContain(noIndependent + " The AI counted all the cited studies as by parties who gain from the result. " +
-      "The search found no study shown to be independent.");
+      "The AI reports finding no study shown to be independent.");
     expect(checked.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
     expect(new Set(looked)).toEqual(new Set(["invented-paper-text"]));
     expect(checked.notes?.join(" ")).not.toContain("funding quote");
@@ -4736,18 +4736,18 @@ describe("funding declarations at the final check", () => {
     expect(checked.limits.join(" ")).toContain(tieKinds);
     expect(checked.limits.join(" ")).toContain("The AI named a party that gains from the result behind at least one cited study.");
     expect(checked.limits.join(" ")).toContain(noIndependent);
-    expect(checked.limits.join(" ")).toContain("The search found no study shown to be independent.");
+    expect(checked.limits.join(" ")).toContain("The AI reports finding no study shown to be independent.");
     expect(checked.limits).toContain("No count of trials run by interested parties was reported for the invented option.");
     expect(checked.limits.join(" ")).not.toMatch(/authors those parties pay|cannot confirm|did not confirm/u);
   });
 
   it.each([
-    [["lesser_tie"], "found", "The search found a study reported as independent, but none of the cited studies was declared independent.", false],
-    [["funder_stake_unclear"], "not_searched", "No search for an independent study was done.", false],
-    [["interested_party", "funder_stake_unclear"], "none_found", "The search found no study shown to be independent.", true],
-    [["interested_party", "paper_doesnt_say"], "found", "The search found a study reported as independent, but none of the cited studies was declared independent.", true],
-    [["interested_party", "not_checked"], "not_searched", "No search for an independent study was done.", true],
-    [["paper_doesnt_say", "not_checked"], "none_found", "The search found no study shown to be independent.", false],
+    [["lesser_tie"], "found", "The AI reports finding a study it judged independent, but none of the cited studies was declared independent.", false],
+    [["funder_stake_unclear"], "not_searched", "The AI reports that it did not search for an independent study.", false],
+    [["interested_party", "funder_stake_unclear"], "none_found", "The AI reports finding no study shown to be independent.", true],
+    [["interested_party", "paper_doesnt_say"], "found", "The AI reports finding a study it judged independent, but none of the cited studies was declared independent.", true],
+    [["interested_party", "not_checked"], "not_searched", "The AI reports that it did not search for an independent study.", true],
+    [["paper_doesnt_say", "not_checked"], "none_found", "The AI reports finding no study shown to be independent.", false],
   ] as const)("reports the cited support and declared search for %j with %s", (statuses, search, wording, hasLead) => {
     const checked = fundingPanel([...statuses], { independent_search: search });
     expect(checked.next_steps).toEqual([]);
@@ -4768,7 +4768,7 @@ describe("funding declarations at the final check", () => {
     }
     const fundingIndex = checked.limits.indexOf("No count of trials run by interested parties was reported for the invented option.");
     expect(fundingIndex).toBeGreaterThanOrEqual(0);
-    expect(judge.limits[fundingIndex]).toBe("A study funding limit shown in the panel.");
+    expect(judge.limits[fundingIndex]).toBe("A study funding limit.");
     expect(JSON.stringify(judge)).not.toContain(quote);
   });
 
@@ -4828,7 +4828,7 @@ describe("funding declarations at the final check", () => {
     const checked = fundingPanel(["interested_party"], { independent_search: "found" });
     const report = checked.limits.find((limit) => limit.includes(noIndependent));
     expect(report).toContain("The AI counted all the cited studies as by parties who gain from the result.");
-    expect(report).toContain("The search found a study reported as independent, but none of the cited studies was declared independent.");
+    expect(report).toContain("The AI reports finding a study it judged independent, but none of the cited studies was declared independent.");
     expect(report).not.toContain("Only studies by parties");
   });
 
@@ -4840,7 +4840,7 @@ describe("funding declarations at the final check", () => {
       later_inputs: { funding_recommendations: [{ ...conclusion, sources: [source, second], independent_search: "found" }] },
     }, options);
     expect(checked.status).toBe("ready_with_limits");
-    expect(checked.limits.join(" ")).toContain("The search found a study reported as independent, but none of the cited studies was declared independent.");
+    expect(checked.limits.join(" ")).toContain("The AI reports finding a study it judged independent, but none of the cited studies was declared independent.");
     expect(checked.limits.join(" ")).not.toContain("not among those cited");
   });
 
@@ -4929,15 +4929,15 @@ describe("funding declarations at the final check", () => {
     }, options);
     expect(result.status).toBe("ready_with_limits");
     expect(result.next_steps).toEqual([]);
-    expect(result.limits.filter((limit) => limit.startsWith("The funder of "))).toEqual([
-      `The funder of ${unclear} is stated, but whether that funder had a stake in the result couldn't be established.`]);
+    expect(result.limits.filter((limit) => limit.startsWith("The AI reports a named funder for "))).toEqual([
+      `The AI reports a named funder for ${unclear}, but couldn't establish whether that funder had a stake in the result.`]);
     const abstract = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
       key_sources: [{ id: source, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }], later_inputs: {
         key_sources: [{ id: source, status: "lead_only", read_depth: "abstract_only", funding: "funder_stake_unclear" }],
         funding_recommendations: [conclusion],
       } }, options);
     expect(abstract.next_steps.join(" ")).not.toContain("funder_stake_unclear requires");
-    expect(abstract.limits.some((limit) => limit.startsWith("The funder of ") && limit.includes(source))).toBe(true);
+    expect(abstract.limits.some((limit) => limit.startsWith("The AI reports a named funder for ") && limit.includes(source))).toBe(true);
     expect(abstract.limits.join(" ")).not.toContain("The AI counted all the cited studies as by parties who gain");
   });
 
@@ -4957,7 +4957,7 @@ describe("funding declarations at the final check", () => {
     }, { ...options, fundingText: () => ({ kind: "full_text", blocks: [{ text: "Le fabricant a financé l’étude." }] }) });
     expect(result.notes?.join(" ")).toContain("wasn't found word for word in stored source text");
     expect(result.limits).toContain("No study cited for option A was shown to be independent. " +
-      "The AI counted all the cited studies as by parties who gain from the result. The search found no study shown to be independent.");
+      "The AI counted all the cited studies as by parties who gain from the result. The AI reports finding no study shown to be independent.");
     expect(result.limits.join(" ")).not.toContain("option B");
     expect(JSON.stringify(result)).not.toContain(funding_quote);
   });
@@ -4977,7 +4977,7 @@ describe("funding declarations at the final check", () => {
     const counted = finish(registryReceipt(search_query));
     expect(counted.next_steps).toEqual([]);
     expect(counted.limits).toContain(noIndependent + " The AI counted all the cited studies as by parties who gain from the result. " +
-      "No search for an independent study was done.");
+      "The AI reports that it did not search for an independent study.");
     expect(counted.limits).toContain("The reported trial count for Example Party in ClinicalTrials.gov is " +
       "7 found, 3 with posted results or a paper, 2 ended over two years ago with neither, 2 set aside, and 0 in none of those three groups.");
     expect(counted.limits.join(" ")).not.toContain(search_query);

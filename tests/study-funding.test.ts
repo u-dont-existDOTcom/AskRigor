@@ -36,7 +36,7 @@ it("keeps unreadable direction and trial count as panel-only limits, not AI note
   expect(result.notes).toEqual([]);
   expect(result.limits).toEqual([
     "The direction of the result for synthetic recommendation could not be read from the declaration.",
-    "No study cited for synthetic recommendation was shown to be independent. The AI counted all the cited studies as by parties who gain from the result. The search found no study shown to be independent.",
+    "No study cited for synthetic recommendation was shown to be independent. The AI counted all the cited studies as by parties who gain from the result. The AI reports finding no study shown to be independent.",
     "The trial count supplied for synthetic recommendation could not be verified.",
   ]);
   expect(result.limits.every(isFundingLimit)).toBe(true);

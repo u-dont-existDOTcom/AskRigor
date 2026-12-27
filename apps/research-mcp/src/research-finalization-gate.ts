@@ -6301,7 +6301,7 @@ export function finalizeResearch(
       // review of 21 Nov 2026): the judge reads the answer, which says it, and a fixed line in the limit's place, so the
       // list keeps the numbering the check reads its verdicts by (Codex's recheck).
       limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE
-        : isFundingLimit(limit) ? "A study funding limit shown in the panel." : limit)
+        : isFundingLimit(limit) ? "A study funding limit." : limit)
     });
   }
   // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.

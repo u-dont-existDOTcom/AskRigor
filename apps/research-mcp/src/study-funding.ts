@@ -72,12 +72,12 @@ type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string)
 const FUNDING_NOT_CHECKED = "Who paid wasn't checked for ";
 const FUNDING_NOT_CHECKED_RECOMMENDATION = "Who paid was not checked for at least one study cited for ";
 const FUNDING_NOT_REPORTED = "The AI found no statement of who paid in ";
-const FUNDER_STAKE_UNCLEAR = "The funder of ";
+const FUNDER_STAKE_UNCLEAR = "The AI reports a named funder for ";
 const NO_INDEPENDENT_STUDY = "No study cited for ";
 const SEARCH_OUTCOME = {
-  found: "The search found a study reported as independent, but none of the cited studies was declared independent.",
-  none_found: "The search found no study shown to be independent.",
-  not_searched: "No search for an independent study was done.",
+  found: "The AI reports finding a study it judged independent, but none of the cited studies was declared independent.",
+  none_found: "The AI reports finding no study shown to be independent.",
+  not_searched: "The AI reports that it did not search for an independent study.",
 };
 const TRIALS_NOT_COUNTED = "No count of trials run by interested parties was reported for ";
 const TRIALS_COUNTED = "The reported trial count for ";
@@ -135,8 +135,7 @@ export function checkStudyFunding({
     if (status === "not_checked") limits.push(`${FUNDING_NOT_CHECKED}${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`${FUNDING_NOT_REPORTED}${source.name}.`);
     if (status === "funder_stake_unclear") {
-      limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +
-        "couldn't be established.");
+      limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name}, but couldn't establish whether that funder had a stake in the result.`);
     }
     if (quote !== undefined) {
       // Only stored texts named by this paper's verified receipts. No fetching, interpreting or logging the quote.
