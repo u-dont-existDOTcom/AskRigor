@@ -278,7 +278,7 @@ describe("AskRigor public site", () => {
     for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
       const page = await pageHtml(file);
       expect(page.split(exact)).toHaveLength(2);
-      expect(page).toContain("AskRigor asks your AI to send in its draft before it answers. If your AI sends the draft, AskRigor checks its sources and sums, looks for papers that have been officially withdrawn (retracted), and lists what it couldn't check.");
+      expect(page).toContain("AskRigor asks your AI to send in its draft before it answers. If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.");
     }
     const compare = await pageHtml("site/compare/index.html");
     const card = compare.match(/<a class="compare-card"[\s\S]*?<\/a>/u)?.[0] ?? "";
@@ -304,7 +304,7 @@ describe("AskRigor public site", () => {
     for (const figure of [
       "so we test it and publish what we find:",
       "AskRigor asks your AI to send in its draft before it answers.",
-      "If your AI sends the draft, AskRigor checks its sources and sums, looks for papers that have been officially withdrawn (retracted), and lists what it couldn't check.",
+      "If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.",
       "16 study reports and papers with 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",
@@ -319,7 +319,7 @@ describe("AskRigor public site", () => {
     expect(trust).toContain('href="/how-to-research"');
 
     const page = await pageHtml("site/how-well-it-works/index.html");
-    expect(page).toContain("It checks reported sources and how they were read, declared calculations and harm searches, whether papers have been officially withdrawn (retracted), and other required details.");
+    expect(page).toContain("It checks reported sources and how they were read, declared calculations and harm searches, whether a statement your AI took back has come back, and other required details.");
     expect(page).toContain("AskRigor doesn't read, such as extra files published with a study and images of its figures.");
     const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
     expect(october).toContain("Each invented report with an error was short and carried one clear error.");
