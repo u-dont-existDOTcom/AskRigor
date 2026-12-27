@@ -12,21 +12,30 @@ const MAX_BYTES = 96 * 1024 * 1024;
 const MAX_SNAPSHOT_BYTES = 72 * 1024 * 1024; // source itself has a 64 MiB hard output ceiling
 const MAX_ENTRIES = 32;
 const PREFIX = "ycp1.";
-type Binding = { scope: YoutubeMcpAuditScope; video: string; replies: boolean; secret: string };
+type Binding = { scope: YoutubeMcpAuditScope; video: string; replies: boolean; secret: string; geminiRun?: boolean };
 export type RawCommentPage = { envelope: Envelope; sentence: string; receipt?: string };
 type Entry = { pages: Buffer[]; bytes: number; bucket: string; expires: number };
 export type RawCommentRender = (page: RawCommentPage) => CallToolResult;
 const bucket = (scope: YoutubeMcpAuditScope) => "accountKey" in scope ? "account:" + scope.accountKey : "address:" + scope.addressBucket;
 const mac = (binding: Binding, body: string) => createHmac("sha256", binding.secret)
-  .update(JSON.stringify([bucket(binding.scope), binding.video, binding.replies, body])).digest("base64url");
+  .update(JSON.stringify([bucket(binding.scope), binding.video, binding.replies, binding.geminiRun === true, body])).digest("base64url");
 
 export function isRawCommentCursor(cursor: string): boolean { return cursor.startsWith(PREFIX); }
 
-// The signed start marker survives a process restart. The provider token normally fits easily;
-// the prior page also repeats its exact start cursor, including the pathological near-4096-byte token.
+// The signed start marker survives a process restart. Pack long ASCII provider tokens into
+// safe Unicode code units if base64 would exceed the existing frozen 4096-character input limit.
+// A pathological maximum-length non-ASCII opaque token may still need its exact earlier printed cursor.
 function cursorFor(binding: Binding, id: string, index: number, start: string | undefined): string {
   let encoded = start === undefined ? "-" : Buffer.from(start, "utf8").toString("base64url");
   let body = id + "." + index + "." + encoded;
+  if (start !== undefined && PREFIX.length + body.length + 44 > 4096 && /^[\x00-\x7f]+$/u.test(start)) {
+    // Two seven-bit ASCII code units per safe, non-control Unicode code unit; preserve odd length.
+    encoded = start.length % 2 === 0 ? "!" : "?";
+    for (let i = 0; i < start.length; i += 2) {
+      encoded += String.fromCharCode(0x3400 + (start.charCodeAt(i) << 7) + (i + 1 < start.length ? start.charCodeAt(i + 1) : 0));
+    }
+    body = id + "." + index + "." + encoded;
+  }
   if (PREFIX.length + body.length + 44 > 4096) {
     encoded = "~";
     body = id + "." + index + "." + encoded;
@@ -35,13 +44,22 @@ function cursorFor(binding: Binding, id: string, index: number, start: string | 
 }
 
 function decode(binding: Binding, cursor: string): { id: string; index: number; start: string } | undefined {
-  const m = /^ycp1\.([A-Za-z0-9_-]{32})\.(0|[1-9][0-9]{0,6})\.([-~]|[A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/u.exec(cursor);
+  const m = /^ycp1\.([A-Za-z0-9_-]{32})\.(0|[1-9][0-9]{0,6})\.([-~]|[A-Za-z0-9_-]+|[!?][\u3400-\u73ff]+)\.([A-Za-z0-9_-]{43})$/u.exec(cursor);
   if (!m) return undefined;
   const [, id, index, encoded, signature] = m as unknown as [string, string, string, string, string];
   const expected = mac(binding, id + "." + index + "." + encoded);
   if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return undefined;
-  const start = encoded === "-" ? "the beginning (omit cursor)" : encoded === "~"
-    ? "the exact start cursor printed as pagination.cursor on your earlier page" : Buffer.from(encoded, "base64url").toString("utf8");
+  let start: string;
+  if (encoded === "-") start = "the beginning (omit cursor)";
+  else if (encoded === "~") start = "the exact Snapshot began at cursor printed on your earlier page";
+  else if (encoded.startsWith("!") || encoded.startsWith("?")) {
+    start = "";
+    for (let i = 1; i < encoded.length; i += 1) {
+      const pair = encoded.charCodeAt(i) - 0x3400;
+      start += String.fromCharCode(pair >> 7, pair & 127);
+    }
+    if (encoded.startsWith("?")) start = start.slice(0, -1);
+  } else start = Buffer.from(encoded, "base64url").toString("utf8");
   return { id, index: Number(index), start };
 }
 
@@ -98,7 +116,7 @@ export function createRawCommentPageStore(options: { now?: () => number; maxByte
     read(binding: Binding, cursor: string): { page: RawCommentPage } | { unavailable: string } {
       prune(); arm();
       const decoded = decode(binding, cursor);
-      if (decoded === undefined) return { unavailable: "This comment page cursor is invalid for this video, reply choice or caller; no new retrieval started." };
+      if (decoded === undefined) return { unavailable: "This comment page cursor is invalid for this video, reply choice, caller or receipt mode; no new retrieval started." };
       const entry = entries.get(decoded.id);
       const page = entry?.bucket === bucket(binding.scope) ? entry.pages[decoded.index] : undefined;
       if (page === undefined) return { unavailable: "This comment snapshot expired, was removed or the server restarted; to start again use " + decoded.start + "." };

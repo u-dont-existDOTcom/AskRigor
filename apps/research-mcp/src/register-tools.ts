@@ -2347,11 +2347,11 @@ function defineResearchOperations(
     },
     async ({ video_id_or_url, include_replies, cursor }, extra) => {
       const rawExtra = extra as ResearchOperationExtra | undefined;
-      const secret = youtubeAuditContinuationSecret() || rawCommentFallbackSecret;
+      const secret = youtubeAuditContinuationSecret() || researchReceiptSecretFromEnv() || rawCommentFallbackSecret;
       const video = parseYoutubeVideoId(video_id_or_url);
       const scope = youtubeAuditScope(rawExtra, isActionCall(extra) ?
         { ...options, youtubeAuditAddressBucket: rawExtra?.actionClientIp } : options, secret);
-      const binding = video === undefined || scope === undefined ? undefined : { scope, video, replies: include_replies, secret };
+      const binding = video === undefined || scope === undefined ? undefined : { scope, video, replies: include_replies, secret, geminiRun: rawExtra?.geminiResultBytes !== undefined };
       const store = options.rawCommentPageStore ?? rawCommentPageStore;
       const unavailable = (message: string) => youtubeToolResult(message, errorEnvelope({
         provider: "youtube", recordType: "youtube_comments", ...(video === undefined ? {} : { primaryIdentifier: video }),

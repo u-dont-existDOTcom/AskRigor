@@ -3,8 +3,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getYoutubeComments, type YoutubeCommentData } from "../packages/sources/src/index.js";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ResearchOperationHandler } from "../apps/research-mcp/src/research-operation.js";
+import { issueGeminiRun, GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { createRawCommentPageStore, RAW_COMMENT_PAGE_BYTES } from "../apps/research-mcp/src/youtube-raw-comment-pages.js";
+import { createResearchActionRoutes } from "../apps/research-mcp/src/actions/research-routes.js";
+import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
@@ -76,12 +82,16 @@ describe("raw YouTube delivery pages", () => {
       const shown = getData(result).comments;
       expect(shown).toHaveLength(p.returned);
       comments.push(...shown);
-      expect(receipt(result)).toBeTruthy();
+      expect(verifyResearchReceipt(receipt(result), { secret: signing })).toMatchObject({
+        ok: true, kind: "youtube_comments_read", claims: { video, records: String(p.returned) }
+      });
       const replay = await call(p.cursor);
       expect(replay).toEqual(result);
       const chat = await call(p.cursor, true);
       expect(getData(chat).comments).toEqual(shown);
       expect(receipt(chat)).toBe(receipt(result));
+      expect(chat.content.some(block => block.type === "text" && block.text.includes('"comments":['))).toBe(false);
+      expect(result.content.some(block => block.type === "text" && block.text.includes('"comments":['))).toBe(true);
       chatSizes.push(bytes(chat));
       const { research_receipt: _receipt, ...action } = chat.structuredContent!;
       actionSizes.push(bytes(action));
@@ -118,6 +128,14 @@ describe("raw YouTube delivery pages", () => {
     expect(bounded.pagination).toMatchObject({ next_cursor: "thread-page-2", exhausted: false, returned: 4 });
     expect(provider.mock.calls).toHaveLength(3);
     expect((bounded.data as YoutubeCommentData).manifest.reply_count_mismatches).toHaveLength(1);
+    const store = createRawCommentPageStore();
+    const binding = { scope: { accountKey: "boundary" }, video, replies: true, secret: signing };
+    const page = store.start(binding, undefined, bounded,
+      value => ({ content: [], structuredContent: { ...value.envelope } }), () => undefined, bytes)!;
+    expect(page.envelope.pagination.next_cursor).toBe("thread-page-2");
+    const held = store.read(binding, page.envelope.pagination.cursor!);
+    expect(held).toEqual({ page });
+    expect(provider.mock.calls).toHaveLength(3);
     const call = await clientForTest();
     const result = await call();
     expect(getData(result).comments).toEqual((old.data as YoutubeCommentData).comments);
@@ -142,6 +160,79 @@ describe("raw YouTube delivery pages", () => {
     expect(provider.mock.calls).toHaveLength(calls);
   });
 
+
+  it("uses the real Action body without a duplicate text copy and no provider call on replay", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", key);
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", signing);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", signing);
+    const provider = syntheticProvider(745);
+    vi.stubGlobal("fetch", provider);
+    const route = createResearchActionRoutes().find(value => value.operationId === "get_youtube_comments")!;
+    const call = async (cursor?: string, clientIp = "192.0.2.10") => {
+      const result = await route.handle({ request: {} as never, clientIp, body: { video_id_or_url: video,
+        ...(cursor === undefined ? {} : { cursor }) } });
+      expect(result.status).toBe(200);
+      return result.body as { data: YoutubeCommentData; pagination: { cursor: string; next_cursor?: string; returned: number } };
+    };
+    let result = await call();
+    const calls = provider.mock.calls.length, sizes: number[] = [];
+    let returned = 0;
+    for (;;) {
+      sizes.push(bytes(result));
+      expect(bytes(result)).toBeLessThanOrEqual(RAW_COMMENT_PAGE_BYTES);
+      expect(result).not.toHaveProperty("content");
+      expect(result).not.toHaveProperty("research_receipt");
+      expect(await call(result.pagination.cursor)).toEqual(result);
+      returned += result.pagination.returned;
+      if (result.pagination.next_cursor === undefined) break;
+      result = await call(result.pagination.next_cursor);
+    }
+    expect(returned).toBe(745);
+    expect(provider.mock.calls).toHaveLength(calls);
+    console.log("W198_ACTION", JSON.stringify({ count: returned, pages: sizes.length, maxBytes: Math.max(...sizes), providerCalls: calls }));
+  }, 60_000);
+
+
+  it("sizes the actual Gemini run-receipted result and returns only shown comments", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", key);
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", signing);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", signing);
+    const provider = syntheticProvider(745);
+    vi.stubGlobal("fetch", provider);
+    const registered = new Map<string, ResearchOperationHandler>();
+    registerTools({ registerTool(name: string, _config: unknown, execute: ResearchOperationHandler) {
+      registered.set(name, execute);
+    } } as unknown as McpServer, {
+      mcpSurface: GEMINI_RUN_ROUTE, geminiFinalCheckEnabled: true, rawCommentPageStore: createRawCommentPageStore()
+    });
+    const account = "fixture-only-account";
+    const run = issueGeminiRun({ secret: signing, account, route: GEMINI_RUN_ROUTE }, Date.now());
+    const call = (cursor?: string) => registered.get("get_youtube_comments")!({
+      video_id_or_url: video, include_replies: true, run, ...(cursor === undefined ? {} : { cursor })
+    }, { authInfo: { token: "fictional", clientId: "fixture", scopes: ["research:use"],
+      expiresAt: Date.now() / 1000 + 3600, extra: { subject: account } } });
+    let result = await call();
+    const calls = provider.mock.calls.length;
+    let returned = 0; const sizes: number[] = [], receiptSizes: number[] = [];
+    for (;;) {
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent?.gemini_receipt).toBeTypeOf("string");
+      receiptSizes.push(bytes(result.structuredContent?.gemini_receipt));
+      sizes.push(bytes(result));
+      expect(bytes(result)).toBeLessThanOrEqual(RAW_COMMENT_PAGE_BYTES);
+      expect(getData(result).comments).toHaveLength(pagination(result).returned);
+      returned += pagination(result).returned;
+      const replay = await call(pagination(result).cursor);
+      expect(getData(replay)).toEqual(getData(result));
+      expect(pagination(replay)).toEqual(pagination(result));
+      if (pagination(result).next_cursor === undefined) break;
+      result = await call(pagination(result).next_cursor);
+    }
+    expect(returned).toBe(745); expect(provider.mock.calls).toHaveLength(calls);
+    console.log("W198_GEMINI", JSON.stringify({ count: returned, pages: sizes.length,
+      maxResultBytes: Math.max(...sizes), maxReceiptBytes: Math.max(...receiptSizes), providerCalls: calls }));
+  }, 60_000);
+
   it("reports expiry or restart and the exact original provider cursor without a source read", async () => {
     let now = 100;
     const provider = syntheticProvider(101);
@@ -157,6 +248,14 @@ describe("raw YouTube delivery pages", () => {
     expect(store.read(binding, cursor)).toEqual({ page: first });
     expect(store.read({ ...binding, scope: { accountKey: "another" } }, cursor)).toHaveProperty("unavailable");
     expect(createRawCommentPageStore().read(binding, cursor)).toMatchObject({ unavailable: expect.stringContaining("provider-100") });
+    // Even a 4096-byte ASCII provider cursor fits the frozen cursor input field and survives restart.
+    const long = "a+/Z".repeat(1024);
+    const longResult = { ...old, pagination: { ...old.pagination, cursor: long } };
+    const longPage = store.start(binding, long, longResult,
+      value => ({ content: [], structuredContent: { ...value.envelope } }), () => undefined, bytes)!;
+    const longCursor = longPage.envelope.pagination.cursor!;
+    expect(longCursor.length).toBeLessThanOrEqual(4096);
+    expect(createRawCommentPageStore().read(binding, longCursor)).toMatchObject({ unavailable: expect.stringContaining(long) });
     now += 1000;
     expect(store.read(binding, cursor)).toMatchObject({ unavailable: expect.stringContaining("provider-100") });
     expect(provider.mock.calls).toHaveLength(calls);
