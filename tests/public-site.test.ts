@@ -299,7 +299,7 @@ describe("AskRigor public site", () => {
 
   it("states the short notice lookup and keeps its full limits on how well it works", async () => {
     const front = "It also looks up whether the papers behind the answer were officially withdrawn or corrected. It can miss some: not every notice is registered.";
-    const full = "It also looks up whether papers the answer names were officially withdrawn or corrected, when your AI submits them for checking and AskRigor can verify their identity by DOI (a paper's permanent identifier). The final check looks up at most 20 new records in Crossref, a registry of papers. It may miss notices that are not registered, cannot be retrieved or do not fit in the result.";
+    const full = "It also looks up whether papers the answer names were officially withdrawn or corrected, when your AI submits them for checking and AskRigor can verify their identity by DOI (a paper's permanent identifier) or PubMed number. The final check looks up at most 20 new records in Crossref, a registry of papers. It uses PubMed notices it still has in memory from records already read and can try to look up at most 20 more paper identifiers in PubMed. If an extra PubMed request cannot start right away, the lookup skips it rather than waiting in the queue. Each registry lookup has a two-second time limit. It may miss notices that are not registered, cannot be retrieved or do not fit in the result.";
     for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
       const page = await pageHtml(file);
       expect(page.split(front)).toHaveLength(2);
