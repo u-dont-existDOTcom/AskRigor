@@ -69,6 +69,9 @@ type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
+const FUNDING_NOT_CHECKED = "Who paid wasn't checked for ";
+const FUNDING_NOT_CHECKED_RECOMMENDATION = "Who paid was not checked for at least one study cited for ";
+const FUNDING_NOT_REPORTED = "The AI found no statement of who paid in ";
 const FUNDER_STAKE_UNCLEAR = "The funder of ";
 const NO_INDEPENDENT_STUDY = "No study cited for ";
 const SEARCH_OUTCOME = {
@@ -129,8 +132,8 @@ export function checkStudyFunding({
     const { status, quote } = source;
     if (status === undefined || (needsFullFundingRead(status) && !source.fullRead)) continue;
     entries.set(normalizeId(source.id), status);
-    if (status === "not_checked") limits.push(`Who paid wasn't checked for ${source.name}.`);
-    if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
+    if (status === "not_checked") limits.push(`${FUNDING_NOT_CHECKED}${source.name}.`);
+    if (status === "paper_doesnt_say") limits.push(`${FUNDING_NOT_REPORTED}${source.name}.`);
     if (status === "funder_stake_unclear") {
       limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +
         "couldn't be established.");
@@ -183,10 +186,10 @@ export function checkStudyFunding({
     const statuses = statusesFor(sources);
     const noStakeFound = statuses.includes("no_stake_found");
     if (!noStakeFound && statuses.includes("not_checked")) {
-      limits.push(`Who paid was not checked for at least one study cited for ${label}.`);
+      limits.push(`${FUNDING_NOT_CHECKED_RECOMMENDATION}${label}.`);
     }
     if (!noStakeFound && statuses.includes("paper_doesnt_say")) {
-      limits.push(`Some of the papers behind ${label} didn't say who paid.`);
+      limits.push(`${FUNDING_NOT_REPORTED}some of the papers behind ${label}.`);
     }
     const assessSupport = !noStakeFound && againstIds.size === 0;
     const hasInterested = statuses.includes("interested_party");
@@ -194,11 +197,11 @@ export function checkStudyFunding({
       const report = [`${NO_INDEPENDENT_STUDY}${label} was shown to be independent.`];
       if (hasInterested) {
         report.push(statuses.every((status) => status === "interested_party")
-          ? "All the cited studies were by parties who gain from the result."
-          : "A party that gains from the result was behind at least one cited study.");
+          ? "The AI counted all the cited studies as by parties who gain from the result."
+          : "The AI named a party that gains from the result behind at least one cited study.");
       }
       if (statuses.includes("lesser_tie")) {
-        report.push("At least one study has a tie through a free product, fees for other work, payments from a company in the same field " +
+        report.push("The AI reported a tie in at least one study through a free product, fees for other work, payments from a company in the same field " +
           "or authors with no stated role in the study's design, analysis or writing.");
       }
       report.push(SEARCH_OUTCOME[independent_search]);
@@ -219,8 +222,8 @@ export function checkStudyFunding({
 }
 
 export const isFundingLimit = (limit: string): boolean =>
-  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid was not checked for at least one study cited for ",
-    "Some of the papers behind ", FUNDER_STAKE_UNCLEAR, NO_INDEPENDENT_STUDY,
+  [FUNDING_NOT_CHECKED, FUNDING_NOT_REPORTED, FUNDING_NOT_CHECKED_RECOMMENDATION,
+    FUNDER_STAKE_UNCLEAR, NO_INDEPENDENT_STUDY,
     TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED,
     FUNDING_DIRECTION_UNREADABLE, FUNDING_COUNT_UNREADABLE].some((prefix) => limit.startsWith(prefix));
 

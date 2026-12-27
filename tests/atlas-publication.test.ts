@@ -451,6 +451,17 @@ describe("publishing at the save", () => {
     }
   });
 
+  it("W263 A5: Atlas uses the declaration-aware missing-funding label", async () => {
+    const publications = new InMemoryAtlasPublicationStore();
+    const h = harness(publications);
+    await expect(h.save(VELMOR_CARD, FREE, "1", { ff: ["1:funding_not_reported"] }))
+      .resolves.toMatchObject({ status: "saved" });
+    await h.service.publicationsSettled();
+    const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
+    const finding = (await loadAtlasFinding(source, "P-1001"))!;
+    expect(renderAtlasFinding(finding)).toContain("No statement of who paid found in some papers");
+  });
+
   it("shows that independence was not established for a finding signed independence_unconfirmed", async () => {
     const publications = new InMemoryAtlasPublicationStore();
     const h = harness(publications);

@@ -36,7 +36,7 @@ it("keeps unreadable direction and trial count as panel-only limits, not AI note
   expect(result.notes).toEqual([]);
   expect(result.limits).toEqual([
     "The direction of the result for synthetic recommendation could not be read from the declaration.",
-    "No study cited for synthetic recommendation was shown to be independent. All the cited studies were by parties who gain from the result. The search found no study shown to be independent.",
+    "No study cited for synthetic recommendation was shown to be independent. The AI counted all the cited studies as by parties who gain from the result. The search found no study shown to be independent.",
     "The trial count supplied for synthetic recommendation could not be verified.",
   ]);
   expect(result.limits.every(isFundingLimit)).toBe(true);
@@ -103,4 +103,11 @@ it("keeps an uncheckable declared trial count panel-only and identifies the part
   expect(result.limits).toContain(message);
   expect(isFundingLimit(message)).toBe(true);
   expect(result.limits.join(" ")).not.toContain("receipt");
+});
+
+it("W263 A5: attributes both absent-funding statements to the AI and classifies them as funding limits", () => {
+  const result = check([source("synthetic-paper", "paper_doesnt_say")], []);
+  expect(result.limits).toContain("The AI found no statement of who paid in synthetic-paper.");
+  expect(result.limits).toContain("The AI found no statement of who paid in some of the papers behind synthetic recommendation.");
+  expect(result.limits.every(isFundingLimit)).toBe(true);
 });
