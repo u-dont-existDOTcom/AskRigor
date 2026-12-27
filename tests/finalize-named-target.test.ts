@@ -303,10 +303,13 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
         ],
         status: "ready_with_limits"
       });
-      // What the person said about it, declared for the video itself.
-      expect(await call({ named_target: { ...ROUTINE, described_from: "source_text" },
-        unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] }))
-        .toMatchObject({ status: "ready_with_limits", limits: [UNWATCHED_PERSON, INDIRECT] });
+      // Explicit unwatched entries cannot erase the more informative separately read text on the target.
+      for (const content_from of ["person", "description_only"] as const) {
+        expect(await call({ named_target: { ...ROUTINE, described_from: "source_text" },
+          unwatched_videos: [{ video_id: VIDEO, content_from }],
+          answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` }))
+          .toMatchObject({ status: "ready_with_limits", limits: [UNWATCHED_TEXT, INDIRECT] });
+      }
       // Or for the routine the person described from it: the same caveat.
       expect((await call()).limits).toEqual([UNWATCHED_PERSON, INDIRECT]);
       expect((await call({ unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] })).status)
@@ -362,7 +365,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
     it("refuses described_from video_read for a video AskRigor could not read, or did not try to", async () => {
       expect(await steps({ named_target: { ...ROUTINE, described_from: "video_read" } })).toEqual([
         `named_target is described_from video_read, but extract_youtube_video_claims could not read video ${VIDEO}: ` +
-          "give described_from as the case is, description_only or person."
+          "give described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself)."
       ]);
       expect(await steps({ receipts: [audit(JUMPS), reviewAudit(SNACKS)], named_target: { ...ROUTINE, described_from: "video_read" },
         answer_draft: `${STUDY_LINES}\n\n${INDIRECT}` })).toEqual([
@@ -398,8 +401,9 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
         .toEqual([UNWATCHED_TEXT, INDIRECT]);
       // Its unwatched_videos entry is accepted, as for a video the tool could not read.
       expect(await call({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" },
-        unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] }))
-        .toMatchObject({ status: "ready_with_limits", next_steps: [], limits: [UNWATCHED_PERSON, INDIRECT] });
+        unwatched_videos: [{ video_id: VIDEO, content_from: "person" }],
+        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` }))
+        .toMatchObject({ status: "ready_with_limits", next_steps: [], limits: [UNWATCHED_TEXT, INDIRECT] });
     });
 
     it("is settled by a later receipt: read, or not read", async () => {
@@ -435,7 +439,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
         .toEqual([
           `named_target is described_from video_read, but extract_youtube_video_claims had not finished reading video ` +
             `${VIDEO}: finish the reading with its continuation_token and pass the research_receipt it returns, or give ` +
-            "described_from as the case is, description_only or person."
+            "described_from as the case is, description_only, person or source_text (a transcript or captions you read yourself)."
         ]);
     });
   });

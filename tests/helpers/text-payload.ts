@@ -32,7 +32,8 @@ export function builtContent(result: ReceivedResult, tool?: string): Block[] {
     const guidance = (result.structuredContent as Record<string, unknown>).ai_guidance;
     const suffix = (Array.isArray(guidance) ? guidance : []).filter((line): line is string =>
       typeof line === "string" && (line.startsWith("Missing AskRigor tools in this app: ") ||
-        line === "This app's final check takes the inputs its tool description names and returns passed or blocked."))
+        line === "This app's final check takes the inputs its tool description names and returns passed or blocked." ||
+        line === "This app's final check takes only the inputs its tool description names; leave out later_inputs, source_lines and funding fields. Show quotes, who paid and how you read each source in the answer itself."))
       .map(line => "\n" + line).join("");
     const ending = PROTOCOL_PAGE_IN_TEXT + suffix;
     expect(first.text.endsWith(ending)).toBe(true);

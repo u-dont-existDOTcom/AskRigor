@@ -1445,6 +1445,40 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(calls).toEqual([]);
   });
 
+  it("requests only public-supported findings in a mixed public-paper and user-file answer", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finalize = connectorTool("finalize_research", {
+      researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave
+    });
+    const file = "10.1000/fixture-uploaded-paper";
+    const note = "Full article read in this chat from your file; not checked by AskRigor";
+    const supplied = request();
+    const { findings_card: card, ...withoutCard } = supplied;
+    const input = {
+      ...withoutCard,
+      receipts: [...supplied.receipts, issueResearchReceipt("doi_resolution",
+        { doi: file, published_title: "Synthetic uploaded report" }, { secret: SECRET }),
+        issueResearchReceipt("full_text_lead", { doi: file, state: "PAYWALL_OR_LOGIN_REQUIRED" }, { secret: SECRET })],
+      key_sources: [...supplied.key_sources, { id: file, status: "lead_only", read_depth: "full_text_read",
+        answer_marker: "Uploaded report", funding: "not_checked" }],
+      answer_draft: supplied.answer_draft + `\n\n[Uploaded report](https://doi.org/${file}) (${note}). It reports a separate result.`,
+      later_inputs: { source_reading: [{ source: file, reading: "user_file", quote: note }] },
+    };
+    const result = (await finalize(input, "auth0|free")).structuredContent as unknown as FinalizeResearchOutput;
+    const leaveOut = "Leave out any finding that rests only on the file the person gave you, even if it decides the answer.";
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.notes?.find(note => note.startsWith(FINDINGS_CARD_REQUEST_START))).toContain(leaveOut);
+    expect(result.findings_card.problems[0]).toContain(leaveOut);
+    expect(result.limits).toContain(`AskRigor didn't check who paid for "Uploaded report" (${file}). What the answer says about that from your file is the AI's own reading.`);
+    expect(result.sources.validated).toContain("PMC10518852");
+    expect(calls).toHaveLength(0);
+    const retry = await finalize({ ...input, carried_state: result.carry_forward, round_token: result.round_token,
+      findings_card: card }, "auth0|free");
+    expect(retry.structuredContent).toMatchObject({ findings_card: { saved: { status: "saved" } } });
+    expect(calls).toHaveLength(1);
+  });
+
   // AskRigor#475: the card was asked for only in a note a passing check puts off "for a later answer", so a safety
   // finding reached the Atlas only when the owner asked. A free contributor's first pass with no card now says the
   // card belongs to this answer, in its text and in what an app reading only the structured content sees.
@@ -2000,6 +2034,70 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(resultText(result)).toContain("\nFindings card: rejected: findings_card.public_value is missing: ");
     expect(resultText(result)).toContain("\nEnd the answer with this line, as written");
     expect(calls).toEqual([]);
+  });
+
+  it.each([
+    ["RetractionIn", false, true], ["ExpressionOfConcernIn", false, true],
+    ["RetractedandRepublishedFrom", false, true], ["ErratumIn", false, false],
+    ["RetractionIn", true, false],
+  ] as const)("W259 late card notice %s, known beforehand=%s", async (refType, known, deferred) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { PublicationNotices } = await import("../apps/research-mcp/src/publication-notices.js");
+    const { AtlasSourceCheckCache } = await import("../apps/research-mcp/src/findings/source-checks.js");
+    const paper = "10.1000/w259-card-paper";
+    const notice = "10.1000/w259-card-notice";
+    const record: import("@askrigor/sources").PubmedNoticeRecord = {
+      pmid: "42", doi: paper, publicationTypes: ["Journal Article"],
+      links: [{ refType, doi: notice }],
+    };
+    let available = known;
+    const lookup = vi.fn(async (keys: readonly string[]) => {
+      available = true;
+      return new Map(keys.map(key => [key, key === paper
+        ? { state: "checked" as const, record } : { state: "not_listed" as const }]));
+    });
+    const service = new PublicationNotices(undefined, new AtlasSourceCheckCache(), 2_000, {
+      record: key => available && key === paper ? record : undefined, lookup,
+    });
+    const { calls, findingsSave } = recorder();
+    const findingsKeep = vi.fn(async () => { throw new Error("a deferred card must not be kept privately"); });
+    const readAnswer = vi.fn(async () => ({ status: "ran" as const, findings: [] }));
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: await accessService(),
+      findingsLibrary: true, findingsSave, findingsKeep, publicationNotices: service,
+      secondReader: { enabled: true, readAnswer } });
+    // Card uses a PMCID; its checked receipt binds that exact identifier to this synthetic DOI.
+    const base = request({ receipts: [issueResearchReceipt("study_audit", {
+      id: "PMC10518852", doi: paper, status: "complete_no_unresolved_fields",
+    }, { secret: SECRET })] });
+    const first = await finalize(base, "auth0|free");
+    const one = first.structuredContent as unknown as FinalizeResearchOutput;
+    expect(one.status).toBe("ready_with_limits");
+    expect(one.next_steps).toEqual([]);
+    expect(one.findings_card.status).toBe("checked");
+    expect(first.structuredContent?.publication_notice_guidance).toContain(notice);
+    expect(resultText(first)).toContain(notice);
+    expect(readAnswer).toHaveBeenCalledTimes(1);
+    if (!deferred) {
+      expect(one.findings_card.saved).toMatchObject({status: "saved"});
+      expect(calls).toHaveLength(1);
+      expect(JSON.stringify(one.findings_card.problems)).not.toContain("card-only retry");
+    } else {
+      expect(one.findings_card.saved).toMatchObject({status:"not_saved",reason:"publication_notice_retry"});
+      expect(one.findings_card.problems).toContainEqual(expect.stringContaining("the label alone does not settle them"));
+      expect(resultText(first)).toContain("This is a card-only retry, not another answer check.");
+      expect(calls).toEqual([]);
+      expect(one.round_token).toBeDefined();
+      expect(one.carry_forward).toBeDefined();
+      const second = await finalize({ ...base, round_token: one.round_token, carried_state: one.carry_forward }, "auth0|free");
+      const two = second.structuredContent as unknown as FinalizeResearchOutput;
+      expect(two).toMatchObject({ status: one.status, round: one.round, checked_answer: one.checked_answer,
+        turn_already_passed: true, next_steps: [], findings_card: { status:"checked", saved:{status:"saved"} } });
+      expect(JSON.stringify(two.findings_card.problems)).not.toContain("card-only retry");
+      expect(calls).toHaveLength(1);
+      expect(readAnswer).toHaveBeenCalledTimes(1);
+    }
+    expect(findingsKeep).not.toHaveBeenCalled();
+    expect(lookup).toHaveBeenCalledTimes(known ? 0 : 1);
   });
 
   it("W171 B: one shape-only retry keeps the same passing answer, round and carried state", async () => {

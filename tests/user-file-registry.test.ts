@@ -9,7 +9,7 @@ const DOI = "10.1000/example";
 const TITLE = "Invented published paper";
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-async function resolve(type: string, userFile: boolean, title = TITLE) {
+async function resolveResult(type: string, userFile: boolean, title = TITLE) {
   vi.stubEnv("CROSSREF_MAILTO", "research@example.test");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
@@ -27,11 +27,23 @@ async function resolve(type: string, userFile: boolean, title = TITLE) {
       doi_or_citation: DOI, ...(userFile ? { later_inputs: { user_file: true } } : {})
     } });
     expect(result.isError).not.toBe(true);
-    return verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret: SECRET });
+    return result;
   } finally { await server.close(); }
 }
 
+async function resolve(type: string, userFile: boolean, title = TITLE) {
+  const result = await resolveResult(type, userFile, title);
+  return verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret: SECRET });
+}
+
 describe("a registered title for a chat file's public DOI", () => {
+  it("makes the no-quotes exception explicit only for the file reading", async () => {
+    const file = await resolveResult("journal-article", true);
+    const publicCopy = await resolveResult("journal-article", false);
+    const text = JSON.stringify(file.content);
+    expect(text).toContain("For this paper this replaces every other direction to copy its sentences or conclusion or to quote who paid: leave it out of source_lines and give no funding_quote for it. A separate public copy you read here follows the ordinary rules.");
+    expect(JSON.stringify(publicCopy.content)).not.toContain("leave it out of source_lines");
+  });
   it("signs the public journal title only on the explicit opt-in", async () => {
     expect(await resolve("journal-article", true)).toMatchObject({ ok: true, kind: "doi_resolution",
       claims: { doi: DOI, published_title: TITLE } });

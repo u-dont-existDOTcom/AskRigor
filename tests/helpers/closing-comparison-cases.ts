@@ -155,13 +155,15 @@ export function comparable(result: Record<string, unknown>): Record<string, unkn
 
 
 // 16 Dec (P281 result-guidance fix): the historical switch-off fixture stays untouched. Expect only the explicitly
-// approved lead-search sentence change and the corresponding digest of each changed note; compare every other field.
+// approved lead-search and W259 refresh sentence changes and the corresponding digest of each changed note; compare every other field.
 const OLD_LEAD_SEARCH_END = "then pass those searches as public_copy_search and any public copy found as candidate_urls.";
 const NEW_LEAD_SEARCH_END = "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 export function leadSearchWordingChanges(notes: readonly string[]) {
-  return notes.filter((note) => note.includes("A lead receipt needs the public-copy search recorded:") &&
-    note.endsWith(OLD_LEAD_SEARCH_END)).map((before) => {
-    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END);
+  const oldRefresh = "its tool list is current: give the field, and say nothing to the user about refreshing.";
+  const newRefresh = "this step needs no refresh: give the field.";
+  return notes.filter((note) => (note.includes("A lead receipt needs the public-copy search recorded:") &&
+    note.endsWith(OLD_LEAD_SEARCH_END)) || note.endsWith(oldRefresh)).map((before) => {
+    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END).replace(oldRefresh, newRefresh);
     return { before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) };
   });
 }
@@ -178,7 +180,7 @@ export const missingComparisonPlan = {
 export function expectedLeadSearchWording(result: Record<string, unknown>): Record<string, unknown> {
   if (result.status === "not_ready" && Array.isArray(result.next_steps) && result.next_steps.length === 1 &&
     String(result.next_steps[0]).startsWith("Give plain_answer_comparison: ")) {
-    return { ...result, repair_plan: missingComparisonPlan };
+    result = { ...result, repair_plan: missingComparisonPlan };
   }
   if (!Array.isArray(result.notes)) return result;
   const changes = leadSearchWordingChanges(result.notes as string[]);

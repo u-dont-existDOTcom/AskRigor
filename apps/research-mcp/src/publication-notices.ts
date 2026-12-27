@@ -18,6 +18,9 @@ const LIMIT_ROWS = 20;
 const COPY_BYTES = 2_048;
 const OPEN_INSTRUCTION = "Before you rely on the paper, open the notice and the authors’ reply if there is one, and say what they change for this question. A notice alone does not show that the paper is wrong or right.";
 const FINAL_INSTRUCTION = "Open the notice, and the authors’ reply if there is one, before you send the answer. If it changes what you say, change the answer and check it again. Otherwise name the notice in one short sentence beside that paper. Adding that sentence or fixing a bibliographic typo alone does not require another check.";
+const REPEAT_FINAL_INSTRUCTION = "Name the notice in one short sentence beside that paper. If it changes what you say, correct that in the answer and say this correction wasn't checked.";
+const PANEL_FINAL_INSTRUCTION = "If the checked answer doesn't yet name this notice beside that paper, open the notice, and the authors’ reply if there is one, put one short sentence about it in the draft, with any change it makes to what you say, and check it again. If it already does, no further check is needed for it.";
+const PANEL_FINAL_INSTRUCTION_PLURAL = "For each of these notices, if the checked answer doesn't yet name it beside that paper, open the notice, and the authors’ reply if there is one, put one short sentence about it in the draft, with any change it makes to what you say, and check it again. If it already does, no further check is needed for it.";
 const UNCONFIRMED_INSTRUCTION = "Check that the linked record is the notice for this paper first.";
 
 const doiList = (ids: readonly unknown[]): string[] =>
@@ -334,15 +337,22 @@ function rowText(row: PublicationNotice, final: boolean): string {
       : `Publication notice on record for ${row.paper}: ${detail}.`)
     : `${final ? "This answer relies on a paper for which Crossref lists" : "Crossref lists"} ${detail} for ${row.paper}, not confirmed.${title}`;
 }
-function severity(row: PublicationNotice): number {
+/** A notice, not a judgment about a claim. Corrections and unspecific republication links alone do not trigger a card retry. */
+export function seriousCardNotice(row: PublicationNotice): boolean {
   return row.kinds.some(k => k === "retraction" || k === "withdrawal" || k === "expression of concern" ||
-    k === "withdrawal and replacement" || k === "retraction and republication relationship" || k === "partial retraction") ? 0 : 1;
+    k === "withdrawal and replacement" || k === "partial retraction");
+}
+function severity(row: PublicationNotice): number {
+  return seriousCardNotice(row) || row.kinds.includes("retraction and republication relationship") ? 0 : 1;
 }
 function correctionOnly(row: PublicationNotice): boolean {
   return row.kinds.every(k => k === "correction");
 }
 export interface NoticeDeliveryOptions {
   final?: boolean; action?: boolean; record?: boolean; notChecked?: number; gapKey?: string;
+  finalPresentation?: "repeat" | "panel";
+  /** For a deferred card, give its newly discovered notice(s) priority in the existing result budget. */
+  priorityKeys?: ReadonlySet<string>;
   extraBytes?: (candidate: CallToolResult) => number;
 }
 export function attachPublicationNotices(result: CallToolResult, rows: readonly PublicationNotice[], options: NoticeDeliveryOptions = {}):
@@ -360,7 +370,8 @@ function fitPublicationNotices(result: CallToolResult, rows: readonly Publicatio
   const apply = (message: string): CallToolResult => ({...result,content:[...result.content,{type:"text",text:message}],
     structuredContent: options.record ? {...original, limitations: [...limitations, message]}
       : {...original,[field]:previous ? previous + "\n" + message : message}});
-  const ordered = [...rows].sort((a,b) => severity(a) - severity(b));
+  const priority = (row: PublicationNotice) => [row.key, ...(row.aliases ?? [])].some(key => options.priorityKeys?.has(key)) ? -1 : severity(row);
+  const ordered = [...rows].sort((a,b) => priority(a) - priority(b));
   const size = (value: CallToolResult) => clientResultBytes(value, false);
   const structuredSize = (value: CallToolResult) => Buffer.byteLength(JSON.stringify(value.structuredContent), "utf8");
   const chars = (value: CallToolResult) => resultForClient(options.final ? "finalize_research" : "acquire_open_full_text", value, false)
@@ -373,7 +384,9 @@ function fitPublicationNotices(result: CallToolResult, rows: readonly Publicatio
     if (options.notChecked) lines.push(`PubMed publication notices not checked for ${options.notChecked} paper(s) in this result.`);
     if (items.some(row => !row.confirmed)) lines.push(UNCONFIRMED_INSTRUCTION);
     if (items.some(row => row.notice === row.paper)) lines.push("For a paper marked on its own record, use its own page as the notice.");
-    if (items.length) lines.push(options.final ? FINAL_INSTRUCTION : OPEN_INSTRUCTION);
+    if (items.length) lines.push(!options.final ? OPEN_INSTRUCTION : options.finalPresentation === "panel"
+      ? (items.length === 1 ? PANEL_FINAL_INSTRUCTION : PANEL_FINAL_INSTRUCTION_PLURAL)
+      : options.finalPresentation === "repeat" ? REPEAT_FINAL_INSTRUCTION : FINAL_INSTRUCTION);
     if (omitted) lines.push("Some publication notices could not fit in this result.");
     return apply(lines.join("\n"));
   };

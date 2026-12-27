@@ -818,6 +818,82 @@ describe("finalize_research saves the dossier of a free contributor's research",
     },
   };
 
+  it.each([
+    { reading: "abstract", abs: "1", full: false },
+    { reading: "record only", abs: "0", full: false },
+    { reading: "independent public full reading", abs: "1", full: true },
+  ])("distinguishes file-only from public full readings in a mixed dossier ($reading receipt)", async ({ abs, full }) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const store = new InMemoryResearchDossierStore();
+    const account = await accessService();
+    const finalize = finalizeTool({ researchContributorAccessService: account, researchDossiers: store });
+    const base = call();
+    const doi = "10.1000/w259.file.study";
+    // The dossier uses the PMID, but the reported reading of the person's file uses the public DOI.
+    const pmid = "73196248";
+    const fileWords = "Full article read in this chat from your file; not checked by AskRigor";
+    const publicWords = "The public copy was independently read in full.";
+    const input = {
+      ...base,
+      receipts: [...base.receipts,
+        issueResearchReceipt("doi_resolution", { doi, published_title: "Invented clearance study" }, { secret: SECRET }),
+        issueResearchReceipt("pubmed_record", { pmid, doi, abs }, { secret: SECRET }),
+        full
+          ? issueResearchReceipt("full_text_read", { doi, content: "b".repeat(16) }, { secret: SECRET })
+          : issueResearchReceipt("full_text_lead", { doi, state: "PAYWALL_OR_LOGIN_REQUIRED" }, { secret: SECRET }),
+      ],
+      key_sources: [...base.key_sources, { id: doi, status: "lead_only", read_depth: "full_text_read",
+        answer_marker: "Invented clearance study", funding: "not_checked" }],
+      answer_draft: base.answer_draft + `\n\n[Invented clearance study](https://doi.org/${doi}) (${fileWords}).` +
+        (full ? ` ${publicWords}` : "") + " This study reports faster clearance.",
+      later_inputs: { source_reading: [{ source: doi, reading: "user_file", quote: fileWords },
+        ...(full ? [{ source: doi, reading: "full_text_read", quote: publicWords }] : [])] },
+    };
+    const dossier = {
+      ...DOSSIER,
+      studies: [...DOSSIER.studies, { id: "s2", identifiers: [`PMID ${pmid}`], kind: "human_trial",
+        population: "Adults", decision: "used" }],
+      results: [...DOSSIER.results, { id: "r2", study: "s2", outcome: "Faster clearance",
+        direction: "benefit", certainty: "moderate" }],
+      findings: [...DOSSIER.findings,
+        { ...DOSSIER.findings[0], id: "f2", claim: "One study reports faster clearance.", rests_on: ["r2"] },
+        { ...DOSSIER.findings[0], id: "f3", claim: "Both studies report clearance within hours.", rests_on: ["s2", "r1"] },
+      ],
+    };
+    const submit = (value: typeof dossier) => finalize({
+      ...input, later_inputs: { ...input.later_inputs, research_dossier: value },
+    });
+    const first = await submit(dossier);
+    const checked = first.structuredContent as Record<string, any>;
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.user_file_readings).toMatchObject([{ source: doi }]);
+    if (!full) {
+      expect(checked.research_dossier).toMatchObject({ status: "insufficient", reason: "checks_failed",
+        problems: expect.arrayContaining([
+          { path: "results[1].study", rule: "result_study_file_only" },
+          { path: "findings[1].rests_on[0]", rule: "finding_rests_on_file_only_study" },
+          { path: "findings[2].rests_on[0]", rule: "finding_rests_on_file_only_study" },
+        ]) });
+      expect(checked.research_dossier.problems.some(({ path }: { path: string }) =>
+        path.startsWith("results[0]") || path.startsWith("findings[0]"))).toBe(false);
+      expect(checked.research_dossier.explanations.result_study_file_only).toContain("Leave this study's results out");
+      expect(checked.notes.join(" ")).toContain("a public abstract or record does not back its results");
+      expect(store.snapshot()).toEqual([]);
+      // Still the mixed answer, but the dossier now leaves out the file-only results and conclusions.
+      const corrected = await submit({ ...dossier, results: DOSSIER.results, findings: DOSSIER.findings });
+      expect(corrected.structuredContent?.research_dossier).toMatchObject({ status: "saved" });
+    } else {
+      expect(checked.research_dossier).toMatchObject({ status: "saved" });
+    }
+    expect(store.snapshot()).toHaveLength(1);
+    const saved = await store.readVersion(account.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(saved?.payload?.studies).toMatchObject([{ read: "full_text_audited" }, {
+      read: full ? "full_text_read" : abs === "1" ? "abstract" : "record_only",
+    }]);
+    expect(saved?.payload?.results).toMatchObject(full ? dossier.results : DOSSIER.results);
+    expect(saved?.payload?.findings).toMatchObject(full ? dossier.findings : DOSSIER.findings);
+  });
+
   it("saves the dossier when finalize_research drops a malformed card with a declared place", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const store = new InMemoryResearchDossierStore();

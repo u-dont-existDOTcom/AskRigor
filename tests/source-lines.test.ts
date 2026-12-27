@@ -849,6 +849,31 @@ describe("the finalize_research tool", () => {
     expect(text).toContain(`Both quotes were found for [Smith 2021]: beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}"`);
   });
 
+  it("keeps the public paper's quotes and funding quote check in a mixed file and public-paper answer", async () => {
+    const file = "10.1000/fixture-uploaded-source-line";
+    const fileWords = "Full article read in this chat from your file; not checked by AskRigor";
+    const funding = "An independent synthetic foundation supported this study.";
+    const base = fixture();
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValue({
+      ...PAPER, blocks: [...PAPER.blocks, { text: funding, section: "Funding" }]
+    });
+    const { body } = await call({ fullText, abstract: vi.fn() }, {
+      ...base,
+      receipts: [...base.receipts, issueResearchReceipt("doi_resolution", { doi: file,
+        published_title: "Invented uploaded report" }, { secret: SECRET }),
+        issueResearchReceipt("full_text_lead", { doi: file, state: "PAYWALL_OR_LOGIN_REQUIRED" }, { secret: SECRET })],
+      key_sources: [{ ...base.key_sources[0]!, funding_quote: funding },
+        { id: file, status: "lead_only", read_depth: "full_text_read", answer_marker: "Uploaded report", funding: "not_checked" }],
+      answer_draft: base.answer_draft + `\n\n[Uploaded report](https://doi.org/${file}) (${fileWords}).`,
+      later_inputs: { source_reading: [{ source: file, reading: "user_file", quote: fileWords }], source_lines: [line()] },
+    });
+    expect(body.status).toMatch(/^ready/u);
+    expect(body.source_lines).toEqual([{ ...LOOKUP, label: "[Smith 2021]", shown: true }]);
+    expect(fullText).toHaveBeenCalledWith(HANDLE);
+    expect((body.notes as string[] | undefined ?? []).join(" ")).not.toMatch(/funding quote.*(?:couldn't be checked|wasn't found)/u);
+    expect(body.user_file_readings).toMatchObject([{ source: file, shown: false }]);
+  });
+
   // The owner regressions on #412's build (judged 6 Nov 2026): a call whose later_inputs repeated the findings card given
   // at the top level lost every later input with it, its source lines too, with a note naming the card alone (q130-rabies
   // call 64, q136-weak-lead-given 65, q81 60, q135-urgent 59, q136-weak-lead 61, o356-ssris-years check 4). Each later

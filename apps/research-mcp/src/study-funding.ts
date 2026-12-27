@@ -131,7 +131,7 @@ export function checkStudyFunding({
     if (status === undefined || (needsFullFundingRead(status) && !source.fullRead)) continue;
     entries.set(normalizeId(source.id), status);
     if (status === "not_checked") limits.push(source.userFile === true
-      ? `${FILE_FUNDING_LIMIT}${source.name}. Anything the answer says about it is the AI's own reading of your file.` : `Who paid wasn't checked for ${source.name}.`);
+      ? `${FILE_FUNDING_LIMIT}${source.name}. What the answer says about that from your file is the AI's own reading.` : `Who paid wasn't checked for ${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
     if (status === "funder_stake_unclear") {
       limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +

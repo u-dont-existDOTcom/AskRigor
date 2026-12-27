@@ -1,7 +1,7 @@
 import { practicalFirstEnabled, answerLayout, currentFinalizeReminder, withPracticalReminder, withPracticalLayout } from "./practical-first.js";
 import { USER_FILE_INPUT_GUIDANCE, USER_FILE_EXAMPLES, USER_FILE_ACQUISITION_GUIDANCE, userFileReadingWords } from "./user-file-reading.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
-  pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
+  pubmedStatusProjection, seriousCardNotice, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
 import { normalizeDoiIdentifier } from "@askrigor/sources";
 import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE, TARGETED_LITERAL_LIMITATION, TARGETED_OTHER_WORDS_DIRECTION } from "./youtube-targeted-comments.js";
@@ -26,7 +26,8 @@ import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
   callerReadingsDevNote, CALLER_READINGS_NOTE, CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION,
-  FIRST_PASS_GUIDANCE, FIRST_PASS_LIMIT, FIRST_PASS_OPEN_CHECKS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
+  FIRST_PASS_GUIDANCE, FIRST_PASS_LIMIT, FIRST_PASS_OPEN_CHECKS_GUIDANCE, FIRST_PASS_OPEN_CHECKS_PANEL_GUIDANCE,
+  PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE, PANEL_ANSWER_NOTES_HEADING, PANEL_ANSWER_LIMITS_GUIDANCE
 } from "./final-check-messages.js";
 import { repairGuidance } from "./finalization-repairs.js";
@@ -437,6 +438,7 @@ import {
   finalizeResearchOutputSchema,
   finalizeResearchPublishedOutputSchema,
   findingsCardRequested,
+  fileOnlySourcesOf,
   resolvedEvidenceOf,
   fullResearchPendingOf,
   meaningJudgeSourceOf,
@@ -3637,13 +3639,33 @@ function defineResearchOperations(
       const publicationNotices = options.publicationNotices ?? configuredPublicationNotices();
       let finalNoticeRows: Promise<PublicationNotice[]> | undefined;
       let finalNoticeKeys: readonly string[] = [], finalPubmedKeys: readonly string[] = [];
+      let cardNoticeKeys: readonly string[] = [], cardPubmedKeys: readonly string[] = [];
+      let knownCardNotices: ReadonlySet<string> | undefined;
+      const noticeKeys = (row: PublicationNotice) => [row.key, ...(row.aliases ?? [])];
+      let settledNotices: Promise<{ rows: PublicationNotice[]; notChecked: number; newCardNotices: ReadonlySet<string> }> | undefined;
+      const settleNotices = () => settledNotices ??= (async () => {
+        const [earlyRows, pubmedOutcomes] = await Promise.all([finalNoticeRows,
+          publicationNotices?.checkPubmed(finalPubmedKeys)]);
+        const rows = publicationNotices?.rows(finalNoticeKeys, finalPubmedKeys) ?? earlyRows ?? [];
+        const notChecked = publicationNotices?.pubmedEnabled === true
+          ? [...pubmedOutcomes?.values() ?? []].filter(value => value.state === "not_checked").length : 0;
+        const newCardNotices = new Set((publicationNotices?.rows(cardNoticeKeys, cardPubmedKeys) ?? [])
+          .filter(row => seriousCardNotice(row) && !noticeKeys(row).some(key => knownCardNotices?.has(key)))
+          .flatMap(noticeKeys));
+        return { rows, notChecked, newCardNotices };
+      })();
       let practicalFailure = false;
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions,
         ...(options.mcpSurface !== GEMINI_RUN_ROUTE && !isActionCall(extra) && practicalFirstEnabled(devResearcher) ?
           { onPracticalFirstFailure: (eligible: boolean) => { practicalFailure = eligible; } } : {}), skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
-        onPublicationNoticeSources: (dois, pubmedKeys) => {
+        onPublicationNoticeSources: (dois, pubmedKeys, cardDois, cardPubmed) => {
           finalNoticeKeys = [...new Set([...dois,...pubmedKeys])];
           finalPubmedKeys = pubmedKeys;
+          cardNoticeKeys = [...new Set([...cardDois, ...cardPubmed])];
+          cardPubmedKeys = cardPubmed;
+          // Snapshot before this call's lookup (the gate can run again as its other readings settle).
+          knownCardNotices ??= new Set((publicationNotices?.rows(cardNoticeKeys, cardPubmedKeys) ?? [])
+            .filter(seriousCardNotice).flatMap(noticeKeys));
           // Start Crossref in parallel as before. PubMed waits until the
           // finalizer's own record/source-line reads have finished.
           if (publicationNotices !== undefined && finalNoticeRows === undefined && dois.length > 0) {
@@ -3820,6 +3842,7 @@ function defineResearchOperations(
       const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const classificationFailure: { reason?: "different_card" | "unavailable" } = {};
+      let deferredNoticeCard = false;
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !cardDossierSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
@@ -3843,34 +3866,48 @@ function defineResearchOperations(
         !researchPending && account?.mode === "FREE_CONTRIBUTOR" && checkedInput?.findings_card !== undefined &&
         result.findings_card.status === "checked" && result.finalization_receipt !== undefined
       ) {
-        const save = (options.findingsSave ?? saveResearchFindings)({
-          findings_card: checkedInput.findings_card,
-          finalization_receipt: result.finalization_receipt,
-          contributor: account.accountKey,
-          ...(checkedInput.reported_model === undefined ? {} : { reported_model: checkedInput.reported_model })
-        }, {
-          surface: options.mcpSurface ?? "unknown",
-          toolCatalogSha256: toolCatalogSha256(),
-          // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
-          account: findingsSaveAccount(account),
-          ...(classification.entries.length ? {classification: classification.entries,
-            onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
-          onPublication: publication.observe,
-          onOmitted: publication.omit,
-        }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
-        result.findings_card.saved = await withinDeadline(
-          save,
-          options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS,
-          { status: "unconfirmed" }
-        );
+        // Publication is not fenced by a successful source-status screen. Settle the already-started
+        // final notice lookup before saving this card, and give a newly found serious notice one card-only retry.
+        // A card-only retry itself is never deferred again, and the notice label cannot reject the card.
+        deferredNoticeCard = priorCardRound?.card_retry === undefined && (await settleNotices()).newCardNotices.size > 0;
+        if (deferredNoticeCard) {
+          result.findings_card.saved = { status: "not_saved", reason: "publication_notice_retry" };
+        } else {
+          const save = (options.findingsSave ?? saveResearchFindings)({
+            findings_card: checkedInput.findings_card,
+            finalization_receipt: result.finalization_receipt,
+            contributor: account.accountKey,
+            ...(checkedInput.reported_model === undefined ? {} : { reported_model: checkedInput.reported_model })
+          }, {
+            surface: options.mcpSurface ?? "unknown",
+            toolCatalogSha256: toolCatalogSha256(),
+            // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
+            account: findingsSaveAccount(account),
+            ...(classification.entries.length ? {classification: classification.entries,
+              onClassificationFailure: (reason) => { classificationFailure.reason = reason ?? "unavailable"; }} : {}),
+            onPublication: publication.observe,
+            onOmitted: publication.omit,
+          }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
+          result.findings_card.saved = await withinDeadline(
+            save,
+            options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS,
+            { status: "unconfirmed" }
+          );
+        }
       }
       // A refused card from a file-reading turn may still contain file-derived claims.
       // Never retain a private second-look copy of it. Independently supported, checked cards follow the ordinary save path.
       const fileReadingDeclared = checkedInput?.source_reading?.some(reading => reading.reading === "user_file") === true;
-      const cardReminder = researchPending || (fileReadingDeclared && result.findings_card.status === "rejected") ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
+      const cardReminder = deferredNoticeCard ? "This card was not saved because a publication notice for one of its papers first appeared in this final lookup. " +
+        "Read the notice and the authors’ reply if there is one, and reconsider what it changes for the findings; the label alone does not settle them. " +
+        "For this card, this replaces directions to give the answer now or to leave card inputs for a later answer. " +
+        "Call finalize_research once more in this turn with the same answer_draft, receipts and other inputs, the latest carried_state and round_token, " +
+        "and the whole reconsidered card in later_inputs.findings_card. This is a card-only retry, not another answer check. " +
+        "Follow the answer's notice instruction for any change to the answer; if that instruction calls for a changed-draft check, send the reconsidered card with that changed draft instead. Do not call again just for the card."
+        : researchPending || (fileReadingDeclared && result.findings_card.status === "rejected") ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
         savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true || priorCardRound?.passed === true,
-        cardRequested: findingsCardRequested(result),
+        cardRequested: findingsCardRequested(result), fileReadingDeclared,
         repairableRefusal: checkedInput?.findings_card !== undefined
           ? !cardHasTerminalPrivacyRefusal(checkedInput.findings_card)
           : parsed.droppedFindingsCard && !cardHasTerminalPrivacyRefusal(parsed.droppedCard) });
@@ -3984,6 +4021,7 @@ function defineResearchOperations(
           validatedSources: result.sources.validated.length,
           receipts: checkedInput.receipts,
           atlasReuse: checkedInput.atlas_reuse ?? [],
+          fileOnlySources: fileOnlySourcesOf(result),
           cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
@@ -4195,7 +4233,7 @@ function defineResearchOperations(
           result.turn_already_passed !== true && checkedInput?.research_depth === "first_pass" &&
           checkedInput.not_relevant_basis !== "emergency_before_triage" &&
           result.limits.includes(FIRST_PASS_LIMIT)) {
-        result.notes = [...(result.notes ?? []), FIRST_PASS_OPEN_CHECKS_GUIDANCE];
+        result.notes = [...(result.notes ?? []), panelAnswer === undefined ? FIRST_PASS_OPEN_CHECKS_GUIDANCE : FIRST_PASS_OPEN_CHECKS_PANEL_GUIDANCE];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
       const fundingLimits = result.limits.filter(isFundingLimit);
@@ -4314,7 +4352,9 @@ function defineResearchOperations(
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
-            `\n${result.turn_already_passed === true ? guidancePart(REPEAT_PASS_GUIDANCE) : guidancePart(cardReminder === undefined ? FIRST_PASS_GUIDANCE :
+            `\n${result.turn_already_passed === true ? guidancePart(!deferredNoticeCard ? REPEAT_PASS_GUIDANCE :
+              REPEAT_PASS_GUIDANCE.replace("give this checked answer_draft now", "give this checked answer_draft after the card-only call below")
+                .replace("don't call finalize_research again in this turn", "don't call another answer check in this turn")) : guidancePart(cardReminder === undefined ? FIRST_PASS_GUIDANCE :
               FIRST_PASS_GUIDANCE.replace("give the user the checked answer_draft now", "give the user the checked answer_draft after the single card-only call below")
                 .replace("study_map, findings_card, source_lines", "study_map, source_lines"))}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
@@ -4399,7 +4439,7 @@ function defineResearchOperations(
           (result.round_token === undefined ? "" : result.round === undefined
             ? guidanceField("\nOn a retry this turn, use this round_token to keep follow-up learning off: ", "round_token") + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
-              (!panelUnchecked && result.turn_already_passed === true
+              (!panelUnchecked && result.turn_already_passed === true && !deferredNoticeCard
                 ? guidancePart(", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: ", "This was the turn's last check. Only if finalize_research is called again in this turn despite that, pass `round_token` as round_token.")
                 : guidancePart(". Pass this as round_token in this turn's next finalize_research call: ", "Pass `round_token` as round_token in this turn's next finalize_research call.")) + result.round_token);
@@ -4442,18 +4482,18 @@ function defineResearchOperations(
       const withSourceFit = async (ordinary: CallToolResult) => {
         const ordinaryWithFit = withApifySourceFitShadow(withPracticalLayout(ordinary, practicalFailure && result.status === "not_ready"), sourceFit,
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
-        const [earlyRows, pubmedOutcomes] = await Promise.all([finalNoticeRows,
-          publicationNotices?.checkPubmed(finalPubmedKeys)]);
-        const rows = publicationNotices?.rows(finalNoticeKeys, finalPubmedKeys) ?? earlyRows ?? [];
-        const notChecked = publicationNotices?.pubmedEnabled === true
-          ? [...pubmedOutcomes?.values() ?? []].filter(value => value.state === "not_checked").length : 0;
+        const { rows, notChecked, newCardNotices } = await settleNotices();
         const wireExtra = extra as ResearchOperationExtra | undefined;
         const extraBytes = wireExtra?.geminiResultBytes ??
           (options.mcpSurface === "/mcp/gemini" && geminiFullProtocolApplies(wireExtra, options)
             ? (candidate: CallToolResult) => clientResultBytes({...candidate,
                 content:[...candidate.content,guidanceText(FULL_PROTOCOL_GEMINI)]}, false) : undefined);
         return attachPublicationNotices(ordinaryWithFit, rows, {
-          final: true, action: isActionCall(extra), notChecked, ...(extraBytes === undefined ? {} : {extraBytes})
+          final: true, action: isActionCall(extra), notChecked,
+          ...(panelAnswer !== undefined ? { finalPresentation: "panel" as const }
+            : result.turn_already_passed ? { finalPresentation: "repeat" as const } : {}),
+          ...(deferredNoticeCard ? { priorityKeys: newCardNotices } : {}),
+          ...(extraBytes === undefined ? {} : {extraBytes})
         }).result;
       };
       if (explorerEnabled) {
@@ -4795,7 +4835,7 @@ function auditedHandles(raw: unknown, secret: string | undefined): Set<string> {
 /** What finalize_research reports of a findings save: its public id, or that it was not saved. */
 // The saves' own refusals of what is meant to stay out of the library: nothing about them is a technicality.
 const NOT_FOR_THE_LIBRARY: ReadonlySet<string> = new Set(["personal_only", "dev_account_saving_off", "call_saving_off",
-  "youtube_findings_only"]);
+  "youtube_findings_only", "publication_notice_retry"]);
 
 /** Why a free contributor's card wasn't saved, or undefined when it was, may yet be, or there was none to save. */
 function unsavedCardWhy(check: FinalizeResearchOutput["findings_card"], dropped: boolean): UnsavedCardWhy | undefined {
