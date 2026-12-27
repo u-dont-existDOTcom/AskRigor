@@ -448,9 +448,26 @@ function renderFinalCheck(doc, structuredContent) {
 export const FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE = String.raw`
 const render = (structuredContent) => renderFinalCheck(document, structuredContent);
 const app = new App({ name: "AskRigor final check", version: "1" });
+const root = document.getElementById("final-check-panel");
+const shownAddresses = new WeakSet();
+// Sandbox popups may be blocked. Prefer the host's link capability, only on a click.
+root.addEventListener("click", async (event) => {
+  const anchor = event.target?.closest?.("a[href]");
+  if (!anchor || !root.contains(anchor) || !app.getHostCapabilities()?.openLinks) return;
+  const url = anchor.getAttribute("href");
+  event.preventDefault();
+  try {
+    if (!(await app.openLink({ url })).isError) return;
+  } catch { /* The host could not open the link. */ }
+  if (!root.contains(anchor) || shownAddresses.has(anchor)) return;
+  shownAddresses.add(anchor);
+  const address = document.createElement("bdi");
+  address.setAttribute("dir", "ltr");
+  address.textContent = " (" + url + ")";
+  anchor.insertAdjacentElement("afterend", address);
+});
 app.ontoolresult = (r) => render(r?.structuredContent);
 app.connect().catch(() => {
-  const root = document.getElementById("final-check-panel");
   root.textContent = "AskRigor's final check result is not available here";
 });
 `;

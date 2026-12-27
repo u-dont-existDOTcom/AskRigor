@@ -78,6 +78,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText, linksOnly = false)
             flush();
             const anchor = add("a", container, link.label);
             anchor.setAttribute("href", url.href);
+            anchor.setAttribute("title", url.href);
             anchor.setAttribute("target", "_blank");
             anchor.setAttribute("rel", "noopener noreferrer");
             // The generated host is not draft text. Isolate it from the

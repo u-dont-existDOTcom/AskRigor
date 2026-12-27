@@ -546,22 +546,48 @@ describe("self-contained panel document", () => {
 });
 
 // The repository has no DOM library. This shim deliberately rejects HTML assignment.
+interface PanelClick {
+  target: Element;
+  defaultPrevented: boolean;
+  preventDefault(): void;
+}
 class Element {
   children: Element[] = [];
+  parentElement?: Element;
   hidden = false;
   private readonly attributes = new Map<string, string>();
-  private readonly listeners = new Map<string, () => void>();
+  private readonly listeners = new Map<string, (event: PanelClick) => unknown>();
   private text = "";
   constructor(readonly tagName: string) {}
   get textContent(): string { return this.text + this.children.map((child) => child.textContent).join(""); }
-  set textContent(value: string) { this.text = String(value); this.children = []; }
+  set textContent(value: string) { this.replaceChildren(); this.text = String(value); }
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
-  appendChild(child: Element): Element { this.children.push(child); return child; }
-  replaceChildren(): void { this.children = []; this.text = ""; }
+  appendChild(child: Element): Element { child.parentElement = this; this.children.push(child); return child; }
+  replaceChildren(): void {
+    for (const child of this.children) delete child.parentElement;
+    this.children = []; this.text = "";
+  }
+  contains(node: Element): boolean { return node === this || this.children.some(child => child.contains(node)); }
+  closest(selector: string): Element | null {
+    if (selector !== "a[href]") throw new Error("Unexpected selector: " + selector);
+    return this.tagName === "a" && this.getAttribute("href") !== undefined ? this : this.parentElement?.closest(selector) ?? null;
+  }
+  insertAdjacentElement(position: string, child: Element): Element {
+    if (position !== "afterend" || !this.parentElement) throw new Error("Unexpected insertion");
+    const parent = this.parentElement;
+    child.parentElement = parent;
+    parent.children.splice(parent.children.indexOf(this) + 1, 0, child);
+    return child;
+  }
   getAttribute(name: string): string | undefined { return this.attributes.get(name); }
   setAttribute(name: string, value: string): void { this.attributes.set(name, value); }
-  addEventListener(name: string, listener: () => void): void { this.listeners.set(name, listener); }
-  click(): void { this.listeners.get("click")?.(); }
+  addEventListener(name: string, listener: (event: PanelClick) => unknown): void { this.listeners.set(name, listener); }
+  click() {
+    const event: PanelClick = { target: this, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    const pending: unknown[] = [];
+    for (let node: Element | undefined = this; node; node = node.parentElement) pending.push(node.listeners.get("click")?.(event));
+    return { event, settled: Promise.all(pending) };
+  }
   all(tag: string): Element[] { return this.children.flatMap((child) => [...(child.tagName === tag ? [child] : []), ...child.all(tag)]); }
 }
 function documentShim() {
@@ -3419,6 +3445,95 @@ describe("rendered final check result", () => {
     expect(doc.root.children[0]!.textContent).toBe("\u2713 AskRigor checked a draft of this answer. The answer in the chat may be worded differently.");
     expect(fold(doc.root, "The draft AskRigor checked, word for word").all("pre")[0]!.textContent).toBe("Exact checked body.");
     expect(doc.root.textContent).not.toContain("Ignored prose");
+  });
+
+
+  function linkBridge(openLinks: boolean | undefined, openLink: (params: { url: string }) => Promise<{ isError?: boolean }>) {
+    const doc = documentShim();
+    let app: LinkApp;
+    const request = vi.fn(openLink);
+    class LinkApp {
+      ontoolresult?: (result: unknown) => void;
+      constructor() { app = this; }
+      getHostCapabilities() { return openLinks === undefined ? undefined : openLinks ? { openLinks: {} } : {}; }
+      openLink = request;
+      connect() { return Promise.resolve(); }
+    }
+    runInNewContext(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE, { document: doc, App: LinkApp, URL });
+    const result = (structuredContent: unknown) => app!.ontoolresult!({ structuredContent });
+    return { doc, request, result };
+  }
+
+  it("requests the host to open the exact normalized href only on a click, for notes and the formatted checked draft", async () => {
+    const bridge = linkBridge(true, async () => ({}));
+    const link = "[Source](https://example.org:8443/a(b)?part=full#results)";
+    bridge.result({ status: "ready_with_limits", limits: ["Read " + link], checked_answer: link,
+      panel_answer: { state: "checked", fingerprint: "a".repeat(64), disclosures: [] } });
+    const { doc, request } = bridge;
+    const [draftLink, noteLink] = doc.root.all("a");
+    expect(draftLink).toBeDefined();
+    expect(noteLink).toBeDefined();
+    expect(doc.root.all("a")).toHaveLength(2);
+    expect(request).not.toHaveBeenCalled();
+    const opening = doc.root.all("article")[0]!;
+    expect(opening.all("a")).toEqual([draftLink]);
+    await doc.root.children[0]!.click().settled;
+    expect(request).not.toHaveBeenCalled();
+    for (const anchor of [draftLink!, noteLink!]) {
+      const href = anchor.getAttribute("href");
+      expect(anchor.getAttribute("title")).toBe(href);
+      expect(href).toBe("https://example.org:8443/a(b)?part=full#results");
+      const prior = request.mock.calls.length;
+      const click = anchor.click();
+      expect(click.event.defaultPrevented).toBe(true);
+      // The call precedes the first await, so it is still in the click's user gesture.
+      expect(request).toHaveBeenCalledTimes(prior + 1);
+      expect(request).toHaveBeenLastCalledWith({ url: href });
+      await click.settled;
+      expect(anchor.parentElement!.textContent).not.toContain(href);
+    }
+    expect(doc.root.all("pre")[0]!.textContent).toBe(link);
+  });
+
+  it.each([false, undefined])("leaves the normal anchor alone when the host has no openLinks capability (%s)", async (capability) => {
+    const bridge = linkBridge(capability, async () => ({}));
+    bridge.result({ status: "ready", notes: ["[Source](https://example.org/article)"] });
+    const anchor = bridge.doc.root.all("a")[0]!;
+    expect(anchor.getAttribute("title")).toBe(anchor.getAttribute("href"));
+    expect(anchor.getAttribute("target")).toBe("_blank");
+    const click = anchor.click();
+    await click.settled;
+    expect(click.event.defaultPrevented).toBe(false);
+    expect(bridge.request).not.toHaveBeenCalled();
+    expect(anchor.parentElement!.textContent).toBe("Source (example.org)");
+  });
+
+  it.each(["refused", "rejected", "thrown"] as const)("gives one plain copyable address when the host request is %s", async (failure) => {
+    const bridge = linkBridge(true, () => {
+      if (failure === "thrown") throw new Error("Connection failed");
+      if (failure === "rejected") return Promise.reject(new Error("Connection failed"));
+      return Promise.resolve({ isError: true });
+    });
+    bridge.result({ status: "ready", notes: ["Before [Source](https://example.org/a?b=c) after."] });
+    const anchor = bridge.doc.root.all("a")[0]!;
+    const row = anchor.parentElement!;
+    const address = anchor.getAttribute("href");
+    expect(bridge.request).not.toHaveBeenCalled();
+    const first = anchor.click();
+    expect(first.event.defaultPrevented).toBe(true);
+    expect(bridge.request).toHaveBeenCalledTimes(1);
+    await first.settled;
+    expect(bridge.request).toHaveBeenCalledTimes(1); // No automatic retry.
+    const fallback = row.children[row.children.indexOf(anchor) + 1]!;
+    expect(fallback.tagName).toBe("bdi");
+    expect(fallback.textContent).toBe(" (" + address + ")");
+    expect(fallback.all("a")).toEqual([]);
+    expect(row.textContent).toBe("Before Source (https://example.org/a?b=c) (example.org) after.");
+    // Another deliberate click may ask again, but the visible address is not duplicated.
+    await anchor.click().settled;
+    expect(bridge.request).toHaveBeenCalledTimes(2);
+    expect(row.children.filter(child => child.textContent.includes(address!))).toEqual([fallback]);
+    expect(bridge.request).toHaveBeenLastCalledWith({ url: address });
   });
 
   it("shows the specified message when the bridge cannot connect", async () => {
