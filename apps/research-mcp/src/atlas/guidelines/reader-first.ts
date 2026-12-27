@@ -206,7 +206,7 @@ export function readerScopeLimit(e: GuidelineEntry): Line[] {
       text:"The rationale describes the evidence on prediction tools as very low quality.",
       quotes:{"process-quality":"The evidence related to tools was very low quality"}},
     "who-meningitis-gram-stain-2025": {
-      text:"WHO’s evidence framework says none of these tests can be used alone.",
+      text:"The evidence framework says none of these tests can be used alone.",
       quotes:{harm:"none of these tests can be used alone"}},
     "uspstf-intimate-partner-violence-screening-2025": {
       text:"The effective interventions used multiple components and sessions; that finding does not establish a benefit from screening alone.",
@@ -221,7 +221,7 @@ export function readerScopeLimit(e: GuidelineEntry): Line[] {
 // population also lists bowel symptoms. No claim of a shared evidence package.
 export function colonoscopyCrossReference(e:GuidelineEntry): Line[] {
   if(!["bmj-2025-colonoscopy-polyp-detection","esge-2025-colonoscopy-polyp-detection"].includes(e.slug))return [];
-  return [line("BMJ and ESGE both give advice on screening and follow-up colonoscopy; BMJ also covers colonoscopy for bowel symptoms.",e.readerContext?.advice.refs??e.recommendationRefs)];
+  return [line("Both the BMJ and European Society of Gastrointestinal Endoscopy guidelines cover screening and follow-up colonoscopy; BMJ also covers bowel symptoms.",e.readerContext?.advice.refs??e.recommendationRefs)];
 }
 
 type ReadGroup = { label: string; refs: string[] };
