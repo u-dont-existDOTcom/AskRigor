@@ -230,12 +230,18 @@ function parseArticle(xml: string, expectedPmcid: string, provider: PmcXmlProvid
     cleanText(textOf(titleGroup?.["article-title"]));
   const pmid = identifier(identifiers, "pmid");
   const doi = identifier(identifiers, "doi");
+  const customMeta = arrayOf(asRecord(articleMeta["custom-meta-group"])?.["custom-meta"]);
+  const manuscript = identifier(identifiers, "manuscript-id") !== undefined || customMeta.some((value) => {
+    const meta = asRecord(value);
+    return cleanText(textOf(meta?.["meta-name"])) === "pmc-prop-manuscript" &&
+      cleanText(textOf(meta?.["meta-value"])) === "yes";
+  });
   const contentBytes = Buffer.byteLength(xml, "utf8");
 
   return {
     pmcid: expectedPmcid,
     ...(ncbi ? { provider: "ncbi_pmc" as const } : {}),
-    ...(identifier(identifiers, "manuscript-id") === undefined ? {} : { version: "author_manuscript" as const }),
+    ...(manuscript ? { version: "author_manuscript" as const } : {}),
     ...(pmid === undefined ? {} : { pmid }),
     ...(doi === undefined ? {} : { doi }),
     ...(title === undefined ? {} : { title }),

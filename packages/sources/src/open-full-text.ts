@@ -385,7 +385,14 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
         (pmid !== undefined && article.pmid !== undefined && article.pmid !== pmid)) {
       return { attempt: attempt("identity_mismatch") };
     }
-    const rawIndex = indexJatsStudyDocument(article);
+    // Front matter alone is a definitive service response, even if there is nothing in it that the text index can use.
+    let rawIndex: ReturnType<typeof indexJatsStudyDocument>;
+    try { rawIndex = indexJatsStudyDocument(article); }
+    catch (error) {
+      if (route === "ncbi_pmc" && article.document_completeness === "front_matter_only")
+        return { attempt: attempt("partial_text"), article };
+      throw error;
+    }
     if (article.document_completeness === "full_text_with_body") {
       const auditable = toAuditableDocumentIndex(rawIndex);
       return { attempt: attempt("indexed"), article, rawIndex, auditable };

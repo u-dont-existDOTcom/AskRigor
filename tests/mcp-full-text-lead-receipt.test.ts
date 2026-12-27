@@ -311,6 +311,27 @@ describe("MCP full-text lead receipts", () => {
     }
   });
 
+  it("signs a completed lead after NCBI PMC returns front matter despite an earlier Europe PMC error", async () => {
+    acquire.mockResolvedValueOnce(noOpenText([
+      { route: "europe_pmc", result: "error", identifier: PMCID, http_status: 500 },
+      { route: "ncbi_pmc", result: "abstract_only", identifier: PMCID }
+    ]));
+    const { receipt, text } = await acquireOnce({ doi: DOI, pmcid: PMCID, public_copy_search: SEARCH });
+    expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead" });
+    expect(text).not.toContain("Try acquire_open_full_text again");
+  });
+
+  it("names NCBI PMC in a retry receipt when that service actually fails", async () => {
+    acquire.mockResolvedValueOnce(noOpenText([
+      { route: "europe_pmc", result: "not_found", identifier: PMCID },
+      { route: "ncbi_pmc", result: "error", identifier: PMCID, http_status: 503 }
+    ]));
+    const { receipt, text } = await acquireOnce({ doi: DOI, pmcid: PMCID, public_copy_search: SEARCH });
+    expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_route_failure",
+      claims: { routes: ["ncbi_pmc"], pmcid: PMCID, http: ["503"] } });
+    expect(text).toContain("NCBI PMC: HTTP 503");
+  });
+
   it("signs only genuine primary failures, with sorted routes, statuses and the failing PMCID", async () => {
     const attempts: FullTextDiscoveryAttempt[] = [
       { route: "unpaywall", result: "error", http_status: 503 },
