@@ -95,7 +95,7 @@ export function videoReadingLimits(receipts: readonly ClaimsReceipt[], videoLink
       if (claims.more_claims_not_listed === "true") {
         limits.add(`Gemini reported more ${domain} in ${video} than it listed, so checking the listed claims doesn't cover all of them.`);
       } else if (claims.more_claims_not_listed !== "false") {
-        limits.add(`The receipt does not say whether Gemini reported more ${domain} in ${video} than it listed.`);
+        limits.add(`AskRigor has no record of whether Gemini left ${domain} in ${video} out of its list.`);
       }
     }
   }

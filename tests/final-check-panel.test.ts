@@ -594,7 +594,7 @@ describe("video reading limits", () => {
   const link = `[this video](https://www.youtube.com/watch?v=${video})`;
   const omissions = `Gemini reported more health claims in ${link} than it listed, so checking the listed claims doesn't cover all of them.`;
   const moment = `Gemini reported only 04:10 to 04:40 of ${link}, which is 15:00 long.`;
-  const unknown = `The receipt does not say whether Gemini reported more health claims in ${link} than it listed.`;
+  const unknown = `AskRigor has no record of whether Gemini left health claims in ${link} out of its list.`;
   const check = (readings: string[], ids: string[]) => finalizeResearch(fixture({
     receipts: [...fixture().receipts, ...readings],
     later_inputs: { claim_coverage: ids.map((claim_id) => ({ claim_id, status: "assessed" })) },
