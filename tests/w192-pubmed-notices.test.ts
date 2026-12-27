@@ -15,10 +15,17 @@ const paper = "10.1001/jamainternmed.2024.5726", notice = "10.1001/jamainternmed
 const xml = readFileSync(new URL("fixtures/pubmed/w192-replacement.xml",import.meta.url),"utf8");
 const articles = xml.match(/<PubmedArticle>[\s\S]*?<\/PubmedArticle>/gu)!;
 const doc = (items: string[]) => "<PubmedArticleSet>" + items.join("") + "</PubmedArticleSet>";
-const search = (ids: string[]) => ({esearchresult:{count:String(ids.length),retmax:String(ids.length),retstart:"0",idlist:ids}});
-const preprint = "10.2139/ssrn.3535905";
+const madeUpSearch = (ids: string[]) => ({esearchresult:{count:String(ids.length),retmax:String(ids.length),retstart:"0",idlist:ids}});
+const preprint = "10.2139/ssrn.3535905", otherUnlisted = "10.31234/osf.io/zzzzz";
 const recordedSearches = JSON.parse(readFileSync(new URL("fixtures/pubmed/w192-esearch-warnings.json",import.meta.url),"utf8"));
-function fixture(ids = ["39466236"],body = doc([articles[0]!]),searchReply: unknown = search(ids)) {
+// Keep every field of the three recorded reviewer replies verbatim. The provided
+// esearchresult fragments omit the JSON envelope and paging fields; supply only
+// those required fields for this complete first-page request (retmax = count).
+const recordedReply = (name: "mixed" | "unlisted" | "twoUnlisted") => {
+  const reply = recordedSearches[name];
+  return {esearchresult:{retmax:reply.count,retstart:"0",...reply}};
+};
+function fixture(ids = ["39466236"],body = doc([articles[0]!]),searchReply: unknown = madeUpSearch(ids)) {
   const requests: URL[] = [];
   vi.stubGlobal("fetch",vi.fn(async (input: URL | RequestInfo) => {
     const url = new URL(String(input)); requests.push(url);
@@ -112,7 +119,7 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(guidance).toContain("Additional correction notices not shown: 2.");
     expect(result.content[0]).toEqual(base.content[0]);
   });
-  it("DOI-only lookup costs ESearch and EFetch, never ESummary; direct exact PMID takes one, cache zero",async()=>{
+  it("made-up search reply: DOI-only lookup costs ESearch and EFetch, never ESummary; direct exact PMID takes one, cache zero",async()=>{
     const requests=fixture();
     const index=new PubmedNoticeIndex();
     const out=await lookupPubmedNoticeRecords([paper],config,2000,index,()=>true);
@@ -125,7 +132,7 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(requests).toHaveLength(3);
   });
   it("recorded mixed query: an unlisted DOI does not hide the withdrawn trial",async()=>{
-    const requests=fixture(["39466236"],doc([articles[0]!]),recordedSearches.mixed);
+    const requests=fixture(["39466236"],doc([articles[0]!]),recordedReply("mixed"));
     const index=new PubmedNoticeIndex();
     const service=new PublicationNotices(undefined,undefined,2000,{record:key=>index.read(key),
       lookup:(keys,ms)=>lookupPubmedNoticeRecords(keys,config,ms,index,()=>true)});
@@ -142,13 +149,21 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(requests[0]?.searchParams.get("term")).toBe(`"${paper}"[doi] OR "${preprint}"[doi]`);
   });
   it("recorded unlisted DOI alone is not listed, with no fetch",async()=>{
-    const requests=fixture([],doc([]),recordedSearches.unlisted);
+    const requests=fixture([],doc([]),recordedReply("unlisted"));
     const result=await lookupPubmedNoticeRecords([preprint],config,2000,new PubmedNoticeIndex(),()=>true);
     expect(result.get(preprint)).toEqual({state:"not_listed"});
     expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
   });
-  it("recorded listed DOI, and a pair of listed DOIs with exact records, still check normally",async()=>{
-    fixture(["39466236"],doc([articles[0]!]),recordedSearches.listed);
+  it("recorded two unlisted DOIs: both not listed, with no fetch",async()=>{
+    const requests=fixture([],doc([]),recordedReply("twoUnlisted"));
+    const result=await lookupPubmedNoticeRecords([preprint,otherUnlisted],config,2000,new PubmedNoticeIndex(),()=>true);
+    expect(result.get(preprint)).toEqual({state:"not_listed"});
+    expect(result.get(otherUnlisted)).toEqual({state:"not_listed"});
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
+    expect(requests[0]?.searchParams.get("term")).toBe(`"${preprint}"[doi] OR "${otherUnlisted}"[doi]`);
+  });
+  it("made-up search replies: one listed DOI and a pair of listed DOIs with exact records",async()=>{
+    fixture(["39466236"],doc([articles[0]!]));
     expect((await lookupPubmedNoticeRecords([paper],config,2000,new PubmedNoticeIndex(),()=>true)).get(paper)?.state).toBe("checked");
     fixture(["39466236","40314950"],doc(articles));
     const result=await lookupPubmedNoticeRecords([paper,notice],config,2000,new PubmedNoticeIndex(),()=>true);
@@ -160,14 +175,28 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     {warninglist:{quotedphrasesnotfound:[`"${preprint}"[doi]`],phrasesignored:["unrecognized"]}},
     {errorlist:{fieldsnotfound:["doi"]}},
     {errorlist:{phrasesnotfound:["unrecognized"]}}
-  ])("an unexpected search diagnostic cannot prove a negative: %j",async diagnostics=>{
-    const requests=fixture(["39466236"],doc([articles[0]!]),{esearchresult:{...search(["39466236"]).esearchresult,...diagnostics}});
+  ])("made-up search reply: an unexpected diagnostic cannot prove a negative: %j",async diagnostics=>{
+    const requests=fixture(["39466236"],doc([articles[0]!]),{esearchresult:{...madeUpSearch(["39466236"]).esearchresult,...diagnostics}});
     const result=await lookupPubmedNoticeRecords([paper,preprint],config,2000,new PubmedNoticeIndex(),()=>true);
     expect(result.get(paper)).toEqual({state:"not_checked"});
     expect(result.get(preprint)).toEqual({state:"not_checked"});
     expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
   });
-  it("separates absent, wrong DOI, ambiguous, incomplete, and malformed records from a checked negative",async()=>{
+  it.each([
+    {ids:[],messages:["Unexpected message."]},
+    {ids:[],messages:["No items found.","Another message."]},
+    {ids:[],messages:["No items found.","No items found."]},
+    {ids:[],messages:"No items found."},
+    {ids:["39466236"],messages:["No items found."]}
+  ])("made-up search reply: non-exact or nonzero output message fails closed: %j",async ({ids,messages})=>{
+    const requests=fixture(ids,doc([articles[0]!]),{esearchresult:{...madeUpSearch(ids).esearchresult,
+      warninglist:{quotedphrasesnotfound:[`"${preprint}"[doi]`],outputmessages:messages}}});
+    const result=await lookupPubmedNoticeRecords([paper,preprint],config,2000,new PubmedNoticeIndex(),()=>true);
+    expect(result.get(paper)).toEqual({state:"not_checked"});
+    expect(result.get(preprint)).toEqual({state:"not_checked"});
+    expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
+  });
+  it("made-up search replies: separates absent, wrong DOI, ambiguous, incomplete, and malformed records from a checked negative",async()=>{
     fixture([],doc([]));
     expect((await lookupPubmedNoticeRecords([paper],config,2000,new PubmedNoticeIndex(),()=>true)).get(paper)).toEqual({state:"not_listed"});
     fixture(["40314950"],doc([articles[1]!]));
@@ -192,7 +221,7 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     const skipped=attachPublicationNotices(base,[],{notChecked:1}).result;
     expect(skipped.structuredContent?.full_text_guidance).toContain("not checked");
   });
-  it("EFetch polls a slot taken after search, then starts when free 300 ms later",async()=>{
+  it("made-up search reply: EFetch polls a slot taken after search, then starts when free 300 ms later",async()=>{
     const requests=fixture();
     let failedAt: number | undefined;
     const takeSlot=vi.fn(()=>{
@@ -206,13 +235,13 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(result.get(paper)?.state).toBe("checked");
     expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi","efetch.fcgi"]);
   });
-  it("EFetch stops polling when its remaining deadline runs out, with no request",async()=>{
+  it("made-up search reply: EFetch stops polling when its remaining deadline runs out, with no request",async()=>{
     const requests=fixture();
     const result=await lookupPubmedNoticeRecords([paper],config,100,new PubmedNoticeIndex(),()=>requests.length===0);
     expect(result.get(paper)).toEqual({state:"not_checked"});
     expect(requests.map(url=>url.pathname.split("/").at(-1))).toEqual(["esearch.fcgi"]);
   });
-  it("keeps Crossref status except a PubMed mark against its negative; each registry outcome is explicit",async()=>{
+  it("made-up Crossref reply: keeps Crossref status except a PubMed mark against its negative; each registry outcome is explicit",async()=>{
     const requests=fixture();
     const original=await checkRetractionStatus(paper,crossref);
     expect(original.data.status).toBe("no_retraction_record_found");
@@ -230,7 +259,7 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     }
     expect(requests).toHaveLength(2);
   });
-  it.each(["/mcp","/mcp/claude","/mcp/gemini"] as const)("the actual record and status tools carry the mark on %s",async surface=>{
+  it.each(["/mcp","/mcp/claude","/mcp/gemini"] as const)("made-up Crossref reply: the actual record and status tools carry the mark on %s",async surface=>{
     const requests=fixture();
     vi.stubEnv("NCBI_TOOL",config.tool); vi.stubEnv("NCBI_EMAIL",config.email);
     vi.stubEnv("CROSSREF_MAILTO",crossref.mailto);
@@ -250,7 +279,7 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(JSON.stringify(status.content)).toContain("PubMed has a mark");
     expect(requests).toHaveLength(2);
   });
-  it("does not change a positive Crossref status, and represents a late PubMed record as not checked",async()=>{
+  it("made-up Crossref and late fetch replies: does not change a positive Crossref status, and represents a late PubMed record as not checked",async()=>{
     fixture();
     const original=await checkRetractionStatus(paper,crossref);
     const positive={...original,data:{...original.data,status:"retracted" as const}};

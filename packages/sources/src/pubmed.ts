@@ -467,10 +467,15 @@ export async function lookupPubmedNoticeRecords(keys: readonly string[], config:
       // PubMed explicitly names an unlisted DOI with the exact submitted quoted term.
       // Any other diagnostic, or an incomplete/malformed search, cannot prove absence.
       const absent = v.warninglist?.quotedphrasesnotfound ?? [];
-      const hasOtherDiagnostic = (list: Record<string, unknown> | undefined, except?: string) =>
-        Object.entries(list ?? {}).some(([key, value]) => key !== except && (!Array.isArray(value) || value.length > 0));
+      // The recorded zero-result response also carries this exact informational message.
+      const messages = v.warninglist?.outputmessages;
+      const emptyMessage = v.count === "0" && Array.isArray(messages) &&
+        messages.length === 1 && messages[0] === "No items found.";
+      const hasOtherDiagnostic = (list: Record<string, unknown> | undefined, ...except: string[]) =>
+        Object.entries(list ?? {}).some(([key, value]) => !except.includes(key) && (!Array.isArray(value) || value.length > 0));
       if (reply.ERROR || v.ERROR || hasOtherDiagnostic(v.errorlist) ||
-        hasOtherDiagnostic(v.warninglist, "quotedphrasesnotfound") || absent.some(phrase => !terms.has(phrase)) ||
+        hasOtherDiagnostic(v.warninglist, "quotedphrasesnotfound", ...(emptyMessage ? ["outputmessages"] : [])) ||
+        absent.some(phrase => !terms.has(phrase)) ||
         Number(v.count) > 100 || Number(v.retstart) !== 0 || Number(v.retmax) !== Number(v.count) ||
         v.idlist.length !== Number(v.count) || new Set(v.idlist).size !== v.idlist.length) throw new PubmedResponseError();
       searchIds = v.idlist;
