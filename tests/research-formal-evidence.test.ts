@@ -42,6 +42,7 @@ import {
   createFormalEvidenceScreeningWorkPackage,
   createFormalClaimRecalculationWorkPackages,
   createFormalExternalEvidenceWorkPackages,
+  createFormalMethodAuditWorkPackages,
   createInMemoryEvidenceArtifactStore,
   createOpenFullTextExecutor,
   createOpenFullTextHandleStore,
