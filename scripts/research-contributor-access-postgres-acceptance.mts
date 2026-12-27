@@ -2215,6 +2215,33 @@ async function verifyResearchDossiers(context: {
     assert((await cmd("settle", { ...write, payload: { ...payload, question: "Changed" } })).status === "unavailable",
       "READER_MUTATION");
     const stored = await cmd("settle", write);
+    if (stored.status !== "stored") {
+      // Identify the failing guard in an isolated copy; all effects roll back.
+      const db = await admin.connect();
+      try {
+        await db.query("BEGIN");
+        const sql = (await db.query(`SELECT prosrc FROM pg_proc WHERE oid = '${SCHEMA}.dossier_reader(text,jsonb)'::regprocedure`)).rows[0].prosrc as string;
+        let guard = 0;
+        const probe = sql.replaceAll("RETURN denied;", () =>
+          `RETURN jsonb_build_object('status', 'guard_${++guard}');`);
+        await db.query(`CREATE FUNCTION pg_temp.diagnostic_reader(op text,q jsonb) RETURNS jsonb
+          LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$ ${probe} $probe$`);
+        const diag = (await db.query("SELECT pg_temp.diagnostic_reader('settle',$1) AS answer",
+          [{ ...write, coveredNotices: [RESEARCH_USE_NOTICE_VERSION, V6] }])).rows[0].answer;
+        const comparison = (await db.query(`SELECT
+          j.candidate->'payload' = $2::jsonb->'payload' AS before_stamp_equal,
+          jsonb_set(j.candidate->'payload','{stamp,saved_at}',$2::jsonb->'savedAt') = $2::jsonb->'payload' AS payload_equal,
+          j.digest = $2::jsonb->>'digest' AS digest_equal,
+          j.claimed_until > clock_timestamp() AS live_claim,
+          ${SCHEMA}.dossier_save_allowed(j.account_key) AS account_allowed,
+          a.notice_version = $3 AS current_notice
+          FROM ${SCHEMA}.dossier_reader_job j JOIN ${SCHEMA}.research_use_accounts a USING(account_key)
+          WHERE j.ticket_hash=$1`, [second.ticket, write, RESEARCH_USE_NOTICE_VERSION])).rows[0];
+        console.error("Reader diagnostic", JSON.stringify({ diag: diag.status, comparison }));
+      } finally {
+        try { await db.query("ROLLBACK"); } finally { db.release(); }
+      }
+    }
     assert(stored.status === "stored", "READER_NEXT_STORE_" + String(stored.status));
     const repeated = await cmd("peek", second);
     assert(stableJson(repeated) === stableJson(stored), "LOST_REPLY_" + String(repeated.status));
