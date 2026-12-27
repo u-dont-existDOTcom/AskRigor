@@ -4,9 +4,9 @@ import { withSourceReading } from "./helpers/source-reading.js";
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it, vi } from "vitest";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 import {
   FINDINGS_AND_MAP_SAVE_OFFER,
@@ -212,8 +212,7 @@ const threadSelectionDefaults = (input: Record<string, unknown>) => !Array.isArr
     })
 };
 // Every call gets the community, offer, absence, scale and option-class defaults unless it passes its own.
-const finalizeResearchRaw = (input: Record<string, unknown>, gateOptions: Parameters<typeof finalizeResearchBare>[1]) =>
-  finalizeResearchBare({
+const finalizationFixture = (input: Record<string, unknown>) => ({
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixtures isolate other completion checks." },
     intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
@@ -227,7 +226,9 @@ const finalizeResearchRaw = (input: Record<string, unknown>, gateOptions: Parame
     ...threadSelectionDefaults({ ...communityDefaults(input), ...input }),
     ...(typeof input.answer_draft === "string"
       ? { answer_draft: `${fixtureStudyLinks(input)}\n\n${input.answer_draft}${skipParagraph(input)}` } : {})
-  }, gateOptions);
+  });
+const finalizeResearchRaw = (input: Record<string, unknown>, gateOptions: Parameters<typeof finalizeResearchBare>[1]) =>
+  finalizeResearchBare(finalizationFixture(input), gateOptions);
 // An answer whose call declares community evidence not relevant for no real-world outcome states the server's sentence
 // with the declared reason (owner question 125); fixtures of other checks carry it as a paragraph of its own.
 function skipParagraph(input: Record<string, unknown>): string {
@@ -2479,34 +2480,43 @@ describe("finalize_research gate", () => {
 
   it.each([false, true])("gives one linked limit for partly readable comments through the registered handler (plural %s)", async (plural) => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(now());
+    const server = createAskRigorServer("standard", { researchAccessRequired: false, findingsLibrary: false });
+    const client = new Client({ name: "w259-comment-limits", version: "1" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     try {
-      let handler: ((input: unknown, extra: unknown) => Promise<CallToolResult>) | undefined;
-      registerTools({
-        registerTool: (name: string, _config: unknown, execute: typeof handler) => {
-          if (name === "finalize_research") handler = execute;
-        },
-      } as unknown as McpServer, { findingsLibrary: false });
+      await server.connect(serverTransport); await client.connect(clientTransport);
       const a = plural ? sign("youtube_video_audit", {
         video: "aaaaaaaaaaa", state: "completed_with_access_boundary", lock: "pass", records: 240
       }, options) : videoA;
-      const result = await handler!({
-        receipts: [survey, emptySearch, repeatScout, a, videoB, study],
-        research_target: TARGET, community_evidence: "researched", treatment_choice: "not_compared",
-        research_depth: "deep", key_sources: [], material_video_ids: ["aaaaaaaaaaa", "bbbbbbbbbbb"],
-        ...communityDefaults({ community_evidence: "researched" }),
+      const current = { secret: SECRET };
+      const receipts = [survey, emptySearch, repeatScout, a, videoB, study, lead].map(receipt => {
+        const verified = verifyResearchReceipt(receipt, options);
+        if (!verified.ok) throw new Error("Fixture receipt should verify");
+        return issueResearchReceipt(verified.kind, verified.claims, current);
+      });
+      const input = {
+        receipts, research_target: TARGET, community_evidence: "researched", treatment_choice: "not_compared",
+        research_depth: "first_pass", material_video_ids: ["aaaaaaaaaaa", "bbbbbbbbbbb"],
+        key_sources: [
+          { id: "10.1002/art.41142", status: "validated", read_depth: "partial_text", answer_marker: "Study", funding: "lesser_tie" },
+          { id: "10.1016/j.joca.2020.01.001", status: "lead_only", read_depth: "partial_text", answer_marker: "Study", funding: "lesser_tie" }
+        ],
+        another_pass_estimate: PASS_ESTIMATE,
+        principal_communities: [{ name: "YouTube", platform: "youtube" }], community_searches: [],
         community_findings: findingsFor(["aaaaaaaaaaa", "bbbbbbbbbbb"]),
-      }, {});
+        answer_draft: CLEAN_DRAFT.split(" On Reddit,")[0]!
+      };
+      const result = await client.callTool({ name: "finalize_research", arguments:
+        withSourceReading(withAtlasLookupFixture(finalizationFixture(input), current), { check: current }) });
+      expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
       const limits = (result.structuredContent?.limits ?? []) as string[];
       const commentLimits = limits.filter(limit => /partly accessible|comment evidence is incomplete|Some comments on/u.test(limit));
       const expected = plural
         ? "Some comments on [video 1](https://www.youtube.com/watch?v=aaaaaaaaaaa), [video 2](https://www.youtube.com/watch?v=bbbbbbbbbbb) couldn't be read, so their comments show only part of what people wrote."
         : "Some comments on [this video](https://www.youtube.com/watch?v=bbbbbbbbbbb) couldn't be read, so its comments show only part of what people wrote.";
-      expect(commentLimits).toEqual([expected]);
+      expect(commentLimits, JSON.stringify(result.structuredContent)).toEqual([expected]);
     } finally {
-      vi.useRealTimers();
-      vi.unstubAllEnvs();
+      await client.close(); await server.close(); vi.unstubAllEnvs();
     }
   });
 
