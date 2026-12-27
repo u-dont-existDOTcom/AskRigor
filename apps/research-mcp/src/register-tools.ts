@@ -2062,6 +2062,12 @@ function defineResearchOperations(
           ? registryPaperReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url },
             crossrefRegistryByline(candidate), publicFileTitle)
           : undefined;
+        // A result which could not sign the title must not invite a caller to retry the same final check.
+        const secret = publicFileTitle === undefined ? undefined : researchReceiptSecretFromEnv();
+        const signedTitle = secret === undefined || receipt === undefined ? undefined : verifyResearchReceipt(receipt, { secret });
+        const registeredTitle = signedTitle?.ok === true && signedTitle.kind === "doi_resolution" &&
+          signedTitle.claims.doi === resolvedDoi?.toLowerCase() && typeof signedTitle.claims.published_title === "string" &&
+          signedTitle.claims.published_title.trim() !== "";
         // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
         const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
           options.mcpSurface !== "/mcp/gemini")}`;
@@ -2069,7 +2075,7 @@ function defineResearchOperations(
           `Crossref DOI resolution finished with access status ${result.access_status}.${reading}` +
             angleBracketDoiNote(result.data, doiSurface(extra)) +
             (user_file !== true || options.mcpSurface === "/mcp/gemini" ? "" :
-              publicFileTitle !== undefined && receipt !== undefined
+              registeredTitle
                 ? " " + guidancePart(USER_FILE_INPUT_GUIDANCE + " " + USER_FILE_EXAMPLES)
                 : " " + guidancePart("A registered title matching this DOI was not confirmed. Keep the file reading in the chat only; do not claim a user_file reading in the final check.")),
           result

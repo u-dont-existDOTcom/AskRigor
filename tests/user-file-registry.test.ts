@@ -9,12 +9,12 @@ const DOI = "10.1000/example";
 const TITLE = "Invented published paper";
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-async function resolve(type: string, userFile: boolean) {
+async function resolve(type: string, userFile: boolean, title = TITLE) {
   vi.stubEnv("CROSSREF_MAILTO", "research@example.test");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
     status: "ok", "message-type": "work", message: {
-      DOI, type, title: [TITLE], resource: { primary: { URL: "https://example.test/paper" } }
+      DOI, type, title: [title], resource: { primary: { URL: "https://example.test/paper" } }
     }
   }), { status: 200 })));
   const server = createAskRigorServer();
@@ -41,12 +41,22 @@ describe("a registered title for a chat file's public DOI", () => {
     expect(await resolve(type, true)).toMatchObject({ ok: true, kind: "doi_resolution",
       claims: { doi: DOI, published_title: TITLE } });
   });
-  it("preserves the old registry receipt if the title cannot fit", () => {
+  it("signs a shortened long registered title rather than losing it", async () => {
+    // Unicode percent encoding exhausts the receipt before the title looks especially long.
+    const longTitle = "Invented comparative report: " + "é".repeat(420);
+    const result = await resolve("report", true, longTitle);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error("Expected a signed receipt");
+    const signed = result.claims.published_title;
+    expect(typeof signed).toBe("string");
+    expect((signed as string).endsWith("…")).toBe(true);
+    expect(longTitle.startsWith((signed as string).slice(0, -1))).toBe(true);
+  });
+  it("keeps a title out when no opt-in was given and does not alter the ordinary receipt", () => {
     const opts = { secret: SECRET, now: () => new Date(0) };
     const claims = { doi: DOI };
     const old = issueRegistryPaperReceipt("doi_resolution", claims, undefined, opts);
-    expect(issueRegistryPaperReceipt("doi_resolution", claims, undefined,
-      { ...opts, publishedTitle: "a".repeat(4096) })).toBe(old);
     expect(verifyResearchReceipt(old, opts)).toMatchObject({ ok: true, claims });
+    expect(verifyResearchReceipt(old, opts)).not.toMatchObject({ claims: { published_title: expect.any(String) } });
   });
 });
