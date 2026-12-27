@@ -1,48 +1,27 @@
-name: W187 attacked candidate proof
+name: W187 final-site correction proof
 on:
   push:
     branches: [gpt/f21-w187-stage]
 permissions:
   contents: read
 jobs:
-  affected:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: 32f3bb1c16e8ead4217d2c37e88ef321cbb6eb39
-          persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: Exact affected fixture replay and private debug vocabulary
-        shell: bash
-        env:
-          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
-        run: |
-          mapfile -t extra < <(git grep -l 'closing-comparison-cases' -- 'tests/*.test.ts' | sort -u || true)
-          printf 'Helper consumers: %s\n' "${extra[@]}"
-          npm run test:run -- tests/public-site.test.ts tests/atlas-publication.test.ts tests/atlas-review-tool.test.ts tests/final-check-panel.test.ts tests/research-finalization-gate.test.ts tests/w111-conversations.test.ts tests/finalize-product-review-requirement.test.ts tests/finalize-carried-state.test.ts tests/finalize-plain-answer.test.ts tests/finalize-unchecked-answer.test.ts tests/mcp-tools.test.ts tests/open-work.test.ts tests/documentary-evidence.test.ts tests/not-found-sweep.test.ts tests/finalize-debug-report.test.ts "${extra[@]}"
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: 32f3bb1c16e8ead4217d2c37e88ef321cbb6eb39
+          ref: d3d2c2537dacb4d91d16bb29328d3943fa08db76
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Static site validation and deployment fixture
+      - name: Recheck the four pages and their wording assertions
         env:
           NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
         run: |
           npm run test:site
           npm run test:site-deploy
+          npm run test:run -- tests/public-site.test.ts
