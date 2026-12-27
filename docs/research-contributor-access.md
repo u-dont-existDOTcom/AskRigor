@@ -376,7 +376,7 @@ was released on 12 November:
   checks only that it was declared: whether the person answered is the model's knowledge, in any language, and no
   word of the person's is sent. On a dev account, a short menu that names no question is still handed back for it
   (owner answer 296b, next), whether or not it carries an allocation that is not used.
-  On a dev account, a short menu names the question the model would ask the person, or none (owner answer 296b, 13
+  Before W75, on a dev account, a short menu named the question the model would ask the person, or none (owner answer 296b, 13
   November 2026). From 12 November (owner answer 294c, #440), a dev account's menu whose ask rested only on
   `steering_could_help` left out planned nothing until the model gave it, true or false. Round 4 of the owner's
   ChatGPT runs on that build (13 November, 00:03 to 00:39 UTC): the control, one figure from one named trial, got
@@ -392,7 +392,7 @@ was released on 12 November:
   `steeringChoiceLeftOut`) plans nothing until it carries one. A menu that gives the yes or no alone, true or false,
   or neither, is refused as `invalid_request`, with valid structured content and `corrected_later_inputs` built from
   the call's own, `"steering_choice": "<the one question you would ask this person, or none>"` marking its place
-  before the tasks. The text and the error's message give the test (`STEERING_CHOICE`): try to name the question
+  before the tasks. The text and the error's message gave the earlier test (`STEERING_CHOICE`): try to name the question
   first; if one can be named, AskRigor asks the person first; none only when no such question can be named because
   the question itself fixes exactly what to look up, as with one result of one named study; and that every task on
   the menu is needed to answer is not by itself a reason for none, since the person may mean a different reading or
@@ -400,6 +400,7 @@ was released on 12 November:
   back unchanged is handed back again and not planned. Guided and autonomous research, the person's declared
   allocation, a changed menu and a re-plan need no `steering_choice`, as they need no judgment; since owner answer 399b
   a balanced first menu past 10 minutes does, since its length no longer asks on its own.
+  Since 28 Dec 2026 (#830), the menu asks for a fact only the person can give that a decision needs (unless the safe answer is the same), or meaning that remains unresolved after searching without a clearly likeliest reading or a common answer; a missing decisive judgment returns to the AI. See W75 in the decision record.
   When the menu asks and a question was named, whatever the reason for the ask, the result carries it as
   `researchMenu.steering_choice`; the reply the text hands over puts it to the person, in their language, in place
   of the general sentence on what their choices could change; `next_step` says to put it to them, right after "Ask
@@ -413,7 +414,7 @@ was released on 12 November:
   `steering_choice` was given and whether it is exactly the word none, in any letter case and without the spaces
   around it: none is a value of the field, not a judgment, and every other text is a named question, in any
   language, so what is unclear asks. It is a text the model writes, read in memory only; the person's reply to it is
-  never sent. An account that is not a dev account and gives no `steering_choice` is planned as before.
+  never sent. Before W75, an account that was not a dev account and gave no `steering_choice` was planned under the earlier rule.
   Since 13 November 2026 one kind of value is handed back, on every account: one that is neither the word none nor
   a sentence, when the menu's decision rests on it. In the check of the control on build `4fbd6c6b` the model wrote
   `"none_needed"`, AskRigor read it as a named question, and the look-up got the menu in place of its answer. The
