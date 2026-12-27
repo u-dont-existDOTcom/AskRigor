@@ -1,3 +1,4 @@
+import { undoW191Hrp } from "./undo-w191-method-join.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -10,6 +11,7 @@ export function selfTestGuideW129Edits(): { from: Manifest; to: Manifest; edits:
 
 /** Rewind only the exact reviewed W129 HRP to the previous funding-rule bytes. */
 export function undoSelfTestGuideW129(text: string): string {
+  text = undoW191Hrp(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.63" revisionDate="2026-12-26"')) return text;
   const { from, to, edits } = selfTestGuideW129Edits();
   const hash = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");

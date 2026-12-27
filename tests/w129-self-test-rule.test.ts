@@ -1,3 +1,4 @@
+import { undoW191Hrp } from "./helpers/undo-w191-method-join.js";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { loadProtocol } from "@askrigor/protocol";
@@ -10,8 +11,9 @@ const compact = (value: string) => value.replace(/\s+/g, " ").trim();
 
 describe("W129 self-test answer contract", () => {
   it("replays and rewinds the five exact W129 edits against HRP 20.6.60", async () => {
-    const current = await loadProtocol("hrp");
-    await expectCurrentProtocol("hrp", current);
+    const live = await loadProtocol("hrp");
+    await expectCurrentProtocol("hrp", live);
+    const current = undoW191Hrp(live);
     const prior = undoSelfTestGuideW129(current);
     const { from, to, edits } = selfTestGuideW129Edits();
     const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
