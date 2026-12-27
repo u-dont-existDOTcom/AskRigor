@@ -2202,17 +2202,22 @@ async function verifyResearchDossiers(context: {
       "REFUSAL_OVERWRITTEN");
     assert((await store.readVersion(account, one.candidate.versionId)) === null, "REFUSED_READER_STORED");
     const next = make("reader-v2");
-    await cmd("queue", next);
+    const queuedNext = await cmd("queue", next);
+    assert(queuedNext.status === "waiting", "READER_NEXT_QUEUE_" + String(queuedNext.status));
     const second = { ...auth, ticket: hex("store"), digest: next.digest };
-    await cmd("claim", second);
+    const claimedNext = await cmd("claim", second);
+    assert(claimedNext.status === "claimed" && claimedNext.digest === next.digest, "READER_NEXT_CLAIM_" + String(claimedNext.status));
     const prepared = await cmd("prepare", second);
+    assert(prepared.status === "prepared", "READER_NEXT_PREPARE_" + String(prepared.status));
     const savedAt = String(prepared.at);
     const payload = { ...next.candidate.payload, stamp: { ...next.candidate.payload.stamp, saved_at: savedAt } };
     const write = { ...pass, ...second, savedAt, payload, payloadSha256: digest(payload) };
     assert((await cmd("settle", { ...write, payload: { ...payload, question: "Changed" } })).status === "unavailable",
       "READER_MUTATION");
     const stored = await cmd("settle", write);
-    assert(stored.status === "stored" && stableJson(await cmd("peek", second)) === stableJson(stored), "LOST_REPLY");
+    assert(stored.status === "stored", "READER_NEXT_STORE_" + String(stored.status));
+    const repeated = await cmd("peek", second);
+    assert(stableJson(repeated) === stableJson(stored), "LOST_REPLY_" + String(repeated.status));
     assert(stableJson((await store.readVersion(account,next.candidate.versionId))?.payload) === stableJson(payload),
       "READER_STORED_EXACT_OBJECT");
     const publicAttempt = await restricted.query(`SELECT outcome FROM ${SCHEMA}.publish_own_research_dossier(
