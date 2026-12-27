@@ -4560,6 +4560,7 @@ export function withPlainFinalizeReminder(name: string, execute: ResearchOperati
     if (name === "finalize_research" || (!hasReminder && !ownReceipt)) return result;
     const service = options.researchContributorAccessService;
     const key = callAccountKey(extra, service);
+    // switch: plain-words-reading
     if (service === undefined || key === undefined || !isDevAccount(key, devAccountKeysFromEnv())) return result;
     const windows = options.researchTrialWindows ?? researchTrialWindows;
     if (windows.window(key)?.plainWords !== true) return result;

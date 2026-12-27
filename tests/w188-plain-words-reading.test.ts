@@ -31,7 +31,7 @@ const agreement = {
   prohibitedPrivateAndRawContentExcluded: true as const, proposalReviewAndNoAuthorityAcknowledged: true as const,
   paidPrivateAlternativeAcknowledged: true as const,
 };
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 async function fixture(chat: boolean, supplied?: Partial<RegisterToolsOptions>) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
@@ -100,6 +100,8 @@ describe("W188: one optional, bounded request before the existing final check", 
   });
 
   it.each([true, false])("actual signed research results, ordinary ChatGPT=%s: both presentations, no plan", async chat => {
+    // Freeze retrieval timestamps, not timers or source data; compare all non-receipt bytes.
+    vi.useFakeTimers({ toFake: ["Date"] });
     const f = await fixture(chat);
     const cases: [string, Record<string, unknown>][] = [
       ["search_pubmed", { query: "synthetic treatment", page_size: 2 }],
@@ -148,11 +150,12 @@ describe("W188: one optional, bounded request before the existing final check", 
     }
     expect(await run(OTHER)).toEqual(before);
     expect(await run(NOT_DEV)).toEqual(before);
-    expect(await wrapped({}, undefined)).toEqual(before);
+    expect(await wrapped({}, undefined)).toEqual(await ordinary({}, undefined));
     for (const options of [{ ...f.options, mcpSurface: "/mcp/gemini" as const }, { ...f.options, leanCatalog: true }]) {
       expect(await forTextClients("validate_study_method_audit", withPlainFinalizeReminder("validate_study_method_audit", respond, options))({}, auth(DEV, chat))).toEqual(before);
     }
-    expect(await wrapped({}, { ...auth(DEV, chat), surface: "action" as const })).toEqual(before);
+    const action = { ...auth(DEV, chat), surface: "action" as const };
+    expect(await wrapped({}, action)).toEqual(await ordinary({}, action));
     const failed = { ...raw, isError: true };
     const bad = forTextClients("validate_study_method_audit", withPlainFinalizeReminder("validate_study_method_audit", async () => failed, f.options));
     expect(await bad({}, auth(DEV, chat))).toEqual(await forTextClients("validate_study_method_audit", async () => failed)({}, auth(DEV, chat)));
