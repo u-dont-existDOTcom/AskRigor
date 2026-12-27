@@ -672,6 +672,7 @@ describe("AskRigor public-review packet", () => {
           : { securitySchemes: [{ type: "oauth2", scopes: ["research:use"] }] };
       expect(tool._meta).toEqual({
         ...security,
+        ...(tool.name === "read_forum_thread" ? { "anthropic/maxResultSizeChars": 250000 } : {}),
         ...(tool.name === "finalize_research" ? {
           ui: { resourceUri: FINAL_CHECK_PANEL_URI },
           "ui/resourceUri": FINAL_CHECK_PANEL_URI,
