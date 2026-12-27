@@ -564,7 +564,7 @@ function badge(finding: ShownFinding): SafeHtml {
 }
 
 const FUNDING_LABELS: Record<NonNullable<ShownFinding["fundingFlag"]>, string> = {
-  interested_party_only: "Only studies from interested parties",
+  interested_party_only: "Only studies from people or organizations with a stake in the result",
   funding_not_checked: "Who paid wasn't checked",
   funding_not_reported: "Some papers didn't say who paid",
   independence_unconfirmed: "No study shown to be independent",
@@ -1297,7 +1297,7 @@ ${marked.includes(index) ? html`<p>Some text in this citation has been marked or
 <p>Cited for: ${record.claim}</p>
 <p>${atlasRecordEvidenceLabel(record)} ${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.</p>
 ${record.issuer === undefined ? "" : html`<p>Issuer supplied by the researcher: ${record.issuer}</p>`}
-${record.evidence.passage === "unread" ? "" : html`<details><summary>Read receipt</summary>
+${record.evidence.passage === "unread" ? "" : html`<details><summary>Fingerprints of the text that was read</summary>
 <dl><dt>Receipt SHA-256</dt><dd><code>${record.evidence.receipt.receipt_sha256}</code></dd>
 <dt>Page digest</dt><dd><code>${record.evidence.receipt.page_digest}</code></dd>
 <dt>Text digest</dt><dd><code>${record.evidence.receipt.text_digest}</code></dd></dl></details>`}</article>`)}

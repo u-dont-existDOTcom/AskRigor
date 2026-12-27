@@ -81,7 +81,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
 
     const tampered = check(base({ carried_state: "cs1~AAAA~AAAAAAAAAAAAAAAAAAAAAA" }));
     expect(kindsOf(tampered)).toEqual([]);
-    expect(tampered.carry_forward_note).toContain("The supplied state did not verify.");
+    expect(tampered.carry_forward_note).toContain("AskRigor could not verify the information supplied to carry the conversation forward.");
   });
 
   it("gives an unchecked line worded by the kinds of step still open, and a check line only after a pass", () => {
@@ -300,7 +300,7 @@ describe("the unchecked line and the previous check in finalize_research's resul
     const stateless = await call(base({ carried_state: "cs1~AAAA~AAAAAAAAAAAAAAAAAAAAAA" }));
     expect(stateless.output.status).toMatch(/^ready/u);
     expect(stateless.output.carry_forward).toBeUndefined();
-    expect(stateless.text).toContain("The supplied state did not verify.");
+    expect(stateless.text).toContain("AskRigor could not verify the information supplied to carry the conversation forward.");
     expect(stateless.text).not.toContain("carried_state does not verify: pass exactly");
     const later = await call(base());
     expect(later.output.carry_forward).toMatch(/^cs2~/u);
@@ -309,7 +309,7 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(verifyCarriedState(later.output.carry_forward!, { secret: SECRET })).toMatchObject({ ok: true });
     const resumed = await call(base({ carried_state: later.output.carry_forward }));
     expect(resumed.output.carry_forward).toMatch(/^cs2~/u);
-    expect(resumed.text).toContain("The supplied state has a valid AskRigor signature.");
+    expect(resumed.text).toContain("The information supplied to carry the conversation forward has a valid AskRigor signature.");
     expect(resumed.text).toContain("If the supplied state belongs to this conversation, pass the carry_forward value returned here");
     expect(resumed.text).toContain("carry_forward: " + resumed.output.carry_forward);
     for (const [name, result] of Object.entries({ stateless, later, resumed })) {
@@ -346,7 +346,7 @@ describe("the unchecked line and the previous check in finalize_research's resul
 
     const missing = await call(base({ round_token: blocked.output.round_token }));
     expect(missing.output.status).toBe("ready_with_limits");
-    expect(missing.text).toContain("This retry supplied no conversation state.");
+    expect(missing.text).toContain("This retry did not include information about the earlier conversation for carrying it forward.");
     expect(missing.text).toContain("If an earlier final check in this conversation returned");
     expect(missing.text).toContain("pass the latest verified value as carried_state on the next permitted");
     expect(missing.text).toContain("If no earlier final check in this conversation returned carry_forward, use the carry_forward value returned here.");

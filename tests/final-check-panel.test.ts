@@ -1135,14 +1135,27 @@ describe("evidence explorer switch and text fallback", () => {
   // Put the intentionally added seventh check aside when comparing with a base from before funding.
   // Use the same transformation for W55's exact wording pairs; the full runtime description changed in both
   // lanes, so its funding-normalized form must be matched before removing the older W55 difference.
-  const withBaseFundingWordings = (text: string) => baseFundingGuidance !== undefined
-    ? text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance)
-    : text.replaceAll("Only seven checks can return", "Only six checks can return")
+  const withBaseFundingWordings = (text: string, countWords?: readonly [current: string, previous: string]): string => {
+    if (baseFundingGuidance === undefined) return text.replaceAll("Only seven checks can return", "Only six checks can return")
       .replaceAll("the seven blocking checks", "the six blocking checks")
       .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
       .replaceAll("The seven checks that can stop an answer still apply.", "The six checks that can stop an answer still apply.")
       .replaceAll(`); and key-study funding. ${FUNDING_INPUT_GUIDANCE} All other diagnostics`,
         "). All other diagnostics");
+    let wire = text.replaceAll(FUNDING_INPUT_GUIDANCE, baseFundingGuidance);
+    // W187: only the exact sentence computed from the fixture's three counts may change.
+    // Match its summary line, structured field, and field inside the JSON text separately.
+    // A different count, an extra occurrence or a different suffix is not normalized.
+    if (countWords !== undefined) {
+      const [current, previous] = countWords;
+      const summary = (count: string) => escaped(`\n${count} (For the panel; no further check.)\n`, 1);
+      const field = (count: string) => `"study_funding_count":${JSON.stringify(count)}`;
+      for (const form of [summary, field, (count: string) => escaped(field(count), 1)]) {
+        wire = wire.replace(form(current), form(previous));
+      }
+    }
+    return wire;
+  };
   const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
     [2, 1].reduce((text, times) => text.replaceAll(escaped(withBaseFundingWordings(draft), times),
       escaped(withBaseFundingWordings(main), times)), out), wire);
@@ -1891,14 +1904,20 @@ describe("evidence explorer switch and text fallback", () => {
       const interested = declaredStudies.filter(({ funding }) => funding === "interested_party").length;
       const lesser = declaredStudies.filter(({ funding }) => funding === "lesser_tie").length;
       const expectedCount = interested + lesser === 0 ? undefined :
+        `Study funding as declared: ${interested} of ${declaredStudies.length} key studies by parties with a stake in the result; ` +
+        `${lesser} of ${declaredStudies.length} with a weaker tie to such a party.`;
+      const previousCount = interested + lesser === 0 ? undefined :
         `Study funding declarations: ${interested} of ${declaredStudies.length} key studies by interested parties; ` +
         `${lesser} of ${declaredStudies.length} with a lesser tie.`;
+      const countWords = expectedCount !== undefined && previousCount !== undefined &&
+          base.result.structuredContent?.study_funding_count === previousCount
+        ? [expectedCount, previousCount] as const : undefined;
       const countLine = expectedCount === undefined ? undefined : `${expectedCount} (For the panel; no further check.)`;
       if (baseFundingGuidance === undefined) {
         expect(base.result.structuredContent?.study_funding_count).toBeUndefined();
         expect(off!.result.structuredContent?.study_funding_count).toBe(expectedCount);
         const summary = first?.type === "text" ? first.text.split("\n") : [];
-        expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
+        expect(summary.filter((line) => line.startsWith("Study funding as declared:")))
           .toEqual(countLine === undefined ? [] : [countLine]);
         expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(withoutGuidanceField(off!.result.structuredContent!)) });
       }
@@ -1926,7 +1945,7 @@ describe("evidence explorer switch and text fallback", () => {
         checkDelivery(result);
         let wire = JSON.stringify({ ...run, result: { ...result,
           structuredContent: withoutGuidanceField(result.structuredContent ?? {}), content } });
-        if (run === off) wire = withBaseFundingWordings(wire);
+        if (run === off) wire = withBaseFundingWordings(wire, countWords);
         wire = withMainWordings(wire);
         const token = run.result.structuredContent?.round_token;
         if (typeof token === "string") {
@@ -2699,12 +2718,12 @@ describe("C's checked Markdown view", () => {
 
 describe("rendered final check result", () => {
   it("shows declared study funding counts outside the folded limits on every check status", () => {
-    const count = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    const count = "Study funding as declared: 1 of 2 key studies by parties with a stake in the result; 1 of 2 with a weaker tie to such a party.";
     for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
       const root = render({ status, study_funding_count: count, limits: [] });
       expect(root.children.filter(({ textContent }) => textContent === count)).toHaveLength(1);
     }
-    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding declarations:");
+    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding as declared:");
   });
 
 

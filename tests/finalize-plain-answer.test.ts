@@ -475,7 +475,7 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(later.carried!.first_turn).toBe(false);
     // An unverifiable state remains a later turn, and gets no replacement, as before.
     const invalid = check({ ...correction, carried_state: "invalid", round_token: result.round_token });
-    expect(invalid.carry_forward_note).toContain("The supplied state did not verify.");
+    expect(invalid.carry_forward_note).toContain("AskRigor could not verify the information supplied to carry the conversation forward.");
     expect(advisoryNotes(invalid)).not.toContain(problem);
     expect(invalid.carry_forward).toBeUndefined();
   });

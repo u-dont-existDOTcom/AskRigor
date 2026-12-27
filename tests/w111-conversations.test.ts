@@ -328,7 +328,7 @@ it.runIf(!BASE)("W111 mixed record and funded study, carried state and pending c
   expect(result.next_steps).toEqual([]);
   expect(result.carry_forward_note).toContain("valid AskRigor signature");
   expect(result.carry_forward_note).toContain("never from another");
-  expect(result.study_funding_count).toBe("Study funding declarations: 1 of 1 key studies by interested parties; 0 of 1 with a lesser tie.");
+  expect(result.study_funding_count).toBe("Study funding as declared: 1 of 1 key studies by parties with a stake in the result; 0 of 1 with a weaker tie to such a party.");
   expect(result.limits.join(" ")).toContain("No completed search of the principal community (r/libraryrooms) was reported.");
   expect(result.limits.join(" ")).toContain("No study cited for invented conclusion was shown to be independent.");
   expect(result.findings_card?.status).toBe("checked");
