@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { errorEnvelope, okEnvelope } from "@askrigor/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  acquireOpenFullText, fetchNcbiPmcFullText, type AcquireOpenFullTextRuntime,
+  acquireOpenFullText, fetchNcbiPmcFullText, FullTextBudget, type AcquireOpenFullTextRuntime,
   type EuropePmcFullTextArticle
 } from "../packages/sources/src/index.js";
 import { failedPrimaryRoutes, hasFailedFullTextAcquisition } from "../packages/sources/src/full-text-admission.js";
@@ -72,7 +72,9 @@ describe("PMC EFetch fallback", () => {
     expect(result.error?.retryable).toBe(false);
     expect(result.data.access_boundary).toContain(`https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`);
     expect(result.data.access_boundary).toContain("only front matter");
-    expect(result.data.access_boundary).toContain('a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.');
+    expect(result.data.access_boundary).toContain("PMC is unlikely to give AskRigor this paper's body, so don't repeat this call for it.");
+    expect(result.data.access_boundary).not.toContain("PMC does not give this paper");
+    expect(result.data.access_boundary).toContain('AskRigor checks its identity and completeness; its server does not fetch that page.');
     expect(result.data.discovery_attempts).toEqual([
       expect.objectContaining({ route: "europe_pmc", result: "error" }),
       expect.objectContaining({ route: "ncbi_pmc", result: expect.stringMatching(/^(abstract_only|partial_text)$/u) })
@@ -126,7 +128,7 @@ describe("PMC EFetch fallback", () => {
           content_bytes: Buffer.byteLength(xml) } });
     });
     const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, {
-      searchEuropePmc: metadata,
+      budget: new FullTextBudget(), searchEuropePmc: metadata,
       fetchEuropePmcFullText: async (_id, options) => {
         europeSignal = options?.signal;
         if (winner === "ncbi_pmc") return new Promise<never>(() => {});
@@ -167,7 +169,7 @@ describe("PMC EFetch fallback", () => {
     vi.useFakeTimers();
     let europeSignal: AbortSignal | undefined;
     const resultPromise = acquireOpenFullText({ pmcid, doi, pmid: "23901394" }, { email: "research@example.test" }, {
-      searchEuropePmc: metadata,
+      budget: new FullTextBudget(), searchEuropePmc: metadata,
       fetchEuropePmcFullText: async (_id, options) => {
         europeSignal = options?.signal;
         return new Promise<never>(() => {});
@@ -196,7 +198,7 @@ describe("PMC EFetch fallback", () => {
     vi.useFakeTimers();
     let europeSignal: AbortSignal | undefined;
     const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, {
-      searchEuropePmc: metadata,
+      budget: new FullTextBudget(), searchEuropePmc: metadata,
       fetchEuropePmcFullText: async (_id, options) => {
         europeSignal = options?.signal;
         await new Promise((resolve) => setTimeout(resolve, 6000));
@@ -242,7 +244,7 @@ describe("PMC EFetch fallback", () => {
         ? new Response(null, { status: 429 }) : new Response(xml);
     });
     vi.stubGlobal("fetch", fetch);
-    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, { searchEuropePmc: metadata });
+    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, { budget: new FullTextBudget(), searchEuropePmc: metadata });
     await vi.advanceTimersByTimeAsync(349);
     expect(events).toEqual(["Europe PMC", "slot requested", "slot granted", "NCBI PMC", "slot requested"]);
     await vi.advanceTimersByTimeAsync(1);
@@ -269,7 +271,7 @@ describe("PMC EFetch fallback", () => {
       await new Promise((resolve) => setTimeout(resolve, 5100));
       return new Response(xml);
     }));
-    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, { searchEuropePmc: metadata });
+    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, { budget: new FullTextBudget(), searchEuropePmc: metadata });
     await vi.advanceTimersByTimeAsync(5000);
     expect(ncbi).toHaveBeenCalledTimes(1);
     expect(ncbiSignal?.aborted).toBe(false);
@@ -280,6 +282,34 @@ describe("PMC EFetch fallback", () => {
     expect(ncbiSignal?.aborted).toBe(true);
     await vi.advanceTimersByTimeAsync(2000);
     expect(ncbi).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(waitForNcbiRequestSlot)).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["pacing", "backoff", "disconnect"] as const)("W221 abort during %s; no post-deadline NCBI dispatch", async phase => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const [pmcid, doi] = PAPERS[0];
+    const abort = new AbortController();
+    const budget = new FullTextBudget(abort.signal);
+    if (phase === "backoff") await vi.advanceTimersByTimeAsync(24_800);
+    vi.mocked(waitForNcbiRequestSlot).mockImplementation(async () => {
+      if (phase === "pacing") await new Promise(resolve => setTimeout(resolve, 25_000));
+    });
+    const fetch = vi.fn(async (url: URL) => {
+      expect(url.hostname).toBe("eutils.ncbi.nlm.nih.gov");
+      return new Response(null, { status: 429 });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const pending = acquireOpenFullText({ pmcid, doi }, undefined, { budget, searchEuropePmc: metadata,
+      fetchEuropePmcFullText: failedEurope });
+    await vi.advanceTimersByTimeAsync(100);
+    if (phase === "disconnect") abort.abort();
+    await vi.advanceTimersByTimeAsync(40_000);
+    const result = await pending;
+    expect(fetch).toHaveBeenCalledTimes(phase === "pacing" ? 0 : 1);
+    expect(result.data.discovery_attempts).toEqual([
+      expect.objectContaining({ route: "europe_pmc", http_status: 503 }),
+      { route: "ncbi_pmc", result: "error", identifier: pmcid, failure_kind: "timeout" }
+    ]);
     expect(vi.mocked(waitForNcbiRequestSlot)).toHaveBeenCalledTimes(1);
   });
 

@@ -77,7 +77,7 @@ async function pdfUpstream(retrieve: (pdf: CallToolResult) => CallToolResult | P
   const url = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/mcp`;
   return {
     requests, documentRequests, pdf: { bytes, size: bytes.byteLength, sha256 },
-    client: (options: { busyWaitMs?: number; busyRetryMs?: number } = {}) => createInfoAccessClient({
+    client: (options: { busyWaitMs?: number; busyRetryMs?: number; fetch?: typeof fetch } = {}) => createInfoAccessClient({
       url, token: TOKEN, busyWaitMs: 1_000, busyRetryMs: 5, ...options,
       documentFetchRuntime: { resolveAddresses: async () => ["93.184.216.34"], requestDocument: documentRequests }
     }),
@@ -96,7 +96,7 @@ describe("free InfoAccess Streamable HTTP client", () => {
         ? `Article request failed (${code}): ${PRIVATE_MESSAGE}` : PRIVATE_MESSAGE }] };
       if (format !== "text") result.structuredContent = format === "code" ? { code } : { error: { code } };
       await expectRetrievalError(result, code === "not_found" || code === "too_large" || code === "busy" ||
-        code === "invalid_response" ? code : "unavailable");
+        code === "invalid_response" || code === "rate_limited" || code === "timeout" ? code : "unavailable");
     });
   }
   it.each([
@@ -297,6 +297,42 @@ describe("free InfoAccess Streamable HTTP client", () => {
       vi.useRealTimers();
       release.resolve();
       await stuck.catch(() => undefined);
+      await upstream.close();
+    }
+  });
+  it("an expired middle waiter cannot release the active predecessor to later callers", async () => {
+    const started = deferred();
+    const release = deferred();
+    let count = 0;
+    const upstream = await pdfUpstream(async (pdf) => {
+      if (++count === 1) { started.resolve(); await release.promise; }
+      return pdf;
+    });
+    const first = upstream.client().fetchPdf(DOI);
+    const thirdFetch = vi.fn(globalThis.fetch);
+    const fourthFetch = vi.fn(globalThis.fetch);
+    let third: Promise<unknown> | undefined;
+    let fourth: Promise<unknown> | undefined;
+    try {
+      await started.promise;
+      vi.useFakeTimers();
+      const middle = expect(upstream.client({ busyWaitMs: 40 }).fetchPdf(DOI)).rejects.toMatchObject({ code: "busy" });
+      third = upstream.client({ fetch: thirdFetch }).fetchPdf(DOI);
+      await vi.advanceTimersByTimeAsync(40);
+      await middle;
+      fourth = upstream.client({ fetch: fourthFetch }).fetchPdf(DOI);
+      await vi.advanceTimersByTimeAsync(1);
+      // Check the transport itself, not merely whether the HTTP peer has received it yet.
+      expect(thirdFetch).not.toHaveBeenCalled();
+      expect(fourthFetch).not.toHaveBeenCalled();
+      vi.useRealTimers();
+      release.resolve();
+      await expect(Promise.all([first, third, fourth])).resolves.toEqual([upstream.pdf, upstream.pdf, upstream.pdf]);
+      expect(upstream.requests).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+      release.resolve();
+      await Promise.allSettled([first, third, fourth]);
       await upstream.close();
     }
   });

@@ -39,9 +39,10 @@ function noOpenText(attempts: FullTextDiscoveryAttempt[]) {
   };
 }
 
-async function actualAcquisition(overrides: AcquireOpenFullTextRuntime = {}) {
+async function actualAcquisition(overrides: AcquireOpenFullTextRuntime = {}, bounded = false) {
   const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
-  acquire.mockImplementationOnce((input) => actual.acquireOpenFullText(input, { email: "research@example.test" }, {
+  acquire.mockImplementationOnce((input, _config, injected) => actual.acquireOpenFullText(input, { email: "research@example.test" }, {
+    ...(bounded ? injected : {}),
     searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
       accessStatus: "complete", returned: 1, pagination: { exhausted: true },
       data: [{ source: "MED", id: "9990001", doi: DOI, title: TITLE }] }),
@@ -255,8 +256,7 @@ describe("MCP full-text lead receipts", () => {
     const { receipt, text, output } = await acquireOnce();
     if (state === "PROVIDER_UNAVAILABLE") {
       expect(receipt).toBeUndefined();
-      const guidance = "A source failed (an outage or rate limit), so this is not yet a completed lead and has no receipt. " +
-        "A later acquire_open_full_text attempt can establish a completed boundary before the study is listed as lead_only.";
+      const guidance = "The search did not establish a completed lead; no completed-search receipt was issued.";
       expect(output).toHaveProperty("structuredContent.full_text_guidance", guidance);
       expect(text).toContain(guidance);
     } else {
@@ -292,8 +292,52 @@ describe("MCP full-text lead receipts", () => {
       const output = await acquireOnce();
       expect(output.receipt).toBeUndefined();
       expect(output.text).toContain("No failure receipt was signed yet. A lead receipt needs the public-copy search recorded:");
-      expect(output.output).toHaveProperty("structuredContent.full_text_guidance", "No failure receipt was signed yet. " + LEAD_RECEIPT_SEARCH);
+      expect(output.output).toHaveProperty("structuredContent.full_text_guidance", "No failure receipt was signed yet. " + LEAD_RECEIPT_SEARCH +
+        " Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, record the exact " +
+        "public-copy search and pass both failure receipts to finalize_research when available; otherwise no completed lead has been established.");
       expect(output.text).toContain("pass the searches you actually ran as public_copy_search");
+    });
+
+  // W208 review: the real bounded MCP path, not a mock of the final reply.
+  it.each(["PMC timeout", "library busy", "Unpaywall network", "signed HTTP 503", "clear miss"] as const)(
+    "gives the correct next step in both result halves after %s", async (scenario) => {
+      const pmcid = scenario === "PMC timeout" || scenario === "library busy" ? PMCID : undefined;
+      const overrides: AcquireOpenFullTextRuntime = {};
+      if (pmcid !== undefined) overrides.fetchEuropePmcFullText = async () => {
+        if (scenario === "PMC timeout") throw new DOMException("Synthetic timeout", "TimeoutError");
+        throw new UpstreamHttpError(404, "Synthetic XML miss");
+      };
+      if (scenario === "library busy") overrides.ownerLibrary = { access: "owner", fetchPdf: async () => {
+        throw Object.assign(new Error("Synthetic busy library"), { code: "busy" });
+      } };
+      if (scenario === "Unpaywall network" || scenario === "signed HTTP 503") overrides.unpaywallRuntime = {
+        resolve: async () => {
+          if (scenario === "Unpaywall network") throw new TypeError("fetch failed");
+          throw new UpstreamHttpError(503, "Synthetic service failure");
+        }
+      };
+      await actualAcquisition(overrides, true);
+      const { text, receipt, output } = await acquireOnce({ doi: DOI, ...(pmcid ? { pmcid } : {}), public_copy_search: SEARCH });
+      const structured = (output as CallToolResult).structuredContent!;
+      const retry = "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
+        "receipts to finalize_research and cite this study as a lead.";
+      expect(structured.access_boundary).toContain("Route times:");
+      if (scenario === "clear miss") {
+        expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead" });
+        expect(text).not.toContain("again at least a minute");
+        expect(structured.full_text_guidance).not.toContain("again at least a minute");
+      } else {
+        expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_route_failure" });
+        expect(text).toContain(retry);
+        expect(structured.full_text_guidance).toContain(retry);
+        expect(text.split(retry)).toHaveLength(2);
+        if (pmcid !== undefined) {
+          const page = "https://pmc.ncbi.nlm.nih.gov/articles/" + pmcid + "/";
+          expect(structured.access_boundary).toContain(page);
+          expect(text.indexOf(page)).toBeGreaterThanOrEqual(0);
+          expect(text.indexOf(page)).toBeLessThan(text.indexOf(retry));
+        }
+      }
     });
 
   it.each(["500", "timeout", "network"])("retains actual Europe PMC %s details and no queries", async (failure) => {
@@ -474,6 +518,123 @@ describe("MCP full-text lead receipts", () => {
     const result = await acquireOnce({ doi: DOI, public_copy_search: SEARCH });
     expect(verifyResearchReceipt(result.receipt!, { secret: SECRET })).toMatchObject({ ok: true,
       kind: "full_text_route_failure", claims: { routes: ["unpaywall"], http: ["503"] } });
+  });
+
+});
+
+// W221's agreed words are tested through the actual connector, including both halves and the signed claims.
+import { W221_CASES, W221_CONFIG, W221_DOI, w221Input, w221Runtime, type W221Case } from "./helpers/w221-pmc-clock.js";
+const W221_SEARCH_DISCLOSURE = "AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.";
+const W221_PAGE = "Read https://pmc.ncbi.nlm.nih.gov/articles/PMC1234567/ if accessible and pass public text as candidate_texts (retrieved_via client_search_index). AskRigor checks its identity and completeness; its server does not fetch that page.";
+const W221_RETRY = "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both receipts to finalize_research and cite this study as a lead.";
+const W221_FRONT = "PMC is unlikely to give AskRigor this paper's body, so don't repeat this call for it.";
+const W221_READ = "Continue the remaining pages; until exhausted, report partial text read, not audited.";
+const W221_OTHER = "If decision-important, try another connected full-text tool, free first, paid only with permission; report any reading there as not audited by AskRigor.";
+const W221_ABSTRACT = "PMC labels PMC1234567 an abstract, so this is the whole published item and not a full report of a study. Search by its title and authors for a later full paper. Until one is read, cite it as conference_abstract or abstract_only.";
+const W221_EXPECTED: Record<W221Case, { boundary: string; guidance?: string; receipt?: string; routes?: string[]; page?: boolean; front?: boolean }> = {
+  europe_body: { boundary: "Europe PMC supplied the verified article body.", guidance: W221_READ },
+  ncbi_body: { boundary: "Europe PMC returned HTTP 500; NCBI PMC supplied the verified author manuscript, not necessarily the published version.", guidance: W221_READ },
+  both_timeout: { boundary: "Europe PMC and NCBI PMC timed out; Unpaywall found no open copy. Route times: metadata 1 s; PMC 17 s; Unpaywall 2 s.", guidance: `The research_receipt records both failures. ${W221_RETRY}`, receipt: "full_text_route_failure", routes: ["europe_pmc", "ncbi_pmc"], page: true },
+  europe_500_front: { boundary: "Europe PMC returned HTTP 500; NCBI PMC supplied only front matter; Unpaywall found no open copy. Route times: metadata 1 s; PMC 2 s; Unpaywall 2 s.", guidance: "Completed-search lead receipt issued.", receipt: "full_text_lead", page: true, front: true },
+  europe_timeout_front: { boundary: "Europe PMC timed out; NCBI PMC supplied only front matter; Unpaywall found no open copy. Route times: metadata 1 s; PMC 6 s; Unpaywall 2 s.", guidance: "Completed-search lead receipt issued.", receipt: "full_text_lead", page: true, front: true },
+  ncbi_429: { boundary: "Europe PMC timed out; NCBI PMC returned HTTP 429 after retries; Unpaywall found no open copy. Route times: metadata 1 s; PMC 17 s; Unpaywall 2 s.", guidance: `The research_receipt records both failures. ${W221_RETRY}`, receipt: "full_text_route_failure", routes: ["europe_pmc", "ncbi_pmc"], page: true },
+  no_pmcid_up_503: { boundary: "Europe PMC found no PMCID; Unpaywall returned HTTP 503. Route times: metadata 1 s; Unpaywall 2 s.", guidance: `The research_receipt records this failure. ${W221_RETRY}`, receipt: "full_text_route_failure", routes: ["unpaywall"] },
+  pmc_timeout_up_body: { boundary: "Europe PMC and NCBI PMC timed out; Unpaywall supplied the verified article body.", guidance: W221_READ },
+  all_misses: { boundary: "Europe PMC found no PMCID; Unpaywall found no open copy. Route times: metadata 1 s; Unpaywall 2 s.", guidance: `Completed-search lead receipt issued. ${W221_OTHER}`, receipt: "full_text_lead" },
+  abstract_europe: { boundary: `${W221_ABSTRACT} Route times: metadata 1 s; PMC 2 s.` },
+  abstract_ncbi: { boundary: `${W221_ABSTRACT} Route times: metadata 1 s; PMC 2 s.` },
+  lookup_timeout: { boundary: "The lookup that finds the paper's PMC number timed out, so PMC wasn't asked. Unpaywall found no open copy. Route times: metadata 8 s; Unpaywall 2 s.", guidance: `The research_receipt records this failure. ${W221_RETRY}`, receipt: "full_text_route_failure", routes: ["europe_pmc"] },
+  front_up_503: { boundary: "Europe PMC returned HTTP 500; NCBI PMC supplied only front matter; Unpaywall returned HTTP 503. Route times: metadata 1 s; PMC 2 s; Unpaywall 2 s.", guidance: `The research_receipt records this failure. ${W221_RETRY}`, receipt: "full_text_route_failure", routes: ["unpaywall"], page: true },
+  abstract_body: { boundary: "PMC labels this item an abstract or a collection of abstracts. Reading it whole is not reading a full report of any study in it.", guidance: W221_READ }
+};
+describe("W221 ten replies both halves, unchanged search/server disclosures, no success times", () => {
+  beforeEach(() => { vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", SECRET); acquire.mockReset(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+  async function runClock(scenario: W221Case, boundary?: string) {
+    const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
+    acquire.mockImplementationOnce(async (input, _config, injected) => {
+      const reply = await actual.acquireOpenFullText(input, W221_CONFIG,
+        w221Runtime(scenario, undefined, undefined, undefined, injected.budget));
+      if (boundary !== undefined) reply.data.access_boundary = boundary;
+      return reply;
+    });
+    const pending = acquireOnce(w221Input(scenario));
+    await vi.advanceTimersByTimeAsync(50_000);
+    return pending;
+  }
+  it.each(W221_CASES)("%s — approved outcome, precise next step and receipt", async scenario => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    const result = await runClock(scenario);
+    const output = (result.output as CallToolResult).structuredContent!;
+    const expected = W221_EXPECTED[scenario];
+    const full = ["europe_body", "ncbi_body", "pmc_timeout_up_body", "abstract_body"].includes(scenario);
+    const terminal = scenario === "abstract_europe" || scenario === "abstract_ncbi";
+    const heading = full ? "Full text found." : expected.receipt === "full_text_route_failure" ? "Full text not delivered." : "No full text admitted.";
+    expect(result.text).toContain(heading);
+    expect(result.text).toContain(expected.boundary);
+    expect(output.access_boundary).toContain(expected.boundary);
+    if (expected.guidance) {
+      expect(result.text).toContain(expected.guidance);
+      expect(output.full_text_guidance).toContain(expected.guidance);
+    }
+    if (expected.page) {
+      expect(result.text).toContain(W221_PAGE);
+      expect(output.access_boundary).toContain(W221_PAGE);
+      expect(result.text.match(/https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC1234567\//g)).toHaveLength(1);
+    }
+    if (expected.front) { expect(result.text).toContain(W221_FRONT); expect(output.access_boundary).toContain(W221_FRONT); }
+    if (scenario === "front_up_503") {
+      expect(result.text).toContain("PMC is unlikely to give AskRigor this paper's body.");
+      expect(result.text).not.toContain("don't repeat this call for it");
+    }
+    if (!full && !terminal) { expect(result.text).toContain(W221_SEARCH_DISCLOSURE); expect(output.access_boundary).toContain(W221_SEARCH_DISCLOSURE); }
+    if (full) {
+      expect(result.text).not.toMatch(/Route times:|Try acquire_open_full_text again/u);
+      expect(output.access_boundary).not.toContain("Route times:");
+      expect(output).toMatchObject({ status: "full_text_available", coverage_receipt: { exhausted: false } });
+    }
+    if (terminal) {
+      expect(result.receipt).toBeUndefined();
+      expect(result.text).not.toMatch(/candidate_texts|Try acquire_open_full_text again|another connected full-text tool/u);
+      expect(output.discovery_attempts).not.toEqual(expect.arrayContaining([expect.objectContaining({ route: "unpaywall" })]));
+    }
+    if (expected.receipt) {
+      const verified = verifyResearchReceipt(result.receipt!, { secret: SECRET });
+      expect(verified).toMatchObject({ ok: true, kind: expected.receipt });
+      if (expected.routes) expect(verified).toMatchObject({ claims: { routes: expected.routes } });
+      else expect(result.text).not.toContain(W221_RETRY);
+    }
+    if (scenario === "lookup_timeout") expect(output.discovery_attempts).toEqual([
+      { route: "europe_pmc", result: "error", failure_kind: "timeout" }, expect.objectContaining({ route: "unpaywall", result: "not_found" })
+    ]);
+  });
+  it("rewording cannot alter decisions, including a timeout phrase in a completed lead", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    const failure = await runClock("both_timeout", "An invented neutral sentence with none of the old trigger words.");
+    expect(failure.text).toContain(W221_RETRY);
+    expect(verifyResearchReceipt(failure.receipt!, { secret: SECRET })).toMatchObject({ kind: "full_text_route_failure" });
+    const resolved = await runClock("europe_timeout_front", "This call reached its time budget before a full text was verified.");
+    expect(resolved.text).not.toContain(W221_RETRY);
+    expect(verifyResearchReceipt(resolved.receipt!, { secret: SECRET })).toMatchObject({ kind: "full_text_lead" });
+  });
+
+  it("both timed-out services one receipt; duplicate/same-time fails final check, second call +60 s passes", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    const t0 = Date.now();
+    const a = await runClock("both_timeout");
+    vi.setSystemTime(t0);
+    const same = await runClock("ncbi_429");
+    vi.setSystemTime(t0 + 60_000);
+    const later = await runClock("both_timeout");
+    const { finalizeResearch } = await import("../apps/research-mcp/src/research-finalization-gate.js");
+    const actions = (receipts: string[]) => finalizeResearch({ research_target: "Invented clock study",
+      answer_draft: `[Study](https://doi.org/${W221_DOI}) is a lead only, not a read study.`,
+      key_sources: [{ id: W221_DOI, status: "lead_only", read_depth: "partial_text", funding: "not_checked", answer_marker: "Study" }],
+      receipts, later_inputs: {} }, { secret: SECRET }).repair_plan?.advisory.map(a => a.action);
+    expect(actions([a.receipt!, a.receipt!])).toContain("retry_full_text_after_minute");
+    expect(actions([a.receipt!, same.receipt!])).toContain("retry_full_text_after_minute");
+    expect(actions([a.receipt!, later.receipt!])).toContain("report_as_unaudited_lead");
+    expect(actions([a.receipt!, later.receipt!])).not.toContain("retry_full_text_after_minute");
   });
 
 });

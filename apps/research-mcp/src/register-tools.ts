@@ -129,11 +129,12 @@ import {
 } from "@askrigor/protocol";
 import {
   acquireOpenFullText,
+  FullTextBudget, fullTextSignal, FULL_TEXT_RETRIEVAL_MS,
   STUDY_CHECK_GUIDANCE,
   type AcquireOpenFullTextRuntime,
   hasFailedFullTextAcquisition,
   canSignFullTextLead,
-  failedPrimaryRoutes,
+  failedPrimaryRoutes, isTerminalPmcAbstract,
   fetchClinicalTrial,
   fetchPubmedRecord,
   pubmedAbstractSections,
@@ -5888,19 +5889,20 @@ function registerOpenFullTextMcpTools(
   options: RegisterToolsOptions
 ): void {
   const infoAccess = options.infoAccess ?? infoAccessClientFromEnv();
-  async function libraryRuntime(extra: ResearchOperationExtra | undefined): Promise<AcquireOpenFullTextRuntime | undefined> {
+  async function libraryRuntime(extra: ResearchOperationExtra | undefined, budget?: FullTextBudget): Promise<AcquireOpenFullTextRuntime> {
     // From the call's start, so its earlier routes' time counts too.
-    const libraryDeadline = Date.now() + LIBRARY_CALL_DEADLINE_MS;
-    let runtime: AcquireOpenFullTextRuntime | undefined;
+    const libraryDeadline = Date.now() + Math.min(LIBRARY_CALL_DEADLINE_MS, FULL_TEXT_RETRIEVAL_MS - (budget?.elapsed ?? 0));
+    let runtime: AcquireOpenFullTextRuntime = budget === undefined ? {} : { budget };
     const auth = authorizedSubject(extra as ResearchOperationExtra | undefined, options.oauthResourceMetadataUrl, options.signIn);
     if (infoAccess !== undefined && "subject" in auth) {
       // Owner answer 157a (2026-10-22): every active research account, free contributor or paid private, reads the
       // library under the same public-basis rule. researchUseAccount gives none for an unregistered or revoked
       // account, a free account without the current notice, or a lapsed paid entitlement.
       const access = options.allowedReviewerSubjects?.has(auth.subject) === true ? "owner" :
-        (await researchUseAccount(extra as ResearchOperationExtra | undefined, options.researchContributorAccessService)) !== undefined
+        (await (budget === undefined ? researchUseAccount(extra, options.researchContributorAccessService) :
+          budget.run("", 4_000, () => researchUseAccount(extra, options.researchContributorAccessService)).catch(() => undefined))) !== undefined
           ? "public_only" : undefined;
-      if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
+      if (access !== undefined) runtime = { budget, ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline, fullTextSignal()) } };
     }
     return runtime;
   }
@@ -5916,7 +5918,8 @@ function registerOpenFullTextMcpTools(
       const service = options.publicationNotices ?? configuredPublicationNotices();
       const inputDoi = normalizeDoiIdentifier(typeof input.doi === "string" ? input.doi.replace(/^http:\/\//iu,"https://") : input.doi);
       if (inputDoi !== undefined) void service?.opening(inputDoi).catch(() => {});
-      let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined);
+      const budget = new FullTextBudget(extra?.signal);
+      let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined, budget);
       // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
@@ -6101,6 +6104,7 @@ export async function invokeOpenFullTextMcp(
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
     studyChecksEnabled,
     ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
+    acquireRuntime: runtime,
     acquire: (input, config) => acquireOpenFullText(input, config, runtime)
   });
   const route = routes.find((candidate) =>
@@ -6194,13 +6198,17 @@ export async function invokeOpenFullTextMcp(
       ...(diagnosticCode.success ? { _meta: { "askrigor/errorCode": diagnosticCode.data } } : {})
     };
   }
-  const failedLead = operationId === "acquire_open_full_text" &&
-    (result.body as { status?: string }).status === "possibly_useful_lead" &&
+  const output = result.body as Parameters<typeof canSignFullTextLead>[0] & {
+    status?: string; requested_pmcid?: string; coverage_receipt?: { exhausted?: boolean };
+  };
+  const acquisition = operationId === "acquire_open_full_text";
+  const delivered = output.status === "full_text_available";
+  // A labelled abstract ends acquisition even when the other service failed.
+  const terminalAbstract = acquisition && isTerminalPmcAbstract(output);
+  const failedLead = acquisition && output.status === "possibly_useful_lead" && !terminalAbstract &&
     hasFailedFullTextSource(result.body);
-  // Owner answer 147a: a completed lead names the next step, another full-text tool this app has connected.
-  const completedLead = operationId === "acquire_open_full_text" &&
-    (result.body as { status?: string }).status === "possibly_useful_lead" && !failedLead &&
-    canSignFullTextLead(result.body as Parameters<typeof canSignFullTextLead>[0]);
+  const completedLead = acquisition && output.status === "possibly_useful_lead" && !failedLead && !terminalAbstract &&
+    canSignFullTextLead(output);
   // Both fresh and reused audits reach this point after the ordinary source checks, before signing or staging.
   let visual: VisualSummary | undefined;
   if (visualEvidence && operationId === STUDY_AUDIT_TOOL &&
@@ -6215,24 +6223,37 @@ export async function invokeOpenFullTextMcp(
     visual = checked.summary;
   }
   const receipt = openFullTextResearchReceipt(operationId, result.body, visual);
-  const output = result.body as Parameters<typeof canSignFullTextLead>[0] & Parameters<typeof failedPrimaryRoutes>[0];
   const failed = failedPrimaryRoutes(output);
   const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", ncbi_pmc: "NCBI PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
   const routeList = [...new Set(failed.map((attempt) =>
     `${routeNames[attempt.route!] ?? attempt.route}: ${attempt.http_status === undefined
       ? attempt.failure_kind ?? "error" : `HTTP ${attempt.http_status}`}`))].sort().join(", ");
-  const failureText = failed.length > 0 && output.public_copy_search?.status !== "declared"
+  const bounded = acquisition && (runtime?.budget?.acquisitionStarted === true || runtime?.budget?.pageNotDelivered === true);
+  const pmcKnown = output.requested_pmcid !== undefined ||
+    output.discovery_attempts?.some(a => (a.route === "europe_pmc" || a.route === "ncbi_pmc") && a.identifier?.startsWith("PMC")) === true;
+  const ncbiFront = output.discovery_attempts?.some(a => a.route === "ncbi_pmc" &&
+    (a.result === "abstract_only" || a.result === "partial_text")) === true;
+  // Only actual unresolved failures or unfinished work justify a retry; words in a reply cannot grant it.
+  const passingFailure = acquisition && !delivered && !terminalAbstract &&
+    (runtime?.budget?.unfinished(ncbiFront ? ["Europe PMC metadata"] : []) === true ||
+    failed.some(a => a.failure_kind === "timeout" || a.failure_kind === "network" ||
+      a.http_status === 408 || a.http_status === 429 || (a.http_status ?? 0) >= 500 && (a.http_status ?? 0) < 600 ||
+      a.http_status === undefined && a.retryable === true));
+  const retryGuidance = !passingFailure ? "" : receipt !== undefined
+    ? " Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
+      "receipts to finalize_research and cite this study as a lead."
+    : " Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, record the exact " +
+      "public-copy search and pass both failure receipts to finalize_research when available; otherwise no completed lead has been established.";
+  const failureText = (failed.length > 0 && output.public_copy_search?.status !== "declared"
     ? ` No failure receipt was signed yet. ${LEAD_RECEIPT_SEARCH}`
     : failed.length > 0 && receipt !== undefined
-      ? ` A full-text service failed (${routeList}), and the research_receipt records it. ` +
-        "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
-        "receipts to finalize_research and cite this study as a lead."
+      ? bounded ? ` The research_receipt records ${failed.length === 1 ? "this failure" : failed.length === 2 ? "both failures" : "these failures"}.`
+        : ` A full-text service failed (${routeList}), and the research_receipt records it.`
       : output.discovery_attempts?.some(({ route, result }) => route === "candidate" && result === "error") &&
           failed.length === 0
         ? " A supplied candidate failed; no AskRigor route failed. Pass a public copy read with your own search as " +
           'candidate_texts with retrieved_via "client_search_index" for identity and completeness checks.'
-        : " A source failed (an outage or rate limit), so this is not yet a completed lead and has no receipt. " +
-          "A later acquire_open_full_text attempt can establish a completed boundary before the study is listed as lead_only.";
+        : " The search did not establish a completed lead; no completed-search receipt was issued.") + retryGuidance;
   // 11 Nov 2026: a method audit that signed its receipt gives the study map's shape for the first final check.
   const studyMapShape = receipt !== undefined &&
     (operationId === "validate_study_method_audit" || operationId === "validate_review_method_audit")
@@ -6255,7 +6276,12 @@ export async function invokeOpenFullTextMcp(
     : "";
   // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
-  const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
+  const completedNote = bounded && completedLead && receipt !== undefined ? " Completed-search lead receipt issued." : "";
+  const otherRoute = completedLead && !(bounded && pmcKnown)
+    ? (bounded ? " If decision-important, try another connected full-text tool, free first, paid only with permission; report any reading there as not audited by AskRigor." : "") + ` ${OTHER_FULL_TEXT_ROUTE}` : "";
+  const readingStep = bounded && delivered && output.coverage_receipt?.exhausted === false
+    ? " Continue the remaining pages; until exhausted, report partial text read, not audited." : "";
+  const fullTextGuidance = (failedLead ? failureText : "") + completedNote + otherRoute + readingStep +
     openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
     (visual ? (visual.vis === "none" ? "" : " " + visual.note) : visualEvidence && (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") && (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
@@ -6263,7 +6289,7 @@ export async function invokeOpenFullTextMcp(
   return withResearchReceipt({
     content: [{
       type: "text",
-      text: `${operationId.replaceAll("_", " ")} completed.` +
+      text: (bounded ? (failedLead ? "Full text not delivered." : delivered ? "Full text found." : "No full text admitted.") : operationId.replaceAll("_", " ") + " completed.") +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${guidancePart((result.body as { access_boundary?: string }).access_boundary) ?? ""}`) + fullTextGuidance +
         (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
         (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)
@@ -6364,6 +6390,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
     coverage_receipt?: { document_handle?: string; exhausted?: boolean; source_content_sha256?: string };
   };
   if (operationId === "acquire_open_full_text" && output.status === "possibly_useful_lead") {
+    if (isTerminalPmcAbstract(body as Parameters<typeof isTerminalPmcAbstract>[0])) return undefined;
     // A lead receipt records completed attempts, not proof of paper
     // inaccessibility. A service failure gets its own receipt after the exact search;
     // only a completed lead can bypass the final check's spaced-retry rule.

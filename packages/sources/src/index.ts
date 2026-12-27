@@ -8,6 +8,7 @@ export {
   withUpstreamRequestObserver,
   type UpstreamFetchOptions,
 } from "./http.js";
+export { FullTextBudget, fullTextSignal, withFullTextRequest, fullTextReplyRemaining, FULL_TEXT_REPLY_MS, FULL_TEXT_RETRIEVAL_MS, FULL_TEXT_PAGE_MS } from "./full-text-budget.js";
 export { decodeCursor, encodeCursor } from "./cursor.js";
 export { FORUM_READER_USER_AGENT, pagePickedAfterFirst, readForumPage, type ForumPage, type ForumPageRuntime } from "./forum-page.js";
 export { parseRobotsTxt, robotsTxtAllows, robotsResponseAllows, type RobotsGroup, type RobotsRule } from "./robots-txt.js";
@@ -345,7 +346,7 @@ export {
   type YoutubeTranscriptRuntime
 } from "./youtube-transcript.js";
 
-export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema, hasFailedFullTextAcquisition, canSignFullTextLead, failedPrimaryRoutes, admitFullText, sectionKind, FULL_TEXT_BODY_MIN_CHARACTERS, type AcquisitionState, type CandidateText, type FullTextCandidate, type FrozenArticleIdentity } from "./full-text-admission.js";
+export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema, hasFailedFullTextAcquisition, canSignFullTextLead, failedPrimaryRoutes, isTerminalPmcAbstract, admitFullText, sectionKind, FULL_TEXT_BODY_MIN_CHARACTERS, type AcquisitionState, type CandidateText, type FullTextCandidate, type FrozenArticleIdentity } from "./full-text-admission.js";
 export * from "./product-identity.js";
 export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";
 export { requestStudyChecks, studyCheckInput, studyCheckOutput, STUDY_CHECK_GUIDANCE } from "./study-checks.js";

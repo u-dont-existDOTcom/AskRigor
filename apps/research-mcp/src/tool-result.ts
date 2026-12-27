@@ -1,3 +1,4 @@
+import { fullTextReplyRemaining } from "@askrigor/sources";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ProtocolName } from "@askrigor/protocol";
@@ -382,7 +383,7 @@ export function withCallRecord<Input, Extra>(
       throw error;
     }
     const inspectWrite = finish?.(result);
-    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, INSPECT_REMINDER_WAIT_MS, undefined);
+    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, tool === "acquire_open_full_text" ? Math.min(INSPECT_REMINDER_WAIT_MS, fullTextReplyRemaining() ?? INSPECT_REMINDER_WAIT_MS) : INSPECT_REMINDER_WAIT_MS, undefined);
     return result;
   };
 }
