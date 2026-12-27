@@ -504,7 +504,9 @@ describe("the full-protocol line on /mcp/gemini", () => {
     expect(await manifestLast()).toEqual(geminiLine);
     expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: false } });
     expect(await manifestLast()).not.toEqual(geminiLine);
-  });
+  // Five connections and serial localhost MCP calls run in this one parity check. Hosted
+  // runs measured 3.96–10.05 s, with no fixed wait; leave room for slower shared runners.
+  }, 30_000);
 });
 
 describe("the read-only final check over Gemini's HTTP route", () => {
