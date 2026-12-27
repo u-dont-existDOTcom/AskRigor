@@ -85,7 +85,7 @@ describe("owner answers 249a, 250a and 251a: HRP 20.6.40", () => {
     // below on the verified rewind, and pin the proposed wording on the live draft.
     const proposed = APPROVED.studyMap.replace(
       "keep the DuplicateAndDataLineageAudit as a small study map in finalize_research's later_inputs.study_map, from what the research read.",
-      "keep the DuplicateAndDataLineageAudit as a small study map from what the research read; with two to eight studies, send it in finalize_research's later_inputs.study_map.");
+      "keep the DuplicateAndDataLineageAudit as a small study map from what the research read; with two to eight studies, send it in finalize_research's later_inputs.study_map where offered.");
     expect(proposed).not.toBe(APPROVED.studyMap);
     expect(normalize(element(live, "StudyMapForCombinedEvidence").body)).toBe(
       `<Rule name="StudyMapForCombinedEvidence" priority="High"> ${proposed} </Rule>`);

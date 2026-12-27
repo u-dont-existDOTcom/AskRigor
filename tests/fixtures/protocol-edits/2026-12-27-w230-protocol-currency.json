@@ -6,7 +6,7 @@
     },
     "to": {
       "version": "20.6.65",
-      "sha256": "4ab0177a1328002690d01dd0391d42ace24758c747cad18cf395b4d75cf61f83"
+      "sha256": "d0eabc214f8fd92c2fbda3e295ca62c4aa3435328d129be71947a3b6b7aa9e29"
     },
     "edits": [
       [
@@ -27,7 +27,7 @@
       ],
       [
         "It checks only community and key-study work;\n   every other triggered module still needs execution.",
-        "It can't see all the work; every other\n   triggered module still needs execution."
+        "It can't see all the work; every\n   triggered module still needs execution."
       ],
       [
         "Ask only material branching questions, assign the approval status, and wait when approval is required. Ask the fewest\n    topic-specific questions that could materially redirect the evidence map, normally one to five, each isolating one\n    consequential axis with a recommended default, meaningful alternatives, and how each choice changes the sources, mode,\n    pass structure, or actionability; compact answer codes may be offered.",
@@ -39,7 +39,7 @@
       ],
       [
         "keep the\n   DuplicateAndDataLineageAudit as a small study map in finalize_research's later_inputs.study_map, from what the\n   research read.",
-        "keep the\n   DuplicateAndDataLineageAudit as a small study map from what the research read; with two to eight studies, send it\n   in finalize_research's later_inputs.study_map."
+        "keep the\n   DuplicateAndDataLineageAudit as a small study map from what the research read; with two to eight studies, send it\n   in finalize_research's later_inputs.study_map where offered."
       ],
       [
         "finalize_research requires\n   a validated audit receipt for each key study, or a lead receipt, which the server signs only after the exact\n   public-copy search is recorded and either no route failed or a full-text service still failed when tried again at\n   least a minute later; the answer then says the service failed, not that the study is unavailable.",
@@ -59,7 +59,43 @@
       ],
       [
         " <RevisionHistory>\n",
-        " <RevisionHistory>\n  <Revision version=\"20.6.65\" priority=\"High\">\n   Proposed, W230 (27 December 2026): correct the listed tool-contract passages and align RO5 with owner answer 590 1a.\n   The owner has not approved these protocol words; no change to worked examples, delivery or other rules.\n  </Revision>\n"
+        " <RevisionHistory>\n  <Revision version=\"20.6.65\" priority=\"High\">\n   Proposed, W230 (27 December 2026): correct the listed tool-contract passages and align RO5 with owner answer 590 1a.\n   The five reviewed examples follow RO5 too. The owner has not approved these protocol words; no delivery change.\n  </Revision>\n"
+      ],
+      [
+        "Obtain explicit approval\nwhen unresolved scope, safety, privacy, mode, or resource choices could materially change the evidence map or deliverable;\notherwise disclose the working assumptions and proceed without ceremonial delay.",
+        "Obtain explicit\napproval when RO5 requires it; otherwise disclose the working assumptions and proceed without ceremonial delay."
+      ],
+      [
+        "ask only material steering questions, assign an approval status",
+        "ask only what RO5 allows, assign an approval status"
+      ],
+      [
+        "If the\n   choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the optimized research\n   specification and obtain approval before substantive research.",
+        "If\n   the choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the\n   optimized research specification, and obtain approval first when RO5 requires it."
+      ],
+      [
+        "Ask focused scope\n    questions only when they would materially change the corpus; otherwise state assumptions and proceed.",
+        "Apply RO5's\n    question test; otherwise state assumptions and proceed."
+      ],
+      [
+        "or asking which deliverable matters most",
+        "or stating which deliverable it will prioritize"
+      ],
+      [
+        "Identify the few material steering axes with recommended defaults and consequences,\n    assess one-pass feasibility, assign approval_required, and wait when a choice would materially redirect the corpus.",
+        "Identify material defaults and consequences, assess one-pass feasibility, apply\n    RO5's question test and assign the approval status; wait only when approval is required."
+      ],
+      [
+        "Replace the generic approval request\n    with topic-specific branching questions. For each, provide the recommended default, meaningful alternatives, why the\n    distinction matters, and how it changes sources, mode, pass structure, safety meaning, privacy burden, or actionability.\n    Then state the exact approval action.",
+        "Replace the generic approval\n    request with the question, if any, that RO5 permits. Explain the relevant default, alternatives and consequences.\n    If approval is required, state the exact approval action."
+      ],
+      [
+        "Assign approval_required because route, dose, and endpoint materially redirect the evidence map and safety meaning. Give a\n    recommended specification and consequences of alternatives, then wait. Do not start substantive research until the user\n    approves or selects a branch.",
+        "Give a recommended specification that distinguishes route, dose and endpoint, with consequences of alternatives.\n    Apply RO5's question test and approval gate; wait only when approval is required."
+      ],
+      [
+        "and\n    obtain approval if the bands are consequential",
+        "and\n    use actual dose bands unless RO5 requires a question"
       ]
     ]
   },
