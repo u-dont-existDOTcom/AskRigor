@@ -2485,6 +2485,8 @@ describe("AskRigor MCP tools", () => {
   it("returns a conservative retraction envelope as an MCP error when Crossref fails", async () => {
     const { client, server } = await createInMemoryClient();
     const previous = process.env.CROSSREF_MAILTO;
+    const previousNcbi = process.env.NCBI_EMAIL;
+    delete process.env.NCBI_EMAIL;
     vi.stubGlobal("fetch", vi.fn(async () => new Response("provider-secret", { status: 503 })));
     process.env.CROSSREF_MAILTO = "maintainer@example.test";
 
@@ -2497,8 +2499,11 @@ describe("AskRigor MCP tools", () => {
       expect(result.isError).toBe(true);
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: "Crossref retraction-status lookup finished with status unknown; access status error."
+        text: "Crossref retraction-status lookup finished with status unknown; access status error.\nPubMed publication notices not checked."
       }]);
+      expect(result.structuredContent?.limitations).toEqual(expect.arrayContaining([
+        "Crossref retraction-status lookup finished with status unknown; access status error.\nPubMed publication notices not checked."
+      ]));
       expect(result.structuredContent).toMatchObject({
         provider: "crossref",
         record_type: "retraction_status",
@@ -2509,6 +2514,7 @@ describe("AskRigor MCP tools", () => {
       expect(JSON.stringify(result)).not.toContain("provider-secret");
     } finally {
       restoreEnvironment("CROSSREF_MAILTO", previous);
+      restoreEnvironment("NCBI_EMAIL", previousNcbi);
       await server.close();
     }
   });

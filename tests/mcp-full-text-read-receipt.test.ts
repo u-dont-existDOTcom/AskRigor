@@ -500,3 +500,29 @@ it("delivers a late publication notice once on the same document's next page", a
     "structured",Math.max(...baseline.map(structuredBytes)),Math.max(...pages.map(structuredBytes)));
   resetAtlasSourceCheckCacheForTests();
 });
+
+it("W192 carries a PubMed mark to the SDK reading page once without a second record call or changing source blocks",async()=>{
+  const {pubmedNoticeIndex}=await import("@askrigor/sources");
+  const index=documentIndex("Synthetic public reading paragraph. ".repeat(60));
+  vi.stubEnv("CROSSREF_MAILTO","");
+  vi.stubEnv("NCBI_EMAIL","");
+  pubmedNoticeIndex.clear();
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const baseline=await client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}});
+  expect(baseline.isError).not.toBe(true);
+  const notice="10.1234/reading-notice";
+  vi.stubEnv("NCBI_EMAIL","notice-fixture@example.test");
+  const fetch=vi.fn(async()=>{throw new Error("The record is already in memory");});
+  vi.stubGlobal("fetch",fetch);
+  pubmedNoticeIndex.remember({pmid:"9876543",doi:DOI,publicationTypes:["Journal Article"],
+    links:[{refType:"RetractedandRepublishedFrom",doi:notice}]});
+  try {
+    acquire.mockResolvedValueOnce(acquisition(index));
+    const page=await client.callTool({name:"acquire_open_full_text",arguments:{doi:DOI}});
+    expect(page.isError).not.toBe(true);
+    expect(page.structuredContent?.blocks).toEqual(baseline.structuredContent?.blocks);
+    expect(page.structuredContent?.full_text_guidance).toContain(notice);
+    expect(JSON.stringify(page.content)).toContain("free copies can still be the old text");
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {pubmedNoticeIndex.clear();}
+});

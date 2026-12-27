@@ -12,4 +12,5 @@ Base aab695e92; PLAN in #871 comment 8109196891; approved with amendments in 810
 ## Checklist
 - [x] Attack and plan, owner approval
 - [x] Build and recorded tests (hosted run required)
-- [ ] Bring in final W191 head; hosted checks and own-number audit
+- [x] Bring in W191 head 2efb23a39; verify any subsequent changes before finishing.
+- Hosted check and own-number audit results are reported on the draft, against the exact head.

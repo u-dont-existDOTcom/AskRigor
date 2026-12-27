@@ -182,6 +182,20 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(JSON.stringify(status.content)).toContain("PubMed has a mark");
     expect(requests).toHaveLength(2);
   });
+  it("does not change a positive Crossref status, and represents a late PubMed record as not checked",async()=>{
+    fixture();
+    const original=await checkRetractionStatus(paper,crossref);
+    const positive={...original,data:{...original.data,status:"retracted" as const}};
+    const marked=generic([{refType:"RetractionIn",pmid:"43"}]);
+    expect(pubmedStatusProjection(positive,{state:"checked",record:marked}).envelope.data).toEqual(positive.data);
+    const index=new PubmedNoticeIndex();
+    const slow=vi.fn(async()=>{await new Promise(resolve=>setTimeout(resolve,30));return new Response(doc([articles[0]!]))});
+    vi.stubGlobal("fetch",slow);
+    const result=await lookupPubmedNoticeRecords(["pmid:39466236"],config,5,index,()=>true);
+    expect(result.get("pmid:39466236")).toEqual({state:"not_checked"});
+    expect(index.read("pmid:39466236")).toBeUndefined();
+    expect(slow.mock.calls.length).toBeLessThanOrEqual(1);
+  });
   it("does not let a DOI alias stand in for a different exact PMID, and counts papers beyond the optional cap",async()=>{
     const index=new PubmedNoticeIndex();
     index.remember(generic([{refType:"RetractionIn",pmid:"43"}]));
