@@ -1856,7 +1856,7 @@ function defineResearchOperations(
         return withResearchReceipt(pubmedToolResult(
           `PubMed record ${pmid} retrieval finished with access status ${result.access_status}.${reading}` +
             angleBracketDoiNote(result.data, doiSurface(extra)) +
-            (receipt !== undefined && pivotalReadingForCall(options, extra, "early") ? pivotalRecordNote(record, abstract) : ""),
+            (retrieved && record?.pmid === pmid && pivotalReadingForCall(options, extra, "early") ? pivotalRecordNote(record, abstract) : ""),
           result
         ), receipt);
       } catch (error) {

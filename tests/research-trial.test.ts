@@ -491,6 +491,35 @@ describe("W196 pivotal reading window and early delivery", () => {
     expect(fetch).toHaveBeenCalledTimes(7);
   });
 
+  it("names only actual PubMed identifiers and preserves the metadata-only boundary", async () => {
+    const { set, research } = await tool();
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    vi.stubEnv("NCBI_TOOL", "askrigor-test");
+    vi.stubEnv("NCBI_EMAIL", "test@example.test");
+    await set({ ...ON, pivotalReading: { early: true } });
+    const record = await readFile(new URL("fixtures/pubmed/efetch-record.xml", import.meta.url), "utf8");
+    // Use a synthetic counterpart of the recorded citation with a PMC copy, but no DOI or abstract.
+    const metadata = record.replace(/<Abstract>[\s\S]*?<\/Abstract>/gu, "").replace(/<ArticleId IdType="doi">[^<]*<\/ArticleId>/gu, "")
+      .replace(/<ELocationID[^>]*EIdType="doi"[^>]*>[^<]*<\/ELocationID>/gu, "");
+    const withPmc = metadata.replace("</ArticleIdList>", '<ArticleId IdType="pmc">PMC9900001</ArticleId></ArticleIdList>');
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(withPmc)));
+    const delivered = await research("fetch_pubmed_record", { pmid: "40123456" });
+    expect(delivered.isError).not.toBe(true);
+    const row = delivered.structuredContent?.data as { doi?: string; pmcid?: string; abstract?: string };
+    expect(row.abstract).toBeUndefined();
+    expect(row.doi).toBeUndefined();
+    expect(row.pmcid).toBe("PMC9900001");
+    expect(said(delivered)).toContain("You have this study's citation");
+    expect(said(delivered)).toContain("acquire_open_full_text with pmcid PMC9900001");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(metadata)));
+    expect(said(await research("fetch_pubmed_record", { pmid: "40123456" }))).not.toContain("open it now");
+    const body = await readFile(new URL("fixtures/pubmed/esearch-page-1.json", import.meta.url), "utf8");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body)));
+    const page = await research("search_pubmed", { query: "example intervention[Title/Abstract]", page_size: 2 });
+    expect(page.isError).not.toBe(true);
+    expect(said(page).match(/open it now with acquire_open_full_text/gu)).toHaveLength(1);
+  });
+
   it("uses one action for a literature page and none for an empty page", async () => {
     const { set, research } = await tool();
     vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
@@ -504,6 +533,7 @@ describe("W196 pivotal reading window and early delivery", () => {
       request: { ...fixture.request, queryString: "synthetic example", pageSize: 30 }, resultList: { result: rows } })));
     const result = await research("search_europe_pmc", { query: "synthetic example", page_size: 30 });
     expect(result.isError, said(result)).not.toBe(true);
+    expect((result.structuredContent?.data as unknown[])).toHaveLength(30);
     expect(said(result).match(/open it now with acquire_open_full_text/gu)).toHaveLength(1);
     expect((result.structuredContent?.ai_guidance as string[]).filter(line => line.includes("open it now"))).toHaveLength(1);
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 0, nextCursorMark: "*", request: { ...fixture.request, queryString: "empty example" }, resultList: { result: [] } })));
