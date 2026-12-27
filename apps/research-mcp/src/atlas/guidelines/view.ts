@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { stepLinks, decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { checkGaps, checkGapOwnerSentence, firstCheckUnrelatedSentence, adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
+import { checkGaps, checkGapOwnerSentence, firstCheckUnrelatedSentence, adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY , DATE_MARK, OVERLAP_MARK } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -571,7 +571,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const completeness = result.recordsComplete ? "Records complete" : "Records incomplete" + (groups.length ? " — gaps: " + groups.join("; ") : "");
   const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + (e.people.length === 1 ? " identified member" : " identified members") : "");
   const assumptionLine = (t: Result["stepCounted"][number]) => line(t.person + " — " + t.payer + ": " +
-    [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs);
+    [t.undated && DATE_MARK, t.vague && OVERLAP_MARK].filter(Boolean).join("; ") + ".", t.refs);
   const assumptionLines = result.stepCounted.map(assumptionLine);
   const checkAssumptionLines = result.industryCounted.map(assumptionLine);
   if (result.step !== result.withoutStep || result.result !== result.withoutResult) {
@@ -624,7 +624,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
         ? line("Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.", note.refs)
         : note)] },
     { title: "Studies and research summaries", lines: e.studies.map(l => line(l.text.replace("The contributor statement identifies PW’s study-design, data and analysis roles. Pu Wang is a guideline coauthor.", "Guideline coauthor Pu Wang helped design that study and worked on its data and analysis."), l.refs)) },
-    { title: "Gaps in the record", lines: e.gaps.map(g => line(sharedUsSearchSummary(e) && g.startsWith(sharedUsSearch) ? g.replace(sharedUsSearch, sharedUsSearchSummary(e)) : g)) },
+    { title: "Gaps in the record", lines: e.gaps.map(g => line(g.endsWith("; the three years are counted back from the issue date.") && e.coverage.threeYears.reason.startsWith("The separate three-year check") ? g.replace("; the three years are counted back from the issue date.",". The issue date anchors only the separate three-year comparison, not the main reporting years. "+e.coverage.threeYears.reason) : sharedUsSearchSummary(e) && g.startsWith(sharedUsSearch) ? g.replace(sharedUsSearch, sharedUsSearchSummary(e)) : g, g.endsWith("; the three years are counted back from the issue date.") ? e.coverage.threeYears.refs : [])) },
     { title: "When AskRigor checked this page", lines: e.history.map(h => line(datesInWords(h.date) + " — " + h.text.replace("AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.", "AskRigor first reviewed this edition and scheduled the next check.").replace("For the pilot, AskRigor first checked", "AskRigor first checked"))) },
   ];
   // List rows remain anonymous; named record lines and source folds are on the detail page.

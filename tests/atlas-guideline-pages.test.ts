@@ -696,7 +696,7 @@ describe("the words and payment lists readers see", () => {
   it("keeps the ESGE undated assumptions explicit on each surface", () => {
     const entry = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
     for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)]) {
-      expect(page).toContain("counted because the dates were not published");
+      expect(page).toContain("counted within reporting years by rule; dates not confirmed");
       expect(page).toContain("counted because the declaration does not rule out an overlap");
       expect(page).toContain("The gaps leave open worse step 1.");
     }

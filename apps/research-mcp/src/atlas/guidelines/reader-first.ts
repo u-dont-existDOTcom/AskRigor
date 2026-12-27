@@ -164,12 +164,18 @@ export const READER_LIST_SCALE=[
 ];
 export const READER_LIST_LINK_TERM="A qualifying link is direct or indirect under the rules below.";
 export const READER_LIST_ASSUMPTIONS=[
-  "AskRigor counts links declared without dates within reporting years unless evidence rules them out; dated records need evidence of overlap.",
+  "The rule counts undated declarations within reporting years unless ruled out; dates are not confirmed. Dated records need evidence of overlap.",
   "AskRigor counts listed members as able to decide unless records say otherwise. Counted does not mean voted. A member excluded from the decision can still count through discussion unless records establish withdrawal from discussion.",
   "AskRigor counts a health-company role as direct if it is too vague to rule out overlap with the advice and the record does not exclude a personal stake.",
 ];
+// Both ASH entries state the decision date in their reporting-period record.
+export function readerEdition(e:GuidelineEntry) {
+  const cutoff=e.slug==="ash-aml-treatment-duration-2026"&&e.period.includes("November 2024 decision")?"November 2024":
+    e.slug==="ash-covid-critical-anticoagulation-2025"&&e.period.includes("7 April 2021")?"7 April 2021":"";
+  return cutoff?datesInWords(e.publicationDate)+" issue; decision "+cutoff:e.publicationDate.slice(0,4);
+}
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {
-  return {title:readerTitle(e),maker:e.issuer,year:e.publicationDate.slice(0,4),advice:v.advice,
+  return {title:readerTitle(e),maker:e.issuer,year:readerEdition(e),advice:v.advice,
     summary:[readerDecidingFact(e,v)],result:v.step?"Step "+v.step:v.recordResult,
     forms:readerFormsRead(e).text,gaps:readerListGaps(e),checked:datesInWords(e.checked)};
 }

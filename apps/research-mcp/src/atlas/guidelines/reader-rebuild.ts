@@ -74,8 +74,8 @@ export function firstOpenSteps(e:GuidelineEntry,v:ReaderView):Line[] {
   });
 }
 
-export const DATE_MARK="counted because the dates were not published";
-export const OVERLAP_MARK="counted because the declaration does not rule out an overlap";
+import { DATE_MARK, OVERLAP_MARK } from "./reader-copy.js";
+export { DATE_MARK, OVERLAP_MARK };
 type Counted=ReaderView["stepCounted"][number];
 export function linkMarks(row:Pick<Counted,"undated"|"vague">) {
   return [...(row.undated?[DATE_MARK]:[]),...(row.vague?[OVERLAP_MARK]:[])];
@@ -293,14 +293,14 @@ export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   const rules:Line[]=[];
   const roster=e.coverage.roster.refs;
   if(v.stepCounted.some(r=>r.undated)||v.industryCounted.some(r=>r.undated))
-    rules.push(readerLine("AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated links need evidence of overlap with those years.",[...v.stepCounted.flatMap(r=>r.refs),...v.industryCounted.flatMap(r=>r.refs)]));
+    rules.push(readerLine("The rule counts an undated declaration within reporting years unless ruled out; dates are not confirmed. Dated links need evidence of overlap.",[...v.stepCounted.flatMap(r=>r.refs),...v.industryCounted.flatMap(r=>r.refs)]));
   if(selected.some(p=>countedInDecision(p)&&!(p.decided==="yes"&&p.leftDecision==="no")&&(v.step===1||p.leftDiscussion!=="no")))
     rules.push(readerLine("A listed member with decision participation unknown counts as able to decide, not as known to have voted.",roster));
   for(const p of selected.filter(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes")) {
     const text=withdrawalCountingLine(e,p);
     if(!rules.some(l=>l.text===text))rules.push(readerLine(text,[...roster,...p.refs]));
   }
-  return [...rules,readerLine("The years members had to report: "+e.period,v.reportingPeriod.refs)];
+  return [...rules,readerLine("Reporting years: "+e.period,v.reportingPeriod.refs)];
 }
 export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   const {selected,setting,unresolved,other}=firstEvidence(e,v);
