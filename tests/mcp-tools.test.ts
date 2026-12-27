@@ -3539,6 +3539,60 @@ describe("AskRigor MCP tools", () => {
     }
   });
 
+  it("serves all ten approved W191 method passages through their actual load_protocol scopes", async () => {
+    const fixture = JSON.parse(await readFile(new URL(
+      "./fixtures/protocol-edits/2026-12-26-w100-ten-methods.json", import.meta.url,
+    ), "utf8")) as Record<"hrp" | "universal", { edits: [string, string][] }>;
+    const cases = [
+      ["hrp", 0, "earlier_detection_comparison"],
+      ["hrp", 1, "StudyTrustworthinessScreen"],
+      ["hrp", 2, "QA9"],
+      ["hrp", 3, "UnmeasuredCauseStrength"],
+      ["hrp", 4, "test_negative_or_care_seeking_sample"],
+      ["hrp", 5, "instrumental_variable_or_natural_assignment"],
+      ["hrp", 6, "SupportingChecks"],
+      ["hrp", 7, "AdjustmentForMediatorsAndCommonEffects"],
+      ["hrp", 8, "MissingOutcomeHandling"],
+      ["universal", 0, "point_of_generation_checks"],
+    ] as const;
+    const { client, server } = await createInMemoryClient();
+    try {
+      for (const [protocol, index, section] of cases) {
+        const [before, after] = fixture[protocol].edits[index]!;
+        // Extract the approved insertion, not the surrounding old passage.
+        let prefix = 0;
+        while (prefix < before.length && before[prefix] === after[prefix]) prefix++;
+        let suffix = 0;
+        while (suffix < before.length - prefix &&
+          before[before.length - 1 - suffix] === after[after.length - 1 - suffix]) suffix++;
+        expect(prefix + suffix).toBe(before.length);
+        const approved = after.slice(prefix, after.length - suffix).trim();
+        expect(approved.length).toBeGreaterThan(0);
+        const pages: string[] = [];
+        let pageCount = 1;
+        for (let page = 1; page <= pageCount; page++) {
+          const result = await client.callTool({
+            name: "load_protocol",
+            arguments: { protocol, section, page },
+          });
+          expect(result.isError, section).not.toBe(true);
+          const content = result.structuredContent as {
+            text: string; page_count: number; complete: boolean;
+          };
+          expect(content).toMatchObject({ text: expect.any(String), page_count: expect.any(Number) });
+          pageCount = content.page_count;
+          expect(pageCount).toBeGreaterThanOrEqual(page);
+          expect(content.complete).toBe(page === pageCount);
+          pages.push(content.text);
+          builtContent(result, "load_protocol");
+        }
+        expect(pages.join(""), section).toContain(approved);
+      }
+    } finally {
+      await server.close();
+    }
+  });
+
   it("loads several named sections and rules in one call, without one already inside another", async () => {
     const { client, server } = await createInMemoryClient();
     const canonicalBytes = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
