@@ -6735,7 +6735,23 @@ function collectResearchOperations(
         options.mcpSurface !== "/mcp/gemini" ? withLaterInputs(name, config.inputSchema, execute, {
           ...laterInputShape("manage_research_access"), learn_from_conversation: z.literal(true).optional(),
         }) : undefined;
+      // W245: the new key exists only at an eligible registration, including the list in a refusal.
+      // Off, ordinary and Gemini retain their previous later-input shape and exact diagnostics.
+      const layoutInputs = name === "manage_research_access" && options.mcpSurface !== GEMINI_RUN_ROUTE &&
+        practicalFirstEnabled(true) ? withLaterInputs(name, config.inputSchema, execute, {
+          ...laterInputShape("manage_research_access"), answer_layout: z.unknown().optional(),
+        }) : undefined;
+      const layoutOwnAiInputs = layoutInputs && ownAiInputs ? withLaterInputs(name, config.inputSchema, execute, {
+        ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs, answer_layout: z.unknown().optional(),
+      }) : undefined;
       const accountInputs: ResearchOperationHandler = (input, extra) => {
+        if (layoutInputs && input.action === "register_plain_answer" && !isActionCall(extra)) {
+          const key = callAccountKey(extra, options.researchContributorAccessService);
+          // switch: practical-first
+          if (key && practicalFirstEnabled(isDevAccount(key, devAccountKeysFromEnv()))) {
+            return (layoutOwnAiInputs && ownAiPlannerFor(options, key) ? layoutOwnAiInputs : layoutInputs).execute(input, extra);
+          }
+        }
         if (learningInputs && input.action === "inspect" && !isActionCall(extra)) {
           const key = callAccountKey(extra, options.researchContributorAccessService);
           // switch: conversation-learning

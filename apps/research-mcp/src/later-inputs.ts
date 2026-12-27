@@ -467,7 +467,6 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // Owner answer 482c: the same declaration with register_plain_answer. One that can't be used is not signed, and
     // never refuses a registration.
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
-    answer_layout: z.unknown().optional(),
   },
   review_research_contribution: {
     traditionPreview:traditionItemSchema.optional().describe("list_traditions: exact current public P-number to inspect."),
@@ -844,7 +843,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", ...(Object.hasOwn(laterShape,"learn_from_conversation") ? ["learn_from_conversation"] : []), "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
+        for (const field of ["keepFailedSearches", ...(Object.hasOwn(laterShape,"learn_from_conversation") ? ["learn_from_conversation"] : []), ...(Object.hasOwn(laterShape, "answer_layout") ? ["answer_layout"] : []), "confirmRecordDeletion", "ownerDossier", "answerPreferences", "preferencesConfirmation"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

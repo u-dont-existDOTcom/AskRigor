@@ -345,6 +345,7 @@ export const manageResearchAccessOutputSchema = z.object({
 const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.safeExtend({
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
+  answer_layout: z.unknown().optional(),
   learn_from_conversation: z.literal(true).optional(),
 });
 const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({

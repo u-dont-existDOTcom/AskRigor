@@ -13,6 +13,27 @@
   },
   "switches": [
     {
+      "id": "practical-first",
+      "setting": "ASKRIGOR_PRACTICAL_FIRST",
+      "modes": [
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Use a signed registration's declared practical answer layout at the plan handoff and first failed check, without changing research or checking.",
+      "owner_answer": null,
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Owner must approve the wording and a separate real-client layout and safety trial before any activation.",
+      "next_step_due": null,
+      "note": "Draft only, off by default. Unknown setting is off. Gemini is unchanged.",
+      "code": [
+        "apps/research-mcp/src/practical-first.ts#practicalFirstEnabled",
+        "apps/research-mcp/src/register-tools.ts#practicalFirst",
+        "apps/research-mcp/src/practical-first.ts#withPracticalLayout"
+      ]
+    },
+    {
       "id": "material-visual-evidence",
       "setting": "ASKRIGOR_MATERIAL_VISUAL_EVIDENCE",
       "modes": [

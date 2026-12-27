@@ -5937,7 +5937,9 @@ export function finalizeResearch(
   const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending && options.checkedDraftPanelAnswer !== true;
   options.onPracticalFirstFailure?.(!passed && !passedEarlierThisTurn && !options.cardOnlyRetry &&
     checkRound?.status === "open" && checkRound.round === 1 && input.round_token === undefined &&
-    carried === undefined && !carriedInvalid && suppliedRegistration?.claims.al === "practical");
+    carried === undefined && !carriedInvalid && suppliedRegistration?.claims.al === "practical" &&
+    !verified.some(receipt => receipt.kind === "finalization" && receipt.claims.target === targetDigest &&
+      receiptOrder(receipt) > receiptOrder(suppliedRegistration)));
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const renderNote = (note: string): string => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer",
