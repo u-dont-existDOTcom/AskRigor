@@ -3850,7 +3850,10 @@ function defineResearchOperations(
           { status: "unconfirmed" }
         );
       }
-      const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
+      // A refused card from a file-reading turn may still contain file-derived claims.
+      // Never retain a private second-look copy of it. Independently supported, checked cards follow the ordinary save path.
+      const fileReadingDeclared = checkedInput?.source_reading?.some(reading => reading.reading === "user_file") === true;
+      const cardReminder = researchPending || (fileReadingDeclared && result.findings_card.status === "rejected") ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
         savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true || priorCardRound?.passed === true,
         cardRequested: findingsCardRequested(result),
@@ -3859,7 +3862,7 @@ function defineResearchOperations(
           : parsed.droppedFindingsCard && !cardHasTerminalPrivacyRefusal(parsed.droppedCard) });
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
-      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
+      const unsaved = !researchPending && !fileReadingDeclared && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
         checkedInput !== undefined && !needsSafeRecordExcerpt(checkedInput.findings_card ?? parsed.droppedCard)
           ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;

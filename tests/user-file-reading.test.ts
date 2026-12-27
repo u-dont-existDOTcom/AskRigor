@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { finalizeResearch, resolvedEvidenceOf } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { finalizeResearch, findingsCardRequested, resolvedEvidenceOf } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 
 const DOI = "10.1000/example";
 const otherDoi = "10.1000/other";
 const title = "Invented published paper";
-const options = { secret: "invented-user-file-test-secret", now: () => new Date("2026-12-27T12:00:00Z") };
+const options = { secret: "invented-user-file-test-secret-not-real", now: () => new Date("2026-12-27T12:00:00Z") };
 const record = issueResearchReceipt("doi_resolution", { doi: DOI, published_title: title }, options);
 const lead = issueResearchReceipt("full_text_lead", { doi: DOI, state: "PAYWALL_OR_LOGIN_REQUIRED" }, options);
 const failure = issueResearchReceipt("full_text_route_failure", {
@@ -46,7 +46,7 @@ describe("a chat file of a publicly registered paper", () => {
     expect(result.source_reading).toMatchObject([{ source: DOI, reading: "metadata_only", shown: true }]);
     expect(result.user_file_readings).toMatchObject([{ source: DOI, depth, registered_title: title, shown: false }]);
     expect(result.reading_summary).toMatchObject({ full_text: 0, audited: 0, record_only: 1 });
-    expect(result.next_steps.join(" ")).not.toContain("Give findings_card");
+    expect(findingsCardRequested(result)).toBe(false);
     const panel = evidenceExplorerPanel(resolvedEvidenceOf(result)!);
     expect(panel.plain_text).toContain("from your file");
     expect(panel.plain_text).toContain(title);
@@ -73,6 +73,19 @@ describe("a chat file of a publicly registered paper", () => {
     expect(row.depth).toBe("full_text");
     expect(row.reported).toHaveLength(2);
     expect(row.reported[1]).toContain("from your file");
+  });
+  it("refuses to sign a submitted card resting on the file alone", () => {
+    const input = call();
+    const result = finalizeResearch({ ...input, later_inputs: { ...input.later_inputs, findings_card: {
+      question: "What did the invented experiment find?", usual_answer: "The result was unknown.",
+      findings: [{ claim: "The invented result was 12 units.", answer_quote: "The invented result was 12 units.",
+        applies_to: "Invented experiment", certainty: "low", sources: [DOI],
+        why_not_usual: "It reports an invented result.", what_would_change_it: "A different result.", tags: [] }],
+      public_value: { scope: "public", who_else: "Readers of experiments", what_it_changes: "Interpreting the result" }
+    } } }, { ...options, findings: "save" });
+    expect(result.findings_card.status).toBe("rejected");
+    expect(result.findings_card.problems.join(" ")).toContain("did not verify");
+    expect(findingsCardRequested(result)).toBe(false);
   });
   it.each([
     { reading: "full_text_read" },
