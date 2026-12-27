@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile, chmod } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
+import { comparisonClosingGuidanceOf, finalizeResearch, plainAnswerClaimDigest, type FinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { withCommunitySkip } from "./helpers/community-skip.js";
+import { withSourceReading } from "./helpers/source-reading.js";
 import { join } from "node:path";
 import { parseOptions, runCli, type CodexTransport } from "../scripts/askrigor-strict.mts";
 import { AUTOMATED_MARK, NOT_FROM_USER,
@@ -19,6 +24,7 @@ function check(status = "ready", options: {
   draft?: string; carriedState?: string; nextSteps?: string[]; carryForward?: string;
   textOnly?: boolean; error?: unknown; declarations?: Record<string, unknown>;
   plainAnswerNote?: string; savedLine?: string; shareLine?: string; researchNext?: string;
+  comparisonDirection?: string; guidanceOnly?: boolean;
 } = {}) {
   const receipt = {
     status, next_steps: options.nextSteps ?? [], caveats: ["A declared limit."], check_line: "Checked.",
@@ -27,14 +33,18 @@ function check(status = "ready", options: {
     } }),
     ...(options.carryForward === undefined ? {} : { carry_forward: options.carryForward }),
     ...(options.plainAnswerNote === undefined ? {} : { plain_answer_note: options.plainAnswerNote }),
+    ...(options.comparisonDirection === undefined || !options.guidanceOnly ? {} : { ai_guidance: [options.comparisonDirection] }),
     ...(options.savedLine === undefined ? {} : { saved_line: options.savedLine }),
     ...(options.shareLine === undefined ? {} : { share_offer: { line: options.shareLine, on_yes: "Show the copy first." } }),
   };
+  const display = options.comparisonDirection === undefined || options.guidanceOnly ? "Display text"
+    : `Display text\n${options.comparisonDirection}${options.comparisonDirection.endsWith(":") ? " " : "\n"}${options.plainAnswerNote}\nOther result text`;
   return mcp("codex_apps", "askrigor_new_slug.finalize_research", {
     ...options.declarations, answer_draft: options.draft ?? answer,
     ...(options.carriedState === undefined ? {} : { carried_state: options.carriedState }),
-  }, options.textOnly ? { content: [{ type: "text", text: JSON.stringify(receipt) }] }
-    : { content: [{ type: "text", text: "Display text" }], structured_content: receipt }, options.error ?? null);
+  }, options.textOnly ? { content: [...(options.comparisonDirection === undefined ? [] : [{ type: "text", text: display }]),
+    { type: "text", text: JSON.stringify(receipt) }] }
+    : { content: [{ type: "text", text: display }], structured_content: receipt }, options.error ?? null);
 }
 function log(...events: unknown[]): string {
   return [
@@ -126,6 +136,156 @@ describe("strict runner gate and bounded fixes", () => {
     const { result } = await fixtures([log(check(), final(`${answer}\n\nChecked.`))]);
     expect(result.output).toBe(`${answer}\n\nChecked.\n\n— Checked by AskRigor's final check (ready). The answer above is ` +
       "the checked draft, word for word, then the check's own closing lines (strict runner).");
+  });
+
+  // W211: W173's result gives the full note for the panel, and these directions for the AI.
+  const short = "Before the check line, say in one or two short, plain sentences in the answer's language " +
+    "what this research changed compared with the registered quick answer. Use only these points of `plain_answer_note`, in its order: " +
+    "corrected 1. Don't copy the note, its quotations or the list of unchecked points. " +
+    "Name one unchecked or unbacked point only if it changes action, and call it unchecked or unbacked. " +
+    "If figures went unchecked, say so in that sentence. This needs no new final check.";
+  const none = "Say nothing about the quick answer: no change or confirmation in `plain_answer_note` is credited. " +
+    "In the answer's language, name one decision-changing unchecked or unbacked point, if any, and call it unchecked or unbacked. " +
+    "No new check is needed.";
+  const oldDirection = "Near the end of the answer, before the check line, give this note comparing the answer with the " +
+    "plain answer registered before research, its quotations exactly as they are and its other words in the answer's language " +
+    "when the answer is not in English:";
+  const note = "The quick answer said the sample passed inspection. The research found an unresolved limitation.";
+  const paragraph = "Quick-answer comparison: The research qualified the quick answer: the sample's inspection was inconclusive.";
+  const comparedDraft = `${answer}\n\n${paragraph}`;
+  const missing = "Quick-answer comparison missing: no labeled comparison in the last checked draft paragraph.";
+
+  it("W211: puts the last-paragraph instruction before the first final check in the actual first prompt", async () => {
+    const { calls } = await fixtures([log(check(), final())], { rounds: 0 });
+    expect(calls[0]?.prompt).toContain("Before the first final check, write one or two short, plain sentences in the answer's language " +
+      "on what this research changed, limited or confirmed compared with the registered quick answer, as the last paragraph of answer_draft.");
+    expect(calls[0]?.prompt).toContain('Start that paragraph with the exact label "Quick-answer comparison:". If nothing changed, was limited or was confirmed, leave it out.');
+    expect(calls[0]?.prompt).toContain("Sum up only what the rest of the draft already shows; introduce no new claims, figures or sources here.");
+    expect(calls[0]?.prompt).toContain("When the final check asks for a short comparison near the end, it is already in the checked draft: add nothing and change nothing.");
+    expect(calls[0]?.prompt).toContain("If an older check instead asks for its full note, give that note as written.");
+  });
+
+  it.each([{ textOnly: true }, { guidanceOnly: true }, {}])("W211: passes the same checked paragraph without another round (%j)", async (wire) => {
+    const options = { draft: comparedDraft, plainAnswerNote: note, comparisonDirection: short, ...wire };
+    const message = `${comparedDraft}\n\nChecked.`;
+    const { result, calls } = await fixtures([log(check("ready", options), final(message))], { rounds: 0 });
+    expect(result).toMatchObject({ kind: "passed", fixes: 0 });
+    expect(result.output).toContain(message + "\n\n— Checked");
+    expect(result.output).not.toContain(missing);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("W211: preserves the exact old note and the checked paragraph on today's result", async () => {
+    const old = check("ready", { draft: comparedDraft, plainAnswerNote: note, comparisonDirection: oldDirection });
+    for (const message of [`${comparedDraft}\n\nChecked.`, `${comparedDraft}\n\n${note}\n\nChecked.`]) {
+      const { result } = await fixtures([log(old, final(message))], { rounds: 0 });
+      expect(result).toMatchObject({ kind: "passed", fixes: 0 });
+      expect(result.output).toContain(message + "\n\n— Checked");
+    }
+  });
+
+  it.each([answer, `${paragraph}\n\n${answer}`, `${answer}\n\nQuick-answer comparison:`])(
+    "W211: reports an absent comparison without spending a fix round (%s)", async (draft) => {
+      const { result, calls } = await fixtures([log(check("ready", {
+        draft, plainAnswerNote: note, comparisonDirection: short,
+      }), final(draft))], { rounds: 0 });
+      expect(result).toMatchObject({ kind: "passed", fixes: 0 });
+      expect(result.output.split("\n").filter((line) => line === missing)).toHaveLength(1);
+      expect(calls).toHaveLength(1);
+    },
+  );
+
+  it("W211: does not warn when no comparison is credited, or when no note is returned", async () => {
+    for (const event of [check(), check("ready", { plainAnswerNote: note, comparisonDirection: none })]) {
+      const { result } = await fixtures([log(event, final())], { rounds: 0 });
+      expect(result.kind).toBe("passed");
+      expect(result.output).not.toContain(missing);
+    }
+  });
+
+  it.each([
+    `${comparedDraft}\n\nChecked.\n\nThis research confirmed it.`,
+    `${comparedDraft}\n\nThis research confirmed it.\n\nChecked.`,
+    `${comparedDraft}\n\n${note}\n\nChecked.`,
+    comparedDraft.replace("qualified", "confirmed"),
+  ])("W211: still rejects a free closing or a changed checked word (%s)", (message) => {
+    expect(gate(parseEventLog(log(check("ready", {
+      draft: comparedDraft, plainAnswerNote: note, comparisonDirection: short,
+    }), final(message))))).toMatchObject({ kind: "fix", prompt: DRAFT_PROMPT });
+  });
+
+  it("W211: replays real finalizer guidance for a synthetic paragraph-only quotation", async () => {
+    const secret = "w211-synthetic-fixture-signing-secret-only";
+    const account = plainAnswerAccountBinding(secret, "a".repeat(64));
+    const target = "Whether the invented sample passed inspection";
+    const doi = "10.1000/w211-synthetic-inspection";
+    const claim = "The sample passed inspection.";
+    const quote = "The research confirmed that the sample passed inspection.";
+    const declaration = { status: "not_applicable" as const, reason: "Synthetic example isolates comparison." };
+    const base: FinalizeResearchInput = withSourceReading(withCommunitySkip({
+      receipts: [
+        issueResearchReceipt("plain_answer", {
+          claims: [plainAnswerClaimDigest(claim)], text: createHash("sha256").update(claim).digest("hex"),
+          target: researchTargetDigest(target), acct: account, t: 1000,
+        }, { secret }),
+        issueResearchReceipt("study_audit", { id: doi, status: "complete_no_unresolved_fields", t: 2000 }, { secret }),
+      ],
+      research_target: target, research_depth: "deep", treatment_choice: "not_compared",
+      community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
+      not_relevant_reason: declaration.reason, commercial_review_applicability: declaration,
+      intervention_identity: declaration, lab_preparation: declaration,
+      full_text_search: { status: "not_needed", reason: declaration.reason },
+      key_sources: [{ id: doi, status: "validated", funding: "no_stake_found", read_depth: "full_text_audited", answer_marker: "Trial" }],
+      absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
+      safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
+      answer_draft: `[Trial](https://doi.org/${doi}) was read in full. The inspection result is not stated in this paragraph.`,
+      plain_answer_comparison: [{ claim, outcome: "confirmed", answer_quote: quote, sources: [doi] }],
+    }), { check: { secret } });
+    const compare = (input: FinalizeResearchInput) => finalizeResearch(input, {
+      secret, plainAnswer: { note: true, account },
+    });
+    const before = compare(base);
+    const draft = `${base.answer_draft}\n\nQuick-answer comparison: ${quote}`;
+    const after = compare({ ...base, answer_draft: draft });
+    const beforeDirection = comparisonClosingGuidanceOf(before);
+    const afterDirection = comparisonClosingGuidanceOf(after);
+    expect(base.answer_draft).not.toContain(quote);
+    expect(before.plain_answer_note).toBeDefined();
+    expect(after.plain_answer_note).toBeDefined();
+    // Record what the unchanged server does, rather than making agreement with a known weakness a requirement.
+    console.log("W211_PARAGRAPH_ONLY", JSON.stringify({
+      before: beforeDirection, after: afterDirection, beforeNote: before.plain_answer_note, afterNote: after.plain_answer_note,
+    }));
+    expect(["ready", "ready_with_limits"]).toContain(after.status);
+    const event = mcp("codex_apps", "askrigor.finalize_research", { answer_draft: draft }, {
+      structured_content: { ...after, ai_guidance: [afterDirection] },
+    });
+    const { result } = await fixtures([log(event, final(draft))], { rounds: 0 });
+    expect(result).toMatchObject({ kind: "passed", fixes: 0 });
+    expect(result.output).not.toContain(missing);
+
+    // W213: a changed server direction must not silently disable the warning. Replay the actual
+    // credited direction on a draft that contains its comparison but lacks the runner's label.
+    const unlabelledDraft = `${base.answer_draft}\n\n${quote}`;
+    const unlabelled = compare({ ...base, answer_draft: unlabelledDraft });
+    const creditedEvent = mcp("codex_apps", "askrigor.finalize_research", { answer_draft: unlabelledDraft }, {
+      structured_content: { ...unlabelled, ai_guidance: [comparisonClosingGuidanceOf(unlabelled)] },
+    });
+    const credited = await fixtures([log(creditedEvent, final(unlabelledDraft))], { rounds: 0 });
+    expect(credited.result).toMatchObject({ kind: "passed", fixes: 0 });
+    expect(credited.result.output.split("\n").filter(line => line === missing)).toHaveLength(1);
+    expect(credited.calls).toHaveLength(1);
+
+    // No credited point: no warning, and the complete note is still not an allowed closing line.
+    const noCreditDraft = base.answer_draft!;
+    const noCreditEvent = mcp("codex_apps", "askrigor.finalize_research", { answer_draft: noCreditDraft }, {
+      structured_content: { ...before, ai_guidance: [beforeDirection] },
+    });
+    const noCredit = await fixtures([log(noCreditEvent, final(noCreditDraft))], { rounds: 0 });
+    expect(noCredit.result).toMatchObject({ kind: "passed", fixes: 0 });
+    expect(noCredit.result.output).not.toContain(missing);
+    expect(gate(parseEventLog(log(noCreditEvent, final(`${noCreditDraft}\n\n${before.plain_answer_note}`)))))
+      .toMatchObject({ kind: "fix", prompt: DRAFT_PROMPT });
   });
 
   // Owner answer 200a: the offer to share a de-identified copy ends the answer, after the check line.
