@@ -55,6 +55,7 @@ import {
   PostgresResearchContributionReviewStore,
   RESEARCH_MAP_CONSENT,
   RESEARCH_USE_NOTICE_VERSION,
+  researchUseNoticeCovered,
   ResearchContributionRejectedError,
   ResearchContributionReviewService,
   ResearchContributorAccessService,
@@ -102,6 +103,7 @@ const NOW = "2026-09-01T02:00:00.000Z";
 const FREE_SUBJECT = "auth0|synthetic-postgres-free-user";
 const PAID_SUBJECT = "auth0|synthetic-postgres-paid-user";
 const REVIEW_SUBJECT = "auth0|synthetic-postgres-review-user";
+const V6 = "free-contributor-v6-2026-11-15";
 const EARLIER_NOTICES = [
   "free-contributor-v1-2026-09-01",
   "free-contributor-v2-2026-09-30",
@@ -756,15 +758,35 @@ async function verify(
     ));
     checks.push("findings_save_stored_on_by_default_kept_by_save_and_only_account_columns_updatable");
 
+    // The candidate materiality flag determines whether v6 is carried forward.
+    const carriedSubject = "auth0|synthetic-carried-notice";
+    await service.acceptFreeContributor(carriedSubject, FREE_AGREEMENT);
+    const carriedKey = service.accountKeyForSubject(carriedSubject);
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts SET notice_version=$2,
+      agreement_json=jsonb_set(agreement_json, '{noticeVersion}', to_jsonb($2::text)) WHERE account_key=$1`, [carriedKey, V6]);
+    const readCarried = async () => (await admin.query(
+      `SELECT to_jsonb(a) AS row FROM ${SCHEMA}.research_use_accounts a WHERE account_key=$1`, [carriedKey])).rows[0].row;
+    const beforeCarried = await readCarried();
+    const viewCarried = await service.inspect(carriedSubject);
+    if (researchUseNoticeCovered(V6)) {
+      assert(viewCarried.status === "ACTIVE" && viewCarried.noticeVersion === V6, "V6_NOT_CARRIED");
+      assert(await service.requireActive(carriedSubject) === "FREE_CONTRIBUTOR", "V6_RESEARCH_REFUSED");
+    } else {
+      assert(viewCarried.status === "UNENROLLED", "MATERIAL_V7_DID_NOT_ASK");
+      await expectCode(() => service.requireActive(carriedSubject), "RESEARCH_ACCESS_REQUIRED");
+    }
+    assert(isDeepStrictEqual(await readCarried(), beforeCarried), "READ_OF_V6_REWROTE_YES");
+    checks.push("v6_carry_or_renew_respects_materiality_without_rewriting_the_yes");
+
     // Owner answer 307b: v6 joins the earlier five notices (v5 from owner answer 253a, v4 from owner answer 171), each
     // of which requires reacceptance before research, since every version so far is material.
     const noticeV4MigrationRows = await admin.query<{ migration_id: string }>(
       `SELECT migration_id FROM ${SCHEMA}.schema_migrations
        WHERE migration_id IN ('0020_research_use_notice_v4', '0028_research_use_notice_v5',
-         '0036_research_use_notice_v6')`,
+         '0036_research_use_notice_v6', '0092_research_use_notice_v7')`,
     );
-    assert(noticeV4MigrationRows.rowCount === 3, "MIGRATION_0020_0028_OR_0036_NOT_APPLIED");
-    assert(RESEARCH_USE_NOTICE_VERSION === "free-contributor-v6-2026-11-15", "NOTICE_V6_NOT_CURRENT");
+    assert(noticeV4MigrationRows.rowCount === 4, "MIGRATION_0020_0028_OR_0036_NOT_APPLIED");
+    assert(RESEARCH_USE_NOTICE_VERSION === "free-contributor-v7-2026-12-27", "NOTICE_V7_NOT_CURRENT");
     for (const earlier of EARLIER_NOTICES) {
       const subject = `auth0|synthetic-postgres-${earlier}-user`;
       await service.acceptFreeContributor(subject, FREE_AGREEMENT);
@@ -801,7 +823,7 @@ async function verify(
         [earlierKey],
       ), "research_use_accounts_free_notice_check");
     }
-    checks.push("notice_v6_admitted_and_v1_v2_v3_v4_v5_accounts_accept_it_before_research");
+    checks.push("notice_v7_admitted_and_v1_v2_v3_v4_v5_accounts_accept_it_before_research");
 
     // The owner, 6 November 2026: migration 0031 records how a free account's notice was accepted, by the person or by
     // the owner's standing instruction for the owner's own login, at activated_at; a write that changes activated_at
@@ -2133,6 +2155,17 @@ async function verifyResearchDossiers(context: {
     one.digest = digest(one.candidate);
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE");
     assert((await cmd("queue", one)).status === "waiting", "READER_QUEUE_DUPLICATE");
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts SET notice_version=$2,
+      agreement_json=jsonb_set(agreement_json, '{noticeVersion}', to_jsonb($2::text)) WHERE account_key=$1`, [account, V6]);
+    const excluded = await admin.query(`SELECT ${SCHEMA}.dossier_reader('peek', $1) AS answer`,
+      [{ ...auth, coveredNotices: [RESEARCH_USE_NOTICE_VERSION] }]);
+    assert(excluded.rows[0].answer.status === "unavailable", "MATERIAL_NOTICE_READER_BYPASS");
+    assert((await cmd("peek", { ...auth, coveredNotices: [V6] })).status ===
+      (researchUseNoticeCovered(V6) ? "waiting" : "unavailable"), "READER_COVERAGE_NOT_SERVER_OWNED");
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts SET notice_version=$2,
+      agreement_json=jsonb_set(agreement_json, '{noticeVersion}', to_jsonb($2::text)) WHERE account_key=$1`, [account, RESEARCH_USE_NOTICE_VERSION]);
+    checks.push("paired_reader_respects_the_server_notice_coverage_even_with_an_existing_pair");
+
     assert((await cmd("peek", { reader: hex("wrong"), dev })).status === "not_paired", "WRONG_READER");
     assert((await cmd("peek", { reader, dev: [] })).status === "unavailable", "WRONG_TRIAL");
     await withoutFix("claim_ignores_queued_rubric", "'digest',j.digest);",
@@ -2323,6 +2356,17 @@ async function verifyResearchDossiers(context: {
       [input.threadKey]);
     assert(count.rowCount === 0, `DOSSIER_INELIGIBLE_MARK_WRITTEN_${label}`);
   }
+  const versions = await admin.query(`SELECT v, ${SCHEMA}.dossier_notice_allows_private(v) AS allowed
+    FROM unnest($1::text[]) AS t(v)`, [[V6, RESEARCH_USE_NOTICE_VERSION, EARLIER_NOTICES[4], "unknown", null]]);
+  assert(isDeepStrictEqual(versions.rows.map(r => r.allowed), [true, true, false, false, false]), "PRIVATE_NOTICE_LIST");
+  const v6Key = hex("account:v6-private-save");
+  await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
+    (account_key, status, mode, notice_version, agreement_json, findings_save, activated_at, created_at, updated_at)
+    VALUES ($1,'ACTIVE','FREE_CONTRIBUTOR',$2,'{"synthetic":true}'::jsonb,true,$3,$3,$3)`, [v6Key, V6, at.toISOString()]);
+  const v6Saved = await store.append({ ...appendInput("v6-save", hex("dossier:v6-save"), hex("thread:v6-save"), null),
+    accountKey: v6Key });
+  assert(v6Saved.outcome === "inserted", "V6_PRIVATE_SAVE_REFUSED");
+  checks.push("private_dossier_database_accepts_v6_and_v7_not_unknown_or_older_notices");
   const unknown = await store.append({ ...appendInput("unknown", hex("dossier:unknown"), hex("thread:unknown"), null),
     accountKey: hex("account:unknown") });
   assert(unknown.outcome === "account_refused", "DOSSIER_UNKNOWN_ACCOUNT_NOT_REFUSED");

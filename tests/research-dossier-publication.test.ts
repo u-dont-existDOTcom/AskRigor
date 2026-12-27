@@ -345,7 +345,7 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(publicDossiersEnabledFromEnv("on")).toBe(false);
     expect(publicDossiersEnabledFromEnv("enabled")).toBe(true);
     expect(PUBLIC_DOSSIER_NOTICE_VERSIONS).toEqual([]);
-    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v6-2026-11-15");
+    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v7-2026-12-27");
   });
 
   // Codex's review, finding 6: with the setting off, stage 1 stays exactly as released under notice 6.
