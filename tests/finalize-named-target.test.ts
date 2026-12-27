@@ -58,7 +58,8 @@ const TARGET = "Whether the video's 2-minute fascia routine is the most importan
 const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
   issueResearchReceipt(kind, claims, { secret: SECRET });
 const unread = sign("youtube_video_unread", { video: VIDEO, code: "gemini_video_not_completed" });
-const read = sign("youtube_video_claims", { video: VIDEO, mode: "claims", n: 3 });
+const read = sign("youtube_video_claims", { video: VIDEO, mode: "claims", n: 3,
+  coverage: "whole_video", claim_domain: "health", more_claims_not_listed: false });
 // A reading Gemini had not finished when extract_youtube_video_claims returned, which the AI never took up again.
 const pending = sign("youtube_video_pending", { video: VIDEO });
 const audit = (id: string) => sign("study_audit", { id, status: "complete_no_unresolved_fields" });

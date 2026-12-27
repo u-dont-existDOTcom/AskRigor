@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatVideoTime, parseVideoTime } from "@askrigor/sources";
 
 import { joinRules, rule, type CheckRule } from "./check-rules.js";
 
@@ -64,6 +65,33 @@ export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] 
     }
   }
   return [...latest].flatMap(([list, { n }]) => Array.from({ length: n }, (_, index) => `${list}#${index + 1}`));
+}
+
+/** The limits of every passed reading, not just the latest list in each domain. */
+export function videoReadingLimits(receipts: readonly ClaimsReceipt[]): string[] {
+  const limits = new Set<string>();
+  for (const { kind, claims } of receipts) {
+    if (kind !== "youtube_video_claims" || typeof claims.video !== "string" ||
+        !/^[A-Za-z0-9_-]{11}$/u.test(claims.video)) continue;
+    const video = `Video ${claims.video}`;
+    if (claims.mode === "moment" || claims.coverage === "partial") {
+      const start = typeof claims.moment_start === "string" ? parseVideoTime(claims.moment_start) : undefined;
+      const end = typeof claims.moment_end === "string" ? parseVideoTime(claims.moment_end) : undefined;
+      const duration = Number(claims.duration_seconds);
+      const times = start !== undefined && end !== undefined && Number.isSafeInteger(duration) &&
+        start < end && end <= duration
+        ? ` (${formatVideoTime(start)} to ${formatVideoTime(end)} of ${formatVideoTime(duration)})` : "";
+      limits.add(`${video}: Gemini reported only a moment${times}, not the whole video in that reading.`);
+    } else if (claims.mode === "claims") {
+      const domain = claims.claim_domain === "other" ? "claims" : "health claims";
+      if (claims.more_claims_not_listed === "true") {
+        limits.add(`${video}: Gemini reported more ${domain} than it listed. Checking the listed claims does not cover all of them.`);
+      } else if (claims.more_claims_not_listed !== "false") {
+        limits.add(`${video}: the receipt does not say whether Gemini reported more ${domain} than it listed.`);
+      }
+    }
+  }
+  return [...limits];
 }
 
 const SHOWN = 12;

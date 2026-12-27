@@ -171,7 +171,7 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
-import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { claimCoverageNotes, extractedClaimIds, videoReadingLimits } from "./claim-coverage.js";
 import { documentaryEvidenceNotes } from "./documentary-evidence.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
@@ -3282,6 +3282,7 @@ export function finalizeResearch(
   // AskRigor#431: every claim extract_youtube_video_claims listed is accounted for (later_inputs.claim_coverage), and the
   // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the blocking checks
   // do not include these notes.
+  for (const limit of videoReadingLimits(verified)) caveatOnce(rule`${limit}`, limit);
   for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) advise("review_claim_coverage", "declaration", note);
   // Documentary relationship mismatch is an advisory exact check, not a seventh blocking or semantic check.
   for (const note of documentaryEvidenceNotes(input.documentary_evidence, input.answer_draft)) addStep("declaration", note);

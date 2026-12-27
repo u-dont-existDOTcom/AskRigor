@@ -586,6 +586,53 @@ const COUNTS = (audited: number, leads: number, communities: number) => `Key stu
   `${audited}. Used only as leads: ${leads}. Communities searched: ${communities}.`;
 
 const OWN_SEARCH_RESULT = ownBracketWords("own_search_result");
+
+describe("video reading limits", () => {
+  const video = "Abc_def-123";
+  const receipt = (claims: Parameters<typeof issueResearchReceipt>[1]) =>
+    issueResearchReceipt("youtube_video_claims", { video, ...claims }, { secret: SECRET });
+  const omissions = `Video ${video}: Gemini reported more health claims than it listed. Checking the listed claims does not cover all of them.`;
+  const moment = `Video ${video}: Gemini reported only a moment (04:10 to 04:40 of 15:00), not the whole video in that reading.`;
+  const unknown = `Video ${video}: the receipt does not say whether Gemini reported more health claims than it listed.`;
+  const check = (readings: string[], ids: string[]) => finalizeResearch(fixture({
+    receipts: [...fixture().receipts, ...readings],
+    later_inputs: { claim_coverage: ids.map((claim_id) => ({ claim_id, status: "assessed" })) },
+  } as Partial<FinalizeResearchInput>), { secret: SECRET, findings: "closed" });
+  const health = Array.from({ length: 40 }, (_, index) => `${video}#${index + 1}`);
+  const truncated = () => receipt({ mode: "claims", coverage: "whole_video", duration_seconds: 900, n: 40,
+    claim_domain: "health", more_claims_not_listed: true });
+
+  it("shows the limit even when all 40 listed claims are assessed and the draft omits the limit", () => {
+    const incomplete = check([truncated()], health);
+    const complete = check([receipt({ mode: "claims", coverage: "whole_video", duration_seconds: 900,
+      n: 40, claim_domain: "health", more_claims_not_listed: false })], health);
+    expect(incomplete.status).toBe("ready_with_limits");
+    expect(incomplete.next_steps).toEqual(complete.next_steps);
+    expect(incomplete.notes?.join(" ")).not.toContain("have no status in later_inputs.claim_coverage");
+    expect(incomplete.limits).toContain(omissions);
+    expect(render(incomplete).all("li").map((item) => item.textContent)).toContain(omissions);
+    expect(complete.limits).not.toContain(omissions);
+  });
+
+  it("keeps the earlier claim-list and moment limits after a later complete broader reading", () => {
+    const result = check([truncated(), receipt({ mode: "moment", coverage: "partial", duration_seconds: 900,
+      n: 0, moment_start: "04:10", moment_end: "04:40" }), receipt({ mode: "claims", coverage: "whole_video",
+      duration_seconds: 900, claim_domain: "other", n: 1, more_claims_not_listed: false })], [...health, `${video}:other#1`]);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.limits).toEqual(expect.arrayContaining([omissions, moment]));
+    expect(render(result).all("li").map((item) => item.textContent)).toEqual(expect.arrayContaining([omissions, moment]));
+    expect(result.notes?.join(" ")).not.toContain("have no status in later_inputs.claim_coverage");
+  });
+
+  it("keeps the omission state unknown for old receipts and the bounds unknown for old moment receipts", () => {
+    const result = check([receipt({ mode: "claims", n: 1 }), receipt({ mode: "moment", n: 0 })], health.slice(0, 1));
+    expect(result.limits).toEqual(expect.arrayContaining([unknown,
+      `Video ${video}: Gemini reported only a moment, not the whole video in that reading.`]));
+    expect(result.limits).not.toContain(omissions);
+    expect(render(result).all("li").map((item) => item.textContent)).toContain(unknown);
+  });
+});
+
 describe("evidence explorer replay", () => {
   it("keeps the reported depth for another-tool readings and distinguishes receipts", () => {
     const panel = evidenceExplorerPanel([{ id: "10.1000/synthetic", name: "Synthetic study",

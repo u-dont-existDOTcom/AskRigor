@@ -1142,6 +1142,9 @@ markers no reader could follow and never called `finalize_research`:
   answer must call itself partial at its start and name the claims it did not assess; an id no receipt lists, and a
   `limited` entry without a reason, are notes too. Limit: whether the answer really assesses a claim is meaning, which
   the check doesn't judge; it reads only the declared statuses, and claims a person pastes as text have no ids.
+  Separately, every passed video receipt reporting an incomplete claim list or a moment adds a limit to the panel
+  and the answer guidance. A later complete list does not remove an earlier limit, even for the same video.
+  Old claim receipts leave the state of the list unknown. None of these limits is a new blocking check.
 - **The app's own citation markers.** A draft holding ChatGPT's tool-citation markers (exact tokens such as
   `turn0search3` or `turn2view1`, which render as chips inside ChatGPT and never resolve for a reader elsewhere) gets a
   note to replace each with its source's link and give the entry for that link when requested. Exact token pattern only (`citation-markers.ts`): "turn",
