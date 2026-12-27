@@ -56,6 +56,7 @@ export type ResearchSwitchModes = Readonly<Record<Exclude<ResearchTrialSwitch, "
   sameDepth?: ResearchSwitchMode;
   ownAiPlanner?: "off" | "trial" | "dev";
   panelAnswer?: "off" | "trial";
+  plainWords?: "off" | "trial";
 }>;
 const SWITCH_NAMES = Object.keys(RESEARCH_TRIAL_SWITCHES) as ResearchTrialSwitch[];
 /** One value for each switch, by its name. */
@@ -85,13 +86,15 @@ export const researchTrialInputSchema = z.object({
   ownAiPlanAdditions: z.boolean().optional(),
   // Owner, 23 Dec 2026: the panel trial uses this same window, off when left out.
   panelAnswer: z.boolean().optional(),
+  // W188: the ordinary connectors' pre-check plain-words reading, off if left out.
+  plainWords: z.boolean().optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
 
 /** An account's window while it runs: what it has on, and when it ends (milliseconds since the epoch). */
 export type ResearchTrialWindow = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, boolean> & { sameDepth?: boolean; until: number; ownAiPlanner?: boolean;
-  ownAiPlanAdditions?: boolean; panelAnswer?: boolean }>;
+  ownAiPlanAdditions?: boolean; panelAnswer?: boolean; plainWords?: boolean }>;
 
 export interface ResearchTrialWindows {
   /** Opens or changes an account's window, or ends it with 0 minutes; the window that then runs, if any. */
@@ -114,7 +117,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
     return { ...others, ...(window.sameDepth === undefined ? {} : { sameDepth }), until: window.until,
       ...(window.ownAiPlanner === undefined ? {} : { ownAiPlanner: window.ownAiPlanner }),
       ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }),
-      ...(window.panelAnswer === undefined ? {} : { panelAnswer: window.panelAnswer }) };
+      ...(window.panelAnswer === undefined ? {} : { panelAnswer: window.panelAnswer }),
+      ...(window.plainWords === undefined ? {} : { plainWords: window.plainWords }) };
   };
   return {
     set(accountKey, { minutes, ...settings }) {
@@ -136,7 +140,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
       const window = { ...others, ...(settings.sameDepth === undefined ? {} : { sameDepth }), until, started,
         ...(settings.ownAiPlanner === undefined ? {} : { ownAiPlanner: settings.ownAiPlanner }),
         ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }),
-        ...(settings.panelAnswer === undefined ? {} : { panelAnswer: settings.panelAnswer }) };
+        ...(settings.panelAnswer === undefined ? {} : { panelAnswer: settings.panelAnswer }),
+        ...(settings.plainWords === undefined ? {} : { plainWords: settings.plainWords }) };
       windows.set(account, window);
       // It leaves memory when it ends, also when no later call comes to find it over.
       const forget = setTimeout(() => {
@@ -167,7 +172,7 @@ const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16
 
 /** Whether the server lets a window decide anything: one of the switches is in mode trial. */
 export const trialOffered = (modes: ResearchSwitchModes): boolean =>
-  modes.ownAiPlanner === "trial" || modes.panelAnswer === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
+  modes.ownAiPlanner === "trial" || modes.panelAnswer === "trial" || modes.plainWords === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
 
 /**
  * Who plans for a dev account (W13; ASKRIGOR_OWN_AI_PLANNER, config.ts): in mode trial, the account's own window picks
@@ -220,6 +225,9 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
   if (modes.panelAnswer === "trial") {
     descriptions.push("giving the checked answer in the panel is " + (window?.panelAnswer === true ? "on" : "off"));
   }
+  if (modes.plainWords === "trial") {
+    descriptions.push("one plain-words reading of the draft before the final check is " + (window?.plainWords === true ? "on" : "off"));
+  }
   return descriptions.join("; ");
 }
 
@@ -256,6 +264,7 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
     ...(modes.ownAiPlanner === "trial" && window?.ownAiPlanAdditions !== undefined
       ? { ownAiPlanAdditions: ownAiPlanAdditionsTrial(modes, window) } : {}),
     ...(modes.panelAnswer === "trial" ? { panelAnswer: window?.panelAnswer === true } : {}),
+    ...(modes.plainWords === "trial" ? { plainWords: window?.plainWords === true } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

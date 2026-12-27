@@ -615,6 +615,27 @@
       ]
     },
     {
+      "id": "plain-words-reading",
+      "setting": "ASKRIGOR_PLAIN_WORDS_READING",
+      "modes": [
+        "off",
+        "trial"
+      ],
+      "who": "dev",
+      "gates": "Signed-in active development account with its own plainWords test window, ordinary ChatGPT or Claude pre-check receipt result, readable preferences with no saved expertise ticks, and room for the instruction without cutting the result.",
+      "owner_answer": "W188, 27 Dec 2026 (PLAN W188, #862 comment 8108272730).",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Separate owner permission for paired real-chat reading trial; judge understanding and fidelity, especially warning conditions.",
+      "next_step_due": null,
+      "note": "One caller-side request before the existing final check, no additional check or provider call. Missing/invalid/off mode, no active window, preferences unavailable, or a full result leaves the original result unchanged.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PLAIN_WORDS_READING",
+        "apps/research-mcp/src/register-tools.ts#withPlainFinalizeReminder"
+      ]
+    },
+    {
       "id": "plain-guidance",
       "setting": "ASKRIGOR_PLAIN_GUIDANCE",
       "modes": [

@@ -585,6 +585,11 @@ export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENC
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
 }
 
+/** W188: only a development account's active plainWords window can request the draft reading. */
+export function plainWordsReadingModeFromEnv(value = process.env.ASKRIGOR_PLAIN_WORDS_READING): "off" | "trial" {
+  return value === "trial" ? "trial" : "off";
+}
+
 /** C trial: unset, unknown and all values other than trial are off. Only a development account window can activate it. */
 export function checkedDraftPanelAnswerModeFromEnv(value = process.env.ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER): "off" | "trial" {
   return value === "trial" ? "trial" : "off";

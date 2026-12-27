@@ -488,3 +488,9 @@ Not done: dismissing a tool or source because it's outside medicine. · Decided:
 <a id="table-cell-references"></a>
 
 **Counting across a long table can silently select a different number.** Each displayed row gives its first cell ID, and each reference gives the number the AI read. A decimal mismatch refuses that figure. If two cells hold the same number, the AI must check the quoted labels and text. · Draft 681 correction, 12 Dec 2026.
+
+
+<a id="draft-plain-words-reading"></a>
+
+**Try one plain-words reading of the draft before the existing final check (W188).**  
+Why: the owner's separate reread of twelve answers reduced unusable sentences, but one warning's condition narrowed and answers lengthened. Keep the request before the draft is checked, do not ask for a rewrite afterwards, and keep facts, figures, warnings and links. Honor the person's explicit requested wording and conservatively skip stored subject expertise or unreadable preferences. Extend the existing finalization-reminder delivery for signed pre-check research results (including the Atlas and two forum receipt routes); never add a check, round, provider call, protocol or published tool-list change. No universal last-pre-draft event exists. At a size limit keep evidence, not the optional request. The trial uses `ASKRIGOR_PLAIN_WORDS_READING=trial` with `later_inputs.researchTrial.plainWords: true` in the signed-in development account's active bounded window, only on ordinary ChatGPT and Claude. Off leaves the old result unchanged. No live test or release authorized; actual comprehension/fidelity needs a paired review. · Asked: 27 Dec 2026; PLAN W188, #862 comment 8108272730.

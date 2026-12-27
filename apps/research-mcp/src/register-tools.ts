@@ -203,6 +203,7 @@ import {
   sameDepthModeFromEnv,
   plainGuidanceHolds,
   plainGuidanceModeFromEnv,
+  plainWordsReadingModeFromEnv,
   checkedDraftPanelAnswerModeFromEnv, ownAiPlannerModeFromEnv,
   askrigorBuildCommitFromEnv,
   SERVICE_VERSION
@@ -414,6 +415,7 @@ import {
   LEAD_RECEIPT_SEARCH,
   FINALIZE_REMINDER,
   FINALIZE_REMINDER_PLAIN,
+  PLAIN_WORDS_READING,
   SECOND_READING_LEFT_TO_CALLER,
   FINALIZE_RESEARCH_CONTRACT,
   FINALIZE_RESEARCH_SHAPES_DESCRIPTION,
@@ -4511,7 +4513,8 @@ function researchSwitchModes(): ResearchSwitchModes {
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), healthDeclaration: healthDeclarationModeFromEnv(),
     ownAiPlanner: ownAiPlannerModeFromEnv(),
-    evidenceMatch: evidenceMatchModeFromEnv(), panelAnswer: checkedDraftPanelAnswerModeFromEnv() };
+    evidenceMatch: evidenceMatchModeFromEnv(), panelAnswer: checkedDraftPanelAnswerModeFromEnv(),
+    plainWords: plainWordsReadingModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -4538,14 +4541,41 @@ function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOper
  * W45: a result's reminder of the final check as the protocol's rule (FINALIZE_REMINDER_PLAIN), where
  * ASKRIGOR_PLAIN_GUIDANCE holds for the call; with it off, the result as it came.
  */
-function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: RegisterToolsOptions):
+export function withPlainFinalizeReminder(name: string, execute: ResearchOperationHandler, options: RegisterToolsOptions):
   ResearchOperationHandler {
   return async (input, extra) => {
-    const result = await execute(input, extra);
-    if (!result.content.some((block) => block.type === "text" && block.text === FINALIZE_REMINDER) ||
-      !plainGuidanceForCall(options, extra)) return result;
-    return { ...result, content: result.content.map((block) => block.type === "text" && block.text === FINALIZE_REMINDER
-      ? { ...block, text: FINALIZE_REMINDER_PLAIN } : block) };
+    let result = await execute(input, extra);
+    const hasReminder = result.content.some((block) => block.type === "text" && block.text === FINALIZE_REMINDER);
+    if (hasReminder && plainGuidanceForCall(options, extra)) {
+      result = { ...result, content: result.content.map((block) => block.type === "text" && block.text === FINALIZE_REMINDER
+        ? { ...block, text: FINALIZE_REMINDER_PLAIN } : block) };
+    }
+    // switch: plain-words-reading
+    if (plainWordsReadingModeFromEnv() !== "trial" || result.isError === true ||
+        options.mcpSurface === "/mcp/gemini" || options.leanCatalog || isActionCall(extra)) return result;
+    // Atlas and the two forum operations sign their own pre-check result without the shared reminder.
+    // Never infer a direction from retrieved source text, or attach it to a final-check/save result.
+    const ownReceipt = (name === "search_research_frontiers" || name === "read_forum_thread" ||
+      name === "search_reddit_threads") && typeof result.structuredContent?.research_receipt === "string";
+    if (name === "finalize_research" || (!hasReminder && !ownReceipt)) return result;
+    const service = options.researchContributorAccessService;
+    const key = callAccountKey(extra, service);
+    // switch: plain-words-reading
+    if (service === undefined || key === undefined || !isDevAccount(key, devAccountKeysFromEnv())) return result;
+    const windows = options.researchTrialWindows ?? researchTrialWindows;
+    if (windows.window(key)?.plainWords !== true) return result;
+    // An unreadable preference is not permission to override it. #834 has no "technical" radio;
+    // a tick means a term the person knows. Conservatively skip any saved expertise, without guessing the subject.
+    const allowed = await withinDeadline((async () => {
+      if ((await researchUseAccount(extra, service))?.accountKey !== key) return false;
+      const saved = await service.readAnswerPreferences(key);
+      return !saved || !Object.values(saved.choices.subjects).some((ticks) => ticks.length > 0);
+    })().catch(() => false), INSPECT_REMINDER_WAIT_MS, false);
+    if (!allowed || plainWordsReadingModeFromEnv() !== "trial" || windows.window(key)?.plainWords !== true) return result;
+    // Keep the old reminder and all evidence bytes exactly. One added direction at its existing delivery boundary,
+    // also for the structured-only reader. Never shrink source coverage to fit a trial instruction.
+    const candidate = { ...result, content: [...result.content, guidanceText(PLAIN_WORDS_READING)] };
+    return clientResultBytes(candidate, isChatGptCall(extra)) <= MCP_RESULT_MAX_BYTES ? candidate : result;
   };
 }
 
@@ -6683,7 +6713,7 @@ function collectResearchOperations(
             INSPECT_REMINDER_WAIT_MS, undefined);
           return account === undefined ? result : remind(result, account.accountKey);
         };
-      const ordinaryExecute = withPlainFinalizeReminder(guardedExecute, options);
+      const ordinaryExecute = withPlainFinalizeReminder(name, guardedExecute, options);
       // Second size guard, intentionally redundant if no wrapper expands the result: the inner
       // finalizer cannot see the later additions. Drop only the optional advisory, not ordinary output.
       const finalExecute: ResearchOperationHandler = name === "finalize_research"
