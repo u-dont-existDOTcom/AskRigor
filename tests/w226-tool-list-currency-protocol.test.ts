@@ -6,6 +6,7 @@ import { loadProtocolSectionSnapshot, protocolNamedElements, protocolSections, p
   PROTOCOL_PAGE_MAX_BYTES } from "../packages/protocol/src/index.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoW226Universal } from "./helpers/undo-w226-tool-list-currency.js";
+import { undoW230 } from "./helpers/undo-w230-protocol-currency.js";
 
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const oldWords = [
@@ -31,11 +32,13 @@ const slice = (text: string, range: { byte_start: number; byte_end_exclusive: nu
 
 describe("lesson 131: proposed tool-list currency words", () => {
   it("replaces only the rule body and version history, retaining the exact prior bytes", async () => {
-    const snap = await loadProtocolSectionSnapshot("universal");
+    const live = await loadProtocolSectionSnapshot("universal");
+    await expectCurrentProtocol("universal", live);
+    const text = undoW230(live.text, "universal");
+    const snap = { text, sections: protocolSections("universal", text) };
     const previous = undoW226Universal(snap.text);
     expect(XMLValidator.validate(snap.text)).toBe(true);
     expect(XMLValidator.validate(previous)).toBe(true);
-    await expectCurrentProtocol("universal", snap);
     expect(delta.from.version).toBe("20.5.53");
     expect(delta.to.version).toBe("20.5.54");
     expect(hash(previous)).toBe(delta.from.sha256);
@@ -59,7 +62,10 @@ describe("lesson 131: proposed tool-list currency words", () => {
   });
 
   it("serves the entire proposed rule and its section in one page, without enlarging the core", async () => {
-    const snap = await loadProtocolSectionSnapshot("universal");
+    const live = await loadProtocolSectionSnapshot("universal");
+    await expectCurrentProtocol("universal", live);
+    const text = undoW230(live.text, "universal");
+    const snap = { text, sections: protocolSections("universal", text) };
     const previous = undoW226Universal(snap.text);
     const matches = protocolNamedElements(snap.text, "ToolListCurrency");
     expect(matches).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { undoW230 } from "./undo-w230-protocol-currency.js";
 import { undoW226Universal } from "./undo-w226-tool-list-currency.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -18,6 +19,7 @@ function rewind(text: string, delta: Delta, label: string): string {
 }
 
 export function undoW191Hrp(text: string): string {
+  text = undoW230(text, "hrp");
   if (!text.includes('<Protocol name="HRP" version="20.6.64"')) return text;
   return rewind(text, record().hrp, "W191_HRP");
 }
