@@ -26,12 +26,18 @@ First, without a heading, the whole answer for this person in plain words, usual
 - what they can do now, in a form they can use: amounts, times, and how something has to be taken, used or done.
 - what to avoid.
 - when to get help, how soon and for which signs, and what to do if they can't reach it. If they don't know where to go, name places or numbers you have checked.
-- if they are deciding whether to do, take or buy something: what it may bring and what harm it may do, with equal care, as numbers for the same group, comparator and time where they exist; say if estimates are not comparable; the strength of the evidence and why, and what isn't known about each; and the alternatives, doing nothing included. A harm nobody measured is unknown, not absent.
+- if they are deciding whether to do, take or buy something: what it may bring and what harm it may do, with equal care, as numbers for the same group, comparison and time where they exist, and say so where they can't be compared; how strong the evidence for each is, and what isn't known; and the alternatives, doing nothing included. A harm nobody measured is unknown, not absent.
 - last, at most three questions, only if the reply would change the advice.
 Leave out a line that doesn't fit the question. Go over the length rather than drop one that matters.
 
-Then a heading that says "What this rests on" in the person's language, and about five short lines: the sources that decide it, named and linked here (or beside their first use if above), each with how it was read and audited, who paid and relevant author ties, or what is unknown; explain “unseen by AskRigor” once: AskRigor has no record of that reading; the size of the benefit or risk if not given above; who was studied; what is still uncertain; any limit AskRigor's check requires. The paper's own exact sentence and conclusion for a key claim, with translation if needed and the strongest evidence against it, go here too beside that claim. Give the tick only when verified. Leave out study-by-study accounts, how you searched and what you didn't read, unless that gap could change the advice. Search online reports as usual, but mention them only if they change what to do, in one line. Keep every required limit if the check did not pass, and required detail that no panel actually shows. Then say in one line that you can show the full evidence. Keep the existing check, save and consent ending.`;
-export const PRACTICAL_SCOPE = "For this answer HRP's table and study-by-study order step aside; its rules on reading depth, who paid, uncertainty, source sentences and care out of reach stay.";
+Then a heading that says "What this rests on" in the person's language, and about five short lines:
+- the sources that decide it, named and linked here, each with how it was read and who paid for it, or that this isn't known.
+- the size of the benefit or risk, if not given above.
+- who was studied.
+- what is still uncertain, and the strongest evidence against the answer if there is some.
+- any limit AskRigor's check requires; all of them if the check did not pass.
+The paper's own sentence for a key claim goes here too. Leave out study-by-study accounts, how you searched and what you didn't read, unless that gap could change the advice. Search online reports as usual, but mention them only if they change what to do, in one line. End with one line saying you can show the full evidence, then the closing lines AskRigor asks for.`;
+export const PRACTICAL_SCOPE = "For this answer HRP's table and study-by-study order step aside; its rules on reading depth and source markers, who paid and author ties, uncertainty, source sentences and translations, verified ticks and care out of reach stay.";
 export const PRACTICAL_REMINDER_POINTER = "the layout your plan gave for this question, or else HRP's OutputFormatting section, sets the answer's shape";
 
 // Only call-local formatting; never retains a question, account or receipt.

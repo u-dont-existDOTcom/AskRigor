@@ -175,12 +175,21 @@ describe("W245 practical answer first", () => {
     expect(practicalFirstEnabled(true, "dev")).toBe(true);
   });
   it("keeps the attacked requirements in the reviewed layout, not in checks or a false panel promise", () => {
-    for (const part of ["before research or questions", "same group, comparator and time", "not comparable",
-      "A harm nobody measured is unknown, not absent", "which flaw and what it means here",
-      "amounts, times, and how", "what to do if they can't reach it", "at most three questions",
-      "AskRigor has no record of that reading", "exact sentence and conclusion", "Give the tick only when verified",
-      "required detail that no panel actually shows", "existing check, save and consent ending"]) expect(PRACTICAL_LAYOUT).toContain(part);
-    expect(PRACTICAL_SCOPE).toContain("rules on reading depth, who paid, uncertainty, source sentences and care out of reach stay");
+    for (const part of ["before research or questions", "which flaw and what it means here",
+      "amounts, times, and how", "what to do if they can't reach it"]) expect(PRACTICAL_LAYOUT).toContain(part);
+    expect(PRACTICAL_LAYOUT.slice(PRACTICAL_LAYOUT.indexOf("- if they are deciding"))).toBe(`- if they are deciding whether to do, take or buy something: what it may bring and what harm it may do, with equal care, as numbers for the same group, comparison and time where they exist, and say so where they can't be compared; how strong the evidence for each is, and what isn't known; and the alternatives, doing nothing included. A harm nobody measured is unknown, not absent.
+- last, at most three questions, only if the reply would change the advice.
+Leave out a line that doesn't fit the question. Go over the length rather than drop one that matters.
+
+Then a heading that says "What this rests on" in the person's language, and about five short lines:
+- the sources that decide it, named and linked here, each with how it was read and who paid for it, or that this isn't known.
+- the size of the benefit or risk, if not given above.
+- who was studied.
+- what is still uncertain, and the strongest evidence against the answer if there is some.
+- any limit AskRigor's check requires; all of them if the check did not pass.
+The paper's own sentence for a key claim goes here too. Leave out study-by-study accounts, how you searched and what you didn't read, unless that gap could change the advice. Search online reports as usual, but mention them only if they change what to do, in one line. End with one line saying you can show the full evidence, then the closing lines AskRigor asks for.`);
+    for (const rule of ["reading depth and source markers", "who paid and author ties", "uncertainty",
+      "source sentences and translations", "verified ticks", "care out of reach"]) expect(PRACTICAL_SCOPE).toContain(rule);
     const huge = { content: [{ type: "text" as const, text: "x".repeat(MCP_RESULT_MAX_BYTES) }] };
     expect(withPracticalLayout(huge, true)).toBe(huge);
   });
