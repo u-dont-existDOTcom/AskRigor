@@ -150,9 +150,7 @@ export function readerListGaps(e:GuidelineEntry) {
 
 }
 export const READER_LIST_INTRO=[
-  "This list shows how guideline recommendations were made.",
-  "AskRigor checks public records of payments, company, research and professional roles involving guideline members and funders.",
-  "Different guideline makers may reach different recommendations. The result concerns their links, not whether the advice is right or whether you should follow it.",
+  "AskRigor checks public records of payments, research and other roles, and how advice was made. Different makers may reach different recommendations.",
 ];
 export const READER_LIST_SCALE=[
   "Step 1 (most concern): a leader has a direct link, a majority counted for the decision have direct links, or a funder stands to gain.",

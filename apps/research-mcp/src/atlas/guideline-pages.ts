@@ -41,9 +41,10 @@ const sharedCopy = () => ({
   ownership: ownershipRuleCopy(), method: methodNoteFor(false), practiceMethod: methodNoteFor(true),
   link: LINK_NOTE, totals: TOTALS_NOTE, checks: CHECK_RESULT_NOTE,
   scaleTitle: SCALE_TITLE, scaleIntro: SCALE_INTRO,
-  firstAbout: "AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence.",
+  firstAbout: "AskRigor checks public records of payments, research and other roles, and how advice was made.",
   operator: "AskRigor is a product operated by Mayan Roots LLC.",
-  firstStep: "Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.",
+  firstStep: "The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.",
+  firstScaleOrder: "Step 1 means greatest concern about links, step 5 least.",
   fundingCaveat: "This does not show that the funder changed the advice.",
   firstChecks: READER_CHECKS_INTRO(), missingWording: MISSING_WORDING,
   resultLabel: "What the records show", completenessLabel: "How complete the records are",
@@ -182,7 +183,7 @@ ${table.length?html`${readerLinkDefinitions.map((t,i)=>html`<p>${copy("definitio
 }
 export function firstViewScale(v?:View, copy: Copy = publicCopy) {
   const key=v?firstScaleKey(v):undefined;
-  return html`${FIRST_SCALE_DEFINITIONS.slice(0,2).map((t,i)=>html`<p>${copy("first-definition-" + i)}</p>`)}<ol class="guideline-scale first-view-scale">${FIRST_SCALE.map((row,i)=>html`<li data-result="${row.key}"${key===row.key?html` aria-current="true"`:""}>${copy("first-scale-" + i)}${key===row.key?html` <strong class="${v?.step?"step-"+v.step:"step-0"}">${copy("currentResult")}</strong>`:""}</li>`)}</ol>${FIRST_SCALE_DEFINITIONS.slice(2).map((t,i)=>html`<p>${copy("first-definition-" + (i+2))}</p>`)}`;
+  return html`<p>${copy("firstScaleOrder")}</p>${FIRST_SCALE_DEFINITIONS.slice(0,2).map((t,i)=>html`<p>${copy("first-definition-" + i)}</p>`)}<ol class="guideline-scale first-view-scale">${FIRST_SCALE.map((row,i)=>html`<li data-result="${row.key}"${key===row.key?html` aria-current="true"`:""}>${copy("first-scale-" + i)}${key===row.key?html` <strong class="${v?.step?"step-"+v.step:"step-0"}">${copy("currentResult")}</strong>`:""}</li>`)}</ol>${FIRST_SCALE_DEFINITIONS.slice(2).map((t,i)=>html`<p>${copy("first-definition-" + (i+2))}</p>`)}`;
 }
 function firstSections(e: GuidelineEntry, v: View, foldReasons:boolean, copy: Copy = publicCopy) {
   const words=readerWords(e);words(e.title);
@@ -191,7 +192,7 @@ function firstSections(e: GuidelineEntry, v: View, foldReasons:boolean, copy: Co
   return [
     { title:"What the guideline says", body:html`<p>${words(e.issuer)}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).slice(1).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${guidelineSources(e,e.recommendationRefs)}`:html`<p>${copy("missingWording")}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
     { title:"What this page is", body:html`<p>${copy("firstAbout")} ${copy("link")}</p><p><a href="/terms/">${copy("operator")}</a></p>` },
-    { title:"The result", body:html`<div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${firstResult(e,v)}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v)}</p></div><p>${copy("firstStep")}</p>${firstOpenSteps(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}` },
+    { title:"The result", body:html`<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${firstResult(e,v)}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v)}</p></div>${firstOpenSteps(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}` },
     { title:"The scale", body:firstViewScale(v, copy) },
     { title:"Who the result rests on", body:html`${firstWho(e,v).map(paragraph)}<details class="guideline-full-link-table"><summary>All recorded links, in a table</summary>${visibleFacts(e,v,words,copy)}</details>` },
     { title:"Earlier positions", body:html`${firstEarlier(e,v).map(paragraph)}` },
@@ -234,7 +235,7 @@ export function readerListIntro(copy: Copy = publicCopy) {
 export function readerListArticle(e:GuidelineEntry,v:View,href:string, copy: Copy = publicCopy) {
   const row=readerListRow(e,v), words=readerWords(e);
   return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>
-<div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${e.processCheckDate?"Links and records checked":"Checked"} ${row.checked}.</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${words(row.forms)} ${(e.recordGaps??[]).length?"See the detail page for gaps by owner: "+row.gaps.replace(/^Gaps: /u,"").replace(" (full page).","."):copy("noGaps")}</p></details></article>`;
+<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${e.processCheckDate?"Links and records checked":"Checked"} ${row.checked}.</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${words(row.forms)} ${(e.recordGaps??[]).length?"See the detail page for gaps by owner: "+row.gaps.replace(/^Gaps: /u,"").replace(" (full page).","."):copy("noGaps")}</p></details></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[], copy: Copy = publicCopy) {
   const markNotice=markExplanation(views);
