@@ -1709,6 +1709,20 @@ export function steeringChoiceUnclearText(choice: string, example: CorrectedMenu
  * add to it. The AI's own tasks get the recommendation they would get without them, and each addition is recommended on
  * top of it as the menu's own judgments take any task, whatever its time.
  */
+/** W196 protects only the ordinary first menu: an explicit go-ahead, person
+ * allocation, a guided/light lane, or a later menu keeps its existing choice.
+ * No server inference about urgency or meaning from the question. */
+export function pivotalSelectApplies(plan: ResearchMenuInput, steering: ResearchSteering,
+  menu?: { changed: boolean; goOnAsked?: boolean }): boolean {
+  return (steering.style === "balanced" || steering.style === "autonomous") &&
+    !isLightLane(plan) && plan.lane === undefined && !menu?.changed && !menu?.goOnAsked &&
+    plan.menu_digest === undefined && (plan.done?.length ?? 0) === 0 &&
+    (plan.allocation?.length ?? 0) === 0 && plan.person_answered !== true &&
+    plan.person_go_ahead === undefined && plan.person_reason === undefined && !personSteered(plan);
+}
+
+const PIVOTAL_SELECT_WORDS = "Open the one or two studies your advice rests on and read their methods and results. If time gets short, drop a less important search, not the check for harms.";
+
 export function planResearch(
   plan: ResearchMenuInput,
   steering: ResearchSteering,
@@ -1722,6 +1736,7 @@ export function planResearch(
   // recognised by their own lines on a menu whose plain-answer receipt was signed in the trial's third arm
   // (recognisedAdditions).
   additions?: ReadonlySet<number>,
+  pivotalSelect = false,
 ): ResearchPlanResult {
   const done = new Set(plan.done ?? []);
   const steered = personSteered(plan);
@@ -1825,7 +1840,16 @@ export function planResearch(
     // tasks in order, and a task that uses an earlier one's result, or that the person's request needs first, comes
     // after it (Codex's rechecks of 21 Nov 2026; until then the list followed what each task could change, which could
     // put an audit before the reading it needs).
-    recommended = [...base, ...onTop, ...added].sort((left, right) => left.task - right.task);
+    // W196: keep today's selected tasks, including detail filling and all
+    // marks. Only omitted pivotal reading/audit tasks come on top; at most two.
+    const ordinary = [...base, ...onTop, ...added];
+    const readings = pivotalSelect && pivotalSelectApplies(plan, steering, menu) && plainAnswer?.matches !== false
+      ? open.filter(({ n, kind, could_change }) => (kind === "full_text" || kind === "method_audit") &&
+          could_change !== "detail" && !ordinary.some(({ task }) => task === n))
+          .sort((left, right) => CHANGE_ORDER[left.could_change] - CHANGE_ORDER[right.could_change] || left.n - right.n)
+          .slice(0, 2).map(task => ({ task: task.n, minutes: middle(task) }))
+      : [];
+    recommended = [...ordinary, ...readings].sort((left, right) => left.task - right.task);
   }
   // A light menu with nothing to do is not a light look-up: the person gave its task no time, so the menu says what
   // any menu with nothing recommended says, and never to open and quote the source.
@@ -2405,7 +2429,7 @@ export const NAMED_ANSWER_STEERS = "What they answer to the question you named d
  */
 export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<number>, numbered = false,
   researchTarget?: string, youDecide?: YouDecideLaterInputs, problems: readonly string[] = [],
-  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false, compactCoreDelivery = false): string {
+  learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false, compactCoreDelivery = false, pivotalSelect = false): string {
   // Only a result carrying the exact full core uses shorter equivalents of these
   // delivery-only directions. Keep the text and all canonical fields unchanged.
   const deliver = (original: string, compact: string) => guidancePart(original, compactCoreDelivery ? compact : undefined);
@@ -2532,16 +2556,18 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       result.style === "autonomous" && result.went_ahead !== "all"
         ? (chatGpt ? "The person chose autonomous research: go on with the recommended " :
           "The person chose autonomous research: show the menu as what you are doing and go on with the recommended ") +
-          `tasks now. After about ${result.check_back_minutes} minutes of research, or sooner if a new finding could ` +
-          "change the conclusion, check what you have with finalize_research and give that answer" +
+          (pivotalSelect
+            ? "tasks now, at the estimated time above; then check what you have with finalize_research and give that answer"
+            : `tasks now. After about ${result.check_back_minutes} minutes of research, or sooner if a new finding could ` +
+              "change the conclusion, check what you have with finalize_research and give that answer") +
           (chatGpt ? "." : ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
         : (chatGpt ? "Go on now: do these tasks in this order, each within its minutes; then check the answer with " :
           "Go on now: do these tasks in this order, each within its minutes, showing the menu as what you are " +
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
       ...(videoClaims === undefined ? [] : [videoClaims]),
       planPresentation(result, chatGpt, namedSource),
-      ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)])]
-        : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)])]),
+      pivotalSelect ? PIVOTAL_SELECT_WORDS : chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT,
+      ...(result.style === "autonomous" ? [] : [guidancePart(NEW_FORK)]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
       deliver(WORDS_ARE_NOT_SIZES, "Significant, rich, high, substantial or strong in any language is not a size. Identify the sense (statistical significance, large amount or only detection), find the number and compare with what the question needs, such as a usual dose's amount. No number? Say so beside the claim; don't let the word decide the conclusion. Write significant only with its sense and number."),
       deliver("Leads between people's reports and studies are part of the research when the question has both: when the " +
@@ -2571,7 +2597,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
  * which a menu that would go on gets in place of its go-ahead. learnMode, as for planResearchText: a dev account's ask
  * also ends with learnModeLine and gets LEARN_MODE_REPLY beside STYLE_REPLY (owner answer 303a).
  */
-export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false): string {
+export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, chatGpt = false, plain = false, ownAi = false, namedSource = false, pivotalSelect = false): string {
   const stop = allocationNotUsedStop(result);
   const notRegistered = result.target_matches_plain_answer === false;
   const first = (stop === undefined ? "" : `${stop} `) +
@@ -2629,12 +2655,13 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
   if (result.lane === "light") return first + (videoClaims === undefined ? "" : `${videoClaims} `) + LIGHT_LOOKUP + notOnPlan;
   const discovery = discoveryGoAhead(result);
   return first + (result.style === "autonomous" && result.went_ahead !== "all"
-    ? `Do the recommended tasks now; after about ${result.check_back_minutes} minutes of research, check what you ` +
-      "have with finalize_research and give that answer" + (chatGpt ? "." :
+    ? (pivotalSelect ? "Do the recommended tasks now, at their estimated time; then check with finalize_research and give that answer"
+      : `Do the recommended tasks now; after about ${result.check_back_minutes} minutes of research, check what you ` +
+        "have with finalize_research and give that answer") + (chatGpt ? "." :
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
       "and give it in this turn.") + videoGuidance +
-    ` ${planPresentation(result, chatGpt, namedSource)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
+    ` ${planPresentation(result, chatGpt, namedSource)} ${pivotalSelect ? PIVOTAL_SELECT_WORDS : chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +
     notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);

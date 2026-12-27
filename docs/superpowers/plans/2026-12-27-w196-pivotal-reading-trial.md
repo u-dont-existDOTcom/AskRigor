@@ -7,8 +7,8 @@ round or release here.
 
 ## Plan and attacks
 
-- [ ] Trial plumbing, then early cue on record/page delivery.
-- [ ] Initial balanced and autonomous selection and truthful time.
+- [x] Trial plumbing, then early cue on record/page delivery.
+- [x] Initial balanced and autonomous selection and truthful time.
 - [ ] Open-check recovery cue ahead of declarations.
 - [ ] Join final base, inspect diff, verify hosted and private-number checks.
 
@@ -21,17 +21,17 @@ open it now with acquire_open_full_text using its DOI or PMCID (or PMID).
 Read its methods and results before you write.” A listed copy is not a
 promise of access. Follow the existing boundaries.
 
-Select wording: “Open the one or two studies your advice rests on. If that
-takes longer than planned, update your time estimate; drop a less important
-search, not the harms check.” Protect all conclusion tasks and planned
-full-reading/audit tasks marked confidence in ordinary first balanced and
-autonomous menus, before discretionary time filling. Preserve task order and
-add their estimates; no added task, invented time or new question.
+Select wording (review correction): “Open the one or two studies your advice
+rests on and read their methods and results. If time gets short, drop a less
+important search, not the check for harms.” Keep today's selection exactly,
+including detail filling. Add at most two omitted non-detail full_text or
+method_audit tasks, conclusion first, then menu order. Preserve task order and
+add their existing minutes; no re-plan, invented time or new question.
 
 Late wording: “You listed these sources as read only in part: [identities and
 available exact acquisition routes]. If your advice rests on one, open it now
-and read its methods and results before resolving the declarations. If it
-cannot be read, report the limit; narrow advice that depends on it.” Use
+and read its methods and results, then correct the draft. If it can't be
+opened, say so in the answer and narrow the advice that depends on it.” Use
 existing useful acquisition routes and exclude already delivered full texts,
 outside reads and terminal failures. The declaration of actual reading remains
 truthful even if the caller cannot complete a useful step. A pass or stop is
