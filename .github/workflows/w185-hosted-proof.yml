@@ -34,9 +34,10 @@ jobs:
           run_proof() {
             local commit="$1" mode="$2" out="$3"
             git checkout --detach "$commit"
+            npm run build
             python3 /tmp/w185-append.py
             mkdir -p "$out"
-            W185_OUT="$out" W185_MODE="$mode" npm run test:run -- tests/research-planner.test.ts tests/hrp-core.test.ts tests/apify-source-fit-shadow-connector.test.ts tests/research-trial.test.ts tests/final-check-panel.test.ts -t 'W185 byte proof'
+            NODE_OPTIONS="--require=$PWD/tests/helpers/no-outbound-network.cjs" W185_OUT="$out" W185_MODE="$mode" npm run test:run -- tests/research-planner.test.ts tests/hrp-core.test.ts tests/apify-source-fit-shadow-connector.test.ts tests/research-trial.test.ts tests/final-check-panel.test.ts -t 'W185 byte proof'
             git restore tests/research-planner.test.ts tests/hrp-core.test.ts tests/apify-source-fit-shadow-connector.test.ts tests/research-trial.test.ts tests/final-check-panel.test.ts
             sha256sum "$out"/*.json
           }
