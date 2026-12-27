@@ -2707,18 +2707,6 @@ describe("rendered final check result", () => {
     expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding declarations:");
   });
 
-  it("shows the reading comparison once under the figures and above the folded limits", () => {
-    const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
-    const rest = "Not searched: <b>années perdues</b>.";
-    const root = render({ status: "ready_with_limits", checked_answer: "A change of 12%.", limits: [count, rest] });
-    const checked = fold(root, "What AskRigor checked");
-    const at = root.children.indexOf(checked);
-    expect(root.children[at - 2]!.textContent).toContain("Figures in the checked draft: 12%");
-    expect(root.children[at - 1]!.textContent).toBe(count);
-    expect(checked.all("li").map(({ textContent }) => textContent)).toEqual([rest]);
-    expect(root.all("b")).toEqual([]);
-    expect(render({ status: "not_ready", limits: [count] }).textContent).not.toContain(count);
-  });
 
   it("lists every limit under a passing check, folded, even when the draft omitted them (owner 195, 217b)", () => {
     const input = fixture({ answer_draft: "[Study](https://doi.org/10.1000/depth) gives a provisional result." });

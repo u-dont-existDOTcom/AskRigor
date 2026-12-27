@@ -289,8 +289,6 @@ function renderFinalCheck(doc, structuredContent) {
     }
     const sources = result.sources && typeof result.sources === "object" ? result.sources : {};
     const community = result.community && typeof result.community === "object" ? result.community : {};
-    /* Owner answer 525.6a. Keep the server's count and the checked figures above the remaining folded limits. */
-    const countLine = strings(panelLimits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
     const figuresText = () => {
       const figures = answerFigures(result.checked_answer);
       const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
@@ -299,13 +297,8 @@ function renderFinalCheck(doc, structuredContent) {
         : "Figures in the checked draft: " + figures.join(" · ") + ". Any other figure in the chat answer" +
           other + " or changed after the check.";
     };
-    if (countLine) {
-      if (typeof result.checked_answer === "string") appendText("p", figuresText());
-      appendText("p", countLine);
-    }
-    const folded = limits - (countLine ? 1 : 0);
     const checked = fold("What AskRigor checked" +
-      (folded > 0 ? ", and the checked draft's " + folded + (folded === 1 ? " limit" : " limits") : ""));
+      (limits > 0 ? ", and the checked draft's " + limits + (limits === 1 ? " limit" : " limits") : ""));
     appendText("p", CHECK_SCOPE, checked);
     if (healthScope && healthScope.touches_health_or_safety === true && healthScope.registered === false) {
       appendText("p", HEALTH_SCOPE.changedToHealth, checked);
@@ -357,7 +350,7 @@ function renderFinalCheck(doc, structuredContent) {
           entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
     }
-    if (!countLine && typeof result.checked_answer === "string") appendText("p", figuresText(), checked);
+    if (typeof result.checked_answer === "string") appendText("p", figuresText(), checked);
     const quoted = Array.isArray(result.source_lines) ? result.source_lines.filter((line) => line && typeof line.label === "string") : [];
     if (quoted.length > 0) {
       appendText("p", SOURCE_LINES_LEAD, checked);
@@ -368,9 +361,9 @@ function renderFinalCheck(doc, structuredContent) {
       }
       checked.appendChild(list);
     }
-    if (folded > 0) {
+    if (limits > 0) {
       const list = create("ul");
-      for (const limit of strings(panelLimits)) if (limit !== countLine) appendText("li", limit, list);
+      for (const limit of strings(panelLimits)) appendText("li", limit, list);
       checked.appendChild(list);
     }
     if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {

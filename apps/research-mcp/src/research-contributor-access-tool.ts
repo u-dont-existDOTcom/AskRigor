@@ -95,7 +95,7 @@ import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLA
 import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
-import { askedText, BALANCE_FORM, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
+import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
 import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP,
   FIRST_LOOK_URGENT_NEXT_STEP, firstLookGuidance, firstLookUrgentGuidance, type FirstLookDraft } from "./first-look.js";
@@ -618,7 +618,6 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     indirectEvidence: z.boolean(),
     fullProtocol: z.boolean(),
     closingComparison: z.boolean(),
-    sameDepth: z.boolean().optional(),
     healthDeclaration: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
@@ -871,7 +870,6 @@ export interface ResearchContributorToolOptions {
    * Promise P90: whether AskRigor's own plan reaches for evidence one step away on this account (research-planner.ts).
    * Undefined or false: the plan is made as before.
    */
-  sameDepth?: (accountKey: string, devAccount: boolean) => boolean;
   indirectEvidence?: (accountKey: string, devAccount: boolean) => boolean;
   /**
    * Owner answer 416a: whether the closing comparison counts what was read and takes the paper's sentence on this
@@ -1758,7 +1756,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // gives it to the account's own AI (the trial's own_ai arm, or dev). Any other account's later_inputs.asked is
         // read only for the YouTube videos the person named (owner answer 307b), and not kept.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
-        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, evidence-match, named-question, same-depth, health-declaration
+        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, evidence-match, named-question, health-declaration
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         const trialArm = plannerTrialArm(options, accountKey, devAccount);
         if (parsed.own_ai_plan !== undefined && trialArm !== "own_ai") {
@@ -1781,7 +1779,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // planning call to say whether it tells the AI to go on; and the secret that signs the menu's mark for it.
         const latest = parsed.asked === undefined ? undefined : latestMessage(parsed.asked);
         // Owner answer 457: the first look's trial, on a dev account while ASKRIGOR_FIRST_LOOK is enabled.
-        const sameDepth = options.sameDepth?.(accountKey, devAccount) === true;
         const firstLook = options.firstLook?.(accountKey, devAccount) === true;
         // Owner answer 482c: the health-and-safety declaration, where its switch holds. One that can't be used is not
         // signed; the result says so, and the registration goes ahead.
@@ -1792,7 +1789,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           parsed.framing, planner?.enabled === true
             ? { planner, asked, reviewed, latest, markSecret: options.menuDigestSecret?.(),
               indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
-              ...(sameDepth ? { sameDepth } : {}), ...(firstLook ? { firstLook: true } : {}),
+              ...(firstLook ? { firstLook: true } : {}),
               ...(healthDeclaration ? { anyField: true } : {}) } : undefined,
           options.askrigorHolds, asked, isChatGptCall(extra), devAccount,
           options.claimAccounting?.(accountKey, devAccount) === true,
@@ -1813,7 +1810,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           fullResearchAuthorized(parsed.asked, parsed.full_research_authorization),
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
+          (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
           health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
       }
       if (parsed.action === "prepare_answer_preferences" || parsed.action === "confirm_answer_preferences") {
@@ -2372,7 +2369,6 @@ async function plainAnswerAccount(
  * and a binding to the account, with the receipt's issue time and order. The receipt holds no text of the plain answer,
  * goes back to the client and is never stored; the text and its claims are not kept.
  */
-const BALANCED_READING = "Apply when a person, in any language, is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it. Not for lookups or mechanism questions, or when the person limits the answer, though a serious known harm is still named in one line; urgent action comes first. Before searching, list the outcomes that would matter to that person, wanted and unwanted, soon and years later, including death, serious illness and daily function from any cause: a study's main endpoint does not set the list. Give the unwanted outcomes their own searches, read at least to the same depth (key sources on each side read at the same level, full text or abstract, not the same number of sources) and with the same rigor as the wanted ones, using the designs that can detect them, and search the main other options, doing nothing or usual care included, by name, for both their benefits and their harms (DoseRouteFormContextComparator, OtherOptionsAreNotEvidenceAgainst). Look for harms where they are recorded, since journal reports of trials often leave them out: registry result tables, regulators' reviews and labels, longer and observational studies, and people's reports; say which you reached. For each side say how it was measured, in how many people, for how long and against what, and what the evidence could not have detected (UnknownIsNotZero). Set benefit beside harm as absolute numbers, each with its severity, and net them only for the same group and period; if the evidence has them only for different groups or periods, label each and do not net them (NNTAndNNH). Say which side rests on thinner evidence and whether it was studied less or searched less here. Equal depth is not equal weight: each side keeps the weight its evidence earns (UncertaintyIsNotSymmetry, HarmWarningCalibration). This orders the evidence; it adds no recommendation.\n\nWith finalize_research, declare " + BALANCE_FORM;
 
 async function registerPlainAnswer(
   service: ResearchContributorAccessService,
@@ -2387,7 +2383,7 @@ async function registerPlainAnswer(
   // Promise P90: indirect, whether the plan reaches for evidence one step away on this account.
   // Owner answer 457: firstLook, whether the plan may put the question in lane first_look on this account.
   planning?: { planner: ResearchPlanner; asked: string | undefined; reviewed?: boolean; latest?: string | undefined;
-    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; sameDepth?: boolean; anyField?: boolean },
+    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; anyField?: boolean },
   // The owner, 14 Nov 2026: what AskRigor already holds for the question, read while the plan is made.
   holds?: AskRigorHoldsOptions,
   // Owner answer 307b: the person's own words, on any account, when the call passed them on (later_inputs.asked). The
@@ -2411,7 +2407,6 @@ async function registerPlainAnswer(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the asks and HRP's core read as reference.
   plainGuidance = false,
   shown: (result: CallToolResult, plain?: boolean) => CallToolResult = (result) => result,
-  sameDepth = false,
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
@@ -2449,7 +2444,7 @@ async function registerPlainAnswer(
   const paidAdditions = before === undefined ? trial?.additions : undefined;
   // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
   const ownAiAlways = ownAi && trial.always === true;
-  const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth, ...(before === undefined ? {} : { sourceFirst: true }) };
+  const plannerRules = { accounting, indirect: trial?.indirect === true, ...(before === undefined ? {} : { sourceFirst: true }) };
   // Owner answer 303a: with learn mode on, AskRigor's own planning call gets the account's own earlier menu choices; a
   // history that cannot be read is none. With ASKRIGOR_OWN_AI_PLANNER dev, the account's own AI's planning request
   // carries them instead, and the registration's digest binds them, so a changed history needs a new registration.
@@ -2730,7 +2725,6 @@ async function registerPlainAnswer(
     // to an app that hands its model only the structured content.
     content: [
       { type: "text", text: firstStep },
-      ...(sameDepth && !lookUp ? [guidanceText(BALANCED_READING)] : []),
       ...(additionsSaid === undefined ? [] : [{ type: "text" as const, text: additionsSaid }]),
       ...(isFallback ? [guidanceText(before === undefined ? OWN_AI_FALLBACK :
         "AskRigor made no paid planning call; use your own menu after the source or term check.")] : []),
@@ -2762,8 +2756,7 @@ async function registerPlainAnswer(
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
-        (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "") +
-        (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : ""),
+        (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : ""),
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
         research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,
@@ -2798,7 +2791,7 @@ async function registerPlainAnswer(
     : callerPlan.lane !== "research" ? skippedAdditions("light")
       : await additionsWithin(paidAdditions.planner, { researchTarget: plainAnswer.researchTarget,
         quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
-        latestMessage: trial?.latest, accounting, indirect: trial?.indirect === true, ...(sameDepth ? { sameDepth } : {}) }, callerPlan, account.accountKey,
+        latestMessage: trial?.latest, accounting, indirect: trial?.indirect === true }, callerPlan, account.accountKey,
       PLANNER_WAIT_MS);
   const review = additionsCall === undefined ? undefined : { call: additionsCall,
     improvement: acceptedAdditions(additionsCall, callerPlan!, plainAnswer, receipt, accounting, personWords !== undefined) };
@@ -3025,7 +3018,7 @@ function planClaimsHere(plan: ResearchPlan, registered: readonly string[]):
  */
 async function plannedResearch(
   planning: { planner: ResearchPlanner; asked: string | undefined; latest?: string | undefined;
-    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; sameDepth?: boolean; anyField?: boolean },
+    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean; anyField?: boolean },
   plainAnswer: z.infer<typeof plainAnswerInputSchema>,
   framing: Framing | undefined,
   receipt: string,
@@ -3044,7 +3037,6 @@ async function plannedResearch(
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),
       ...(accounting ? { accounting: true } : {}),
       ...(planning.indirect === true ? { indirect: true } : {}),
-      ...(planning.sameDepth === true ? { sameDepth: true } : {}),
       ...(planning.firstLook === true ? { firstLook: true } : {}),
       ...(planning.anyField === true ? { anyField: true } : {}) },
     accountKey)),

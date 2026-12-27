@@ -460,7 +460,6 @@ the person's words confine the research.
  * combine; a plan of one combination is never a plan of another, so each has a version of its own.
  */
 export interface PlannerRules {
-  sameDepth?: boolean;
   /** W62a: own-AI planner only, after reading or term clarification. */
   sourceFirst?: boolean;
   accounting: boolean;
@@ -470,13 +469,11 @@ export interface PlannerRules {
   /** Owner answer 482c (health-declaration.ts): the rubric's opening for questions in any field. Left out, it is off. */
   anyField?: boolean;
 }
-export const SAME_DEPTH_RUBRIC = "When the person is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it: name the outcomes that matter to them, wanted and unwanted, from any cause, not only the studies' main endpoint. Give the unwanted outcomes a task of their own with the same budget and reading depth as the wanted ones: where harms are recorded, how they were measured, and what the evidence could not have detected. Give the main other options, doing nothing or waiting included, a task. Leave this out for lookups and mechanism questions and when the person limits the answer, though a serious known harm is still named in one line.";
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
   [false, true].flatMap((indirect) => [false, true].flatMap((firstLook) =>
-    [false, true].flatMap((sameDepth) => [false, true].map((anyField) =>
-      ({ accounting, indirect, firstLook, sameDepth, anyField }))))));
+    [false, true].map((anyField) => ({ accounting, indirect, firstLook, anyField })))));
 
-function rubricWith({ accounting, indirect, firstLook, sameDepth, anyField }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook, anyField }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
@@ -484,16 +481,15 @@ function rubricWith({ accounting, indirect, firstLook, sameDepth, anyField }: Pl
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
   // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
   if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
-  if (sameDepth) text = text.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${SAME_DEPTH_RUBRIC}`);
   // Owner answer 482c (9 December 2026): the rubric's opening sentence, for questions in any field.
   if (anyField === true) for (const { from, to } of ANY_FIELD_RUBRIC_CHANGES) text = text.replace(from, () => to);
   return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
-    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") + (sameDepth ? "+same-depth.1" : "") +
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") +
     (anyField === true ? ANY_FIELD_RUBRIC_VERSION : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect, firstLook, sameDepth, anyField }: PlannerRules): string {
-  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}${sameDepth ? ":same_depth" : ""}` +
+function rulesName({ accounting, indirect, firstLook, anyField }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}` +
     `${anyField === true ? ":any_field" : ""}`;
 }
 
@@ -564,7 +560,6 @@ export interface ResearchPlannerSource {
   /** Owner answer 413a: each claim gets a task or is left out (RESEARCH_PLANNER_CLAIMS_RUBRIC). */
   accounting?: boolean | undefined;
   /** Evidence one step away: INDIRECT_RUBRIC_CHANGES, where its switch holds for the account. */
-  sameDepth?: boolean | undefined;
   indirect?: boolean | undefined;
   /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
   firstLook?: boolean | undefined;
@@ -573,8 +568,8 @@ export interface ResearchPlannerSource {
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect, firstLook, sameDepth, anyField }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true, sameDepth: sameDepth === true,
+const rulesOf = ({ accounting, indirect, firstLook, anyField }: ResearchPlannerSource): PlannerRules =>
+  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true,
     anyField: anyField === true });
 
 /** The JSON the planner reads. */

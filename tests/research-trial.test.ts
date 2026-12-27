@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CLAIMS_ON_THE_MENU } from "../apps/research-mcp/src/claim-accounting.js";
 import {
-  claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv, sameDepthModeFromEnv
+  claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv
 } from "../apps/research-mcp/src/config.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { manageResearchAccessInputSchema, manageResearchAccessOutputSchema, plainAnswerRequest }
@@ -196,16 +196,20 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
 const ON = { claimAccounting: true, hrpCore: true, indirectEvidence: true, fullProtocol: true, minutes: 30 };
 
 describe("set_research_trial", () => {
-  it("defaults to off and lets a development window turn on the reading comparison alone", async () => {
-    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "");
-    expect(sameDepthModeFromEnv()).toBe("off");
-    for (const mode of RESEARCH_SWITCH_MODES) expect(sameDepthModeFromEnv(mode)).toBe(mode);
-    const { set } = await tool({});
-    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "trial");
-    expect((await set({ ...ON, sameDepth: true })).structuredContent?.researchTrial).toMatchObject({ sameDepth: true });
-    expect((await set(ON)).structuredContent?.researchTrial).toMatchObject({ sameDepth: false });
-    expect((await set({ ...ON, sameDepth: true }, "auth0|person")).isError).toBe(true);
+  it("W185: a leftover same-depth environment value and old window field are inert", async () => {
+    const { set } = await tool({ claims: "trial" }, createResearchTrialWindows(() => START));
+    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "off");
+    const before = await set(ON);
+    expect(before.isError).not.toBe(true);
+    for (const mode of ["trial", "dev", "on", "bad value"]) {
+      vi.stubEnv("ASKRIGOR_SAME_DEPTH", mode);
+      expect(JSON.stringify(await set({ ...ON, sameDepth: true }))).toBe(JSON.stringify(before));
+    }
+    const off = await tool({}, createResearchTrialWindows(() => START));
+    const noWindow = await off.set(ON);
+    expect(noWindow.isError).toBe(true);
   });
+
 
   it("says what is on and until when, that a restart ends it, and that it is for a test round", async () => {
     let at = START;

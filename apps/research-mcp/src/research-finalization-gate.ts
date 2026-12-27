@@ -15,7 +15,7 @@ import {
 } from "./health-declaration.js";
 import {
   EVIDENCE_MATCH_LATER_INPUTS, FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  balanceFormNotes, balanceSchema, mergeLaterInputs, SOURCE_READING_SHAPE_NOTE, sourceReadingShapeNote, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
+  mergeLaterInputs, SOURCE_READING_SHAPE_NOTE, sourceReadingShapeNote, withoutRetiredBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -1276,7 +1276,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // way to it, as the other inputs the check only reads do: before the switch the later one was set aside, and a usable
   // comparison must never be lost to it, as that would hold the answer back.
   const later = finalizeResearchLaterShape(findingsLedger, evidenceMatch);
-  const { input, problems } = mergeLaterInputs("finalize_research", splitBalance(rawInput).ordinary, topLevel,
+  const { input, problems } = mergeLaterInputs("finalize_research", withoutRetiredBalance(rawInput), topLevel,
     closingComparison ? { ...later, ...CLOSING_COMPARISON_LATER_INPUTS } : later, { keepUsable: true,
       fallback: closingComparison ? new Set([...TOP_LEVEL_FALLBACK_INPUTS, "plain_answer_comparison"])
         : TOP_LEVEL_FALLBACK_INPUTS });
@@ -2147,8 +2147,6 @@ export interface FinalizeResearchOptions {
    * not find in a text it fetched. Without it, every result is as it was. It changes nothing the check stops.
    */
   closingComparison?: boolean;
-  /** Development account display only (owner answer 525.6a). */
-  sameDepth?: boolean;
   /**
    * Owner answer 482c (9 Dec 2026), while its switch holds for the account (ASKRIGOR_HEALTH_DECLARATION,
    * health-declaration.ts): later_inputs.health_question is read, and research declared outside health and safety is
@@ -2253,7 +2251,7 @@ export function finalizeResearch(
   request: unknown,
   options: FinalizeResearchOptions
 ): FinalizeResearchOutput {
-  const { ordinary: rawInput, declaration } = splitBalance(request);
+  const rawInput = withoutRetiredBalance(request);
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
@@ -5606,9 +5604,6 @@ export function finalizeResearch(
     nextSteps.splice(0, nextSteps.length, ...roundOpen.map(({ text }) => text));
     stepKinds.splice(0, stepKinds.length, ...roundOpen.map(({ kind }) => kind));
   }
-  // Keep trial text separate from ordinary signed limits, carried notes and the judge snapshot.
-  const balance = options.sameDepth === true ? balanceLimits(declaration, input.key_sources, sourceReadings)
-    : { limits: [], notes: [] };
   const funding = checkStudyFunding({
     sources: input.key_sources.map((source, index) => {
         // Use exact paper identifiers: a page can host more than one paper.
@@ -5635,7 +5630,7 @@ export function finalizeResearch(
     ? "stopped"
     : nextSteps.length > 0
       ? "not_ready"
-      : limits.length > 0 || balance.limits.length > 0
+      : limits.length > 0
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
@@ -6373,58 +6368,7 @@ export function finalizeResearch(
         : isFundingLimit(limit) ? "A study funding limit shown in the panel." : limit)
     });
   }
-  // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.
-  parsedOutput.limits.push(...balance.limits);
-  if (balance.notes.length > 0) parsedOutput.notes = [...parsedOutput.notes ?? [], ...balance.notes];
   return parsedOutput;
-}
-
-/** Owner answer 525.6a. Read only declared sides and the existing reading check's result.
- * Keep all trial text out of rule checks, carry-forward, reports, receipts and the judge. */
-export function balanceLimits(declaration: unknown,
-  keys: readonly { id: string; read_depth?: string | undefined }[],
-  readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
-): { limits: string[]; notes: string[] } {
-  if (declaration === undefined) return { limits: [], notes: balanceFormNotes() };
-  const parsed = balanceSchema.safeParse(declaration);
-  if (!parsed.success) return { limits: [], notes: balanceFormNotes(parsed.error.issues) };
-  const balance = parsed.data;
-  if (!balance.applies) return { limits: [`The AI declared that this rule does not apply: ${balance.reason}.`], notes: [] };
-  const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
-  const full = new Set(["full_text_audited", "full_text_read", "atlas_checked"]);
-  const sources = new Map<string, boolean>();
-  for (const source of keys) {
-    const key = normalizeIdentifier(source.id);
-    if (sources.has(key)) continue;
-    const reading = checked.get(key);
-    sources.set(key, reading === "other_tool" ? full.has(source.read_depth ?? "") : full.has(reading ?? ""));
-  }
-  const benefits = new Set<string>();
-  const harms = new Set<string>();
-  const notes: string[] = [];
-  for (const { id, side } of balance.sources) {
-    const key = normalizeIdentifier(id);
-    if (!sources.has(key)) {
-      notes.push(`later_inputs.balance.sources names ${id}, which key_sources does not list.`);
-      continue;
-    }
-    if (side !== "harm") benefits.add(key);
-    if (side !== "benefit") harms.add(key);
-  }
-  const b = [...benefits].filter((key) => sources.get(key)).length;
-  const h = [...harms].filter((key) => sources.get(key)).length;
-  const count = `Reading behind each side: benefits, ${b} of ${benefits.size} sources read in full; harms, ${h} of ${harms.size} read in full.`;
-  const limits = [count];
-  if (!harms.size) limits.push("No source in this answer is listed as evidence on harms.");
-  if (!benefits.size) limits.push("No source in this answer is listed as evidence on benefits.");
-  if (h < b) limits.push(`The harm side rests on fewer sources read in full (${h}) than the benefit side (${b}).`);
-  if (b < h) limits.push(`The benefit side rests on fewer sources read in full (${b}) than the harm side (${h}).`);
-  for (const { outcome, state } of balance.outcomes) {
-    if (state === "not_searched") limits.push(`Not searched: ${outcome}.`);
-  }
-  if (balance.nonaction === "not_searched") limits.push("Doing nothing was not searched as an option.");
-  if (balance.same_group === "not_available") limits.push("The answer has no benefit and harm figures for the same group and period.");
-  return { limits, notes };
 }
 
 /** What the card's later shape adds for a video the person named (owner answer 307b), as a note. */

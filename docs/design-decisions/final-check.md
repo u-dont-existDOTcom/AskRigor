@@ -144,6 +144,8 @@ Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declara
 
 The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision. In production at `trial` since 17 Dec 2026 (owner answer 532 1a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`): it holds only for a development account inside a test window.
 
+**Outcome, 26 December 2026 (W185):** Built after the owner's request, measured on 20 runs, no gain in answers about harms. Retired in W185; the setting is no longer read, the trial is no longer offered and its notes and planner text are gone. The original plan and release/audit history remain. Old declarations are discarded by the finalizer as they were with the switch off; the historical research-record field classifications stay so older inputs remain safely projected. No protocol change.
+
 <a id="open-work"></a>
 
 **A passing check can give a development chat up to eight items to reconsider.**

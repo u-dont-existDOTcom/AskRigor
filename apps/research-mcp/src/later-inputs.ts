@@ -140,82 +140,16 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 // value is read from the raw call (findingsSaveMarker), so any value parses here, and one that isn't off gets a note.
 const findingsSaveMarkerSchema = z.unknown().optional();
 
-// Owner answer 525.6a. Parse separately from the ordinary call so no declaration can become
-// a blocking input problem, reach another reader, or be retained by the findings machinery.
-const balanceText = (max: number) => z.string().trim().min(1).max(max).refine((s) => !/[\r\n]/u.test(s));
-export const balanceSchema = z.discriminatedUnion("applies", [
-  z.object({ applies: z.literal(false), reason: balanceText(200) }).strict(),
-  z.object({
-    applies: z.literal(true),
-    outcomes: z.array(z.object({
-      outcome: balanceText(120), kind: z.enum(["wanted", "unwanted"]),
-      state: z.enum(["found", "none_found", "not_searched"]),
-    }).strict()).min(1).max(20),
-    sources: z.array(z.object({ id: balanceText(300), side: z.enum(["benefit", "harm", "both"]) }).strict()).max(60),
-    nonaction: z.enum(["searched", "not_searched", "not_applicable"]),
-    same_group: z.enum(["given", "not_available", "not_applicable"]),
-  }).strict(),
-]);
-export type Balance = z.output<typeof balanceSchema>;
-
-// One form description for registration and for both missing and malformed trial declarations.
-export const BALANCE_FORM = "later_inputs.balance: {applies:false, reason: one line (1–200 characters)} or "
-  + "{applies:true, outcomes:[{outcome: one line (1–120 characters), kind: wanted|unwanted, state: found|none_found|not_searched}] (1–20), "
-  + "sources:[{id: a key_sources id (1–300 characters), side: benefit|harm|both}] (0–60), "
-  + "nonaction: searched|not_searched|not_applicable, same_group: given|not_available|not_applicable}. Use only the listed fields.";
-
-const BALANCE_FORM_NOTES = [
-  "Declare " + BALANCE_FORM,
-  "Example only (replace the placeholders and choices with your actual research; a placeholder source is not counted): " + JSON.stringify({
-    applies: true,
-    outcomes: [{ outcome: "<replace with actual outcome>", kind: "unwanted", state: "not_searched" }],
-    sources: [{ id: "<replace with actual key_sources id>", side: "harm" }],
-    nonaction: "not_searched", same_group: "not_available",
-  }),
-];
-
-const BALANCE_ALLOWED: Readonly<Record<string, string>> = {
-  "": "an object with only the listed fields for its applies value",
-  applies: "boolean true or false (not a string)",
-  reason: "one line of 1–200 characters",
-  outcomes: "an array of 1–20 outcome objects",
-  "outcomes.*": "an object with only outcome, kind and state",
-  "outcomes.*.outcome": "one line of 1–120 characters",
-  "outcomes.*.kind": "wanted or unwanted",
-  "outcomes.*.state": "found, none_found or not_searched",
-  sources: "an array of 0–60 source objects",
-  "sources.*": "an object with only id and side",
-  "sources.*.id": "a key_sources id, one line of 1–300 characters",
-  "sources.*.side": "benefit, harm or both",
-  nonaction: "searched, not_searched or not_applicable",
-  same_group: "given, not_available or not_applicable",
-};
-
-// Only schema paths and fixed descriptions: neither supplied values nor unknown keys are echoed.
-export function balanceFormNotes(issues: readonly { path: readonly PropertyKey[] }[] = []): string[] {
-  const paths = new Map<string, string>();
-  for (const { path } of issues) {
-    const shape = path.map((part) => typeof part === "number" ? "*" : String(part)).join(".");
-    const known = Object.hasOwn(BALANCE_ALLOWED, shape);
-    const suffix = known ? path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("") : "";
-    paths.set(suffix, known ? BALANCE_ALLOWED[shape]! : BALANCE_ALLOWED[""]!);
-  }
-  const maxPaths = 5;
-  return [
-    ...Array.from(paths).slice(0, maxPaths).map(([suffix, allowed]) => `Check later_inputs.balance${suffix}: expected ${allowed}.`),
-    ...(paths.size > maxPaths ? [`${paths.size - maxPaths} more invalid paths; correct them using the form below.`] : []),
-    ...BALANCE_FORM_NOTES,
-  ];
-}
-
-export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: unknown } {
+// W185: discard the retired declaration exactly as the switch-off path did.
+// Old chats can still submit it; do not validate, echo or hand it to another reader.
+export function withoutRetiredBalance(raw: unknown): unknown {
   const record = (item: unknown): item is Record<string, unknown> =>
     item !== null && typeof item === "object" && !Array.isArray(item);
-  if (!record(raw)) return { ordinary: raw };
-  const { balance, ...ordinary } = raw;
-  if (!record(raw.later_inputs) || !Object.hasOwn(raw.later_inputs, "balance")) return { ordinary, declaration: balance };
-  const { balance: declaration, ...later_inputs } = raw.later_inputs;
-  return { ordinary: { ...ordinary, later_inputs }, declaration };
+  if (!record(raw)) return raw;
+  const { balance: _retired, ...ordinary } = raw;
+  if (!record(raw.later_inputs) || !Object.hasOwn(raw.later_inputs, "balance")) return ordinary;
+  const { balance: _declaration, ...later_inputs } = raw.later_inputs;
+  return { ...ordinary, later_inputs };
 }
 
 // The returned cursor and the next-call input must accept the same exact marker representation.
@@ -233,7 +167,6 @@ const LATER_INPUT_SHAPES = Object.freeze({
   finalize_research: {
     // Advisory declaration: even malformed values must not affect input validity or finalization.
     effect_review: z.unknown().optional().describe("Optional caller-declared effect magnitude review, as described in HRP loading guidance."),
-    balance: balanceSchema.optional(),
     key_sources: laterKeySourcesSchema,
     funding_recommendations: fundingRecommendationsSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),

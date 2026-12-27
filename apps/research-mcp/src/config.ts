@@ -714,7 +714,3 @@ export const HEALTH_PAYLOAD = {
   version: SERVICE_VERSION
 } as const;
 
-/** Owner answer 525.6a. Even "on" is limited to development accounts by switchHoldsFor. */
-export function sameDepthModeFromEnv(value = process.env.ASKRIGOR_SAME_DEPTH): ResearchSwitchMode {
-  return researchSwitchMode(value);
-}
