@@ -212,5 +212,7 @@ export function countedPageBytes(page: Record<string, unknown>, first: boolean):
       access_boundary: page.access_boundary });
   }
   if (page.table_facts !== undefined) counted += jsonBytes({ table_facts: page.table_facts }) + 1;
+  if (page.table_figures !== undefined) counted += jsonBytes({ table_figures: page.table_figures }) + 1;
+  if (page.study_checks !== undefined) counted += jsonBytes({ study_checks: page.study_checks }) + 1;
   return counted;
 }

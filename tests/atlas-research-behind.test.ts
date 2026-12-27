@@ -235,6 +235,7 @@ describe("the exact checks (owner answer 252a)", () => {
     comparableThread: (url) => url.replace(/[?#].*$/u, ""),
     threadCapacity: (url) => url.startsWith("https://www.reddit.com/") ? 41 : undefined,
     literatureSearched: (query) => query === SEARCH,
+    zeroResultSearch: () => false,
   };
   const problems = (given: ReturnType<typeof card>, overrides: Partial<ResearchBehindContext> = {}) =>
     researchBehindProblems(laterFindingsCardSchema.parse(given), { ...context, ...overrides });

@@ -337,7 +337,8 @@ export type LaterFindingNumberEntry = z.output<typeof laterFindingNumberEntrySch
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
-      "here, or the ID of a video audited here; empty only for a finding that rests on its forum_signal alone."),
+      "here, or the ID of a video audited here; empty for a finding that rests on its forum_signal alone or a " +
+      "descriptive nothing_found finding with complete zero-record receipts for every declared search."),
   numbers: z.array(laterFindingNumberEntrySchema).max(20).optional()
     .describe("For an effect, harm or overlooked_option, required: each two-group yes-or-no figure the claim gives, " +
       "an empty list if none, each with the source it comes from."),
@@ -435,7 +436,7 @@ export const FINDINGS_ATLAS_SENTENCE = "Saved findings that AskRigor's owner acc
  * why_not_usual stays the model's, for the owner's review.
  */
 export const VERIFIED_BASES = [
-  "full_text_audit", "comment_audit", "bounded_absence", "research_correction", "forum_read",
+  "full_text_audit", "comment_audit", "bounded_absence", "research_correction", "forum_read", "zero_record_search",
 ] as const;
 export type VerifiedBasis = typeof VERIFIED_BASES[number];
 

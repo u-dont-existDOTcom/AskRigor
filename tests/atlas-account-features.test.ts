@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
@@ -25,6 +25,10 @@ import {
   type AtlasServerFeatures,
 } from "../apps/research-mcp/src/atlas/account-features.js";
 import { createMeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
+import * as plannerRuntime from "../apps/research-mcp/src/research-planner.js";
+import * as reviewerRuntime from "../apps/research-mcp/src/research-reviewer.js";
+import * as creditMonitor from "../apps/research-mcp/src/atlas/credit-monitor.js";
+import * as judgeRuntime from "../apps/research-mcp/src/meaning-judge.js";
 import { atlasParticipationFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { PRIVATE_PAGES_PATH, atlasPageProblems } from "../apps/research-mcp/src/atlas/pages.js";
 import {
@@ -111,7 +115,7 @@ function featureOf(body: string, id: string): { on: string; forYou: string; whoP
 }
 
 /** The Atlas with the features runtime over an in-memory research access service, which records every account read. */
-async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; failing?: boolean } = {}) {
+async function atlas(options: { server?: AtlasServerFeatures; serverRuntime?: AtlasFeaturesRuntime["server"]; dev?: string[]; failing?: boolean; creditRequests?: boolean[] } = {}) {
   const store = new InMemoryResearchContributorAccessStore();
   const clock = { now: NOW };
   // The fixture's identity secret, so the key a sign-in seals is the key the service derives.
@@ -129,7 +133,10 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
         return await service.activeAccountByKey(accountKey);
       },
     },
-    server: async () => options.server ?? SERVER,
+    server: async (includeOwnerCredits, now) => {
+      options.creditRequests?.push(includeOwnerCredits === true);
+      return options.serverRuntime ? options.serverRuntime(includeOwnerCredits, now) : options.server ?? SERVER;
+    },
     ownerAccountKeys: new Set([service.accountKeyForSubject(OWNER)]),
     devAccountKeys: () => new Set((options.dev ?? []).map((subject) =>
       researchAccountReference(service.accountKeyForSubject(subject)))),
@@ -145,6 +152,116 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
 }
 
 describe("Your AskRigor features on the account page", () => {
+  it("requests and displays the credit inventory only for the signed-in owner, even if a dev account is active", async () => {
+    const creditRequests: boolean[] = [];
+    const privateRow: AtlasFeatureRow = { id: "credit-synthetic", name: "Credits: synthetic owner",
+      on: null, forYou: "Synthetic owner monitor", whoPays: "Owner", limit: "Synthetic local value" };
+    const { f, service } = await atlas({ dev: [SUBJECT], creditRequests,
+      server: { ...SERVER, ownerCreditRows: [privateRow] } });
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    await service.acceptFreeContributor(OWNER, agreement());
+    const signedOut = await f.get("/atlas/account");
+    expect(signedOut.body).not.toContain("Synthetic owner monitor");
+    expect(creditRequests).toEqual([]);
+    const ordinary = await f.get("/atlas/account", await f.signIn(SUBJECT));
+    expect(ordinary.body).not.toContain("Synthetic owner monitor");
+    expect(creditRequests).toEqual([false]);
+    const ownerPage = await f.get("/atlas/account", await f.signIn(OWNER));
+    expect(ownerPage.response.status).toBe(200);
+    expect(ownerPage.response.headers.get("cache-control")).toBe("private, no-store");
+    expect(ownerPage.body).toContain("Synthetic owner monitor");
+    expect(ownerPage.body).toContain("Provider balances are not visible here.");
+    expect(ownerPage.body.indexOf("Provider balances are not visible here.")).toBeLessThan(ownerPage.body.indexOf("Synthetic owner monitor"));
+    expect(ownerPage.body.indexOf("Synthetic owner monitor")).toBeLessThan(ownerPage.body.indexOf('id="feature-research-access"'));
+    expect(ordinary.body).not.toContain("Provider balances are not visible here.");
+    expect(signedOut.body).not.toContain("Provider balances are not visible here.");
+    expect(creditRequests).toEqual([false, true]);
+  });
+
+  it.each([false, true])("runs the real server credit gate and reads the two aggregates only for the owner (readings alone: %s)", async (readingsAlone) => {
+    const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fixture-planner",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fixture-reviewer",
+      ASKRIGOR_RESEARCH_PLANNER: readingsAlone ? "off" : "on",
+      ASKRIGOR_DOSSIER_PRIVACY_READING: readingsAlone ? "on" : "off" };
+    const client = () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } });
+    const read = vi.fn((path: string) => path === "fixture-key" ? "synthetic-credential-for-atlas" :
+      JSON.stringify({ schema_version: 1, utc_day: "2026-09-03", spent_usd: path === env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE ? 2.4 : 0.01,
+        account_calls: { ["1".repeat(16)]: 19 } }));
+    const clock = () => Date.parse("2026-09-03T12:00:00Z");
+    const planner = plannerRuntime.createResearchPlanner({
+      env: { ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "3", ...env },
+      readFile: read, now: clock, client, log: () => {},
+    });
+    const reviewer = reviewerRuntime.createResearchReviewer({
+      env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key", ...env },
+      otherDailyCapUsd: 3, readFile: read, now: clock, client, log: () => {},
+    });
+    expect(planner.enabled).toBe(!readingsAlone);
+    expect(reviewer.enabled).toBe(true);
+    const judgeGetter = vi.spyOn(judgeRuntime, "meaningJudgeFromEnv").mockReturnValue(createMeaningJudge({ env: {} }));
+    const plannerGetter = vi.spyOn(plannerRuntime, "researchPlannerFromEnv").mockReturnValue(planner);
+    const reviewerGetter = vi.spyOn(reviewerRuntime, "researchReviewerFromEnv").mockReturnValue(reviewer);
+    expect(read.mock.calls).toEqual([["fixture-key"], ["fixture-planner"], ["fixture-key"], ["fixture-reviewer"]]);
+    read.mockClear();
+    const plannerSpend = vi.spyOn(planner, "spentTodayUsd");
+    const reviewerSpend = vi.spyOn(reviewer, "spentTodayUsd");
+    const monitor = vi.spyOn(creditMonitor, "ownerCreditRowsFromEnv");
+    try {
+      // No replacement server features: the actual server construction executes in the route.
+      const requests: boolean[] = [];
+      const { f, service } = await atlas({ dev: [SUBJECT], creditRequests: requests,
+        serverRuntime: atlasServerFeaturesFromEnv(env) });
+      await service.acceptFreeContributor(SUBJECT, agreement());
+      await service.acceptFreeContributor(OWNER, agreement());
+      const signedOut = await f.get("/atlas/account");
+      const ordinary = await f.get("/atlas/account", await f.signIn(SUBJECT));
+      expect(requests).toEqual([false]);
+      expect(monitor).not.toHaveBeenCalled();
+      expect(reviewerGetter).not.toHaveBeenCalled();
+      expect(read).not.toHaveBeenCalled();
+      expect(plannerSpend).not.toHaveBeenCalled();
+      expect(reviewerSpend).not.toHaveBeenCalled();
+      for (const page of [signedOut, ordinary]) {
+        expect(page.body).not.toContain("Provider balances are not visible here.");
+        expect(page.body).not.toContain('id="feature-credit-');
+      }
+      const ownerPage = await f.get("/atlas/account", await f.signIn(OWNER));
+      expect(requests).toEqual([false, true]);
+      expect(monitor).toHaveBeenCalledTimes(1);
+      expect(reviewerGetter).toHaveBeenCalledExactlyOnceWith(3);
+      expect(read).not.toHaveBeenCalled();
+      expect(plannerSpend).toHaveBeenCalledTimes(1);
+      expect(reviewerSpend).toHaveBeenCalledTimes(1);
+      expect(ownerPage.response.headers.get("cache-control")).toBe("private, no-store");
+      expect(ownerPage.body).toContain("Provider balances are not visible here.");
+      expect(featureOf(ownerPage.body, "credit-planner").forYou).toBe("Low: $0.60 remaining; $2.40 used or reserved of $3.00.");
+      expect(featureOf(ownerPage.body, "credit-reviewer").forYou).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
+      expect(ownerPage.body).not.toMatch(/fixture-(?:planner|reviewer)|1111111111111111|account_calls|synthetic-credential/);
+      // No aggregate requested where a running planner has a zero cap.
+      const zeroPlanner = plannerRuntime.createResearchPlanner({
+        env: { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
+          ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0" },
+        readFile: read, now: clock, client, log: () => {},
+      });
+      const zeroSpend = vi.spyOn(zeroPlanner, "spentTodayUsd");
+      plannerGetter.mockReturnValue(zeroPlanner);
+      read.mockClear();
+      const zeroPage = await f.get("/atlas/account", await f.signIn(OWNER));
+      expect(featureOf(zeroPage.body, "credit-planner").forYou).toBe("No daily allowance configured; nothing can be spent.");
+      expect(zeroSpend).not.toHaveBeenCalled();
+      expect(read).not.toHaveBeenCalled();
+
+    } finally {
+      plannerSpend.mockRestore();
+      reviewerSpend.mockRestore();
+      monitor.mockRestore();
+      reviewerGetter.mockRestore();
+      plannerGetter.mockRestore();
+      judgeGetter.mockRestore();
+    }
+  });
+
   it("keeps a developer account's findings in the private review queue in the research-access row", async () => {
     const { f, service } = await atlas({ dev: [SUBJECT] });
     await service.acceptFreeContributor(SUBJECT, agreement());
@@ -577,6 +694,13 @@ describe("the features from the server's settings", () => {
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
         aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null },
         ownerLibrary: false, sharedAnswers: false, findingsLibrary: false, devOnlyFeatures: REGISTRY_DEV_ONLY });
+      // A valid unbilled key without the receipt secret does not imply a problem with the key.
+      const missingReceipt = await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_FINALIZATION_SIGNING_SECRET: undefined })(true);
+      expect(missingReceipt.gemini).toBe(false);
+      for (const id of ["credit-gemini-scout", "credit-gemini-video"]) {
+        expect(missingReceipt.ownerCreditRows?.find(r => r.id === id)?.forYou)
+          .toBe("Gemini is unavailable here. Check the key, the no-billing declaration and the reading receipt setup.");
+      }
       // A ledger in an unsafe place cannot be read: null, and the page says so.
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_AI_BUDGET_LEDGER: "relative/ai-budget.json" })())
         .toMatchObject({ gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });

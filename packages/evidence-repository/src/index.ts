@@ -107,6 +107,7 @@ export {
   type ResearchDossierPublishInput,
   type ResearchDossierPublishResult,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierShowCheck,
   type ResearchDossierTopicCopy,
 } from "./research-dossier-publications.js";
@@ -333,6 +334,9 @@ export {
   ATLAS_RETRACTION_STATUSES,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
+  hasAtlasSearchOnlyBasis,
+  atlasRevisionConflict,
+  hasStoredAtlasSearchScope,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
   ATLAS_SOURCE_KINDS,

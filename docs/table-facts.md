@@ -2,6 +2,8 @@
 
 Owner answer 516a, 12 December 2026. On an enabled paper read, AskRigor indexes the paper’s table cells. The automatic warning compares a printed percentage with its count and stated total. AskRigor performs other arithmetic only on cells chosen by the AI.
 
+For comparisons across an abstract, the Results and tables, see [checking a study’s printed numbers](reviewed-study-checks.md). This optional development feature uses the same full-text handle.
+
 ## Reading the table
 
 The two paper-reading tools return tables in `table_facts.tables`. Each entry has a document-bound `table_id`, the block’s `first_cell`, and `row_first_cells` alongside `rows`. Add a cell’s place in the displayed row (starting at 0) to that row’s first ID. A spanning cell counts once. If a row continues on another page, its first ID there belongs to the first cell shown on that page. Optional `spans` entries give cell ID, row span and column span. `more_table_cells` means another continuation can deliver more of the index. If the next cell cannot fit beside even the shortest available source context, the reader reports that limit and ends the index. The source receipt continues to count source segments independently.

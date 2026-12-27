@@ -573,8 +573,11 @@ Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key
 file (`ASKRIGOR_RESEARCH_PLANNER_KEY_FILE`), its day's cap (`ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD`, within the
-owner's ceiling with the meaning judge's) and its state file, so it needs `ASKRIGOR_RESEARCH_PLANNER=on`; with the
-reading on and the planner off, no dossier is saved. One call per dossier to `claude-haiku-5-5`, the smallest model the
+owner's ceiling with the meaning judge's) and its state file. It does not need `ASKRIGOR_RESEARCH_PLANNER=on`: with the
+planning call off, those settings still serve this reading and the conflict comparison of public dossiers, and nothing
+else. The planner's other settings must stay valid or unset: an invalid one is logged as `settings_invalid` and stops
+the readings too, so no dossier is saved. Builds before 24 December 2026 need the planning call on, and with it off
+save no dossier. One call per dossier to `claude-haiku-5-5`, the smallest model the
 planner prices: at most 64,000 characters of the dossier's text fields (never its identifiers, the chat or the
 answer; a typical dossier has about 7,500, and only one near every limit of the schema is longer), 1,024 reply tokens
 and 8 seconds, no retry. A refusal, a reply that is no reading, a text too long, a timeout, an error or the day's cap
@@ -1582,6 +1585,46 @@ real timer-triggered acceptance are preserved in
 `../../docs/audits/2026-09-01-promotion-scheduler-production-release.md` and its
 machine JSON.
 
+## Dossier privacy history and zero-record searches (0071 and 0072)
+
+After migration and before serving traffic, rerun the reviewed role provisioners
+in the database service. Verify that the access role can execute
+`dossier_privacy_history(text, text, text, jsonb)` from
+`provision-research-access-role.sh` and the review role can execute
+`erase_dossier_privacy_history(text)` from `provision-research-review-role.sh`.
+A missing review grant stops `forget_card` for a known thread. The dossier and
+its marks remain together because their erasure is one SQL statement.
+Earlier decision, publication and held-finding changes may already have
+committed. GitHub cleanup has yet to start and the named card still identifies
+the thread. Restore the grant, retry the same card and verify completion.
+
+A new source-free search acceptance requires the signed zero-record basis
+at the acceptance check, when the review tool prepares the intent, and when
+the review store validates the write. Keep writes on that path. The canonical
+writer (`prepareStoredAtlasIntent`) checks stored structure, kind, number
+and payload hash. It does not recheck zero-record proof. A structurally
+valid, hash-matching intent inserted outside that path can therefore be
+applied under the earlier rule, even if inserted today.
+
+The intent timestamp records creation, not which writer admitted it.
+Deployments can overlap and old intents can be retried. A date cut-off
+could strand a valid earlier intent or accept a backdated one. Historical
+records retain their actual evidence. No proof is inferred or backfilled.
+
+Once an intent, version, held finding or publication contains
+`zero_record_search`, the previous image cannot decode that evidence.
+A rollback to it can break inspection, lists and removals. Keep both the
+evidence and the widened constraints. Use a reviewed image that understands
+the new basis for recovery, or fix forward. Migration 0072 alone adds no
+basis to historical rows.
+
+The previous image also leaves private refusal marks behind. Its `forget_card`
+does not erase marks written by this version, and it never clears expired
+marks. The 24-hour window limits which marks a history lookup returns.
+Cleanup runs on a history lookup by a compatible image. Use a recovery image
+that erases marks on forget and clears expired marks. If the previous image
+handled any forget requests, reconcile those threads before resuming saves.
+
 ## Failure and rollback
 
 - Reader timeout, database unavailability, corrupt record, stale freshness,
@@ -1720,7 +1763,8 @@ Install the reviewed `read-research-error-log.sh` as root-owned mode `0555` at
 root-only, and keep the script's parent directories, both Compose files and their
 referenced configuration, `/opt/askrigor/.env` if present, and the image selector
 writable only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
-to the exact reviewed image before running either reader. The
+to the exact reviewed image before running either reader. Write one unquoted
+ASKRIGOR_RESEARCH_IMAGE assignment; a final newline is optional. The
 `askrigor-error-log-coordinator` group and reviewed
 `askrigor-error-log-maintainer.sudoers` rule are optional for a future non-root
 coordinator account; do not create the group or install the rule for this release.
@@ -1729,7 +1773,9 @@ From a fresh root coordinator session, verify that a date window works and an
 attempted Compose option such as `--entrypoint` is rejected by the fixed reader
 command. For private fault diagnosis, pass two UTC timestamps. The command starts a one-shot container on the private
 database network with the root-only password bind. It returns the counts and
-entries in a read-only snapshot that excludes expired rows. Keep that terminal
+entries in a read-only snapshot that excludes expired rows. Sign-in diagnostic
+fields (route and sign_in) require the terminal reader described below; the
+coordinator date-window command does not return those fields. Keep that terminal
 output out of shared logs, reports and backups.
 
 ```sh
@@ -1852,3 +1898,26 @@ The [28 November audit](../../docs/audits/2026-11-28-owner-answers-436a-437a-pro
 5. To stop future exports, disable both timers with `systemctl disable --now askrigor-research-record-export.timer askrigor-research-record-freshness.timer` and let any running export finish. Secure the surviving archives and handle them under the same retention and deletion policy.
 
 Use the dedicated maintainer login in an interactive terminal. Set its existing database URL and schema as for the error-log reader. Run `npx tsx scripts/read-research-record.mts list ACCOUNT_KEY_OR_REFERENCE` for the research list and notices, or `npx tsx scripts/read-research-record.mts steps ACCOUNT_KEY_OR_REFERENCE GROUP_ID FROM_UTC TO_UTC` for an ordered window. The group selector also accepts `all` and `ungrouped`. To check which apps supplied a usable conversation hint, run `npx tsx scripts/read-research-record.mts hints ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC`. Each line gives the total saved steps for one app and how many carried a supported hint in that UTC window, up to but excluding the ending time. The command reads counts alone and prints zeroes for apps with no matching steps. Never direct these rows to public output. On rollback, account for the capture gap and preserve the record tables; use the record-capable image before promising someone their steps are being saved.
+
+## Owner-requested Atlas dossiers (migration 0068)
+
+For the next regular release, apply the migration and provision the access
+role before changing the setting. The new owner table starts empty. Only
+the operator can designate an account in research_dossier_owner_accounts.
+Resolve the full key on the host from the authenticated owner's own record,
+cross-check the signed-in developer reviewer, and verify exactly one intended
+account. Never put a key in a commit or a log. The API has no enrollment
+action for this table.
+
+Use ASKRIGOR_PUBLIC_DOSSIERS=owner. The value enabled is the separate
+contributor-notice route. Verify the notice table remains empty, ordinary
+accounts keep their private workflow, a background save creates no public
+copy and a mismatched or outdated version fails. Use manage_research_access
+with inspect_own_dossier before publish_own_dossier on the exact selected
+version. Check the returned public URL, supervisor label and topic from a
+signed-out client. A hold is a separate result. For an older record lacking
+sizes or declarations, prepare a new checked revision before publication.
+
+Rollback by restoring the previous setting and restarting the service. Verify
+dossier routes are closed. The earlier image ignores the additive entry
+points. Leave saved research intact. Remove a designation if consent ends.

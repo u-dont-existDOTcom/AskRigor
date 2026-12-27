@@ -60,8 +60,20 @@ const esearchResponseSchema = z.object({
     count: z.string().regex(/^\d+$/),
     retmax: z.string().regex(/^\d+$/),
     retstart: z.string().regex(/^\d+$/),
-    idlist: z.array(z.string().regex(/^[1-9]\d*$/))
-  }).passthrough()
+    idlist: z.array(z.string().regex(/^[1-9]\d*$/)),
+    // NLM's ESearch DTD defines optional lists of strings for FieldNotFound,
+    // PhraseNotFound and QuotedPhraseNotFound (ErrorList and WarningList).
+    // https://www.ncbi.nlm.nih.gov/ieb/ToolBox/CPP_DOC/doxyhtml/group__dataspec__esearch.html
+    errorlist: z.object({
+      fieldsnotfound: z.array(z.string()).optional(),
+      phrasesnotfound: z.array(z.string()).optional()
+    }).passthrough().optional(),
+    warninglist: z.object({
+      quotedphrasesnotfound: z.array(z.string()).optional()
+    }).passthrough().optional(),
+    ERROR: z.string().optional()
+  }).passthrough(),
+  ERROR: z.string().optional()
 }).passthrough();
 // A search page reads only a record's title, journal and publication date from
 // its summary; every other field the summary carries passes through unread.
@@ -217,7 +229,19 @@ export const searchPubmed = async (
 
     const data = await withSummaries(result.idlist, parsedConfig);
     const nextOffset = retstart + data.length;
-    const exhausted = nextOffset >= retrievableCount;
+    const pageEnded = nextOffset >= retrievableCount;
+    const errors = [parsedResponse.data.ERROR, result.ERROR].filter((message): message is string =>
+      message !== undefined && message.trim() !== "");
+    const missingFields = result.errorlist?.fieldsnotfound ?? [];
+    const queryFailed = errors.length > 0 || missingFields.length > 0;
+    const queryLimitations = [
+      ...errors.map((message) => `PubMed ERROR: ${message}`),
+      ...missingFields.map((field) => `PubMed did not recognize the search field: ${field}`),
+      ...(result.errorlist?.phrasesnotfound ?? []).map((phrase) => `PubMed did not find the phrase: ${phrase}`),
+      ...(result.warninglist?.quotedphrasesnotfound ?? []).map((phrase) => `PubMed did not find the quoted phrase: ${phrase}`)
+    ];
+    // The receipt uses exhausted to prove a zero; a failed query cannot provide that proof.
+    const exhausted = pageEnded && !queryFailed;
     const exceedsBoundary = totalCount > PUBMED_ESEARCH_LIMIT;
     // A PMID the summary did not title stays opaque, so the gap is reported.
     const untitled = data.some(({ title }) => title === undefined);
@@ -226,15 +250,16 @@ export const searchPubmed = async (
       provider: "pubmed",
       recordType: "pubmed_search_result",
       query: queryEnvelope,
-      accessStatus: exceedsBoundary ? "partial" : "complete",
+      accessStatus: exceedsBoundary || queryFailed ? "partial" : "complete",
       limitations: [
+        ...queryLimitations,
         ...(exceedsBoundary ? [ESEARCH_LIMITATION] : []),
         ...(untitled ? [ESUMMARY_LIMITATION] : [])
       ],
       rawMetadata: { total_count: totalCount },
       pagination: {
         ...pagination,
-        ...(!exhausted ? { next_cursor: encodeCursor({ retstart: nextOffset }) } : {}),
+        ...(!pageEnded ? { next_cursor: encodeCursor({ retstart: nextOffset }) } : {}),
         exhausted
       },
       data

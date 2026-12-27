@@ -30,7 +30,7 @@ import {
   findingsLibraryEnabledFromEnv,
   livingEvidenceReuseConfigFromEnv,
   ncbiConfigFromEnv,
-  publicDossiersEnabledFromEnv,
+  dossierPagesEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   SERVICE_VERSION,
 } from "../config.js";
@@ -281,7 +281,7 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
         ssl: review.ssl,
       }),
       // AskRigor#477 stage 2: the dossiers' public copies, through the same review role, while public dossiers are on.
-      ...(publicDossiersEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? {
+      ...(dossierPagesEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS) ? {
         dossierPublications: announcingDossierReview(new PostgresResearchDossierPublicationReview({
           connectionString: review.connectionString,
           schema: review.schema,

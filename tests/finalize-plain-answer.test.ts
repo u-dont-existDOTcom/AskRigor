@@ -1186,8 +1186,13 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
     expect(result.plain_answer_note).toBe(`Without AskRigor, a quick answer would have said: “${claim}” ` +
       "This research qualified that, from 4 forum threads " +
       `([Vitamin D experiences](${thread.url}) (unseen by AskRigor), [this thread](https://forum.example/vitamin-d/no-change) (unseen by AskRigor), ` +
-      `[Fewer colds](https://forum.example/vitamin-d/fewer-colds) (unseen by AskRigor) and 1 more): “${finding}”`);
+      `[Fewer colds](https://forum.example/vitamin-d/fewer-colds) (unseen by AskRigor) and 1 more, 1 unseen by AskRigor): “${finding}”`);
     expect(comparisonNotes(result)).toEqual([]);
+    const mixed = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), ...threads.slice(0, 3).map(({ url }) =>
+      issueResearchReceipt("forum_thread_read", { u: forumThreadDigest(url), n: 20, v: "page", t: 3_000 }, { secret: SECRET }))],
+      community_searches: [search(threads)],
+      plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: threads.map(({ url }) => url) }] });
+    expect(mixed.plain_answer_note).toContain("and 1 more, 1 unseen by AskRigor");
   });
 
   it("does not back a claim with a review_site page declared read", () => {

@@ -80,7 +80,8 @@
       "quote": "Only members without financial interests in entities associated with CADe products were eligible as voting members",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "discuss": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
@@ -112,7 +113,8 @@
       "quote": "G. Antonelli has received consultancy fees from Medtronic, Olympus, Cosmo IMD, and Odin Vision.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "bisschops": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -120,7 +122,8 @@
       "quote": "R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "gralnek": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -128,7 +131,8 @@
       "quote": "I. Gralnek declares collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "pellise": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -136,7 +140,8 @@
       "quote": "M. Pellise has received speaker fees from Olympus and Mayoli, consulted Olympus through her hospital and received material from Fujifilm.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "inputs": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
@@ -144,15 +149,17 @@
       "quote": "data from a multinational RCT provided evidence of the effects of screening",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "nordicc": {
       "url": "https://www.med.uio.no/helsam/english/research/projects/nordicc/index.html",
       "page": "NordICC investigator site, Principal Investigator (PI)",
-      "quote": "Principal Investigator (PI) Michael Bretthauer, Prof.",
+      "quote": "Michael Bretthauer, prof. Oslo universitetssykehus Universitetet i Oslo",
       "depth": "extract",
-      "date": "2026-12-12",
-      "access": "opened"
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "outside"
     },
     "nordicc-study": {
       "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36214590&retmode=xml",
@@ -160,7 +167,8 @@
       "quote": "In this randomized trial, the risk of colorectal cancer at 10 years was lower among participants who were invited to undergo screening colonoscopy than among those who were assigned to no screening. (Funded by the Research Council of Norway and others; NordICC ClinicalTrials.gov number, NCT00883792.).",
       "depth": "abstract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "context"
     },
     "currency": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
@@ -226,89 +234,408 @@
       "date": "2026-12-12",
       "access": "labelled copy",
       "makerUrl": "https://doi.org/10.1053/j.gastro.2025.01.002"
+    },
+    "spinoff-public-lookup": {
+      "url": "https://research.kuleuven.be/portal/en/user/U0031939",
+      "page": "KU Leuven research portal, research projects (company identity not established)",
+      "quote": "Development and implementation of artificial intelligence for better detection and characterization of colorectal diseases during colonoscopy",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "outside"
+    },
+    "cade-medtronic-device": {
+      "url": "https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module",
+      "page": "Medtronic, 12 April 2021 product announcement title",
+      "quote": "commercially available computer-aided detection (CADe) system using artificial intelligence (AI) to identify colorectal polyps.",
+      "depth": "extract",
+      "access": "indexed extract",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "cade-esge-review-ref": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "ESGE position statement, reference 6",
+      "quote": "Soleymanjahi S, Huebner J, Elmansy L et al. Artificial intelligence-assisted colonoscopy for polyp detection: a systematic review and meta-analysis.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "bretthauer-affiliation": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1",
+      "page": "ESGE position statement, p. 1, corresponding author",
+      "date": "2026-12-23",
+      "quote": "Michael Bretthauer, MD PhD, Clinical Effectiveness Research Group, University of Oslo",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "bisschops-affiliation": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1",
+      "page": "ESGE position statement, p. 1, affiliation 7",
+      "date": "2026-12-23",
+      "quote": "Department of Gastroenterology and Hepatology, University Hospital Leuven, Leuven, Belgium",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "reader-maker": {
+      "url": "https://www.esge.com/membership/society-membership-directory",
+      "page": "ESGE Society Membership",
+      "quote": "The ESGE represents national societies of endoscopy in Europe, the Mediterranean Rim and North Africa.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "reader-strength": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Discussion, weak recommendation",
+      "quote": "depending on their values and preferences for benefits, harms, and burden",
+      "date": "2026-12-23",
+      "depth": "extract",
+      "access": "opened",
+      "memberRecord": "context"
+    },
+    "reader-vote-tally": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Voting results and final recommendation",
+      "quote": "Six panel members (31.6%) voted against recommending CADe for colonoscopy, while 13 (68.4%) voted for recommending CADe",
+      "date": "2026-12-23",
+      "depth": "extract",
+      "access": "opened",
+      "memberRecord": "context"
+    },
+    "cade-olympus": {
+      "url": "https://www.olympus-global.com/news/2020/nr01857.html",
+      "page": "Olympus announcement 9 October 2020",
+      "date": "2026-12-23",
+      "quote": "includes the endoscopy application ENDO-AID CADe (computer-aided detection) for the colon",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "cade-fujifilm": {
+      "url": "https://synapse-emea.fujifilm.com/fr/article/fujifilm-eluxeo-meets-ai.html",
+      "page": "Fujifilm announcement 29 April 2020",
+      "date": "2026-12-23",
+      "quote": "Fujifilm acquires CE mark and launches CAD EYE, a function of colonic polyp detection utilizing AI technology, in Europe",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "cade-pentax": {
+      "url": "https://jfhod.pentaxmedical.com/_Resources/Persistent/9/b/7/2/9b72f4ab694113472bec81daa40f55ed44392305/Catalogue-Produits-septembre-2020.pdf#page=18",
+      "page": "Pentax September 2020 product catalogue, p. 18",
+      "date": "2026-12-23",
+      "quote": "Système d’assistance intelligent SAS-M10 \nDISCOVERYTM de PENTAX Medical",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "cade-pentax-purpose": {
+      "url": "https://www.pentaxmedical.com/apac/products/discovery-ai",
+      "page": "Pentax Discovery product page",
+      "date": "2026-12-23",
+      "quote": "PENTAX Medical Discovery™: Computer Aided Detection",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "cade-mayoly": {
+      "url": "https://mayoly.com/qui-sommes-nous/",
+      "page": "Mayoly company description",
+      "date": "2026-12-23",
+      "quote": "autour de la gastroentérologie et de la dermocosmétique",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "cade-motus": {
+      "url": "https://www.motusgi.com/site/assets/files/1207/iu00004_-_motus_pure-vu_system_instructions_for_use_rev_d.pdf#page=5",
+      "page": "Motus GI Pure-Vu instructions, 2020 p. 5",
+      "date": "2026-12-23",
+      "quote": "The Pure-Vu System enables colon cleansing during colonoscopy",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "cade-erbe": {
+      "url": "https://register.erbe-med.com/productfinder/Marketingmaterialien/85160-101_ERBE_EN_VIO_3_APC_3_in_endoscopy__D142875.pdf#page=1",
+      "page": "ERBE VIO 3/APC 3 endoscopy brochure",
+      "date": "2026-12-23",
+      "quote": "VIO® 3 covers standard applications in endoscopy, for example polypectomy/EMR or sphincterotomy/papillotomy.",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "context"
+    },
+    "us-register-coverage": {
+      "url": "https://www.cms.gov/files/document/open-payments-user-guide-covered-recipients.pdf#page=12",
+      "page": "CMS 2026 Open Payments covered recipient definition",
+      "date": "2026-12-23",
+      "quote": "Any physician, physician assistant, nurse practitioner, clinical nurse specialist, certified registered nurse anesthetist, anesthesiologist assistant, or certified nurse-midwife",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "process-comparator": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Position Statement PDF p. 3",
+      "quote": "Comparator: Colonoscopy without CADe;",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed abstract, Study selection",
+      "quote": "Published RCTs comparing CADe-enhanced and conventional colonoscopy.",
+      "depth": "abstract",
+      "access": "official index",
+      "date": "2026-12-23"
+    },
+    "process-balance": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Position Statement PDF p. 6",
+      "quote": "The majority of the ESGE panel considered the potential benefits of CADe in net benefits for CRC incidence and mortality to outweigh the potential harms and burdens of CADe",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-certainty": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
+      "page": "Position Statement PDF p. 4",
+      "quote": "the evidence for the primary outcomes of CRC incidence and mortality to be of low certainty, and thus recommendations as weak. The ESGE panel agrees with this judgment.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-assumptions": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Position Statement PDF p. 3",
+      "quote": "The BMJ panel did not find relevant studies on values and preferences for CADe in colonoscopy. Thus, the BMJ panel made the best inferences about what most patients would want, and the ESGE panel followed the same approach.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-grant": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "Position Statement PDF p. 7",
+      "quote": "M. Bretthauer has received European Union Grants no. 101057099 and 101156165.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-tally": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Position Statement PDF p. 6",
+      "quote": "Six panel members (31.6%) voted against recommending CADe for colonoscopy, while 13 (68.4%) voted for recommending CADe for colonoscopy",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-policy-update": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=4",
+      "page": "Publications Policy, p. 126, update of ESGE documents",
+      "quote": "The date scheduled for document revision will be stated in each ESGE document.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-maker": {
+      "url": "https://www.esge.com/use-of-cade-colonoscopy-in-colorectal-cancer-screening-and-surveillance-esge-ps",
+      "page": "ESGE statement page, summary",
+      "quote": "ESGE convened a panel of European experts for this Position Statement.",
+      "depth": "extract",
+      "access": "indexed extract",
+      "date": "2026-12-23"
+    },
+    "process-round24-values-infer": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3, values",
+      "quote": "made the best inferences about what most patients would want, and the ESGE panel followed the same approach.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-no-studies": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3",
+      "quote": "The BMJ panel did not find relevant studies on values and preferences for CADe in colonoscopy.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-eligible": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3",
+      "quote": "Eligible individuals were ESGE members with expertise in colonoscopy",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-values-priority": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Recommendation p. 6",
+      "quote": "places greater value on the potential of avoiding colorectal cancer and death",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-vote": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Voting results p. 6",
+      "quote": "Six panel members (31.6%) voted against recommending CADe for colonoscopy",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-minority": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "Discussion p. 6",
+      "quote": "minority of panel members believed that the absolute net benefits",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-internal": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
+      "page": "Recommendation p. 4",
+      "quote": "All ESGE panel members reviewed the evidence provided by the BMJ panel",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-review-policy": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=4",
+      "page": "Publications policy §3d, p. 126 (PDF p. 4)",
+      "quote": "External review/revision is required for most ESGE documents namely guidelines, quality improvement, and curricular publications.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-funding-grants": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "Conflict of Interest p. 7, first byline member",
+      "quote": "has received European Union Grants no. 101057099 and 101156165.",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
+    },
+    "process-round24-b-funding-recruitment": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "Methods p. 3",
+      "quote": "the ESGE Executive Committee requested ESGE members to express interest in membership",
+      "depth": "extract",
+      "date": "2026-12-24",
+      "access": "opened"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.",
+      "reason": "The position statement specifies screening and polyp surveillance patients and compares colonoscopy with computer-aided detection against colonoscopy without it.",
       "refs": [
         "rec",
-        "scope"
+        "scope",
+        "process-comparator"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.",
+      "reason": "ESGE used the BMJ evidence process; the cited review abstract names the seven databases, February 2024 endpoint and the randomized comparison trials eligible for inclusion.",
       "refs": [
         "search",
         "review",
-        "inputs"
+        "process-selection"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "Tables 1–3 show estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.",
+      "reason": "The panel weighed modeled reductions in cancer incidence and mortality against overdiagnosis, surveillance burden and polyp-removal harms; the majority favored the potential benefits.",
       "refs": [
         "evidence",
-        "inputs"
+        "process-balance",
+        "rec"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.",
+      "reason": "ESGE endorses the BMJ panel’s low certainty in the primary outcomes and labels the advice weak; the outcome table also distinguishes very low certainty estimates.",
       "refs": [
-        "rec",
+        "process-certainty",
         "evidence"
       ]
     },
     "values": {
-      "status": "Documented",
-      "reason": "ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.",
+      "status": "Falls short",
+      "reason": "The panel prioritized possible reductions in cancer and death, but the statement says it inferred what most patients would want, following the BMJ approach rather than obtaining their priorities directly.",
       "refs": [
-        "values"
-      ]
+        "process-round24-values-infer",
+        "process-round24-values-no-studies",
+        "process-round24-values-eligible",
+        "process-round24-values-priority"
+      ],
+      "notTrueBasis": {
+        "kind": "the record says so",
+        "part": "Patient input rather than inferred priorities",
+        "refs": [
+          "process-round24-values-infer",
+          "process-round24-values-no-studies",
+          "process-round24-values-eligible",
+          "process-round24-values-priority"
+        ]
+      }
     },
     "interests": {
-      "status": "Unclear",
-      "reason": "The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.",
+      "status": "Documented",
+      "reason": "All 23 panel members are named authors; the conflict statement lists five members’ interests and says the remaining authors declared no relevant conflicts.",
       "refs": [
+        "names",
         "roster",
-        "disclosures",
-        "rules"
+        "antonelli",
+        "bisschops",
+        "process-grant",
+        "gralnek",
+        "pellise",
+        "disclosures"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.",
+      "reason": "The statement reports 20 members entitled to vote, 19 votes cast and three excluded, but does not name the excluded members or the nonvoter; AskRigor cannot identify the eligible group.",
       "refs": [
-        "discuss",
+        "rules",
         "vote",
-        "rules"
+        "process-tally"
       ]
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.",
+      "reason": "The European Union grants are one panel member’s declared grants, not identified funding of the statement. ESGE recruited the panel; the passages read do not establish the statement’s funder or its role in the advice.",
       "refs": [
-        "search",
-        "roster"
+        "process-round24-b-funding-grants",
+        "process-round24-b-funding-recruitment"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.",
+      "reason": "The published vote was 13 for computer assistance and six against, with the minority’s reasons recorded. The statement describes internal evidence review, not outside review; the policy does not establish actual outside review and the journal page was not obtained.",
       "refs": [
-        "vote",
-        "rec"
+        "process-round24-b-review-vote",
+        "process-round24-b-review-minority",
+        "process-round24-b-review-internal",
+        "process-round24-b-review-policy"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.",
+      "reason": "The paper promises future advice for other indications; it gives no scheduled review date for this recommendation and the general publications policy does not establish its specific update plan.",
       "refs": [
+        "currency",
+        "process-policy-update",
         "prior",
-        "currency"
+        "process-maker"
       ]
     }
   },
@@ -382,6 +709,12 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "Research Council of Norway"
+            ],
+            "moreUnnamed": true
+          },
           "payer": "Research Council of Norway and other funders identified by NordICC",
           "purpose": "Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.",
           "dates": "Trial report 2022; evidence considered December 2024.",
@@ -393,10 +726,48 @@
             "inputs",
             "nordicc",
             "nordicc-study"
+          ],
+          "provenance": "other record",
+          "relatedResearchRole": true,
+          "readerDescription": "The NordICC screening trial supplied starting rates for the model but did not test computer help.",
+          "readerKind": "research roles",
+          "missingDate": "reporting years"
+        }
+      ],
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "nordicc"
+          ],
+          "text": "The ESGE corresponding-author affiliation names the University of Oslo; the NordICC investigator page names Universitetet i Oslo, the same university.",
+          "refs": [
+            "roster",
+            "bretthauer-affiliation",
+            "nordicc"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University of Oslo",
+              "refs": [
+                "bretthauer-affiliation"
+              ]
+            },
+            {
+              "text": "Universitetet i Oslo",
+              "refs": [
+                "nordicc"
+              ]
+            }
           ]
         }
       ],
-      "declarationRead": "no"
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Jabed Ahmed",
@@ -412,7 +783,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Giulio Antonelli",
@@ -430,8 +807,20 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Medtronic",
+              "Olympus",
+              "Cosmo IMD",
+              "Odin Vision"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
-          "purpose": "Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products.",
+          "relatedProductCompanies": [
+            "Medtronic"
+          ],
+          "purpose": "Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Disclosed in 2025 report; payment dates not supplied.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -439,11 +828,39 @@
           "checkedAgainst": "The published form",
           "refs": [
             "antonelli",
-            "rules"
+            "rules",
+            "cade-medtronic-device",
+            "cade-esge-review-ref"
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "countingNote": {
+            "text": "The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.",
+            "refs": [
+              "cade-esge-review-ref",
+              "cade-medtronic-device",
+              "antonelli"
+            ]
+          },
+          "readerDescription": "Consultancy fees from several companies; Medtronic’s GI Genius spots colorectal polyps. The summary does not assign individual fees to particular products.",
+          "namedCompanies": [
+            "Medtronic",
+            "Olympus",
+            "Cosmo IMD",
+            "Odin Vision"
           ]
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared consultancy fees",
+        "refs": [
+          "antonelli"
+        ]
+      }
     },
     {
       "name": "Hanneke Beaumont",
@@ -459,7 +876,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Sabina Beg",
@@ -475,7 +898,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Ariel Benson",
@@ -491,7 +920,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Raf Bisschops",
@@ -509,8 +944,20 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Fujifilm",
+              "Pentax",
+              "Medtronic",
+              "Norgine"
+            ],
+            "moreUnnamed": true
+          },
           "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
-          "purpose": "Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.",
+          "relatedProductCompanies": [
+            "Medtronic"
+          ],
+          "purpose": "Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.",
           "dates": "Reported 2025; payment dates absent.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -518,11 +965,109 @@
           "checkedAgainst": "The published form",
           "refs": [
             "bisschops",
-            "rules"
+            "rules",
+            "cade-medtronic-device",
+            "cade-esge-review-ref"
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "countingNote": {
+            "text": "The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.",
+            "refs": [
+              "cade-esge-review-ref",
+              "cade-medtronic-device",
+              "bisschops"
+            ]
+          },
+          "readerDescription": "Speaking and consultancy fees; grants were also reported, but the recipient of the grants is not specified. Medtronic sells GI Genius. The summary does not assign individual fees to particular products.",
+          "namedCompanies": [
+            "Fujifilm",
+            "Pentax",
+            "Medtronic",
+            "Norgine"
+          ]
+        },
+        {
+          "kind": "ownership",
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
+          "payer": "University spinoff concerning AI in endoscopy",
+          "purpose": "The member reports involvement in setting up a university spinoff concerning AI in endoscopy. The disclosure does not specify an ownership stake, payment or link to the particular computer-assisted detection products or studies used for this advice.",
+          "readerKind": "university company set-up in endoscopy AI (personal stake unknown)",
+          "dates": "Reported in 2025; dates not given.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The published form",
+          "refs": [
+            "bisschops",
+            "spinoff-public-lookup"
+          ],
+          "countingNote": {
+            "text": "The declared health field AI in endoscopy is broader than this recommendation, and the lookup did not identify the spinoff's product. The link counts under the unresolved-overlap clause; personal stake is not established.",
+            "refs": [
+              "bisschops",
+              "spinoff-public-lookup"
+            ]
+          },
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "ownership": {
+            "healthCompany": "yes",
+            "personalStake": "unknown",
+            "relationship": "too vague",
+            "publicRecord": {
+              "text": "The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake.",
+              "refs": [
+                "bisschops",
+                "spinoff-public-lookup"
+              ]
+            }
+          },
+          "declarationQuote": {
+            "text": "involved in the set-up of a spinoff from his university regarding AI in endoscopy.",
+            "refs": [
+              "bisschops"
+            ]
+          }
+        }
+      ],
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "spinoff-public-lookup"
+          ],
+          "text": "The ESGE byline assigns the member to gastroenterology at University Hospital Leuven; the cited research profile describes artificial intelligence research in colonoscopy. This is not proof of the spinoff’s identity or product.",
+          "refs": [
+            "names",
+            "bisschops-affiliation",
+            "spinoff-public-lookup"
+          ],
+          "identityPlaces": [
+            {
+              "text": "University Hospital Leuven",
+              "refs": [
+                "bisschops-affiliation"
+              ]
+            }
           ]
         }
       ],
-      "declarationRead": "no"
+      "declarationStatement": {
+        "text": "declared speaker and consultancy fees, research grants and involvement in a spinoff",
+        "refs": [
+          "bisschops"
+        ]
+      }
     },
     {
       "name": "Elena De Cristofaro",
@@ -538,7 +1083,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Eimear Gibbons",
@@ -554,7 +1105,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Michael Häfner",
@@ -570,7 +1127,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "David Karsenti",
@@ -586,7 +1149,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Arthur Laquière",
@@ -602,7 +1171,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Jean-Philippe Loly",
@@ -618,7 +1193,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Susanne M. O’Reilly",
@@ -634,7 +1215,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Maria Pellisé",
@@ -652,38 +1239,124 @@
       "ties": [
         {
           "kind": "personal",
+          "readerPayers": {
+            "names": [
+              "Olympus",
+              "Mayoli"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Olympus and Mayoli",
-          "purpose": "Speaking fees; the same statement identifies consulting through her hospital as a separate relationship.",
+          "purpose": "Speaking fees; the same statement identifies consulting through the member’s hospital as a separate relationship.",
           "dates": "Reported 2025; dates absent.",
-          "inField": "unknown",
+          "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
           "refs": [
-            "pellise"
-          ]
+            "pellise",
+            "cade-olympus",
+            "cade-mayoly"
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "declarationQuote": {
+            "text": "speaker fees from Olympus and Mayoli",
+            "refs": [
+              "pellise"
+            ]
+          },
+          "companyProductChecks": [
+            {
+              "company": "Olympus",
+              "status": "yes",
+              "text": "Olympus announced ENDO-AID for colon lesion detection in October 2020.",
+              "refs": [
+                "cade-olympus"
+              ]
+            },
+            {
+              "company": "Mayoli",
+              "status": "unknown",
+              "text": "Searched Mayoly’s company site; its description concerns pharmaceuticals, gastroenterology and dermocosmetics. No dated computer polyp-detection system was established.",
+              "refs": [
+                "cade-mayoly"
+              ]
+            }
+          ],
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Searched Mayoly’s company site; its description concerns pharmaceuticals, gastroenterology and dermocosmetics. No dated computer polyp-detection system was established. The declaration does not identify dates or the particular products involved."
         },
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "Olympus",
+              "Fujifilm"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Olympus and Fujifilm",
-          "purpose": "Consulting through her hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.",
+          "purpose": "Consulting through the member’s hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.",
           "dates": "Reported 2025; dates absent.",
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
           "refs": [
-            "pellise"
+            "pellise",
+            "cade-olympus",
+            "cade-fujifilm"
           ],
           "payments": [
             {
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "financialInterest": "unknown",
+          "declarationQuote": {
+            "text": "consulted Olympus through her hospital and received material from Fujifilm.",
+            "refs": [
+              "pellise"
+            ]
+          },
+          "companyProductChecks": [
+            {
+              "company": "Olympus",
+              "status": "yes",
+              "text": "Olympus announced ENDO-AID for colon lesion detection in October 2020.",
+              "refs": [
+                "cade-olympus"
+              ]
+            },
+            {
+              "company": "Fujifilm",
+              "status": "yes",
+              "text": "Fujifilm announced the CAD EYE polyp detection launch in April 2020.",
+              "refs": [
+                "cade-fujifilm"
+              ]
+            }
+          ],
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Fujifilm announced the CAD EYE polyp detection launch in April 2020. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified.",
+          "readerKind": "hospital consulting and supplied material"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared speaker fees, hospital consultancy and materials",
+        "refs": [
+          "pellise"
+        ]
+      }
     },
     {
       "name": "Katja Grubelic Ravic",
@@ -699,7 +1372,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Konstantinos Triantafyllou",
@@ -715,7 +1394,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Georgios Tziatzios",
@@ -731,7 +1416,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Roberto Valente",
@@ -747,7 +1438,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Benjamin M. Walter",
@@ -763,7 +1460,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Malina Wiesand",
@@ -779,7 +1482,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Vicente Lorenzo-Zúñiga",
@@ -795,7 +1504,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Ian Mark Gralnek",
@@ -813,6 +1528,17 @@
       "ties": [
         {
           "kind": "other",
+          "readerPayers": {
+            "names": [
+              "Olympus",
+              "Pentax",
+              "Medtronic",
+              "Motus GI",
+              "ERGO GI",
+              "ERBE"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE",
           "purpose": "Collaboration disclosed without a description of personal payment.",
           "dates": "Reported 2025; dates absent.",
@@ -821,11 +1547,98 @@
           "inThreeYears": "unknown",
           "checkedAgainst": "The published form",
           "refs": [
-            "gralnek"
-          ]
+            "gralnek",
+            "cade-olympus",
+            "cade-pentax",
+            "cade-pentax-purpose",
+            "cade-medtronic-device",
+            "cade-motus",
+            "cade-erbe"
+          ],
+          "provenance": "guideline declaration",
+          "declarationTiming": {
+            "undated": true,
+            "window": "unknown"
+          },
+          "financialInterest": "unknown",
+          "kindUnestablished": {
+            "fact": "personal payment",
+            "readRefs": [
+              "gralnek"
+            ],
+            "settlingRecord": {
+              "text": "A declaration or payment record naming the recipient would settle this.",
+              "refs": []
+            }
+          },
+          "declarationQuote": {
+            "text": "collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.",
+            "refs": [
+              "gralnek"
+            ]
+          },
+          "companyProductChecks": [
+            {
+              "company": "Olympus",
+              "status": "yes",
+              "text": "Olympus announced ENDO-AID for colon lesion detection in October 2020.",
+              "refs": [
+                "cade-olympus"
+              ]
+            },
+            {
+              "company": "Pentax",
+              "status": "yes",
+              "text": "Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection.",
+              "refs": [
+                "cade-pentax",
+                "cade-pentax-purpose"
+              ]
+            },
+            {
+              "company": "Medtronic",
+              "status": "yes",
+              "text": "Medtronic announced GI Genius for detection in April 2021.",
+              "refs": [
+                "cade-medtronic-device"
+              ]
+            },
+            {
+              "company": "Motus GI",
+              "status": "unknown",
+              "text": "Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established.",
+              "refs": [
+                "cade-motus"
+              ]
+            },
+            {
+              "company": "ERGO GI",
+              "status": "unknown",
+              "text": "Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product.",
+              "refs": [
+                "gralnek"
+              ]
+            },
+            {
+              "company": "ERBE",
+              "status": "unknown",
+              "text": "Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established.",
+              "refs": [
+                "cade-erbe"
+              ]
+            }
+          ],
+          "readerDescription": "Olympus announced ENDO-AID for colon lesion detection in October 2020. Pentax’s September 2020 catalog lists Discovery; its product page describes computer-aided detection. Medtronic announced GI Genius for detection in April 2021. Read the indexed 2020 Pure-Vu instructions, for bowel cleansing, not computer polyp detection. A separate system was not established. Searched the exact company name with endoscopy and polyp detection, including ergogi.com; results did not identify a company product page. The declaration names the company but not the product. Checked the indexed ERBE endoscopy brochure, which describes electrosurgery and polyp removal. A computer polyp-detection system was not established. The declaration does not identify dates or the particular products involved. The company’s product is established where noted, but the actual subject of the hospital work, material or collaborations is not identified.",
+          "readerKind": "reported collaboration"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared company collaborations",
+        "refs": [
+          "gralnek"
+        ]
+      }
     }
   ],
   "payers": [],
@@ -872,7 +1685,7 @@
     "Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against CMS Open Payments, the US government register of payments from health companies.",
     "AskRigor could not tell how much members earned from the procedure or who paid for this ESGE advice."
   ],
-  "checked": "2026-12-12",
+  "checked": "2026-12-23",
   "recheckBy": "2027-03-12",
   "minutes": 4,
   "history": [
@@ -883,17 +1696,242 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "AskRigor checked 6 cited sources on this date, as recorded in the source list. This was not a new check of every panel member or every source."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked the maker's identity and the meaning of its recommendation-strength term; this did not repeat the member, payment or study-link checks."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Checked company announcements, catalogues and public product extracts for the three formerly unresolved groups of declared relationships; four companies have documented detection products by 2021, others remain unestablished individually. This did not recover declaration dates or personal-payment details. The products establish the subject connection of the personal-fee group, not the actual subject of the otherwise unspecified hospital work or collaborations."
     }
   ],
   "wording": "The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.",
   "lastSearch": "The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.",
   "population": "Adults who have already decided on primary colorectal cancer screening, colonoscopy following a positive faecal immunochemical test, or polyp surveillance.",
   "strength": "Weak in favour",
-  "certainty": "The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. Tables 1–3 rate each outcome separately.",
+  "certainty": "The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. The evidence gives a separate certainty rating for each outcome.",
   "recommendationRefs": [
     "rec",
     "evidence",
     "scope"
   ],
-  "period": "Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024."
+  "period": "Forms were requested at recruitment in November 2024. The statement omits individual forms, payment dates and the reporting-years question. ESGE’s 2020 Publications Policy names who assesses interests; AskRigor could not find a dated copy of the November 2024 form.",
+  "recordGaps": [
+    {
+      "group": "maker",
+      "text": "The European Society of Gastrointestinal Endoscopy names all 23 members but not the leader, identities of 19 voters, dates of fees, reporting years or funder.",
+      "refs": [
+        "names",
+        "roster",
+        "vote",
+        "antonelli",
+        "bisschops",
+        "disclosures",
+        "policy",
+        "search"
+      ],
+      "leader": true,
+      "funder": true,
+      "checks": [
+        "interests",
+        "funding"
+      ],
+      "short": "who led or voted, who funded the statement, fee dates or reporting years"
+    },
+    {
+      "group": "askrigor",
+      "text": "AskRigor did not obtain individual forms, a dated recruitment form or every role in studies used directly. The only public payment register available to AskRigor for this panel covers US physicians; AskRigor could not identify a US physician to match.",
+      "refs": [
+        "names",
+        "roster",
+        "vote",
+        "antonelli",
+        "bisschops",
+        "disclosures",
+        "policy",
+        "search",
+        "nordicc",
+        "inputs",
+        "us-register-coverage"
+      ],
+      "checks": [
+        "first",
+        "second"
+      ],
+      "short": "dated forms, study roles or payment records (only public register covers US physicians, and none was identified)"
+    },
+    {
+      "group": "askrigor",
+      "text": "The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.",
+      "refs": [
+        "roster",
+        "disclosures",
+        "rules"
+      ],
+      "checks": [
+        "interests"
+      ],
+      "short": "dated forms, reporting years or project leader"
+    },
+    {
+      "group": "maker",
+      "text": "All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.",
+      "refs": [
+        "discuss",
+        "vote",
+        "rules"
+      ],
+      "checks": [
+        "voting"
+      ],
+      "short": "which members lacked voting rights or did not vote"
+    },
+    {
+      "group": "maker",
+      "text": "This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.",
+      "refs": [
+        "prior",
+        "currency"
+      ],
+      "checks": [
+        "currency"
+      ],
+      "short": "when the next review is due or what triggers it"
+    },
+    {
+      "group": "askrigor",
+      "text": "the identities of the three excluded members and the nonvoter remain unconfirmed",
+      "short": "three excluded members’ and nonvoter’s identities",
+      "checks": [
+        "voting"
+      ],
+      "refs": [
+        "rules",
+        "vote",
+        "process-tally"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "the review interval or trigger for this particular recommendation remains unconfirmed",
+      "short": "this advice’s review interval or trigger",
+      "checks": [
+        "currency"
+      ],
+      "refs": [
+        "currency",
+        "process-policy-update",
+        "prior",
+        "process-maker"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "outside review of this position statement remains unconfirmed; journal page not obtained",
+      "refs": [
+        "process-round24-b-review-vote",
+        "process-round24-b-review-minority",
+        "process-round24-b-review-internal",
+        "process-round24-b-review-policy"
+      ],
+      "checks": [
+        "review"
+      ],
+      "short": "the journal’s outside-review record"
+    },
+    {
+      "group": "askrigor",
+      "text": "funding of the statement and any funder role remain unconfirmed",
+      "refs": [
+        "process-round24-b-funding-grants",
+        "process-round24-b-funding-recruitment"
+      ],
+      "checks": [
+        "funding"
+      ],
+      "short": "statement funding and funder role"
+    }
+  ],
+  "votingCount": 19,
+  "earlierChecks": {
+    "checked": [
+      {
+        "text": "ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks.",
+        "refs": [
+          "prior",
+          "prior-detail"
+        ]
+      }
+    ],
+    "notChecked": [
+      {
+        "text": "A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.",
+        "refs": [
+          "disclosures",
+          "prior"
+        ]
+      },
+      {
+        "text": "Earlier issuing-body direction on this exact recommendation was not established.",
+        "refs": [
+          "prior",
+          "prior-detail"
+        ]
+      }
+    ]
+  },
+  "votingRule": {
+    "text": "The European Society of Gastrointestinal Endoscopy allowed only members without financial interests in entities associated with computer-aided detection (CADe) products to vote. Three members lacked voting rights and one did not vote; the report does not identify them.",
+    "refs": [
+      "rules",
+      "vote",
+      "discuss"
+    ],
+    "memberNote": "The unnamed three may include this member.",
+    "tally": {
+      "for": 13,
+      "against": 6,
+      "refs": [
+        "reader-vote-tally"
+      ]
+    }
+  },
+  "readerContext": {
+    "maker": {
+      "text": "a society representing national endoscopy societies",
+      "refs": [
+        "reader-maker"
+      ]
+    },
+    "advice": {
+      "text": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
+      "refs": [
+        "rec",
+        "evidence",
+        "scope"
+      ]
+    },
+    "strengthMeaning": {
+      "text": "The choice depends on what patients and clinicians value about benefits, harms and burden.",
+      "refs": [
+        "reader-strength"
+      ]
+    }
+  },
+  "readerTerms": {
+    "ESGE": "European Society of Gastrointestinal Endoscopy",
+    "BMJ": "medical journal",
+    "CADe": "computer-aided detection",
+    "AI": "artificial intelligence"
+  },
+  "readerNonCompanyPayers": [
+    "Research Council of Norway"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-24"
 }

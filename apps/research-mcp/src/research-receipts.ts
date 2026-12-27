@@ -54,6 +54,8 @@ export const RESEARCH_RECEIPT_KINDS = [
   // not, the answer did not get its reading, so the final check counts it as unread.
   "youtube_video_pending",
   "pubmed_record",
+  // Individually fetched trial registration, never a study-method audit or discovery search.
+  "clinical_trial_record",
   "doi_resolution",
   "literature_search",
   "forum_thread_read",

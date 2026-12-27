@@ -75,3 +75,61 @@ it("ends the cell index when the next cell cannot fit beside the shortest source
   expect(last.index_limit).toBe("The remaining cell index exceeds the space available beside a source segment.");
   expect(state.table).toBe(state.tables.length);
 });
+
+it("fits a study comparison beside a wide source segment or refuses without consuming its handle", async () => {
+  const { createOpenFullTextExecutor } = await import("../apps/research-mcp/src/actions/open-full-text-route.js");
+  const { createOpenFullTextHandleStore } =
+    await import("../apps/research-mcp/src/actions/open-full-text-handle-store.js");
+  const { createHash } = await import("node:crypto");
+  const { countedPageBytes, PAGE_BUDGET } = await import("./helpers/table-facts-fixtures.js");
+  const store = createOpenFullTextHandleStore();
+  const reader = createOpenFullTextExecutor({ store, studyChecksEnabled: true });
+  const text = "3 and 3 " + "字".repeat(9992);
+  const hash = createHash("sha256").update(text).digest("hex");
+  const block_id = "direct_000001_" + hash.slice(0, 12);
+  const cursor = { block_index: 1, character_offset: 0, segments_retrieved: 1, exhausted: true };
+  for (const width of [350, 399]) {
+    const section_path = Array(3).fill("文".repeat(width));
+    const document_handle = store.issue(
+      {
+        source: {
+          provider: "direct_candidate",
+          primary_identifier: "example",
+          canonical_url: "https://example.org/",
+          format: "plain_text",
+          content_sha256: hash,
+          document_completeness: "full_text_with_body",
+          identity_verification: "doi_exact"
+        },
+        blocks: [{ block_id, text, text_sha256: hash, section_path, kind: "paragraph" }],
+        section_paths: [section_path]
+      },
+      cursor,
+      undefined,
+      undefined,
+      true
+    );
+    const requested = reader.continue({
+      document_handle,
+      study_checks: {
+        source_content_sha256: hash,
+        checks: [
+          {
+            kind: "repeated_count",
+            same_basis_verified: true,
+            method_verified: true,
+            refs: [0, 6].map((start) => ({ block_id, start, printed: "3" }))
+          }
+        ]
+      }
+    });
+    if (width === 350) {
+      const page = await requested;
+      expect(page.study_checks!.results[0].outcome).toBe("compatible");
+      expect(countedPageBytes(page, false)).toBeLessThanOrEqual(PAGE_BUDGET);
+    } else {
+      await expect(requested).rejects.toThrow(/space/u);
+    }
+    expect(store.read(document_handle).cursor).toEqual(cursor);
+  }
+});

@@ -1,5 +1,53 @@
 ## The Atlas and cards
 
+<a id="dossier-youtube-use"></a>
+
+**23 December 2026 · Check declared YouTube use before saving a dossier.**
+
+The owner chose to require this step before releasing the dossier changes.
+The AI declares what each conclusion used, however obtained. A signed result
+showing material makes a declaration due even when it led only to a paper.
+Using the independently read paper alone permits “none”. Any declared use
+refuses the dossier, including a conclusion about what remains unknown.
+The evidence rules still apply. Keep the spelling screen and signed comment
+holds alongside this check. No word list decides what a paraphrase means.
+
+<a id="owner-dossier-publication"></a>
+
+**20 December 2026 · When the owner asks to save research to the Atlas, publish the full deidentified dossier with the findings.**
+
+The owner clarified that “save it to the Atlas” includes the supporting
+research. This also applies to an explicit request after a private save. The
+owner has already reviewed the answer. Carry that decision through for the
+exact matching version and verify both the findings and the dossier on the
+public pages. Leave open leads as leads.
+
+The owner can publish only their own dossier through this path. Keep the
+general notice unchanged. A background save or a reviewer login on its own
+never authorizes publication. Retain the checks for personal details, claims
+about named living people, group sizes and conflicts. Report a hold and its
+reason. A private save receipt cannot confirm that a public page exists.
+
+<a id="dossier-privacy-recheck"></a>
+
+**20 December 2026 · A verified false privacy alarm can be checked again.**
+
+The owner requested a fresh save after two public study details were flagged.
+This replaces the instruction to abandon the dossier for the whole research
+run after any privacy refusal. Compare the field with its public source. If
+the public description or the screen has been corrected, a new final check
+may be made for that purpose. No automatic resubmission, privacy override,
+or retention of refused content is allowed. A successful retry goes through
+the same consent, evidence, privacy, duplicate and readback checks. YouTube
+exclusions and any later decision about a public copy remain in force.
+
+A signed Europe PMC query can contain a numeric EXT_ID that a separate paper
+read or a search result confirms as a PMID. Only the privacy screen sees it
+in PMID form. In a read human study, a relationship between characters may
+describe what participants saw. The existing privacy reader must resolve that
+ambiguity in the original study description before storage. Without a reader
+the local screen still refuses it. No word such as “film” grants an exemption.
+
 <a id="preserve-in-depth-research"></a>
 
 **16 Nov 2026 owner update: preserve unusually time-saving, connected, well-sourced in-depth research, even when some individual findings are mainstream. This supersedes the novelty-only Atlas publication test for qualifying research dossiers.**
@@ -92,3 +140,24 @@ Decided: 4 Nov 2026 (owner answer 242a).
 <a id="atlas-guidelines"></a>
 
 **Atlas guideline recommendations. 8 December 2026, decision 477 (1c and 2b).** Show every checked recommendation in the pilot. A mark requires two documented whole-panel No answers about personal health industry payments in any field during the declaration period and running or funding a study weighed by the recommendation, plus ten documented process checks or reasoned exceptions. Show conflicts by recommendation, with a named and numbered five-step scale and a separate grey “Can't tell”. The owner wrote “everyone must decide for themself, and with their own chosen doctor, what tofollow” and “make sure we explain the COIs to people, not just like a check or no check”. Every step carries the medical-advice explanation alongside it. A red or grey step prevents the mark. Documented direct or indirect ties take their step even when other records are incomplete. A publisher-wide score, a mark from general disclosure assurances and a colour-only display were considered and declined. The threshold alternatives and publication remain for the owner after the [pilot previews](../research/trustworthy-guidelines/pilot/README.md).
+
+Publication gate (25 December 2026): The owner approves the shared wording and each recommendation separately, after reviewing the exact rendering and report options. The tracked `apps/research-mcp/src/atlas/guidelines/published.json` starts empty; the COVID page is held. The owner alone may record the shared fingerprint and a slug's entry-byte and page fingerprints, each approval with the date of the owner's yes (`approved`, YYYY-MM-DD) and a short public reference to that yes (`ownerSaid`). The shared object has a `fingerprint` field; each slug has `entry` and `page` fields. The hashes are printed by `tsx scripts/render-guideline-entries.mts --hashes <slug>`. Review the shared text, detail, list row and report options with `--review <slug>`. Neither command writes an approval. A changed or removed entry or page must be approved again; a change to shared wording requires a new shared approval. Remove one slug to hold that page on the next deployment. Every public route and export uses the same approved set; no filter or count includes a held page. Fixed overdue and report-status templates do not expire approval; owner-written public report replies are dated and escaped in the history only. Both switches must still be enabled. The committed individual Markdown files remain review previews, not publication decisions; their index lists only published entries.
+
+<a id="guideline-step-two-results"></a>
+
+**Guideline recommendation scale — what was found and how complete the records are (23 Dec 2026).**
+
+Chosen: related company payments declared on the recommendation's interests statement without dates count as direct links unless contrary timing is established; disclosure of missing dates and a counterfactual without those links keep the presumption visible. A missing date must not earn a milder step. Every recommendation and list row shows what links were found separately from completeness, and incomplete records identify what the maker did not publish, what AskRigor did not check or could not open, and register-coverage gaps. A missing record does not mean no link. An interest in setting up or owning a health company in the recommendation's field counts directly when overlap is known or the records are too vague to rule it out; a known different product or no personal stake is indirect. Earlier recorded positions move off the money/research scale onto a separate, conspicuous line. Society offices and research roles without a recorded position are not reclassified as stances. These choices address the reader's recurring objection to equal numbers for unlike links and different results for equally incomplete searches.
+
+Not chosen:
+- Keep undated declared fees unplaced and only show a possible worse step — leaves a disclosure-date loophole.
+- Show a range of steps — loses the single at-a-glance concern colour.
+- Keep no assigned step for nothing-found incomplete entries — makes equally incomplete cases look dissimilar.
+- Rename only the nothing-found entry — hides completeness gaps on pages with steps.
+- Treat a venture as indirect unless payment or ownership is proved — undervalues the declared act of setting up a company in the related field.
+- Record a venture but never let it count until more is known — leaves the same gap.
+- Keep related guideline work at step 3 — puts a prior position beside financial links with the same meaning and colour.
+- List earlier positions only lower down — can hide a predominantly previously committed panel from a reader’s first view.
+- Retain one colour and qualify the label by link kind — still implies unlike links have the same scale weight.
+
+The six implementation extensions beyond these four choices are isolated for release review; the pilot stays off and no release is authorized by this decision.

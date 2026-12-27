@@ -56,7 +56,7 @@ to=$(utc_timestamp "$2") || usage
 
 # Use only the host's reviewed Compose inputs and local daemon for the privileged call.
 project_dir=/opt/askrigor
-IFS= read -r image_setting < "$project_dir/living-evidence-image.env"
+IFS= read -r image_setting < "$project_dir/living-evidence-image.env" || [ -n "$image_setting" ]
 case "$image_setting" in
   ASKRIGOR_RESEARCH_IMAGE=?*) ;;
   *) echo 'Expected ASKRIGOR_RESEARCH_IMAGE in the reviewed image selector.' >&2; exit 1 ;;

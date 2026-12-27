@@ -56,7 +56,7 @@ async function server(mode: string, options: Partial<RegisterToolsOptions> = {})
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
     handlers.set(name, execute);
-  } } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
+  } } as unknown as McpServer, { relevantInstructions: true, researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
     ...options });
   const call = async (tool: string, input: Record<string, unknown>, who: { subject?: string; chatGpt?: boolean } = {}): Promise<Result> =>
     await handlers.get(tool)!(input, extraOf(who.subject ?? "auth0|person", who.chatGpt === true)) as Result;
@@ -166,7 +166,7 @@ describe("inspect and registration", () => {
     const grant = "Please do the full research.";
     const plain = { ...PLAIN, claims, text: claims.join(" ") };
     const later = { asked: [videos.join(" "), grant], full_research_authorization: grant,
-      health_question: declaration, hrpCoreHeld: hrpCoreDigest((await currentHrpCore())!) };
+      health_question: declaration, hrpCoreHeld: hrpCoreDigest((await currentHrpCore(true))!) };
     const r = await register(dev, later, plain);
     expect(signed(r)).toMatchObject({ claims: expect.any(Array), vids: expect.any(Array), first: "1", fr: "1",
       hq: "0", own_plan: expect.any(String), core: expect.any(String) });

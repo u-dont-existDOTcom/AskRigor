@@ -164,7 +164,7 @@ it("uses the two approved link-parser additions at their exact versions, with lo
   const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
   const pkg = read("../apps/research-mcp/package.json");
   const lock = read("../package-lock.json").packages;
-  const approved = { "markdown-it-footnote": "4.0.0", parse5: "8.0.1" };
+  const approved = { "markdown-it-footnote": "4.0.0", parse5: "8.1.1" };
   expect(pkg.dependencies).toEqual({
     "@askrigor/contracts": "0.1.0", "@askrigor/evidence-repository": "0.1.0",
     "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.0.3", ...approved
@@ -174,6 +174,9 @@ it("uses the two approved link-parser additions at their exact versions, with lo
     expect(pkg.dependencies[name]).toBe(version);
     expect(lock[`node_modules/${name}`].version).toBe(version);
   }
+  const sources = read("../packages/sources/package.json");
+  expect(sources.dependencies.parse5).toBe(approved.parse5);
+  expect(lock["packages/sources"].dependencies.parse5).toBe(approved.parse5);
   expect(lock["apps/research-mcp"].dependencies).toEqual(pkg.dependencies);
   expect(lock["apps/research-mcp"].devDependencies).toEqual(pkg.devDependencies);
   expect(pkg.devDependencies).not.toHaveProperty("@types/markdown-it-footnote");

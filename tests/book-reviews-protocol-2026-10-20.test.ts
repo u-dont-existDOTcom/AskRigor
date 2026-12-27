@@ -311,7 +311,7 @@ describe('owner request: book research with reader reviews (2026-10-20), with qu
     }
   });
 
-  it("serves the changed core sections and the core with the new text, as exact canonical bytes on one page", async () => {
+  it("serves the changed core sections and the historical core by name with the new text, as exact canonical bytes on one page", async () => {
     const bytes = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT));
     const { sections, text } = await loadProtocolSectionSnapshot("universal");
     expect(text).toBe(bytes.toString("utf8"));
@@ -335,7 +335,9 @@ describe('owner request: book research with reader reviews (2026-10-20), with qu
         text: bytes.subarray(estimand[0]!.byte_start, estimand[0]!.byte_end_exclusive).toString("utf8") });
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "universal", section: "core" } });
+      // Read the live legacy core group explicitly.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "universal", section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       for (const line of [LINE, ruleLine(text, Q126.move[0]), Q135.paragraph]) expect(core).toContain(`\n${line}\n`);

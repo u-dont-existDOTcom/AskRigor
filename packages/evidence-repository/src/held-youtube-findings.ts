@@ -42,7 +42,7 @@ export const HELD_YOUTUBE_FINDING_TAGS = [
  * forum_read since owner answer 254a (migration 0029 admits it).
  */
 export const HELD_YOUTUBE_FINDING_BASES = [
-  "full_text_audit", "comment_audit", "bounded_absence", "research_correction", "forum_read",
+  "full_text_audit", "comment_audit", "bounded_absence", "research_correction", "forum_read", "zero_record_search",
 ] as const;
 
 const heldText = (max: number) => z.string().min(1).max(max);

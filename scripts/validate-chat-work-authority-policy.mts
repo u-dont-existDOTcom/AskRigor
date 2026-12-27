@@ -99,6 +99,10 @@ export const PAID_MODEL_INFERENCE_SCOPES = [
   // Owner answer 497b (10 December 2026): in the own-AI planner trial's third way, the paid planner's call that adds to
   // the plan a dev account's own AI made. It is counted against the planning call's caps (298b); no cap is raised.
   "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
+  // Owner answer 563a (24 December 2026): the two small readings of a research dossier, for every contributor's
+  // dossier, also while the planning call is off. They are counted against the planning call's daily cap (298b).
+  "RESEARCH_DOSSIER_PRIVACY_READING",
+  "PUBLIC_DOSSIER_CONFLICT_READING",
 ] as const;
 
 export interface GateRequest {

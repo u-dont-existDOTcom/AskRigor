@@ -182,6 +182,31 @@
         "the API workspace ID"
       ],
       "codexOrWorkMayAuthorPaidProposal": false
+    },
+    {
+      "decisionId": "OWNER_ANSWER_563A",
+      "date": "2026-12-24",
+      "provider": "ANTHROPIC_CLAUDE_API",
+      "scopes": [
+        "RESEARCH_DOSSIER_PRIVACY_READING",
+        "PUBLIC_DOSSIER_CONFLICT_READING"
+      ],
+      "funding": "OWNER_MONTHLY_CLAUDE_API_CREDITS",
+      "ceiling": {
+        "basis": "OWNER_DAILY_CAP_OF_USD_3_SHARED_WITH_THE_MEANING_JUDGE",
+        "maximumModelApiSpendUsdPerMonth": 93,
+        "spendBeyondCreditsPermitted": false,
+        "note": "No cap is raised. Both readings are counted against the research planner's own daily cap (OWNER_ANSWER_298B), also while the planning call is off. The privacy reading runs for every contributor's dossier before it is stored, as the owner chose on 16 November 2026 (owner answer 334a); this decision keeps it on while the planner and the draft review are off."
+      },
+      "question": "563. The dossier's small paid privacy reading: should it run while the paid planner stays off? a: the small reading runs by itself; the paid planner and the paid draft review stay off. Costs: at most about 0.7 cents per reading, plus the same small model comparing a dossier with published findings when it goes public (2 cents set aside per comparison), from your monthly Claude API credits, under the daily cap that already exists.",
+      "ownerWords": [
+        "563 563a 564 564b"
+      ],
+      "notRecorded": [
+        "the key file's path",
+        "the API workspace ID"
+      ],
+      "codexOrWorkMayAuthorPaidProposal": false
     }
   ],
   "completion": {

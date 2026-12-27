@@ -432,7 +432,8 @@ describe("the finding pages", () => {
     expect(body).not.toContain("Atlas number");
 
     const searched = await text(base, `/atlas/findings/${shown.nothingFound}`);
-    expect(searched.body).toContain("What was searched, and found nothing");
+    expect(searched.body).toContain('<h2 id="searches">What was searched</h2>');
+    expect(searched.body).not.toContain("What was searched, and found nothing");
     expect(searched.body).toContain("<strong>PubMed</strong>: <code>zentarine voice tremor</code>");
     expect(searched.body).toContain("<dt>Kind</dt><dd>Searched for, nothing found</dd>");
     expect(searched.body).not.toContain("The numbers");
@@ -1226,6 +1227,33 @@ describe("the pages' PostgreSQL reads", () => {
     direction: null, numbers: null, searches: null, sources: ["10.0000/synthetic-a"], why_not_usual: "Why.",
     what_would_change_it: "What.", verified_bases: [], saved_on: "2026-11-04", askrigor_version: "0.1.0",
   };
+
+  it.each([false, true])("renders a source-free search on its own page and names a zero only when verified (%s)", async (zero) => {
+    const earlier = { ...published, kind: "nothing_found", direction: "descriptive", sources: [],
+      searches: [{ database: "pubmed", query: "synthetic model" }],
+      verified_bases: zero ? ["bounded_absence", "zero_record_search"] : ["bounded_absence"],
+      claim: "The exact PubMed model-name search returned zero records." };
+    const { source } = recorded((sql) => sql.startsWith("SELECT listed.publication_number, listed.state,") ? [
+      { publication_number: "P-1001", state: "unreviewed", atlas_number: null, published_json: earlier,
+        published_at: new Date("2026-11-04T09:00:00Z"), state_changed_at: new Date("2026-11-04T09:00:00Z"), kept: false,
+        shown_by: "automatic_showing" },
+    ] : []);
+    const base = await serve(pages(source));
+    const list = await text(base, "/atlas/findings");
+    expect(list.response.status).toBe(200);
+    expect(list.body).toContain(`<a href="/atlas/findings/P-1001">${earlier.claim}</a>`);
+    const detail = await text(base, "/atlas/findings/P-1001");
+    expect(detail.response.status).toBe(200);
+    expect(detail.body).toContain(earlier.claim);
+    expect(detail.body).toContain("<strong>PubMed</strong>: <code>synthetic model</code>");
+    expect(detail.body).toContain(zero ? '<h2 id="searches">What was searched, and found nothing</h2>'
+      : '<h2 id="searches">What was searched</h2>');
+    if (!zero) expect(detail.body).not.toContain("What was searched, and found nothing");
+    expect(detail.body).toContain("<dt>What the research verified</dt><dd>nothing supporting it was found in the searches shown");
+    expect(detail.body).toContain(NOT_CHECKED_LABEL);
+    const [row] = await source.read((reads) => reads.listPublications({ limit: 1 }));
+    expect(row?.published).toEqual(earlier);
+  });
 
   it("read in one read-only snapshot through the reader, selecting no column that names a card or the owner's reasons", async () => {
     const { source, calls, released } = recorded((sql) => sql.includes("FROM atlas_publications") ? [

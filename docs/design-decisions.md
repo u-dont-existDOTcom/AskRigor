@@ -13,7 +13,7 @@ How to use this:
 - [Atlas topic privacy](design-decisions/topic-privacy.md)
 - [Research and sources](design-decisions/research.md)
 - [The final check](design-decisions/final-check.md)
-- [The Atlas and cards](design-decisions/atlas.md)
+- [The Atlas and cards](design-decisions/atlas.md) (including [guideline step and completeness](design-decisions/atlas.md#guideline-step-two-results))
 - [People's reports and forums](design-decisions/reports.md)
 - [Video and YouTube](design-decisions/video.md)
 - [Privacy and safety](design-decisions/privacy.md)

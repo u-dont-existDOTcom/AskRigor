@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
@@ -16,9 +16,12 @@ import {
   InMemoryAtlasPublicationStore,
   InMemoryResearchDossierPublications,
   InMemoryResearchDossierStore,
+  PostgresResearchContributorAccessStore,
   PUBLIC_DOSSIER_NOTICE_VERSIONS,
   RESEARCH_USE_NOTICE_VERSION,
   deterministicUuid,
+  sha256,
+  stableJson,
 } from "@askrigor/evidence-repository";
 
 import { AtlasChangeSignal } from "../apps/research-mcp/src/atlas/change-signal.js";
@@ -30,7 +33,7 @@ import {
 } from "../apps/research-mcp/src/atlas/dossier-ranking.js";
 import { atlasPageProblems, rowPassesPageGuard } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { atlasRouteOf, createAtlasPagesHandler, type AtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
-import { publicDossiersEnabledFromEnv } from "../apps/research-mcp/src/config.js";
+import { dossierPagesEnabledFromEnv, ownerDossiersEnabledFromEnv, publicDossiersEnabledFromEnv } from "../apps/research-mcp/src/config.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
@@ -44,6 +47,7 @@ import {
 } from "../apps/research-mcp/src/findings/dossier.js";
 import {
   dossierDisagreements,
+  ownerDossierAction,
   publicDossierOf,
   publicSizeProblems,
   readPublicDossier,
@@ -51,6 +55,7 @@ import {
   type PublicDossierFinding,
 } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import * as recording from "../apps/research-mcp/src/research-call-recording.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 
 // AskRigor#477 stage 2 (owner answers 331a, 332a and 333a, 16 Nov 2026): research dossiers on the public Atlas. Every
@@ -202,6 +207,139 @@ function stores() {
 }
 
 describe("a saved dossier's public copy (332a: the researching AI's own judgement decides)", () => {
+  it.each([
+    ["owner", "enabled", 1],
+    ["enabled", "enabled", 0],
+    ["disabled", "enabled", 0],
+    ["owner", "disabled", 0],
+  ] as const)("builds the owner publisher for public mode %s and private dossiers %s exactly %i times",
+    (mode, privateDossiers, expected) => {
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_ENABLED", "true");
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL", "postgresql://127.0.0.1:1/synthetic");
+      vi.stubEnv("ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL", Buffer.alloc(32, 1).toString("base64url"));
+      vi.stubEnv("ASKRIGOR_RESEARCH_DOSSIERS", privateDossiers);
+      vi.stubEnv("ASKRIGOR_PUBLIC_DOSSIERS", mode);
+      // Supply the ordinary publisher separately. Only the owner path can call the store's factory.
+      const factory = vi.spyOn(PostgresResearchContributorAccessStore.prototype, "dossierPublisher");
+      const sweep = vi.spyOn(recording, "startResearchCallRecordSweep").mockImplementation(() =>
+        setInterval(() => {}, 60_000).unref());
+      let server: HttpServer | undefined;
+      try {
+        server = createAskRigorHttpServer({ publicServerEnabled: true, researchDossierPublisher: stores().publications });
+        expect(factory).toHaveBeenCalledTimes(expected);
+      } finally {
+        server?.close();
+        sweep.mockRestore();
+        factory.mockRestore();
+        vi.unstubAllEnvs();
+      }
+    });
+
+  it("prepares an owner's sizes and privacy attestation without publishing a background save", async () => {
+    const { dossiers, publications } = stores();
+    const outcome = await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
+    expect(outcome?.disposition?.status).toBe("saved");
+    expect(outcome?.disposition?.publication).toBeUndefined();
+    const [version] = dossiers.snapshot();
+    const stored = await dossiers.readVersion(ACCOUNT, version!.versionId);
+    expect(stored?.payload).toMatchObject({ names_living_people: false, stamp: { privacy_reading: "pass" } });
+    expect(await publications.listShown({ limit: 5 })).toEqual([]);
+    expect(publicDossiersEnabledFromEnv("owner")).toBe(false);
+    expect(PUBLIC_DOSSIER_NOTICE_VERSIONS).toEqual([]);
+  });
+
+  it.each([
+    ["no privacy pass", "privacy_reading_required"],
+    ["names living people", "living_person_check_required"],
+    ["undeclared living people", "living_person_check_required"],
+  ])("reports the exact missing owner check for %s before publishing", async (condition, missing) => {
+    const { dossiers, publications } = stores();
+    const value = dossier(d => {
+      if (condition === "names living people") d.names_living_people = true;
+      if (condition === "undeclared living people") delete d.names_living_people;
+    });
+    await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true, value,
+      privacyReading: condition === "no privacy pass" ? undefined : PRIVACY_PASS }));
+    const [{ versionId, dossierNumber: number, versionNumber: version }] = dossiers.snapshot();
+    const stored = (await dossiers.readVersion(ACCOUNT, versionId))!;
+    const digest = stored.payloadSha256!;
+    let writes = 0;
+    const store = {
+      inspectOwn: async () => ({ versionId, digest, payload: stored.payload! }),
+      publishOwn: async () => { writes++; throw new Error("unexpected publication"); },
+      conflictCandidates: publications.conflictCandidates.bind(publications),
+    };
+    const expected = { status: "incomplete", missing: [missing] };
+    expect(await ownerDossierAction(store, ACCOUNT, "inspect_own_dossier", { number, version })).toEqual(expected);
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier",
+      { number, version, sha256: digest, decision: "publish_reviewed" })).toEqual(expected);
+    expect(writes).toBe(0);
+  });
+
+  it("withholds an owner preview refused by the page guard even with a matching digest", async () => {
+    const { dossiers, publications } = stores();
+    await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
+    const { versionId, dossierNumber: number, versionNumber: version } = dossiers.snapshot()[0]!;
+    const payload = (await dossiers.readVersion(ACCOUNT, versionId))!.payload!;
+    payload.question = "What does the private card ARF-1234 report?";
+    const preview = readPublicDossier(publicDossierOf(payload));
+    expect(preview?.question).toBe(payload.question);
+    expect(rowPassesPageGuard(preview)).toBe(false);
+    const digest = sha256(stableJson(payload));
+    const store = {
+      inspectOwn: async () => ({ versionId, payload, digest }),
+      publishOwn: async () => { throw new Error("unexpected publication"); },
+      conflictCandidates: publications.conflictCandidates.bind(publications),
+    };
+    expect(await ownerDossierAction(store, ACCOUNT, "inspect_own_dossier", { number, version })).toBeUndefined();
+  });
+
+  it("publishes only an explicitly selected current version and reuses the public checks", async () => {
+    expect(ownerDossiersEnabledFromEnv("owner")).toBe(true);
+    expect(ownerDossiersEnabledFromEnv("enabled")).toBe(false);
+    expect(dossierPagesEnabledFromEnv("owner")).toBe(true);
+    expect(dossierPagesEnabledFromEnv("enabled")).toBe(true);
+    expect(dossierPagesEnabledFromEnv("disabled")).toBe(false);
+    const { dossiers, publications } = stores();
+    await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
+    const [version] = dossiers.snapshot();
+    const { versionId, dossierNumber: number, versionNumber } = version!;
+    const stored = (await dossiers.readVersion(ACCOUNT, versionId))!;
+    const digest = stored.payloadSha256!;
+    let writes = 0;
+    const store = {
+      inspectOwn: async (key: string, num: string, v: number) =>
+        key === ACCOUNT && num === number && v === versionNumber ? { versionId, digest, payload: stored.payload! } : null,
+      publishOwn: async (input: Parameters<typeof publications.publish>[0], sha: string) => {
+        writes++;
+        expect(sha).toBe(digest);
+        return publications.publish(input);
+      },
+      conflictCandidates: publications.conflictCandidates.bind(publications),
+    };
+    const choose = { number, version: versionNumber };
+    const shown = await ownerDossierAction(store, ACCOUNT, "inspect_own_dossier", choose);
+    expect(shown).toMatchObject({ status: "inspected", sha256: digest, preview: { question: stored.payload!.question } });
+    expect(JSON.stringify(shown)).not.toContain(versionId);
+    expect(JSON.stringify(shown)).not.toContain("askrigor_build");
+    // The digest identifies the preview. Only a separate review decision authorizes its publication.
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", { ...choose, sha256: digest })).toBeUndefined();
+    expect(writes).toBe(0);
+    expect(publications.snapshot()).toEqual([]);
+    const commit = { ...choose, sha256: digest, decision: "publish_reviewed" as const };
+    for (const item of [choose, { ...commit, version: 2 }, { ...commit, sha256: "a".repeat(64) }]) {
+      expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", item)).toBeUndefined();
+    }
+    expect(await ownerDossierAction(store, OTHER, "publish_own_dossier", commit)).toBeUndefined();
+    expect(writes).toBe(0);
+    const visible = await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", commit);
+    expect(visible).toMatchObject({ status: "shown", page: expect.stringContaining("/atlas/dossiers/D-") });
+    expect(writes).toBe(1);
+    stored.payload!.question = "Changed after inspection";
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", commit)).toBeUndefined();
+    expect(writes).toBe(1);
+  });
+
   it("is off by default: the setting, the empty list of covering notices and the live notice stay as they were", () => {
     expect(publicDossiersEnabledFromEnv(undefined)).toBe(false);
     expect(publicDossiersEnabledFromEnv("on")).toBe(false);

@@ -405,6 +405,15 @@ export function publicDossiersEnabledFromEnv(
   return value?.trim() === "enabled";
 }
 
+/** Owner mode enables pages and a separate deliberate action, never publication by the final check. */
+export function ownerDossiersEnabledFromEnv(value = process.env.ASKRIGOR_PUBLIC_DOSSIERS): boolean {
+  return value?.trim() === "owner";
+}
+
+export function dossierPagesEnabledFromEnv(value = process.env.ASKRIGOR_PUBLIC_DOSSIERS): boolean {
+  return ownerDossiersEnabledFromEnv(value) || publicDossiersEnabledFromEnv(value);
+}
+
 /**
  * AskRigor#477 stage 1, off by default (the owner's decision): ASKRIGOR_DOSSIER_PRIVACY_READING set to "on" has every
  * research dossier read for personal details by the research planner's Claude API path before it is stored
