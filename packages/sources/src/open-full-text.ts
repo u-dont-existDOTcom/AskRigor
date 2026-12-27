@@ -346,10 +346,13 @@ async function racePmcFullText(pmcid: string, doi: string | undefined, pmid: str
   const europe = new AbortController();
   const ncbi = new AbortController();
   const e = probePmc("europe_pmc", pmcid, doi, pmid, europe.signal, runtime);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const delay = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, 5000); });
+  let cancelDelay = () => {};
+  const delay = new Promise<undefined>((resolve) => {
+    const timer = setTimeout(resolve, 5000);
+    cancelDelay = () => clearTimeout(timer);
+  });
   const early = await Promise.race([e, delay]);
-  clearTimeout(timer);
+  cancelDelay();
   if (early?.auditable !== undefined) return [early];
   const n = probePmc("ncbi_pmc", pmcid, doi, pmid, ncbi.signal, runtime);
   if (early !== undefined) return [early, await n];
