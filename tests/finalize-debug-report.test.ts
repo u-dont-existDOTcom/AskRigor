@@ -70,6 +70,9 @@ describe("the final check's private debug report", () => {
     for (const token of ["pooled_rate", "partition_rate", "repeated_fraction", "rounding_boundary"]) {
       expect(allowed(token), token).toBe(false);
     }
+    // HTTP account kinds are not final-check diagnostic codes.
+    expect(allowed("free")).toBe(false);
+    expect(allowed("paid")).toBe(false);
     expect(allowed("youtube_video_audit_identifier_membership_boundary")).toBe(true);
     for (const code of ["continue_research", "ledger_consistent_for_synthesis", "ATLAS_LINK_CYCLE"]) {
       expect(allowed(code), code).toBe(true);

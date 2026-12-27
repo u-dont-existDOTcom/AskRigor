@@ -18,7 +18,20 @@ export const PROTOCOL_ACTION_TEXT_MAX_BYTES = 48_000;
 // audit's comments, the call record, an all-journals search page) shows what fits within this many bytes of text and
 // structured content, and says exactly how much it shows of how much (the review of 12 Nov 2026).
 export const MCP_RESULT_MAX_BYTES = 40_000;
-export const PUBLIC_MCP_CONCURRENCY_LIMIT = 16;
+/**
+ * Account limits (owner answer 586 1c 2a, 26 Dec 2026). These protect processor time per account;
+ * the global bearer and public slots still bound concurrent work, not aggregate requests per minute.
+ * All MCP surfaces share each verified account's counts. Unaccepted sign-ins stay in the address pool.
+ */
+export const MCP_REQUEST_LIMITS = {
+  anonymous: { capacity: 60, refillTokensPerMinute: 60, concurrency: 16, dailyCapacity: null },
+  free: { capacity: 120, refillTokensPerMinute: 60, concurrency: 12, dailyCapacity: 5_000 },
+  paid: { capacity: 480, refillTokensPerMinute: 240, concurrency: 24, dailyCapacity: 20_000 },
+  dev: { capacity: 600, refillTokensPerMinute: 600, concurrency: 24, dailyCapacity: null },
+} as const;
+export const PUBLIC_MCP_CONCURRENCY_LIMIT = MCP_REQUEST_LIMITS.anonymous.concurrency;
+/** Requests that carry a bearer token have their own slots, so requests without one can't crowd them out. */
+export const BEARER_MCP_CONCURRENCY_LIMIT = 32;
 export const PUBLIC_MCP_BROWSER_ORIGINS = [
   "https://gemini.google.com"
 ] as const;
@@ -67,10 +80,11 @@ export interface ResearchContributionReviewConfig {
   ssl: false | { rejectUnauthorized: false };
 }
 
+export const MCP_LIMIT_MAX_KEYS = 10_000;
 export const PUBLIC_RATE_LIMIT = {
-  capacity: 60,
-  refillTokensPerMinute: 60,
-  maxKeys: 10_000,
+  capacity: MCP_REQUEST_LIMITS.anonymous.capacity,
+  refillTokensPerMinute: MCP_REQUEST_LIMITS.anonymous.refillTokensPerMinute,
+  maxKeys: MCP_LIMIT_MAX_KEYS,
   idleTtlMs: 5 * 60_000
 } as const;
 
@@ -671,7 +685,7 @@ export function parseTrustedClientIpHeader(
 // first pass back, and since owner answers 193a and 195a only six checks can hold an answer back, none about discovery.
 // At most 2,048 bytes, ASCII: Claude clients cut server instructions near 2,048 characters.
 export const SERVER_INSTRUCTIONS =
-  "Before research, call manage_research_access action inspect, register the plain answer, screen briefly, then call action plan_research before deep reading; follow results. If one says to ask the person and wait, send only its message (after any urgent action) and end your turn; when they answer, do what it says. End other research turns with the answer, never a progress report. If not active, show the exact notice, never infer consent: let the user explicitly accept free contributor mode or use paid access; never claim checkout exists. Proposals: never raw chat, identity, private health narratives, uploads, raw provider bodies or YouTube/community data; only eligible deidentified formal research. After free research, submit its frontier with submit_research_contribution. Paid-private mode submits nothing unasked. Before answering, call finalize_research with every research_receipt, your draft and a findings_card of its best findings; on not_ready do its next steps. If it offers a save, call save_research_findings only after the user's yes. If firsthand community evidence could plausibly matter, search the dominant community and an independent one: forums by web search, YouTube by scout_gemini_youtube_candidates (else survey_youtube_community) and audit_youtube_video_community. An excellent RCT does not remove this requirement. Read unfiltered YouTube comments and replies, paging while continuation_recommended; search_youtube_comments is query-bounded discovery only. Per decision-important full-text chain, call acquire_open_full_text once with exactly one doi and an optional pmcid; bind coverage_receipt.document_handle and coverage_receipt.source_content_sha256; call continue_open_full_text only while exhausted is false; then the method-audit validator with the same bound document_handle. Its returned coverage_receipt.document_handle and coverage_receipt.source_content_sha256 must match the acquisition byte-for-byte; any mismatch blocks synthesis. If expired, discard that chain and reacquire; never combine chains.";
+  "Urgent action first. Before research, call manage_research_access action inspect, register the plain answer, read the supplied source or clarify ambiguity if needed, then screen and call action plan_research; follow results. If told to ask the person and wait, send only its message (after any urgent action) and end your turn. End research turns with answers, never a progress report. If inactive, show the exact notice, never infer consent: let them explicitly accept free contributor mode or use paid access; never claim checkout exists. Proposals: never raw chat, identity, private health narratives, uploads, raw provider bodies or YouTube/community data; only eligible deidentified formal research. After free research, submit its frontier via submit_research_contribution. Paid-private mode submits nothing unasked. Before answering, call finalize_research with every research_receipt, your draft and a findings_card of its best findings; on not_ready do its next steps. If it offers a save, call save_research_findings only after the user's yes. If firsthand community evidence could plausibly matter, search the dominant community and an independent one: forums by web search, YouTube by scout_gemini_youtube_candidates (else survey_youtube_community) and audit_youtube_video_community. An excellent RCT does not remove this requirement. Read unfiltered YouTube comments and replies, paging while continuation_recommended; search_youtube_comments is query-bounded discovery only. Per decision-important full-text chain, call acquire_open_full_text once with exactly one doi and an optional pmcid; bind coverage_receipt.document_handle and coverage_receipt.source_content_sha256; call continue_open_full_text only while exhausted is false; then the method-audit validator with the same bound document_handle. Its returned coverage_receipt.document_handle and coverage_receipt.source_content_sha256 must match the acquisition byte-for-byte; any mismatch blocks synthesis. If expired, discard that chain and reacquire; never combine chains.";
 
 export const HEALTH_PAYLOAD = {
   status: "ok",

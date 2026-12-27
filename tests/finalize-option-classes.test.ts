@@ -1,3 +1,4 @@
+import { decodedFinalization } from "./helpers/decoded-finalization.js";
 import { expectPassingLimits, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 // Owner answer 195: these checks advise the model; only the five named integrity checks block.
 import type { Server } from "node:http";
@@ -426,11 +427,11 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
     for (const declared of ["supplements", "botanicals", "inositol", "stimulation", QUERY]) {
       expect(JSON.stringify(receipt)).not.toContain(declared);
       expect(JSON.stringify(result.carried ?? {})).not.toContain(declared);
-      expect(result.carry_forward ?? "").not.toContain(declared);
+      expect(JSON.stringify(decodedFinalization(result, SECRET).carried)).not.toContain(declared);
     }
     // Outside the caller's checked answer, only a class not researched or out of reach comes back, in its caveat
     // and limit for this call. The query and declarations still stay out of the receipt and carried state.
-    const output = JSON.stringify({ ...result, checked_answer: undefined, caveats: [], limits: [] });
+    const output = JSON.stringify(decodedFinalization({ ...result, checked_answer: undefined, caveats: [], limits: [] }, SECRET));
     for (const declared of ["supplements", "inositol", "stimulation"]) expect(output).not.toContain(declared);
   });
 

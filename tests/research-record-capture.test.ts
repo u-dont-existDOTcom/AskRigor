@@ -14,6 +14,8 @@ import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGro
 import { RESEARCH_NOTE_GUIDANCE, researchRecordNote, withoutResearchRecordInputs } from
   "../apps/research-mcp/src/research-record-note.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { CASE_REVIEW_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { researchRecordAttachment } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import { reconstructResearchStep, renderResearchRecordStep } from
@@ -38,6 +40,36 @@ const registration = (question: string) => ({ ...base, tool: "manage_research_ac
   result: { structuredContent: { ok: true, research_receipt: receipt("plain_answer", question) } } });
 
 describe("durable research record capture", () => {
+  it("excludes every tool requiring review sign-in on every route, even failed and disconnected", async () => {
+    // Derive the required list from the advertised security schemes, not from the recording code's list.
+    const tools = RESEARCH_OPERATIONS.filter(op => ((op.mcpConfig as { _meta?: { securitySchemes?: {scopes?: string[]}[] } })
+      ._meta?.securitySchemes ?? []).some(scheme => scheme.scopes?.includes(CASE_REVIEW_SCOPE))).map(op => op.name);
+    expect(tools).toContain("review_research_contribution");
+    expect(tools).toContain("review_evidence_gap_submissions");
+    const preference = vi.fn(async () => { throw new Error("Preference unavailable"); });
+    const append = vi.fn();
+    const noteFailure = vi.fn();
+    const record = new ResearchRecordCapture({ preference, append, noteFailure });
+    const args = { action: "unknown-private-action", gap_slug: "invented-private-gap", later_inputs: { research_note: "invented-private-note" } };
+    const result = { content: [{type:"text",text:"invented-private-error"}], structuredContent: {secret:"invented-private-result"} };
+    for (const tool of tools) {
+      expect(JSON.parse(fullCallLogPayload(args, result, [], { tool }))).toEqual({arguments:{},result:null});
+      for (const route of ["/mcp", "/mcp/lean", "/mcp/claude", "/mcp/gemini"]) {
+        for (const outcome of ["answered", "refused", "failed"]) {
+          const call = {...base, tool, route, outcome, arguments:args, result };
+          for (const replyState of [undefined, "disconnected", "completed_after_disconnect"] as const) {
+            expect(await record.finished(call, {}, [], { callId: "71a85853-8fed-4882-97d2-94502a2a43cf", replyState })).toBeUndefined();
+          }
+        }
+      }
+    }
+    expect(JSON.parse(fullCallLogPayload({action:"list_comments"}, result, [], { tool: "review_evidence_gap_submissions" })))
+      .toEqual({arguments:{},result:null});
+    expect(preference).not.toHaveBeenCalled();
+    expect(append).not.toHaveBeenCalled();
+    expect(noteFailure).not.toHaveBeenCalled();
+  });
+
   it("keeps every result field and scrubs credentials and the raw conversation hint from all columns", async () => {
     const entries: ResearchRecordEntry[] = [];
     const store = { preference: async () => true, append: async (row: ResearchRecordEntry) => { entries.push(row); return true; },

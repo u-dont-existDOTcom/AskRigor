@@ -13,6 +13,7 @@ import {
 } from "../apps/research-mcp/src/config.js";
 import {
   createConcurrencyLimiter,
+  createKeyedConcurrencyLimiter,
   createTokenBucketLimiter,
   resolveClientIp
 } from "../apps/research-mcp/src/rate-limit.js";
@@ -20,6 +21,27 @@ import {
   createAskRigorHttpServer,
   createAskRigorServer
 } from "../apps/research-mcp/src/server.js";
+
+describe("keyed concurrency limiter", () => {
+  it("drops idle keys and ignores duplicate releases even after a key returns", () => {
+    const limiter = createKeyedConcurrencyLimiter(2);
+    const a1 = limiter.tryAcquire("a")!;
+    const a2 = limiter.tryAcquire("a")!;
+    const b = limiter.tryAcquire("b")!;
+    expect(limiter.tryAcquire("a")).toBeUndefined();
+    expect(limiter.size).toBe(2);
+    a1();
+    a1();
+    a2();
+    expect(limiter.size).toBe(1);
+    const next = limiter.tryAcquire("a")!;
+    a2();
+    expect(limiter.size).toBe(2);
+    next();
+    b();
+    expect(limiter.size).toBe(0);
+  });
+});
 
 describe("bounded token-bucket limiter", () => {
   it("exhausts at the configured burst and refills deterministically", () => {
@@ -66,7 +88,7 @@ describe("bounded token-bucket limiter", () => {
     for (let index = 0; index < 60; index += 1) {
       expect(limiter.consume("client-a")).toBe(true);
     }
-    expect(limiter.consume("client-a")).toBe(false);
+    expect(limiter.consumeWithRetry!("client-a")).toBe(1);
     expect(PUBLIC_RATE_LIMIT.maxKeys).toBe(10_000);
 
     now = 1_000;
@@ -262,9 +284,9 @@ describe("public MCP server gate", () => {
 
       expect(first.status).toBe(406);
       expect(second.status).toBe(429);
-      expect(await second.text()).toBe(
-        '{"jsonrpc":"2.0","error":{"code":-32000,"message":"rate_limit_exceeded"},"id":null}'
-      );
+      expect(second.headers.get("retry-after")).toBe("60");
+      expect(await second.json()).toEqual({ jsonrpc: "2.0", error: { code: -32000, message: "rate_limit_exceeded",
+        data: { message: "Too many requests from this address. Wait 60 seconds, then repeat this step. Nothing is lost.", retryAfterSeconds: 60 } }, id: null });
     });
   });
 
@@ -361,9 +383,9 @@ describe("public MCP server gate", () => {
       expect((await fetch(new URL("/healthz", baseUrl))).status).toBe(200);
       const saturated = await fetch(new URL("/mcp", baseUrl));
       expect(saturated.status).toBe(503);
-      expect(await saturated.text()).toBe(
-        '{"jsonrpc":"2.0","error":{"code":-32000,"message":"concurrency_limit_exceeded"},"id":null}'
-      );
+      expect(saturated.headers.get("retry-after")).toBe("2");
+      expect(await saturated.json()).toEqual({ jsonrpc: "2.0", error: { code: -32000, message: "concurrency_limit_exceeded",
+        data: { message: "Too many requests are running at once. Wait 2 seconds, then repeat this step. Nothing is lost.", retryAfterSeconds: 2 } }, id: null });
       expect(serverCreations).toBe(1);
 
       releaseConnect();

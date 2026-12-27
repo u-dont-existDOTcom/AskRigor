@@ -1528,8 +1528,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       }
       const storedQuestion = state.questions.find((question) =>
         question.topicId === topicId && question.normalizedQuestion === payload.question);
+      // A new UUID must not fingerprint the question's wording or collide with its erased row on a later accept.
+      // The allocated finding number is stable on retry; the lookup above still shares any live exact question.
       const questionId = storedQuestion?.questionId ??
-        deterministicUuid(`askrigor:atlas-question:${topicId}:${payload.question}`);
+        deterministicUuid(`askrigor:atlas-question:${intent.publicNumber}`);
       if (storedQuestion === undefined) plan.question = { questionId, topicId, normalizedQuestion: payload.question };
       const claimId = deterministicUuid(`askrigor:atlas-claim:${intent.publicNumber}`);
       const findingId = deterministicUuid(`askrigor:atlas-finding:${intent.publicNumber}`);

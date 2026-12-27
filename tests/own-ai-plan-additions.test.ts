@@ -1055,7 +1055,7 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
     const third = await call({ action: "inspect" });
     expect(String(own.structuredContent?.next_step)).not.toContain("Anthropic");
-    for (const notice of [words(third), String(third.structuredContent?.next_step)]) {
+    for (const notice of [words(third), String(third.structuredContent?.next_step), String(third.structuredContent?.plain_answer_request)]) {
       expect(notice).toContain("Anthropic");
       expect(notice.indexOf("Anthropic")).toBeLessThan(notice.indexOf("later_inputs.asked"));
       for (const part of ["quick answer", "checked plan", "this conversation", "this question"]) expect(notice).toContain(part);

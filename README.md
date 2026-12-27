@@ -54,8 +54,8 @@ AskRigor uses this order when sources disagree:
    `apps/research-mcp/`;
 6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
-The current canonical files identify HRP `20.6.58` (2026-12-24), SHA-256
-`07cf305b2e9027556f090dadedb4e1316220048ee1e838dba2d00b370b13c44b`,
+The current canonical files identify HRP `20.6.59` (2026-12-25), SHA-256
+`3398cba39ef7b7e13766bbc195a8e1337a3d0e16f6d77bf41a9f6a0118cd53a5`,
 and Universal Instructions `20.5.50` (2026-12-17), SHA-256
 `c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5`.
 Those values are descriptive receipts derived from the exact XML bytes, not
@@ -160,19 +160,37 @@ route is fail-closed: unless `ASKRIGOR_PUBLIC_SERVER_ENABLED` is exactly
 `true`, it returns `503 public_server_disabled` before reading a request body,
 running the limiter, or creating an MCP tool server.
 
-The MCP route has an in-memory token bucket allowing a burst of 60 HTTP
-requests per client IP and refilling at 60 requests per minute. It stores at
-most 10,000 client keys, lazily evicts keys idle for five minutes, and creates
-no cleanup timer. This is per-process abuse protection, not authentication or a
-distributed quota. `/healthz` is not throttled.
+All MCP routes share a signed-in account's HTTP request counts, regardless
+of app or address. The single policy table in
+[`MCP_REQUEST_LIMITS`](apps/research-mcp/src/config.ts) sets the burst, refill,
+simultaneous requests and (for free and paid accounts) continuous daily refill.
+The server's development list takes precedence; otherwise active paid-private
+mode with a current stored entitlement receives the paid policy, and other
+verified accounts receive the free policy. Classification reads in the background:
+the cold default is free, the last successful answer is kept on read failure,
+and a later request refreshes after about a minute. At most two such reads
+are outstanding. When the kind changes, outstanding request debt is retained;
+existing permits finish, but new admissions use the new limit.
 
-At most 16 MCP HTTP requests run concurrently in one server process. Additional
-MCP requests receive `503 concurrency_limit_exceeded` before body parsing or
-tool creation, and the permit is released after completion, error, or abort.
-`/healthz` remains outside this concurrency cap.
+Requests with no accepted sign-in count against the client IP at the unchanged
+address rate. At most 32 requests carrying an Authorization header and 16
+without an accepted sign-in run concurrently. A bearer slot is taken before
+the token is checked; refused tokens still spend an address token before
+seeking a public slot. Refused signed-in account admissions spend neither
+bucket. Rate refusals return 429 `rate_limit_exceeded`, concurrency refusals
+503 `concurrency_limit_exceeded`; both give Retry-After seconds and a repeat
+instruction in JSON-RPC error data. Concurrent callers can change availability;
+a two-second concurrency retry does not reserve a slot.
+
+Counts and classification are per-process only, each bounded at 10,000 keys;
+address counts expire after five minutes idle, account counts retain daily
+debt until refilled, and the hard LRU cap can evict a count. Restarting resets
+both buckets and the classification cache. No midnight reset, persistent or
+distributed quota, authentication change, or global requests-per-minute cap.
+`/healthz` is not throttled.
 
 Forwarding headers are ignored by default; the normalized socket peer address
-is the rate-limit key. Set
+is the key of the per-IP limit. Set
 `ASKRIGOR_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip` only when a trusted
 Cloudflare proxy overwrites that header before traffic reaches this process.
 The server accepts exactly one syntactically valid IPv4 or IPv6 value. Blank,
@@ -254,11 +272,14 @@ state, including partial, blocked, and open-gap counts. The caller then uses
 writes the request, assesses freshness, or turns repository metadata into
 evidence or a health conclusion.
 
-## ChatGPT Developer Mode connection
+## ChatGPT custom MCP server connection
 
-The production MCP endpoint is `https://mcp.askrigor.com/mcp`. In ChatGPT,
-enable developer mode for unverified connectors, create a connector using that
-endpoint, and retain the generated technical connection ID.
+On the web, go to [Plugins](https://chatgpt.com/plugins), select **Add**,
+then **Add custom MCP server**. Use the production endpoint
+`https://mcp.askrigor.com/mcp`. We've added AskRigor on free ChatGPT
+(26 December 2026); OpenAI's help page describes business plans, not a guarantee
+for every account. See the [Add guide](https://askrigor.com/add) for setup.
+For local testing, retain the generated technical connection ID.
 
 Local or workspace testing may map that exact `asdk_app_...` connection ID in a
 root `.app.json`. The mapping file is deliberately git-ignored because

@@ -17,10 +17,13 @@ import {
   announcingPlacementStore,
   announcingReportReviewStore,
   announcingGlanceStore,
+  announcingClaimSourceStore,
   announcingPublicationStore,
   announcingReviewStore,
   announcingDossierReview,
 } from "../atlas/change-signal.js";
+import { configuredAtlasLookupSource } from "../atlas/lookup-tool.js";
+import { loadAtlasFinding } from "../atlas/page-data.js";
 import { AtlasCardPublisher } from "../atlas/publication.js";
 import {
   askrigorBuildCommitFromEnv,
@@ -202,6 +205,10 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
     const { appId, installationId, privateKeyBase64 } = githubAppCredentialsFromEnv();
     const repository = findingsRepositoryFromEnv(env);
     const now = () => new Date();
+    const claimSourcePages = configuredAtlasLookupSource(env);
+    const personStore = new PostgresAtlasPersonClaimStore({
+      connectionString: review.connectionString, schema:review.schema, ssl:review.ssl as never,
+    });
     // Every decision, intent and publication write the owner's actions make drops the Atlas pages' cache in this
     // process (decision 171, section 4C).
     return new AtlasReview({
@@ -242,11 +249,9 @@ export function createAtlasReviewFromEnv(env: NodeJS.ProcessEnv = process.env): 
       })),
       // Atlas Release B (Fable's recheck): the owner's notices on claims about named people, listed and acknowledged
       // under his login, through the same role's notice functions.
-      personNotices: new PostgresAtlasPersonClaimStore({
-        connectionString: review.connectionString,
-        schema: review.schema,
-        ssl: review.ssl as never,
-      }),
+      personNotices: personStore,
+      ...(claimSourcePages === undefined ? {} : { claimSources: { store:announcingClaimSourceStore(personStore),
+        load:(publicationNumber:string)=>loadAtlasFinding(claimSourcePages,publicationNumber,{inspectClaimSources:true}) } }),
       reader: new PostgresAtlasReader({
         connectionString: reader.connectionString,
         schema: reader.schema,
