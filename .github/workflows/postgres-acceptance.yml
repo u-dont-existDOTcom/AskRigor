@@ -76,6 +76,8 @@ jobs:
             'infra/living-evidence-production/export-research-record.sh'
             'infra/living-evidence-production/restore-research-record.sh'
             'scripts/run-postgres-test-files.sh'
+            'scripts/*notice-v7-rollback-acceptance*'
+            'infra/living-evidence-production/research-use-notice-v7-*.sql'
             'tests/*.postgres.test.ts' 'vitest.config.ts' 'tests/setup-no-outbound.ts'
             'tests/helpers/no-outbound-network.cjs'
             'scripts/run-research-contributor-access-postgres-acceptance.sh'
@@ -140,6 +142,12 @@ jobs:
         run: |
           node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
           npm run contributor-access:postgres-acceptance
+
+      - name: Run the edition 7 rollback PostgreSQL acceptance
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          npm_config_update_notifier: "false"
+        run: npm run contributor-access:notice-v7-rollback-acceptance
 
       - name: Run the dossier publications PostgreSQL acceptance
         env:
