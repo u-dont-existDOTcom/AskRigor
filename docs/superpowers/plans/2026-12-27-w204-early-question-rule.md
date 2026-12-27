@@ -2,6 +2,8 @@
 
 **PLAN ONLY; awaiting the coordinator's review and the owner's decision.** Base: #874 at `2efb23a391a71b92f377e95873b27e571710abda`. The menu rule from #830 is already on that head. W200 (#879) is separate and untouched. If the owner declines the menu rule, close this draft; if he approves it, build only after the coordinator approves these words. No protocol edits, model runs, release, account setting or production action in this draft.
 
+**Implementation review, 27 December:** the coordinator approved A–D in #882 with six corrections; implementation is still an unapproved draft for the owner's decision and the coordinator's real-AI trial. The exact F/T sentences in the implementation supersede this plan's shorthand. Structured next_step uses the same complete sentences; no branch may grow by more than one tenth. All autonomous framing results (including empty and absent framing) retain their prior bytes; the shared source/inspect wording is not a change to the autonomous rule. Empty balanced framing says “No question was given, so go on.” Source-first only uses +source-first.2. E is retained below as a list for a separate decision, not built here. First look remains untouched. See [the exact old/new wording and measured branch lengths](2026-12-27-w204-word-changes.md).
+
 ## 1. The decision and its limits
 
 The owner on 21 November said the menu was turned off because it asked for clarification where none was needed. The coordinator reports seven invented-product runs on 27 December: seven supplied redirecting questions; five marked ambiguity and searched; one marked ambiguity and asked; one omitted the mark and the registration told it to ask. Every actual search settled the identity. This is reported evidence, not a new measurement by me.

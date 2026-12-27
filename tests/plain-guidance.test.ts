@@ -1,3 +1,4 @@
+import { CANDIDATES, F, T } from "./helpers/w204-question-words.js";
 import { withoutGuidanceField } from "../apps/research-mcp/src/tool-result.js";
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
 // word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions, the two HRP page-count changes, and the coverage additions, computed by tests/fixtures/plain-guidance/cases.ts); where it holds,
@@ -32,6 +33,8 @@ import { withSourceReading } from "./helpers/source-reading.js";
 
 const MAIN = JSON.parse(readFileSync(new URL("./fixtures/plain-guidance/main-texts.json", import.meta.url), "utf8")) as
   Record<string, string>;
+const EARLY_PREFIXES = JSON.parse(readFileSync(new URL("./fixtures/plain-guidance/w204-prefixes.json", import.meta.url), "utf8")) as
+  Record<string, { old: string; new: string }>;
 const MODULES: TextModules = { hrpCore, fullProtocol, toolListCurrency, steering, gate, access,
   registerTools: registerTools as unknown as TextModules["registerTools"] };
 
@@ -161,14 +164,22 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
   });
 });
 
-describe("with the switch off, nothing a model sees changes", () => {
-  it("keeps main’s exact wording plus the approved coverage instructions", async () => {
+describe("with the switch off, only separately approved wording changes", () => {
+  it("keeps main’s exact wording plus approved coverage and the W204 early-question text", async () => {
     const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
       "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
     const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
       key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text,
     ]));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
+    for (const [key, words] of Object.entries(EARLY_PREFIXES)) {
+      const before = expected[key]!;
+      expect(before.split(words.old), key).toHaveLength(2);
+      const after = before.replace(words.old, words.new);
+      expect(after.trim().split(/\s+/u).length, key).toBeLessThanOrEqual(before.trim().split(/\s+/u).length * 1.1);
+      expected[key] = after;
+      expect(key).not.toContain(".autonomous.");
+    }
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
     for (const value of [undefined, "", "off", "trial", "yes", "dev"]) {
       vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", value);
@@ -348,34 +359,29 @@ describe("where the switch holds", () => {
   });
 
   it("(c) an ask is the person's setting and the protocol's rule, with every fact it had", async () => {
-    const pattern = (style: string, what: string, questions: string) =>
-      `This account's research style is ${style}, the person's own setting. Under it, AskRigor's protocol puts ${what} to ` +
-      `the person before any research call: ${questions} The person has not answered yet.`;
     for (const style of ["guided", "balanced"] as const) {
       const guidance = steering.framingGuidance(steeringOf(style), ASK_FRAMING, false, true);
-      expect(guidance).not.toContain("plan_research takes their answers");
-      expect(guidance).toContain(pattern(style, "these questions", "1. Which rinse do you use? 2. How often."));
-      // Urgent action first, as HRP's safety rule; the one line; the doubts; what is registered after the answers.
-      expect(guidance.startsWith(steering.URGENT_FIRST_PLAIN)).toBe(true);
-      expect(guidance).toContain("Under HRP's safety rules (ParallelEmergencyAndAdjunctQuestions and " +
-        "NoEmergencyWarningOvercorrection), urgent action first");
-      expect(guidance).toContain("with at most one line before them on what the plain answer suggests, marked not yet checked");
-      expect(guidance).toContain("(\"the dose looks inverted\")");
-      expect(guidance).toContain("leaving later_inputs.framing out now that the person has answered");
-      expect(guidance).toContain("a doubt that could be false, not only unclear, is not yet a claim of the plain answer");
-      expect(guidance).toContain("HRP StructuredUserSteeringAndApproval");
       const step = steering.framingNextStep(steeringOf(style), ASK_FRAMING, false, true);
-      expect(step).toContain("redirecting_questions");
+      expect(guidance).toContain(`Their research style is ${style}. Candidate questions: 1. Which rinse do you use? 2. How often.`);
+      expect(guidance.startsWith(steering.URGENT_FIRST_PLAIN)).toBe(true);
+      expect(guidance).toContain('and doubts ("the dose looks inverted")');
+      expect(guidance).toContain("after urgent action and at most one line on the unchecked answer");
+      expect(guidance).toContain("If asking, end the turn; research and finalize_research wait for their answers.");
+      expect(guidance).toContain("a checkable doubt lacks a claim, register_plain_answer records the revised answer and verdict as a claim.");
+      expect(guidance).toContain("After their answers omit later_inputs.framing; without an ask retain it.");
       for (const text of [guidance, step]) {
+        expect(text).toContain(CANDIDATES);
+        expect(text).toContain(F);
+        expect(text).toContain(T);
         expect(text).not.toContain("plan_research takes their answers");
-        expect(text).toMatch(/register_plain_answer.*screen.*plan/su);
+        expect(text).toMatch(/register_plain_answer.*[Ss]creen.*plan/su);
+        for (const order of ORDERS) expect(text, `${style} ${order}`).not.toContain(order);
       }
-      expect(step).toContain("leaving later_inputs.framing out");
-      for (const text of [guidance, step]) for (const order of ORDERS) expect(text, `${style} ${order}`).not.toContain(order);
+      expect(step).toContain("omit later_inputs.framing after answers, otherwise retain it.");
     }
-    // Guided with nothing to redirect: one line confirming the question.
+    // Guided with nothing to redirect: confirmation after the term check.
     const confirm = steering.framingGuidance(steeringOf("guided"), { likely_question: "Whether a walnut-leaf rinse works" }, false, true);
-    expect(confirm).toContain("the reply asks in one line for the person's yes to the research question");
+    expect(confirm).toContain("Search unclear terms first. Guided: confirm the research question in one line and wait for their yes");
     expect(confirm).toContain("A changed target goes through register_plain_answer");
     // Autonomous asks nothing, and its text is as before but for urgent action first.
     expect(steering.framingGuidance(steeringOf("autonomous"), ASK_FRAMING, false, true))
@@ -416,7 +422,8 @@ describe("where the switch holds", () => {
     const registered = await (await server()).register(PERSON, ASK_FRAMING);
     expect(texts(registered)).toContain(gate.FINALIZE_REMINDER_PLAIN);
     expect(texts(registered)).not.toContain(gate.FINALIZE_REMINDER);
-    expect(texts(registered).join("\n")).toContain(pattern("balanced", "these questions", "1. Which rinse do you use? 2. How often."));
+    expect(texts(registered).join("\n")).toContain("Their research style is balanced. Candidate questions: 1. Which rinse do you use? 2. How often.");
+    expect(texts(registered).join("\n")).toContain(CANDIDATES);
     expect(registered.structuredContent?.next_step).toContain("redirecting_questions");
   });
 
