@@ -226,10 +226,10 @@ export class PublicationNotices {
   ) {}
 
   private get(doi: string) { return this.cache.getPublication(doi, Date.now()); }
-  rows(ids: readonly unknown[]): PublicationNotice[] {
+  rows(ids: readonly unknown[], pubmedIds: readonly unknown[] = ids): PublicationNotice[] {
     const keys = allKeys(ids);
     const pubmed = new Map<string, PubmedNoticeRecord>();
-    for (const key of keys) {
+    for (const key of allKeys(pubmedIds)) {
       const record = this.pubmed?.record(key);
       if (record !== undefined) pubmed.set(record.pmid, record);
     }
@@ -244,11 +244,13 @@ export class PublicationNotices {
   /** True only where this optional registry is configured. A read record is still usable without a new call. */
   get pubmedEnabled(): boolean { return this.pubmed !== undefined; }
   hasPubmedRecord(ids: readonly unknown[]): boolean {
-    return allKeys(ids).some(key => this.pubmed?.record(key) !== undefined);
+    const keys = allKeys(ids);
+    const pmids = keys.filter(key => key.startsWith("pmid:"));
+    return (pmids.length ? pmids : keys).some(key => this.pubmed?.record(key) !== undefined);
   }
 
   async checkPubmed(ids: readonly unknown[]): Promise<ReadonlyMap<string, PubmedNoticeLookup>> {
-    const keys = allKeys(ids).slice(0, LIMIT_ROWS);
+    const keys = allKeys(ids);
     const source = this.pubmed;
     const outcomes = new Map<string, PubmedNoticeLookup>();
     for (const key of keys) {
@@ -257,7 +259,7 @@ export class PublicationNotices {
     }
     // A known PMID takes priority over a DOI bound to that very record. At an
     // acquisition the caller uses the admitted PMID alone when available.
-    const pending = keys.filter(key => outcomes.get(key)?.state === "not_checked");
+    const pending = keys.filter(key => outcomes.get(key)?.state === "not_checked").slice(0, LIMIT_ROWS);
     if (!source || !pending.length) return outcomes;
     const looked = await within(performance.now() + this.deadlineMs, remaining => source.lookup(pending, remaining));
     for (const [key, value] of looked ?? []) if (outcomes.has(key)) outcomes.set(key, value);

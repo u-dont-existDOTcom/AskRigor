@@ -1863,7 +1863,7 @@ function defineResearchOperations(
         if (metadata === undefined) return ordinary;
         const notices = options.publicationNotices ?? configuredPublicationNotices();
         const keys = publicationNoticeKeys(record?.doi, pmid);
-        const rows = mergeNoticeRows([...(notices?.rows(keys) ?? []),
+        const rows = mergeNoticeRows([...(notices?.rows(keys, [keys[0]]) ?? []),
           ...pubmedRowsFor(metadata, key => pubmedNoticeIndex.read(key))]);
         const bytes = (extra as ResearchOperationExtra | undefined)?.geminiResultBytes;
         return attachPublicationNotices(ordinary, rows, {record:true,
@@ -4385,7 +4385,7 @@ function defineResearchOperations(
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
         const [earlyRows, pubmedOutcomes] = await Promise.all([finalNoticeRows,
           publicationNotices?.checkPubmed(finalPubmedKeys)]);
-        const rows = publicationNotices?.rows(finalNoticeKeys) ?? earlyRows ?? [];
+        const rows = publicationNotices?.rows(finalNoticeKeys, finalPubmedKeys) ?? earlyRows ?? [];
         const notChecked = publicationNotices?.pubmedEnabled === true
           ? [...pubmedOutcomes?.values() ?? []].filter(value => value.state === "not_checked").length : 0;
         const wireExtra = extra as ResearchOperationExtra | undefined;
@@ -5829,7 +5829,7 @@ function pagePublicationNotices(page: CallToolResult, service: PublicationNotice
   if (!keys.length || handle === undefined) return page;
   try {
     const seen = openedDocumentNoticeKeys(handle);
-    const rows = service.rows(keys).filter(row => ![row.key, ...row.aliases ?? []].some(key => seen.has(key)));
+    const rows = service.rows(keys, [keys[0]]).filter(row => ![row.key, ...row.aliases ?? []].some(key => seen.has(key)));
     const gapKey = "pubmed-not-checked";
     const notChecked = service.pubmedEnabled && !service.hasPubmedRecord(keys) && !seen.has(gapKey) ? 1 : 0;
     const delivered = attachPublicationNotices(page, rows, {

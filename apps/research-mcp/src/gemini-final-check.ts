@@ -357,7 +357,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
   const [crossrefRows, outcomes] = await Promise.all([noticeRows, publicationNotices?.checkPubmed([...noticePubmedKeys])]);
-  const rows = publicationNotices?.rows([...noticeDois,...noticePubmedKeys]) ?? crossrefRows ?? [];
+  const rows = publicationNotices?.rows([...noticeDois,...noticePubmedKeys], [...noticePubmedKeys]) ?? crossrefRows ?? [];
   const notChecked = publicationNotices?.pubmedEnabled === true
     ? [...outcomes?.values() ?? []].filter(value => value.state === "not_checked").length : 0;
   return attachPublicationNotices(ordinary, rows, {final:true, notChecked}).result;

@@ -182,6 +182,21 @@ describe("W192 recorded and synthetic notice metadata, no live requests",()=>{
     expect(JSON.stringify(status.content)).toContain("PubMed has a mark");
     expect(requests).toHaveLength(2);
   });
+  it("does not let a DOI alias stand in for a different exact PMID, and counts papers beyond the optional cap",async()=>{
+    const index=new PubmedNoticeIndex();
+    index.remember(generic([{refType:"RetractionIn",pmid:"43"}]));
+    const lookup=vi.fn(async (keys:readonly string[])=>new Map(keys.map(key=>[key,{state:"not_checked"} as const])));
+    const service=new PublicationNotices(undefined,undefined,2000,{record:key=>index.read(key),lookup});
+    const keys=publicationNoticeKeys("10.1234/example","44");
+    expect(service.hasPubmedRecord(keys)).toBe(false);
+    expect(service.rows(keys,[keys[0]])).toEqual([]);
+    expect(service.rows(keys)).toHaveLength(1);
+    const list=Array.from({length:21},(_,i)=>"10.1234/synthetic-"+i);
+    const result=await service.checkPubmed(list);
+    expect(result.size).toBe(21);
+    expect(lookup.mock.calls[0]?.[0]).toHaveLength(20);
+    expect(result.get(list[20]!)).toEqual({state:"not_checked"});
+  });
   it("expires cache and refuses ambiguous DOI aliases rather than equating versions",()=>{
     let now=0; const index=new PubmedNoticeIndex(()=>now,100,2);
     index.remember(generic([]));
