@@ -228,6 +228,11 @@ function canonicalWire(wire: string): string {
 }
 function expectLegacyFundingWire(wire: string, mainDigest: string, fundingDigest: string, mode?: string): void {
   wire = canonicalWire(wire);
+  // W239 is a wording-only change to the runtime description; both parents
+  // retain their original exact digests after reversing this one fragment.
+  wire = replaceOneWireText(wire,
+    "In apps that show AskRigor's panel, it shows every limit beneath a passing",
+    "The panel shows every limit beneath a passing");
   wire = replaceOneWireText(wire, R9_FUNDING_GUIDANCE, FUNDING_GUIDANCE_631);
   let mainWire = replaceOneWireText(wire, "Only seven checks can return", "Only six checks can return");
   mainWire = replaceOneWireText(mainWire, "the seven blocking checks", "the six blocking checks");

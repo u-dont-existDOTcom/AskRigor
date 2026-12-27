@@ -1889,6 +1889,29 @@ describe("evidence explorer switch and text fallback", () => {
   });
   // `sinceBase` puts aside one wording a later change gave the wire result, in this run and in the base's, so that
   // everything else is still compared with the base.
+  // W239 qualifies the panel claim. Change only those exact words in the expected
+  // base summary, never provider requests or structured state; require the new wording
+  // in the current summary even when comparing with a base that already has it.
+  function withW239PanelWording(base: CallToolResult, draft: CallToolResult): CallToolResult {
+    const first = base.content[0];
+    const actual = draft.content[0];
+    expect(first?.type).toBe("text");
+    expect(actual?.type).toBe("text");
+    if (first?.type !== "text" || actual?.type !== "text") return base;
+    const pairs = [
+      ["The panel shows every limit beneath a passing", "In apps that show AskRigor's panel, it shows every limit beneath a passing"],
+      ["The panel lists every limit below beneath the checked answer, so the answer need not repeat them.",
+        "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. Don't copy this list into the answer."],
+    ] as const;
+    let text = first.text;
+    for (const [previous, current] of pairs) {
+      expect(actual.text).not.toContain(previous);
+      text = text.replaceAll(previous, current);
+      expect(actual.text.split(current).length).toBe(text.split(current).length);
+    }
+    return { ...base, content: [{ ...first, text }, ...base.content.slice(1)] };
+  }
+
   async function compareSwitch(call: Record<string, unknown>, runtime: Awaited<ReturnType<typeof connector>>,
     baseline?: Awaited<ReturnType<typeof connector>>, sinceBase?: (wire: string) => string) {
     const { finish, judge, fullText, abstract } = runtime;
@@ -1913,7 +1936,7 @@ describe("evidence explorer switch and text fallback", () => {
           ({ funding: _funding, funding_quote: _quote, ...source }) => source),
       };
       const result = await baseline.finish(baseCall, "dev");
-      const base = { result: withCheckedDraftWording(withRequiredNextStepGuidance(withExpectedGuidance(result))), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withW239PanelWording(withCheckedDraftWording(withRequiredNextStepGuidance(withExpectedGuidance(result))), off!.result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
