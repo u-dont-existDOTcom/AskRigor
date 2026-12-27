@@ -720,6 +720,7 @@ describe("opt-in and final MCP response", () => {
     const title = "A synthetic study of two candidate copies";
     vi.stubEnv("ASKRIGOR_UNPAYWALL_EMAIL", "");
     vi.stubGlobal("fetch", vi.fn(async (url: URL) => {
+      if (url.hostname === "eutils.ncbi.nlm.nih.gov" && url.searchParams.get("db") === "pmc") return new Response(null, { status: 404 });
       if (url.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (url.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
         queryString: url.searchParams.get("query"), cursorMark: "*", pageSize: 10,
@@ -746,6 +747,7 @@ describe("opt-in and final MCP response", () => {
     const fullText = vi.fn(() => new Response(null, { status: 503 }));
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
       const url = new URL(String(input));
+      if (url.hostname === "eutils.ncbi.nlm.nih.gov" && url.searchParams.get("db") === "pmc") return new Response(null, { status: 404 });
       if (url.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (url.pathname.endsWith("/search")) return Response.json({ hitCount: records.length, request: {
         queryString: url.searchParams.get("query"), cursorMark: "*", pageSize: 10,

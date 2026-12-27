@@ -847,6 +847,8 @@ describe("controller-owned formal evidence frontier", () => {
         searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
           accessStatus: "complete", returned: 1, pagination: { exhausted: true },
           data: [{ source: "MED", id: "99901", doi, pmcid, title }] }),
+        fetchNcbiPmcFullText: async () => errorEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text",
+          accessStatus: "not_found", code: "synthetic_no_copy", message: "Synthetic no copy", retryable: false, httpStatus: 404, data: {} }),
         fetchEuropePmcFullText: async () => errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text",
           accessStatus: "error", code: "synthetic_failure", message: "Synthetic service failure", retryable: true,
           httpStatus: 503, data: {} }),
@@ -884,7 +886,9 @@ describe("controller-owned formal evidence frontier", () => {
     const queries = [`${source.identity.doi} synthetic-checkpoint-DOI-query`, `"${title}" synthetic-checkpoint-title-query`];
     const executor = createOpenFullTextExecutor({ acquire: (input) => acquireOpenFullText({ ...input, public_copy_search: { queries } }, { email: "research@example.test" }, {
       searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result", accessStatus: "complete", returned: 1, pagination: { exhausted: true }, data: [{ source: "MED", id: "99901", doi: input.doi, title }] }),
-      fetchEuropePmcFullText: async () => errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "not_found", code: "synthetic_no_copy", message: "Synthetic no copy", retryable: false, data: {} }),
+      fetchNcbiPmcFullText: async () => errorEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text",
+          accessStatus: "not_found", code: "synthetic_no_copy", message: "Synthetic no copy", retryable: false, httpStatus: 404, data: {} }),
+        fetchEuropePmcFullText: async () => errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "not_found", code: "synthetic_no_copy", message: "Synthetic no copy", retryable: false, data: {} }),
       unpaywallRuntime: { resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution", accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true }, data: { doi: input.doi, title, is_oa: false, oa_status: "closed", full_text_lead_status: "no_open_location_found", oa_locations: [] } }) }
     }), unpaywallConfig: { email: "research@example.test" } });
     const next = await executeResearchSourceFullTextChain(formal, source.source_id, executor);

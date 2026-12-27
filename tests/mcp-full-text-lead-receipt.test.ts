@@ -46,6 +46,8 @@ async function actualAcquisition(overrides: AcquireOpenFullTextRuntime = {}) {
     unpaywallRuntime: { resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution",
       accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true }, data: { doi: DOI, title: TITLE,
         is_oa: false, oa_status: "closed", full_text_lead_status: "no_open_location_found", oa_locations: [] } }) },
+    fetchNcbiPmcFullText: async () => errorEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text",
+      accessStatus: "not_found", code: "synthetic_no_copy", message: "Synthetic no copy", retryable: false, httpStatus: 404, data: {} }),
     ...overrides
   }));
 }

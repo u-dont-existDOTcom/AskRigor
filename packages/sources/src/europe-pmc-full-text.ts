@@ -8,6 +8,7 @@ import {
 } from "@askrigor/contracts";
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
+import { waitForNcbiRequestSlot } from "./ncbi-pacing.js";
 
 import { upstreamFailureDetails, fetchText, isTransientTransportError, UpstreamHttpError } from "./http.js";
 
@@ -33,6 +34,9 @@ const orderedTextParser = new XMLParser({
 
 export interface EuropePmcFullTextArticle {
   pmcid: string;
+  /** Omitted on legacy Europe PMC articles, preserving existing index and audit hashes. */
+  provider?: "ncbi_pmc";
+  version?: "author_manuscript";
   pmid?: string;
   doi?: string;
   title?: string;
@@ -49,30 +53,55 @@ export interface EuropePmcFullTextArticle {
  * endpoint. The exact XML bytes and hash are preserved for later study audit;
  * retrieval is evidence access, not evidence appraisal.
  */
-export async function fetchEuropePmcFullText(
-  pmcid: string,
-  options: { timeoutMs?: number } = {}
-): Promise<ProvenanceEnvelope<EuropePmcFullTextArticle | Record<string, never>>> {
+export interface PmcFullTextFetchOptions {
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  maxRetries?: 0;
+}
+type PmcXmlProvider = "europe_pmc" | "ncbi_pmc";
+type PmcFullTextResult = ProvenanceEnvelope<EuropePmcFullTextArticle | Record<string, never>>;
+
+export function fetchEuropePmcFullText(pmcid: string, options: PmcFullTextFetchOptions = {}): Promise<PmcFullTextResult> {
+  return fetchPmcFullText(pmcid, "europe_pmc", options);
+}
+
+/** The official PMC EFetch database, not the PMC website. Only the public ID and service contact/key are sent. */
+export function fetchNcbiPmcFullText(pmcid: string, options: PmcFullTextFetchOptions = {}): Promise<PmcFullTextResult> {
+  return fetchPmcFullText(pmcid, "ncbi_pmc", options);
+}
+
+async function fetchPmcFullText(pmcid: string, provider: PmcXmlProvider, options: PmcFullTextFetchOptions): Promise<PmcFullTextResult> {
   const parsedPmcid = pmcidSchema.safeParse(pmcid);
-  if (!parsedPmcid.success) {
-    throw new Error("Invalid Europe PMC full-text PMCID");
+  if (!parsedPmcid.success) throw new Error("Invalid PMC full-text PMCID");
+  const normalizedPmcid = parsedPmcid.data;
+  const ncbi = provider === "ncbi_pmc";
+  const name = ncbi ? "NCBI PMC" : "Europe PMC";
+  const canonicalUrl = ncbi ? `https://pmc.ncbi.nlm.nih.gov/articles/${normalizedPmcid}/` : `https://europepmc.org/articles/${normalizedPmcid}`;
+  const endpoint = ncbi
+    ? new URL("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi")
+    : new URL(`${EUROPE_PMC_FULL_TEXT_ROOT}/${normalizedPmcid}/fullTextXML`);
+  const key = process.env.NCBI_API_KEY;
+  if (ncbi) {
+    endpoint.searchParams.set("db", "pmc");
+    endpoint.searchParams.set("id", normalizedPmcid.slice(3));
+    endpoint.searchParams.set("retmode", "xml");
+    endpoint.searchParams.set("tool", process.env.NCBI_TOOL ?? "askrigor");
+    if (process.env.NCBI_EMAIL) endpoint.searchParams.set("email", process.env.NCBI_EMAIL);
+    if (key) endpoint.searchParams.set("api_key", key);
   }
 
-  const normalizedPmcid = parsedPmcid.data;
-  const canonicalUrl = `https://europepmc.org/articles/${normalizedPmcid}`;
-  const endpoint = `${EUROPE_PMC_FULL_TEXT_ROOT}/${normalizedPmcid}/fullTextXML`;
-
   try {
-    const xml = await fetchText(endpoint, {
+    const xml = await fetchText(endpoint.toString(), {
       ...options,
+      ...(ncbi ? { beforeAttempt: () => waitForNcbiRequestSlot(Boolean(key)) } : {}),
       headers: { Accept: "application/xml,text/xml;q=0.9" }
     });
-    const article = parseArticle(xml, normalizedPmcid);
+    const article = parseArticle(xml, normalizedPmcid, provider);
     const fullBody = article.document_completeness === "full_text_with_body";
 
     return okEnvelope({
-      provider: "europe_pmc",
-      recordType: "europe_pmc_full_text",
+      provider,
+      recordType: `${provider}_full_text`,
       primaryIdentifier: normalizedPmcid,
       sourceIdentity: {
         canonical_url: canonicalUrl,
@@ -85,7 +114,7 @@ export async function fetchEuropePmcFullText(
         "Full-text retrieval does not establish study validity, reproducibility, or applicability.",
         ...(fullBody
           ? []
-          : ["Europe PMC returned article front matter without a body; treat the document as partial."])
+          : [ncbi ? "NCBI PMC supplies only front matter for this paper through EFetch; open its PMC page to read it if available." : "Europe PMC returned article front matter without a body; treat the document as partial."])
       ],
       rawMetadata: {
         format: "jats_xml",
@@ -96,72 +125,72 @@ export async function fetchEuropePmcFullText(
     });
   } catch (error) {
     if (error instanceof FullTextIdentityError || error instanceof FullTextXmlError) {
-      return fullTextErrorEnvelope(normalizedPmcid, canonicalUrl, {
+      return fullTextErrorEnvelope(provider, normalizedPmcid, canonicalUrl, {
         accessStatus: "error",
         code: error instanceof FullTextIdentityError
-          ? "europe_pmc_full_text_identity_mismatch"
-          : "europe_pmc_full_text_invalid",
+          ? `${provider}_full_text_identity_mismatch`
+          : `${provider}_full_text_invalid`,
         message: error instanceof FullTextIdentityError
-          ? "Europe PMC full text did not match the requested PMCID"
-          : "Europe PMC full text was not valid article XML",
+          ? `${name} full text did not match the requested PMCID`
+          : `${name} full text was not valid article XML`,
         retryable: false
       });
     }
 
     const status = error instanceof UpstreamHttpError ? error.status : undefined;
     if (status === 404) {
-      return fullTextErrorEnvelope(normalizedPmcid, canonicalUrl, {
+      return fullTextErrorEnvelope(provider, normalizedPmcid, canonicalUrl, {
         accessStatus: "not_found",
-        code: "europe_pmc_full_text_not_found",
-        message: "Reusable Europe PMC full text was not found",
+        code: `${provider}_full_text_not_found`,
+        message: `Reusable ${name} full text was not found`,
         httpStatus: status,
         retryable: false
       });
     }
     if (status === 401 || status === 403) {
-      return fullTextErrorEnvelope(normalizedPmcid, canonicalUrl, {
+      return fullTextErrorEnvelope(provider, normalizedPmcid, canonicalUrl, {
         accessStatus: "inaccessible",
-        code: "europe_pmc_full_text_inaccessible",
-        message: "Europe PMC full text was not accessible",
+        code: `${provider}_full_text_inaccessible`,
+        message: `${name} full text was not accessible`,
         httpStatus: status,
         retryable: false
       });
     }
     if (status === 429) {
-      return fullTextErrorEnvelope(normalizedPmcid, canonicalUrl, {
+      return fullTextErrorEnvelope(provider, normalizedPmcid, canonicalUrl, {
         accessStatus: "rate_limited",
-        code: "europe_pmc_full_text_rate_limited",
-        message: "Europe PMC full-text rate limit was reached",
+        code: `${provider}_full_text_rate_limited`,
+        message: `${name} full-text rate limit was reached`,
         httpStatus: status,
         retryable: true
       });
     }
 
     if (status === undefined && isTransientTransportError(error)) {
-      return fullTextErrorEnvelope(normalizedPmcid, canonicalUrl, {
+      return fullTextErrorEnvelope(provider, normalizedPmcid, canonicalUrl, {
         accessStatus: "error",
-        code: "europe_pmc_full_text_unreachable",
+        code: `${provider}_full_text_unreachable`,
         failureKind: upstreamFailureDetails(error).failure_kind,
-        message: "Europe PMC did not respond (a timeout or a dropped connection)",
+        message: `${name} did not respond (a timeout or a dropped connection)`,
         retryable: true
       });
     }
 
-    return fullTextErrorEnvelope(normalizedPmcid, canonicalUrl, {
+    return fullTextErrorEnvelope(provider, normalizedPmcid, canonicalUrl, {
       accessStatus: "error",
       code: status !== undefined && status >= 500
-        ? "europe_pmc_full_text_upstream_unavailable"
-        : "europe_pmc_full_text_request_failed",
+        ? `${provider}_full_text_upstream_unavailable`
+        : `${provider}_full_text_request_failed`,
       message: status !== undefined && status >= 500
-        ? "Europe PMC full-text service was unavailable"
-        : "Europe PMC full-text request failed",
+        ? `${name} full-text service was unavailable`
+        : `${name} full-text request failed`,
       ...(status === undefined ? {} : { httpStatus: status }),
       retryable: status !== undefined && status >= 500
     });
   }
 }
 
-function parseArticle(xml: string, expectedPmcid: string): EuropePmcFullTextArticle {
+function parseArticle(xml: string, expectedPmcid: string, provider: PmcXmlProvider): EuropePmcFullTextArticle {
   let parsed: unknown;
   let ordered: unknown;
   try {
@@ -172,7 +201,9 @@ function parseArticle(xml: string, expectedPmcid: string): EuropePmcFullTextArti
   }
 
   const root = asRecord(parsed);
-  const article = asRecord(root?.article);
+  const ncbi = provider === "ncbi_pmc";
+  const wrapped = asRecord(root?.["pmc-articleset"]);
+  const article = asRecord(ncbi ? wrapped?.article : root?.article);
   const front = asRecord(article?.front);
   const articleMeta = asRecord(front?.["article-meta"]);
   if (article === undefined || articleMeta === undefined) {
@@ -180,7 +211,11 @@ function parseArticle(xml: string, expectedPmcid: string): EuropePmcFullTextArti
   }
 
   const identifiers = arrayOf(articleMeta["article-id"]);
-  const pmcid = identifierOfTypes(identifiers, ["pmcid", "pmc"]);
+  const pmcid = identifierOfTypes(identifiers, ncbi ? ["pmcid", "pmc", "pmcaid"] : ["pmcid", "pmc"]);
+  if (ncbi && identifiers.some((value) => {
+    const tag = asRecord(value)?.["@_pub-id-type"];
+    return ["pmcid", "pmc", "pmcaid"].includes(String(tag)) && normalizePmcid(cleanText(textOf(value)) ?? "") !== expectedPmcid;
+  })) throw new FullTextIdentityError();
   if (pmcid === undefined || normalizePmcid(pmcid) !== expectedPmcid) {
     throw new FullTextIdentityError();
   }
@@ -199,6 +234,8 @@ function parseArticle(xml: string, expectedPmcid: string): EuropePmcFullTextArti
 
   return {
     pmcid: expectedPmcid,
+    ...(ncbi ? { provider: "ncbi_pmc" as const } : {}),
+    ...(identifier(identifiers, "manuscript-id") === undefined ? {} : { version: "author_manuscript" as const }),
     ...(pmid === undefined ? {} : { pmid }),
     ...(doi === undefined ? {} : { doi }),
     ...(title === undefined ? {} : { title }),
@@ -303,13 +340,14 @@ interface FullTextErrorDetails {
 }
 
 function fullTextErrorEnvelope(
+  provider: PmcXmlProvider,
   pmcid: string,
   canonicalUrl: string,
   details: FullTextErrorDetails
 ): ProvenanceEnvelope<Record<string, never>> {
   return errorEnvelope({
-    provider: "europe_pmc",
-    recordType: "europe_pmc_full_text",
+    provider,
+    recordType: `${provider}_full_text`,
     primaryIdentifier: pmcid,
     sourceIdentity: { canonical_url: canonicalUrl },
     pagination: { exhausted: false },
