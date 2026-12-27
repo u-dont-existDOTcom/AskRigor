@@ -1490,6 +1490,10 @@ describe("evidence explorer switch and text fallback", () => {
     expect(result.structuredContent?.status).toMatch(/^ready(?:_with_limits)?$/);
     const note = result.structuredContent?.plain_answer_note;
     expect(typeof note).toBe("string");
+    // W207: render the actual received note, not a substitute fixture. The fold must hold it all.
+    // This is the shared renderer for panel-capable ChatGPT and Claude hosts; text clients still receive the note.
+    const difference = fold(render(result.structuredContent), "How this answer differs from a quick answer");
+    expect(difference.children[2]?.textContent).toBe(note);
     const text = W173_FIRST(result);
     expect(text).toContain(`\n${expected}\n${note}`);
     expect(text).not.toContain(oldComparisonHeading(result));
