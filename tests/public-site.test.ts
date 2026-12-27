@@ -296,7 +296,7 @@ describe("AskRigor public site", () => {
     for (const figure of [
       "so we test it and publish what we find:",
       "AskRigor asks your AI to send in its draft before it answers.",
-      "Then it checks the draft's sources, sums and retractions and lists what it couldn't check.",
+      "Then it checks the draft's sources and sums and lists what it couldn't check.",
       "16 study reports and papers with 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",
