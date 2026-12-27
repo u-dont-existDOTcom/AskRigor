@@ -1812,7 +1812,7 @@ describe("AskRigor MCP tools", () => {
         ok: true, kind: "youtube_comments_read", claims: { video: "XpZHKGGCK-o", records }
       });
       expect(Object.keys((verifyResearchReceipt(receipt, { secret }) as { claims: object }).claims).sort())
-        .toEqual(["records", "t", "video"]);
+        .toEqual(name === "get_youtube_comments" ? ["records", "snapshot", "t", "video"] : ["records", "t", "video"]);
     } finally {
       restoreEnvironment("YOUTUBE_API_KEY", previousKey);
       restoreEnvironment("ASKRIGOR_FINALIZATION_SIGNING_SECRET", previousSecret);

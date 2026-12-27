@@ -2,9 +2,9 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { getYoutubeComments, YoutubeCommentData } from "@askrigor/sources";
 import type { YoutubeMcpAuditScope } from "./youtube-mcp-audit-handle-store.js";
+import { MCP_RESULT_MAX_BYTES } from "./config.js";
 
 type Envelope = Awaited<ReturnType<typeof getYoutubeComments>>;
-export const RAW_COMMENT_PAGE_BYTES = 40_000;
 // Soft retrieval target; finish the provider page (including its independent replies) before stopping.
 export const RAW_COMMENT_SNAPSHOT_TARGET = 4 * 1024 * 1024;
 const TTL = 10 * 60_000;
@@ -22,20 +22,11 @@ const mac = (binding: Binding, body: string) => createHmac("sha256", binding.sec
 
 export function isRawCommentCursor(cursor: string): boolean { return cursor.startsWith(PREFIX); }
 
-// The signed start marker survives a process restart. Pack long ASCII provider tokens into
-// safe Unicode code units if base64 would exceed the existing frozen 4096-character input limit.
-// A pathological maximum-length non-ASCII opaque token may still need its exact earlier printed cursor.
+// The signed start marker survives a restart; an unusually long provider token
+// is instead named on the earlier page, within the frozen cursor input limit.
 function cursorFor(binding: Binding, id: string, index: number, start: string | undefined): string {
   let encoded = start === undefined ? "-" : Buffer.from(start, "utf8").toString("base64url");
   let body = id + "." + index + "." + encoded;
-  if (start !== undefined && PREFIX.length + body.length + 44 > 4096 && /^[\x00-\x7f]+$/u.test(start)) {
-    // Two seven-bit ASCII code units per safe, non-control Unicode code unit; preserve odd length.
-    encoded = start.length % 2 === 0 ? "!" : "?";
-    for (let i = 0; i < start.length; i += 2) {
-      encoded += String.fromCharCode(0x3400 + (start.charCodeAt(i) << 7) + (i + 1 < start.length ? start.charCodeAt(i + 1) : 0));
-    }
-    body = id + "." + index + "." + encoded;
-  }
   if (PREFIX.length + body.length + 44 > 4096) {
     encoded = "~";
     body = id + "." + index + "." + encoded;
@@ -44,7 +35,7 @@ function cursorFor(binding: Binding, id: string, index: number, start: string | 
 }
 
 function decode(binding: Binding, cursor: string): { id: string; index: number; start: string } | undefined {
-  const m = /^ycp1\.([A-Za-z0-9_-]{32})\.(0|[1-9][0-9]{0,6})\.([-~]|[A-Za-z0-9_-]+|[!?][\u3400-\u73ff]+)\.([A-Za-z0-9_-]{43})$/u.exec(cursor);
+  const m = /^ycp1\.([A-Za-z0-9_-]{32})\.(0|[1-9][0-9]{0,6})\.([-~]|[A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/u.exec(cursor);
   if (!m) return undefined;
   const [, id, index, encoded, signature] = m as unknown as [string, string, string, string, string];
   const expected = mac(binding, id + "." + index + "." + encoded);
@@ -52,14 +43,7 @@ function decode(binding: Binding, cursor: string): { id: string; index: number; 
   let start: string;
   if (encoded === "-") start = "the beginning (omit cursor)";
   else if (encoded === "~") start = "the exact Snapshot began at cursor printed on your earlier page";
-  else if (encoded.startsWith("!") || encoded.startsWith("?")) {
-    start = "";
-    for (let i = 1; i < encoded.length; i += 1) {
-      const pair = encoded.charCodeAt(i) - 0x3400;
-      start += String.fromCharCode(pair >> 7, pair & 127);
-    }
-    if (encoded.startsWith("?")) start = start.slice(0, -1);
-  } else start = Buffer.from(encoded, "base64url").toString("utf8");
+  else start = Buffer.from(encoded, "base64url").toString("utf8");
   return { id, index: Number(index), start };
 }
 
@@ -87,10 +71,10 @@ export function createRawCommentPageStore(options: { now?: () => number; maxByte
   }
   return {
     start(binding: Binding, start: string | undefined, result: Envelope, render: RawCommentRender,
-      sign: (envelope: Envelope) => string | undefined, measure: (candidate: CallToolResult) => number): RawCommentPage | undefined {
+      sign: (envelope: Envelope, snapshot: string, records: number) => string | undefined, measure: (candidate: CallToolResult) => number): RawCommentPage | undefined {
       prune();
       const id = randomBytes(24).toString("base64url");
-      const first = buildPages(result, index => cursorFor(binding, id, index, start), render, sign, measure, Math.min(maxSnapshot, maxBytes));
+      const first = buildPages(result, index => cursorFor(binding, id, index, start), render, (envelope, records) => sign(envelope, id, records), measure, Math.min(maxSnapshot, maxBytes));
       if (first === undefined) return undefined;
       // An empty result has no replay cursor; nonempty pages, even a one-page retrieval, can be replayed.
       const firstPage = JSON.parse(first.pages[0]!.toString("utf8")) as RawCommentPage;
@@ -129,7 +113,7 @@ export const rawCommentPageStore = createRawCommentPageStore();
 
 /** Prepares bounded immutable pages; mismatch rows travel with their parent, even when replies appear later. */
 function buildPages(result: Envelope, cursor: (index: number) => string, render: RawCommentRender,
-  sign: (envelope: Envelope) => string | undefined, measure: (result: CallToolResult) => number, maxBytes: number): { pages: Buffer[] } | undefined {
+  sign: (envelope: Envelope, records: number) => string | undefined, measure: (result: CallToolResult) => number, maxBytes: number): { pages: Buffer[] } | undefined {
   if (!("comments" in result.data) || !Array.isArray(result.data.comments) || result.data.comments.length === 0) {
     return { pages: [Buffer.from(JSON.stringify({ envelope: result, sentence: result.error !== undefined ? "" : "This retrieval shows 0 records; none are held in this snapshot. " + (result.pagination.next_cursor !== undefined ? "The next cursor starts a new YouTube retrieval; the number still unread is unknown." : result.pagination.exhausted ? "No further API-visible records were reported." : "YouTube coverage is incomplete.") }))] };
   }
@@ -152,13 +136,13 @@ function buildPages(result: Envelope, cursor: (index: number) => string, render:
       : manifest.extraction_coverage === "api_visible_complete" && result.pagination.exhausted
         ? "No further API-visible records were reported by YouTube for this retrieval."
         : "YouTube coverage is partial; the number still unread there is unknown.";
-    const sentence = "Comment page " + (pages.length + 1) + ": " + shown.length + " records shown (" + top + " top-level, " +
+    const sentence = "Comment page " + (pages.length + 1) + ": " + (shown[0]?.is_reply ? "Continues the preceding thread. " : "") + shown.length + " records shown (" + top + " top-level, " +
       (shown.length - top) + " replies); " + at + " on earlier pages, " + remaining + " held for later pages of " +
       records.length + " retrieved. " + manifest.reply_count_mismatches.length + " reply-count mismatches in this retrieval; " +
       mismatches.length + " have their parent on this page. " + sourceUnread +
       (remaining > 0 ? " The next cursor reads this same snapshot." : providerCursor !== undefined
         ? " The next cursor starts a new YouTube retrieval." : "") +
-      " Snapshot began at " + start + ". Its pagination.cursor replays this page." +
+      " Snapshot began at " + start + ". Its pagination.cursor replays this page. The latest research_receipt, when provided, covers all " + end + " records delivered in this snapshot; use that one at final check." +
       (oversized ? " This single whole record is larger than the 40,000-byte page target." : "");
     const { next_cursor: _previous, cursor: _start, ...pagination } = result.pagination;
     const envelope: Envelope = {
@@ -168,27 +152,27 @@ function buildPages(result: Envelope, cursor: (index: number) => string, render:
       limitations: [...result.limitations, sentence],
       data: { comments: shown, manifest: { ...manifest, reply_count_mismatches: mismatches } }
     };
-    const receipt = sign(envelope);
+    const receipt = sign(envelope, end);
     return { envelope, sentence, ...(receipt === undefined ? {} : { receipt }) };
   }
   while (at < records.length) {
     // Exponential then binary search limits temporary serialization to near-page-size candidates.
     // A single record exceeding the target is delivered whole, on its own explicitly marked page.
     let end = at + 1, chosen = make(end);
-    if (measure(render(chosen)) > RAW_COMMENT_PAGE_BYTES) {
+    if (measure(render(chosen)) > MCP_RESULT_MAX_BYTES) {
       chosen = make(end, true);
     } else {
       let good = end, bad = records.length + 1;
       while (good < records.length) {
         const probeEnd = Math.min(records.length, at + 2 * (good - at));
         const probe = make(probeEnd);
-        if (measure(render(probe)) > RAW_COMMENT_PAGE_BYTES) { bad = probeEnd; break; }
+        if (measure(render(probe)) > MCP_RESULT_MAX_BYTES) { bad = probeEnd; break; }
         good = probeEnd; chosen = probe;
       }
       while (bad - good > 1 && good < records.length) {
         const middle = Math.floor((bad + good) / 2);
         const probe = make(middle);
-        if (measure(render(probe)) > RAW_COMMENT_PAGE_BYTES) bad = middle;
+        if (measure(render(probe)) > MCP_RESULT_MAX_BYTES) bad = middle;
         else { good = middle; chosen = probe; }
       }
       end = good;

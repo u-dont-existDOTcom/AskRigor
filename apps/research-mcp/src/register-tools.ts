@@ -2372,14 +2372,10 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets(), snapshotTargetBytes: RAW_COMMENT_SNAPSHOT_TARGET });
         if (binding === undefined) return renderRawCommentPage({ envelope: result, sentence: "" });
         const page = store.start(binding, cursor, result, renderRawCommentPage, youtubeCommentsReadReceipt, candidate => {
-          // The Action serializes only the structured body without research_receipt. ChatGPT needs just that
-          // payload and the short text. Other MCP clients may read only text OR structure; count the actual mirror
-          // as well. Use the stricter MCP shape across connectors so replay cannot become an oversized page.
-          const wire = Buffer.byteLength(JSON.stringify(resultForClient("get_youtube_comments", candidate, false)), "utf8");
-          // For this raw operation the Gemini callback measures the full final mirrored JSON result
-          // with a same-size run receipt, not just the sum of text and structure lengths.
+          // House budget: text plus one structured copy, including delivery guidance where needed.
+          // Gemini run-receipted pages keep their exact serialized wire measurement.
           const gemini = rawExtra?.geminiResultBytes?.(candidate);
-          return Math.max(wire, gemini ?? 0);
+          return gemini ?? clientResultBytes(candidate, false);
         });
         return page === undefined ? unavailable("The retrieved comment snapshot could not be held in memory; no page was shown. Restart at the beginning or the same provider cursor.")
           : renderRawCommentPage(page);
@@ -5593,11 +5589,12 @@ function renderRawCommentPage(page: RawCommentPage): CallToolResult {
 }
 
 function youtubeCommentsReadReceipt(
-  result: { primary_identifier?: string | undefined; pagination: { returned: number } }
+  result: { primary_identifier?: string | undefined; pagination: { returned: number } },
+  snapshot?: string, records?: number
 ): string | undefined {
   return result.primary_identifier === undefined || result.pagination.returned === 0
     ? undefined
-    : researchReceipt("youtube_comments_read", { video: result.primary_identifier, records: result.pagination.returned });
+    : researchReceipt("youtube_comments_read", { video: result.primary_identifier, records: records ?? result.pagination.returned, snapshot });
 }
 
 // A receipt's issue time has whole seconds, so each receipt also signs `t`, a

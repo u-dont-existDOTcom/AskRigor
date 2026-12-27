@@ -815,12 +815,9 @@ const retrieveYoutubeComments = async (
         if (thread.expectedReplies > 0) await collectReplies(state, thread);
       }
     }
-    // Keep the original full retrieval's order: all thread/embedded records first, then independently fetched replies.
-    if (state.snapshotTargetBytes !== undefined) restoreRawCommentOrder(state);
     return finalizeCommentResult(state);
   } catch (error) {
     if (state.snapshotTargetBytes !== undefined) {
-      restoreRawCommentOrder(state);
       operation = state.snapshotOperation ?? operation;
     }
     return finalizeCommentResult(state, {
@@ -831,11 +828,6 @@ const retrieveYoutubeComments = async (
         : replyFailureLimitation(error)]
     });
   }
-};
-
-const restoreRawCommentOrder = (state: CommentRetrievalState): void => {
-  const isInitial = (comment: YoutubeComment) => !comment.is_reply || state.embeddedReplyIds.has(comment.comment_id);
-  state.comments = [...state.comments.filter(isInitial), ...state.comments.filter(comment => !isInitial(comment))];
 };
 
 const collectCommentThreads = async (state: CommentRetrievalState): Promise<void> => {
@@ -1484,7 +1476,8 @@ const materializeFullCommentSelection = (
   summary: CommentPrefixSummary
 ): CommentSelectionSummary => ({
   ...summary,
-  comments: state.comments,
+  // Raw delivery keeps each thread's top-level record beside all of its replies.
+  comments: state.snapshotTargetBytes === undefined ? state.comments : state.threads.flatMap(thread => thread.comments),
   mismatches: state.activeMismatches
 });
 

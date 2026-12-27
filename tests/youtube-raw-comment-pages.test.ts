@@ -8,10 +8,11 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ResearchOperationHandler } from "../apps/research-mcp/src/research-operation.js";
 import { issueGeminiRun, GEMINI_RUN_ROUTE } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { createRawCommentPageStore, RAW_COMMENT_PAGE_BYTES } from "../apps/research-mcp/src/youtube-raw-comment-pages.js";
+import { createRawCommentPageStore } from "../apps/research-mcp/src/youtube-raw-comment-pages.js";
 import { createResearchActionRoutes } from "../apps/research-mcp/src/actions/research-routes.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
-import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 const video = "XpZHKGGCK-o";
@@ -28,6 +29,16 @@ const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 const getData = (result: CallToolResult) => result.structuredContent?.data as YoutubeCommentData;
 const pagination = (result: CallToolResult) => result.structuredContent?.pagination as { cursor: string; next_cursor?: string; returned: number };
 const receipt = (result: CallToolResult) => result.structuredContent?.research_receipt as string;
+function sameThreadOrderedRecords(actual: YoutubeCommentData["comments"], old: YoutubeCommentData["comments"]) {
+  const byId = (a: YoutubeCommentData["comments"][number], b: YoutubeCommentData["comments"][number]) => a.comment_id.localeCompare(b.comment_id);
+  expect([...actual].sort(byId)).toEqual([...old].sort(byId));
+  expect(new Set(actual.map(comment => comment.comment_id)).size).toBe(actual.length);
+  let parent: string | undefined;
+  for (const comment of actual) {
+    if (!comment.is_reply) parent = comment.comment_id;
+    else expect(comment.top_level_comment_id).toBe(parent);
+  }
+}
 async function clientForTest() {
   vi.stubEnv("YOUTUBE_API_KEY", key);
   vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", signing);
@@ -62,7 +73,7 @@ function syntheticProvider(count: number, commentText = 'An invented observation
   });
 }
 describe("raw YouTube delivery pages", () => {
-  it.each([100, 745, 5000])("reassembles exactly the old %i-record result, counting actual client bytes and calls", async (count) => {
+  it.each([100, 745, 5000])("reassembles all %i whole records in thread order, counting house-budget bytes and calls", async (count) => {
     const fetcher = syntheticProvider(count);
     vi.stubGlobal("fetch", fetcher);
     const old = await getYoutubeComments({ video }, { apiKey: key });
@@ -72,19 +83,25 @@ describe("raw YouTube delivery pages", () => {
     let result = await call();
     const sourceCalls = fetcher.mock.calls.length;
     const comments: YoutubeCommentData["comments"] = [];
-    const sizes: number[] = [], chatSizes: number[] = [], actionSizes: number[] = [];
+    const sizes: number[] = [], budgetSizes: number[] = [], chatSizes: number[] = [], actionSizes: number[] = [];
+    let snapshot: string | undefined;
     for (;;) {
       expect(result.isError).not.toBe(true);
       const p = pagination(result);
       expect(p.cursor).toMatch(/^ycp1\./);
-      expect(bytes(result)).toBeLessThanOrEqual(RAW_COMMENT_PAGE_BYTES);
+      const budget = clientResultBytes({ ...result, content: result.content.slice(0, -1) }, true);
+      expect(budget).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      budgetSizes.push(budget);
       sizes.push(bytes(result));
       const shown = getData(result).comments;
       expect(shown).toHaveLength(p.returned);
       comments.push(...shown);
-      expect(verifyResearchReceipt(receipt(result), { secret: signing })).toMatchObject({
-        ok: true, kind: "youtube_comments_read", claims: { video, records: String(p.returned) }
-      });
+      const verified = verifyResearchReceipt(receipt(result), { secret: signing });
+      expect(verified).toMatchObject({ ok: true, kind: "youtube_comments_read", claims: { video, records: String(comments.length), snapshot: expect.any(String) } });
+      if (verified.ok) {
+        snapshot ??= String(verified.claims.snapshot);
+        expect(verified.claims.snapshot).toBe(snapshot);
+      }
       const replay = await call(p.cursor);
       expect(replay).toEqual(result);
       const chat = await call(p.cursor, true);
@@ -92,6 +109,7 @@ describe("raw YouTube delivery pages", () => {
       expect(receipt(chat)).toBe(receipt(result));
       expect(chat.content.some(block => block.type === "text" && block.text.includes('"comments":['))).toBe(false);
       expect(result.content.some(block => block.type === "text" && block.text.includes('"comments":['))).toBe(true);
+      expect(clientResultBytes(chat, true)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
       chatSizes.push(bytes(chat));
       const { research_receipt: _receipt, ...action } = chat.structuredContent!;
       actionSizes.push(bytes(action));
@@ -100,9 +118,9 @@ describe("raw YouTube delivery pages", () => {
       expect(p.next_cursor).toMatch(/^ycp1\./);
       result = await call(p.next_cursor);
     }
-    expect(comments).toEqual((old.data as YoutubeCommentData).comments);
+    sameThreadOrderedRecords(comments, (old.data as YoutubeCommentData).comments);
     console.log("W198_PAGES", JSON.stringify({ count, oldBytes, pages: sizes.length,
-      maxMcpWithMirror: Math.max(...sizes), maxChatGpt: Math.max(...chatSizes), maxActionBody: Math.max(...actionSizes) }));
+      maxHouseBytes: Math.max(...budgetSizes), maxMcpWithMirror: Math.max(...sizes), maxChatGpt: Math.max(...chatSizes), maxActionBody: Math.max(...actionSizes) }));
   }, 60_000);
 
   it("keeps independent replies and mismatch rows with their parent, and hands over the provider cursor at a completed page boundary", async () => {
@@ -122,7 +140,7 @@ describe("raw YouTube delivery pages", () => {
     vi.stubGlobal("fetch", provider);
     const old = await getYoutubeComments({ video }, { apiKey: key });
     const whole = await getYoutubeComments({ video }, { apiKey: key }, { snapshotTargetBytes: 1_000_000 });
-    expect((whole.data as YoutubeCommentData).comments).toEqual((old.data as YoutubeCommentData).comments);
+    sameThreadOrderedRecords((whole.data as YoutubeCommentData).comments, (old.data as YoutubeCommentData).comments);
     provider.mockClear();
     const bounded = await getYoutubeComments({ video }, { apiKey: key }, { snapshotTargetBytes: 1 });
     expect(bounded.pagination).toMatchObject({ next_cursor: "thread-page-2", exhausted: false, returned: 4 });
@@ -138,8 +156,13 @@ describe("raw YouTube delivery pages", () => {
     expect(provider.mock.calls).toHaveLength(3);
     const call = await clientForTest();
     const result = await call();
-    expect(getData(result).comments).toEqual((old.data as YoutubeCommentData).comments);
+    sameThreadOrderedRecords(getData(result).comments, (old.data as YoutubeCommentData).comments);
     expect(getData(result).manifest.reply_count_mismatches[0]?.parent_comment_id).toBe("UgxTop00000000000000001");
+    // Enlarge the fixture records so a reply starts a later page.
+    const enlarged = { ...whole, data: { ...(whole.data as YoutubeCommentData), comments: (whole.data as YoutubeCommentData).comments.map(comment => ({ ...comment, text: comment.text + "x".repeat(22_000) })) } };
+    const split = store.start(binding, undefined, enlarged, value => ({ content: [], structuredContent: { ...value.envelope } }), () => undefined, bytes)!;
+    const following = store.read(binding, split.envelope.pagination.next_cursor!);
+    expect(following).toMatchObject({ page: { sentence: expect.stringContaining("Continues the preceding thread") } });
   });
 
   it("delivers one oversized record whole; cursor is scoped to video and reply choice", async () => {
@@ -179,7 +202,7 @@ describe("raw YouTube delivery pages", () => {
     let returned = 0;
     for (;;) {
       sizes.push(bytes(result));
-      expect(bytes(result)).toBeLessThanOrEqual(RAW_COMMENT_PAGE_BYTES);
+      expect(bytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
       expect(result).not.toHaveProperty("content");
       expect(result).not.toHaveProperty("research_receipt");
       expect(await call(result.pagination.cursor)).toEqual(result);
@@ -219,7 +242,7 @@ describe("raw YouTube delivery pages", () => {
       expect(result.structuredContent?.gemini_receipt).toBeTypeOf("string");
       receiptSizes.push(bytes(result.structuredContent?.gemini_receipt));
       sizes.push(bytes(result));
-      expect(bytes(result)).toBeLessThanOrEqual(RAW_COMMENT_PAGE_BYTES);
+      expect(bytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
       expect(getData(result).comments).toHaveLength(pagination(result).returned);
       returned += pagination(result).returned;
       const replay = await call(pagination(result).cursor);
@@ -248,14 +271,16 @@ describe("raw YouTube delivery pages", () => {
     expect(store.read(binding, cursor)).toEqual({ page: first });
     expect(store.read({ ...binding, scope: { accountKey: "another" } }, cursor)).toHaveProperty("unavailable");
     expect(createRawCommentPageStore().read(binding, cursor)).toMatchObject({ unavailable: expect.stringContaining("provider-100") });
-    // Even a 4096-byte ASCII provider cursor fits the frozen cursor input field and survives restart.
+    // An unusually long provider cursor uses the ASCII fallback and is printed on the earlier page.
     const long = "a+/Z".repeat(1024);
     const longResult = { ...old, pagination: { ...old.pagination, cursor: long } };
     const longPage = store.start(binding, long, longResult,
       value => ({ content: [], structuredContent: { ...value.envelope } }), () => undefined, bytes)!;
     const longCursor = longPage.envelope.pagination.cursor!;
     expect(longCursor.length).toBeLessThanOrEqual(4096);
-    expect(createRawCommentPageStore().read(binding, longCursor)).toMatchObject({ unavailable: expect.stringContaining(long) });
+    expect(longCursor).toMatch(/^[\x20-\x7e]+$/u);
+    expect(longPage.sentence).toContain(long);
+    expect(createRawCommentPageStore().read(binding, longCursor)).toMatchObject({ unavailable: expect.stringContaining("printed on your earlier page") });
     now += 1000;
     expect(store.read(binding, cursor)).toMatchObject({ unavailable: expect.stringContaining("provider-100") });
     expect(provider.mock.calls).toHaveLength(calls);
