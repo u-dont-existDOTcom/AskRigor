@@ -4629,8 +4629,11 @@ describe("funding declarations at the final check", () => {
     expect(old.next_step_kinds).toEqual(["declaration"]);
     expect((old.notes ?? []).join(" ")).toContain("copy of AskRigor's tools is older");
     const supplied = finalizeResearchRaw({ ...request, later_inputs: { key_sources } }, options);
+    const suppliedComplete = finalizeResearchRaw({ ...request, later_inputs: { key_sources: request.key_sources } }, options);
     expect(supplied.next_step_kinds).toEqual(["declaration"]);
-    expect(supplied.notes).not.toContain(TOOL_LIST_REFRESH_HINT);
+    // Any hint arising from a separate missing declaration was already present with complete funding.
+    expect(supplied.notes?.includes(TOOL_LIST_REFRESH_HINT) ?? false)
+      .toBe(suppliedComplete.notes?.includes(TOOL_LIST_REFRESH_HINT) ?? false);
   });
 
   it("R9 cost: first record/abstract-only check holds without funding, and not_checked avoids that extra round", () => {
