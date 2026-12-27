@@ -448,3 +448,17 @@ it("W238 point 7: the shared funder caveat appears once per check on both reader
     }
   }
 });
+
+it("W238 point 8: earlier-position coverage on the incomplete polyp roster is limited to the one identified member",()=>{
+  const e=readGuidelines().find(e=>e.slug==="bmj-2025-colonoscopy-polyp-detection")!;
+  const v=guidelineView(e,e.checked);
+  expect(e.coverage.roster.complete).toBe(false);
+  expect(e.people).toHaveLength(1);
+  const text="No earlier position was established for the one identified member. The identified member is a panel leader.";
+  for(const lines of [v.earlierLines,firstEarlier(e,v)]){
+    const summary=lines.find(l=>l.text===text)!;
+    expect(summary).toBeDefined();
+    expect(summary.refs).toEqual(expect.arrayContaining(e.coverage.roster.refs));
+    expect(lines.some(l=>l.text.includes("No leader with an established earlier position"))).toBe(false);
+  }
+});

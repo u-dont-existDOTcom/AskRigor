@@ -595,13 +595,14 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     const fact=memberDecisionFact(e,p);
     return fact.kind==="unknown"?"Present decision: participation unknown"+(countedInDecision(p)?"; counted as able to decide.":"."):fact.kind==="recorded"?"Present decision: recorded as taking part.":fact.text;
   };
+  const oneIdentified = !e.coverage.roster.complete && e.people.length === 1 && earlierPeople.length === 0;
   const earlierLines = [
     ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
-    line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position" +
+    line((oneIdentified ? "No earlier position was established for the one identified member" : earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position") +
       (possibleRoles.length ? "; " + possibleRoles.length + " possible earlier guideline role" + (possibleRoles.length === 1 ? "" : "s") + " could not be confirmed" : "") +
       (unresolvedPeople.length ? "; " + unresolvedPeople.length + " member" + (unresolvedPeople.length === 1 ? " has" : "s have") + " an earlier role or text on record, direction on this advice unknown" : "") +
-      "." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."),
-      [...earlier.flatMap(({t}) => t.refs), ...possibleRoles.flatMap(({note}) => note.refs), ...unresolvedPositions.flatMap(({t}) => t.refs)]),
+      "." + (oneIdentified ? (e.people[0]!.chair ? " The identified member is a panel leader." : "") : !e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."),
+      [...earlier.flatMap(({t}) => t.refs), ...possibleRoles.flatMap(({note}) => note.refs), ...unresolvedPositions.flatMap(({t}) => t.refs), ...(oneIdentified ? [...e.coverage.roster.refs, ...e.people[0]!.refs] : [])]),
     ...possibleRoles.map(({p, note}) => line(p.name + " — possible earlier guideline role, not confirmed. " + note.text + " " + earlierDecision(p), [...note.refs,...p.refs])),
     ...unresolvedPositions.map(({p,t}) => line(p.name + " — prior role or text recorded, direction unknown. " + t.purpose + " " + earlierDecision(p), [...t.refs,...p.refs])),
     ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),

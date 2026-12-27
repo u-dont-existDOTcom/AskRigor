@@ -73,7 +73,11 @@
 
 ## Earlier positions
 
-<p>No member’s earlier position was established. No leader with an established earlier position.</p><p>Whether BMJ Rapid Recommendations had given this advice before is not established.</p><p>Checked: No earlier-position checks recorded.</p><p>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>No earlier position was established for the one identified member. The identified member is a panel leader.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></p><p>Whether BMJ Rapid Recommendations had given this advice before is not established.</p><p>Checked: No earlier-position checks recorded.</p><p>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></p><p>Not checked: Earlier issuing-body direction on this exact recommendation was not established.</p>
 
 ## What AskRigor checked
@@ -297,7 +301,11 @@
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
-<li>0 members with an established earlier position. No leader with an established earlier position.</li>
+<li>No earlier position was established for the one identified member. The identified member is a panel leader.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
 <li>Checked: No earlier-position checks recorded.</li>
 <li>Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>

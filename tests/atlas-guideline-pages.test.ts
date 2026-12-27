@@ -1114,7 +1114,7 @@ it("omits the totals-and-currencies explanation when there are no addable amount
 it("distinguishes the credited collaboration from unestablished writing-team membership", () => {
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-    expect(page).toMatch(/PubMed lists (David Chelmow|a panel member) alongside Catherine T Witkop and JoAnn V Pinkerton/u);
+    expect(page).toMatch(/PubMed lists (David Chelmow|a panel member) alongside two other authors/u);
     expect(page).toContain("does not expressly identify the member’s writing-team role");
     expect(page).not.toContain("and an external subject-matter expert");
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
@@ -1273,7 +1273,8 @@ it("uses one bounded decision-count explanation across all recommendation surfac
     const n = e.people.filter(countedInDecision).length;
     if (e.votingCount !== undefined) expect(v.decisionAssumption).toContain("The report gives " + e.votingCount + " voter");
     if (e.people.length && n === e.people.length) expect(v.decisionAssumption).toContain("every listed member");
-    if (e.people.length && n !== e.people.length) expect(v.decisionAssumption).toContain(n + " of the " + e.people.length + " listed " + (e.people.length === 1 ? "member" : "members"));
+    if (e.slug === "ash-aml-treatment-duration-2026") expect(v.decisionAssumption).toContain((n-1) + " of the listed panel members and the methodology co-chair");
+    else if (e.people.length && n !== e.people.length) expect(v.decisionAssumption).toContain(n + " of the " + e.people.length + " listed " + (e.people.length === 1 ? "member" : "members"));
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       if(e.votingRule) expect(page).not.toContain(escapeHtml(v.decisionAssumption));
       expect(page, e.slug).not.toContain("assumed decision group");
@@ -1571,7 +1572,7 @@ it("counts declaration entries separately from register transactions on every me
 it("states unresolved earlier roles and directions beside the established count on all entries", () => {
   for (const e of readGuidelines()) {
     const v = guidelineView(e, day);
-    const summary = v.earlierLines.find(l => l.text.includes("with an established earlier position"))!;
+    const summary = v.earlierLines.find(l => l.text.includes("with an established earlier position") || l.text.startsWith("No earlier position was established for the one identified member"))!;
     const possible = e.people.filter(p => p.possibleEarlierRole);
     const unresolved = e.people.filter(p => p.ties.some(t => t.kind === "position"));
     expect(summary.text.includes("possible earlier guideline role"), e.slug).toBe(possible.length > 0);

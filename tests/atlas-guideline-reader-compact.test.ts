@@ -24,7 +24,7 @@ describe("compact reader: one rules-owned outcome per link", () => {
 });
 
 import { readerSummary } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
-import { guidelineView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+import { guidelineView, withdrawalCountingLine } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 it("A: every entry states the deciding fact, panel scope, result and gaps in three lines",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), summary=readerSummary(e,v);
@@ -204,14 +204,18 @@ it("small 2: dated unresolved links state the missing date rather than applying 
   }
 });
 
-it("small 3: the participation assumption is stated under the result, or the actual maker voting rule is scoped there",()=>{
+it("small 3: the participation assumption or actual maker voting rule is stated in the participation section",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), m=readerMeaning(e,v), visible=visibleText(renderMarkdown(e));
     const selected=stepLinks(e,v.step).counted;
     const needs=selected.some(({p})=>p.leftDiscussion!=="no"&&!(p.decided==="yes"&&p.leftDecision==="no")&&p.decided!=="no"&&p.leftDecision!=="yes");
     if(needs&&!e.votingRule)expect(m.rules.some(l=>l.text.includes("AskRigor assumes each listed member could"))).toBe(true);
     if(e.votingRule)expect(m.rules.every(l=>!l.text.includes("AskRigor assumes each listed member could"))).toBe(true);
-    for(const l of m.rules)expect(visible.indexOf(l.text)).toBeLessThan(visible.indexOf("What the guideline says"));
+    const who=unexpand(e,visible.split("## Who the result rests on")[1]!.split("## Earlier positions")[0]!);
+    if(needs)expect(who,e.slug).toContain("A listed member with decision participation unknown counts as able to decide, not as known to have voted.");
+    if(e.votingRule)expect(who,e.slug).toContain(e.votingRule.text);
+    for(const {p} of selected.filter(({p})=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"))
+      expect(who,e.slug).toContain(withdrawalCountingLine(e,p));
     expect(visible).not.toContain("a member eligible to count in the decision");
   }
 });
