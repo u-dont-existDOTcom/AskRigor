@@ -4764,14 +4764,14 @@ describe("funding declarations at the final check", () => {
   });
 
   it("always reports the count of declared interested-party and lesser-tie studies, independently of recommendation details", () => {
-    const countLine = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    const countLine = "Study funding as declared: 1 of 2 key studies by parties with a stake in the result; 1 of 2 with a weaker tie to such a party.";
     expect(fundingPanel(["interested_party", "lesser_tie"], { against_interest: [second] }).study_funding_count).toBe(countLine);
     expect(fundingPanel(["interested_party", "lesser_tie"], { against_interest: ["missing"] }).study_funding_count).toBe(countLine);
     expect(fundingPanel(["interested_party", "no_stake_found"]).study_funding_count).toBe(
-      "Study funding declarations: 1 of 2 key studies by interested parties; 0 of 2 with a lesser tie.");
+      "Study funding as declared: 1 of 2 key studies by parties with a stake in the result; 0 of 2 with a weaker tie to such a party.");
     const alone = finalizeResearchRaw({ ...request, key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" }] }, options);
-    expect(alone.study_funding_count).toBe("Study funding declarations: 1 of 1 key studies by interested parties; 0 of 1 with a lesser tie.");
-    expect(alone.limits.join(" ")).not.toContain("Study funding declarations:");
+    expect(alone.study_funding_count).toBe("Study funding as declared: 1 of 1 key studies by parties with a stake in the result; 0 of 1 with a weaker tie to such a party.");
+    expect(alone.limits.join(" ")).not.toContain("Study funding as declared:");
     expect(finalizeResearchRaw(request, options).study_funding_count).toBeUndefined();
   });
 

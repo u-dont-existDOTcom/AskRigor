@@ -170,6 +170,13 @@ describe("covering the source plan in the final check", () => {
         }));
         const output = assertNextStepsContract(returned.structuredContent as FinalizeResearchOutput);
         const content = returned.content.map((block) => block.type === "text" ? block.text : "").join("\n");
+        if (state === "invalid") {
+          for (const [index] of sources.entries()) {
+            const diagnostic = `The AI's entry for this search is incomplete or invalid (research_coverage.results[${index}]: query).`;
+            expect(advisoryNotes(output)).toContain(diagnostic);
+            expect(content).toContain(diagnostic);
+          }
+        }
         for (const name of names) {
           const absent = `No completed search of ${name} was reported.`;
           const unmatched = `A search of ${name} was reported, but AskRigor couldn't match it to a search it saw or to words in the answer.`;
@@ -278,11 +285,11 @@ describe("covering the source plan in the final check", () => {
     ] } });
     const notes = advisoryNotes(result).filter((note) => note.includes("research_coverage.results["));
     expect(notes).toHaveLength(2);
-    expect(notes[0]).toContain("task");
+    expect(notes[0]).toContain("The AI's entry for this search is incomplete or invalid (research_coverage.results[0]: task");
     expect(notes[0]).toContain("unrecognized field");
     expect(notes.join(" ")).not.toContain("task_number");
     expect(notes.join(" ")).not.toContain("secret_value");
-    expect(notes[1]).toContain("unrecognized field");
+    expect(notes[1]).toBe("The AI's entry for this search is incomplete or invalid (research_coverage.results[1]: unrecognized field).");
     expect(notes.join(" ")).not.toContain("not for an error message");
     expect(notes.join(" ")).not.toContain("private field with spaces");
     expect(notes.join(" ")).not.toContain("private value");

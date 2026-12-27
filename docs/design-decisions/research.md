@@ -6,6 +6,8 @@
 The nine HRP passages and one Universal passage retain their exact agreed text from #656; the underlying research notes are preserved from #640. The overlapping rules remain in place. The core bytes do not change: the selection guidance directs a reader to existing whole sections or named elements. The 22 synthetic cases in #656 informed the new three-arm real-paper test; its behavioral assessment is separate from the exact-byte regression checks. This draft does not claim improvement or release readiness.\
 Decided: 8 Dec 2026; texts agreed 9 Dec 2026; current-line integration 26 Dec 2026, in draft.
 
+Owner answer 588c (27 December 2026): all ten methods go in. The measured gains so far are with one model at one thinking level. Why rules fail is being studied by model and thinking level; delivery changes await that evidence.
+
 <a id="findings-card-figure-meaning"></a>
 
 **Keep the meaning of a figure in the findings card.**

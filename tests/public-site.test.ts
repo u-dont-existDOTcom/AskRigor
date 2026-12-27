@@ -278,6 +278,7 @@ describe("AskRigor public site", () => {
     for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
       const page = await pageHtml(file);
       expect(page.split(exact)).toHaveLength(2);
+      expect(page).toContain("AskRigor asks your AI to send in its draft before it answers. If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.");
     }
     const compare = await pageHtml("site/compare/index.html");
     const card = compare.match(/<a class="compare-card"[\s\S]*?<\/a>/u)?.[0] ?? "";
@@ -296,6 +297,19 @@ describe("AskRigor public site", () => {
       "and lists what was checked, every limit and the numbers it checked.");
   });
 
+  it("states the short notice lookup and keeps its full limits on how well it works", async () => {
+    const front = "It also looks up whether the papers behind the answer were officially withdrawn or corrected. It can miss some: not every notice is registered.";
+    const full = "It also looks up whether papers the answer names were officially withdrawn or corrected, when your AI submits them for checking and AskRigor can verify their identity by DOI (a paper's permanent identifier). The final check looks up at most 20 new records in Crossref, a registry of papers. It may miss notices that are not registered, cannot be retrieved or do not fit in the result.";
+    for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
+      const page = await pageHtml(file);
+      expect(page.split(front)).toHaveLength(2);
+      expect(page).not.toContain(full);
+    }
+    const detail = await pageHtml("site/how-well-it-works/index.html");
+    expect(detail.split(full)).toHaveLength(2);
+    expect(detail).not.toContain(front);
+  });
+
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
@@ -303,7 +317,7 @@ describe("AskRigor public site", () => {
     for (const figure of [
       "so we test it and publish what we find:",
       "AskRigor asks your AI to send in its draft before it answers.",
-      "Then it checks the draft's sources, sums and retractions and lists what it couldn't check.",
+      "If your AI sends the draft, AskRigor checks its sources and sums and lists what it couldn't check.",
       "16 study reports and papers with 14 known errors",
       "caught all 14, and no false alarm was found",
       "We didn't test the same AI without AskRigor to compare.",
@@ -318,7 +332,8 @@ describe("AskRigor public site", () => {
     expect(trust).toContain('href="/how-to-research"');
 
     const page = await pageHtml("site/how-well-it-works/index.html");
-    expect(page).toContain("AskRigor doesn't read, such as supplements and figure images.");
+    expect(page).toContain("It checks reported sources and how they were read, declared calculations and harm searches, whether a statement your AI took back has come back, and other required details.");
+    expect(page).toContain("AskRigor doesn't read, such as extra files published with a study and images of its figures.");
     const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
     expect(october).toContain("Each invented report with an error was short and carried one clear error.");
     expect(october).toContain("of the 51 problems the answers reported, none was found false.");
