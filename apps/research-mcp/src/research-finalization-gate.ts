@@ -3,7 +3,7 @@ import { sourceFirstIdDigest } from "./source-first.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { keySourcesSchema, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
 export { OTHER_ROUTE_VALUES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
-import { checkStudyFunding, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
+import { checkStudyFunding, fundingRecommendationsSchema, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
   signedFundingFlags, trialRegistryQueryDigest } from "./study-funding.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
@@ -1255,7 +1255,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
-  droppedCarriedState?: true;
+  droppedCarriedState?: true; incompleteFundingRecommendations?: boolean;
   readingConflicts?: { normalized: ReadonlyMap<string, Set<string>>; exact: ReadonlyMap<string, Set<string>> };
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
@@ -1378,6 +1378,9 @@ export function parseFinalizeResearchInput(rawInput: unknown,
       ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
+    // A malformed recommendation may be dropped or shortened by salvage. Do not sign away any funding caution
+    // from the remaining recommendations unless the original effective list was readable.
+    incompleteFundingRecommendations: !fundingRecommendationsSchema.safeParse(normalized.funding_recommendations).success,
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
     ...(studyMap === undefined || !parsed.success || parsed.data.study_map === undefined ? {} : { studyMap }),
     ...(leadPlaces === undefined ? {} : { leadPlaces }) };
@@ -6090,7 +6093,8 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
-    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.allAgainstInterest) : [];
+    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor,
+      (ids) => !parsed.incompleteFundingRecommendations && funding.allAgainstInterest(ids)) : [];
   let requestDigest: string | undefined;
   // Owner review of W136: no research-request offer or ineligibility note in a declared
   // pre-triage emergency or beside the correction question. The existing save priority

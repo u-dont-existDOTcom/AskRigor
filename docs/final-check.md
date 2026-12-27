@@ -240,7 +240,8 @@ names it in `against_interest`. Funding-not-checked or funding-not-reported flag
 Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
 recommendation they belong to. A favourable finding that the declaration does not name at all can still lose
 its caution if every recommendation naming its interested sources declares them against interest. Contradictory,
-unreadable or absent directions for an interested source keep the caution. The panel's notes are worked out per
+unreadable or absent directions for an interested source keep the caution. If the recommendation list itself needs salvage,
+the caution stays rather than relying on an incomplete list. The panel's notes are worked out per
 recommendation and are not affected.
 
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November

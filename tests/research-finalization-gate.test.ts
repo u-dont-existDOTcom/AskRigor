@@ -3889,6 +3889,12 @@ describe("findings card at the final gate", () => {
     expect(flags(unreadable)).toEqual(["1:interested_party_only"]);
     expect(unreadable.limits.join(" ")).toContain("could not be read from the declaration");
     expect(adverse.limits.join(" ")).not.toContain("No study cited for");
+    // A second recommendation with a dropped required field must not disappear from the caution decision.
+    const malformed = finalizeResearch({ ...call, later_inputs: { funding_recommendations: [
+      { recommendation: "harm", sources: [paper], against_interest: [paper], independent_search: "none_found" },
+      { recommendation: "benefit", sources: [paper], against_interest: [] },
+    ] } }, options);
+    expect(flags(malformed)).toEqual(["1:interested_party_only"]);
   });
 
   // Owner answer 139c (2026-10-20): what a quick answer can't do, derived exactly from the call's own receipts.
