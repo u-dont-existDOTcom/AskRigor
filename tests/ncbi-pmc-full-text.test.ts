@@ -62,6 +62,7 @@ describe("PMC EFetch fallback", () => {
     expect(result.error?.retryable).toBe(false);
     expect(result.data.access_boundary).toContain(`https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`);
     expect(result.data.access_boundary).toContain("only front matter");
+    expect(result.data.access_boundary).toContain('a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.');
     expect(result.data.discovery_attempts).toEqual([
       expect.objectContaining({ route: "europe_pmc", result: "error" }),
       expect.objectContaining({ route: "ncbi_pmc", result: expect.stringMatching(/^(abstract_only|partial_text)$/u) })
@@ -70,8 +71,8 @@ describe("PMC EFetch fallback", () => {
     expect(failedPrimaryRoutes(result.data)).toEqual([]);
   });
 
-  it("rejects the wrong PMCID and a DOI that is missing or differs", async () => {
-    const [pmcid, doi] = PAPERS[0];
+  it("rejects the wrong PMCID and a conflicting DOI", async () => {
+    const [pmcid] = PAPERS[0];
     const xml = await fixture(pmcid);
     vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
     const wrongPmc = await fetchNcbiPmcFullText("PMC9999999");
@@ -79,9 +80,21 @@ describe("PMC EFetch fallback", () => {
     const runtime = { searchEuropePmc: metadata, fetchEuropePmcFullText: failedEurope };
     const wrongDoi = await acquireOpenFullText({ pmcid, doi: "10.1000/other" }, undefined, runtime);
     expect(wrongDoi.data.discovery_attempts).toContainEqual({ route: "ncbi_pmc", result: "identity_mismatch", identifier: pmcid });
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(xml.replace(doi, ""))));
-    const missingDoi = await acquireOpenFullText({ pmcid, doi }, undefined, runtime);
-    expect(missingDoi.data.discovery_attempts).toContainEqual({ route: "ncbi_pmc", result: "identity_mismatch", identifier: pmcid });
+  });
+
+  it.each(["europe_pmc", "ncbi_pmc"] as const)("admits an exact PMCID without a DOI in %s XML", async (provider) => {
+    const [pmcid, doi] = PAPERS[0];
+    const xml = (await fixture(pmcid)).replace(`<article-id pub-id-type="doi">${doi}</article-id>`, "");
+    const ncbi = provider === "ncbi_pmc";
+    vi.stubGlobal("fetch", vi.fn(async (url: URL) => {
+      if (url.hostname === "eutils.ncbi.nlm.nih.gov") return ncbi ? new Response(xml) : new Response(null, { status: 404 });
+      return new Response(asEuropeXml(xml));
+    }));
+    const result = await acquireOpenFullText({ pmcid, doi, pmid: "27788026" }, undefined, {
+      searchEuropePmc: metadata, ...(ncbi ? { fetchEuropePmcFullText: failedEurope } : {})
+    });
+    expect(result.data.document_index?.source).toMatchObject({ provider, pmcid, pmid: "27788026" });
+    expect(result.data.document_index?.source.doi).toBeUndefined();
   });
 
   it.each(["europe_pmc", "ncbi_pmc"] as const)("after five seconds, %s can win and the other request is aborted", async (winner) => {
@@ -122,6 +135,69 @@ describe("PMC EFetch fallback", () => {
     expect(result.data.discovery_attempts).toContainEqual({ route: winner === "europe_pmc" ? "ncbi_pmc" : "europe_pmc",
       result: "cancelled", identifier: pmcid });
     expect((winner === "europe_pmc" ? ncbiSignal : europeSignal)?.aborted).toBe(true);
+  });
+
+  it("ends the race at NCBI front matter even without a DOI in the XML", async () => {
+    const pmcid = "PMC3727573";
+    const doi = "10.1000/synthetic-front-only";
+    const xml = await fixture(pmcid);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+    const front = await fetchNcbiPmcFullText(pmcid);
+    expect(front.data).toMatchObject({ pmcid, document_completeness: "front_matter_only" });
+    expect(front.data.doi).toBeUndefined();
+    vi.useFakeTimers();
+    let europeSignal: AbortSignal | undefined;
+    const resultPromise = acquireOpenFullText({ pmcid, doi, pmid: "23901394" }, { email: "research@example.test" }, {
+      searchEuropePmc: metadata,
+      fetchEuropePmcFullText: async (_id, options) => {
+        europeSignal = options?.signal;
+        return new Promise<never>(() => {});
+      },
+      fetchNcbiPmcFullText: async () => front,
+      unpaywallRuntime: { resolve: async () => errorEnvelope({ provider: "unpaywall",
+        recordType: "open_access_location_resolution", accessStatus: "not_found", code: "synthetic_no_copy",
+        message: "Synthetic no copy", retryable: false, httpStatus: 404, data: {} }) }
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(europeSignal?.aborted).toBe(true);
+    const result = await resultPromise;
+    expect(result.access_status).toBe("partial");
+    expect(result.error?.retryable).toBe(false);
+    expect(result.data.discovery_attempts).toEqual([
+      expect.objectContaining({ route: "ncbi_pmc", result: expect.stringMatching(/^(abstract_only|partial_text)$/u) }),
+      { route: "europe_pmc", result: "cancelled", identifier: pmcid },
+      expect.objectContaining({ route: "unpaywall", result: "not_found", identifier: doi }),
+      expect.objectContaining({ route: "unpaywall", result: "error", http_status: 404 })
+    ]);
+  });
+
+  it("keeps waiting for a Europe PMC body when NCBI fails first", async () => {
+    const [pmcid, doi] = PAPERS[0];
+    const xml = asEuropeXml(await fixture(pmcid));
+    vi.useFakeTimers();
+    let europeSignal: AbortSignal | undefined;
+    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, {
+      searchEuropePmc: metadata,
+      fetchEuropePmcFullText: async (_id, options) => {
+        europeSignal = options?.signal;
+        await new Promise((resolve) => setTimeout(resolve, 6000));
+        return okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "complete",
+          returned: 1, pagination: { exhausted: true },
+          data: { pmcid, doi, format: "jats_xml", xml, document_completeness: "full_text_with_body",
+            content_sha256: createHash("sha256").update(xml).digest("hex"), content_bytes: Buffer.byteLength(xml) } });
+      },
+      fetchNcbiPmcFullText: async () => errorEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text",
+        accessStatus: "error", code: "synthetic_failure", message: "Synthetic failure", httpStatus: 503, retryable: true, data: {} })
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(europeSignal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    const result = await resultPromise;
+    expect(result.data.document_index?.source.provider).toBe("europe_pmc");
+    expect(result.data.discovery_attempts).toEqual([
+      expect.objectContaining({ route: "ncbi_pmc", result: "error", http_status: 503 }),
+      { route: "europe_pmc", result: "indexed", identifier: pmcid }
+    ]);
   });
 
   it("keeps fast Europe PMC alone, preserving the existing bytes", async () => {

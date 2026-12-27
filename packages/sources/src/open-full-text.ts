@@ -294,7 +294,7 @@ export async function acquireOpenFullText(
   const ncbiFrontOnly = attempts.some((attempt) => attempt.route === "ncbi_pmc" &&
     (attempt.result === "abstract_only" || attempt.result === "partial_text"));
   const pmcBoundary = ncbiFrontOnly
-    ? ` NCBI PMC returned only front matter for ${resolvedPmcid}; PMC does not give this paper's body to programs through EFetch. The AI or person can open its PMC page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/). Repeating the PMC request will not obtain the body.`
+    ? ` NCBI PMC returned only front matter for ${resolvedPmcid}; PMC does not give this paper's body to programs through EFetch. The AI or person can open its PMC page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/), and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual. Repeating the PMC request will not obtain the body.`
     : europePmcFailure === undefined ? ""
     : ` Europe PMC's full-text service failed for ${resolvedPmcid} (HTTP ${europePmcFailure.http_status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.`;
   // A partial reading describes what the acquisition could establish, not necessarily the document itself (lesson 86).
@@ -356,11 +356,11 @@ async function racePmcFullText(pmcid: string, doi: string | undefined, pmid: str
   if (early?.auditable !== undefined) return [early];
   const n = probePmc("ncbi_pmc", pmcid, doi, pmid, ncbi.signal, runtime);
   if (early !== undefined) return [early, await n];
-  // Both are now running. The first *admitted body*, not the first HTTP response, wins.
+  // Both are now running. An admitted body or definitive NCBI front matter ends the PMC race.
   const first = await Promise.race([e, n]);
   const firstIsEurope = first.attempt.route === "europe_pmc";
   const other = firstIsEurope ? n : e;
-  if (first.auditable !== undefined) {
+  if (first.auditable !== undefined || (!firstIsEurope && first.article?.document_completeness === "front_matter_only")) {
     (firstIsEurope ? ncbi : europe).abort();
     return [first, { attempt: { route: firstIsEurope ? "ncbi_pmc" : "europe_pmc", result: "cancelled", identifier: pmcid } }];
   }
@@ -381,7 +381,7 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
         { ...responseFailureDetails(result.error), ...(result.error?.retryable === undefined ? {} : { retryable: result.error.retryable }) }) };
     }
     const article = result.data as EuropePmcFullTextArticle;
-    if (article.pmcid !== pmcid || (doi !== undefined && (article.doi === undefined || normalizeDoi(article.doi) !== doi)) ||
+    if (article.pmcid !== pmcid || (doi !== undefined && article.doi !== undefined && normalizeDoi(article.doi) !== doi) ||
         (pmid !== undefined && article.pmid !== undefined && article.pmid !== pmid)) {
       return { attempt: attempt("identity_mismatch") };
     }
