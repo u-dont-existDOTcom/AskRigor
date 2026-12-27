@@ -20,38 +20,48 @@ afterEach(() => {
 });
 
 describe("YouTube discovery", () => {
+  const videoId = "XpZHKGGCK-o";
   it.each([
-    "XpZHKGGCK-o",
+    videoId,
     "https://youtu.be/XpZHKGGCK-o",
     "https://www.youtube.com/watch?v=XpZHKGGCK-o",
-    "https://www.youtube.com/shorts/XpZHKGGCK-o"
+    "https://www.youtube.com/shorts/XpZHKGGCK-o",
+    "https://youtu.be/XpZHKGGCK-o?x=1",
+    "https://youtu.be/XpZHKGGCK-o?",
+    "https://www.youtube.com/watch?v=XpZHKGGCK-o&",
+    "https://www.youtube.com/watch?v=XpZHKGGCK-o#",
+    "http://youtu.be/XpZHKGGCK-o",
+    "https://www.youtube.com/embed/XpZHKGGCK-o",
+    "https://www.youtube.com/live/XpZHKGGCK-o?feature=share",
+    "https://www.youtube.com/shorts/XpZHKGGCK-o?x=1",
+    "https://youtube.com/watch?v=XpZHKGGCK-o",
+    "https://m.youtube.com/watch?v=XpZHKGGCK-o&t=540s",
+    "https://music.youtube.com/watch?v=XpZHKGGCK-o&list=RD",
+    "https://www.youtube.com/watch?t=540s&v=XpZHKGGCK-o&si=private-share-code",
+    "youtu.be/XpZHKGGCK-o?t=540",
+    " https://www.youtube.com/watch?v=XpZHKGGCK-o ",
+    "HTTPS://www.youtube.com/watch?v=XpZHKGGCK-o",
+    "https://WWW.YOUTUBE.COM/watch?v=XpZHKGGCK-o"
   ])("accepts the supported video input shape %s", (input) => {
-    expect(parseYoutubeVideoId(input)).toBe("XpZHKGGCK-o");
+    expect(parseYoutubeVideoId(input)).toBe(videoId);
   });
 
   it.each([
     "XpZHKGGCK-o/",
     "https://youtu.be/XpZHKGGCK-o/extra",
-    "https://youtu.be/XpZHKGGCK-o?x=1",
-    "http://youtu.be/XpZHKGGCK-o",
     "https://www.youtube.com/watch?v=XpZHKGGCK-o&v=other",
-    "https://www.youtube.com/embed/XpZHKGGCK-o",
-    "https://www.youtube.com/shorts/XpZHKGGCK-o?x=1",
-    "https://youtube.com/watch?v=XpZHKGGCK-o",
+    "https://www.youtube.com/watch?v=XpZHKGGCK-o&%76=other",
     "https://www.youtube.com.evil.test/watch?v=XpZHKGGCK-o",
     "https://user:pass@www.youtube.com/watch?v=XpZHKGGCK-o",
     "https://www.youtube.com:444/watch?v=XpZHKGGCK-o",
     "https://www.youtube.com/watch?v=XpZHKGGCK%2Do",
     "https://www.youtube.com/watch?v=%",
-    " https://www.youtube.com/watch?v=XpZHKGGCK-o",
-    "https://www.youtube.com/watch?v=XpZHKGGCK-o ",
-    "HTTPS://www.youtube.com/watch?v=XpZHKGGCK-o",
-    "https://WWW.YOUTUBE.COM/watch?v=XpZHKGGCK-o",
-    "https://www.youtube.com/watch?v=XpZHKGGCK-o&",
-    "https://www.youtube.com/watch?v=XpZHKGGCK-o#",
     "https://www.youtube.com\\watch?v=XpZHKGGCK-o",
     "https://youtu.be/XpZHKGGCK-o/../XpZHKGGCK-o",
     "https://www.youtube.com:443/watch?v=XpZHKGGCK-o",
+    "https://youtube.com.evil.test/shorts/XpZHKGGCK-o",
+    "https://www.youtube-nocookie.com/embed/XpZHKGGCK-o",
+    "ftp://www.youtube.com/watch?v=XpZHKGGCK-o",
     "not-a-video-id"
   ])("rejects hostile or malformed video input %s", (input) => {
     expect(parseYoutubeVideoId(input)).toBeUndefined();
@@ -501,7 +511,7 @@ describe("YouTube discovery", () => {
     const upstream = vi.fn();
     vi.stubGlobal("fetch", upstream);
 
-    const result = await getYoutubeVideo("https://www.youtube.com/embed/XpZHKGGCK-o", youtubeConfig);
+    const result = await getYoutubeVideo("https://www.youtube.com.evil.test/embed/XpZHKGGCK-o", youtubeConfig);
 
     expect(upstream).not.toHaveBeenCalled();
     expect(result).toMatchObject({
@@ -513,6 +523,25 @@ describe("YouTube discovery", () => {
 });
 
 describe("YouTube API-visible comment corpus retrieval", () => {
+  it("accepts the same timestamped address for raw and targeted comments, sending only its ID", async () => {
+    const requests: URL[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) => {
+      requests.push(new URL(String(input)));
+      return new Response(await fixture("comment-threads-zero-page-capacity.json"), { status: 200 });
+    }));
+    const video = "https://www.youtube.com/watch?v=XpZHKGGCK-o&t=540s&si=private-share-code";
+    const raw = await getYoutubeComments({ video }, youtubeConfig);
+    const targeted = await searchYoutubeComments({ video, query: "synthetic query" }, youtubeConfig);
+    expect(raw.access_status).toBe("api_visible_complete");
+    expect(targeted.access_status).toBe("partial");
+    expect(requests).toHaveLength(2);
+    for (const request of requests) {
+      expect(request.searchParams.get("videoId")).toBe("XpZHKGGCK-o");
+      expect(request.toString()).not.toContain("540s");
+      expect(request.toString()).not.toContain("private-share-code");
+    }
+  });
+
   it("accepts a terminal comments.list page that omits totalResults and reconciles its embedded reply", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) => {
       const url = new URL(String(input));
