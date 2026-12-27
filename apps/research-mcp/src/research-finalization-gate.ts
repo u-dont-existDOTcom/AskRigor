@@ -471,6 +471,14 @@ export const FINALIZE_REMINDER_PLAIN = "Answers that use this research are check
   "turn ends with the answer that check says to give or a question an AskRigor result put to the person, never a " +
   "progress report. Research waits for their answer (HRP StructuredUserSteeringAndApproval).";
 
+// W188: an optional caller-side reading, before the draft reaches the existing check. It creates no check or round.
+export const PLAIN_WORDS_READING = "AskRigor asks for one plain-words reading of the draft before the final check. " +
+  "Read it as someone who has never studied statistics, medicine or research. In the answer's language, " +
+  "rewrite only sentences this person couldn't use, in the fewest words that explain what they mean for them. " +
+  "Keep every fact, figure, unit, comparison, time period, limit, warning with all its conditions, exact quotation and link. " +
+  "A specialist term or figure can stand in brackets after the plain words. Leave warnings unchanged if their conditions might shift. " +
+  "Leave clear sentences and short lookups alone; respect requests for exact or technical terms.";
+
 // The plain answer an active research account registers before research (owner answer 140b, 2026-10-20), and how
 // the checked answer compares with each of its claims.
 export const PLAIN_ANSWER_LIMITS = { textCharacters: 1_500, claims: 5, claimCharacters: 250 } as const;

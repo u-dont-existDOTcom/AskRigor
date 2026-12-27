@@ -626,6 +626,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
     panelAnswer: z.boolean().optional(),
+    plainWords: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -1959,6 +1960,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               error: { code: "trial_off", message: TRIAL_OFF_NOTHING_CHANGED } }),
             isError: true,
           };
+        }
+        if (parsed.researchTrial?.plainWords === true && trial.modes.plainWords !== "trial") {
+          return accessError("invalid_request", "The plain-words reading trial is off on this server. Nothing was changed.");
         }
         if (parsed.researchTrial?.panelAnswer === true && trial.modes.panelAnswer !== "trial") {
           return accessError("invalid_request", "The checked-answer panel trial is off on this server. Nothing was changed.");
