@@ -8,6 +8,13 @@ import {
 } from "../packages/sources/src/index.js";
 import { failedPrimaryRoutes, hasFailedFullTextAcquisition } from "../packages/sources/src/full-text-admission.js";
 import { createOpenFullTextExecutor } from "../apps/research-mcp/src/actions/open-full-text-route.js";
+import { createRequestPacer, NCBI_MIN_REQUEST_INTERVAL_MS, waitForNcbiRequestSlot } from "../packages/sources/src/ncbi-pacing.js";
+
+// Observe attempts and exercise the real pacing algorithm with a fresh clock for the retry test.
+vi.mock("../packages/sources/src/ncbi-pacing.js", async (importOriginal) => {
+  const pacing = await importOriginal<typeof import("../packages/sources/src/ncbi-pacing.js")>();
+  return { ...pacing, waitForNcbiRequestSlot: vi.fn(pacing.waitForNcbiRequestSlot) };
+});
 
 const PAPERS = [
   ["PMC5226887", "10.1056/NEJMoa1610384"],
@@ -23,7 +30,10 @@ const failedEurope: NonNullable<AcquireOpenFullTextRuntime["fetchEuropePmcFullTe
   errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "error",
     code: "synthetic_failure", message: "Synthetic failure", httpStatus: 503, retryable: true, data: {} });
 
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => {
+  vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
+  vi.mocked(waitForNcbiRequestSlot).mockReset();
+});
 
 describe("PMC EFetch fallback", () => {
   it.each(PAPERS)("indexes the full wrapped manuscript structure %s (%s)", async (pmcid, doi) => {
@@ -198,6 +208,70 @@ describe("PMC EFetch fallback", () => {
       expect.objectContaining({ route: "ncbi_pmc", result: "error", http_status: 503 }),
       { route: "europe_pmc", result: "indexed", identifier: pmcid }
     ]);
+  });
+
+  it("retries NCBI's 429 through a second paced slot, without retrying Europe PMC", async () => {
+    const [pmcid, doi] = PAPERS[0];
+    const xml = await fixture(pmcid);
+    vi.useFakeTimers();
+    vi.stubEnv("NCBI_API_KEY", "");
+    const pacer = createRequestPacer({ intervalMs: NCBI_MIN_REQUEST_INTERVAL_MS.withoutApiKey });
+    const events: string[] = [];
+    vi.mocked(waitForNcbiRequestSlot).mockImplementation(async () => {
+      events.push("slot requested");
+      await pacer.acquire();
+      events.push("slot granted");
+    });
+    const fetch = vi.fn(async (url: URL) => {
+      if (url.hostname === "www.ebi.ac.uk") {
+        events.push("Europe PMC");
+        return new Response(null, { status: 503 });
+      }
+      expect(url.hostname).toBe("eutils.ncbi.nlm.nih.gov");
+      events.push("NCBI PMC");
+      return events.filter((event) => event === "NCBI PMC").length === 1
+        ? new Response(null, { status: 429 }) : new Response(xml);
+    });
+    vi.stubGlobal("fetch", fetch);
+    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, { searchEuropePmc: metadata });
+    await vi.advanceTimersByTimeAsync(349);
+    expect(events).toEqual(["Europe PMC", "slot requested", "slot granted", "NCBI PMC", "slot requested"]);
+    await vi.advanceTimersByTimeAsync(1);
+    const result = await resultPromise;
+    expect(events).toEqual(["Europe PMC", "slot requested", "slot granted", "NCBI PMC", "slot requested", "slot granted", "NCBI PMC"]);
+    expect(vi.mocked(waitForNcbiRequestSlot)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(waitForNcbiRequestSlot)).toHaveBeenNthCalledWith(1, false);
+    expect(vi.mocked(waitForNcbiRequestSlot)).toHaveBeenNthCalledWith(2, false);
+    expect(result.data).toMatchObject({ outcome: "full_text_indexed", document_index: { source: { provider: "ncbi_pmc", pmcid } } });
+  });
+
+  it("cancels an NCBI rate-limit retry when Europe PMC wins during backoff", async () => {
+    const [pmcid, doi] = PAPERS[0];
+    const xml = asEuropeXml(await fixture(pmcid));
+    vi.useFakeTimers();
+    let ncbiSignal: AbortSignal | null | undefined;
+    const ncbi = vi.fn(async (options?: RequestInit) => {
+      ncbiSignal = options?.signal;
+      return new Response(null, { status: 429 });
+    });
+    vi.stubGlobal("fetch", vi.fn(async (url: URL, options?: RequestInit) => {
+      if (url.hostname === "eutils.ncbi.nlm.nih.gov") return ncbi(options);
+      expect(url.hostname).toBe("www.ebi.ac.uk");
+      await new Promise((resolve) => setTimeout(resolve, 5100));
+      return new Response(xml);
+    }));
+    const resultPromise = acquireOpenFullText({ pmcid, doi }, undefined, { searchEuropePmc: metadata });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(ncbi).toHaveBeenCalledTimes(1);
+    expect(ncbiSignal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(100);
+    const result = await resultPromise;
+    expect(result.data.document_index?.source.provider).toBe("europe_pmc");
+    expect(result.data.discovery_attempts).toContainEqual({ route: "ncbi_pmc", result: "cancelled", identifier: pmcid });
+    expect(ncbiSignal?.aborted).toBe(true);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(ncbi).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(waitForNcbiRequestSlot)).toHaveBeenCalledTimes(1);
   });
 
   it("keeps fast Europe PMC alone, preserving the existing bytes", async () => {

@@ -375,7 +375,7 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
     const fetchArticle = route === "europe_pmc"
       ? runtime.fetchEuropePmcFullText ?? fetchEuropePmcFullText
       : runtime.fetchNcbiPmcFullText ?? fetchNcbiPmcFullText;
-    const result = await fetchArticle(pmcid, { signal, maxRetries: 0 });
+    const result = await fetchArticle(pmcid, { signal, ...(route === "europe_pmc" ? { maxRetries: 0 as const } : {}) });
     if ((result.access_status !== "complete" && result.access_status !== "partial") || !("xml" in result.data)) {
       return { attempt: attempt(result.error?.code.endsWith("_identity_mismatch") ? "identity_mismatch" : routeResult(result.access_status),
         { ...responseFailureDetails(result.error), ...(result.error?.retryable === undefined ? {} : { retryable: result.error.retryable }) }) };
