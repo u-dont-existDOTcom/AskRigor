@@ -50,7 +50,7 @@ function accountUnder(service: ResearchContributorAccessService, subject: string
 
 it("gates private dossier saving on application notice coverage", () => {
   expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: V6 })).toBe(true);
-  expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: V7 })).toBe(true);
+  expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: RESEARCH_USE_NOTICE_VERSION })).toBe(true);
 });
 
 describe("a wording-only notice carries an earlier yes forward", () => {
