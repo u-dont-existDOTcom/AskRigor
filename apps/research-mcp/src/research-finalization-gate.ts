@@ -2047,6 +2047,8 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  /** W245 presentation hook; no gate or panel semantics depend on it. */
+  onPracticalFirstFailure?: (eligible: boolean) => void;
   researchRequest?: unknown;
   skipFollowUp?: boolean;
   visualEvidence?: boolean;
@@ -5942,6 +5944,11 @@ export function finalizeResearch(
   // dev account the meaning judge can raise a new concern at every pass). The notes are compared and carried as a
   // first pass words them, so the turn still gives each once.
   const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending && options.checkedDraftPanelAnswer !== true;
+  options.onPracticalFirstFailure?.(!passed && !passedEarlierThisTurn && !options.cardOnlyRetry &&
+    checkRound?.status === "open" && checkRound.round === 1 && input.round_token === undefined &&
+    carried === undefined && !carriedInvalid && suppliedRegistration?.claims.al === "practical" &&
+    !verified.some(receipt => receipt.kind === "finalization" && receipt.claims.target === targetDigest &&
+      receiptOrder(receipt) > receiptOrder(suppliedRegistration)));
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const renderNote = (note: string): string => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer",

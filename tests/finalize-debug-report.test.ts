@@ -71,7 +71,7 @@ describe("the final check's private debug report", () => {
       expect(allowed(token), token).toBe(false);
     }
     // A personal presentation edit is not a final-check code or a reason to retain more caller words.
-    for (const token of ["automatic","bullets","concise","detailed","paragraphs","plain",
+    for (const token of ["automatic","bullets","concise","detailed","paragraphs","plain","practical","usual",
       "prepare_answer_preferences","confirm_answer_preferences"]) expect(allowed(token),token).toBe(false);
     // HTTP account kinds are not final-check diagnostic codes.
     expect(allowed("free")).toBe(false);

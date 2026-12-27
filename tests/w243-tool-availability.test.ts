@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION } from "@askrigor/evidence-repository";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorServer, type AskRigorMcpServerOptions } from "../apps/research-mcp/src/server.js";
 import { toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
@@ -38,7 +38,7 @@ function optionsOf(surface: Surface): AskRigorMcpServerOptions {
 }
 
 async function withClient(surface: Surface, action: (client: Client, names: Set<string>, version: string,
-  call: (name: string, args: Record<string, unknown>) => Promise<CallToolResult>) => Promise<void>, active = true) {
+  call: (name: string, args: Record<string, unknown>) => Promise<CallToolResult>) => Promise<void>, active = true, developer = false) {
   const options = optionsOf(surface);
   const version = await toolListVersionOf(createAskRigorServer(profileOf(surface), options));
   const service = new ResearchContributorAccessService({
@@ -53,6 +53,7 @@ async function withClient(surface: Surface, action: (client: Client, names: Set<
     proposalReviewAndNoAuthorityAcknowledged: true,
     paidPrivateAlternativeAcknowledged: true,
   });
+  if (developer) vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(SUBJECT));
   const server = createAskRigorServer(profileOf(surface), { ...options, toolListVersion: version,
     researchContributorAccessService: service, researchAccessRequired: !active, signIn: { state: "accepted" } });
   const client = new Client({ name: "w243-wire-fixture", version: "1.0.0" });
@@ -222,4 +223,22 @@ it("one exact availability note in each model view, with the original canonical 
   expect(available.result(result)).toBe(result);
   expect(available.opening("tool_b, tool_b.")).toBe("tool_b, tool_b.\n" + noticeOf(["tool_b"]));
   expect(appToolAvailability(all, all).result(original)).toBe(original);
+});
+
+
+describe("W245 leaves all published lists and Gemini's actual replies unchanged", () => {
+  it.each(SURFACES)("%s — dev switch does not change the catalog or protocol replies", async surface => {
+    const snapshot = async (mode: string) => {
+      vi.stubEnv("ASKRIGOR_PRACTICAL_FIRST", mode);
+      let result: unknown;
+      await withClient(surface, async (client, _names, version, call) => {
+        result = { opening: client.getInstructions(), version, tools: await client.listTools(),
+          manifest: await call("get_protocol_manifest", { protocol: "hrp", tool_list_version: version }),
+          protocol: await call("load_protocol", { protocol: "hrp", section: "index" }) };
+      }, true, true);
+      return JSON.stringify(result);
+    };
+    try { expect(await snapshot("dev")).toBe(await snapshot("off")); }
+    finally { vi.unstubAllEnvs(); }
+  });
 });
