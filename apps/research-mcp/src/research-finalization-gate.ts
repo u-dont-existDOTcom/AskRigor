@@ -171,7 +171,7 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
-import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { claimCoverageNotes, extractedClaimIds, videoReadingLimits } from "./claim-coverage.js";
 import { documentaryEvidenceNotes } from "./documentary-evidence.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
@@ -2047,6 +2047,8 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  /** W245 presentation hook; no gate or panel semantics depend on it. */
+  onPracticalFirstFailure?: (eligible: boolean) => void;
   researchRequest?: unknown;
   skipFollowUp?: boolean;
   visualEvidence?: boolean;
@@ -3282,6 +3284,7 @@ export function finalizeResearch(
   // AskRigor#431: every claim extract_youtube_video_claims listed is accounted for (later_inputs.claim_coverage), and the
   // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the blocking checks
   // do not include these notes.
+  for (const limit of videoReadingLimits(verified, videoLink)) caveatOnce(rule`${limit}`, limit);
   for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) advise("review_claim_coverage", "declaration", note);
   // Documentary relationship mismatch is an advisory exact check, not a seventh blocking or semantic check.
   for (const note of documentaryEvidenceNotes(input.documentary_evidence, input.answer_draft)) addStep("declaration", note);
@@ -4276,7 +4279,15 @@ export function finalizeResearch(
   // An unread video's caveat says where the answer's account of it comes from: its entry, else a named target
   // described from what the person said about that video, else its title and description.
   for (const video of [...videosUnread].filter((video) => !videosRead.has(video)).sort()) {
-    const from = unwatched.get(video)?.from ??
+    const explicit = unwatched.get(video)?.from;
+    // The AI may have read a separate text (e.g. the same-cut captions) rather than watched the video.
+    // Do not attest that text, or falsely say that it used only the title and description.
+    if (explicit === undefined && target?.video_id === video && target.described_from === "source_text") {
+      const limit = `AskRigor did not watch ${videoLink(video, "this video")}; the AI describes the target from text it reports reading, not from an AskRigor video reading.`;
+      caveatOnce(rule`${limit}`, limit);
+      continue;
+    }
+    const from = explicit ??
       (target?.video_id === video && target.described_from === "person" ? "person" : "description_only");
     const account = from === "person" ? "from what the person said about it" : "only from its title and description";
     caveatOnce(unfinishedReadings.has(video) ? joinRules(joinRules(joinRules(rule`extract_youtube_video_claims was still reading video ${video} when it last returned, and no research_receipt `, "passed here shows the reading finished: finish it with its continuation_token and pass the research_receipt "), rule`it returns, or say that the video was not watched and that what the answer says about it comes ${account}, `), "as the caveat does.") : rule`Video ${video} was not watched, so what the answer says about it comes ${account}: say so, as the caveat does.`,
@@ -5933,6 +5944,11 @@ export function finalizeResearch(
   // dev account the meaning judge can raise a new concern at every pass). The notes are compared and carried as a
   // first pass words them, so the turn still gives each once.
   const lastCheck = passed && passedEarlierThisTurn && !fullResearchPending && options.checkedDraftPanelAnswer !== true;
+  options.onPracticalFirstFailure?.(!passed && !passedEarlierThisTurn && !options.cardOnlyRetry &&
+    checkRound?.status === "open" && checkRound.round === 1 && input.round_token === undefined &&
+    carried === undefined && !carriedInvalid && suppliedRegistration?.claims.al === "practical" &&
+    !verified.some(receipt => receipt.kind === "finalization" && receipt.claims.target === targetDigest &&
+      receiptOrder(receipt) > receiptOrder(suppliedRegistration)));
   const notRepeated = notes.length - newNotes.length;
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const renderNote = (note: string): string => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer",

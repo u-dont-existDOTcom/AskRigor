@@ -11,6 +11,7 @@ import { withinDeadline } from "./deadline.js";
 import { COUNTS_GUIDANCE, RULE_DETAILS_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
+import { ANSWER_LAYOUT_REQUEST, answerLayout, currentFinalizeReminder, withPracticalLayout, type AnswerLayout } from "./practical-first.js";
 import {
   HEALTH_QUESTION_NOT_USED, HEALTH_QUESTION_ONLY_WITH_REGISTRATION, HEALTH_QUESTION_REQUEST,
   outsideHealthRegistered, usableHealthQuestion, type HealthQuestion,
@@ -344,6 +345,7 @@ export const manageResearchAccessOutputSchema = z.object({
 const manageResearchAccessRuntimeInputSchema = manageResearchAccessInputSchema.safeExtend({
   ...laterInputShape("manage_research_access"),
   ...ownAiPlanningInputs,
+  answer_layout: z.unknown().optional(),
   learn_from_conversation: z.literal(true).optional(),
 });
 const manageResearchAccessWithRequests = manageResearchAccessRuntimeInputSchema.extend({
@@ -891,6 +893,7 @@ export interface ResearchContributorToolOptions {
    * own plan opens its rubric for any field. Undefined or false: every text, rubric and result is as before.
    */
   healthDeclaration?: (accountKey: string, devAccount: boolean) => boolean;
+  practicalFirst?: (devAccount: boolean) => boolean;
 }
 
 export interface ResearchMapOptions {
@@ -924,7 +927,7 @@ export interface PlainAnswerOptions {
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     registeredClaims?: readonly string[]; ownAiDigest?: string; ownAiAdditions?: string; before?: Prerequisite; sourceFirstId?: string; sourceResult?: SourceResult; issueOrder?: number; originalOrder?: number;
-    hrpCoreHash?: string;
+    hrpCoreHash?: string; answerLayout?: AnswerLayout; layoutAtRegistration?: true;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -1821,7 +1824,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
-          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id });
+          health, { declaration: parsed.source_first, receipt: parsed.source_first_receipt, id: parsed.source_first_id },
+          options.practicalFirst?.(devAccount) === true ? answerLayout(parsed.answer_layout) : undefined);
       }
       if (parsed.action === "prepare_answer_preferences" || parsed.action === "confirm_answer_preferences") {
         const key = options.service.accountKeyForSubject(auth.subject);
@@ -1896,7 +1900,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first,
+          options.practicalFirst?.(devAccount) === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2073,6 +2078,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Owner answer 482c: whether the research target touches health or safety, asked with the plain answer.
       const healthRequest = plain !== undefined && options.healthDeclaration?.(accountKey, devAccount) === true
         ? HEALTH_QUESTION_REQUEST : undefined;
+      const layoutRequest = plain !== undefined && options.practicalFirst?.(devAccount) === true
+        ? ANSWER_LAYOUT_REQUEST : undefined;
       const chatgpt = isChatGptCall(extra);
       const firstLine = parsed.action === "inspect" && access.status === "ACTIVE" && !chatgpt
         ? planBuildingLine(planned) : undefined;
@@ -2131,7 +2138,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, transferDisclosure, nextStep ?? askedRequest, healthRequest, layoutRequest, firstLine,
         correctionReportStep, notShared, learningGuidance, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
       const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
@@ -2171,6 +2178,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
+            (layoutRequest === undefined ? "" : ` ${layoutRequest}`) +
             (firstLine === undefined ? "" : ` ${firstLine}`) +
             (settings === undefined
               ? ""
@@ -2421,6 +2429,7 @@ async function registerPlainAnswer(
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
   source?: { declaration?: SourceFirst | undefined; receipt?: string | undefined; id?: string | undefined },
+  layout?: AnswerLayout,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2539,6 +2548,7 @@ async function registerPlainAnswer(
     ...(originalOrder === undefined ? {} : { original_order: originalOrder }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
+    ...(layout === undefined ? {} : { al: submission === undefined ? layout : prior?.answerLayout ?? "usual" }),
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
   const recordPlan = planning !== undefined && callerPlan === undefined && openWorkFor(devAccount);
@@ -2708,18 +2718,18 @@ async function registerPlainAnswer(
   // in case the person asks for the research after all; nothing else is said, since every other text of this result
   // asks for research or for the final check.
   if (planned !== undefined && "aside" in planned) {
-    return {
+    const asideResult = (token: string): CallToolResult => ({
       content: [
         // With something held for the question, the step aside itself says where it goes (asideGuidance).
         { type: "text", text: asideGuidance(planned, holdsSomethingNow(held)) },
         // What AskRigor holds comes with a look-up it steps aside for too: there the AI would not have searched.
         ...heldTexts,
-        { type: "text", text: `research_receipt: ${given} ${guidancePart("Keep it only in case the person asks for the research after all.")}` },
+        { type: "text", text: `research_receipt: ${token} ${guidancePart("Keep it only in case the person asks for the research after all.")}` },
       ],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
         plainAnswer: { requested: true, note: account.note, claims: count },
-        research_receipt: given,
+        research_receipt: token,
         next_step: asideNextStep(holdsSomethingNow(held)),
         research_plan: { source: "askrigor_planning_call", about: planned.about, steering_choice: "none",
           searches: planned.searches, from_asked: planned.asked, lane: "aside" },
@@ -2727,7 +2737,22 @@ async function registerPlainAnswer(
         ...coreStatus,
         ...trialFields,
       }),
-    };
+    });
+    // An aside retains its registration for possible later research. If the layout
+    // was delivered here, the already-carried signed receipt proves that handoff.
+    if (layout === "practical") {
+      let marked: string | undefined;
+      try { marked = sign({ ...coreClaims, al_at: "registration" }); }
+      catch (error) {
+        if (!(error instanceof Error && error.message === "Research receipt exceeds its size limit")) throw error;
+      }
+      if (marked !== undefined) {
+        const ordinary = asideResult(marked);
+        const presented = withPracticalLayout(ordinary, true);
+        if (presented !== ordinary) return presented;
+      }
+    }
+    return asideResult(given);
   }
   return {
     // Owner answer 279a: what to do next, by the framing and the account's research style. Since 11 Nov 2026 it comes
@@ -2746,7 +2771,7 @@ async function registerPlainAnswer(
       { type: "text", text: `research_receipt: ${given}` },
       // What AskRigor already holds, for the answer: after the receipt, so the first texts stay what to do next.
       ...heldTexts,
-      guidanceText(FINALIZE_REMINDER),
+      guidanceText(currentFinalizeReminder(FINALIZE_REMINDER)),
       // Owner answer 301a: what the final check's review of the draft reads, said where the planner's texts are. Not
       // for a light plan (owner answer 302), whose draft is not reviewed: the request would promise a review that is
       // not made, and the final check knows a light look-up by its research target.
@@ -3350,6 +3375,7 @@ async function planResearchAction(
   deferredClassification: DeferredClassification = new Map(),
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
+  practicalFirst = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3515,7 +3541,7 @@ async function planResearchAction(
       core !== undefined && !core.relevantInstructions && !chatGpt);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
-    return {
+    return withPracticalLayout({
       content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         guidanceText(firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE),
@@ -3552,7 +3578,8 @@ async function planResearchAction(
         ...(status === undefined ? {} : { hrp_core_status: status }),
         ...(core === undefined ? {} : { hrp_core: hrpCoreStructured(core) }),
       }),
-    };
+    }, practicalFirst && read?.answerLayout === "practical" && !read.layoutAtRegistration && read.target === researchTargetDigest(plan.research_target) &&
+      result.next === "go_on" && !result.menu_changed && (plan.done ?? []).length === 0);
   };
   // Owner answer 412a (the review of 24 Nov 2026, F4): what becomes of HRP's core on a research's first menu: no digest of
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether

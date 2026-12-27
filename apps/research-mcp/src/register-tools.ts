@@ -1,3 +1,4 @@
+import { practicalFirstEnabled, answerLayout, currentFinalizeReminder, withPracticalReminder, withPracticalLayout } from "./practical-first.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
@@ -2869,6 +2870,8 @@ function defineResearchOperations(
       // Owner answer 482c: the health-and-safety declaration, on an account that has it.
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
+      // switch: practical-first
+      practicalFirst: devAccount => options.mcpSurface !== GEMINI_RUN_ROUTE && practicalFirstEnabled(devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       ...(atlasResearchRequests === undefined ? {} : { atlasResearchRequests }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
@@ -2908,6 +2911,8 @@ function defineResearchOperations(
                 ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
+                ...(verified.claims.al === undefined ? {} : { answerLayout: answerLayout(verified.claims.al) }),
+                ...(verified.claims.al_at === "registration" ? { layoutAtRegistration: true as const } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }
@@ -3615,7 +3620,10 @@ function defineResearchOperations(
       const publicationNotices = options.publicationNotices ?? configuredPublicationNotices();
       let finalNoticeRows: Promise<PublicationNotice[]> | undefined;
       let finalNoticeKeys: readonly string[] = [], finalPubmedKeys: readonly string[] = [];
-      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
+      let practicalFailure = false;
+      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions,
+        ...(options.mcpSurface !== GEMINI_RUN_ROUTE && !isActionCall(extra) && practicalFirstEnabled(devResearcher) ?
+          { onPracticalFirstFailure: (eligible: boolean) => { practicalFailure = eligible; } } : {}), skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
         onPublicationNoticeSources: (dois, pubmedKeys) => {
           finalNoticeKeys = [...new Set([...dois,...pubmedKeys])];
           finalPubmedKeys = pubmedKeys;
@@ -4405,7 +4413,7 @@ function defineResearchOperations(
       // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
       // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
       const withSourceFit = async (ordinary: CallToolResult) => {
-        const ordinaryWithFit = withApifySourceFitShadow(ordinary, sourceFit,
+        const ordinaryWithFit = withApifySourceFitShadow(withPracticalLayout(ordinary, practicalFailure && result.status === "not_ready"), sourceFit,
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
         const [earlyRows, pubmedOutcomes] = await Promise.all([finalNoticeRows,
           publicationNotices?.checkPubmed(finalPubmedKeys)]);
@@ -4604,6 +4612,13 @@ function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOper
 function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: RegisterToolsOptions):
   ResearchOperationHandler {
   return async (input, extra) => {
+    const account = practicalFirstEnabled(true) ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
+    if (options.mcpSurface !== GEMINI_RUN_ROUTE && extra?.surface !== "action" && account !== undefined &&
+        // switch: practical-first
+        practicalFirstEnabled(isDevAccount(account, devAccountKeysFromEnv()))) {
+      return withPracticalReminder(plainGuidanceForCall(options, extra) ? FINALIZE_REMINDER_PLAIN : FINALIZE_REMINDER,
+        () => execute(input, extra));
+    }
     const result = await execute(input, extra);
     if (!result.content.some((block) => block.type === "text" && block.text === FINALIZE_REMINDER) ||
       !plainGuidanceForCall(options, extra)) return result;
@@ -4809,9 +4824,10 @@ const MCP_YOUTUBE_AUDIT_MAX_BYTES = MCP_RESULT_MAX_BYTES;
  */
 function reservedResultBytes(text: string, receipt: string | undefined): number {
   const receiptBytes = receipt === undefined ? 0 : Buffer.byteLength(receipt, "utf8");
-  const reminderBytes = receipt === undefined ? 0 : Buffer.byteLength(FINALIZE_REMINDER, "utf8") + 32;
+  const reminder = currentFinalizeReminder(FINALIZE_REMINDER);
+  const reminderBytes = receipt === undefined ? 0 : Buffer.byteLength(reminder, "utf8") + 32;
   const directions = { content: [{ type: "text" as const, text },
-    ...(receipt === undefined ? [] : [guidanceText(FINALIZE_REMINDER)])], structuredContent: {} };
+    ...(receipt === undefined ? [] : [guidanceText(reminder)])], structuredContent: {} };
   const deliveryBytes = clientResultBytes(directions) - clientResultBytes(directions, true);
   return Buffer.byteLength(text, "utf8") + 2 * receiptBytes + reminderBytes + 200 + deliveryBytes;
 }
@@ -5651,7 +5667,7 @@ function withResearchReceipt(
     content: [
       ...result.content,
       { type: "text", text: `research_receipt: ${receipt}` },
-      guidanceText(FINALIZE_REMINDER)
+      guidanceText(currentFinalizeReminder(FINALIZE_REMINDER))
     ],
     // An error result without structured content gets none: clients check any they receive against the tool's output
     // schema, which describes a result that completed, so its receipt goes in the text only.
@@ -6720,7 +6736,23 @@ function collectResearchOperations(
         options.mcpSurface !== "/mcp/gemini" ? withLaterInputs(name, config.inputSchema, execute, {
           ...laterInputShape("manage_research_access"), learn_from_conversation: z.literal(true).optional(),
         }) : undefined;
+      // W245: the new key exists only at an eligible registration, including the list in a refusal.
+      // Off, ordinary and Gemini retain their previous later-input shape and exact diagnostics.
+      const layoutInputs = name === "manage_research_access" && options.mcpSurface !== GEMINI_RUN_ROUTE &&
+        practicalFirstEnabled(true) ? withLaterInputs(name, config.inputSchema, execute, {
+          ...laterInputShape("manage_research_access"), answer_layout: z.unknown().optional(),
+        }) : undefined;
+      const layoutOwnAiInputs = layoutInputs && ownAiInputs ? withLaterInputs(name, config.inputSchema, execute, {
+        ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs, answer_layout: z.unknown().optional(),
+      }) : undefined;
       const accountInputs: ResearchOperationHandler = (input, extra) => {
+        if (layoutInputs && input.action === "register_plain_answer" && !isActionCall(extra)) {
+          const key = callAccountKey(extra, options.researchContributorAccessService);
+          // switch: practical-first
+          if (key && practicalFirstEnabled(isDevAccount(key, devAccountKeysFromEnv()))) {
+            return (layoutOwnAiInputs && ownAiPlannerFor(options, key) ? layoutOwnAiInputs : layoutInputs).execute(input, extra);
+          }
+        }
         if (learningInputs && input.action === "inspect" && !isActionCall(extra)) {
           const key = callAccountKey(extra, options.researchContributorAccessService);
           // switch: conversation-learning

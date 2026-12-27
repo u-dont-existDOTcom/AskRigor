@@ -3177,8 +3177,11 @@ out of the panel field. The preview adds no requests to outside providers and st
   ID, any time, the optional broader domain and model trial, the video's public
   title, channel and length, the opaque interaction identity and poll count,
   and the seconds charged; AskRigor stores none of it. A completed reading returns a research receipt
-  signing the video ID, mode, claim count, any empty reason and the broader
-  domain when selected. A call that ends without
+  signing the video ID, full duration, mode, report coverage (whole video or a
+  moment), claim count, claim domain, whether Gemini reported more claims than
+  it listed, any empty reason, and the reported times for a moment. A moment
+  does not enumerate claims. Old receipts lack the new fields; their absence
+  does not establish that the model listed every claim. A call that ends without
   reading a video it identified (any refusal or boundary once the ID is known,
   except YouTube showing no public video under it) returns, in its refusal's
   text, a research receipt of its own that signs the video ID and the
