@@ -8,6 +8,12 @@ Decided: 8 Dec 2026; texts agreed 9 Dec 2026; current-line integration 26 Dec 20
 
 Owner answer 588c (27 December 2026): all ten methods go in. The measured gains so far are with one model at one thinking level. Why rules fail is being studied by model and thinking level; delivery changes await that evidence.
 
+<a id="audit-step-measurement"></a>
+
+**Measure ten method steps where the existing audit asks for a finding.**
+
+Coordinator acceptance, 27 December 2026 (#874): in a closed measurement build only, use a process-wide default-off setting `ASKRIGOR_AUDIT_STEPS` (form or page) and optional `ASKRIGOR_AUDIT_STEPS_SET=three`. No account or time-window control. Both settings stay unset on the server. Use the same steps at their existing audit headings (form) or once at the last text page (page); compare separately with today. No changes to approved protocol bytes, audit input, acceptance, receipts, source text or final check. The missing-outcome calculation even when the paper reports a check is a deliberate measurement-only departure. No live provider runs, merge or release; ordinary delivery would require a separate decision. See [wording attack, departures and verification plan](../superpowers/plans/2026-12-27-w200-audit-steps.md).
+
 <a id="findings-card-figure-meaning"></a>
 
 **Keep the meaning of a figure in the findings card.**

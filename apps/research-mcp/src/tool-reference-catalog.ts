@@ -3,6 +3,7 @@
  * Each path is an exact catalog metadata location; the human comparison is in docs/superpowers/plans/w116-tool-reference/.
  */
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import { auditStepDescription, auditStepSettingFromEnv } from "./audit-steps.js";
 import { MAX_RESULT_SIZE_META_KEY, DECLARED_RESULT_SIZES } from "./result-size-limits.js";
 
 const FULL_REFERENCE: Readonly<Record<string, string>> = {
@@ -204,6 +205,8 @@ export function candidateReferenceCatalog(current: readonly Tool[], surface: Too
     if (forum === undefined) throw new Error("Tool reference missing forum tool");
     // The existing, measured declaration; not a change to runtime response limits.
     forum._meta = { ...forum._meta, [MAX_RESULT_SIZE_META_KEY]: DECLARED_RESULT_SIZES.read_forum_thread };
+    const audit = tools.find((tool) => tool.name === "validate_study_method_audit");
+    if (audit?.description !== undefined) audit.description = auditStepDescription(audit.name, audit.description, auditStepSettingFromEnv());
   } else {
     // The canonical digest is calculated before a version is embedded, just as on other surfaces.
     const manifest = tools.find((tool) => tool.name === "get_protocol_manifest");

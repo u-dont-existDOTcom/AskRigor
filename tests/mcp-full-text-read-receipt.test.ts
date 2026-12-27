@@ -500,3 +500,70 @@ it("delivers a late publication notice once on the same document's next page", a
     "structured",Math.max(...baseline.map(structuredBytes)),Math.max(...pages.map(structuredBytes)));
   resetAtlasSourceCheckCacheForTests();
 });
+
+describe("W200 actual reading and audit calls, invented papers only", () => {
+  async function measure(mode: "form" | "page" | undefined, set?: "three") {
+    await client.close(); await server.close();
+    vi.stubEnv("ASKRIGOR_AUDIT_STEPS", mode);
+    vi.stubEnv("ASKRIGOR_AUDIT_STEPS_SET", set);
+    server = createAskRigorServer();
+    client = new Client({ name: "w200-synthetic-reading", version: "1" });
+    const [a,b] = InMemoryTransport.createLinkedPair();
+    await server.connect(b); await client.connect(a);
+  }
+
+  it.each([undefined, "three"] as const)("only the first exhausted page carries the %s set, not subsequent table requests", async set => {
+    const { auditStepText } = await import("../apps/research-mcp/src/audit-steps.js");
+    const pack = auditStepText(set ?? "ten", "page");
+    await measure("page", set);
+    const index = documentIndex("Invented study methods and findings. ".repeat(2_100));
+    acquire.mockResolvedValueOnce(acquisition(index));
+    let page = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
+    expect(page.isError).not.toBe(true);
+    const coverage = () => page.structuredContent?.coverage_receipt as { exhausted: boolean; document_handle: string };
+    const handle = coverage().document_handle;
+    const textBlocks: string[] = [];
+    while (!coverage().exhausted) {
+      expect(JSON.stringify(page)).not.toContain("Where the paper's facts fit a line below");
+      for (const block of page.structuredContent?.blocks as { text: string }[]) textBlocks.push(block.text);
+      page = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: handle } });
+      expect(page.isError).not.toBe(true);
+    }
+    for (const block of page.structuredContent?.blocks as { text: string }[]) textBlocks.push(block.text);
+    expect(textBlocks.join("")).toBe(index.blocks[0]!.text);
+    expect(page.structuredContent?.ai_guidance).toContain(pack);
+    expect((page.content as Array<{ type: string; text?: string }>).filter(b => b.text === pack)).toHaveLength(1);
+    expect(page.structuredContent?.research_receipt).toBeDefined();
+    const repeated = await client.callTool({ name: "continue_open_full_text", arguments: {
+      document_handle: handle, later_inputs: { table_figures: [{ kind: "one_group_proportion", table_id: "invented",
+        groups: [{ events: { cell: 1, value: 7 }, total: { cell: 2, value: 17 } }] }] }
+    }});
+    expect(repeated.isError).not.toBe(true);
+    expect(repeated.structuredContent?.coverage_receipt).toMatchObject({ exhausted: true, document_handle: handle });
+    expect(JSON.stringify(repeated)).not.toContain("Where the paper's facts fit a line below");
+    const refused = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: handle } });
+    expect(refused.isError).toBe(true);
+    expect(JSON.stringify(refused)).not.toContain("Where the paper's facts fit a line below");
+  });
+
+  it("a one-page paper has the same audit acceptance, hash and audited source in all three arms", async () => {
+    const index = documentIndex("Invented study methods and findings: two groups; the primary outcome is reported separately.");
+    const audit = studyAudit(index);
+    const receipts: unknown[] = [];
+    for (const mode of [undefined, "page", "form"] as const) {
+      await measure(mode);
+      acquire.mockResolvedValueOnce(acquisition(index));
+      const page = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
+      expect(page.isError).not.toBe(true);
+      expect(page.structuredContent?.coverage_receipt).toMatchObject({ exhausted: true, source_content_sha256: index.source.content_sha256 });
+      expect(JSON.stringify(page).includes("Where the paper's facts fit a line below")).toBe(mode === "page");
+      const done = await call("validate_study_method_audit", {
+        document_handle: (page.structuredContent?.coverage_receipt as { document_handle: string }).document_handle, audit
+      });
+      expect(done).toMatchObject({ status: "source_linked_study_audit_validated", audit_receipt: { audit_sha256: expect.any(String) } });
+      receipts.push((done as unknown as { audit_receipt: unknown }).audit_receipt);
+    }
+    expect(receipts[1]).toEqual(receipts[0]);
+    expect(receipts[2]).toEqual(receipts[0]);
+  });
+});
