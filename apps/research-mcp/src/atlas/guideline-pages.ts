@@ -239,11 +239,17 @@ export function readerListArticle(e:GuidelineEntry,v:View,href:string, copy: Cop
 <p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p>${words(row.forms)}</p><p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${copy("lastCheck")} ${row.checked}. ${copy("checkLimit")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${row.gaps}</p></details></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[], copy: Copy = publicCopy) {
-  const markNotice=markExplanation(views);
+  const showMarks=views.some(v=>v.mark);
+  const markNotice=showMarks?markExplanation(views):"";
+  const rows=comparisons(entries);
+  const columns=showMarks?COMPARISON_COLUMNS:[COMPARISON_COLUMNS[0]!,COMPARISON_COLUMNS[2]!,COMPARISON_COLUMNS[4]!];
+  const visibleRows=showMarks?rows:rows.slice(0,2).map(([title,,step,,uncertain])=>[title,step,uncertain]);
+  const note=showMarks?COMPARISON_NOTE:"This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change column counts recommendations whose step changes, not changes to individual checks or links. A zero does not mean there were no links or changes to checks. The last column counts recommendations with no assigned step or an unanswered payment or study-role check under either rule.";
   return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${copy("period")} ${copy("timing")}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${copy("ownership")}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}${views.some(v=>v.mark||v.hold)?html`<ul>${entries.flatMap((e,i)=>views[i]!.mark||views[i]!.hold?[html`<li>${readerTitle(e)}: ${mark(views[i]!)}</li>`]:[])}</ul>`:""}
-<h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
-<div class="guideline-table-scroll"><table><thead><tr>${COMPARISON_COLUMNS.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
-${comparisons(entries).map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></div></details>`;
+${entries.length?html`<h2>${COMPARISON_TITLE}</h2><p>${note}</p>
+<div class="guideline-table-scroll"><table><thead><tr>${columns.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
+${visibleRows.map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></div>`:""}</details>`;
+
 }
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
