@@ -88,6 +88,7 @@ export async function acquireOpenFullText(
   runtime: AcquireOpenFullTextRuntime = {}
 ): Promise<ProvenanceEnvelope<OpenFullTextAcquisitionData>> {
   const budget = runtime.budget;
+  if (budget !== undefined) budget.acquisitionStarted = true;
   if (runtime.visualEvidence || budget !== undefined) {
     const visualPdf = (extract: typeof extractAuditablePdf = extractAuditablePdf): typeof extractAuditablePdf =>
       async input => {
@@ -490,7 +491,7 @@ function primaryOutcomes(attempts: OpenFullTextAcquisitionData["discovery_attemp
     if (selected?.route === route) clauses.push(names[route] + (selected.version === "author_manuscript"
       ? " supplied the verified author manuscript, not necessarily the published version" : " supplied the verified article body"));
   }
-  const text = [...new Set(clauses)].join("; ");
+  const text = [...new Set(clauses)].join("; ").replace("so PMC wasn't asked; ", "so PMC wasn't asked. ");
   return text === "" ? "" : text + ".";
 }
 

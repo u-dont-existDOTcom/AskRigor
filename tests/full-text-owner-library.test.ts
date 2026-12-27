@@ -176,8 +176,10 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     expect(result.discovery_attempts[0]).toEqual({ route: "europe_pmc", result: status === 404 ? "not_found" : "error",
       identifier: pmcid, http_status: status, retryable: status !== 404 });
     const sentence = `Europe PMC's full-text service failed for ${pmcid} (HTTP ${status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.`;
-    if (status === 404 && surface === "function") expect(result.access_boundary).not.toContain("PubMed Central");
-    else if (status === 404) expect(result.access_boundary).toContain("Read the PubMed Central page");
+    if (surface === "mcp") {
+      expect(result.access_boundary).toContain(status === 404 ? "Europe PMC found no open copy" : `Europe PMC returned HTTP ${status}`);
+      expect(result.access_boundary).toContain(`Read https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/ if accessible and pass public text as candidate_texts (retrieved_via client_search_index). AskRigor checks its identity and completeness; its server does not fetch that page.`);
+    } else if (status === 404) expect(result.access_boundary).not.toContain("PubMed Central");
     else expect(result.access_boundary).toContain(sentence);
     expect(fetch).toHaveBeenCalled();
     for (const [url] of fetch.mock.calls) {

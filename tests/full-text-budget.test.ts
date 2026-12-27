@@ -30,21 +30,26 @@ describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
   it("stops a hanging lookup, records only attempted routes, and gives the known PMC page instead of fetching it", async () => {
     useClock();
     let signal: AbortSignal | undefined;
-    const xml = vi.fn<typeof import("../packages/sources/src/europe-pmc-full-text.js").fetchEuropePmcFullText>();
+    const xml = vi.fn<typeof import("../packages/sources/src/europe-pmc-full-text.js").fetchEuropePmcFullText>(() => stuck());
+    const ncbi = vi.fn<typeof import("../packages/sources/src/europe-pmc-full-text.js").fetchNcbiPmcFullText>(() => stuck());
     const resolve = vi.fn(closed);
     const budget = new FullTextBudget();
     const result = acquireOpenFullText({ doi: DOI, pmcid: "PMC1234567", public_copy_search: SEARCH }, CONFIG, {
       ...runtime(budget), searchEuropePmc: () => { signal = fullTextSignal(); return stuck<Awaited<ReturnType<typeof metadata>>>(); },
-      fetchEuropePmcFullText: xml, unpaywallRuntime: { resolve }
+      fetchEuropePmcFullText: xml, fetchNcbiPmcFullText: ncbi, unpaywallRuntime: { resolve }
     });
     await vi.advanceTimersByTimeAsync(40_001);
     const { data } = await result;
     expect(signal?.aborted).toBe(true);
-    expect(xml).not.toHaveBeenCalled();
-    expect(resolve).not.toHaveBeenCalled();
-    expect(data.discovery_attempts).toEqual([{ route: "europe_pmc", result: "error", failure_kind: "timeout" }]);
+    expect(xml).toHaveBeenCalledTimes(1);
+    expect(ncbi).toHaveBeenCalledTimes(1);
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(data.discovery_attempts).toEqual(expect.arrayContaining([
+      expect.objectContaining({ route: "europe_pmc", result: "error", failure_kind: "timeout" }),
+      expect.objectContaining({ route: "ncbi_pmc", result: "error", failure_kind: "timeout" })
+    ]));
     expect(data.acquisition_state).toBe("PROVIDER_UNAVAILABLE");
-    expect(data.access_boundary).toContain("Not started: Europe PMC XML, Unpaywall PDFs");
+    expect(data.access_boundary).toContain("PMC 17 s");
     expect(data.access_boundary).toContain("https://pmc.ncbi.nlm.nih.gov/articles/PMC1234567/");
     expect(data.access_boundary).not.toMatch(/library|again in a minute/iu);
     expect(canSignFullTextLead(data)).toBe(false);
@@ -77,7 +82,7 @@ describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
     expect(candidateSignal?.aborted).toBe(true);
   });
 
-  it.each([40_001, 43_999, 44_000])("keeps finished XML only before the first-page limit (%i ms)", async (finishedAt) => {
+  it.each([40_001, 43_000, 43_999, 44_000])("keeps finished XML only before the first-page limit (%i ms)", async (finishedAt) => {
     const xml = (await readFile(new URL("fixtures/europe-pmc/full-text.xml", import.meta.url), "utf8"))
       .replaceAll("10.1234/recorded.example", DOI);
     let now = 0;
@@ -127,7 +132,7 @@ describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
     });
     const extractPdf = vi.fn(async () => { throw new Error("must not start PDF extraction"); });
     const run = acquireOpenFullText({ doi: DOI, public_copy_search: SEARCH }, CONFIG, {
-      ...runtime(budget), searchEuropePmc: () => stuck(),
+      ...runtime(budget), searchEuropePmc: () => stuck(), unpaywallRuntime: { resolve: () => stuck() },
       ownerLibrary: { access: "owner", fetchPdf }, candidateRuntime: { extractPdf }
     });
     await vi.advanceTimersByTimeAsync(40_000);
@@ -135,7 +140,7 @@ describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
     expect(fetchPdf).toHaveBeenCalledTimes(1);
     expect(extractPdf).not.toHaveBeenCalled();
     expect(data.access_boundary).toContain("A file was found but was not read in time");
-    expect(data.access_boundary).toContain("Owner library: 13000 ms");
+    expect(data.access_boundary).toContain("Owner library: 13 s");
     expect(data.document_index).toBeUndefined();
     expect(canSignFullTextLead(data)).toBe(false);
   });

@@ -29,6 +29,7 @@ export class FullTextBudget {
   timedOut = false;
   fileNotRead = false;
   pageNotDelivered = false;
+  acquisitionStarted = false;
   constructor(signal?: AbortSignal) {
     const http = request.getStore()?.signal;
     this.clientSignal = signal === undefined ? http : http === undefined ? signal : AbortSignal.any([http, signal]);
@@ -91,7 +92,7 @@ export class FullTextBudget {
   }
   describe(): string {
     const names: Record<string, string> = { "Europe PMC metadata": "metadata", "Unpaywall PDFs": "Unpaywall" };
-    const times = this.records.map(({ label, elapsed }) => (names[label] ?? label) + ": " + elapsed / 1000 + " s");
+    const times = this.records.map(({ label, elapsed }) => (names[label] ?? label) + (names[label] !== undefined || label === "PMC" ? " " : ": ") + elapsed / 1000 + " s");
     return [times.length ? "Route times: " + times.join("; ") + "." : "",
       this.skipped.size ? "Not started: " + [...this.skipped].join(", ") + "." : "",
       this.fileNotRead ? "A file was found but was not read in time." : ""].filter(Boolean).join(" ");

@@ -6228,7 +6228,7 @@ export async function invokeOpenFullTextMcp(
   const routeList = [...new Set(failed.map((attempt) =>
     `${routeNames[attempt.route!] ?? attempt.route}: ${attempt.http_status === undefined
       ? attempt.failure_kind ?? "error" : `HTTP ${attempt.http_status}`}`))].sort().join(", ");
-  const bounded = acquisition && runtime?.budget !== undefined;
+  const bounded = acquisition && (runtime?.budget?.acquisitionStarted === true || runtime?.budget?.pageNotDelivered === true);
   const pmcKnown = output.requested_pmcid !== undefined ||
     output.discovery_attempts?.some(a => (a.route === "europe_pmc" || a.route === "ncbi_pmc") && a.identifier?.startsWith("PMC")) === true;
   const ncbiFront = output.discovery_attempts?.some(a => a.route === "ncbi_pmc" &&
