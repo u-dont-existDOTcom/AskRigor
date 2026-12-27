@@ -1,27 +1,51 @@
-name: W187 final-site correction proof
+name: W187 exact base and planted wrong count
 on:
   push:
     branches: [gpt/f21-w187-stage]
 permissions:
   contents: read
 jobs:
-  site:
+  proof:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: d3d2c2537dacb4d91d16bb29328d3943fa08db76
+          ref: 1c60f63a898ffc644b95afe4530f7fb81dd80638
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Recheck the four pages and their wording assertions
+      - run: npm run build
+      - name: Real exact-base replay then one deliberately wrong count
+        shell: bash
         env:
+          ASKRIGOR_EXPLORER_BASE: 0906c1819730170e73ff6d3a178da2c2f928e9c6
           NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          NO_COLOR: "1"
         run: |
-          npm run test:site
-          npm run test:site-deploy
-          npm run test:run -- tests/public-site.test.ts
+          git fetch --no-tags --depth=1 origin "$ASKRIGOR_EXPLORER_BASE"
+          npm run test:run -- tests/final-check-panel.test.ts -t 'returns the same wire result and provider inputs for saved abstract'
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("apps/research-mcp/src/study-funding.ts")
+          text = p.read_text()
+          old = '`' + '${lesser} of ${sources.length} with a weaker tie to such a party.' + '`;'
+          new = '`' + '${lesser + 1} of ${sources.length} with a weaker tie to such a party.' + '`;'
+          assert text.count(old) == 1
+          p.write_text(text.replace(old, new))
+          PY
+          npm run build
+          set +e
+          npm run test:run -- tests/final-check-panel.test.ts -t 'returns the same wire result and provider inputs for saved abstract' >/tmp/w187-mutant.log 2>&1
+          status=$?
+          set -e
+          grep -E 'FAIL |AssertionError|Study funding as declared: 0 of 1 key studies by parties with a stake in the result; 2 of 1 with a weaker tie|Tests +[0-9]+ failed' /tmp/w187-mutant.log | cut -c1-600 || true
+          test "$status" -ne 0
+          grep -F 'compareSwitch' /tmp/w187-mutant.log >/dev/null
+          grep -F 'Study funding as declared: 0 of 1 key studies by parties with a stake in the result; 2 of 1 with a weaker tie to such a party.' /tmp/w187-mutant.log >/dev/null
+          grep -F 'AssertionError' /tmp/w187-mutant.log >/dev/null
+          echo 'W187: planted wrong lesser count 1 -> 2 was rejected by the exact-base comparison; no other mutation'
+          git restore apps/research-mcp/src/study-funding.ts
