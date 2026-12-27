@@ -2118,7 +2118,7 @@ async function verifyResearchDossiers(context: {
         await db.query(`CREATE FUNCTION pg_temp.prior_reader(op text, q jsonb) RETURNS jsonb
           LANGUAGE plpgsql SET search_path = ${SCHEMA}, pg_catalog, pg_temp AS $probe$
           ${sql.replace(current, old)} $probe$`);
-        const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, q])).rows[0].answer;
+        const prior = (await db.query("SELECT pg_temp.prior_reader($1,$2) AS answer", [op, { ...q, coveredNotices: [RESEARCH_USE_NOTICE_VERSION] }])).rows[0].answer;
         assert(!check(observe ? await observe(db) : prior), label + "_MISSED_BREAK");
       } finally {
         try { await db.query("ROLLBACK"); } finally { db.release(); }
