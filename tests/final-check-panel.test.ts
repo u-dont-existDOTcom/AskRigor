@@ -2204,11 +2204,10 @@ describe("evidence explorer switch and text fallback", () => {
               wire = wire.replaceAll(structured.carry_forward, newToken!);
             }
             for (const change of changes) {
-              // These literal suffixes contain no quotes or backslashes, so the replacement also reaches the JSON
-              // text block while retaining its exact serialization.
-              wire = wire.replaceAll("then pass those searches as public_copy_search and any public copy found as candidate_urls.",
-                "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.")
-                .replaceAll(change.beforeDigest, change.afterDigest);
+              // Only the approved exact old note and its note digest differ. Use both wire escape depths
+              // so the text block and structured result keep every other byte.
+              for (const times of [2, 1]) wire = wire.replaceAll(escaped(change.before, times), escaped(change.after, times));
+              wire = wire.replaceAll(change.beforeDigest, change.afterDigest);
             }
           }
         }
