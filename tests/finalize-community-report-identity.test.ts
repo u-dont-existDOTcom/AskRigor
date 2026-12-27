@@ -534,8 +534,11 @@ describe("communities named by the user and the visible check line", () => {
       const notRead = `A community not read here: ${community}. Reports there are not included.`;
       const reason = `${start} ${community}. Reports there are not included.`;
       const valid = stop(state);
+      // A fixed suffix can decode to the original signature at a particular second. Change a non-padding character.
+      const tampered = valid.slice(0, -4) + (valid.at(-4) === "x" ? "y" : "x") + "xxx";
+      expect(verifyResearchReceipt(tampered, { secret: SECRET }).ok).toBe(false);
       for (const invalid of [[], [stop(state, "https://unrelated.example/a")], [stop("unsupported")],
-        [stop(state, url, true)], [valid.slice(0, -4) + "xxxx"]]) {
+        [stop(state, url, true)], [tampered]]) {
         const result = checked(input(invalid));
         expect(result.status).toBe("ready_with_limits");
         expect(result.next_steps).toEqual([]);
