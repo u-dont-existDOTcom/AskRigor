@@ -47,7 +47,7 @@ async function withClient(surface: Surface, action: (client: Client, names: Set<
     paidPrivateAlternativeAcknowledged: true,
   });
   const server = createAskRigorServer(profileOf(surface), { ...options, toolListVersion: version,
-    researchContributorAccessService: service, signIn: { state: "accepted" } });
+    researchContributorAccessService: service, researchAccessRequired: !active, signIn: { state: "accepted" } });
   const client = new Client({ name: "w243-wire-fixture", version: "1.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const send = clientTransport.send.bind(clientTransport);
@@ -145,20 +145,29 @@ describe("W243 real catalog/response contract", () => {
     await withClient(surface, async (_client, names, version, call) => {
       const manifest = await call("get_protocol_manifest", { protocol: "hrp", tool_list_version: version });
       expect(manifest.structuredContent?.connection).toMatchObject({ research_access: "mode_not_chosen" });
-      const refused = await call("load_protocol", { protocol: "hrp", section: "index" });
-      expect(refused.isError).toBe(true);
-      const m = views(manifest), r = views(refused);
+      const m = views(manifest);
+      // Assert the manifest first, independently of the refused-load fixture.
       if (surface.startsWith("gemini")) {
         expect(m.text).toContain(GEMINI_NOTICE);
         expect(m.structured).toContain(GEMINI_NOTICE);
-        expect(r.text).toContain(GEMINI_NOTICE);
-      } else {
-        expect(m.text).toContain("Call manage_research_access with action inspect");
-        expect(r.text).toContain("Call manage_research_access with action inspect");
-      }
+      } else expect(m.text).toContain("Call manage_research_access with action inspect");
+      const refused = await call("load_protocol", { protocol: "hrp", section: "index" });
+      expect(refused.isError).toBe(true);
+      const r = views(refused);
+      if (surface.startsWith("gemini")) expect(r.text).toContain(GEMINI_NOTICE);
+      else expect(r.text).toContain("Call manage_research_access with action inspect");
       expect(problem(m.text, m.structured, names)).toBeUndefined();
       expect(problem(r.text, r.structured, names)).toBeUndefined();
     }, false);
+  });
+
+  it.each(["canonical_protocol_execution_gate", "askrigor_keyword"])("Gemini on: the actual check contract beside %s", async section => {
+    await withClient("gemini-on", async (_client, _names, _version, call) => {
+      const result = await call("load_protocol", { protocol: "universal", section });
+      expect(result.structuredContent?.ok).toBe(true);
+      expect(result.structuredContent?.text).toContain("finalize_research");
+      expect(views(result).text).toContain(GEMINI_CONTRACT);
+    });
   });
 
   it.each(["canonical_protocol_execution_gate", "askrigor_keyword"])("Gemini finalizer: correct availability and contract beside %s", async section => {
