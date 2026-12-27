@@ -1,4 +1,4 @@
-import { practicalFirstEnabled, answerLayout } from "./practical-first.js";
+import { practicalFirstEnabled, answerLayout, currentFinalizeReminder, withPracticalReminder, withPracticalLayout } from "./practical-first.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
@@ -3619,7 +3619,10 @@ function defineResearchOperations(
       const publicationNotices = options.publicationNotices ?? configuredPublicationNotices();
       let finalNoticeRows: Promise<PublicationNotice[]> | undefined;
       let finalNoticeKeys: readonly string[] = [], finalPubmedKeys: readonly string[] = [];
-      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
+      let practicalFailure = false;
+      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions,
+        ...(options.mcpSurface !== GEMINI_RUN_ROUTE && !isActionCall(extra) && practicalFirstEnabled(devResearcher) ?
+          { onPracticalFirstFailure: (eligible: boolean) => { practicalFailure = eligible; } } : {}), skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
         onPublicationNoticeSources: (dois, pubmedKeys) => {
           finalNoticeKeys = [...new Set([...dois,...pubmedKeys])];
           finalPubmedKeys = pubmedKeys;
@@ -4409,7 +4412,7 @@ function defineResearchOperations(
       // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
       // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
       const withSourceFit = async (ordinary: CallToolResult) => {
-        const ordinaryWithFit = withApifySourceFitShadow(ordinary, sourceFit,
+        const ordinaryWithFit = withApifySourceFitShadow(withPracticalLayout(ordinary, practicalFailure && result.status === "not_ready"), sourceFit,
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
         const [earlyRows, pubmedOutcomes] = await Promise.all([finalNoticeRows,
           publicationNotices?.checkPubmed(finalPubmedKeys)]);
@@ -4608,6 +4611,12 @@ function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOper
 function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: RegisterToolsOptions):
   ResearchOperationHandler {
   return async (input, extra) => {
+    const account = callAccountKey(extra, options.researchContributorAccessService);
+    if (options.mcpSurface !== GEMINI_RUN_ROUTE && extra?.surface !== "action" && account !== undefined &&
+        practicalFirstEnabled(isDevAccount(account, devAccountKeysFromEnv()))) {
+      return withPracticalReminder(plainGuidanceForCall(options, extra) ? FINALIZE_REMINDER_PLAIN : FINALIZE_REMINDER,
+        () => execute(input, extra));
+    }
     const result = await execute(input, extra);
     if (!result.content.some((block) => block.type === "text" && block.text === FINALIZE_REMINDER) ||
       !plainGuidanceForCall(options, extra)) return result;
@@ -4813,9 +4822,10 @@ const MCP_YOUTUBE_AUDIT_MAX_BYTES = MCP_RESULT_MAX_BYTES;
  */
 function reservedResultBytes(text: string, receipt: string | undefined): number {
   const receiptBytes = receipt === undefined ? 0 : Buffer.byteLength(receipt, "utf8");
-  const reminderBytes = receipt === undefined ? 0 : Buffer.byteLength(FINALIZE_REMINDER, "utf8") + 32;
+  const reminder = currentFinalizeReminder(FINALIZE_REMINDER);
+  const reminderBytes = receipt === undefined ? 0 : Buffer.byteLength(reminder, "utf8") + 32;
   const directions = { content: [{ type: "text" as const, text },
-    ...(receipt === undefined ? [] : [guidanceText(FINALIZE_REMINDER)])], structuredContent: {} };
+    ...(receipt === undefined ? [] : [guidanceText(reminder)])], structuredContent: {} };
   const deliveryBytes = clientResultBytes(directions) - clientResultBytes(directions, true);
   return Buffer.byteLength(text, "utf8") + 2 * receiptBytes + reminderBytes + 200 + deliveryBytes;
 }
@@ -5655,7 +5665,7 @@ function withResearchReceipt(
     content: [
       ...result.content,
       { type: "text", text: `research_receipt: ${receipt}` },
-      guidanceText(FINALIZE_REMINDER)
+      guidanceText(currentFinalizeReminder(FINALIZE_REMINDER))
     ],
     // An error result without structured content gets none: clients check any they receive against the tool's output
     // schema, which describes a result that completed, so its receipt goes in the text only.

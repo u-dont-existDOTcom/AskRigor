@@ -11,7 +11,7 @@ import { withinDeadline } from "./deadline.js";
 import { COUNTS_GUIDANCE, RULE_DETAILS_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
-import { ANSWER_LAYOUT_REQUEST, answerLayout, type AnswerLayout } from "./practical-first.js";
+import { ANSWER_LAYOUT_REQUEST, answerLayout, currentFinalizeReminder, withPracticalLayout, type AnswerLayout } from "./practical-first.js";
 import {
   HEALTH_QUESTION_NOT_USED, HEALTH_QUESTION_ONLY_WITH_REGISTRATION, HEALTH_QUESTION_REQUEST,
   outsideHealthRegistered, usableHealthQuestion, type HealthQuestion,
@@ -1899,7 +1899,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first,
+          options.practicalFirst?.(devAccount) === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2716,7 +2717,7 @@ async function registerPlainAnswer(
   // in case the person asks for the research after all; nothing else is said, since every other text of this result
   // asks for research or for the final check.
   if (planned !== undefined && "aside" in planned) {
-    return {
+    return withPracticalLayout({
       content: [
         // With something held for the question, the step aside itself says where it goes (asideGuidance).
         { type: "text", text: asideGuidance(planned, holdsSomethingNow(held)) },
@@ -2735,7 +2736,7 @@ async function registerPlainAnswer(
         ...coreStatus,
         ...trialFields,
       }),
-    };
+    }, layout === "practical");
   }
   return {
     // Owner answer 279a: what to do next, by the framing and the account's research style. Since 11 Nov 2026 it comes
@@ -2754,7 +2755,7 @@ async function registerPlainAnswer(
       { type: "text", text: `research_receipt: ${given}` },
       // What AskRigor already holds, for the answer: after the receipt, so the first texts stay what to do next.
       ...heldTexts,
-      guidanceText(FINALIZE_REMINDER),
+      guidanceText(currentFinalizeReminder(FINALIZE_REMINDER)),
       // Owner answer 301a: what the final check's review of the draft reads, said where the planner's texts are. Not
       // for a light plan (owner answer 302), whose draft is not reviewed: the request would promise a review that is
       // not made, and the final check knows a light look-up by its research target.
@@ -3358,6 +3359,7 @@ async function planResearchAction(
   deferredClassification: DeferredClassification = new Map(),
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
+  practicalFirst = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3523,7 +3525,7 @@ async function planResearchAction(
       core !== undefined && !core.relevantInstructions && !chatGpt);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
-    return {
+    return withPracticalLayout({
       content: [{ type: "text", text: text + sourceCarry + coverageStep + researchReview },
         ...(held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }]),
         guidanceText(firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE),
@@ -3560,7 +3562,8 @@ async function planResearchAction(
         ...(status === undefined ? {} : { hrp_core_status: status }),
         ...(core === undefined ? {} : { hrp_core: hrpCoreStructured(core) }),
       }),
-    };
+    }, practicalFirst && read?.answerLayout === "practical" && read.target === researchTargetDigest(plan.research_target) &&
+      result.next === "go_on" && !result.menu_changed && (plan.done ?? []).length === 0);
   };
   // Owner answer 412a (the review of 24 Nov 2026, F4): what becomes of HRP's core on a research's first menu: no digest of
   // an earlier one, no answer of the person's to one and no task done. A light look-up gets none; the receipt says whether
