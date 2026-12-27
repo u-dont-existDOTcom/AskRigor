@@ -155,7 +155,7 @@ export function comparable(result: Record<string, unknown>): Record<string, unkn
 
 
 // 16 Dec (P281 result-guidance fix): the historical switch-off fixture stays untouched. Expect only the explicitly
-// approved lead-search sentence change and the corresponding digest of each changed note; compare every other field.
+// approved lead-search and W259 refresh sentence changes and the corresponding digest of each changed note; compare every other field.
 const OLD_LEAD_SEARCH_END = "then pass those searches as public_copy_search and any public copy found as candidate_urls.";
 const NEW_LEAD_SEARCH_END = "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 export function leadSearchWordingChanges(notes: readonly string[]) {
@@ -180,7 +180,7 @@ export const missingComparisonPlan = {
 export function expectedLeadSearchWording(result: Record<string, unknown>): Record<string, unknown> {
   if (result.status === "not_ready" && Array.isArray(result.next_steps) && result.next_steps.length === 1 &&
     String(result.next_steps[0]).startsWith("Give plain_answer_comparison: ")) {
-    return { ...result, repair_plan: missingComparisonPlan };
+    result = { ...result, repair_plan: missingComparisonPlan };
   }
   if (!Array.isArray(result.notes)) return result;
   const changes = leadSearchWordingChanges(result.notes as string[]);

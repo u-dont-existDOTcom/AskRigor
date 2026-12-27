@@ -2494,7 +2494,7 @@ describe("finalize_research gate", () => {
       const result = await handler!({
         receipts: [survey, emptySearch, repeatScout, a, videoB, study],
         research_target: TARGET, community_evidence: "researched", treatment_choice: "not_compared",
-        research_depth: "deep", key_sources: [],
+        research_depth: "deep", key_sources: [], material_video_ids: ["aaaaaaaaaaa", "bbbbbbbbbbb"],
         ...communityDefaults({ community_evidence: "researched" }),
         community_findings: findingsFor(["aaaaaaaaaaa", "bbbbbbbbbbb"]),
       }, {});
