@@ -428,3 +428,11 @@ it("W238 point 5: the same operator sentence is shared by the list and every det
   expect(guidelineSharedReviewText()).toContain("AskRigor is a product operated by Mayan Roots LLC.");
   for(const e of readGuidelines())expect(readerFirstSections(e,guidelineView(e,e.checked))[1]!.body.value).toContain(text);
 });
+
+it("W238 point 6: the NICE declaration read and the link source name the same interests register",()=>{
+  for(const e of readGuidelines().filter(e=>e.slug.startsWith("nice-"))){
+    expect(readerDeclarationRead(e).text).toContain("AskRigor read the NICE interests register.");
+    expect(readerDeclarationRead(e).text).not.toContain("summary of interests");
+    expect(firstWho(e,guidelineView(e,e.checked)).some(l=>l.text.includes("Source: NICE interests register."))).toBe(true);
+  }
+});

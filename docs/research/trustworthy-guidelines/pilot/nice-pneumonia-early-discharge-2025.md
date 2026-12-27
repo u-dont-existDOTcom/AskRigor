@@ -138,7 +138,7 @@
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details></p><details class="guideline-full-link-table"><summary>All recorded links, in a table</summary><ul>
-<li>3 members with reported links in the published summary.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>3 members with reported links in the NICE interests register.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>
 <li><a href="#src-member-head">Committee member list, p. 2</a></li>
 <li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
@@ -199,7 +199,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>National Institute for Health and Care Excellence published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 21 members.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
+<p>Links and records checked 23 December 2026.</p><p>AskRigor read the NICE interests register. AskRigor obtained no individual forms for 21 members.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -862,7 +862,7 @@
 <li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> NICE’s guideline page names the prioritisation board and states that new evidence likely to change the advice triggers a review.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-process-update">NICE NG250 overview, Next review</a></li>
 <li><a href="#src-process-board">NICE NG250 overview, How we prioritise updating our guidance</a></li></ul></details></li></ol></section>
-<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>National Institute for Health and Care Excellence · NG250, recommendation 1.2.10 · Published 2 September 2025 · England · English. Last search for studies: 21 October 2024. In evidence review B the reviewers updated their search for papers citing earlier studies.</p><p>This covers adults recovering in hospital from pneumonia [a lung infection] caught outside hospital who still need checks or treatment. The panel says to consider home care and describes important limits in the studies of it.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.nice.org.uk/guidance/ng250/chapter/Recommendations">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read the public summary of members’ interests and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<section><h3>The full record</h3><section><h4>About this recommendation</h4><p>National Institute for Health and Care Excellence · NG250, recommendation 1.2.10 · Published 2 September 2025 · England · English. Last search for studies: 21 October 2024. In evidence review B the reviewers updated their search for papers citing earlier studies.</p><p>This covers adults recovering in hospital from pneumonia [a lung infection] caught outside hospital who still need checks or treatment. The panel says to consider home care and describes important limits in the studies of it.</p><p>Checked by AskRigor on 23 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.nice.org.uk/guidance/ng250/chapter/Recommendations">Original guideline</a></p></section><section><h4>Every panel member and their reported links</h4><p>AskRigor read the NICE interests register and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>

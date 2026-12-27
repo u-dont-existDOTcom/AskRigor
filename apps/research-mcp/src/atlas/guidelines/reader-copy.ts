@@ -149,7 +149,8 @@ export const missingMoney: Record<string, string> = {
   "who-meningitis-gram-stain-2025": "The records do not show whether advisory work in 2019 fell within the period members had to report.",
   "who-sickle-cell-transfusion-2025": "Some fees have no published payer or date.",
 };
-const niceCoverage = "AskRigor read the public summary of members’ interests and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.";
+export const NICE_INTERESTS_REGISTER = "NICE interests register";
+const niceCoverage = "AskRigor read the "+NICE_INTERESTS_REGISTER+" and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.";
 export const formCoverage: Record<string, string> = {
   "nice-falls-risk-prediction-2025": niceCoverage, "nice-pneumonia-early-discharge-2025": niceCoverage,
   "who-meningitis-gram-stain-2025": "AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates.",

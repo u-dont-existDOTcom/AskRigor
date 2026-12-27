@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, memberDecisionFact, withdrawalCountingLine, rosterScope, separateMethodologyChair, majorityPopulation, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence, NICE_INTERESTS_REGISTER } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -270,13 +270,13 @@ export function readerFormsRead(e:GuidelineEntry):Line {
 export function readerDeclarationRead(e: GuidelineEntry): Line {
   const forms=readerFormsRead(e);
   const summary=e.people.some(p=>p.declarationStatement||p.ties.some(t=>t.provenance==="guideline declaration"&&p.declarationRead!=="yes"));
-  return line((summary&&e.declarationRecordKind!=="published list"?e.issuer+" published a summary of interests that AskRigor read. ":"")+forms.text,forms.refs);
+  return line((summary&&e.declarationRecordKind!=="published list"?(e.slug.startsWith("nice-")?"AskRigor read the "+NICE_INTERESTS_REGISTER+". ":e.issuer+" published a summary of interests that AskRigor read. "):"")+forms.text,forms.refs);
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
 export const basisLabel = (e:GuidelineEntry,p: Member,t: Tie) => {
   const source=e.sources[t.refs[0]!],host=source?new URL(source.url).hostname:"";
   if(t.provenance==="guideline declaration"){
-    if(host==="www.nice.org.uk"&&source?.memberRecord==="maker")return "NICE interests register";
+    if(host==="www.nice.org.uk"&&source?.memberRecord==="maker")return NICE_INTERESTS_REGISTER;
     return p.declarationRead==="yes"&&e.declarationRecordKind!=="published list"?"Individual interest form":"Published summary of interests";
   }
   if(t.provenance==="register"){
@@ -373,7 +373,7 @@ export function readerTally(e: GuidelineEntry) {
   const registerCount=memberCount("members without a link in the records read",none,p=>!!p.registerSearch), register=registerCount.members;
   const registerStatus=(status:NonNullable<Member["registerSearch"]>["status"])=>memberCount("members without a link in the records read",none,p=>p.registerSearch?.status===status).numerator;
   return {declared,outside,none,lines:[
-    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":e.issuer==="NICE"?"the NICE interests register":"the published summary")+".",declared.flatMap(p=>p.refs)),
+    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":e.slug.startsWith("nice-")?"the "+NICE_INTERESTS_REGISTER:"the published summary")+".",declared.flatMap(p=>p.refs)),
     line(count(outsideCount.numerator,"member")+" with links only in outside records.",outside.flatMap(p=>p.refs)),
     line(count(noneCount.numerator,"member")+" without a link in the records read.",none.flatMap(p=>p.refs)),
     ...(e.people.some(p=>p.registerSearch)&&noneCount.numerator?[line("Of these "+noneCount.numerator+" members, the US register was searched for "+registerStatus("searched")+"; "+registerStatus("not covered")+" not covered; "+registerStatus("not searched")+" not searched"+(registerCount.numerator!==registerCount.denominator?"; "+(registerCount.denominator-registerCount.numerator)+" with status unrecorded":"")+".",register.flatMap(p=>p.registerSearch!.refs))]:[]),
