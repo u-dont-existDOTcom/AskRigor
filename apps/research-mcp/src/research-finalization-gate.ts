@@ -1111,7 +1111,8 @@ export function finalizeResearchRuntimeInputSchema(
     answer_draft: finalizeResearchInputSchema.shape.answer_draft.describe(
       "The exact answer to check. Only source provenance and links, declared reading depth (with each cited key " +
       "source's reading and the answer's words for it, in later_inputs.source_reading), binary arithmetic and " +
-      "shown figures, the named-harm screen, retractions, the quick-answer comparison and who paid for each key " +
+      "shown figures, the named-harm screen, whether a statement taken back earlier in this conversation is still in the answer, " +
+      "the quick-answer comparison and who paid for each key " +
       "source (later_inputs.key_sources[].funding) can block. Other " +
       "diagnostics are notes. State in your own words the limits that change what the person should believe or do; " +
       "their exact wording is not checked."),

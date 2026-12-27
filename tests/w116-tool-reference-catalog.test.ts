@@ -8,6 +8,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { finalizeResearchRuntimeInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { candidateFullReferenceText } from "../apps/research-mcp/src/tool-reference-catalog.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
@@ -62,6 +63,12 @@ const W214_COPY_OLD = "Records expanded public-copy searches with public_copy_se
 const W214_COPY_NEW = "Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error).";
 const W214_DEPTH = " full_text_read can also be the caller's own declaration of an outside full reading for lead_only with other_route: read and an accepted lead. It earns no AskRigor full-text or audit credit.";
 
+// W219B's authorized refresh must not rewrite the frozen W116/W134/W146 receipts.
+const W219_PMC_OLD = "Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs";
+const W219_PMC_NEW = "Without a DOI, uses Europe PMC and NCBI PMC by PMCID, resolving a PMID through Europe PMC; no Unpaywall or owner library. With a DOI, tries Europe PMC and NCBI PMC, Unpaywall PDFs";
+const W219_CARRY_OLD = "observations, retractions, outcomes";
+const W219_CARRY_NEW = "observations, statements taken back earlier in this conversation, outcomes";
+
 function undoW214(tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) {
   const copy = structuredClone(tools);
   const replaceOnce = (text: string, current: string, previous: string) => {
@@ -69,6 +76,14 @@ function undoW214(tools: Awaited<ReturnType<typeof servedToolList>>, surface: Fr
     return text.replace(current, previous);
   };
   const find = (name: string) => copy.find(t => t.name === name)!;
+  if (surface === "mcp" || surface === "claude") {
+    const acquire = find("acquire_open_full_text");
+    acquire.description = replaceOnce(acquire.description!, W219_PMC_NEW, W219_PMC_OLD);
+  }
+  if (candidate && surface !== "gemini") {
+    const carry = find("finalize_research").inputSchema.properties!.carried_state as { description: string };
+    carry.description = replaceOnce(carry.description, W219_CARRY_NEW, W219_CARRY_OLD);
+  }
   if (surface === "mcp" || surface === "claude") {
     const final = find("finalize_research");
     final.description = replaceOnce(final.description!, W214_NOTE, W214_OLD_NOTE);
@@ -201,6 +216,18 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     }
     expect(ordinary.find(tool => tool.name === "acquire_open_full_text")!.description).toContain(W214_COPY_NEW);
     expect(ordinary.find(tool => tool.name === "review_research_contribution")!.description).toContain(W214_PUBLICATION_NEW);
+  });
+
+  it("W219B names the conversation's withdrawn statements in the draft and both reference catalogs", async () => {
+    const draft = finalizeResearchRuntimeInputSchema().shape.answer_draft.description;
+    expect(draft).toContain("whether a statement taken back earlier in this conversation is still in the answer");
+    expect(draft).not.toContain("named-harm screen, retractions,");
+    for (const surface of ["mcp", "claude", "lean"] as const) {
+      const published = await servedToolList(profile(surface));
+      const final = published.find(tool => tool.name === "finalize_research")!;
+      expect(final.inputSchema.properties!.carried_state).toMatchObject({ description: expect.stringContaining(W219_CARRY_NEW) });
+      expect(final.inputSchema.properties!.carried_state).not.toMatchObject({ description: expect.stringContaining(W219_CARRY_OLD) });
+    }
   });
 
   it("preserves the Gemini catalog without the final check too, and its existing smaller budget", async () => {
