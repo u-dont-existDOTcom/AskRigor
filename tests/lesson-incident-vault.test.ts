@@ -335,10 +335,11 @@ describe("owner-private lesson incident replay", () => {
 // plaintext record stored as base64url still contains the complete messages
 // after decoding, at any alignment; a hex representation is not a way out.
 function expectNoPlaintext(stored: Buffer, input: ReturnType<typeof validIncident>): void {
-  const envelope = JSON.parse(stored.toString("utf8")) as {
+  const { nonce, ciphertext, auth_tag, ...readable } = JSON.parse(stored.toString("utf8")) as {
     nonce: string; ciphertext: string; auth_tag: string;
   };
-  const values = [stored, ...[envelope.nonce, envelope.ciphertext, envelope.auth_tag]
+  expect(JSON.stringify(readable), "stored envelope exposes a readable excerpt").not.toMatch(/DMSO|wrong|70 percent/u);
+  const values = [stored, ...[nonce, ciphertext, auth_tag]
     .flatMap((value) => [
       Buffer.from(value, "base64url"),
       ...(/^[a-f0-9]+$/iu.test(value) && value.length % 2 === 0 ? [Buffer.from(value, "hex")] : []),
