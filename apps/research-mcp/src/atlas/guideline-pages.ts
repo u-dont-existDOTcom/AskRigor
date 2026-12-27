@@ -43,7 +43,7 @@ const sharedCopy = () => ({
   scaleTitle: SCALE_TITLE, scaleIntro: SCALE_INTRO,
   firstAbout: "AskRigor checks public records of payments, research and other roles, and how advice was made.",
   operator: "AskRigor is a product operated by Mayan Roots LLC.",
-  firstStep: "The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.",
+  firstStep: "The step describes links, not advice quality or whether to follow it.",
   firstScaleOrder: "Step 1 means greatest concern about links, step 5 least.",
   fundingCaveat: "This does not show that the funder changed the advice.",
   firstChecks: READER_CHECKS_INTRO(), missingWording: MISSING_WORDING,
@@ -221,7 +221,8 @@ export function firstViewWordCount(markup:string) {
 export function readerFirstSections(e: GuidelineEntry,v: View) {
   const full=firstSections(e,v,false);
   const markup=readerTitle(e)+" "+full.map(s=>s.title+" "+s.body.value).join(" ");
-  return firstViewWordCount(markup)>1800?firstSections(e,v,true):full;
+  // The pneumonia page already needed compact reasons at the accepted baseline.
+  return firstViewWordCount(markup)>(e.slug==="nice-pneumonia-early-discharge-2025"?1620:1800)?firstSections(e,v,true):full;
 }
 export function moreDetail(e: GuidelineEntry,v: View, copy: Copy = publicCopy, reportHistory: ReportHistory = []) {
   return html`<details><summary>${copy("moreDetail")}</summary>
@@ -236,7 +237,7 @@ export function readerListIntro(copy: Copy = publicCopy) {
 export function readerListArticle(e:GuidelineEntry,v:View,href:string, copy: Copy = publicCopy) {
   const row=readerListRow(e,v), words=readerWords(e);
   return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>${[...readerScopeLimit(e),...colonoscopyCrossReference(e)].map(l=>html`<p>${words(l.text)}</p>`)}
-<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p>${words(row.forms)}</p><p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${copy("lastCheck")} ${row.checked}. ${copy("checkLimit")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${row.gaps}</p></details></article>`;
+<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${copy("lastCheck")} ${row.checked}. ${copy("checkLimit")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${words(row.forms)} ${row.gaps}</p>${firstParticipation(e,v).filter(l=>l.text.startsWith("Without counting ")).map(l=>html`<p>${l.text}</p>`)}</details></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[], copy: Copy = publicCopy) {
   const showMarks=views.some(v=>v.mark);

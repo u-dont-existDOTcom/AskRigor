@@ -28,9 +28,9 @@ export function firstCompleteness(e:GuidelineEntry,v:ReaderView,short=false) {
   if(v.recordsComplete)return "Records complete.";
   const gs=groups(e);
   if(short) {
-    const reasons=[...(gs.has("maker")?["the maker’s published records leave gaps"]:[]),
-      ...(gs.has("askrigor")?["AskRigor could not check some records"]:[]),
-      ...(gs.has("no public register")?["the US payment register does not cover some members"]:[])];
+    const reasons=[...(gs.has("maker")?["missing maker records"]:[]),
+      ...(gs.has("askrigor")?["records AskRigor could not check"]:[]),
+      ...(gs.has("no public register")?["members outside US register coverage"]:[])];
     return "Records incomplete"+(reasons.length?" — "+readerList(reasons):"")+".";
 
   }
@@ -452,12 +452,12 @@ export function firstListFact(e:GuidelineEntry,v:ReaderView) {
     const n=peopleIn(setting).numerator;
     const kinds=readerList(unique(setting.map(r=>conciseLinkKind(r.t))));
     const members=peopleIn(setting).members;
-    const confirmed=members.filter(p=>p.leftDiscussion==="no"||p.decided==="yes"&&p.leftDecision==="no");
-    const participation=v.step===4?" and stayed out of both discussion and decision":members.every(p=>p.leftDiscussion==="no")?" and discussed it":confirmed.length===members.length?" and took part":confirmed.length?" ("+confirmed.length+" confirmed participants; "+(members.length-confirmed.length)+" assumed)":" and may have participated";
+    const participation=v.step===4?" and stayed out of both discussion and decision":"";
     return "Step "+v.step+" of 5. "+n+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members "+(n===1?"has":"have")+" "+(v.step===2?"direct":v.step===3?"indirect":"direct or indirect")+" links ("+kinds+")"+participation+".";
+
   }
   if(unresolved.length)return firstResult(e,v)+" "+peopleIn(unresolved).numerator+" of "+e.people.length+" members have recorded links that cannot yet set a step.";
-  if(v.result==="No related link found"&&e.people.length)return firstResult(e,v)+" AskRigor found no direct or indirect link in the records checked for "+e.people.length+" identified "+(e.people.length===1?"member":"members")+". "+(!e.coverage.roster.complete?"The full panel was not identified. ":"")+(e.people.some(p=>p.declarationRead!=="yes")?"Not all declarations were read.":"");
+  if(v.result==="No related link found"&&e.people.length)return "No related link found. AskRigor found no direct or indirect link in the records checked for "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" "+(e.people.length===1?"member":"members")+". This is not a step. "+(!e.coverage.roster.complete?"Full panel unidentified. ":"")+(e.people.some(p=>p.declarationRead!=="yes")?"Not all declarations read.":"");
   return firstResult(e,v);
 }
 export function participationAssumption(e:GuidelineEntry,v:ReaderView) {
@@ -478,7 +478,7 @@ export function firstParticipation(e:GuidelineEntry,v:ReaderView):Line[] {
   if(setting.majority){
     const eligible=e.people.filter(countedInDecision);
     const recorded=eligible.filter(p=>memberDecisionFact(e,p).kind==="recorded").length;
-    out.push(readerLine((majorityPopulation(e)?majorityPopulation(e)+" ":"")+recorded+" of "+eligible.length+" counted people are recorded as deciding; "+(eligible.length-recorded)+" have unknown decision participation. "+COUNTED_NOT_VOTED, eligible.flatMap(p=>p.refs)));
+    out.push(readerLine((majorityPopulation(e)?majorityPopulation(e)+" ":"")+recorded+" of "+eligible.length+" counted people are recorded as deciding; "+(eligible.length-recorded)+(eligible.length-recorded===1?" has":" have")+" unknown decision participation. "+COUNTED_NOT_VOTED, eligible.flatMap(p=>p.refs)));
   } else if(members.length===1){
     const p=members[0]!;
     const restriction=p.draftingExclusion;
@@ -487,7 +487,7 @@ export function firstParticipation(e:GuidelineEntry,v:ReaderView):Line[] {
     const known=members.filter(p=>p.leftDiscussion==="no"||memberDecisionFact(e,p).kind==="recorded").length;
     const decisions=members.filter(p=>memberDecisionFact(e,p).kind==="recorded").length;
     const restricted=members.filter(p=>["required","development","withdrawn","not-deciding"].includes(memberDecisionFact(e,p).kind));
-    out.push(readerLine(known+" of "+members.length+" members setting the step are recorded as taking part; "+(members.length-known)+" have unconfirmed participation. "+decisions+" are recorded as deciding. "+COUNTED_NOT_VOTED,[...members.flatMap(p=>p.refs)]));
+    out.push(readerLine(known===0?"Participation in discussion or decision is unconfirmed for all "+members.length+" members. "+COUNTED_NOT_VOTED:known+" of "+members.length+" members are recorded as taking part; "+(members.length-known)+(members.length-known===1?" has":" have")+" unconfirmed participation. "+decisions+(decisions===1?" is":" are")+" recorded as deciding. "+COUNTED_NOT_VOTED,[...members.flatMap(p=>p.refs)]));
     for(const p of restricted)out.push(readerLine(memberDecisionFact(e,p).text,p.refs));
   }
   const assumption=participationAssumption(e,v);
@@ -495,5 +495,5 @@ export function firstParticipation(e:GuidelineEntry,v:ReaderView):Line[] {
   return out;
 }
 export function firstListParticipation(e:GuidelineEntry,v:ReaderView) {
-  return firstParticipation(e,v).map(l=>l.text).join(" ");
+  return firstParticipation(e,v).filter(l=>!l.text.startsWith("Without counting ")).map(l=>l.text).join(" ");
 }
