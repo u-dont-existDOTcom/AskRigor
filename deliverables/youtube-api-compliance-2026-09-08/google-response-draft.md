@@ -74,8 +74,9 @@ AskRigor's behavior is as follows:
    is unavailable), with 96 MiB of charged bytes per process; the new
    retrieval soft target is 4 MiB, completing the current provider page, with
    an absolute 72 MiB stored-entry ceiling. Replays do not renew the expiry.
-   AskRigor does not silently retrieve again after expiry or restart; the app
-   may explicitly start a new retrieval from the original provider cursor.
+   AskRigor does not silently retrieve again after expiry or restart. If its
+   signed display-page cursor can still be verified, the app may explicitly
+   start a new retrieval from the original provider starting cursor.
 3. During an active controlled research session, a bounded process-memory cache
    may temporarily hold exact public caption segments and comment/reply text and
    IDs after author display names and author channel IDs are removed. It is
@@ -95,14 +96,23 @@ AskRigor's behavior is as follows:
    AskRigor fetches it again from YouTube and requires the new coverage receipts
    to match before use. It does not silently reuse stale raw data.
    The raw-comment display snapshot does not use that automatic reacquisition
-   path; it reports the unavailable snapshot and tells the app to restart at
-   the original provider starting cursor, pointing to the earlier page if
-   the cursor was too long to embed.
+   path. If its signed cursor can still be verified, AskRigor reports the
+   unavailable snapshot and tells the app to restart from the original
+   provider starting cursor, pointing to the earlier page if needed. Otherwise
+   it reports the cursor invalid without starting a new retrieval.
 6. AskRigor has no configured backup for its checkpoint directory or process
    caches. Its formal living-evidence database cannot represent raw
    YouTube/community content and has no automatic off-host backup. AskRigor's
-   application and reverse proxy do not log YouTube queries, URLs, identifiers,
-   comment text, request or response bodies, provider bodies, or credentials.
+   routine application and reverse-proxy logs do not contain YouTube queries,
+   URLs, identifiers, comment text, request or response bodies, provider bodies,
+   or credentials. The account's full call log and research record, when
+   enabled, keep AI-authored search words; the research record also keeps the
+   AI's research notes. Structured YouTube IDs, addresses, page markers and
+   receipts are kept as account-specific fingerprints instead of original
+   values; an address or ID in the AI's search words or notes remains in
+   that text. Neither log keeps what YouTube returned to a YouTube tool.
+   Earlier daily research-record copies can retain original values for up to
+   14 days when daily copies succeed; a failed copy can extend that time.
 7. A user may request earlier deletion of an AskRigor-controlled encrypted
    checkpoint by contacting joel@askrigor.com with the opaque research session
    ID. No Google/YouTube authorization revocation is needed because AskRigor
