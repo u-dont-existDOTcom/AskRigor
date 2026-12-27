@@ -1870,8 +1870,10 @@ Each part is independent and omitted values are false; repeat the entire window
 with the desired combination, or end it with zero minutes. Neither an ordinary
 account nor another development account inherits the window. Its expiry and a
 restart clear it. No changes to the published tool catalog, research-check
-readiness, round limit, or provider requests. No new research data is retained
-by this switch.
+readiness, round limit, or provider requests. The switch adds no recording
+mode: under the existing opt-in call recording the trial flags are non-authored
+booleans and the late cue uses the existing server-text protection for source
+identifiers. The window itself is not persisted.
 
 Early gives the opening cue once per delivered literature page and on a
 retrieved PubMed citation with a DOI or PMC copy. Select keeps the ordinary
