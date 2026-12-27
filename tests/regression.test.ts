@@ -237,9 +237,10 @@ describe("AskRigor cross-adapter regressions", () => {
         "search:recorded subject",
         "video:XpZHKGGCK-o",
         "threads:XpZHKGGCK-o:first",
-        "threads:XpZHKGGCK-o:thread-page-2",
+        // Raw snapshot retrieval finishes the replies on the active provider page before advancing its cursor.
         "replies:UgxTop00000000000000001:first",
         "replies:UgxTop00000000000000001:reply-top-1-page-2",
+        "threads:XpZHKGGCK-o:thread-page-2",
         "replies:UgxTop00000000000000002:first"
       ]);
     } finally {
@@ -481,18 +482,6 @@ async function createYoutubeFlowMachine(): Promise<YoutubeFlowMachine> {
       body: threadsPageOne
     },
     {
-      label: "threads:XpZHKGGCK-o:thread-page-2",
-      path: "/youtube/v3/commentThreads",
-      params: {
-        ...commonCommentParams,
-        order: "time",
-        pageToken: "thread-page-2",
-        part: "snippet,replies",
-        videoId: "XpZHKGGCK-o"
-      },
-      body: threadsPageTwo
-    },
-    {
       label: "replies:UgxTop00000000000000001:first",
       path: "/youtube/v3/comments",
       params: {
@@ -512,6 +501,18 @@ async function createYoutubeFlowMachine(): Promise<YoutubeFlowMachine> {
         part: "snippet"
       },
       body: firstParentPageTwo
+    },
+    {
+      label: "threads:XpZHKGGCK-o:thread-page-2",
+      path: "/youtube/v3/commentThreads",
+      params: {
+        ...commonCommentParams,
+        order: "time",
+        pageToken: "thread-page-2",
+        part: "snippet,replies",
+        videoId: "XpZHKGGCK-o"
+      },
+      body: threadsPageTwo
     },
     {
       label: "replies:UgxTop00000000000000002:first",
