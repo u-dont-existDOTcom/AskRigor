@@ -2,12 +2,12 @@
 // the sandboxed iframe, with no parser package and no HTML insertion. Unknown
 // constructs remain literal; exact original bytes are always available in the copy fold.
 export const CHECKED_DRAFT_MARKDOWN_SOURCE = String.raw`
-function renderCheckedDraftMarkdown(doc, parent, checkedText) {
+function renderCheckedDraftMarkdown(doc, parent, checkedText, linksOnly = false) {
   const add = (tag, container, text) => {
     const node = doc.createElement(tag);
     // Only the outer block chooses direction. Nested draft text (including
     // list items and table cells) must count in its first-strong-letter scan.
-    if (container === parent) node.setAttribute("dir", "auto");
+    if (!linksOnly && container === parent) node.setAttribute("dir", "auto");
     if (text !== undefined) node.textContent = text;
     container.appendChild(node);
     return node;
@@ -51,7 +51,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     return open < 0 ? 0 : linkAt(text, open)?.end ?? 0;
   };
   function inline(container, text) {
-    let plain = "";
+    let plain = "", linked = false;
     const flush = () => {
       if (plain) { add("span", container, plain); plain = ""; }
     };
@@ -60,17 +60,21 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
       if (char === "\\" && i + 1 < text.length) { plain += text.slice(i, i + 2); i += 2; continue; }
       if (char === "!" && text[i + 1] === "[") {
         const image = linkAt(text, i + 1);
-        const end = image?.end ?? i + 2;
+        const end = linksOnly && image?.literal ? i + 2 : image?.end ?? i + 2;
         plain += text.slice(i, end); i = end; continue;
       }
       if (char === "[") {
         const link = linkAt(text, i);
         if (link) {
+          // An unfinished destination in a note owns only its opening bracket,
+          // not every later link in the note.
+          if (linksOnly && link.literal) { plain += char; i++; continue; }
           let url;
           if (!link.literal && link.destination && !/[\s\\]/u.test(link.destination)) {
             try { url = new URL(link.destination); } catch { /* literal */ }
           }
           if (url && (url.protocol === "http:" || url.protocol === "https:") && url.host) {
+            linked = true;
             flush();
             const anchor = add("a", container, link.label);
             anchor.setAttribute("href", url.href);
@@ -84,20 +88,22 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
           i = link.end; continue;
         }
       }
-      if (text.startsWith("**", i)) {
+      if (!linksOnly && text.startsWith("**", i)) {
         const end = readUntil(text, i + 2, (source, at) => source.startsWith("**", at), inlineAtomEnd);
         if (end > i + 2) {
           flush(); inline(add("strong", container), text.slice(i + 2, end)); i = end + 2; continue;
         }
       }
-      if (char.charCodeAt(0) === 96) {
+      if (!linksOnly && char.charCodeAt(0) === 96) {
         const end = codeEnd(text, i);
         if (end > i + 1) { flush(); add("code", container, text.slice(i + 1, end)); i = end + 1; continue; }
       }
       plain += char; i++;
     }
-    flush();
+    if (linksOnly && !linked) container.textContent = plain;
+    else flush();
   }
+  if (linksOnly) { inline(parent, checkedText); return; }
   const row = (line) => {
     const parts = []; let cell = "", hasPipe = false;
     for (let i = 0; i < line.length; i++) {
