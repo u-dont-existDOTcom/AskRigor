@@ -62,13 +62,14 @@ export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   "Pass the registry search receipt in receipts. Give an empty list if there are no recommendations or main conclusions. " +
   "Funding quote notes and evidence limits need no further call.";
 
-type Source = { id: string; name: string; handles: string[]; fullRead: boolean;
+type Source = { id: string; name: string; handles: string[]; fullRead: boolean; userFile?: boolean;
   status: FundingStatus | undefined; quote: string | undefined };
 type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 
 type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
+const FILE_FUNDING_LIMIT = "Funding as the AI read it in your file; not checked by AskRigor.";
 const FUNDER_STAKE_UNCLEAR = "The funder of ";
 const NO_INDEPENDENT_STUDY = "No study cited for ";
 const SEARCH_OUTCOME = {
@@ -129,7 +130,8 @@ export function checkStudyFunding({
     const { status, quote } = source;
     if (status === undefined || (needsFullFundingRead(status) && !source.fullRead)) continue;
     entries.set(normalizeId(source.id), status);
-    if (status === "not_checked") limits.push(`Who paid wasn't checked for ${source.name}.`);
+    if (status === "not_checked") limits.push(source.userFile === true
+      ? `${FILE_FUNDING_LIMIT} Source: ${source.name}.` : `Who paid wasn't checked for ${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
     if (status === "funder_stake_unclear") {
       limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +
@@ -212,7 +214,7 @@ export function checkStudyFunding({
 }
 
 export const isFundingLimit = (limit: string): boolean =>
-  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid was not checked for at least one study cited for ",
+  [FILE_FUNDING_LIMIT, "Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid was not checked for at least one study cited for ",
     "Some of the papers behind ", FUNDER_STAKE_UNCLEAR, NO_INDEPENDENT_STUDY,
     TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED,
     FUNDING_DIRECTION_UNREADABLE, FUNDING_COUNT_UNREADABLE].some((prefix) => limit.startsWith(prefix));

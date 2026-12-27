@@ -5696,6 +5696,7 @@ export function finalizeResearch(
         const receipts = paperReceipts({ linkIds: keyLinks[index]!.linkIds });
         const reads = receipts.filter(({ kind }) => SOURCE_TEXT_KINDS.has(kind));
         return { id: source.id, name: keySourceName(source).text, status: source.funding, quote: source.funding_quote,
+          userFile: userFileReadings.has(index),
           fullRead: !fileOnlySources.has(linkedPapers.identity(source.id)) &&
             (source.read_depth === "full_text_read" || source.read_depth === "full_text_audited"),
           handles: [...new Set(reads.map(({ claims }) => text(claims.handle)).filter(Boolean))] };

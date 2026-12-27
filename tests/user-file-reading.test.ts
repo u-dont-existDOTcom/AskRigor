@@ -46,6 +46,8 @@ describe("a chat file of a publicly registered paper", () => {
     expect(result.source_reading).toMatchObject([{ source: DOI, reading: "metadata_only", shown: true }]);
     expect(result.user_file_readings).toMatchObject([{ source: DOI, depth, registered_title: title, shown: false }]);
     expect(result.reading_summary).toMatchObject({ full_text: 0, audited: 0, record_only: 1 });
+    expect(result.limits.join(" ")).toContain("Funding as the AI read it in your file; not checked by AskRigor.");
+    expect(result.limits.join(" ")).not.toContain("Who paid wasn't checked for");
     expect(findingsCardRequested(result)).toBe(false);
     const panel = evidenceExplorerPanel(resolvedEvidenceOf(result)!);
     expect(panel.plain_text).toContain("from your file");
