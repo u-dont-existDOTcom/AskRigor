@@ -1217,6 +1217,16 @@ export const researchConnectionSchema = z.object({
 
 export type ResearchConnection = z.infer<typeof researchConnectionSchema>;
 
+/** Both the public manifest and a refused research call give the same route to the actual notice. */
+function researchNoticeDirection(noticeElsewhere: boolean | undefined): string {
+  return guidancePart(noticeElsewhere === true
+    // Gemini's sign-in shows the notice on AskRigor's own page (owner answer 419a).
+    ? "This connector can't show AskRigor's research notice. Tell the person to remove AskRigor " +
+      "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
+      "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here."
+    : "Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.");
+}
+
 /** The connection status for this request, or undefined when /mcp has no OAuth or the call came through an Action. */
 export async function researchConnection(
   extra: ResearchOperationExtra | undefined,
@@ -1261,7 +1271,7 @@ export async function researchConnection(
       next_step: access === "unavailable"
         ? "AskRigor could not read this account's research mode just now; try again shortly."
         : access === "mode_not_chosen"
-          ? `${mapped.message} ${guidancePart("Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.")}`
+          ? `${mapped.message} ${researchNoticeDirection(options.noticeElsewhere)}`
           : mapped.message,
     };
   }
@@ -3816,12 +3826,7 @@ export function createResearchAccessGuard(
         mapped.code,
         mapped.code !== "research_access_required"
           ? mapped.message
-          : options.noticeElsewhere === true
-            // Gemini's sign-in shows the notice on AskRigor's own page (owner answer 419a), so connecting again reaches it.
-            ? `${mapped.message} ` + guidancePart("This connector can't show AskRigor's research notice. Tell the person to remove AskRigor " +
-              "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
-              "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here.")
-            : `${mapped.message} ${guidancePart("Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.")}`,
+          : `${mapped.message} ${researchNoticeDirection(options.noticeElsewhere)}`,
       );
     }
     const result = await handler(input, extra);

@@ -1482,6 +1482,7 @@ function defineResearchOperations(
         const connection = await researchConnection(extra, {
           service: options.researchContributorAccessService,
           signIn: options.signIn,
+          noticeElsewhere: options.mcpSurface === "/mcp/gemini",
         });
         return successfulToolResult(
           `Running versions: HRP ${running_versions.hrp}, Universal ${running_versions.universal}, build ${running_versions.build}. Protocol manifest: ${manifest.name} ${manifest.version} (${manifest.revisionDate}); SHA-256 ${manifest.sha256}.` +
