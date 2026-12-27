@@ -95,7 +95,7 @@ These two runs also found faults. None is a reason to go back; the repairs are i
 
 - **AskRigor's menu left out reading the decisive studies.** It recommends steps until about 10 minutes are used, and the searches use them. ChatGPT read its two most promising trials only as abstracts, although both are free; Claude went beyond the menu and read them in full.
 - **A withdrawn and replaced trial wasn't recognized.** `check_retraction_status` asks Crossref, which has no mark for 10.1001/jamainternmed.2024.5726; PubMed's record of it has one. ChatGPT found the notice by itself and named it. Claude read the withdrawn version in full and didn't learn of it.
-- One input that `plan_research` asks for is refused by the YouTube comment audit, and a video's comments come back empty or too large to read.
+- The YouTube comment audit gives the comments only with its last page, and each page needs a token of about 17,000 characters copied back. Claude stopped early and used `get_youtube_comments`, whose single result was over that app's size limit. The audit also refuses a whole call for one extra input that other tools ignore.
 - The final check said two opposite things about one link, which cost a round.
 
 ### Not checked
