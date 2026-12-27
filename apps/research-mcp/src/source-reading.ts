@@ -5,6 +5,7 @@ import { z } from "zod";
 import { rule, type CheckRule } from "./check-rules.js";
 import { BRACKET_FORM } from "./full-protocol.js";
 import { verifyResearchReceipt } from "./research-receipts.js";
+import { USER_FILE_READING } from "./user-file-reading.js";
 
 /**
  * How each key study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI
@@ -81,7 +82,7 @@ export const sourceReadingQuoteSchema = z.object({
   })
     .describe("The key source's id, as key_sources gives it, or a link or source marker AskRigor has no record of, " +
       "exactly as answer_draft has it."),
-  reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES])
+  reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES, USER_FILE_READING])
     .describe("The reading the answer gives that source, as finalize_research's result names it; for a source " +
       "AskRigor has no record of, one of the readings named in the research plan and the final-check step."),
   quote: z.string().trim().min(1).max(SOURCE_READING_LIMITS.quoteCharacters)

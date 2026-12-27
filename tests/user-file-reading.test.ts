@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { finalizeResearch, resolvedEvidenceOf } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
+
+const DOI = "10.1000/example";
+const otherDoi = "10.1000/other";
+const title = "Invented published paper";
+const options = { secret: "invented-user-file-test-secret", now: () => new Date("2026-12-27T12:00:00Z") };
+const record = issueResearchReceipt("doi_resolution", { doi: DOI, published_title: title }, options);
+const lead = issueResearchReceipt("full_text_lead", { doi: DOI, state: "PAYWALL_OR_LOGIN_REQUIRED" }, options);
+const failure = issueResearchReceipt("full_text_route_failure", {
+  doi: DOI, routes: ["europe_pmc"], http: ["500"], state: "PROVIDER_UNAVAILABLE", t: "1"
+}, options);
+const fullRead = issueResearchReceipt("full_text_read", { doi: DOI, content: "b".repeat(16) }, options);
+const words = "Full article read in this chat from your file; not checked by AskRigor";
+const draft = (note: string) => "[Invented study](https://doi.org/" + DOI + ") (" + note + "). The invented result was 12 units.";
+function call({ note = words, depth = "full_text_read", reading = "user_file", quote = note,
+  receipts = [record, lead], id = DOI, status = "lead_only", funding = "not_checked",
+  second = false, source = id }: {
+    note?: string; depth?: string; reading?: string; quote?: string; receipts?: string[];
+    id?: string; status?: string; funding?: string; second?: boolean; source?: string;
+  } = {}) {
+  const answer = draft(note) + (second ? " The public copy was independently read in full." : "");
+  return { research_target: "Interpret an invented experiment", research_depth: "first_pass",
+    community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome",
+    not_relevant_reason: "The request is to interpret an invented table.", question_about: "other",
+    treatment_choice: "not_compared", receipts, answer_draft: answer,
+    later_inputs: { key_sources: [{ id, status, read_depth: depth, answer_marker: "Invented study", funding }],
+      source_reading: [{ source, reading, quote }, ...(second ? [
+        { source, reading: "full_text_read", quote: "The public copy was independently read in full." }
+      ] : [])] } };
+}
+describe("a chat file of a publicly registered paper", () => {
+  it.each([
+    ["full_text_read", words],
+    ["partial_text", "Pages read from your file; remaining pages not read; not checked by AskRigor"],
+    ["full_text_read", "Article and appendix table S1 read in this chat from your files; not checked by AskRigor"],
+    ["full_text_read", "Full article read in this chat from your file; the supplement is for a different paper; I did not use it"],
+    ["abstract_only", "Résumé lu dans ce chat à partir de votre fichier; non vérifié par AskRigor"]
+  ])("reports %s without treating the file as a receipt", (depth, note) => {
+    const result = finalizeResearch(call({ depth, note }), { ...options, findings: "offer", evidenceExplorer: new WeakMap() });
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.checked_answer).toBe(draft(note));
+    expect(result.sources.validated).toEqual([]);
+    expect(result.source_reading).toMatchObject([{ source: DOI, reading: "metadata_only", shown: true }]);
+    expect(result.user_file_readings).toMatchObject([{ source: DOI, depth, registered_title: title, shown: false }]);
+    expect(result.reading_summary).toMatchObject({ full_text: 0, audited: 0, record_only: 1 });
+    expect(result.next_steps.join(" ")).not.toContain("Give findings_card");
+    const panel = evidenceExplorerPanel(resolvedEvidenceOf(result)!);
+    expect(panel.plain_text).toContain("from your file");
+    expect(panel.plain_text).toContain(title);
+    expect(panel.rows[0]?.depth).toBe("other");
+  });
+  it("accepts one failed public attempt, but not no attempt or an attempt on another DOI", () => {
+    expect(finalizeResearch(call({ receipts: [record, failure] }), options).status).toBe("ready_with_limits");
+    for (const receipts of [[record], [record, issueResearchReceipt("full_text_lead", {
+      doi: otherDoi, state: "PAYWALL_OR_LOGIN_REQUIRED"
+    }, options)]]) {
+      const result = finalizeResearch(call({ receipts }), options);
+      expect(result.status).toBe("not_ready");
+      expect(result.user_file_readings).toBeUndefined();
+    }
+  });
+  it("does not replace real reading evidence and lists both reports", () => {
+    const result = finalizeResearch(call({ receipts: [record, fullRead], second: true }), {
+      ...options, evidenceExplorer: new WeakMap()
+    });
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.source_reading).toMatchObject([{ reading: "full_text_read", shown: true }]);
+    expect(result.user_file_readings).toMatchObject([{ shown: false, registered_title: title }]);
+    const row = evidenceExplorerPanel(resolvedEvidenceOf(result)!).rows[0]!;
+    expect(row.depth).toBe("full_text");
+    expect(row.reported).toHaveLength(2);
+    expect(row.reported[1]).toContain("from your file");
+  });
+  it.each([
+    { reading: "full_text_read" },
+    { quote: "not in the draft" },
+    { source: otherDoi },
+    { receipts: [issueResearchReceipt("doi_resolution", { doi: DOI }, options), lead] },
+    { id: "Invented private file", source: "Invented private file", receipts: [] },
+    { status: "validated" },
+    { funding: "lesser_tie" }
+  ])("rejects an unsupported or overclaiming declaration: %j", changes => {
+    expect(finalizeResearch(call(changes), options).status).toBe("not_ready");
+  });
+});
