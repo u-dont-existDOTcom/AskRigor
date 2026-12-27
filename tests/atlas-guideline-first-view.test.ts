@@ -392,4 +392,11 @@ describe("W238 independent reader regressions",()=>{
     expect(sickle).not.toContain("1 stayed out");
     expect(sickle).not.toContain("A member who left the decision still counts");
   });
+  it("2: only four explicitly recorded epidural patient votes, not all default decisions",()=>{
+    const e=entry("bmj-2025-radicular-epidural-injection");
+    expect(e.people.slice(0,4).every(p=>p.leftDecision==="no"&&p.refs.includes("process-patient-votes"))).toBe(true);
+    expect(e.people.slice(4).every(p=>p.leftDecision==="unknown")).toBe(true);
+    expect(who(e.slug)).toContain("Decision (22 listed members): 4 individually recorded as deciding; 18 with decision participation unknown.");
+    expect(who("who-meningitis-gram-stain-2025")).toContain("Decision (26 listed members): 26 with decision participation unknown.");
+  });
 });

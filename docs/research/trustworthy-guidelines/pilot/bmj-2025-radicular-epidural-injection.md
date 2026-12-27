@@ -109,9 +109,10 @@
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>This link: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>Discussion (22 listed members): 22 with participation unknown.<details class="guideline-sources"><summary>Source references (31)</summary><ul>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details></p><p>Discussion (22 listed members): 22 with participation unknown.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -140,9 +141,10 @@
 <li><a href="#src-process-round24-last-declaration-18">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Decision (22 listed members): 22 with decision participation unknown.<details class="guideline-sources"><summary>Source references (31)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Decision (22 listed members): 4 individually recorded as deciding; 18 with decision participation unknown.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -171,9 +173,10 @@
 <li><a href="#src-process-round24-last-declaration-18">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>16 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>16 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -243,9 +246,10 @@
 <li><a href="#src-process-round24-last-coverage-policies">Saved Appendix 1, 12 December, PDF p. 4</a></li>
 <li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li>
 <li>0 members with links only in outside records.</li>
-<li>16 members without a link in the records read.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<li>16 members without a link in the records read.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -313,7 +317,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<p>Links and records checked 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list.<details class="guideline-sources"><summary>Source references (35)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -321,6 +325,7 @@
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -355,6 +360,7 @@
 <li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
@@ -365,7 +371,6 @@
 <li><a href="#src-process-certainty-combination">BMJ article PDF p. 6</a></li>
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-process-values-survey">BMJ article PDF p. 5</a></li>
-<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-values-claim">Article PDF p. 5, values and preferences</a></li>
 <li><a href="#src-process-round24-last-interests-article">Article PDF p. 8, Competing interests</a></li>
 <li><a href="#src-process-funding-name">BMJ article PDF p. 8</a></li>
@@ -439,6 +444,7 @@
 <li>p. 3, scope and population — read in part; to identify advice and evidence.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-funder">p. 8, Funding</a></li>
 <li><a href="#src-process-comparison">BMJ article PDF p. 4</a></li>
@@ -449,7 +455,6 @@
 <li><a href="#src-process-certainty-combination">BMJ article PDF p. 6</a></li>
 <li><a href="#src-value">p. 4, Patient and public involvement</a></li>
 <li><a href="#src-process-values-survey">BMJ article PDF p. 5</a></li>
-<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-values-claim">Article PDF p. 5, values and preferences</a></li>
 <li><a href="#src-process-round24-last-interests-article">Article PDF p. 8, Competing interests</a></li>
 <li><a href="#src-process-funding-name">BMJ article PDF p. 8</a></li>
@@ -1030,14 +1035,25 @@
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li></ul></details>
-<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments. A register and a form can describe the same link.</p><p>The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency. A declared amount is never added to a register amount.</p><p><strong>21 listed members share this participation record: Jasmeer Singh Virdee, Janet Gunderson, Gary Foster, Conrad Heegsma, Jason W Busse, Thomas Agoritsas, Gordon H Guyatt, Xiaoqin Wang, Behnam Sadeghirad, Per O Vandvik, Reed A C Siemieniuk, Stéphane Genevay, Christopher J Standaert, Kevin Carneiro, Jason Friedrich, Manuela Ferreira, Hilde Verbeke, Jens Ivar Brox, Hong Xiao, Matteo Coen, Caroline Samer.</strong></p>
+<p>A declaration entry can list several fees, grants or companies; it is not a count of actual payments. A register and a form can describe the same link.</p><p>The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency. A declared amount is never added to a register amount.</p><p><strong>4 listed members share this participation record: Jasmeer Singh Virdee, Janet Gunderson, Gary Foster, Conrad Heegsma.</strong></p>
 <ul>
-<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (29)</summary><ul>
+<li>The member took part in the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li></ul></details></li>
+<li>The guideline records that all four patient partners voted on all recommendations.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
+<li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li></ul></details></li></ul><p><strong>17 listed members share this participation record: Jason W Busse, Thomas Agoritsas, Gordon H Guyatt, Xiaoqin Wang, Behnam Sadeghirad, Per O Vandvik, Reed A C Siemieniuk, Stéphane Genevay, Christopher J Standaert, Kevin Carneiro, Jason Friedrich, Manuela Ferreira, Hilde Verbeke, Jens Ivar Brox, Hong Xiao, Matteo Coen, Caroline Samer.</strong></p>
+<ul>
+<li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-process-round24-last-declaration-4">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -1062,12 +1078,8 @@
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Source references (29)</summary><ul>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Source references (25)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-process-round24-last-declaration-4">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
@@ -1092,30 +1104,38 @@
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li></ul><details><summary>Jasmeer Singh Virdee — Patient partner · The published declaration says none. · published declaration read from the saved list · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li></ul></details></li>
-<li>The published declaration says none. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Janet Gunderson — Patient partner · Reported a nonfinancial WHO guideline advisory role. · published declaration read from the saved list · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li>
+<li>The published declaration says none. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li></ul></details></li>
-<li>Reported a nonfinancial WHO guideline advisory role. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li></ul></details><details><summary>Janet Gunderson — Patient partner · Reported a nonfinancial WHO guideline advisory role. · published declaration read from the saved list · payment records not established as complete</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Gary Foster — Patient partner · Member of the CPCOE advisory council; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li>
+<li>Reported a nonfinancial WHO guideline advisory role. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-1">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li></ul></details></li>
-<li>Member of the CPCOE advisory council; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li></ul></details><details><summary>Gary Foster — Patient partner · Member of the CPCOE advisory council; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Conrad Heegsma — Patient partner · Veteran panel member at CPCOE; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete</summary><ul>
-<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li>
+<li>Member of the CPCOE advisory council; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
-<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li></ul></details></li>
-<li>Veteran panel member at CPCOE; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li></ul></details><details><summary>Conrad Heegsma — Patient partner · Veteran panel member at CPCOE; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete</summary><ul>
+<li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason W Busse — Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement) · The published declaration says none. · published declaration read from the saved list · payment records not established as complete</summary><ul>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li>
+<li>Veteran panel member at CPCOE; summary says none. No payment is stated. · published declaration read from the saved list · payment records not established as complete<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li></ul></details></li></ul></details><details><summary>Jason W Busse — Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement) · The published declaration says none. · published declaration read from the saved list · payment records not established as complete</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-methods-chair">MAGIC v1.0, p. 26, guideline team</a></li>

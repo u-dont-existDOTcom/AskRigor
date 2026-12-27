@@ -633,7 +633,6 @@
       "access": "opened",
       "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
     },
-
     "process-round24-last-review-publisher": {
       "url": "https://bmjgroup.com/back-pain-recommendations/",
       "page": "Notes for editors",
@@ -953,11 +952,12 @@
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
-      "leftDecision": "unknown",
-      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "leftDecision": "no",
+      "recusal": "The guideline records that all four patient partners voted on all recommendations.",
       "refs": [
         "roster",
-        "process-round24-last-declaration-0"
+        "process-round24-last-declaration-0",
+        "process-patient-votes"
       ],
       "ties": [],
       "declarationRead": "yes",
@@ -974,11 +974,12 @@
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
-      "leftDecision": "unknown",
-      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "leftDecision": "no",
+      "recusal": "The guideline records that all four patient partners voted on all recommendations.",
       "refs": [
         "roster",
-        "process-round24-last-declaration-1"
+        "process-round24-last-declaration-1",
+        "process-patient-votes"
       ],
       "ties": [],
       "declarationRead": "yes",
@@ -995,11 +996,12 @@
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
-      "leftDecision": "unknown",
-      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "leftDecision": "no",
+      "recusal": "The guideline records that all four patient partners voted on all recommendations.",
       "refs": [
         "roster",
-        "process-round24-last-declaration-2"
+        "process-round24-last-declaration-2",
+        "process-patient-votes"
       ],
       "ties": [],
       "declarationRead": "yes",
@@ -1016,11 +1018,12 @@
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
-      "leftDecision": "unknown",
-      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "leftDecision": "no",
+      "recusal": "The guideline records that all four patient partners voted on all recommendations.",
       "refs": [
         "roster",
-        "process-round24-last-declaration-3"
+        "process-round24-last-declaration-3",
+        "process-patient-votes"
       ],
       "ties": [],
       "declarationRead": "yes",
