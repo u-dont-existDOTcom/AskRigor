@@ -632,6 +632,11 @@ describe("evidence explorer replay", () => {
     expect(explored).toContain("from your file");
     expect(explored).toContain(file.registered_title);
     expect(explored.indexOf("methods audited by AskRigor")).toBeLessThan(explored.indexOf("from your file"));
+    const pending = render({ ...result, status: "not_ready", next_steps: ["An unrelated open check."] }).textContent;
+    expect(pending).toContain("from your file");
+    expect(pending).toContain(file.registered_title);
+    expect(pending.indexOf("What AskRigor read:")).toBeLessThan(pending.indexOf("from your file"));
+
   });
 
   it("replays Atlas reuse with current full-text reads for key and linked studies", () => {
