@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { checkCrossrefPublicationIntegrity, checkCrossrefPublicationIntegrityBatch } from "@askrigor/sources";
 import { AtlasSourceCheckCache } from "../apps/research-mcp/src/findings/source-checks.js";
-import { PublicationNotices, attachPublicationNotices, normalizedNoticeTitle, type PublicationNoticeProvider } from "../apps/research-mcp/src/publication-notices.js";
+import { PublicationNotices, attachPublicationNotices, normalizedNoticeTitle, noticeTitlesMatch, type PublicationNoticeProvider } from "../apps/research-mcp/src/publication-notices.js";
 import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 
 const config = {mailto:"notice-fixture@example.test"};
@@ -12,7 +12,7 @@ const fixtures = JSON.parse(readFileSync(new URL("fixtures/crossref/w179-notices
 const ids = Object.fromEntries(Object.entries(fixtures).map(([key, value])=>[key,value.DOI]));
 const byDoi = new Map(Object.values(fixtures).map(work=>[work.DOI,work]));
 const batchResponse = (items: unknown[]) => new Response(JSON.stringify({status:"ok","message-type":"work-list",message:{items}}));
-function fixtureProvider(cache = new AtlasSourceCheckCache()) {
+function fixtureProvider(cache = new AtlasSourceCheckCache(), records: ReadonlyMap<string, Work | null> = byDoi) {
   const requests: string[][] = [];
   vi.stubGlobal("fetch", vi.fn(async (input: URL) => {
     const url = new URL(input);
@@ -22,11 +22,11 @@ function fixtureProvider(cache = new AtlasSourceCheckCache()) {
       const dois = filter.split(",").map(part=>part.slice(4));
       expect(dois.length).toBeLessThanOrEqual(20);
       requests.push(dois);
-      return batchResponse(dois.map(doi=>byDoi.get(doi)).filter(Boolean));
+      return batchResponse(dois.map(doi=>records.get(doi)).filter(Boolean));
     }
     const doi = decodeURIComponent(url.pathname.slice("/works/".length));
     requests.push([doi]);
-    const work = byDoi.get(doi);
+    const work = records.get(doi);
     if (!work) return new Response("", {status:404});
     return new Response(JSON.stringify({status:"ok","message-type":"work",message:work}));
   }));
@@ -55,7 +55,7 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     expect(rows.some(r=>r.paper===ids.H07 && r.kinds.includes("expression of concern"))).toBe(true);
     expect(notices.rows([ids["H08-doi-3"]])).toEqual([]);
     expect(requests.length).toBeLessThanOrEqual(12);
-    expect(normalizedNoticeTitle("A <i>Title</i>: &amp; words!")).toBe("a title words");
+    expect(normalizedNoticeTitle("A <i>Title</i>: &amp; words!")).toBe("atitlewords");
     expect(normalizedNoticeTitle("Garc&iacute;a &alpha;")).toBe(normalizedNoticeTitle("García α"));
     console.log("W179 recorded notice rows",rows.length,"unconfirmed",rows.filter(r=>!r.confirmed).length,
       "generic title",rows.filter(r=>r.title==="Department of Error").length);
@@ -240,4 +240,129 @@ describe("W179 publication notices, recorded public Crossref metadata only",()=>
     await Promise.resolve();
     expect(service.rows([ids.H11])).toEqual([]);
   });
+
+  it("reports self-DOI markers in either direction without another request or implying that a reason is recorded",async()=>{
+    for (const direction of ["update-to","updated-by"] as const) {
+      const doi = "10.1234/self", other = "10.1234/other";
+      const work: Work = {DOI:doi,title:["A paper"],[direction]:[
+        {DOI:doi,type:"retraction",updated:{"date-parts":[[2025,1,2]]}},
+        {DOI:doi,type:"correction"}
+      ], ...(direction==="updated-by"?{"update-to":[{DOI:other,type:"retraction"}]}:{})};
+      const {notices,requests}=fixtureProvider(new AtlasSourceCheckCache(),new Map([[doi,work]]));
+      await notices.opening(doi);
+      const rows=notices.rows([doi]);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({paper:doi,notice:doi,confirmed:true,dates:["2025-01-02"]});
+      expect(rows[0]?.kinds).toEqual(expect.arrayContaining(["correction","retraction"]));
+      const page: CallToolResult={content:[{type:"text",text:"ordinary"}],structuredContent:{status:"ready"}};
+      for(const final of [false,true]){
+        const {result,shown}=attachPublicationNotices(page,rows,{final});
+        const guidance=result.structuredContent?.[final?"publication_notice_guidance":"full_text_guidance"];
+        expect(guidance).toContain("Crossref marks this paper itself:");
+        expect(guidance).toContain(doi);
+        expect(guidance).toContain("Check its own page for the reason; it may not be given there.");
+        expect(guidance).toContain("use its own page as the notice");
+        expect(guidance).not.toContain("not confirmed");
+        expect(shown).toEqual([rows[0]!.key]);
+        expect(result.structuredContent?.status).toBe("ready");
+      }
+      expect(await notices.final([doi])).toEqual(rows);
+      expect(requests).toEqual([[doi]]);
+    }
+  });
+
+  it("compares compact letter/digit titles and drops at most three initial words with five remaining",()=>{
+    expect(normalizedNoticeTitle("MoS<sub>2</sub>\n &amp; salts")).toBe("mos2salts");
+    expect(noticeTitlesMatch("Effect of MoS<sub>2</sub> on a sample", "Correction: Effect of MoS \n 2 on a sample")).toBe(true);
+    const title="One two three four five";
+    for(const prefix of ["","Altered: ","RETRACTED ARTICLE: ","One two three: "]){
+      expect(noticeTitlesMatch(prefix+title,"Retraction note: "+title)).toBe(true);
+    }
+    expect(noticeTitlesMatch("One two three four: "+title,"Retraction note: "+title)).toBe(false);
+    expect(noticeTitlesMatch("Altered: one two three four","Correction: one two three four")).toBe(false);
+    expect(noticeTitlesMatch("Altered: "+title+" six","Correction: "+title)).toBe(false);
+    expect(noticeTitlesMatch(title,"Correction")).toBe(false);
+    expect(noticeTitlesMatch(undefined,"Correction")).toBe(false);
+  });
+
+  it("excludes comma DOIs before batch capacity, without changing the exact single-record path",async()=>{
+    const comma="10.1234/with,comma";
+    const safe=Array.from({length:20},(_,i)=>"10.1234/safe"+i);
+    const works=new Map<string,Work>([comma,...safe].map(DOI=>[DOI,{DOI,title:["A paper"]}]));
+    const {notices,requests,provider}=fixtureProvider(new AtlasSourceCheckCache(),works);
+    const batch=await provider.batch([comma,...safe.slice(0,19)],1000);
+    expect([...batch.keys()]).toEqual(safe.slice(0,19));
+    expect(requests).toEqual([safe.slice(0,19)]);
+    requests.length=0;
+    await notices.final([comma,...safe]);
+    expect(requests).toEqual([safe]);
+    requests.length=0;
+    await notices.opening(comma);
+    expect(requests).toEqual([[comma]]);
+    // A linked DOI with a comma likewise stays visible as not confirmed but never spoils a batch.
+    const paper="10.1234/original", linked=safe[0]!;
+    works.set(paper,{DOI:paper,title:["Original paper"],"updated-by":[
+      {DOI:comma,type:"retraction"},{DOI:linked,type:"correction"}
+    ]});
+    const next=fixtureProvider(new AtlasSourceCheckCache(),works);
+    await next.notices.opening(paper);
+    expect(next.requests).toEqual([[paper],[linked]]);
+    expect(next.notices.rows([paper]).find(r=>r.notice===comma)?.confirmed).toBe(false);
+  });
+
+  it("quotes the stranger's linked title on one line without interior double quotes",async()=>{
+    const doi="10.1234/title", linked="10.1234/other-title";
+    const works=new Map<string,Work>([
+      [doi,{DOI:doi,title:["A different paper"],"updated-by":[{DOI:linked,type:"correction"}]}],
+      [linked,{DOI:linked,title:['Unexpected &quot;text&quot;\n“second”\r\u2028line'],"update-to":[{DOI:doi,type:"correction"}]}]
+    ]);
+    const {notices}=fixtureProvider(new AtlasSourceCheckCache(),works);
+    await notices.opening(doi);
+    const rows=notices.rows([doi]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({confirmed:false,title:"Unexpected 'text' 'second' line"});
+    const page:CallToolResult={content:[{type:"text",text:"ordinary"}],structuredContent:{status:"ready"}};
+    const guidance=attachPublicationNotices(page,rows).result.structuredContent?.full_text_guidance;
+    expect(guidance).toContain('linked record title: "Unexpected \'text\' \'second\' line"');
+    expect(guidance).toContain("Check that the linked record is the notice for this paper first.");
+  });
+
+  it("replays all 101 frozen Crossref pairs, using exactly the reviewed DOI pair even for self markers",async()=>{
+    const fixture=JSON.parse(readFileSync(new URL("fixtures/crossref/w179-sample.json",import.meta.url),"utf8")) as {
+      records:Record<string,Work|null>; cases:{type:string;paper:string;notice:string}[];
+    };
+    expect(fixture.cases).toHaveLength(101);
+    expect(Object.keys(fixture.records)).toHaveLength(180);
+    const records=new Map(Object.entries(fixture.records));
+    // Independent title review: eight generic titles, two nonmatching titles; one paper absent.
+    // The indices refer to the frozen case order from the coordinator's original fixture.
+    const uncertain=new Set([30,31,42,43,53,57,61,74,82,85]);
+    type Tally={pairs:number;confirmed:number;"not confirmed":number;silent:number};
+    const table:Record<string,Tally>={};
+    const mismatches:string[]=[];
+    for(const [i,c] of fixture.cases.entries()){
+      const self=c.paper===c.notice;
+      const group=(c.type==="retraction"||c.type==="withdrawal"?"retraction/withdrawal":c.type)+(self?" — self":" — separate");
+      const tally=table[group]??={pairs:0,confirmed:0,"not confirmed":0,silent:0};
+      const {notices}=fixtureProvider(new AtlasSourceCheckCache(),records);
+      await notices.opening(c.paper);
+      const rows=notices.rows([c.paper]).filter(r=>r.notice===c.notice);
+      const actual=rows.length===0?"silent":rows.some(r=>r.confirmed)?"confirmed":"not confirmed";
+      const expected=i===93?"silent":uncertain.has(i)?"not confirmed":"confirmed";
+      tally.pairs++;tally[actual]++;
+      if(actual!==expected||rows.length>(expected==="silent"?0:1)) mismatches.push(`${i}: ${c.paper} → ${c.notice}; expected ${expected}; got ${actual}`);
+      if(records.get(c.paper)&&actual==="silent") mismatches.push(`existing paper silent: ${c.paper}`);
+      if(self&&rows.length&&rows[0]?.notice!==rows[0]?.paper) mismatches.push(`self marker wrong DOI: ${c.paper}`);
+    }
+    console.log("W179 REPAIR SAMPLE "+JSON.stringify(table));
+    expect(mismatches).toEqual([]);
+    expect(table).toEqual({
+      "retraction/withdrawal — self":{pairs:19,confirmed:19,"not confirmed":0,silent:0},
+      "retraction/withdrawal — separate":{pairs:32,confirmed:29,"not confirmed":2,silent:1},
+      "expression_of_concern — separate":{pairs:25,confirmed:21,"not confirmed":4,silent:0},
+      "correction — separate":{pairs:24,confirmed:20,"not confirmed":4,silent:0},
+      "correction — self":{pairs:1,confirmed:1,"not confirmed":0,silent:0}
+    });
+  });
+
 });

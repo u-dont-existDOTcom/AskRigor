@@ -25,10 +25,24 @@ const doiList = (ids: readonly unknown[]): string[] =>
 const markdown = new MarkdownIt();
 const plainTitle = (value: string) => markdown.utils.unescapeAll(value).replace(/<[^>]*>/gu,"")
   .replace(/[\p{Cc}\p{Cf}]/gu," ").replace(/\s+/gu," ").trim();
-/** Exact normalization only: remove markup, decode HTML escapes, ignore punctuation/case/space. */
+/** Exact comparison of letters and digits: remove markup, decode HTML escapes, ignore punctuation/case/space. */
 export function normalizedNoticeTitle(value: string | undefined): string {
   return value === undefined ? "" : plainTitle(value).normalize("NFKC").toLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/** A publisher may have prefixed the original title after publication. Allow only
+ * up to three initial words to differ, and only with at least five words left. */
+export function noticeTitlesMatch(original: string | undefined, linked: string | undefined): boolean {
+  const wanted = normalizedNoticeTitle(original);
+  const offered = normalizedNoticeTitle(linked);
+  if (wanted.length === 0 || offered.length === 0) return false;
+  if (offered.includes(wanted)) return true;
+  const words = plainTitle(original!).normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+  for (let n = 1; n <= 3 && words.length - n >= 5; n++) {
+    if (offered.includes(normalizedNoticeTitle(words.slice(n).join(" ")))) return true;
+  }
+  return false;
 }
 
 const KINDS = { retraction: "retraction", withdrawal: "withdrawal", expression_of_concern: "expression of concern",
@@ -42,8 +56,8 @@ function kind(event: PublicationIntegrityEvent): string | undefined {
 }
 function inbound(record: Record): PublicationIntegrityEvent[] {
   return record.data.events.filter(event => event.original_doi === record.data.doi &&
-    event.notice_doi !== record.data.doi && kind(event) !== undefined &&
-    event.assertions.some(a => a.relation_direction === "inbound"));
+    kind(event) !== undefined &&
+    (event.notice_doi === record.data.doi || event.assertions.some(a => a.relation_direction === "inbound")));
 }
 export interface PublicationNotice {
   key: string;
@@ -64,18 +78,17 @@ function rowsFor(record: Record, resolve: (doi: string) => Record | undefined): 
     items.push(event); groups.set(event.notice_doi, items);
   }
   return [...groups].map(([doi, events]) => {
-    const notice = doi === null ? undefined : resolve(doi);
-    const originalTitle = normalizedNoticeTitle(record.source_identity.title);
+    const self = doi === paper;
+    const notice = doi === null || self ? undefined : resolve(doi);
     const title = notice?.source_identity.title;
-    const noticeTitle = normalizedNoticeTitle(title);
     // A matching relationship by itself is insufficient (Crossref can assert a reciprocal wrong link).
     const namesPaper = notice?.data.events.some(e => e.original_doi === paper && e.notice_doi === doi &&
       e.assertions.some(a => a.relation_direction === "outbound")) === true;
-    const confirmed = namesPaper && originalTitle.length > 0 && noticeTitle.includes(originalTitle);
+    const confirmed = self || (namesPaper && noticeTitlesMatch(record.source_identity.title, title));
     return {key: createHash("sha256").update(JSON.stringify([paper, doi])).digest("hex"),
       paper, notice: doi, kinds: [...new Set(events.map(e => kind(e)!))],
       dates: [...new Set(events.map(e => e.event_date).filter((date): date is string => date !== null))],
-      confirmed, ...(title === undefined || confirmed ? {} : {title: [...plainTitle(title)].slice(0,160).join("")})
+      confirmed, ...(title === undefined || confirmed ? {} : {title: [...plainTitle(title).replace(/["“”„‟«»＂]/gu, "'")].slice(0,160).join("")})
     };
   });
 }
@@ -118,7 +131,7 @@ export class PublicationNotices {
   }
   private missingNoticeIds(ids: readonly string[]): string[] {
     return doiList(this.rows(ids).filter(row => !row.confirmed).map(row => row.notice))
-      .filter(doi => this.get(doi) === undefined);
+      .filter(doi => !doi.includes(",") && this.get(doi) === undefined);
   }
   private async batch(ids: string[], deadline: number): Promise<void> {
     if (ids.length === 0) return;
@@ -142,7 +155,7 @@ export class PublicationNotices {
   async final(ids: readonly unknown[]): Promise<PublicationNotice[]> {
     const dois = doiList(ids);
     const deadline = performance.now() + this.deadlineMs;
-    const targets = [...new Set([...dois.filter(doi => this.get(doi) === undefined), ...this.missingNoticeIds(dois)])].slice(0, LIMIT_ROWS);
+    const targets = [...new Set([...dois.filter(doi => !doi.includes(",") && this.get(doi) === undefined), ...this.missingNoticeIds(dois)])].slice(0, LIMIT_ROWS);
     await this.batch(targets, deadline);
     return this.rows(dois);
   }
@@ -160,6 +173,7 @@ function rowText(row: PublicationNotice, final: boolean): string {
   const kind = row.kinds.join(" / ");
   const date = row.dates.length ? row.dates.join(" / ") : "date not on record";
   const detail = `${kind}, ${row.notice ?? "notice DOI not on record"}, ${date}`;
+  if (row.notice === row.paper) return `${final ? "This answer relies on a paper with a publication notice on its own record. " : ""}Crossref marks this paper itself: ${detail}. Check its own page for the reason; it may not be given there.`;
   const title = row.title ? ` (linked record title: "${row.title}")` : "";
   return row.confirmed
     ? (final ? `This answer relies on a paper with a publication notice: ${row.paper}, ${detail}.`
@@ -189,6 +203,7 @@ function fitPublicationNotices(result: CallToolResult, rows: readonly Publicatio
   const withRows = (items: readonly PublicationNotice[], omitted = false): CallToolResult => {
     const message = items.map(row => rowText(row, options.final === true)).join("\n") +
       (items.some(row => !row.confirmed) ? " " + UNCONFIRMED_INSTRUCTION : "") +
+      (items.some(row => row.notice === row.paper) ? " For a paper marked on its own record, use its own page as the notice." : "") +
       " " + (options.final ? FINAL_INSTRUCTION : OPEN_INSTRUCTION) +
       (omitted ? " Some publication notices could not fit in this result." : "");
     return {...result, content:[...result.content, {type:"text", text:message}],

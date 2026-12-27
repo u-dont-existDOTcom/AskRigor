@@ -249,7 +249,8 @@ export async function checkCrossrefPublicationIntegrityBatch(
 ): Promise<ReadonlyMap<string, ProvenanceEnvelope<CrossrefPublicationIntegrityData>>> {
   const records = new Map<string, ProvenanceEnvelope<CrossrefPublicationIntegrityData>>();
   const parsedConfig = configSchema.safeParse(config);
-  const dois = [...new Set(identifiers.map(normalizeDoi).filter((id): id is string => id !== undefined))];
+  // The filter uses comma as a separator; a comma within one DOI must not spoil the other records.
+  const dois = [...new Set(identifiers.map(normalizeDoi).filter((id): id is string => id !== undefined && !id.includes(",")))];
   if (!parsedConfig.success || dois.length === 0 || dois.length > 20 || timeoutMs <= 0) return records;
   const url = new URL(WORKS_URL);
   url.searchParams.set("filter", dois.map(doi => "doi:" + doi).join(","));
