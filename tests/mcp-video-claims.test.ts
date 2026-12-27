@@ -473,7 +473,7 @@ describe("extract_youtube_video_claims", () => {
     const done = await extractYoutubeVideoClaims({ video: VIDEO, at: "4:10" }, deps);
     expect(done.result.structuredContent).toMatchObject({ status: "complete", mode: "moment", coverage: "partial",
       video: { duration: "15:00" }, moment: { start: "04:10", end: "04:40" } });
-    expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video. Only that moment was read for this answer, not the whole video.");
+    expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video. This reading covers only that moment, not the whole video.");
     // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
     expect(text(done)).not.toContain('"the video read by Gemini, not audited"');
     expect(text(done)).toContain('"part of the video read by Gemini, not audited"');

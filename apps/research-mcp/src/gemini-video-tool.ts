@@ -516,7 +516,7 @@ function completedResult(
     result: successfulToolResult(
       report.mode === "moment"
         ? `Gemini reported what was said and shown from ${output.moment!.start} to ${output.moment!.end} ` +
-          `of a ${output.video.duration} video. Only that moment was read for this answer, not the whole video. ${guidancePart("Give the quote with its link.")}` +
+          `of a ${output.video.duration} video. This reading covers only that moment, not the whole video. ${guidancePart("Give the quote with its link.")}` +
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_moment"))}`
         : empty !== undefined ? emptyReadingText(empty, output, duration) +
           (omitted ? ` Gemini reported more claims than it listed. ${omissionLimit}` : "") +
