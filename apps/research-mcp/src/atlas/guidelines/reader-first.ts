@@ -189,6 +189,31 @@ export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   ];
 }
 
+// Only limits supported by quotations held in the entry; a missing source
+// must not turn an editorial summary into an unsupported clinical claim.
+export function readerScopeLimit(e: GuidelineEntry): Line[] {
+  const limits: Record<string,{text:string;quotes:Record<string,string>}> = {
+    "bmj-2025-radicular-epidural-injection": {
+      text:"This covers spinal-nerve pain lasting at least three months, not associated with cancer, infection or inflammatory spinal-joint disease.",
+      quotes:{population:"not associated with cancer, infection, or inflammatory spondylarthritis"}},
+    "nice-pneumonia-early-discharge-2025": {
+      text:"The rationale supports considering hospital at home for non-severe pneumonia but says evidence for virtual wards in intermediate-risk pneumonia was insufficient.",
+      quotes:{"process-round24-review-conclusion":"The committee therefore concluded that clinicians should consider managing patients with non-severe CAP in hospital at home services where they are available.","process-round24-review-disagree":"there was insufficient evidence to support the use of virtual wards for patients with intermediate risk pneumonia"}},
+    "nice-falls-risk-prediction-2025": {
+      text:"The rationale describes the evidence on prediction tools as very low quality.",
+      quotes:{"process-quality":"The evidence related to tools was very low quality"}},
+    "who-meningitis-gram-stain-2025": {
+      text:"WHO’s evidence framework says none of these tests can be used alone.",
+      quotes:{harm:"none of these tests can be used alone"}},
+    "uspstf-intimate-partner-violence-screening-2025": {
+      text:"The effective interventions used multiple components and sessions; that finding does not establish a benefit from screening alone.",
+      quotes:{"process-burden":"Effective multicomponent interventions were delivered over multiple sessions"}},
+  };
+  const limit=limits[e.slug];
+  return limit && Object.entries(limit.quotes).every(([id,q])=>e.sources[id]?.quote?.includes(q)) ?
+    [line(limit.text,Object.keys(limit.quotes))] : [];
+}
+
 type ReadGroup = { label: string; refs: string[] };
 export function readerReadGroups(e: GuidelineEntry): ReadGroup[] {
   const seen = new Set<string>();
