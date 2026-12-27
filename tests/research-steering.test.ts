@@ -2827,9 +2827,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
           "or {kind: principal_community, target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer.";
         expect(step).not.toContain(coverage);
         expect(framingNextStep(steering, framing, false, false, true).endsWith(coverage)).toBe(true);
-        expect(step.endsWith(`screen and call action plan_research. ${screens}`) ||
-          step.endsWith(`its result says whether to ask the person first. ${screens}`))
-          .toBe(true);
+        const tail = style === "autonomous" ? "its result says whether to ask the person first. " :
+          (framing?.redirecting_questions ?? []).length > 0 ? "Screen and plan_research. " :
+          style === "guided" && framing !== undefined ? "screen and call action plan_research. " : "and follow its result. ";
+        expect(step.endsWith(tail + screens)).toBe(true);
       }
     }
     expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true only to ask one question");
@@ -4346,12 +4347,14 @@ describe("open health options at the screen and next step (owner answer 410b)", 
     expect(guidance.startsWith(URGENT_FIRST)).toBe(true);
     if (framing !== undefined && style !== "autonomous" &&
         ((framing.redirecting_questions ?? []).length > 0 || style === "guided")) {
-      const stop = (framing.redirecting_questions ?? []).length > 0
-        ? "Ask the person your framing's redirecting_questions now and end your turn: no research call until they answer."
-        : "Confirm the question you will research in one line, ask for the person's yes and end your turn;";
+      const hasCandidates = (framing.redirecting_questions ?? []).length > 0;
+      const stop = hasCandidates ? CANDIDATES :
+        "Search unclear terms first. Guided: confirm the research question in one line and wait for their yes.";
       expect(step.startsWith(stop)).toBe(true);
       expect(step.indexOf(approved)).toBeGreaterThan(stop.length);
-      expect(guidance.indexOf("then end your turn")).toBeLessThan(guidance.indexOf(approved));
+      const hold = hasCandidates ? "If asking, end the turn;" : "then end your turn";
+      expect(guidance.indexOf(hold)).toBeGreaterThan(-1);
+      expect(guidance.indexOf(hold)).toBeLessThan(guidance.indexOf(approved));
     }
   });
 });

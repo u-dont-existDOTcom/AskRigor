@@ -1,6 +1,7 @@
 // W204: the coordinator's verbatim tests, wherever the new early gate is delivered.
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RESEARCH_STEERING, framingGuidance, framingNextStep, framingSchema }
+import { DEFAULT_RESEARCH_STEERING } from "@askrigor/evidence-repository";
+import { framingGuidance, framingNextStep, framingSchema }
   from "../apps/research-mcp/src/research-steering.js";
 import { plainAnswerRequest } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { SERVER_INSTRUCTIONS } from "../apps/research-mcp/src/config.js";
@@ -58,6 +59,17 @@ describe("W204 early question wording, not a server judgment", () => {
     }
   });
 
+  it("keeps both structured candidate branches within the permitted word budget", () => {
+    // Accepted parent: ordinary no-doubt prefix + unchanged screen guidance is 348 words;
+    // with a doubt, W45 is 358 and the older path 360. Do not count the expanded coverage or claims suffix as headroom.
+    for (const style of ["balanced", "guided"] as const) for (const plain of [false, true]) {
+      const steering = { ...DEFAULT_RESEARCH_STEERING, style };
+      expect(wordCount(framingNextStep(steering, candidate, false, plain, false))).toBeLessThanOrEqual(348 * 1.1);
+      const doubtful = { ...candidate, premise_doubts: ["The premise could be false"] };
+      expect(wordCount(framingNextStep(steering, doubtful, false, plain, false))).toBeLessThanOrEqual((plain ? 358 : 360) * 1.1);
+    }
+  });
+
   it("keeps truthful source outcomes and the existing validation, with no new value", () => {
     expect(sourceOutcomes("ambiguous_term")).toBe("Use clarified if search or the person settled it; ambiguity_disclosed if meanings remain separate.");
     expect(sourceStepMissing("ambiguous_term", "clarified")).toBeUndefined();
@@ -81,8 +93,8 @@ describe("W204 early question wording, not a server judgment", () => {
         expect(request.version).toBe(source.version);
         expect(request.rubric).toContain(F);
         expect(request.rubric).toContain(T);
-        expect(request.instruction.join(" ")).toContain(F);
-        expect(request.instruction.join(" ")).toContain(T);
+        expect(request.instruction).toContain(F);
+        expect(request.instruction).toContain(T);
         expect(request.submission.screen_searches).toBe("Count zero, one or two searches for the term check and remaining questions.");
         const key = before + "." + dev;
         expect(wordCount(sourceOwnAiRegister(before, dev)), key).toBeLessThanOrEqual(sourceBefore[key]! * 1.1);
