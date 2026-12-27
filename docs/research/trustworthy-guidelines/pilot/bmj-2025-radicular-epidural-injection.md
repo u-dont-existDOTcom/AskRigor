@@ -309,9 +309,14 @@
 
 ## Earlier positions
 
-<p>No member’s earlier position was established; 1 member has an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>Clinical expert — prior role or text recorded, direction on this exact advice not established. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>Whether BMJ Rapid Recommendations had given this advice before is not established.</p><p>Checked: No earlier-position checks recorded.</p><p>Not checked: Not all earlier guidelines, consensus statements or signed opinions were checked.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<p>No member’s earlier position was established; 1 member has an earlier role or text on record, direction on this advice unknown. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>Clinical expert — prior role or text recorded, direction unknown. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified. Present decision: participation unknown; counted as able to decide.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-round24-last-declaration-15">Appendix 1, saved 12 December copy, PDF p. 4, member row</a></li>
+<li><a href="#src-process-round24-last-coverage-guidelines">Saved Appendix 1, 12 December, PDF p. 4</a></li>
+<li><a href="#src-process-round24-last-coverage-policies">Saved Appendix 1, 12 December, PDF p. 4</a></li></ul></details></p><p>Whether BMJ Rapid Recommendations had given this advice before is not established.</p><p>Checked: Read the disclosure’s 2010 article listing; no separate search.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>Not checked: Not all earlier guidelines, consensus statements or signed opinions were checked.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></p><p>Not checked: Earlier issuer advice on this question was not established.</p>
 
@@ -790,11 +795,16 @@
 <li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
-<li>0 members with an established earlier position; 1 member has an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>0 members with an established earlier position; 1 member has an earlier role or text on record, direction on this advice unknown. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>Jason Friedrich — prior role or text recorded, direction on this exact advice not established. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<li>Jason Friedrich — prior role or text recorded, direction unknown. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified. Present decision: participation unknown; counted as able to decide.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-process-round24-last-declaration-15">Appendix 1, saved 12 December copy, PDF p. 4, member row</a></li>
+<li><a href="#src-process-round24-last-coverage-guidelines">Saved Appendix 1, 12 December, PDF p. 4</a></li>
+<li><a href="#src-process-round24-last-coverage-policies">Saved Appendix 1, 12 December, PDF p. 4</a></li></ul></details></li>
+<li>Checked: Read the disclosure’s 2010 article listing; no separate search.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>
-<li>Checked: No earlier-position checks recorded.</li>
 <li>Not checked: Not all earlier guidelines, consensus statements or signed opinions were checked.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-expert">p. 4, How the recommendations were created</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li></ul></details></li>

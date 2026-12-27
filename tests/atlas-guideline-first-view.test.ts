@@ -345,7 +345,7 @@ it("Withdrawal from a decision does not imply withdrawal from discussion or memb
     for(const {p} of stepLinks(e,v.step).counted)if(p.leftDecision==="yes"&&p.leftDiscussion!=="yes"){
       expect(participated(p)).toBe(true);
       expect(countedInDecision(p)).toBe(false);
-      expect(firstReporting(e,v).map(l=>l.text).join(" ")).toContain("still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided");
+      expect(firstReporting(e,v).map(l=>l.text).join(" ")).toContain(e.slug==="nice-falls-risk-prediction-2025"||e.slug==="who-sickle-cell-transfusion-2025"?"Under the counting rule, this member is not counted among those who decided, but still counts toward the step because withdrawal from discussion is not recorded.":"still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided");
     }
     expect(renderMarkdown(e)).not.toMatch(/member who left the decision is still counted/iu);
   }
@@ -405,5 +405,19 @@ describe("W238 independent reader regressions",()=>{
     expect(text).toContain("12 of 20 members counted in the decision");
     expect(text).toContain("19 of the listed panel members and the methodology co-chair");
     expect(text).not.toContain("21 listed members");
+  });
+  it("4: earlier roles give present decision status, disclose the reading and omit other authors' names",()=>{
+    for(const [slug,n,status] of [
+      ["ash-covid-critical-anticoagulation-2025",4,"Present decision: recorded as taking part."],
+      ["bmj-2025-radicular-epidural-injection",1,"Present decision: participation unknown; counted as able to decide."],
+      ["uspstf-osteoporosis-age-65-2025",1,"Present decision: participation unknown; counted as able to decide."],
+    ] as const){
+      const e=entry(slug),lines=firstEarlier(e,guidelineView(e,e.checked));
+      const roles=lines.filter(l=>l.text.includes(" — prior role or text recorded")||l.text.includes(" — possible earlier guideline role"));
+      expect(roles).toHaveLength(n);
+      expect(roles.every(l=>l.text.includes(status))).toBe(true);
+      if(slug.startsWith("bmj"))expect(lines.some(l=>l.text.includes("disclosure")&&l.text.includes("no separate search"))).toBe(true);
+      if(slug.includes("osteoporosis"))expect(roles[0]!.text).toContain("two other authors");
+    }
   });
 });

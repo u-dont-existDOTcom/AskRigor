@@ -884,17 +884,33 @@
 
 ## Earlier positions
 
-<p>No member’s earlier position was established; 4 members have an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<p>No member’s earlier position was established; 4 members have an earlier role or text on record, direction on this advice unknown. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
-<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></p><p>Clinical co-chair at the April 2021 decision — prior role or text recorded, direction on this exact advice not established. Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></p><p>Clinical co-chair at the April 2021 decision — prior role or text recorded, direction unknown. Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
-<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li></ul></details></p><p>Guideline panel member — prior role or text recorded, direction on this exact advice not established. Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU (intensive care unit) because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></p><p>Guideline panel member — prior role or text recorded, direction on this exact advice not established. Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></p><p>Guideline panel member — prior role or text recorded, direction on this exact advice not established. Co-wrote institutional guidelines for COVID coagulopathy at WUSTL (Washington University in St. Louis).<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></p><p>American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE (blood clot in a vein). The new evidence update retained that direction.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li></ul></details></p><p>Guideline panel member — prior role or text recorded, direction unknown. Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU (intensive care unit) because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li>
+<li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-date-9">Participant form, PDF p. 148</a></li></ul></details></p><p>Guideline panel member — prior role or text recorded, direction unknown. Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
+<li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li></ul></details></p><p>Guideline panel member — prior role or text recorded, direction unknown. Co-wrote institutional guidelines for COVID coagulopathy at WUSTL (Washington University in St. Louis). Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li></ul></details></p><p>American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE (blood clot in a vein). The new evidence update retained that direction.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></p><p>Checked: ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -2217,21 +2233,37 @@
 <li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li>
 <li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li></ul></details></section><section><h3>Earlier positions</h3><ul>
-<li>0 members with an established earlier position; 4 members have an earlier role or text on record but its direction on this exact advice was not established. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>0 members with an established earlier position; 4 members have an earlier role or text on record, direction on this advice unknown. No leader with an established earlier position.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li>
 <li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
 <li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
-<li>Adam Cuker — prior role or text recorded, direction on this exact advice not established. Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>Adam Cuker — prior role or text recorded, direction unknown. Co-authored COVID-19 anticoagulation guidance. The row does not specify a prior position on intermediate dosing. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
-<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li></ul></details></li>
-<li>F.A. “Eric” Klok — prior role or text recorded, direction on this exact advice not established. Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li></ul></details></li>
-<li>Alfred Lee — prior role or text recorded, direction on this exact advice not established. Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li></ul></details></li>
-<li>Kristen Sanfilippo — prior role or text recorded, direction on this exact advice not established. Co-wrote institutional guidelines for COVID coagulopathy at WUSTL.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
+<li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
+<li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
+<li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li></ul></details></li>
+<li>F.A. “Eric” Klok — prior role or text recorded, direction unknown. Was an author of a guidance document by the Dutch internist society on management of COVID-19 coagulopathy (published April 2020), which states that thrombosis prophylaxis should be offered to all patients admitted to the hospital with or because of COVID-19 and that high-intensity prophylaxis may be considered in patients admitted to an ICU because of or with COVID-19. The declaration describes higher-intensity prophylaxis, but does not identify whether its regimen corresponds to ASH’s intermediate-intensity comparison or the population without another indication for anticoagulation. Direction on this exact recommendation is not established. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li>
+<li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
+<li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
+<li><a href="#src-may-date-9">Participant form, PDF p. 148</a></li></ul></details></li>
+<li>Alfred Lee — prior role or text recorded, direction unknown. Working group member for institutional anticoagulation dosing guidance in COVID-19; this row does not specify the direction on 1a. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-21-160-1">ASH participant declaration, PDF p. 160</a></li>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
+<li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
+<li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li></ul></details></li>
+<li>Kristen Sanfilippo — prior role or text recorded, direction unknown. Co-wrote institutional guidelines for COVID coagulopathy at WUSTL. Present decision: recorded as taking part.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-form-21-227-9">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
+<li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
+<li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li></ul></details></li>
 <li>American Society of Hematology — earlier recommendation, same direction. ASH’s May 2021 recommendation also preferred prophylactic over intermediate-intensity anticoagulation for critically ill patients without suspected or confirmed VTE. The new evidence update retained that direction.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-ash-2021-direction">May 2021 update, Recommendation 1a</a></li>
 <li><a href="#src-prior">PDF p. 5</a></li>

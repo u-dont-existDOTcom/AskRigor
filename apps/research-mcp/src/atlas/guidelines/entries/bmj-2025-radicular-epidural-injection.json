@@ -1907,7 +1907,14 @@
     }
   ],
   "earlierChecks": {
-    "checked": [],
+    "checked": [
+      {
+        "text": "Read the disclosure’s 2010 article listing; no separate search.",
+        "refs": [
+          "position"
+        ]
+      }
+    ],
     "notChecked": [
       {
         "text": "Not all earlier guidelines, consensus statements or signed opinions were checked.",
