@@ -2,6 +2,7 @@ import { textOnlyToolFailure } from "./research-error-log-attempts.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   GEMINI_VIDEO_REQUEST_TIMEOUT_MS,
+  GEMINI_VIDEO_BOUNDARY_CODES,
   advanceGeminiVideoPass,
   deleteGeminiVideoInteraction,
   formatVideoTime,
@@ -189,6 +190,19 @@ const SOURCE_NOTE =
 const SPEND_GUIDANCE =
   "The zero-spend policy allows Gemini only with a key that has no billing (ASKRIGOR_GEMINI_BILLING=none). Check " +
   "the claims the person reports from the video with the other tools, and say the video itself was not read.";
+const CAPTION_GUIDANCE =
+  "If the same video has captions in its normal public player, or the person supplies its time-coded transcript, " +
+  "read the needed passage if you can. Say in your own words which video and times you read, the caption language " +
+  "(and whether translated or automatic, if known), and that you read captions, not the pictures or the rest of " +
+  "the video. This is your own reading, not AskRigor's. If you could not read the captions, say so. Do not infer " +
+  "who spoke or what was shown from captions alone. For a named target from captions, give described_from: source_text, not video_read.";
+// No fallback advice to bypass the public-video boundary or to retry a refused input.
+const CAPTION_REFUSALS = new Set<string>([
+  ...GEMINI_VIDEO_BOUNDARY_CODES, "youtube_video_too_long", "gemini_video_daily_limit_reached",
+  "gemini_video_spend_not_authorized", "gemini_provider_not_configured", "youtube_provider_not_configured",
+  "gemini_video_capacity_unavailable", "gemini_video_continuation_expired", "gemini_video_unclassified_failure",
+  "gemini_video_report_too_large"
+]);
 const DELETION_RETRY =
   "Its stored reading could not be deleted yet; call again later with the same continuation_token to delete it.";
 
@@ -527,7 +541,8 @@ function completedResult(
           `of a ${output.video.duration} video. Only that moment was read for this answer, not the whole video. ${guidancePart("Give the quote with its link.")}` +
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_moment"))}`
         : empty !== undefined ? emptyReadingText(empty, output, duration) +
-          (omitted ? ` Gemini reported more claims than it listed. ${omissionLimit}` : "") + (!broad && empty === "no_claims_listed" ? " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE) : "")
+          (omitted ? ` Gemini reported more claims than it listed. ${omissionLimit}` : "") +
+          (empty === "no_claims_listed" ? " " + guidancePart(CAPTION_GUIDANCE) : "") + (!broad && empty === "no_claims_listed" ? " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE) : "")
         : (broad ? OTHER_READING + `Gemini listed ${claims} claim${claims === 1 ? "" : "s"}`
           : `Gemini listed ${claims} health claim${claims === 1 ? "" : "s"}`) +
           (omitted ? ` and reported more it did not list. ${omissionLimit}` : " in the video.") +
@@ -737,7 +752,8 @@ function refusal(code: string, retryable: boolean, guidance?: string): ToolEndin
   return {
     result: textOnlyToolFailure(code,
       `extract youtube video claims could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-      (guidance === undefined ? "" : ` ${guidancePart(guidance)}`)),
+      (guidance === undefined ? "" : ` ${guidancePart(guidance)}`) +
+      (CAPTION_REFUSALS.has(code) ? ` ${guidancePart(CAPTION_GUIDANCE)}` : "")),
     code
   };
 }

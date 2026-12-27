@@ -97,6 +97,7 @@ const STUDY_LINES = `${JUMP_LINE}\n\n${SNACK_LINE}`;
 const WATCH = `https://www.youtube.com/watch?v=${VIDEO}`;
 const UNWATCHED = `I could not watch [this video](${WATCH}), so what this answer says about it comes only from its ` +
   "title and description.";
+const UNWATCHED_TEXT = `AskRigor did not watch [this video](${WATCH}); the AI describes the target from text it reports reading, not from an AskRigor video reading.`;
 const UNWATCHED_PERSON = `I could not watch [this video](${WATCH}), so what this answer says about it comes from what ` +
   "you said about it, not from watching it.";
 const INDIRECT = "Not tested as described in this answer's key studies: the video's 2-minute fascia routine. The studies " +
@@ -290,14 +291,14 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
   });
 
   describe("a video the person gave that AskRigor could not read", () => {
-    it("says it was not watched, from its title and description unless the person described it", async () => {
-      // Described from a source text, the routine's video still has its own caveat, from its title and description.
+    it("says it was not watched and distinguishes a declared source text from the title and description", async () => {
+      // Captions (or another text) are the AI's declaration, not a video reading by AskRigor.
       const result = await call({ named_target: { ...ROUTINE, described_from: "source_text" },
-        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED} ${INDIRECT}` });
+        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` });
       expect(result).toMatchObject({
         caveats: [],
         limits: [
-          "I could not watch [this video](https://www.youtube.com/watch?v=dQw4w9WgXcQ), so what this answer says about it comes only from its title and description.",
+          UNWATCHED_TEXT,
           "Not tested as described in this answer's key studies: the video's 2-minute fascia routine. The studies differ from it in the components, the dose or intensity, the frequency and duration, the population, the outcome, and the time horizon, so they are indirect evidence about it."
         ],
         status: "ready_with_limits"
@@ -389,12 +390,12 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
         next_steps: [],
         status: "ready_with_limits"
       });
-      // From its title and description, the draft must say so.
+      // A declared separate text does not make the pending video a completed reading.
       expect(await steps({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" } }))
         .toEqual([]);
       expect((await call({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" },
-        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED} ${INDIRECT}` })).limits)
-        .toEqual([UNWATCHED, INDIRECT]);
+        answer_draft: `${STUDY_LINES}\n\n${UNWATCHED_TEXT} ${INDIRECT}` })).limits)
+        .toEqual([UNWATCHED_TEXT, INDIRECT]);
       // Its unwatched_videos entry is accepted, as for a video the tool could not read.
       expect(await call({ receipts: withReceipts(pending), named_target: { ...ROUTINE, described_from: "source_text" },
         unwatched_videos: [{ video_id: VIDEO, content_from: "person" }] }))

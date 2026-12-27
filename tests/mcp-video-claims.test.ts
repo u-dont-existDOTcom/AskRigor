@@ -25,6 +25,11 @@ import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mc
 import { BRACKET_FORM } from "../apps/research-mcp/src/source-reading.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
+const CAPTION_GUIDANCE = "If the same video has captions in its normal public player, or the person supplies its time-coded transcript, " +
+  "read the needed passage if you can. Say in your own words which video and times you read, the caption language " +
+  "(and whether translated or automatic, if known), and that you read captions, not the pictures or the rest of " +
+  "the video. This is your own reading, not AskRigor's. If you could not read the captions, say so. Do not infer " +
+  "who spoke or what was shown from captions alone. For a named target from captions, give described_from: source_text, not video_read.";
 const SECRET = "video-claims-test-secret-0123456789abcdef";
 const OUTSIDE_HEALTH_GUIDANCE = 'For a question outside health, call extract_youtube_video_claims with the video and later_inputs.claim_domain: "other"; each reading counts the whole video against the shared daily limit.';
 const VIDEO = "dQw4w9WgXcQ";
@@ -230,6 +235,9 @@ describe("extract_youtube_video_claims", () => {
       const { deps, charge } = dependencies({ getVideo: vi.fn(async () => videoEnvelope(overrides)) as never });
       const refused = await extractYoutubeVideoClaims({ video: VIDEO }, deps);
       expect(text(refused), code).toContain(code);
+      if (code === "youtube_video_not_public" || code === "youtube_video_live") {
+        expect(text(refused), code).not.toContain(CAPTION_GUIDANCE);
+      }
       expect(charge).not.toHaveBeenCalled();
       expect(deps.advance).not.toHaveBeenCalled();
     }
@@ -253,6 +261,7 @@ describe("extract_youtube_video_claims", () => {
       expect(text(refused)).toContain(namedTime === undefined ? "For what is said in the video, open its transcript"
         : `For what is said around ${namedTime}, open the video's transcript there`);
       expect(text(refused)).toContain("or let your AI read the captions if it can.");
+      expect(text(refused)).toContain(CAPTION_GUIDANCE);
       expect(refused.receipt).toBeUndefined();
       expect(charge).not.toHaveBeenCalled();
       expect(deps.advance).not.toHaveBeenCalled();
@@ -271,6 +280,7 @@ describe("extract_youtube_video_claims", () => {
     const refused = await extractYoutubeVideoClaims({ video: VIDEO }, full.deps);
     expect(text(refused)).toContain("gemini_video_daily_limit_reached");
     expect(text(refused)).toContain("05:00 is left today, less than this video. It resets at midnight Pacific time.");
+    expect(text(refused)).toContain(CAPTION_GUIDANCE);
     expect(full.deps.advance).not.toHaveBeenCalled();
 
     const broken = dependencies({ ledger: () => ({ charge: vi.fn(async () => { throw new Error("x"); }) }) });
@@ -563,7 +573,7 @@ describe("extract_youtube_video_claims", () => {
     expect(refused.receipt).toBeUndefined();
     expect(text(refused)).toBe(
       "extract youtube video claims could not complete: gemini_video_invalid_report. Gemini's report did not have " +
-        "the required form, so none of it is used."
+        "the required form, so none of it is used. " + CAPTION_GUIDANCE
     );
 
     // How Gemini ended an unfinished reading comes before the usual guidance, as identifiers only.
@@ -575,7 +585,7 @@ describe("extract_youtube_video_claims", () => {
     expect(text(await extractYoutubeVideoClaims({ video: VIDEO }, ended.deps))).toBe(
       "extract youtube video claims could not complete: gemini_video_not_completed. Gemini ended the reading with " +
         "status failed (INVALID_ARGUMENT). Gemini could not read this video; check the claims the person reports " +
-        "from it with the other tools."
+        "from it with the other tools. " + CAPTION_GUIDANCE
     );
   });
 
@@ -590,7 +600,7 @@ describe("extract_youtube_video_claims", () => {
     expect(text(gone)).toBe(
       "extract youtube video claims could not complete: gemini_video_not_completed. Gemini no longer had the " +
         "reading when AskRigor checked on it. The video was not read; check the claims the person reports from it " +
-        "with the other tools."
+        "with the other tools. " + CAPTION_GUIDANCE
     );
     expect(gone.unread).toEqual({ video: VIDEO, code: "gemini_video_not_completed" });
   });
@@ -874,7 +884,7 @@ describe("extract_youtube_video_claims through MCP", () => {
     const texts = (result.content as Array<{ text: string }>).map(({ text }) => text);
     expect(texts[0]).toBe("extract youtube video claims could not complete: gemini_video_not_completed. Gemini ended " +
       "the reading with status failed. Gemini could not read this video; check the claims the person reports from it " +
-      "with the other tools.");
+      "with the other tools. " + CAPTION_GUIDANCE);
     const receipt = texts.find((text) => text.startsWith("research_receipt: "))?.slice("research_receipt: ".length);
     // The lookup succeeded before the reading failed. None of its text reached the caller.
     for (const field of ["How I fixed my knees", "Fixture description of the exercises", "Knee Stories"]) {

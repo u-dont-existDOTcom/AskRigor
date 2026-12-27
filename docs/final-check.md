@@ -1145,6 +1145,10 @@ markers no reader could follow and never called `finalize_research`:
   Separately, every passed video receipt reporting an incomplete claim list or a moment adds a limit to the panel
   and the answer guidance. A later complete list does not remove an earlier limit, even for the same video.
   Old claim receipts leave the state of the list unknown. None of these limits is a new blocking check.
+  When a video is not read, its same-cut public player captions or a supplied time-coded transcript can be the AI's
+  own reading. The AI names the video, span, language, pictures and remaining span not read, and uses the existing
+  named_target source_text declaration if the target comes from that reading. The limit says the AI reports reading
+  text, not that AskRigor watched the video; an explicit unwatched_videos entry still takes precedence.
 - **The app's own citation markers.** A draft holding ChatGPT's tool-citation markers (exact tokens such as
   `turn0search3` or `turn2view1`, which render as chips inside ChatGPT and never resolve for a reader elsewhere) gets a
   note to replace each with its source's link and give the entry for that link when requested. Exact token pattern only (`citation-markers.ts`): "turn",
