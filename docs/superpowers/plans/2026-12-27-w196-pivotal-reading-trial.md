@@ -9,7 +9,7 @@ round or release here.
 
 - [x] Trial plumbing, then early cue on record/page delivery.
 - [x] Initial balanced and autonomous selection and truthful time.
-- [ ] Open-check recovery cue ahead of declarations.
+- [x] Open-check recovery cue ahead of declarations.
 - [ ] Join final base, inspect diff, verify hosted and private-number checks.
 
 Early wording (abstract present): “You have this study's abstract, not its full
@@ -50,7 +50,7 @@ urgent, light, guided and person allocations are untouched.
 Attack 2 — phase and evidence: the early cue cannot establish access or depth;
 don't prompt again for a terminal access failure at the check, or confuse
 full delivery with audited findings. The late cue is only for declared
-abstract/partial key studies on an already-open check with a useful route;
+abstract/partial key studies on the first already-open check with a useful route;
 it precedes cheap declaration repairs, not a new gate. Publication notice owns
 the notice at the study; early owns opening it, not interpreting the notice.
 The method questions own interpretation at the end of full reading; no method

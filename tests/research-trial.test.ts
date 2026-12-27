@@ -496,13 +496,59 @@ describe("W196 pivotal reading window and early delivery", () => {
     vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
     await set({ ...ON, pivotalReading: { early: true } });
     const fixture = JSON.parse(await readFile(new URL("fixtures/europe-pmc/search-page-1.json", import.meta.url), "utf8"));
-    const rows = Array.from({ length: 30 }, (_, n) => ({ ...fixture.resultList.result[0], id: String(99_000_000 + n) }));
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 30, resultList: { result: rows } })));
+    const rows = Array.from({ length: 30 }, (_, n) => ({
+      source: "MED", id: String(99_000_000 + n), pmid: String(99_000_000 + n), doi: "10.1000/synthetic-w196-" + n,
+      title: "Synthetic study " + n,
+    }));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 30, nextCursorMark: "*",
+      request: { ...fixture.request, queryString: "synthetic example", pageSize: 30 }, resultList: { result: rows } })));
     const result = await research("search_europe_pmc", { query: "synthetic example", page_size: 30 });
-    expect(result.isError).not.toBe(true);
+    expect(result.isError, said(result)).not.toBe(true);
     expect(said(result).match(/open it now with acquire_open_full_text/gu)).toHaveLength(1);
     expect((result.structuredContent?.ai_guidance as string[]).filter(line => line.includes("open it now"))).toHaveLength(1);
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 0, resultList: { result: [] } })));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...fixture, hitCount: 0, nextCursorMark: "*", request: { ...fixture.request, queryString: "empty example" }, resultList: { result: [] } })));
     expect(said(await research("search_europe_pmc", { query: "empty example" }))).not.toContain("open it now");
+  });
+});
+
+describe("W196 select and late wire delivery", () => {
+  it("changes only the recommendation and go-on words in the select arm", async () => {
+    const { set, call } = await tool();
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    const tasks = [
+      { task: "Example search", kind: "study_search", could_change: "conclusion", minutes: [6, 6] },
+      { task: "Example screening", kind: "abstract_screen", could_change: "conclusion", minutes: [4, 4] },
+      { task: "Full study", kind: "full_text", could_change: "confidence", minutes: [3, 3] },
+    ];
+    const request = { action: "plan_research", later_inputs: { researchMenu: { research_target: "Example",
+      tasks, steering_choice: "none" } } };
+    const off = await call(request);
+    await set({ ...ON, pivotalReading: { select: true } });
+    const on = await call(request);
+    expect(on.structuredContent).toMatchObject({ researchMenu: { next: "go_on", recommended_minutes: [13, 13] },
+      next_step: expect.stringContaining("Open the one or two studies your advice rests on") });
+    expect(said(on)).toContain("Open the one or two studies your advice rests on");
+    expect(said(off)).not.toContain("Open the one or two studies your advice rests on");
+    expect(off.structuredContent).toMatchObject({ researchMenu: { next: "go_on", recommended_minutes: [10, 10] } });
+  });
+  it("places the late source-specific cue before the required steps without changing them", async () => {
+    const { set, research } = await tool();
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    const request = { research_target: "Synthetic example", community_evidence: "not_relevant",
+      not_relevant_basis: "no_real_world_outcome", not_relevant_reason: "An example", treatment_choice: "not_compared",
+      research_depth: "deep", receipts: [], key_sources: [
+        { id: "10.1000/example-w196", status: "lead_only", read_depth: "abstract_only" },
+      ], answer_draft: "Example conclusion." };
+    const off = await research("finalize_research", request);
+    await set({ claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30, pivotalReading: { late: true } });
+    const on = await research("finalize_research", request);
+    expect(on.structuredContent).toMatchObject({ status: "not_ready", pivotal_reading_guidance:
+      expect.stringContaining("10.1000/example-w196 (acquire_open_full_text with doi 10.1000/example-w196)") });
+    const text = said(on);
+    expect(text.indexOf("You listed these sources as read only in part")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf("You listed these sources as read only in part")).toBeLessThan(text.indexOf("Required next steps"));
+    expect(on.structuredContent?.next_steps).toEqual(off.structuredContent?.next_steps);
+    expect(on.structuredContent?.round).toEqual(off.structuredContent?.round);
+    expect(off.structuredContent).not.toHaveProperty("pivotal_reading_guidance");
   });
 });

@@ -3576,12 +3576,16 @@ function defineResearchOperations(
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       const publicationNotices = options.publicationNotices ?? configuredPublicationNotices();
       let finalNoticeRows: Promise<PublicationNotice[]> | undefined;
+      let pivotalReadingRoutes: readonly string[] = [];
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
         onPublicationNoticeSources: (dois) => {
           if (publicationNotices !== undefined && finalNoticeRows === undefined && dois.length > 0) {
             finalNoticeRows = publicationNotices.final(dois).catch(() => []);
           }
         },
+        ...(pivotalReadingForCall(options, extra, "late") ? {
+          onPivotalReadingSources: (routes: readonly string[]) => { pivotalReadingRoutes = routes; }
+        } : {}),
         onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
         onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
@@ -4137,10 +4141,17 @@ function defineResearchOperations(
         result.own_reading === undefined && !checkedInput.plain_answer_comparison?.some((entry) => (entry.sources?.length ?? 0) > 0) &&
         (checkedInput.funding_recommendations?.length ?? 0) === 0 &&
         (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
+      const pivotalReadingGuidance = result.status === "not_ready" && result.round?.number === 1 &&
+        result.turn_already_passed !== true && pivotalReadingRoutes.length > 0
+        ? "You listed these sources as read only in part: " + pivotalReadingRoutes.join("; ") +
+          ". If your advice rests on one, open it now and read its methods and results, then correct the draft. " +
+          "If it can't be opened, say so in the answer and narrow the advice that depends on it."
+        : undefined;
       const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
           `${result.receipts_verified} receipt(s) verified.` +
+          (pivotalReadingGuidance === undefined ? "" : "\n" + pivotalReadingGuidance) +
           // Keep the accepted required-step list presentation; the compact route receives indexed guidance separately.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
             result.status === "not_ready" && result.next_steps.length > 0
@@ -4338,7 +4349,9 @@ function defineResearchOperations(
       const { checked_answer: _checkedAnswer, check_line: _checkLine, plain_answer_note: _plainNote, ...uncheckedResult } = result;
       const wireResult = panelUnchecked ? { ...uncheckedResult,
         ...(fullResearchNext === undefined ? {} : { full_research_next: fullResearchNext }) } : result;
-      const structured = { ...wireResult as unknown as Record<string, unknown>,
+      const structured = {
+        ...(pivotalReadingGuidance === undefined ? {} : { pivotal_reading_guidance: pivotalReadingGuidance }),
+        ...wireResult as unknown as Record<string, unknown>,
         ...(plainGuidance ? { other_providers: OTHER_PROVIDERS_RULE } : {}),
         ...(saveGuidance === undefined ? {} : { owner_atlas_save: saveGuidance }),
         ...(panelState === undefined ? {} : { panel_answer: panelState }) };
@@ -4539,6 +4552,7 @@ function pivotalReadingForCall(options: RegisterToolsOptions, extra: ResearchOpe
   const key = callAccountKey(extra, options.researchContributorAccessService);
   return key !== undefined && pivotalReadingHolds(researchSwitchModes(),
     (options.researchTrialWindows ?? researchTrialWindows).window(key),
+    // switch: pivotal-reading
     isDevAccount(key, devAccountKeysFromEnv()), part);
 }
 
@@ -6661,7 +6675,7 @@ function collectResearchOperations(
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional(),
           owner_atlas_save: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional(),
-          publication_notice_guidance: z.string().optional() })
+          publication_notice_guidance: z.string().optional(), pivotal_reading_guidance: z.string().optional() })
         : name === "save_research_findings" ? publishedOutputSchema.extend({ recovery_guidance: z.string().optional() })
         : name === "load_protocol" ? publishedOutputSchema.extend({
           loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),

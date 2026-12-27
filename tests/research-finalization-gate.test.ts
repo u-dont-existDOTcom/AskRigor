@@ -4962,3 +4962,50 @@ describe("funding declarations at the final check", () => {
   });
 
 });
+
+describe("W196 late reading cue, not a gate", () => {
+  it("uses declared partial/abstract key sources, dedupes receipt aliases, excludes terminal, fully read and undeclared sources", () => {
+    const a = "10.1000/w196-partial", terminal = "10.1000/w196-terminal", full = "10.1000/w196-read";
+    const record = sign("pubmed_record", { doi: a, pmid: "99000001", pmcid: "PMC9900001", abs: "1" }, options);
+    const receipts = [record,
+      sign("full_text_lead", { doi: terminal, state: "PAYWALL_OR_LOGIN_REQUIRED" }, options),
+      sign("full_text_read", { doi: full, content: "c".repeat(16) }, options)];
+    const request = { research_target: TARGET, community_evidence: "researched", treatment_choice: "not_compared",
+      research_depth: "deep", answer_draft: "Synthetic draft.", receipts,
+      key_sources: [
+        { id: a, status: "lead_only", read_depth: "abstract_only" },
+        { id: "99000001", status: "lead_only", read_depth: "partial_text" },
+        { id: terminal, status: "lead_only", read_depth: "partial_text" },
+        { id: full, status: "lead_only", read_depth: "abstract_only" },
+        { id: "10.1000/w196-undeclared", status: "lead_only" },
+        { id: "10.1000/w196-externally-read", status: "lead_only", read_depth: "partial_text", other_route: "read" },
+      ] };
+    let routes: readonly string[] = [];
+    const off = finalizeResearchRaw(request, options);
+    const on = finalizeResearchRaw(request, { ...options, onPivotalReadingSources: rows => { routes = rows; } });
+    expect(on.status).toBe("not_ready");
+    expect(routes).toEqual([a + " (acquire_open_full_text with doi " + a + " and pmcid PMC9900001)"]);
+    expect(on.next_steps).toEqual(off.next_steps);
+    expect(on.repair_plan).toEqual(off.repair_plan);
+    expect(on.limits).toEqual(off.limits);
+    expect(on.round).toEqual(off.round);
+    // The same unchanged open check is not an extra opportunity or invitation.
+    const repeat = finalizeResearchRaw({ ...request, round_token: on.round_token },
+      { ...options, onPivotalReadingSources: rows => { routes = rows; } });
+    expect(repeat.round?.number).toBeGreaterThan(1);
+    expect(routes).toEqual([]);
+  });
+
+  it("does not invite another reading on a pass", () => {
+    let routes: readonly string[] = ["not called"];
+    const terminal = "10.1016/j.joca.2020.01.001";
+    const result = finalizeResearch({
+      receipts: [survey, emptySearch, repeatScout, videoA, videoB, study,
+        sign("full_text_lead", { doi: terminal, state: "PAYWALL_OR_LOGIN_REQUIRED" }, options)],
+      community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
+      key_sources: [{ id: terminal, status: "lead_only", read_depth: "partial_text", answer_marker: "Study", funding: "lesser_tie" }],
+    }, { ...options, onPivotalReadingSources: rows => { routes = rows; } });
+    expect(result.status).toBe("ready_with_limits");
+    expect(routes).toEqual([]);
+  });
+});
