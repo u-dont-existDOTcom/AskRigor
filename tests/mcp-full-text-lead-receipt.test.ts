@@ -638,3 +638,70 @@ describe("W221 ten replies both halves, unchanged search/server disclosures, no 
   });
 
 });
+
+// W232: invented identifiers and invented JATS, not the real paper that exposed the mismatch.
+import { createHash } from "node:crypto";
+import { sourceIdentifiers } from "../apps/research-mcp/src/actions/study-audit-reuse.js";
+
+describe("W232 independently verified PMC DOI change", () => {
+  const OLD_DOI = "10.1234/synthetic.previous.doi";
+  const PMID = "99900177";
+  const OTHER_PMCID = "PMC9990018";
+  beforeEach(() => { vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", SECRET); acquire.mockReset(); });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it.each([
+    { name: "renamed", lookupPmid: PMID, articlePmid: PMID, lookupPmcid: PMCID, input: {}, accepted: true },
+    { name: "missing record PMID", lookupPmid: PMID, articlePmid: undefined, lookupPmcid: PMCID, input: {}, accepted: false },
+    { name: "different PMID", lookupPmid: PMID, articlePmid: "99900179", lookupPmcid: PMCID, input: {}, accepted: false },
+    { name: "caller PMCID belongs to another paper even with matching PMID", lookupPmid: PMID, articlePmid: PMID,
+      lookupPmcid: PMCID, input: { pmcid: OTHER_PMCID }, accepted: false },
+    { name: "lookup PMID missing, caller PMID matches", lookupPmid: undefined, articlePmid: PMID,
+      lookupPmcid: PMCID, input: { pmid: PMID }, accepted: false },
+    { name: "lookup PMCID missing, caller IDs match", lookupPmid: PMID, articlePmid: PMID,
+      lookupPmcid: undefined, input: { pmcid: PMCID, pmid: PMID }, accepted: false },
+    { name: "conflicting caller PMID still refused", lookupPmid: PMID, articlePmid: PMID,
+      lookupPmcid: PMCID, input: { pmid: "99900179" }, accepted: false }
+  ])("$name", async (row) => {
+    const pmcid = row.input.pmcid ?? PMCID;
+    const xml = `<pmc-articleset><article article-type="research-article"><front><article-meta>` +
+      `<article-id pub-id-type="pmcid">${pmcid}</article-id><article-id pub-id-type="doi">${OLD_DOI}</article-id>` +
+      (row.articlePmid === undefined ? "" : `<article-id pub-id-type="pmid">${row.articlePmid}</article-id>`) +
+      `<title-group><article-title>${TITLE}</article-title></title-group></article-meta></front>` +
+      `<body><sec><title>Methods</title><p>Fictional method.</p></sec><sec><title>Results</title><p>Invented observation.</p></sec></body></article></pmc-articleset>`;
+    const hash = createHash("sha256").update(xml).digest("hex");
+    await actualAcquisition({
+      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        accessStatus: "complete", returned: 1, pagination: { exhausted: true }, data: [{ source: "MED", id: PMID,
+          doi: DOI, title: TITLE, ...(row.lookupPmcid === undefined ? {} : { pmcid: row.lookupPmcid }),
+          ...(row.lookupPmid === undefined ? {} : { pmid: row.lookupPmid }) }] }),
+      fetchEuropePmcFullText: async () => errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text",
+        accessStatus: "not_found", code: "synthetic_no_copy", message: "Invented clear miss", httpStatus: 404, retryable: false, data: {} }),
+      fetchNcbiPmcFullText: async () => okEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text", accessStatus: "complete",
+        returned: 1, pagination: { exhausted: true }, data: { provider: "ncbi_pmc" as const, pmcid, doi: OLD_DOI, title: TITLE,
+          ...(row.articlePmid === undefined ? {} : { pmid: row.articlePmid }), format: "jats_xml" as const,
+          document_completeness: "full_text_with_body" as const, xml, content_sha256: hash, content_bytes: Buffer.byteLength(xml) } })
+    }, true);
+    const result = await acquireOnce({ doi: DOI, ...row.input });
+    const output = (result.output as CallToolResult).structuredContent!;
+    if (!row.accepted) {
+      expect(output).toMatchObject({ status: "possibly_useful_lead", discovery_attempts: expect.arrayContaining([
+        { route: "ncbi_pmc", result: "identity_mismatch", identifier: pmcid }
+      ]) });
+      expect(output).not.toHaveProperty("coverage_receipt");
+      expect(result.text).not.toContain("the lookup verified DOI");
+      return;
+    }
+    expect(output).toMatchObject({ status: "full_text_available", source: { provider: "ncbi_pmc", doi: DOI,
+      pmcid, pmid: PMID, primary_identifier: pmcid, content_sha256: hash }, coverage_receipt: { exhausted: true, source_content_sha256: hash } });
+    expect(result.text).toContain(`PMC's record declares DOI ${OLD_DOI}; the lookup verified DOI ${DOI} for the same PMCID and PMID.`);
+    expect(result.text.split(OLD_DOI)).toHaveLength(2);
+    expect(result.text.split(DOI)).toHaveLength(2);
+    expect(verifyResearchReceipt(result.receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_read",
+      claims: { doi: DOI, pmid: PMID, pmcid, id: pmcid, content: hash.slice(0, 16) } });
+    const admitted = (await acquire.mock.results[0]!.value).data.document_index;
+    const actual = await vi.importActual<typeof import("@askrigor/sources")>("@askrigor/sources");
+    expect(actual.documentDeclaredDoi(admitted)).toBe(OLD_DOI);
+    expect(sourceIdentifiers(admitted)).toEqual([{ scheme: "doi", value: DOI }, { scheme: "pmcid", value: pmcid }, { scheme: "pmid", value: PMID }]);
+  });
+});

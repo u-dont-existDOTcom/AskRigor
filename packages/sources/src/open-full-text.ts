@@ -150,6 +150,7 @@ export async function acquireOpenFullText(
   let licenseBasis: PublicBasis | undefined;
   let abstractText: string | undefined;
   let resolvedPmcid = pmcid;
+  let lookupPmid: string | undefined;
   try {
     // The same identifier search also supplies a single exact metadata identity; no
     // extra metadata host or DOI redirect request is introduced.
@@ -168,13 +169,16 @@ export async function acquireOpenFullText(
         identity = { ...identity, ...identityFromRecord(record, doi ?? record.doi) };
         abstractText = record.abstractText;
         resolvedPmcid ??= record.pmcid?.toUpperCase();
+        // Only the unique exact DOI lookup, not an identifier supplied by the caller, can attest a DOI change.
+        if (doi !== undefined && record.pmcid !== undefined && record.pmcid.toUpperCase() === resolvedPmcid &&
+            record.pmid !== undefined && /^[1-9]\d*$/u.test(record.pmid)) lookupPmid = record.pmid;
       }
       if (resolvedPmcid === undefined) attempts.push({ route: "europe_pmc", result: "not_found" });
     } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status),
       ...responseFailureDetails(result.error) });
   } catch (error) { if (!missed("Europe PMC metadata")) attempts.push({ route: "europe_pmc", result: "error", ...upstreamFailureDetails(error) }); }
   if (resolvedPmcid !== undefined) {
-    const race = { started: new Set<PmcRoute>(), finished: new Map<PmcRoute, PmcProbe>() };
+    const race = { started: new Set<PmcRoute>(), finished: new Map<PmcRoute, PmcProbe>(), lookupPmid };
     const until = cap(shares.pmc, remainingPublic);
     let probes: PmcProbe[];
     try {
@@ -209,6 +213,7 @@ export async function acquireOpenFullText(
           names.join(", ") + (more === 0 ? "" : ` and ${more} more`);
         const coverageNotes = [
           article.abstract_item ? PMC_ABSTRACT_LIMIT : "",
+          auditable.source.doi !== article.doi ? `PMC's record declares DOI ${article.doi}; the lookup verified DOI ${auditable.source.doi} for the same PMCID and PMID.` : "",
           budget !== undefined ? primaryOutcomes(attempts, { route: attempt.route as PmcRoute, version: article.version }) :
             article.provider === "ncbi_pmc" ? "NCBI PMC EFetch supplied the article body." +
               (article.version === "author_manuscript" ? " This is the author manuscript, not necessarily the published version." : "") : "",
@@ -507,6 +512,7 @@ interface PmcProbe {
 }
 
 interface PmcRaceState {
+  lookupPmid?: string;
   started: Set<PmcRoute>;
   finished: Map<PmcRoute, PmcProbe>;
 }
@@ -544,7 +550,7 @@ function racePmcFullText(pmcid: string, doi: string | undefined, pmid: string | 
       if (parent?.aborted || expired()) { aborted(); return; }
       state.started.add(name);
       const signal = parent === undefined ? controllers[name].signal : AbortSignal.any([parent, controllers[name].signal]);
-      void probePmc(name, pmcid, doi, pmid, signal, runtime).then(probe => {
+      void probePmc(name, pmcid, doi, pmid, signal, runtime, state.lookupPmid).then(probe => {
         if (settled || signal.aborted) return;
         // Synchronous indexing can return a body before the first-page limit even
         // when the route timer is due. Never accept late metadata/non-body work.
@@ -571,7 +577,7 @@ function racePmcFullText(pmcid: string, doi: string | undefined, pmid: string | 
 }
 
 async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined, pmid: string | undefined,
-  signal: AbortSignal, runtime: AcquireOpenFullTextRuntime): Promise<PmcProbe> {
+  signal: AbortSignal, runtime: AcquireOpenFullTextRuntime, lookupPmid?: string): Promise<PmcProbe> {
   const attempt = (result: PmcAttempt["result"], details: Partial<PmcAttempt> = {}): PmcAttempt =>
     ({ route, result, identifier: pmcid, ...details });
   try {
@@ -586,7 +592,9 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
         { ...responseFailureDetails(result.error), ...(result.error?.retryable === undefined ? {} : { retryable: result.error.retryable }) }) };
     }
     const article = result.data as EuropePmcFullTextArticle;
-    if (article.pmcid !== pmcid || (doi !== undefined && article.doi !== undefined && normalizeDoi(article.doi) !== doi) ||
+    const differentDoi = doi !== undefined && article.doi !== undefined && normalizeDoi(article.doi) !== doi;
+    if (article.pmcid !== pmcid || (differentDoi && (lookupPmid === undefined || article.pmid !== lookupPmid ||
+        article.document_completeness !== "full_text_with_body")) ||
         (pmid !== undefined && article.pmid !== undefined && article.pmid !== pmid)) {
       return { attempt: attempt("identity_mismatch") };
     }
@@ -602,6 +610,9 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
     }
     if (article.document_completeness === "full_text_with_body") {
       const auditable = toAuditableDocumentIndex(rawIndex, runtime.visualEvidence === true);
+      // The XML/indexed blocks and remembered declared DOI still describe the held copy.
+      // Bind the public source, receipts and saved audit lookup to the verified requested DOI.
+      if (differentDoi) auditable.source.doi = doi;
       return { attempt: attempt("indexed"), article, rawIndex, auditable };
     }
     const metadataBlockIds = new Set(rawIndex.article_metadata_block_ids);
