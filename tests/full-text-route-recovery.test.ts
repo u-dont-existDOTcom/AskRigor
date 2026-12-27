@@ -198,6 +198,30 @@ describe("Phase 1 full-text route recovery", () => {
     const output = await acquire(syntheticPdf(text), { type: "application/pdf" });
     expect(output).toMatchObject({ status: "full_text_available", candidates: [{ identity_verification: "doi_exact" }] });
   });
+  it("reports the checks on a print PDF without a DOI and admits a corrected copy by the same rule", async () => {
+    const first = await acquire(syntheticPdf(syntheticArticleText(IDENTITY.title)), { type: "application/pdf" });
+    console.log("W74 print PDF refusal bytes", Buffer.byteLength(JSON.stringify(first)));
+    expect(first.acquisition_state).toBe("IDENTITY_MISMATCH");
+    expect(first.candidates?.[0]?.limitations?.join(" ")).toContain("Identity checks in PDF pages 1–2 before references: matched: title; differed: none; not found: doi, first_author, year.");
+    expect(first.candidates?.[0]?.limitations?.join(" ")).toContain("acquire_open_full_text");
+    expect(first.access_boundary).toContain("Candidate 1: Identity checks in PDF pages");
+    expect(first).not.toHaveProperty("coverage_receipt");
+    const corrected = await acquire(syntheticPdf(syntheticArticleText(FRONT)), { type: "application/pdf" });
+    expect(corrected.acquisition_state).toBe("FULL_TEXT_READABLE");
+  });
+
+  it("names a differing own title and DOI without echoing unrelated page content", async () => {
+    const title = "Other article " + "T".repeat(240);
+    const first = await acquire(`<meta name="citation_title" content="${title}"><meta name="citation_doi" content="10.1234/different">` + html("Other article\nSECRET-UNRELATED-PAGE-TEXT"));
+    console.log("W74 HTML refusal bytes", Buffer.byteLength(JSON.stringify(first)));
+    const detail = first.candidates?.[0]?.limitations?.join(" ") ?? "";
+    expect(detail).toContain("differed: doi, title");
+    expect(detail).toContain("page text (own title):");
+    expect(detail).not.toContain(title);
+    expect(detail).not.toContain("SECRET-UNRELATED-PAGE-TEXT");
+    expect(first.acquisition_state).toBe("IDENTITY_MISMATCH");
+  });
+
   it("excludes references from the PDF identity area", () => {
     expect(verifyArticleIdentity(IDENTITY, `Synthetic review\nReferences\n${FRONT}`, undefined, { pdf: true })).toBeUndefined();
   });
@@ -565,7 +589,7 @@ describe("dated SSRN working-paper identity", () => {
       : syntheticArticleText(header);
     const output = await acquirePaper(body);
     expect(output).toMatchObject({ acquisition_state: "IDENTITY_MISMATCH",
-      candidates: [{ limitations: [expect.stringContaining(reason)] }] });
+      candidates: [{ limitations: expect.arrayContaining([expect.stringContaining(reason)]) }] });
     expect(output).not.toHaveProperty("coverage_receipt");
   });
   it("keeps an SSRN working paper distinct from a requested journal DOI", async () => {
@@ -576,7 +600,7 @@ describe("dated SSRN working-paper identity", () => {
   it("does not certify a candidate with an unrelated DOI registry response", async () => {
     const output = await acquirePaper(syntheticArticleText(front), paper, { ...metadata, DOI: "10.2139/ssrn.9401702" });
     expect(output).toMatchObject({ acquisition_state: "IDENTITY_MISMATCH",
-      candidates: [{ limitations: [expect.stringContaining("did not confirm the exact SSRN working-paper record")] }] });
+      candidates: [{ limitations: expect.arrayContaining([expect.stringContaining("did not confirm the exact SSRN working-paper record")]) }] });
   });
   it("still refuses full-text audit of an abstract-only copy", async () => {
     const output = await acquirePaper(front + "\nAbstract\nSynthetic abstract only.");

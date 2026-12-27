@@ -145,7 +145,7 @@ describe("plan_research asks for the dossier before the first final check (Codex
     await quiet(plan(GOES_ON, { dossiers: false }));
     await quiet(plan(GOES_ON, { kind: "paid" }));
     await quiet(plan(GOES_ON, { kind: "saving_off" }));
-    const asks = await quiet(plan({ ...GOES_ON, steering_could_help: true, tasks: [
+    const asks = await quiet(plan({ ...GOES_ON, steering_choice: "Which outcome matters most to you?", tasks: [
       { task: "Read the 2018 cohort's full text", kind: "full_text", could_change: "conclusion" },
       { task: "Search trials of potassium-enriched salt", kind: "study_search", sources: 2, could_change: "confidence" },
       { task: "Read the two longest forum threads", kind: "forum_thread", sources: 2, could_change: "detail" },

@@ -974,6 +974,26 @@ describe("evidence explorer switch and text fallback", () => {
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
+  // W101 puts the existing required corrections in the ordinary first text block. Construct the exact expected
+  // addition from the *base's* structured next_steps; compare every other byte and provider call as before.
+  // The off/on comparison below remains completely unmodified.
+  function withRequiredNextStepGuidance(result: CallToolResult): CallToolResult {
+    const first = result.content[0];
+    const check = result.structuredContent as FinalizeResearchOutput | undefined;
+    if (first?.type !== "text" || !first.text.startsWith("Research finalization: not_ready;") ||
+        check?.status !== "not_ready" || check.full_research_next !== undefined || check.next_steps.length === 0)
+      return result;
+    const lines = first.text.split("\n");
+    const heading = "Required next steps (fix these before checking again):";
+    const expected = [heading, ...check.next_steps.map((step) => `- ${step}`)];
+    if (lines[1] === heading) {
+      expect(lines.slice(1, 1 + expected.length)).toEqual(expected);
+      return result;
+    }
+    lines.splice(1, 0, ...expected);
+    return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
+  }
+
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
@@ -1157,7 +1177,7 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withRequiredNextStepGuidance(withCheckFitGuidance(result)), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(

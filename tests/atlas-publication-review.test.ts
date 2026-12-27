@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +13,12 @@ import {
   RESEARCH_USE_NOTICE_VERSION,
   deterministicUuid,
   sha256,
+  stableJson,
+  prepareStoredAtlasIntent,
+  PostgresAtlasPublicationStore,
+  PostgresAtlasPageSource,
+  type AtlasPublicationView,
+  type AtlasIntentView,
 } from "@askrigor/evidence-repository";
 
 import { CONTEXT_REASON, AtlasPublicationReview } from "../apps/research-mcp/src/atlas/publication-review.js";
@@ -19,9 +26,9 @@ import { loadAtlasFinding, loadAtlasTopic } from "../apps/research-mcp/src/atlas
 import { QUICK_ANSWER_MISSES_IT, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher, publishedFindingOf } from "../apps/research-mcp/src/atlas/publication.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
-import { findingsCardDigest, findingsCardSchema, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
-import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
-import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
+import { findingsCardDigest, findingsCardSchema, laterFindingsCardSchema, storedCardWithoutYouTubeFindings } from "../apps/research-mcp/src/findings/card.js";
+import { GitHubFindingsReview, parseFindingsRecordBody } from "../apps/research-mcp/src/findings/github-findings-review.js";
+import { GitHubFindingsQueue, type OccurrenceMetadata } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
 import {
   FindingsSaveService,
@@ -38,7 +45,7 @@ import {
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
-import { FakeGitHub } from "./helpers/fake-github-findings.js";
+import { FakeGitHub, type FakeIssue, type FakeComment } from "./helpers/fake-github-findings.js";
 
 // Decision 171, sections 4B and 4F: the owner's publication actions on review_research_contribution (list, unpublish,
 // publish chosen cards, set cards aside), with the findings actions' switch and owner authorization; and accepting,
@@ -1009,5 +1016,195 @@ describe("forgetting a card", () => {
       ["P-1002", "withdrawn", null, true],
       ["P-1001", "accepted", null, false],
     ]);
+  });
+});
+
+// This suite specifies the older release only. #861 and later carry the actual funding writer and their own tests;
+// do not expect that writer to hide or refuse the fields it is designed to write.
+const hasFundingWriter = existsSync(new URL("../apps/research-mcp/src/study-funding.ts", import.meta.url));
+describe.skipIf(hasFundingWriter)("rollback from #861's stored funding flags", () => {
+  type Captured = {
+    flags: string[];
+    issue: FakeIssue;
+    comments: FakeComment[];
+    rows: AtlasPublicationView[];
+    intents: AtlasIntentView[];
+    acceptOutcome: string;
+  };
+  // A checked-citation shape admitted by #861; deliberately not admitted by #830.
+  const recordCitation = { kind: "book", identifier: "ISBN 0-8044-2957-X", issuer: "Cedar Press",
+    edition_or_version: "Second edition", locator: "page 14", passage: "The reading room opened in spring.",
+    claim: "The reading room opened in spring.", evidence: { passage: "unread" } };
+
+  async function captured(): Promise<Captured[]> {
+    const fixture = JSON.parse(await readFile(new URL("fixtures/funding-rollback/861.json", import.meta.url), "utf8")) as
+      { producer: string; groups: Captured[] };
+    expect(fixture.producer).toBe("0db7bede461d74b02d55a644645456f6f01dc830");
+    expect(fixture.groups.flatMap(({ flags }) => flags)).toEqual([
+      "interested_party_only", "funding_not_checked", "funding_not_reported", "independence_unconfirmed",
+    ]);
+    return fixture.groups;
+  }
+
+  function seed(g: Captured, h: Harness) {
+    h.github.issues.push(structuredClone(g.issue));
+    h.github.comments.set(42, structuredClone(g.comments));
+    return new GitHubFindingsReview({ tokenProvider: { getToken: async () => "synthetic-fixture-token" },
+      fetch: h.github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY });
+  }
+
+  function readRecord(body: string, kind: "card" | "occurrence") {
+    const result = parseFindingsRecordBody(body, kind);
+    expect(result).not.toBe("tampered");
+    expect(result).toBeDefined();
+    if (result === undefined || result === "tampered") throw new Error("Unusable captured record");
+    return result;
+  }
+
+  it("reads all four flags in the signed cards and occurrences, keeping each through a rewrite or publication", async () => {
+    for (const g of await captured()) {
+      const h = harness();
+      const inbox = seed(g, h);
+      expect((await inbox.openCards()).map(({ number }) => number)).toContain(42);
+      expect((await inbox.readCard(42)).status).toBe("found");
+      for (const [kind, body] of [["card", g.issue.body], ["occurrence", g.comments[0]!.body]] as const) {
+        const parsed = readRecord(body, kind);
+        const flags = kind === "card" ? g.flags : [...g.flags].reverse();
+        parsed.record.card.findings.forEach((finding, index) => {
+          expect(finding).toHaveProperty("funding_flag", flags[index]);
+          expect(publishedFindingOf(parsed.record, index + 1)).toHaveProperty("funding_flag", flags[index]);
+        });
+        const rewritten = { ...parsed.record, card: storedCardWithoutYouTubeFindings(parsed.record.card).card };
+        expect(rewritten).toEqual(parsed.record);
+        if (kind === "card") {
+          await inbox.rewriteCard(42, rewritten);
+          expect(readRecord(h.github.issue(42).body, kind).record).toEqual(parsed.record);
+        } else {
+          await inbox.rewriteLaterSave(g.comments[0]!.id, rewritten, parsed.metadata as OccurrenceMetadata);
+          expect(readRecord(h.github.comments.get(42)![0]!.body, kind).record).toEqual(parsed.record);
+        }
+        // Keep the original receipt, replacing only a field added by the newer writer.
+        const flag = /"funding_flag": "[^"]+"/u;
+        expect(body).toMatch(flag);
+        for (const field of ['"funding_flag": "fifth_flag"',
+          '"funding_flag": "' + flags[0] + '", "unlisted_field": true',
+          '"funding_flag": "' + flags[0] + '", "record_citations": ' + JSON.stringify([recordCitation])]) {
+          expect(parseFindingsRecordBody(body.replace(flag, field), kind)).toBe("tampered");
+        }
+      }
+    }
+  });
+
+  it("reads the actual published rows and accepted intent, lists and renders, corrects then erases", async () => {
+    await stubProviders();
+    for (const g of await captured()) {
+      const h = harness();
+      seed(g, h);
+      const [accepted] = g.intents;
+      expect(g.acceptOutcome).toBe("finding_queued");
+      expect(prepareStoredAtlasIntent(accepted!).payload).toEqual(accepted!.payload);
+      expect(accepted!.payload).not.toHaveProperty("content.funding_flag");
+      const payload = accepted!.payload;
+      if (payload?.kind !== "accept") throw new Error("Expected the captured accept intent");
+      for (const unexpected of [{ unlisted_field: true }, { research: { record_citations: [recordCitation] } }]) {
+        const badPayload = { ...payload, content: { ...payload.content, ...unexpected } };
+        expect(() => prepareStoredAtlasIntent({ ...accepted!, payload: badPayload,
+          payloadSha256: sha256(stableJson(badPayload)) })).toThrow();
+      }
+      const ordered = [...g.rows].sort((a, b) => a.findingNumber - b.findingNumber);
+      await h.publications.publish({ cardNumber: 42, cardSha256: ordered[0]!.cardSha256!,
+        publishedAt: ordered[0]!.publishedAt, revive: false,
+        findings: ordered.map((row) => ({ findingNumber: row.findingNumber, state: "unreviewed", atlasNumber: null,
+          heldBecause: null, published: row.published!, shownBy: "automatic_showing" })),
+      });
+      expect(await h.publications.inspect({})).toEqual(g.rows);
+      const listed = await h.call({ action: "list_publications" });
+      expect(listed.structured.publications.items.map(({ publication }: { publication: string }) => publication))
+        .toEqual(["P-1002", "P-1001"]);
+      const source = new InMemoryAtlasPageSource({ publications: h.publications, canonical: h.canonical, review: h.review });
+      for (const row of g.rows) {
+        const model = await loadAtlasFinding(source, row.publicationNumber);
+        expect(model?.finding.status.kind).toBe("unreviewed");
+        const page = renderAtlasFinding(model!);
+        expect(page).toContain("Not checked by supervisors yet");
+        for (const term of ["funding_flag", ...g.flags]) {
+          expect(page).not.toContain(term);
+          expect(listed.text).not.toContain(term);
+          expect(JSON.stringify(listed.structured)).not.toContain(term);
+        }
+      }
+      // Re-create the stored decision with the actual producer's unchanged intent, not a new #830 intent.
+      await h.review.decide({ reviewerRole: "primary", cardNumber: 42, itemKind: "finding", itemNumber: 1,
+        decision: "accepted", cardSha256: await cardSha256Of(h, "ARF-0042", 1), ownerReason: null,
+        decidedAt: accepted!.createdAt, recheckedPublicNumber: null, publicationSha256: ordered[0]!.cardSha256!,
+        intent: { intentId: accepted!.intentId, payload: accepted!.payload!, payloadSha256: accepted!.payloadSha256 } });
+      await h.publications.decide({ cardNumber: 42, findingNumber: 1, state: "accepted",
+        atlasNumber: "F-1001", decidedAt: accepted!.createdAt });
+      expect((await h.promote()).result.status).toBe("promoted");
+
+      const corrected = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+        appliesTo: "Adults with Velmor syndrome and voice tremor, in trials", note: "Clarify the population." });
+      expect(corrected.structured.outcome, corrected.text).toBe("finding_queued");
+      expect((await h.promote()).result.status).toBe("promoted");
+      expect((await h.publications.inspect({ publicationNumbers: ["P-1001"] }))[0])
+        .toMatchObject({ state: "edited", published: ordered[0]!.published });
+      expect(await loadAtlasFinding(source, "P-1001")).toBeDefined();
+      const erased = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 2,
+        appliesTo: "Adults with Velmor syndrome in trials", note: "Generalize the population.", eraseWording: true });
+      expect(erased.structured.outcome, erased.text).toBe("finding_queued");
+      expect((await h.publications.inspect({ publicationNumbers: ["P-1001"] }))[0])
+        .toMatchObject({ state: "edited", published: null });
+      expect((await h.promote()).result.status).toBe("promoted");
+      expect((await h.promote()).result.status).toBe("promoted");
+      expect((await h.publications.inspect({ publicationNumbers: ["P-1002"] }))[0]!.published)
+        .toEqual(ordered[1]!.published);
+      expect(await loadAtlasFinding(source, "P-1001")).toBeDefined();
+    }
+  });
+
+  it("keeps the existing failure boundaries for unknown publication fields and record citations", async () => {
+    const [g] = await captured();
+    const rows = g!.rows.map((row) => ({
+      publication_number: row.publicationNumber, card_number: row.cardNumber, card_sha256: row.cardSha256,
+      finding_number: row.findingNumber, state: row.state, atlas_number: row.atlasNumber,
+      published_json: row.published, held_because: row.heldBecause, withdrawn_because: row.withdrawnBecause,
+      owner_reason: row.ownerReason, published_at: new Date(row.publishedAt), state_changed_at: new Date(row.stateChangedAt),
+      card_forgotten_at: null, texts_erased_at: null, kept: false, shown_by: "automatic_showing",
+    }));
+    const store = new PostgresAtlasPublicationStore({ connectionString: "postgres://review@127.0.0.1/askrigor" });
+    let results: Array<{ publication_number: string; [key: string]: unknown }> = rows;
+    (store as unknown as { pool: unknown }).pool = { query: async () => ({ rows: results }) };
+    const source = new PostgresAtlasPageSource({ connectionString: "postgres://review@127.0.0.1/askrigor" });
+    (source as unknown as { pool: unknown }).pool = { connect: async () => ({
+      query: async (sql: string, args?: unknown[]) => ({ rows: sql.includes("FROM atlas_publications listed")
+        ? results.filter((row) => !Array.isArray(args?.[1]) || args[1].includes(row.publication_number)) : [] }),
+      release() {},
+    }) };
+    expect(await store.inspect({})).toEqual(g!.rows);
+    expect(await source.read((reads) => reads.listPublications({ limit: 10 }))).toHaveLength(2);
+    for (const unexpected of [{ funding_flag: "fifth_flag" }, { unlisted_field: true }, { record_citations: [recordCitation] }]) {
+      results = [{ ...rows[0]!, published_json: { ...rows[0]!.published_json, ...unexpected } }, rows[1]!];
+      await expect(store.inspect({})).rejects.toThrow();
+      expect((await source.read((reads) => reads.listPublications({ limit: 10 })))
+        .map(({ publicationNumber }) => publicationNumber)).toEqual([rows[1]!.publication_number]);
+      expect(await loadAtlasFinding(source, rows[0]!.publication_number)).toBeUndefined();
+      results = [{ ...rows[0]!, state: "accepted", atlas_number: "F-1002",
+        published_json: { ...rows[0]!.published_json, ...unexpected } }, rows[1]!];
+      expect((await source.read((reads) => reads.listPublications({ limit: 10 })))[0])
+        .toMatchObject({ publicationNumber: rows[0]!.publication_number, state: "accepted", published: null });
+    }
+  });
+
+  it("does not take the flag from caller input or a newer signed receipt when it makes a new card", async () => {
+    const h = harness({ showOnPages: true });
+    expect(findingsCardSchema.safeParse({ ...VELMOR_CARD,
+      findings: [{ ...VELMOR_CARD.findings[0]!, funding_flag: "funding_not_checked" }] }).success).toBe(false);
+    const saved = await h.save(VELMOR_CARD, FREE, { bases: ["full_text_audit", "full_text_audit"],
+      ff: ["1:funding_not_checked", "2:funding_not_reported"] });
+    expect(saved.status).toBe("saved");
+    expect(h.github.issue(42).body).not.toContain('"funding_flag"');
+    const rows = await h.publications.inspect({});
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => !Object.hasOwn(row.published!, "funding_flag"))).toBe(true);
   });
 });

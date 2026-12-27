@@ -46,7 +46,7 @@ import {
 } from "./search.js";
 
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
-import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personDigestOf, personSentencesOf, personTopicSentences, relevantRemovalNumbers,
+import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personDigestOf, personSentencesOf, personTopicSentences, relevantRemovalNumbers, foldedPersonNameMatches,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
 
 /**
@@ -962,7 +962,7 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
       (finding.topic === null || displayed.topic !== null) &&
       !callerSentences.some(({ key, text }) => takenOff.has(key) ||
         privacy.sentences.some((sentence) => sentence.key === key && (sentence.verdict !== "plain" || sentence.disputed)) ||
-        removedNames.some((name) => name.length >= 4 && atlasSearchFold(text).includes(name)))) {
+        removedNames.some((name) => foldedPersonNameMatches(atlasSearchFold(text), name)))) {
       return [{ ...displayed, topic: callerTopic, personClaims: { ...privacy, callerTopicSentences: callerSentences } }];
     }
     return [displayed];

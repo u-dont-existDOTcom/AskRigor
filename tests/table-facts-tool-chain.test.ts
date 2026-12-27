@@ -626,7 +626,10 @@ describe("reviewed numbers on the full-text continuation", () => {
       ...first.coverage_receipt, document_handle: "aft1_" + "A".repeat(32)
     } }, [empty]);
     expect(missing.isError).toBe(true);
-    expect(missing.content[0]).toMatchObject({ text: "continue open full text could not complete." });
+    expect(missing.content[0]).toMatchObject({
+      text: "open_full_text_handle_invalid_or_expired: document_handle is unknown, expired or in use. " +
+        "Discard that handle and call acquire_open_full_text again with the paper's real identifier; then read the new handle.",
+    });
     vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
     const disabled = await call(client, first, [empty]);
     expect(disabled.content[0]).toMatchObject({

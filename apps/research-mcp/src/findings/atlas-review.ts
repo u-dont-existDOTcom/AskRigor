@@ -1360,7 +1360,7 @@ export class AtlasReview {
           return await this.personNoticeAction(request.action, request);
       }
     } catch (error) {
-      return errorResult(error);
+      return errorResult(error, request);
     }
   }
 
@@ -4653,30 +4653,61 @@ function withdrawnConflict(publicNumber: string, hint = ""): AtlasReviewResult {
   return errorOf("decision_conflict", `${publicNumber} is withdrawn, so it takes no further change.${hint}`);
 }
 
-function errorResult(error: unknown): AtlasReviewResult {
+/** A caught error may be after a durable write. Never use a second write as a status query. */
+function reviewReadAfterError(action: AtlasReviewRequest["action"]): string {
+  const read = action.startsWith("list_") || action === "inspect_finding" || action === "inspect_dossier";
+  if (read) return "Field: none. Try the same read-only call again when available.";
+  const next: Partial<Record<AtlasReviewRequest["action"], string>> = {
+    accept_finding: "inspect_finding for the same card or Atlas number",
+    edit_finding: "inspect_finding for the same card or Atlas number",
+    reject_finding: "inspect_finding for the same card and item",
+    withdraw_finding: "inspect_finding for the same Atlas number",
+    link_findings: "inspect_finding for the affected Atlas numbers",
+    forget_card: "list_findings (include set-aside cards)",
+    move_youtube_findings: "list_youtube_findings",
+    delete_youtube_findings: "list_youtube_findings",
+    delete_all_youtube_findings: "list_youtube_findings",
+    unpublish_finding: "list_publications", publish_cards: "list_publications",
+    set_aside_cards: "list_findings (include set-aside cards)", move_publication: "list_publications",
+    hide_comment: "list_comments", show_comment: "list_comments", remove_comment: "list_comments",
+    stop_commenter: "list_comments", restore_commenter: "list_comments", set_picks: "list_comments",
+    keep_for_research: "list_kept", show_on_pages: "list_kept", place_items: "list_unplaced and inspect the affected items",
+    check_report: "list_reports", decide_report: "list_reports",
+    propose_glance_row: "list_glance_rows", show_glance_row: "list_glance_rows", withdraw_glance_row: "list_glance_rows",
+    mark_challenge: "list_challenges", clear_challenge: "list_challenges",
+    show_dossier: "inspect_dossier", hold_dossier: "inspect_dossier", take_down_dossier: "inspect_dossier",
+    accept_dossier: "inspect_dossier", show_dossier_naming_living_person: "inspect_dossier",
+    revise_dossier_importance: "inspect_dossier", state_dossier_living_person: "inspect_dossier", read_dossier_privacy: "inspect_dossier",
+    record_claim_source: "list_claim_sources", remove_claim_source: "list_claim_sources", ack_person_notice: "list_person_notices",
+  };
+  const lookup = next[action];
+  return "Field: none. It is unknown whether a change was recorded. " +
+    (lookup === undefined ? "Ask the operator to check current state" : `Use review_research_contribution with action ${lookup} to check current state`) +
+    " before any repeat; if it cannot be confirmed, stop.";
+}
+
+function errorResult(error: unknown, request: AtlasReviewRequest): AtlasReviewResult {
+  const recovery = reviewReadAfterError(request.action);
   if (error instanceof AtlasPublicationError) {
-    return errorOf("invalid_request", "The publication store refused the request as not valid; nothing was changed.");
+    return errorOf("invalid_request", "The publication store refused the request as not valid. " + recovery);
   }
   if (error instanceof AtlasReviewError) {
     switch (error.code) {
       case "DECISION_CONFLICT":
       case "INTENT_CONFLICT":
-        return errorOf("decision_conflict", "The card item or finding already has a different decision; inspect it " +
-          "again. Nothing was recorded.");
+        return errorOf("decision_conflict", "The card item or finding already has a different decision. " + recovery);
       case "FINDING_NOT_FOUND":
-        return errorOf("finding_not_found", "No accepted finding has that number; nothing was recorded.");
+        return errorOf("finding_not_found", "No accepted finding has that number. " + recovery);
       case "INPUT_INVALID":
-        return errorOf("invalid_request", "The review store refused the decision as not valid; nothing was recorded.");
+        return errorOf("invalid_request", "The review store refused the decision as not valid. " + recovery);
     }
   }
   if (error instanceof GitHubApiError) {
     return error.retryable
-      ? tryAgainLater("github_unavailable", "The findings repository could not be reached just now; try again in a " +
-        "few minutes. Nothing was recorded.")
-      : errorOf("review_service_unavailable", "The findings repository could not be reached with the App's token; " +
-        "nothing was recorded.");
+      ? tryAgainLater("github_unavailable", "The findings repository could not be reached just now. " + recovery)
+      : errorOf("review_service_unavailable", "The findings repository could not be reached with the App's token. " + recovery);
   }
-  return errorOf("review_service_unavailable", "The Atlas review failed closed; nothing was recorded.");
+  return errorOf("review_service_unavailable", "The Atlas review failed closed. " + recovery);
 }
 
 // Text and paging -------------------------------------------------------------------------------------------------------

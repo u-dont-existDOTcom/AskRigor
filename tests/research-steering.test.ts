@@ -1,7 +1,7 @@
 // Owner answer 279a (9 Nov 2026), from the owner's report AskRigor#434: research the person can steer. The framing goes
 // with the plain answer, a quick screen ends in a numbered menu of next tasks with times, and each account sets its
 // research style once. Nothing here blocks research: AskRigor's results say what to do next.
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -62,6 +62,7 @@ import {
   URGENT_FIRST,
   planTaskSchema,
   researchMenuSchema,
+  researchSteeringInputSchema,
   PLAN_TASK_MINUTES,
   WORDS_ARE_NOT_SIZES,
   WENT_ON_AS_ASKED,
@@ -534,11 +535,52 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(taskMinutes({ task: "x x x", kind: "other", could_change: "detail", minutes: [9, 4] })).toEqual([4, 9]);
   });
 
-  it("recommends what could change the conclusion first, within the check-back allowance, never detail alone", () => {
+  it("W75 B: fills spare time with details in menu order, without displacing the first pass", () => {
+    const task = (label: string, could_change: ResearchMenuInput["tasks"][number]["could_change"], minutes: number):
+      ResearchMenuInput["tasks"][number] => ({ task: label, kind: "other", could_change, minutes: [minutes, minutes] });
+    const tasks = [task("Read the first nearby account", "detail", 4),
+      task("Read a long related report", "detail", 12), task("Read the decisive result", "conclusion", 3),
+      task("Check a second nearby account", "detail", 3), task("Audit the decisive result", "confidence", 2),
+      task("Read a brief related account", "detail", 1)];
+    const result = planResearch(menu({ tasks, steering_choice: "none" }), DEFAULT_RESEARCH_STEERING);
+    expect(result.recommended).toEqual([{ task: 1, minutes: 4 }, { task: 3, minutes: 3 },
+      { task: 5, minutes: 2 }, { task: 6, minutes: 1 }]);
+    expect(result.recommended_minutes).toEqual([10, 10]);
+    expect(planNextStep(result)).toContain("about 14 to 20 min");
+    const onlyFits = planResearch(menu({ tasks: [tasks[0]!, tasks[1]!], steering_choice: "none" }),
+      DEFAULT_RESEARCH_STEERING);
+    expect(onlyFits.recommended).toEqual([{ task: 1, minutes: 4 }]);
+    expect(onlyFits.recommended_minutes).toEqual([4, 4]);
+  });
+
+  it.each([
+    ["first menu", {}, [1, 2], [4, 14]],
+    ["re-plan with only a detail left", { done: [1] }, [], [0, 0]],
+    ["later menu without a declared allocation", { allocation: [{ task: 1, minutes: 4 }], person_answered: false }, [1], [2, 6]],
+  ] as const)("W75 review: fills spare time only in the first menu (%s)", (_case, overrides, recommended, minutes) => {
+    const tasks: ResearchMenuInput["tasks"] = [{ task: "Read the decisive result", kind: "other", could_change: "conclusion", minutes: [2, 6] },
+      { task: "Read a related account", kind: "other", could_change: "detail", minutes: [2, 8] }];
+    const result = planResearch(menu({ tasks, steering_choice: "none", ...overrides }), DEFAULT_RESEARCH_STEERING);
+    expect(result.next).toBe("go_on");
+    expect(result.recommended.map(({ task }) => task)).toEqual(recommended);
+    expect(result.recommended_minutes).toEqual(minutes);
+  });
+
+  it("W75 B: preserves the overlong-details-only result, text and next step byte for byte", () => {
+    const result = planResearch(menu({ tasks: [{ task: "Read a long related report", kind: "other",
+      could_change: "detail", minutes: [12, 12] }], steering_choice: "none" }), DEFAULT_RESEARCH_STEERING);
+    const bytes = JSON.stringify([result, planResearchText(result, new Set()), planNextStep(result)]);
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    expect(hash).toBe("b534dbec4ae5aea6b91a90367172c44cc03519e4951dc254ef60244deec548c8");
+    expect(result.recommended).toEqual([]);
+    expect(result.recommended_minutes).toEqual([0, 0]);
+  });
+
+  it("recommends what could change the conclusion first, then fits details within the check-back allowance", () => {
     const result = planResearch(menu(), DEFAULT_RESEARCH_STEERING);
-    // 1 (conclusion, 1-3: 2 min), then 2 (confidence, 1-5: 3 min) and 4 (0.5-3: 2 min): 7 minutes, within 10.
-    expect(result.recommended).toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 4, minutes: 2 }]);
-    expect(result.recommended_minutes).toEqual([3, 11]);
+    // 1, 2 and 4 take 7 minutes, then detail 3 fits in the remaining time.
+    expect(result.recommended).toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 3, minutes: 2 }, { task: 4, minutes: 2 }]);
+    expect(result.recommended_minutes).toEqual([4, 14]);
     // Balanced asks when the recommended tasks could take more than about 10 minutes (here 11), or unless the menu says
     // the person's choices could not steer the research (owner answer 284).
     expect(result.next).toBe("ask");
@@ -548,8 +590,8 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     // A smaller allowance keeps the first task even when it alone is longer.
     expect(planResearch(menu(), { ...DEFAULT_RESEARCH_STEERING, checkBackMinutes: 1 }).recommended)
       .toEqual([{ task: 1, minutes: 2 }]);
-    // Detail only: nothing recommended.
-    expect(planResearch(menu({ tasks: [TASKS[2]!] }), DEFAULT_RESEARCH_STEERING).recommended).toEqual([]);
+    // A detail-only task that fits is now recommended.
+    expect(planResearch(menu({ tasks: [TASKS[2]!] }), DEFAULT_RESEARCH_STEERING).recommended).toEqual([{ task: 1, minutes: 2 }]);
   });
 
   it("asks or goes on by the account's style, and follows the person's allocation once given", () => {
@@ -607,7 +649,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       const question = lines.findIndex((line) => line.startsWith("How should I spend the time?"));
       expect(question).toBeGreaterThanOrEqual(0);
       expect(lines[question + 1]).toBe("To change how often I ask you, say \"guided\" (I ask at the start and before " +
-        "every long task), \"balanced\" (I ask when your answer could change the research, when the plan changes on " +
+        "every long task), \"balanced\" (I ask when I need your answer before research, when the plan changes on " +
         "the way, or when a later step could take more than about 10 minutes; otherwise I go on, saying how I read " +
         "your question and how long it may take) or \"autonomous\" (I go on and report as I go). Yours is " +
         `${style} now.`);
@@ -627,8 +669,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const asked = planResearchText(result, new Set(), false, TARGET);
     const [goAhead, decision, ...rest] = asked.split("\n");
     expect(goAhead).toBe(GO_AHEAD_BEFORE_ASK);
-    expect(decision).toBe("This person's research style asks first when their choices could steer the research, as " +
-      "they usually can (steering_could_help was left out). Ask now, before any of these tasks: your whole reply from here on this " +
+    expect(decision).toBe("This person's research style asks first when the plan needs a choice. Ask now, before any of these tasks: your whole reply from here on this " +
       "turn is the " +
       "message below, in the person's language, after the urgent action if the question is urgent; then end your " +
       "turn. Make no research call and don't call finalize_research for this reply: it is a question, not an answer " +
@@ -644,12 +685,12 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "3. Read the two longest forum threads on salt substitutes: adds detail only; about 1 to 3 min.",
       "4. Search studies for the muscle cramps people reported: could change how sure the answer is, studies checked " +
         "for what people reported; about 0.5 to 3 min.",
-      "Recommended: 1. 2 min, 2. 3 min, 4. 2 min, about 3 to 11 min in all; then about 4 to 10 min to check and " +
+      "Recommended: 1. 2 min, 2. 3 min, 3. 2 min, 4. 2 min, about 4 to 14 min in all; then about 4 to 10 min to check and " +
         "write the answer.",
       "How should I spend the time? Reply with task numbers and minutes, such as \"1. 5 min, 2. 4 min\", in your own " +
         "words, or \"you decide\".",
       "To change how often I ask you, say \"guided\" (I ask at the start and before every long task), \"balanced\" " +
-        "(I ask when your answer could change the research, when the plan changes on the way, or when a later step " +
+        "(I ask when I need your answer before research, when the plan changes on the way, or when a later step " +
         "could take more than about 10 minutes; otherwise I go on, saying how I read your question and how long it " +
         "may take) or \"autonomous\" (I go on and report as I go). Yours is balanced now.",
       "When the person replies: call manage_research_access action plan_research again with the same " +
@@ -681,7 +722,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "allocation");
     expect(lastLine).not.toContain(JSON.stringify(TARGET));
     // A menu of detail alone: "you decide" means no more research.
-    const detail = planResearchText(planResearch(menu({ tasks: [TASKS[2]!] }), DEFAULT_RESEARCH_STEERING), new Set(),
+    const detail = planResearchText(planResearch(menu({ tasks: [{ ...TASKS[2]!, minutes: [12, 12] }] }), DEFAULT_RESEARCH_STEERING), new Set(),
       false, TARGET);
     expect(detail).toContain("\nNothing more is recommended: the open tasks add detail only.\nHow should I spend");
     expect(detail).toContain("such as \"continue\", no more research: check the answer with finalize_research and " +
@@ -823,15 +864,13 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(words(steerable)).toContain("This person's research style asks first when their choices could steer the " +
       `research, as they could here${ask}`);
     expect(words(steerable)).toContain(choices);
-    // Left out, it counts as true, and the result says so.
+    // The pure planner evaluates a missing judgment speculatively; the connector refuses it when decisive (W75 A).
     const unsaid = plan({ tasks: [TASKS[3]!] });
     expect(unsaid.next).toBe("ask");
     expect(unsaid).not.toHaveProperty("steering_could_help");
-    expect(words(unsaid)).toContain("This person's research style asks first when their choices could steer the " +
-      `research, as they usually can (steering_could_help was left out)${ask}`);
+    expect(words(unsaid)).toContain(`This person's research style asks first when the plan needs a choice${ask}`);
     expect(words(unsaid)).toContain(choices);
-    expect(words(plan({}))).toContain("This person's research style asks first when their choices could steer the " +
-      `research, as they usually can (steering_could_help was left out)${ask}`);
+    expect(words(plan({}))).toContain(`This person's research style asks first when the plan needs a choice${ask}`);
     // Guided always asks, autonomous never waits, and a person's allocation is followed, whatever the menu says.
     const guided = plan({ tasks: [TASKS[3]!], steering_could_help: false }, { ...DEFAULT_RESEARCH_STEERING,
       style: "guided" });
@@ -846,17 +885,12 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       .toBe("go_on");
     // The field is a yes or no, named at the screen; the style's wording says when balanced asks.
     expect(researchMenuSchema.safeParse({ ...menu(), steering_could_help: "yes" }).success).toBe(false);
-    expect(RESEARCH_MENU_SHAPE).toContain("steering_could_help, true when a choice the person could make, or " +
-      "something only they know, could materially change what the research checks (HRP " +
-      "StructuredUserSteeringAndApproval)");
-    // 10 Nov: the model said false for all 14 timing questions, open ones included; false is now only for a question
-    // that already fixes what to check: a clearly worded question is not yet one whose scope is fixed.
-    expect(RESEARCH_MENU_SHAPE).toContain("even when the question is clearly worded; false only when the question " +
-      "already fixes all of that, such as one result of one named study");
-    expect(steeringSentence(DEFAULT_RESEARCH_STEERING)).toContain("shows the menu of next tasks when your choices could " +
-      "steer the research, as they usually can unless the question is precise, and asks again when the plan changes " +
-      "on the way or a later step could take more than about 10 minutes; otherwise the research goes on, saying " +
-      "first how it read the question and how long it may take");
+    expect(RESEARCH_MENU_SHAPE).toContain("steering_could_help, true only to ask one question in their language");
+    expect(RESEARCH_MENU_SHAPE).toContain("Otherwise false; say your reading in the answer");
+    expect(steeringSentence(DEFAULT_RESEARCH_STEERING)).toContain("shows the menu of next tasks and asks when a " +
+      "question needs your answer before research, and asks again when the plan changes on the way or a later " +
+      "step could take more than about 10 minutes; otherwise the research goes on, saying first how it read the " +
+      "question and how long it may take");
   });
 
   it("mentions only doubtful adjustments by default, and all of them when the person chose that", () => {
@@ -973,6 +1007,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     }
     expect(RESEARCH_MENU_SHAPE).not.toContain("person_answered");
     expect(RESEARCH_MENU_SHAPE).not.toContain("steering_choice");
+    expect(RESEARCH_MENU_SHAPE).toContain("Only fields named here or in menu_outline");
     expect(RESEARCH_MENU_SHAPE).toContain("allocation and done come only after the person answers or stops you");
     for (const style of ["guided", "balanced", "autonomous"] as const) {
       expect(framingGuidance({ ...DEFAULT_RESEARCH_STEERING, style }, undefined)).toContain(RESEARCH_MENU_SHAPE);
@@ -1012,7 +1047,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const manage = await connect("/mcp", "auth0|person");
     const studies = [TASKS[0]!, TASKS[1]!];
     const plan = async (overrides: Partial<ResearchMenuInput>) => {
-      const result = await manage({ action: "plan_research", later_inputs: { researchMenu: menu({ tasks: studies,
+      const result = await manage({ action: "plan_research", later_inputs: { researchMenu: menu({ tasks: studies, steering_choice: "Which outcome matters most to you?",
         ...overrides }) } });
       expect(result.isError).not.toBe(true);
       return result;
@@ -1081,13 +1116,13 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN });
     const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
     const same = await manage({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), research_target: `  ${TARGET.toUpperCase()} `, plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", research_target: `  ${TARGET.toUpperCase()} `, plain_answer_receipt: receipt } } });
     expect(same.isError).not.toBe(true);
     expect(same.structuredContent).toMatchObject({ ok: true, researchMenu: { target_matches_plain_answer: true,
       minutes_since_plain_answer: 0, next: "ask", style: "balanced" } });
     // 11 Nov 2026: the ask hands over the message and ends with the rule for the answer, with the menu's own words for
     // the research target; next_step carries the stop for an app that reads only the structured content.
-    expect(text(same)).toContain("Your reply opens with, in the person's language: Before I start, choose how to spend the time; your choice can change what I check. Then at most two sentences on what the first look suggests");
+    expect(text(same)).toContain("Your reply opens with, in the person's language: Before I start, I need one answer from you; the plan below depends on it. Then at most two sentences on what the first look suggests");
     expect(text(same)).toContain(`research_target word for word ${JSON.stringify(TARGET.toUpperCase())}, and`);
     expect((same.structuredContent as { next_step: string }).next_step)
       .toSatisfy((step: string) => step.startsWith(ASK_FIRST));
@@ -1102,7 +1137,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     // The review of 12 Nov 2026: a menu of detail alone asks with nothing recommended; "you decide" ends the research
     // there, in next_step as in the text, since sending the empty recommendation would make the same menu ask again.
     const detailOnly = await manage({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), tasks: [TASKS[2]!], plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", tasks: [{ ...TASKS[2]!, minutes: [12, 12] }], plain_answer_receipt: receipt } } });
     expect(detailOnly.structuredContent).toMatchObject({ researchMenu: { next: "ask", recommended: [] } });
     const detailStep = (detailOnly.structuredContent as { next_step: string }).next_step;
     expect(detailStep).toSatisfy((step: string) => step.startsWith(ASK_FIRST));
@@ -1113,7 +1148,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(text(detailOnly)).toContain("such as \"continue\", no more research: check the answer with " +
       "finalize_research and give it.");
     const emptyAnswer = await manage({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), tasks: [TASKS[2]!], allocation: [], plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", tasks: [{ ...TASKS[2]!, minutes: [12, 12] }], allocation: [], plain_answer_receipt: receipt } } });
     expect(emptyAnswer.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
     await service.setResearchSteering("auth0|person", { style: "autonomous" });
     const autonomous = await manage({ action: "plan_research", later_inputs: { researchMenu: menu() } });
@@ -1121,7 +1156,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       .toMatch(/^Do the recommended tasks now; after about 10 minutes of research/u);
     await service.setResearchSteering("auth0|person", { style: "balanced" });
     const reworded = await manage({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), research_target: "Sodium potassium ratio and blood pressure", plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", research_target: "Sodium potassium ratio and blood pressure", plain_answer_receipt: receipt } } });
     expect(reworded.structuredContent).toMatchObject({ researchMenu: { target_matches_plain_answer: false } });
     expect(text(reworded)).toContain("This research_target is not the one registered with the plain answer");
     // The rule for the answer, its last line, names the registered target and never quotes the reworded one.
@@ -1133,7 +1168,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const other = await connect("/mcp", "auth0|other");
     await service.acceptFreeContributor("auth0|other", agreement);
     const foreign = await other({ action: "plan_research", later_inputs: { researchMenu: {
-      ...menu(), plain_answer_receipt: receipt } } });
+      ...menu(), steering_choice: "Which outcome matters most to you?", plain_answer_receipt: receipt } } });
     expect(foreign.structuredContent).toMatchObject({ ok: true, problems: [expect.stringContaining(
       "is not a current plain-answer receipt of this account")] });
     expect(foreign.structuredContent).not.toHaveProperty("researchMenu.target_matches_plain_answer");
@@ -1146,7 +1181,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       "reply asks for another research style, set it first with action set_research_steering " +
       "(later_inputs.researchSteering with style guided, balanced or autonomous), then call plan_research again."))
       .toBe(true);
-    expect(foreignLines.at(-1)).toBe(`Only once the person has replied "you decide", in a later message, never in this turn: call ` +
+    expect(foreignLines.at(-1)).toBe(`Only once the person has replied and left the allocation to you, in a later message, never in this turn: call ` +
       `manage_research_access with action plan_research and ` +
       "these later_inputs, after replacing <true|false> in person_answered with whether the person has answered this " +
       "menu in a message of their own since it was shown (true once they have, false before); an allocation sent " +
@@ -1170,6 +1205,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
 // is still unreadable is refused with an example built from the call. These fixtures are invented.
 describe("plan_research reads the menu a model guessed, and refuses the rest with an example (12 Nov 2026)", () => {
   const GUESS_TARGET = "Whether a cold-water rinse after a run eases next-day calf soreness";
+  const GUESS_QUESTION = "Is this for soreness you already have, or to prevent it?";
   const GUESS_TASKS = [
     { task: "Search trials of cold-water immersion after running", kind: "study_search", could_change: "conclusion" },
     { task: "Read the largest trial in full", kind: "full_text", could_change: "confidence" },
@@ -1206,7 +1242,7 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
   it("accepts attempts 1, 5, 6, 7, 9 and 11 once read, saying what it ignored or moved", async () => {
     const { service, plan, receipt } = await session();
     // 1, with tasks: camelCase names, and keys that are not part of the menu.
-    const first = await plan({ researchMenu: { researchTarget: GUESS_TARGET, plainAnswerReceipt: receipt,
+    const first = await plan({ researchMenu: { researchTarget: GUESS_TARGET, plainAnswerReceipt: receipt, steering_choice: GUESS_QUESTION,
       focus: "soreness the next day", initial_screening: { searches: 3 },
       tasks: GUESS_TASKS.map(({ could_change, ...task }) => ({ ...task, couldChange: could_change })) } });
     const ignoredFirst = "AskRigor ignored later_inputs.researchMenu.focus, later_inputs.researchMenu.initial_screening, " +
@@ -1215,14 +1251,14 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
     expect(first.content.map(({ text: part }) => part)).toContain(ignoredFirst);
     expect(accepted(first).researchMenu.next).toBe("ask");
     // 5: one number for a task's minutes, and two of the three tasks.
-    const fifth = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt,
+    const fifth = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt, steering_choice: GUESS_QUESTION,
       tasks: GUESS_TASKS.slice(0, 2).map((task) => ({ ...task, minutes: 2 })) } });
     expect(accepted(fifth).researchMenu.tasks.map(({ minutes }) => minutes)).toEqual([[2, 2], [2, 2]]);
     expect(accepted(fifth).problems).toBeUndefined();
     // 6: a null minutes, and the allocation and the person's reply beside the menu. The allocation is read inside the
     // menu. Since 13 Nov 2026 it is the person's answer only with person_answered true, on every account: as the call
     // came it is not used and the menu asks again; with the declaration, beside the menu too, it goes on.
-    const sixthLater = { researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt,
+    const sixthLater = { researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt, steering_choice: GUESS_QUESTION,
       tasks: [{ ...GUESS_TASKS[0], minutes: null }, GUESS_TASKS[1], GUESS_TASKS[2]] },
       allocation: [{ task: 1, minutes: 3 }, { task: 3, minutes: 2 }], user_choice: "you decide" };
     const asItCame = accepted(await plan(sixthLater));
@@ -1240,14 +1276,14 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
       "researchMenu, and ignored later_inputs.user_choice, which is not part of plan_research's menu."]);
     // 7 and 9: a setting beside the menu is ignored, and the account's style is unchanged.
     for (const researchSteering of [{ selection: "you decide" }, {}]) {
-      const beside = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt,
+      const beside = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt, steering_choice: GUESS_QUESTION,
         tasks: GUESS_TASKS }, researchSteering });
       expect(accepted(beside).problems).toEqual(["AskRigor ignored later_inputs.researchSteering, which is not part " +
         "of plan_research's menu."]);
     }
     expect((await service.activeAccount("auth0|person")).steering).toEqual(DEFAULT_RESEARCH_STEERING);
     // 11: user_allocation inside the menu is its allocation, here with the person's answer declared.
-    const eleventh = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt,
+    const eleventh = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt, steering_choice: GUESS_QUESTION,
       tasks: GUESS_TASKS, user_allocation: [{ task: 1, minutes: 3 }], person_answered: true } });
     expect(accepted(eleventh).researchMenu).toMatchObject({ next: "go_on", recommended: [{ task: 1, minutes: 3 }] });
   });
@@ -1280,7 +1316,7 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
         expect(MENU_PLACEHOLDERS.kind).toBe(`<${PLAN_TASK_KINDS.join("|")}>`);
         expect(MENU_PLACEHOLDERS.could_change).toBe("<conclusion|confidence|detail>");
         // Filled in, the example passes as it is.
-        const filled = { researchMenu: { ...example.researchMenu, tasks: example.researchMenu.tasks.map((task, index) =>
+        const filled = { researchMenu: { ...example.researchMenu, steering_choice: GUESS_QUESTION, tasks: example.researchMenu.tasks.map((task, index) =>
           ({ ...task, kind: GUESS_TASKS[index]!.kind, could_change: GUESS_TASKS[index]!.could_change })) } };
         expect(accepted(await plan(filled)).researchMenu.next).toBe("ask");
       }
@@ -1295,16 +1331,16 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
   it("hands over the \"you decide\" call, ready to copy, which goes on once the person's answer is declared",
     async () => {
       const { plan, receipt } = await session();
-      const asked = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt,
+      const asked = await plan({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt, steering_choice: GUESS_QUESTION,
         tasks: GUESS_TASKS } });
       const menuResult = accepted(asked);
       expect(menuResult.researchMenu.next).toBe("ask");
       // 13 Nov 2026: on every account the call carries person_answered's place, right after its allocation.
       const youDecide = menuResult.you_decide_later_inputs!;
-      expect(youDecide).toEqual({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt,
+      expect(youDecide).toEqual({ researchMenu: { research_target: GUESS_TARGET, plain_answer_receipt: receipt, steering_choice: GUESS_QUESTION,
         tasks: GUESS_TASKS, allocation: menuResult.researchMenu.recommended, person_answered: "<true|false>",
         menu_digest: (menuResult.researchMenu as { menu_digest?: string }).menu_digest } });
-      expect(Object.keys(youDecide.researchMenu)).toEqual(["research_target", "plain_answer_receipt", "tasks",
+      expect(Object.keys(youDecide.researchMenu)).toEqual(["research_target", "plain_answer_receipt", "steering_choice", "tasks",
         "allocation", "person_answered", "menu_digest"]);
       expect((youDecide.researchMenu as { menu_digest: string }).menu_digest).toMatch(/^md1~[A-Za-z0-9_-]{22}$/u);
       // Read as plan_research reads it, the call is a menu, whose placeholder left in counts as not given.
@@ -1314,7 +1350,7 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
       expect(lines.at(-2)).toMatch(/^When the person replies: /u);
       expect(lines.at(-2)).toContain("for \"you decide\", or a reply that leaves the choice to you such as " +
         "\"continue\", the call on the next line.");
-      expect(lines.at(-1)).toBe("Only once the person has replied \"you decide\", in a later message, never in this " +
+      expect(lines.at(-1)).toBe("Only once the person has replied and left the allocation to you, in a later message, never in this " +
         "turn: call manage_research_access with action plan_research and these later_inputs, after replacing " +
         "<true|false> in person_answered with whether the person has answered this menu in a message of their own " +
         "since it was shown (true once they have, false before); an allocation sent with false, or without " +
@@ -1323,12 +1359,13 @@ describe("plan_research reads the menu a model guessed, and refuses the rest wit
       expect((asked.structuredContent as { next_step: string }).next_step).toContain("(for \"you decide\", with " +
         "you_decide_later_inputs as later_inputs, after replacing <true|false> in person_answered: true once they " +
         "have answered, false before).");
-      // Sent back as it is, it is the ask again, with the same call handed over; once the person has replied and the
-      // call says so, it goes on with that allocation, and offers no "you decide" call.
+      // Sent back without an answer, it is a later menu: it asks again with the ordinary recommendation.
+      // The original allocation, once declared the person's, still goes on as given.
       const copied = accepted(await plan(youDecide));
       expect(copied.researchMenu).toMatchObject({ next: "ask", allocation_not_used: true,
-        recommended: menuResult.researchMenu.recommended });
-      expect(copied.you_decide_later_inputs).toEqual(youDecide);
+        recommended: [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }] });
+      expect(copied.you_decide_later_inputs).toEqual({ researchMenu: { ...youDecide.researchMenu,
+        allocation: [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }] } });
       const decided = accepted(await plan({ researchMenu: { ...youDecide.researchMenu, person_answered: true } }));
       expect(decided.researchMenu).toMatchObject({ next: "go_on", recommended: menuResult.researchMenu.recommended });
       expect(decided.researchMenu).not.toHaveProperty("allocation_not_used");
@@ -1607,11 +1644,11 @@ describe("a short menu on a dev account names the question it would ask, or none
       `person_answered true too. ${STEERS} If the reply asks about a different thing, register the plain answer again ` +
       "for the new research target first");
     expect(open.some((line) => line.includes(STEERS))).toBe(false);
-    expect(named.map((line) => line.replace(` ${STEERS}`, "")).filter((line) => line !== reply(named)))
+    expect(named.map((line) => line.replace(` ${STEERS}`, "").replace("their answer is needed before research, as it is here", "their choices could steer the research, as they could here")).filter((line) => line !== reply(named)))
       .toEqual(open.filter((line) => line !== reply(open)));
     expect(named).toHaveLength(open.length);
     // The reason given is the AI's own judgment, as with true.
-    expect(named.join("\n")).toContain("their choices could steer the research, as they could here. Ask now, " +
+    expect(named.join("\n")).toContain("their answer is needed before research, as it is here. Ask now, " +
       "before any of these tasks");
     // Guided research asks for its own reason and puts a named question all the same; with the word none it puts none,
     // and no general sentence either. Tasks past the 10 minutes no longer ask on a balanced first menu (owner answer
@@ -1683,14 +1720,8 @@ describe("a short menu on a dev account names the question it would ask, or none
     }
     // The test the refusal gives: name the question first; none only when the question fixes what to look up; and
     // tasks that are all needed are not by themselves a reason for none (the round-4 finding).
-    expect(STEERING_CHOICE).toBe("the one question you would ask this person before researching, because their " +
-      "answer could change what the research checks, such as which reading of the question they mean, what is to " +
-      "be compared with what, their own situation or what they have tried, the form, dose or route, or the outcome " +
-      "that matters most to them. Try to name that question first, as one sentence in their language: if you can " +
-      "name one, AskRigor asks the person first. Write none only when you can name no such question, because the " +
-      "question itself fixes exactly what to look up, as with one result of one named study. That every task on " +
-      "the menu is needed to answer is not by itself a reason for none: the person may mean a different reading or " +
-      "comparison than the one you picked (HRP StructuredUserSteeringAndApproval)");
+    // W75 C pins the whole new rule and the other live entry points below.
+    expect(STEERING_CHOICE).toContain("Otherwise write none");
   });
 
   async function session(subject: string, dev: boolean, surface: "/mcp" | "/mcp/claude" = "/mcp") {
@@ -1760,7 +1791,7 @@ describe("a short menu on a dev account names the question it would ask, or none
       const asked = open.structuredContent as Planned;
       expect(asked).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_could_help: true,
         steering_choice: QUESTION, recommended: OWN } });
-      expect(text(open)).toContain("their choices could steer the research, as they could here. Ask now, before any " +
+      expect(text(open)).toContain("their answer is needed before research, as it is here. Ask now, before any " +
         "of these tasks");
       expect(text(open)).toContain("saying it is not yet checked; then the question you named for them, in their " +
         `language: ${JSON.stringify(QUESTION)}; then this menu, numbered as here`);
@@ -1846,60 +1877,65 @@ describe("a short menu on a dev account names the question it would ask, or none
       steering_could_help: false, steering_choice: PLACEHOLDER });
   });
 
-  it("plans every other account's menus as before when they give no steering_choice, and reads one they give",
+  it("W75 C: teaches the narrow question test at every live entry, without the old default", () => {
+    const expected = "one question in their language, only for a fact only they can give that a decision about one " +
+      "person or thing depends on, unless the safe answer is the same for every likely value; or when their words " +
+      "can mean different things (not sides, uses, forms, doses or routes of one thing), searches did not settle " +
+      "which, none is clearly likeliest, and one answer cannot serve them. Otherwise write none; say the reading " +
+      "taken in the answer and give any other reading or situation carrying a serious risk a task of its own that " +
+      "could change the conclusion. Tailoring, time or needing every task alone is not a reason to ask";
+    expect(STEERING_CHOICE).toBe(expected);
+    expect(Buffer.byteLength(STEERING_CHOICE, "utf8")).toBeLessThanOrEqual(790);
+    expect(Buffer.byteLength(researchMenuSchema.shape.steering_could_help.description!, "utf8")).toBeLessThanOrEqual(505);
+    const entries = [STEERING_CHOICE, RESEARCH_MENU_SHAPE,
+      researchMenuSchema.shape.steering_choice.description!, researchMenuSchema.shape.steering_could_help.description!];
+    for (const words of entries) {
+      expect(words).toContain("a fact only they can give");
+      expect(words).toContain("a task of its own that could change the conclusion");
+      expect(words.indexOf("searches did not settle which")).toBeLessThan(words.indexOf("none is clearly likeliest"));
+      expect(words).not.toContain("StructuredUserSteeringAndApproval");
+    }
+    for (const words of [...entries, researchSteeringInputSchema.shape.style.description!,
+      menuPreferenceLine("balanced"), planResearchText(planResearch(short(), DEFAULT_RESEARCH_STEERING), new Set())]) {
+      expect(words).not.toMatch(/as (?:they|it) usually can|Left out, it counts as true|Try to name that question first|fixes exactly what to look up/u);
+    }
+  });
+
+  it("W75 A: asks the AI, not the person, for a missing decisive judgment on every account", async () => {
+    const person = await session("auth0|person", false);
+    for (const given of [{}, { steering_could_help: true }, { steering_choice: PLACEHOLDER }]) {
+      const result = await person.plan(short(given));
+      expect(result.isError, JSON.stringify(given)).toBe(true);
+      const refused = result.structuredContent as Refused;
+      expect(refused).toMatchObject({ ok: false, error: { code: "invalid_request" }, problems: [LEFT_OUT] });
+      expect(refused).not.toHaveProperty("researchMenu");
+      expect(refused).not.toHaveProperty("next_step");
+      for (const message of [text(result), refused.error.message]) {
+        expect(message).toContain("later_inputs.researchMenu.steering_choice");
+        expect(message).toContain("one question or the word none");
+        expect(message).not.toContain("true or false, does not replace it");
+      }
+      const corrected = refused.corrected_later_inputs.researchMenu;
+      expect(corrected).toEqual({ research_target: PRECISE_TARGET, ...given,
+        steering_choice: PLACEHOLDER, tasks: PRECISE_TASKS });
+      const none = await person.plan({ ...corrected, steering_choice: "none" });
+      expect(none.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+      const question = await person.plan({ ...corrected, steering_choice: QUESTION });
+      expect(question.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_choice: QUESTION } });
+    }
+    const legacy = await person.plan(short({ steering_could_help: false }));
+    expect(legacy.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+  });
+
+  it("keeps legacy false outside dev accounts and reads an explicit steering_choice on every account",
     async () => {
       const person = await session("auth0|person", false);
-      // Neither field: left out still counts as yes (owner answer 284), and nothing is handed back.
-      const asked = await person.plan(short());
-      expect(asked.isError).not.toBe(true);
-      expect(asked.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
-      expect(asked.structuredContent).not.toHaveProperty("corrected_later_inputs");
-      expect(asked.structuredContent).not.toHaveProperty("researchMenu.steering_could_help");
-      expect(asked.structuredContent).not.toHaveProperty("researchMenu.steering_choice");
-      // The lines pinned before 13 Nov 2026, byte for byte: the stop, the reply with its general sentence, the menu,
-      // the recommendation and the question. Only the two lines after them, on the person's answer, changed that
-      // day, for every account (below).
-      const lines = asked.content[0]!.text.split("\n");
-      expect(lines.slice(0, -2)).toEqual([
-        PEOPLE_TASK_MISSING,
-        // AskRigor#467 (15 Nov 2026): before the ask, what to do when the person already said to go ahead.
-        GO_AHEAD_BEFORE_ASK,
-        "This person's research style asks first when their choices could steer the research, as they usually can " +
-          "(steering_could_help was left out). Ask now, before any of these tasks: your whole reply from here on this turn is the " +
-          "message below, in the person's language, after the urgent action if the question is urgent; then end your " +
-          "turn. Make no research call and don't call finalize_research for this reply: it is a question, not an " +
-          "answer (HRP StructuredUserSteeringAndApproval: when approval is required, begin no substantive source " +
-          "collection in the same response).",
-        "Your reply opens with, in the person's language: Before I start, choose how to spend the time; your choice can change what I check. Then at most two sentences on what the first look suggests, saying it is not yet checked, and one on " +
-          "what their choices could change, such as their own situation, the form or dose they use, or the outcome " +
-          "that matters most to them; then this menu, numbered as here, saying for each task whether it means a " +
-          "quick look, reading in full or a method audit (the times are rough planning estimates):",
-        "1. Read the trial's adverse-event table in full: could change the conclusion; about 1 to 3 min.",
-        "2. Audit how the trial recorded adverse events: could change how sure the answer is; about 2 to 4 min.",
-        "Recommended: 1. 2 min, 2. 3 min, about 3 to 7 min in all; then about 4 to 10 min to check and write the " +
-          "answer.",
-        "How should I spend the time? Reply with task numbers and minutes, such as \"1. 5 min, 2. 4 min\", in your " +
-          "own words, or \"you decide\".",
-        menuPreferenceLine("balanced"),
-      ]);
-      expect(lines.at(-2)).toMatch(/^When the person replies: /u);
-      expect(lines.at(-1)).toMatch(/^Only once the person has replied "you decide", in a later message/u);
-      const { researchMenu: { menu_digest: digest }, you_decide_later_inputs: handedOver } =
-        asked.structuredContent as Planned;
-      expect(asked.content[0]!.text).toBe(planResearchText(
-        planResearch(short(), DEFAULT_RESEARCH_STEERING, undefined, { digest, changed: false }), new Set(), false,
-        PRECISE_TARGET, youDecideLaterInputsSchema.parse(handedOver)));
-      // The yes or no alone is planned there as before: false goes on, in the words pinned before.
       const precise = await person.plan(short({ steering_could_help: false }));
       expect(precise.isError).not.toBe(true);
       expect(precise.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on",
         steering_could_help: false, recommended: OWN }, next_step: expect.stringContaining(GO_ON_STEP) });
       expect(text(precise)).toContain("Go on now: do these tasks in this order, each within its minutes, showing " +
         "the menu as what you are doing; then check the answer with finalize_research and give it in this turn.");
-      const open = await person.plan(short({ steering_could_help: true }));
-      expect(open.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask",
-        steering_could_help: true } });
-      expect(text(open)).toContain("and one on what their choices could change");
       // A steering_choice an account gives is read the same way on every account: none goes on, and a named question
       // asks and goes to the person.
       const none = await person.plan(short({ steering_choice: "none" }));
@@ -1910,10 +1946,6 @@ describe("a short menu on a dev account names the question it would ask, or none
         steering_could_help: true, steering_choice: QUESTION } });
       expect(text(named)).toContain(`then the question you named for them, in their language: ${
         JSON.stringify(QUESTION)}; then this menu`);
-      // The placeholder left in is not given: planned as before, with neither.
-      const unfilled = await person.plan(short({ steering_choice: PLACEHOLDER }));
-      expect(unfilled.isError).not.toBe(true);
-      expect(unfilled.content[0]!.text).toBe(asked.content[0]!.text);
     });
 });
 
@@ -1942,7 +1974,8 @@ describe("an allocation needs the person's answer declared, on every account (ro
   const open = (overrides: Partial<ResearchMenuInput> = {}): ResearchMenuInput =>
     ({ research_target: OPEN_TARGET, steering_could_help: true, tasks: OPEN_TASKS, ...overrides });
   // AskRigor's own recommendation for this menu, and an allocation that differs from it in tasks and minutes.
-  const OWN = [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }];
+  const OWN = [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }, { task: 3, minutes: 1 }];
+  const LATER_OWN = [{ task: 1, minutes: 2 }, { task: 2, minutes: 2 }];
   const THEIRS = [{ task: 1, minutes: 1.5 }, { task: 3, minutes: 4 }];
   const planned = (plan: ResearchMenuInput, steering: ResearchSteering = DEFAULT_RESEARCH_STEERING,
     changed?: { digest: string; changed: boolean }) => planResearch(plan, steering, undefined, changed);
@@ -1966,7 +1999,7 @@ describe("an allocation needs the person's answer declared, on every account (ro
     "(later_inputs.researchSteering with style guided, balanced or autonomous), then call plan_research again.";
   const DECLARED = ", with person_answered true in researchMenu too (send it only once they have answered this " +
     "menu in a message of their own; an allocation without it is not used)";
-  const ONLY_ONCE = "Only once the person has replied \"you decide\", in a later message, never in this turn: call " +
+  const ONLY_ONCE = "Only once the person has replied and left the allocation to you, in a later message, never in this turn: call " +
     "manage_research_access with action plan_research and ";
   const REPLACING = "these later_inputs, after replacing <true|false> in person_answered with whether the person " +
     "has answered this menu in a message of their own since it was shown (true once they have, false before); an " +
@@ -2005,14 +2038,14 @@ describe("an allocation needs the person's answer declared, on every account (ro
 
   it("uses an allocation only with person_answered true, and plans as if none had come without it", () => {
     expect(planResearch(open(), DEFAULT_RESEARCH_STEERING)).toMatchObject({ next: "ask", recommended: OWN,
-      recommended_minutes: [2, 6] });
+      recommended_minutes: [2, 8] });
     expect(PERSON_ANSWER_DECLARED).toBe("an allocation is the person's answer only with person_answered true");
     // Sent without the declaration, or with false: not used. The recommendation is AskRigor's own, the menu asks,
     // and the stop comes before anything else in the text and in next_step, with the ask after it.
     for (const overrides of [{ allocation: THEIRS }, { allocation: THEIRS, person_answered: false }]) {
       const result = planned(open(overrides));
       expect(result, JSON.stringify(overrides)).toMatchObject({ next: "ask", allocation_not_used: true,
-        recommended: OWN, recommended_minutes: [2, 6] });
+        recommended: LATER_OWN, recommended_minutes: [2, 6] });
       expect(allocationNotUsedStop(result)).toBe(STOP);
       const words = planResearchText(result, new Set(), true, OPEN_TARGET,
         youDecideLaterInputs(open(overrides), result)).split("\n");
@@ -2084,7 +2117,7 @@ describe("an allocation needs the person's answer declared, on every account (ro
         `${GO_ON_STEP} ${READING_FIRST}`],
     ] as const) {
       const result = planned(plan, steering);
-      expect(result).toMatchObject({ next: "go_on", allocation_not_used: true, recommended: OWN,
+      expect(result).toMatchObject({ next: "go_on", allocation_not_used: true, recommended: LATER_OWN,
         recommended_minutes: [2, 6] });
       expect(allocationNotUsedStop(result)).toBe(OWN_TASKS);
       const words = planResearchText(result, new Set(), true, OPEN_TARGET).split("\n");
@@ -2178,8 +2211,8 @@ describe("an allocation needs the person's answer declared, on every account (ro
     for (const gone of AS_THEY_ARE) expect(lines.join("\n") + planNextStep(result)).not.toContain(gone);
     // An ask with nothing recommended, or for a research target that is not the registered one, hands over no call:
     // its rule and next_step still say the person's allocation goes with the declaration.
-    const detail = planned(open({ tasks: [OPEN_TASKS[2]!] }));
-    expect(youDecideLaterInputs(open({ tasks: [OPEN_TASKS[2]!] }), detail)).toBeUndefined();
+    const detail = planned(open({ tasks: [{ ...OPEN_TASKS[2]!, minutes: [12, 12] }] }));
+    expect(youDecideLaterInputs(open({ tasks: [{ ...OPEN_TASKS[2]!, minutes: [12, 12] }] }), detail)).toBeUndefined();
     expect(planResearchText(detail, new Set(), false, OPEN_TARGET).split("\n").at(-1)).toContain(
       `as a list of {task, minutes}${DECLARED}; for "you decide", or a reply that leaves the choice to you such as ` +
       "\"continue\", no more research: check the answer with finalize_research and give it.");
@@ -2215,16 +2248,81 @@ describe("an allocation needs the person's answer declared, on every account (ro
     you_decide_later_inputs?: { researchMenu: Record<string, unknown> } };
   type Refused = { ok: boolean; error: { code: string }; problems: string[];
     corrected_later_inputs: { researchMenu: Record<string, unknown> } };
-  // Every account gets the same stop, the same words and the same placeholder. A dev account's short menu names its
-  // question, which the ask then puts to the person; any other account's may give the yes or no, as before.
+  // Every account gets the same stop, the same words and the same placeholder; both name the question when it matters.
   const ACCOUNTS = [
-    ["auth0|person", false, { steering_could_help: true }, { steering_could_help: false }, STEP_DECLARED],
+    ["auth0|person", false, { steering_choice: QUESTION }, { steering_could_help: false }, STEP_NAMED],
     ["auth0|dev", true, { steering_choice: QUESTION }, { steering_choice: "none" }, STEP_NAMED],
   ] as const;
 
   // Greptile's review of this change (13 Nov 2026, P2): a reply that answers the named question and gives no
   // allocation ("the difference", to "do you mean either medicine or the difference?") had no way forward. The rule
   // forbids an allocation the person did not give, and the declaration alone is no answer to the menu.
+  it("W75 E: the server cannot tell that a personal dose question needed a clarification", async () => {
+    const { plan } = await session("auth0|person", false);
+    const result = await plan({ research_target: "Is my dose too high?", steering_choice: "none", tasks: [
+      { task: "Check the dose guidance and its safety limits", kind: "full_text", could_change: "conclusion" },
+    ] });
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on", say_reading_first: true } });
+    expect((result.structuredContent as Planned).next_step).toContain(READING_FIRST);
+    expect(text(result)).toContain(READING_FIRST);
+    expect(result.structuredContent).not.toHaveProperty("researchMenu.steering_choice");
+    expect(result.structuredContent).not.toHaveProperty("you_decide_later_inputs");
+  });
+
+  it.each([false, true])("W75 E: a declared named answer with no allocation returns to the AI, dev=%s", async (dev) => {
+    const { plan, receipt } = await session(dev ? "auth0|dev" : "auth0|person", dev);
+    const question = "Est-ce pour un mal de gorge actuel ou pour le prévenir ?";
+    const menu = { research_target: OPEN_TARGET, plain_answer_receipt: receipt, steering_choice: question,
+      tasks: OPEN_TASKS };
+    const first = await plan(menu);
+    const asked = first.structuredContent as Planned;
+    expect(asked.researchMenu).toMatchObject({ next: "ask", steering_choice: question });
+    // Same signed task menu and named question, but the AI declared the person's answer without supplying its allocation.
+    const replied = { ...menu, menu_digest: asked.researchMenu.menu_digest, person_answered: true,
+      person_reason: "Pour le mal de gorge que j'ai maintenant." };
+    const second = await plan(replied);
+    expect(second.isError).toBe(true);
+    const correction = second.structuredContent as Refused;
+    expect(correction).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    expect(correction).not.toHaveProperty("researchMenu");
+    expect(correction).not.toHaveProperty("next_step");
+    for (const words of [text(second), correction.error.message]) {
+      expect(words).toContain("Do not ask the named question again");
+      expect(words).toContain("later_inputs.researchMenu.allocation");
+    }
+    expect(correction.corrected_later_inputs.researchMenu).toMatchObject({ ...replied, allocation: OWN });
+    const third = await plan(correction.corrected_later_inputs.researchMenu);
+    expect(third.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on", recommended: OWN } });
+    expect(third.structuredContent).not.toHaveProperty("researchMenu.steering_choice");
+    expect(third.structuredContent).not.toHaveProperty("you_decide_later_inputs");
+    expect(text(third)).not.toContain(question);
+    // With no declaration of the person's answer, the server cannot know a reply exists.
+    const unanswered = await plan({ ...replied, person_answered: false });
+    expect(unanswered.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_choice: question } });
+    const empty = await plan({ ...replied, allocation: [] });
+    expect(empty.isError).toBe(true);
+    const unverified = await plan({ ...replied, menu_digest: undefined });
+    expect(unverified.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
+    const changed = await plan({ ...replied, tasks: [{ ...OPEN_TASKS[0]!, task: "Read a different trial in full", kind: "full_text" },
+      ...OPEN_TASKS.slice(1)] });
+    expect(changed.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask", menu_changed: true } });
+  });
+
+  it("W75 E: an answered question with no recommended work is not asked again", async () => {
+    const { plan, receipt } = await session("auth0|person", false);
+    const menu = { research_target: OPEN_TARGET, plain_answer_receipt: receipt, steering_choice: QUESTION,
+      tasks: [{ ...OPEN_TASKS[2]!, minutes: [12, 12] }] };
+    const first = await plan(menu);
+    const asked = first.structuredContent as Planned;
+    expect(asked.researchMenu).toMatchObject({ next: "ask", recommended: [] });
+    const answered = await plan({ ...menu, person_answered: true, menu_digest: asked.researchMenu.menu_digest });
+    expect(answered.isError).toBe(true);
+    expect(answered.structuredContent).not.toHaveProperty("researchMenu");
+    expect(text(answered)).toContain("Do not ask the named question again");
+    expect(text(answered)).toContain("do no more research: check the answer with finalize_research");
+  });
+
   it("takes a reply that only answers the named question as leaving the allocation to the AI", async () => {
     const { plan, receipt } = await session("auth0|dev", true);
     const menu = { research_target: OPEN_TARGET, plain_answer_receipt: receipt, steering_choice: QUESTION,
@@ -2239,11 +2337,13 @@ describe("an allocation needs the person's answer declared, on every account (ro
     expect(asked.next_step).toContain(` ${NAMED_ANSWER_STEERS} ${STYLE_REPLY}`);
     expect(first.content[0]!.text.split("\n").at(-2)).toContain(`the call on the next line. ${NAMED_ANSWER_STEERS} ` +
       "If the reply asks about a different thing, ");
-    // Why they are needed: the declaration with no allocation is no answer to the menu, so the same menu asks
-    // again, with the same question.
-    const alone = (await plan({ ...menu, person_answered: true, menu_digest: asked.researchMenu.menu_digest }))
-      .structuredContent as Planned;
-    expect(alone).toMatchObject({ ok: true, researchMenu: { next: "ask", steering_choice: QUESTION } });
+    // A declaration without its allocation remains insufficient, but W75 sends a correction to the AI
+    // rather than asking the person the named question again.
+    const alone = await plan({ ...menu, person_answered: true, menu_digest: asked.researchMenu.menu_digest });
+    expect(alone.isError).toBe(true);
+    const refused = alone.structuredContent as Refused;
+    expect(refused.corrected_later_inputs.researchMenu).toMatchObject({ person_answered: true, allocation: OWN });
+    expect(refused).not.toHaveProperty("researchMenu");
     // The way forward they name: the handed-over call, declared the person's, goes on at the first call.
     const went = (await plan({ ...asked.you_decide_later_inputs!.researchMenu, person_answered: true }))
       .structuredContent as Planned;
@@ -2254,7 +2354,7 @@ describe("an allocation needs the person's answer declared, on every account (ro
     // A menu that named no question says nothing of it.
     const { plan: other, receipt: otherReceipt } = await session("auth0|person", false);
     const open = await other({ research_target: OPEN_TARGET, plain_answer_receipt: otherReceipt,
-      steering_could_help: true, tasks: OPEN_TASKS });
+      steering_could_help: false, tasks: OPEN_TASKS });
     expect(text(open) + JSON.stringify(open.structuredContent)).not.toContain("the question you named");
   });
 
@@ -2275,10 +2375,9 @@ describe("an allocation needs the person's answer declared, on every account (ro
         expect(youDecide, subject).toEqual({ researchMenu: { ...menu, allocation: OWN,
           person_answered: "<true|false>", menu_digest: asked.researchMenu.menu_digest } });
         const lines = first.content[0]!.text.split("\n");
-        // A menu that named a question (the dev account's) also says what the person's answer to it does.
-        expect(lines.at(-2), subject).toBe(RULE_HEAD + DECLARED + (dev
-          ? RULE_TAIL.replace("on the next line. If the reply", `on the next line. ${NAMED_ANSWER_STEERS} If the reply`)
-          : RULE_TAIL));
+        // Both accounts named a question, so both say what the person's answer to it does.
+        expect(lines.at(-2), subject).toBe(RULE_HEAD + DECLARED +
+          RULE_TAIL.replace("on the next line. If the reply", `on the next line. ${NAMED_ANSWER_STEERS} If the reply`));
         expect(lines.at(-1), subject).toBe(ONLY_ONCE + REPLACING + INSIDE + JSON.stringify(youDecide));
         expect(asked.next_step, subject).toContain(step);
         for (const gone of AS_THEY_ARE) expect(text(first) + JSON.stringify(asked), subject).not.toContain(gone);
@@ -2298,17 +2397,18 @@ describe("an allocation needs the person's answer declared, on every account (ro
           expect(again.isError, `${subject} ${name}`).not.toBe(true);
           const structured = again.structuredContent as Planned;
           expect(structured, `${subject} ${name}`).toMatchObject({ ok: true, researchMenu: { next: "ask",
-            allocation_not_used: true, recommended: OWN }, problems: [NOT_USED_PROBLEM] });
+            allocation_not_used: true, recommended: LATER_OWN }, problems: [NOT_USED_PROBLEM] });
           expect(structured, name).not.toHaveProperty("error");
           expect(structured, name).not.toHaveProperty("corrected_later_inputs");
           const said = again.content[0]!.text.split("\n");
           expect(said[0], `${subject} ${name}`).toBe(STOP);
           expect(said, name).not.toContain(GO_AHEAD_BEFORE_ASK);
-          expect(said[1], name).toMatch(new RegExp("^This person's research style asks first when their choices " +
-            "could steer the research, as they could here\\. Ask now, before any of these tasks:", "u"));
-          expect(said.at(-1), name).toBe(ONLY_ONCE + REPLACING + INSIDE + JSON.stringify(youDecide));
+          expect(said[1], name).toMatch(new RegExp("^This person's research style asks first when their answer is needed " +
+            "before research, as it is here\\. Ask now, before any of these tasks:", "u"));
+          const laterYouDecide = { researchMenu: { ...youDecide.researchMenu, allocation: LATER_OWN } };
+          expect(said.at(-1), name).toBe(ONLY_ONCE + REPLACING + INSIDE + JSON.stringify(laterYouDecide));
           expect(structured.next_step, `${subject} ${name}`).toContain(`${STOP} ${step.replace(ASK_NOW, ASK_PLAIN)}`);
-          expect(structured.you_decide_later_inputs, name).toEqual(youDecide);
+          expect(structured.you_decide_later_inputs, name).toEqual(laterYouDecide);
         }
         // A problem of the call's own comes after the stop, and before the ask.
         const past = await plan({ ...without, allocation: [{ task: 9, minutes: 3 }, { task: 1, minutes: 5 }] });
@@ -2368,7 +2468,7 @@ describe("an allocation needs the person's answer declared, on every account (ro
         [unasked, AUTONOMOUS_STEP]] as const) {
         expect(result.isError, subject).not.toBe(true);
         expect(result.structuredContent, subject).toMatchObject({ ok: true, researchMenu: { next: "go_on",
-          allocation_not_used: true, recommended: OWN }, problems: [NOT_USED_PROBLEM],
+          allocation_not_used: true, recommended: LATER_OWN }, problems: [NOT_USED_PROBLEM],
           next_step: expect.stringContaining(`${OWN_TASKS} `) });
         expect(result.structuredContent).not.toHaveProperty("you_decide_later_inputs");
         const said = result.content[0]!.text.split("\n");
@@ -2409,12 +2509,12 @@ describe("an allocation needs the person's answer declared, on every account (ro
       // first, and the word none goes on with AskRigor's own tasks.
       const steerable = await plan({ ...unjudged, steering_choice: QUESTION, allocation: THEIRS });
       expect(steerable.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask",
-        allocation_not_used: true, recommended: OWN, steering_choice: QUESTION } });
+        allocation_not_used: true, recommended: LATER_OWN, steering_choice: QUESTION } });
       expect(steerable.content[0]!.text.split("\n")[0]).toBe(STOP);
       expect((steerable.structuredContent as Planned).next_step).toContain(`${STOP} ${STEP_NAMED.replace(ASK_NOW, ASK_PLAIN)}`);
       const precise = await plan({ ...unjudged, steering_choice: "none", allocation: THEIRS });
       expect(precise.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on",
-        allocation_not_used: true, recommended: OWN } });
+        allocation_not_used: true, recommended: LATER_OWN } });
       expect(precise.content[0]!.text.split("\n")[0]).toBe(OWN_TASKS);
       // Declared the person's, the allocation is their answer, which needs no question.
       const answered = await plan({ ...unjudged, allocation: THEIRS, person_answered: true });
@@ -2429,7 +2529,8 @@ describe("an allocation needs the person's answer declared, on every account (ro
       expect(long.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask",
         allocation_not_used: true, recommended: [{ task: 1, minutes: 11 }] }, problems: [NOT_USED_PROBLEM] });
       expect(long.content[0]!.text.split("\n")[0]).toBe(STOP);
-      expect(text(long)).toContain("as they usually can (steering_could_help was left out)");
+      expect(text(long)).toContain("the recommended tasks could take more than about 10 minutes, as these could");
+      expect(text(long)).not.toContain("steering_could_help was left out");
     });
 
   it("gives a dev account and any other the same result for the same menu", async () => {
@@ -2644,8 +2745,7 @@ describe("a dev account's refused menu marks the question's place, and an answer
           .toBe(true);
       }
     }
-    expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true when a choice the person " +
-      "could make");
+    expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true only to ask one question");
     expect(RESEARCH_MENU_SHAPE).not.toContain("steering_choice");
   });
 
@@ -2653,10 +2753,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
     // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
     expect(createHash("sha256").update(RESEARCH_MENU_SHAPE, "utf8").digest("hex"))
-      .toBe("fd74b3e534d04b86481bf2b92be18ec896f67e922498f871bf3b067e7b731053");
+      .toBe("9ec189480fb2b6e4e87f0586f8d60e426682b7c491aa15b0e2f78bfc62d93872");
   });
 
-  it("gives a dev account register_plain_answer's words as every account gets them, on both surfaces", async () => {
+  it("gives both account kinds the same first-menu guidance except the ordinary outline's question field, on both surfaces", async () => {
     for (const [subject, dev, surface] of [["auth0|person", false, "/mcp"], ["auth0|dev", true, "/mcp"],
       ["auth0|dev-claude", true, "/mcp/claude"], ["auth0|person-claude", false, "/mcp/claude"]] as const) {
       const { manage } = await session(subject, dev, surface);
@@ -2668,10 +2768,11 @@ describe("a dev account's refused menu marks the question's place, and an answer
           .toBe(true);
         expect(registered.structuredContent, subject).toMatchObject({
           next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing)} Fill in menu_outline for your plan_research call.` });
-        // No account is asked for the question before its first menu (owner answer 298b).
-        expect(text(registered), subject).not.toContain("steering_choice");
+        // Owner answer 298b still holds for dev accounts. W75 review: the ordinary outline alone names the
+        // question's field if the AI judges true, without asking for a question before the menu itself.
+        expect(text(registered).match(/steering_choice/gu) ?? [], subject).toHaveLength(dev ? 0 : 1);
         expect(text(registered), subject).not.toContain(STEERING_CHOICE);
-        expect(JSON.stringify(registered.structuredContent), subject).not.toContain("steering_choice");
+        expect(JSON.stringify(registered.structuredContent).match(/steering_choice/gu) ?? [], subject).toHaveLength(dev ? 0 : 1);
         expect(text(registered).includes("steering_could_help"), subject).toBe(true);
       }
     }
@@ -2871,10 +2972,10 @@ describe("the light lane and the step aside of AskRigor's own plan (owner answer
     const detail = planResearch(light({ tasks: [{ ...READ, could_change: "detail" }] }), DEFAULT_RESEARCH_STEERING);
     expect(detail).toMatchObject({ next: "go_on", lane: "light", recommended: [{ task: 1, minutes: 2 }] });
     expect(planResearchText(detail, new Set(), false, LOOKUP_TARGET)).not.toContain("Nothing more is recommended");
-    // The same task on a menu that is not light is still left out of the recommendation.
+    // The same short detail also fits in a non-light menu under W75.
     const research = planResearch(light({ lane: undefined, tasks: [{ ...READ, could_change: "detail" }] }),
       DEFAULT_RESEARCH_STEERING);
-    expect(research.recommended).toEqual([]);
+    expect(research.recommended).toEqual([{ task: 1, minutes: 2 }]);
   });
 
   it("holds a light menu with another research target back as any menu, with the warning and no go-ahead", () => {
@@ -3298,9 +3399,9 @@ describe("learn mode's words and record (owner answer 303a)", () => {
 
   it("records a menu only from a call that carries the person's answer, and tells \"you decide\" by the recommendation",
     () => {
-      // menu(): AskRigor recommends 1 (2 min), 2 (3 min) and 4 (2 min); 3 adds detail only.
+      // menu(): the first pass plus detail 3, which fits within the allowance.
       expect(planResearch(menu(), DEFAULT_RESEARCH_STEERING).recommended)
-        .toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 4, minutes: 2 }]);
+        .toEqual([{ task: 1, minutes: 2 }, { task: 2, minutes: 3 }, { task: 3, minutes: 2 }, { task: 4, minutes: 2 }]);
       expect(menuChoiceOf(menu(), DEFAULT_RESEARCH_STEERING, null)).toBeUndefined();
       // An allocation without person_answered true, or one naming no open task, is not an answer.
       for (const unanswered of [{ allocation: [{ task: 1, minutes: 2 }] },
@@ -3316,7 +3417,7 @@ describe("learn mode's words and record (owner answer 303a)", () => {
         reason: null, tasks: [
           { kind: "full_text", could_change: "conclusion", recommended: true, minutes: 2 },
           { kind: "study_search", could_change: "confidence", recommended: true, minutes: 3 },
-          { kind: "forum_thread", could_change: "detail", recommended: false, minutes: 0 },
+          { kind: "forum_thread", could_change: "detail", recommended: true, minutes: 2 },
           { kind: "study_search", could_change: "confidence", recommended: true, minutes: 2 },
         ] });
       expect(menuChoiceOf(menu({ allocation: [...youDecide.allocation!].reverse(), person_answered: true }),
@@ -3556,20 +3657,20 @@ describe("the person's go-ahead before the menu (AskRigor#467)", () => {
     const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN });
     const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
     const first = await manage({ action: "plan_research", later_inputs: { researchMenu: { ...menu(),
-      plain_answer_receipt: receipt } } });
+      steering_choice: "Which outcome matters most to you?", plain_answer_receipt: receipt } } });
     const asked = first.structuredContent as { researchMenu: { next: string; menu_digest: string }; next_step: string };
     expect(asked.researchMenu.next).toBe("ask");
     expect(asked.next_step.startsWith(`${GO_AHEAD_BEFORE_ASK}`)).toBe(true);
     const again = await manage({ action: "plan_research", later_inputs: { researchMenu: { ...menu(),
-      plain_answer_receipt: receipt, menu_digest: asked.researchMenu.menu_digest, person_go_ahead: "all",
+      steering_choice: "Which outcome matters most to you?", plain_answer_receipt: receipt, menu_digest: asked.researchMenu.menu_digest, person_go_ahead: "all",
       person_reason: WORDS } } });
     expect(again.isError).not.toBe(true);
     expect(again.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on", went_ahead: "all" } });
     expect(again.structuredContent).not.toHaveProperty("problems");
-    expect((again.structuredContent as { next_step: string }).next_step).toContain("As you asked, I started without waiting.");
+    expect((again.structuredContent as { next_step: string }).next_step).toContain(ASSUMED_ANSWER_FIRST);
     // Without the words: not used, said as a problem, and the menu asks again.
     const bare = await manage({ action: "plan_research", later_inputs: { researchMenu: { ...menu(),
-      plain_answer_receipt: receipt, menu_digest: asked.researchMenu.menu_digest, person_go_ahead: "all" } } });
+      steering_choice: "Which outcome matters most to you?", plain_answer_receipt: receipt, menu_digest: asked.researchMenu.menu_digest, person_go_ahead: "all" } } });
     expect(bare.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" },
       problems: ["later_inputs.researchMenu.person_go_ahead: not used; it goes with the person's own words that told " +
         "you to go ahead, word for word, in person_reason, which the call did not give."] });
@@ -3823,7 +3924,7 @@ describe("the shown plan and a person's steer (22 Nov 2026)", () => {
       expect(words).toContain(READING_FIRST);
       expect(words.split(READING_FIRST)).toHaveLength(2);
       expect(words).toContain("the recommended tasks, numbered, each with its rough minutes");
-      expect(words).toContain("then the total with the check and the answer: about 7 to 21 min.");
+      expect(words).toContain("then the total with the check and the answer: about 8 to 24 min.");
       expect(words).toContain(style === "autonomous" ? "You chose research that doesn't stop to ask." :
         "I didn't wait for your answer before starting.");
       expect(words).toContain("To change the plan, tell me what to change (stop me first if I'm still working).");

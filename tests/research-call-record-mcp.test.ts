@@ -289,9 +289,9 @@ describe("list_calls", () => {
       could_change });
     // The handler takes the later shape as the connector's later-inputs step leaves it, merged in.
     const asked = await handler({ action: "plan_research", researchMenu: {
-      research_target: "Synthetic target", tasks: [task("conclusion")] } }, signedIn);
+      research_target: "Synthetic target", steering_choice: "Which outcome matters to you?", tasks: [task("conclusion")] } }, signedIn);
     const goneOn = await handler({ action: "plan_research", researchMenu: {
-      research_target: "Synthetic target", tasks: [task("conclusion")], allocation: [{ task: 1, minutes: 3 }],
+      research_target: "Synthetic target", steering_choice: "Which outcome matters to you?", tasks: [task("conclusion")], allocation: [{ task: 1, minutes: 3 }],
       // 13 Nov 2026: on every account an allocation is the person's answer only with person_answered true.
       person_answered: true } }, signedIn);
     expect(asked.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
