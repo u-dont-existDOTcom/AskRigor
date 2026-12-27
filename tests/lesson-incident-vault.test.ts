@@ -133,12 +133,11 @@ describe("encrypted lesson incident vault", () => {
       keyId: "incident-key-v1",
       now: fixedNow,
     });
-    const receipt = first.capture(validIncident());
-    const stored = await readFile(join(directory, `${receipt.incident_id}.json`), "utf8");
+    const input = validIncident();
+    const receipt = first.capture(input);
+    const stored = await readFile(join(directory, `${receipt.incident_id}.json`));
 
-    expect(stored).not.toContain("DMSO");
-    expect(stored).not.toContain("wrong");
-    expect(stored).not.toContain("70 percent");
+    expectNoPlaintext(stored, input);
 
     const second = createFileLessonIncidentVault({
       rootDirectory: directory,
@@ -158,7 +157,8 @@ describe("encrypted lesson incident vault", () => {
       keyId: "incident-key-v1",
       now: fixedNow,
     });
-    const receipt = vault.capture(validIncident());
+    const input = validIncident();
+    const receipt = vault.capture(input);
     expect(() => createFileLessonIncidentVault({
       rootDirectory: directory,
       encryptionKey: otherKey,
@@ -179,7 +179,7 @@ describe("encrypted lesson incident vault", () => {
     ciphertext.writeUInt8(ciphertext.readUInt8(0) ^ 0x01, 0);
     envelope.ciphertext = ciphertext.toString("base64url");
     await writeFile(path, `${JSON.stringify(envelope)}\n`);
-    await expect(readFile(path, "utf8")).resolves.not.toContain("DMSO");
+    expectNoPlaintext(await readFile(path), input);
     expect(() => vault.read(receipt.incident_id)).toThrow(LessonIncidentVaultIntegrityError);
 
     expect(() => vault.read("../outside")).toThrow();
@@ -329,6 +329,28 @@ describe("owner-private lesson incident replay", () => {
     });
   });
 });
+
+// Search for the actual invented message bytes, not a four-letter word in random
+// base64url. Check the file itself and every byte-bearing envelope field. A
+// plaintext record stored as base64url still contains the complete messages
+// after decoding, at any alignment; a hex representation is not a way out.
+function expectNoPlaintext(stored: Buffer, input: ReturnType<typeof validIncident>): void {
+  const { nonce, ciphertext, auth_tag, ...readable } = JSON.parse(stored.toString("utf8")) as {
+    nonce: string; ciphertext: string; auth_tag: string;
+  };
+  expect(JSON.stringify(readable), "stored envelope exposes a readable excerpt").not.toMatch(/DMSO|wrong|70 percent/u);
+  const values = [stored, ...[nonce, ciphertext, auth_tag]
+    .flatMap((value) => [
+      Buffer.from(value, "base64url"),
+      ...(/^[a-f0-9]+$/iu.test(value) && value.length % 2 === 0 ? [Buffer.from(value, "hex")] : []),
+    ])];
+  for (const { content_utf8 } of input.window) {
+    const plaintext = Buffer.from(content_utf8, "utf8");
+    for (const value of values) {
+      expect(value.includes(plaintext), "stored envelope exposes a complete message").toBe(false);
+    }
+  }
+}
 
 function validIncident(
   status = "EXACT_TRANSCRIPT_PRESERVED",

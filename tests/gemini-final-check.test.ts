@@ -354,3 +354,25 @@ it("W179 carries the optional notice to Gemini's distinct slim final check, from
     expect(result.structuredContent?.relay).toEqual(original.structuredContent?.relay);
   } finally {vi.unstubAllGlobals();}
 });
+
+it("W192 sends PubMed-only publication marks in Gemini's verified final check without repeating a record fetch",async()=>{
+  const {PublicationNotices}=await import("../apps/research-mcp/src/publication-notices.js");
+  const {PubmedNoticeIndex}=await import("@askrigor/sources");
+  const run=session(), receipt=run.sign("fetch_pubmed_record",abstract);
+  const input={answer_draft:draft,run:run.token,receipts:[receipt],
+    key_sources:[{id:`PMID:${pmid}`,url,depth:"abstract" as const,quote}],sections:[]};
+  const original=await finalizeGeminiResearch(input,binding,now+1000);
+  const index=new PubmedNoticeIndex(), notice="10.88888/notice-gemini";
+  index.remember({pmid,doi,publicationTypes:["Journal Article"],
+    links:[{refType:"RetractedandRepublishedFrom",doi:notice}]});
+  const lookup=vi.fn(async()=>new Map());
+  const service=new PublicationNotices(undefined,undefined,2000,{record:key=>index.read(key),lookup});
+  const result=await finalizeGeminiResearch(input,binding,now+1000,false,false,service);
+  expect(lookup).not.toHaveBeenCalled();
+  expect(result.structuredContent?.publication_notice_guidance).toContain(notice);
+  expect(result.structuredContent?.publication_notice_guidance).toContain("free copies can still be the old text");
+  expect(JSON.stringify(result.content)).toContain(notice);
+  expect(result.structuredContent?.status).toEqual(original.structuredContent?.status);
+  expect(result.structuredContent?.problems).toEqual(original.structuredContent?.problems);
+  expect(result.structuredContent?.relay).toEqual(original.structuredContent?.relay);
+});
