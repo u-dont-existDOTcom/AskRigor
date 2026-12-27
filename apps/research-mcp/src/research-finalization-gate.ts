@@ -255,7 +255,7 @@ export const FINALIZE_RESEARCH_CONTRACT = "2026-10-07";
 const TOOL_LIST_REFRESH_RULE = joinRules("If this chat's AskRigor tool has no such field, its tool list is outdated: ",
   "tell the user, in their language, that AskRigor has been updated since this app loaded its tools, and that ",
   "refreshing AskRigor in the app's settings and starting a new chat loads the current list. If it has the field, ",
-  "its tool list is current: give the field, and say nothing to the user about refreshing.");
+  "this step needs no refresh: give the field.");
 export const TOOL_LIST_REFRESH_HINT = ruleText(TOOL_LIST_REFRESH_RULE);
 
 // acquire_open_full_text signs a lead receipt only when the exact public-copy searches are recorded with it
