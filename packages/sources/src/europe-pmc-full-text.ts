@@ -72,7 +72,7 @@ export function fetchNcbiPmcFullText(pmcid: string, options: PmcFullTextFetchOpt
 
 async function fetchPmcFullText(pmcid: string, provider: PmcXmlProvider, options: PmcFullTextFetchOptions): Promise<PmcFullTextResult> {
   const parsedPmcid = pmcidSchema.safeParse(pmcid);
-  if (!parsedPmcid.success) throw new Error("Invalid PMC full-text PMCID");
+  if (!parsedPmcid.success) throw new Error(provider === "europe_pmc" ? "Invalid Europe PMC full-text PMCID" : "Invalid NCBI PMC full-text PMCID");
   const normalizedPmcid = parsedPmcid.data;
   const ncbi = provider === "ncbi_pmc";
   const name = ncbi ? "NCBI PMC" : "Europe PMC";
