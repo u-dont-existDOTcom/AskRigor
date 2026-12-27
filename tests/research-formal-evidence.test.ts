@@ -846,8 +846,9 @@ describe("controller-owned formal evidence frontier", () => {
           }),
           unpaywallConfig: { email: "research@example.test" }
         });
-        const live = vi.spyOn(executor, "acquire");
-        const session = await executeResearchSessionSourceFullTextChain(ready, source.source_id, executor);
+        // The executor is frozen; observe its real reply through a separate wrapper.
+        const live = vi.fn(executor.acquire.bind(executor));
+        const session = await executeResearchSessionSourceFullTextChain(ready, source.source_id, { ...executor, acquire: live });
         const response = await live.mock.results[0]!.value;
         expect(response.discovery_attempts).toEqual(attempts);
         if (success) expect(response).toMatchObject({
