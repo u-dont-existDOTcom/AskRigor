@@ -144,9 +144,12 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
 }
 // The list reports the same forms sentence and counts stored gap records by owner.
 export function readerListGaps(e:GuidelineEntry) {
-  const groups=([["maker","Maker"],["askrigor","AskRigor"],["no public register","Register"]] as const)
-    .flatMap(([group,label])=>{const n=(e.recordGaps??[]).filter(g=>g.group===group).length;return n?[label+": "+n]:[]});
-  return groups.length?"Gaps: "+groups.join("; ")+" (full page).":"No recorded gaps.";
+  const counts = (group:string)=>(e.recordGaps??[]).filter(g=>g.group===group).length;
+  const maker=counts("maker"), checking=counts("askrigor"), register=counts("no public register");
+  const lines=[...(maker?[count(maker,"gap")+" in the maker’s published records"]:[]),
+    ...(checking?[count(checking,"gap")+" in records AskRigor could not check"]:[]),
+    ...(register?[count(register,"gap")+" because the public payment register does not cover some members"]:[])];
+  return lines.length?list(lines)+".":"No recorded gaps.";
 
 }
 export const READER_LIST_INTRO=[

@@ -28,8 +28,11 @@ export function firstCompleteness(e:GuidelineEntry,v:ReaderView,short=false) {
   if(v.recordsComplete)return "Records complete.";
   const gs=groups(e);
   if(short) {
-    const owners=[...(gs.has("maker")?["the maker’s"]:[]),...(gs.has("askrigor")?["AskRigor’s"]:[])];
-    return "Records incomplete"+(owners.length?" (gaps: "+readerList(owners)+")":"")+".";
+    const reasons=[...(gs.has("maker")?["the maker’s published records leave gaps"]:[]),
+      ...(gs.has("askrigor")?["AskRigor could not check some records"]:[]),
+      ...(gs.has("no public register")?["the US payment register does not cover some members"]:[])];
+    return "Records incomplete"+(reasons.length?" — "+readerList(reasons):"")+".";
+
   }
   const owners=[...(gs.has("maker")?[issuerPossessive(e)+" published records"]:[]),...(gs.has("askrigor")?["AskRigor’s checking"]:[])];
   return "Records incomplete."+(owners.length?" Gaps in "+readerList(owners)+".":"")+

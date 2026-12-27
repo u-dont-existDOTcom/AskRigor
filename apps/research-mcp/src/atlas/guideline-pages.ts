@@ -231,12 +231,12 @@ ${readerSections(e,v,copy).map(s=>html`<section><h3>${s.title}</h3>${s.body}</se
 </details>`;
 }
 export function readerListIntro(copy: Copy = publicCopy) {
-  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<p><a href="/terms/">${copy("operator")}</a></p><h2>How to read the result</h2><p>${copy("firstStep")}</p>${firstViewScale(undefined,copy)}<ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<p><a href="/terms/">${copy("operator")}</a></p><h2>How to read the result</h2><p>${copy("firstStep")}</p><details><summary>Full scale and counting rules</summary>${firstViewScale(undefined,copy)}<ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul></details>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string, copy: Copy = publicCopy) {
   const row=readerListRow(e,v), words=readerWords(e);
   return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>${readerScopeLimit(e).map(l=>html`<p>${words(l.text)}</p>`)}
-<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${copy("lastCheck")} ${row.checked}. ${copy("checkLimit")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${words(row.forms)} ${(e.recordGaps??[]).length?"See the detail page for gaps by owner: "+row.gaps.replace(/^Gaps: /u,"").replace(" (full page).","."):copy("noGaps")}</p></details></article>`;
+<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p>${words(row.forms)}</p><p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${copy("lastCheck")} ${row.checked}. ${copy("checkLimit")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${row.gaps}</p></details></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[], copy: Copy = publicCopy) {
   const markNotice=markExplanation(views);
