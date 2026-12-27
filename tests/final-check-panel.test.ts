@@ -2,7 +2,6 @@ import { joinedInventory } from "./helpers/w142-result-inventory.js";
 import { checkDelivery } from "./helpers/w140-delivery.js";
 import { serverDirectionPaths, serverDirectionValues, withGuidanceInventory, withoutGuidanceField, withoutDeliveryGuidance } from "../apps/research-mcp/src/tool-result.js";
 import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
-import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { servedToolList } from "../scripts/freeze-tool-lists.mts";
@@ -39,7 +38,6 @@ import { registerTools, type McpSurface, type RegisterToolsOptions } from "../ap
 import {
   CORRECTION_REPORT_OFFER, COMMUNITY_SKIP_LIMIT, plainAnswerClaimDigest, backingRequestsOf, communitySkipCaveat, comparisonSentenceRequestsOf,
   finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, newsPubmedFallbackRequestOf, newsRequestsOf,
-  plainAnswerClaimDigest,
   resolvedEvidenceOf, sourceLineRequestsOf, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
