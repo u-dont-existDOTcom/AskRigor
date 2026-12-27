@@ -49,7 +49,7 @@
 <li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
 <li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
 <li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
-<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1) or direct links (step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>Unread declarations could reveal direct links (step 1 if most members counted as able to decide have them, otherwise step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>

@@ -91,6 +91,9 @@ export function missingMemberRecords(subject:string) {
   return "Missing records for "+subject;
 }
 function memberPossibilities(steps:readonly number[]) {
+  // Steps 1 and 2 both come from direct links; only how many of the counted members have them differs.
+  if(steps.includes(1)&&steps.includes(2))return "direct links (step 1 if most members counted as able to decide have them, otherwise step 2)"+
+    (steps.includes(3)?" or indirect links (step 3)":"")+" for members who took or may have taken part";
   const paths:string[]=[];
   if(steps.includes(1))paths.push("direct links for most members counted as able to decide (step 1)");
   const links=[...(steps.includes(2)?["direct links (step 2)"]:[]),...(steps.includes(3)?["indirect links (step 3)"]:[])];

@@ -224,7 +224,7 @@ export function colonoscopyCrossReference(e:GuidelineEntry): Line[] {
   const bmj=e.slug==="bmj-2025-colonoscopy-polyp-detection";
   if(!bmj&&e.slug!=="esge-2025-colonoscopy-polyp-detection")return [];
   const contrast=bmj?"The European Society of Gastrointestinal Endoscopy instead leans toward computer help.":"BMJ instead leans against routine computer help.";
-  return [line(contrast+" Both cover screening and follow-up; BMJ includes bowel symptoms.",e.readerContext?.advice.refs??e.recommendationRefs)];
+  return [line(contrast+" Both cover screening and follow-up; BMJ also covers people with bowel symptoms.",e.readerContext?.advice.refs??e.recommendationRefs)];
 }
 
 type ReadGroup = { label: string; refs: string[] };

@@ -65,7 +65,7 @@ it("W242B: real result sentences distinguish documented, possible, and restricte
     const lines=firstOpenSteps(e,guidelineView(e,e.checked)).map(l=>l.text);
     const shared=lines.filter(t=>t.startsWith("Records for unidentified members")||t.startsWith("Unread declarations"));
     expect(shared).toHaveLength(1);
-    for(const step of [1,2,3])expect(shared[0]).toContain("(step "+step+")");
+    for(const step of [1,2,3])expect(shared[0]).toMatch(new RegExp("\\bstep "+step+"\\b","u"));
   }
 });
 import { firstStepAssumptions, firstCheckAssumptions, DATE_MARK, OVERLAP_MARK } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
@@ -525,7 +525,7 @@ it("W242: quoted scope limits appear in both surfaces, but never without the hel
     expect(readerScopeLimit({...e,sources:{...e.sources,[ref]:{...e.sources[ref]!,quote:null}}})).toEqual([]);
   }
   for(const e of entries.filter(e=>e.slug.includes("colonoscopy"))){
-    expect(colonoscopyCrossReference(e)[0]!.text).toContain("BMJ includes bowel symptoms");
+    expect(colonoscopyCrossReference(e)[0]!.text).toContain("BMJ also covers people with bowel symptoms");
     if(e.slug.startsWith("bmj-")){
       expect(e.wording).toContain("suggest against the routine use");
       expect(colonoscopyCrossReference(e)[0]!.text).toContain("European Society of Gastrointestinal Endoscopy instead leans toward computer help");

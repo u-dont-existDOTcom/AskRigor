@@ -49,7 +49,7 @@
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-process-round24-last-ipv-pref">Evidence report p. 33, Limitations</a></li>
 <li><a href="#src-process-round24-last-ipv-excluded">Evidence report, Appendix B2 p. 82, excluded outcomes</a></li>
-<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1) or direct links (step 2) or indirect links (step 3) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Unread declarations could reveal direct links (step 1 if most members counted as able to decide have them, otherwise step 2) or indirect links (step 3) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>

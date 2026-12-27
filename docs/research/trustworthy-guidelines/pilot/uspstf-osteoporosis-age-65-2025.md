@@ -57,7 +57,7 @@
 <li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
 <li><a href="#src-process-burden">Response to public comment</a></li>
 <li><a href="#src-process-balance">USPSTF Assessment</a></li>
-<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1) or direct links (step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>Unread declarations could reveal direct links (step 1 if most members counted as able to decide have them, otherwise step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
