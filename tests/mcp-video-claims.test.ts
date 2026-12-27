@@ -133,6 +133,7 @@ describe("extract_youtube_video_claims", () => {
     deps.advance.mockResolvedValueOnce(complete({ ...REPORT, claims, more_claims_not_listed: true }));
     const done = await extractYoutubeVideoClaims({ video: VIDEO }, deps);
     expect(done.result.structuredContent).toMatchObject({ coverage: "whole_video", more_claims_not_listed: true });
+    expect(text(done)).toContain("Gemini listed 40 health claims and reported more it did not list. A check of the listed claims does not cover every claim in the video.");
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", coverage: "whole_video", duration_seconds: 900,
       claim_domain: "health", n: 40, more_claims_not_listed: true });
     const token = issueResearchReceipt("youtube_video_claims", done.receipt!, { secret: SECRET });
@@ -236,6 +237,26 @@ describe("extract_youtube_video_claims", () => {
       getVideo: vi.fn(async () => ({ access_status: "not_found", data: {}, error: { code: "youtube_video_not_visible" } })) as never
     });
     expect(text(await extractYoutubeVideoClaims({ video: VIDEO }, missing.deps))).toContain("youtube_video_not_visible");
+  });
+
+  it("says no part of a long video was read, with transcript guidance for a named time only", async () => {
+    const address = `https://www.youtube.com/watch?v=${VIDEO}`;
+    for (const [input, namedTime] of [
+      [{ video: address }, undefined],
+      [{ video: address, at: "09:00" }, "09:00"],
+      [{ video: address + "&t=540s" }, "09:00"],
+      [{ video: address + "&t=540s", at: "10:00" }, "10:00"],
+    ] as const) {
+      const { deps, charge } = dependencies({ getVideo: vi.fn(async () => videoEnvelope({ duration: "PT2H6M19S" })) as never });
+      const refused = await extractYoutubeVideoClaims(input, deps);
+      expect(text(refused)).toContain("This video is 2:06:19 long; AskRigor reads videos of up to 2 hours. No part of it was read.");
+      expect(text(refused)).toContain(namedTime === undefined ? "For what is said in the video, open its transcript"
+        : `For what is said around ${namedTime}, open the video's transcript there`);
+      expect(text(refused)).toContain("or let your AI read the captions if it can.");
+      expect(refused.receipt).toBeUndefined();
+      expect(charge).not.toHaveBeenCalled();
+      expect(deps.advance).not.toHaveBeenCalled();
+    }
   });
 
   it("refuses a time past the end, and a reading the daily limit cannot take", async () => {
@@ -438,7 +459,7 @@ describe("extract_youtube_video_claims", () => {
     const done = await extractYoutubeVideoClaims({ video: VIDEO, at: "4:10" }, deps);
     expect(done.result.structuredContent).toMatchObject({ status: "complete", mode: "moment", coverage: "partial",
       video: { duration: "15:00" }, moment: { start: "04:10", end: "04:40" } });
-    expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video: part of the video only, not the whole.");
+    expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video. Only that moment was read for this answer, not the whole video.");
     // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
     expect(text(done)).not.toContain('"the video read by Gemini, not audited"');
     expect(text(done)).toContain('"part of the video read by Gemini, not audited"');

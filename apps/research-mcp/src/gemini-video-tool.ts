@@ -306,7 +306,8 @@ async function readVideoClaims(
     const youtubeApiKey = (dependencies.youtubeApiKey ?? process.env.YOUTUBE_API_KEY ?? "").trim();
     if (youtubeApiKey === "") return refusal("youtube_provider_not_configured", false);
 
-    const looked = await lookUpVideo(videoId, youtubeApiKey, dependencies.getVideo ?? getYoutubeVideo);
+    const looked = await lookUpVideo(videoId, youtubeApiKey, dependencies.getVideo ?? getYoutubeVideo,
+      atSeconds ?? videoAddressTime(input.video!));
     if ("refused" in looked) return looked.refused;
     if (atSeconds !== undefined && atSeconds >= looked.duration_seconds) {
       return refusal("video_time_outside_video", false,
@@ -411,6 +412,19 @@ export function parseVideoReference(text: string): string | undefined {
   return typeof id === "string" && /^[A-Za-z0-9_-]{11}$/u.test(id) ? id : undefined;
 }
 
+/** A time in a pasted address is a hint for refusal guidance only, never a request to read a moment. */
+function videoAddressTime(reference: string): number | undefined {
+  try {
+    const url = new URL(/^https?:\/\//iu.test(reference.trim()) ? reference.trim() : `https://${reference.trim()}`);
+    const time = url.searchParams.get("t");
+    if (time === null || !/^\d+s?$/u.test(time)) return undefined;
+    const seconds = Number(time.replace(/s$/u, ""));
+    return Number.isSafeInteger(seconds) ? seconds : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Seconds in an ISO 8601 duration as YouTube gives it (P1DT2H3M4S), or undefined. */
 export function isoDurationSeconds(duration: string): number | undefined {
   const match = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)(?:\.\d+)?S)?)?$/u.exec(duration);
@@ -423,7 +437,8 @@ export function isoDurationSeconds(duration: string): number | undefined {
 async function lookUpVideo(
   videoId: string,
   apiKey: string,
-  getVideo: typeof getYoutubeVideo
+  getVideo: typeof getYoutubeVideo,
+  timeHint?: number
 ): Promise<{ title: string; channel: string; duration_seconds: number } | { refused: ToolEnding }> {
   let found;
   try {
@@ -454,8 +469,11 @@ async function lookUpVideo(
   }
   if (durationSeconds > GEMINI_VIDEO_MAX_SECONDS) {
     return { refused: refusal("youtube_video_too_long", false,
-      `AskRigor reads videos up to ${formatVideoTime(GEMINI_VIDEO_MAX_SECONDS)} long; this one runs ` +
-        `${formatVideoTime(durationSeconds)}. Check the claims the person reports from it with the other tools.`) };
+      `This video is ${formatVideoTime(durationSeconds)} long; AskRigor reads videos of up to 2 hours. No part of it was read. ` +
+        (timeHint !== undefined && timeHint < durationSeconds
+          ? `For what is said around ${formatVideoTime(timeHint)}, open the video's transcript there and paste that passage, `
+          : "For what is said in the video, open its transcript and paste the passage you want checked, ") +
+        "or let your AI read the captions if it can.") };
   }
   return {
     title: (video.title ?? "").slice(0, 300),
@@ -500,17 +518,20 @@ function completedResult(
   }
   const claims = output.claims?.length ?? 0;
   const broad = output.claim_domain === "other";
+  const omitted = output.more_claims_not_listed === true;
+  const omissionLimit = "A check of the listed claims does not cover every claim in the video.";
   return {
     result: successfulToolResult(
       report.mode === "moment"
-        ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
-          `of a ${output.video.duration} video: part of the video only, not the whole. ${guidancePart("Give the quote with its link.")}` +
+        ? `Gemini reported what was said and shown from ${output.moment!.start} to ${output.moment!.end} ` +
+          `of a ${output.video.duration} video. Only that moment was read for this answer, not the whole video. ${guidancePart("Give the quote with its link.")}` +
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_moment"))}`
-        : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE) : "")
-        : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
-          : `Gemini listed ${claims} health claim(s) in the video`) +
-          (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
-          ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
+        : empty !== undefined ? emptyReadingText(empty, output, duration) +
+          (omitted ? ` Gemini reported more claims than it listed. ${omissionLimit}` : "") + (!broad && empty === "no_claims_listed" ? " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE) : "")
+        : (broad ? OTHER_READING + `Gemini listed ${claims} claim${claims === 1 ? "" : "s"}`
+          : `Gemini listed ${claims} health claim${claims === 1 ? "" : "s"}`) +
+          (omitted ? ` and reported more it did not list. ${omissionLimit}` : " in the video.") +
+          " These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
           guidancePart("and give each one's quote with its link.", "Check each material claim with the other tools and give each one's quote with its link.") + guidancePart(claimCoverageGuidance(videoId, claims, output.claim_domain)) + (broad ? "" : " " + guidancePart(VIDEO_OTHER_DOMAIN_GUIDANCE)) +
           // W55 point 3 (owner answer 493): the whole-video reading's own bracket words, distinct from a moment.
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
