@@ -19,11 +19,27 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A direct link counts through discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>For the included study, NICE’s register says the member was “excluded from drafting recommendations in this area” (home care). The record does not establish exclusion from discussion or the final decision. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link was excluded from drafting but may have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>For the included study, NICE’s register says the member was “excluded from drafting recommendations in this area” (home care). The record does not establish exclusion from discussion or the final decision. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>Without counting the member with unconfirmed participation, the result would be step 3.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>Whether the funder stands to gain directly is unknown, the leader’s declarations or links are incomplete, and records are incomplete for members with unread declarations. If direct gain for a funder, a direct link for a leader, or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>Not known: whether a funder stands to gain directly and whether a leader has a direct link. Either could mean step 1.<details class="guideline-sources"><summary>Source references (16)</summary><ul>
+<li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
+<li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
+<li><a href="#src-search">Final review B, search methods, p. 6</a></li>
+<li><a href="#src-process-round24-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
+<li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
+<li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1).<details class="guideline-sources"><summary>Source references (16)</summary><ul>
 <li><a href="#src-roster">Membership list, pp. 1–4; last reviewed 29 May 2025</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li>
 <li><a href="#src-register">Public interests register, p. 1</a></li>

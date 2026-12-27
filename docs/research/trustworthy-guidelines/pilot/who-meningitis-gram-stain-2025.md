@@ -15,13 +15,13 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. An indirect member link counts through discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link may have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>Without counting the member with unconfirmed participation, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></p><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>Whether the funder stands to gain directly is unknown, the leader’s declarations or links are incomplete, and records are incomplete for members with unread declarations. If direct gain for a funder, a direct link for a leader, or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></p><p>Not known: whether a funder stands to gain directly and whether a leader has a direct link. Either could mean step 1.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
@@ -49,7 +49,35 @@
 <li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
 <li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
 <li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
-<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>Records are incomplete for members with unread declarations and a possible direct link is not established; a member is counted under the participation rule. If a direct link for a member counted in discussion or decision were established, the result could be step 2.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1) or direct links (step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-outside">PDF p. 41</a></li>
+<li><a href="#src-process-round24-scope-question">Recommendation A.2, printed p. 19 (PDF p. 45)</a></li>
+<li><a href="#src-process-round24-scope-reference">Web Annex A §2.1, printed p. 4 (PDF p. 7)</a></li>
+<li><a href="#src-process-round24-scope-reference-etc">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-voting-unanimous">Executive summary p. ix (PDF p. 11)</a></li>
+<li><a href="#src-process-round24-voting-consensus">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-outsiders">Methods §2.4.1, p. 14 (PDF p. 40)</a></li>
+<li><a href="#src-process-round24-voting-conflicts1">Annex 2, p. 93 (PDF p. 119), 19 listed declarations</a></li>
+<li><a href="#src-process-round24-voting-conflicts2">Annex 2, p. 94 (PDF p. 120), remaining seven listed declarations</a></li>
+<li><a href="#src-process-round24-outcomes-critical">Web Annex C §1.1, printed p. 1 (PDF p. 12)</a></li>
+<li><a href="#src-process-round24-outcomes-undesirable">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-false">Web Annex C, undesirable effects, printed p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-outcomes-balance">Web Annex C, balance, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-outcomes-burden">Web Annex C, values, printed p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-a">Annex A PDF p. 7; methods pp. 6–10, Gram stain results pp. 34–35 and evidence table pp. 41–42 read</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-c">Annex C PDF pp. 12–23, entire initial investigations framework; p. 17</a></li>
+<li><a href="#src-process-round24-last-meningitis-annex-b-reference">Guideline PDF p. 38, methods</a></li>
+<li><a href="#src-process-round24-values-sources">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-judgement">Web Annex C, values, p. 6 (PDF p. 17)</a></li>
+<li><a href="#src-process-round24-values-uncertainty">Web Annex C, values, p. 7 (PDF p. 18)</a></li>
+<li><a href="#src-process-round24-values-member">Annex 1, p. 88 (PDF p. 114)</a></li></ul></details></p><p>A recorded link for a member who took or may have taken part could be direct (step 2 possible).<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>

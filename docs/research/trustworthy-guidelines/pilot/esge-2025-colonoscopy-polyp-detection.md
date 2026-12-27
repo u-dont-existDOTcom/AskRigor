@@ -5,11 +5,11 @@
 <p>European Society of Gastrointestinal Endoscopy, 2025.</p><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><p>Both the BMJ (medical journal) and European Society of Gastrointestinal Endoscopy guidelines cover screening and follow-up colonoscopy; BMJ also covers bowel symptoms.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
-<li><a href="#src-rec">p. 6, final Recommendation</a></li>
-<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><p>European Society of Gastrointestinal Endoscopy’s recommendation strength: Weak in favour — The choice depends on what patients and clinicians value about benefits, harms and burden.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-reader-strength">Discussion, weak recommendation</a></li></ul></details></p><p>European Society of Gastrointestinal Endoscopy’s certainty: The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. The evidence gives a separate certainty rating for each outcome.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-rec">p. 6, final Recommendation</a></li>
+<li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><p>BMJ (medical journal) instead leans against routine computer help. Both cover screening and follow-up; BMJ includes bowel symptoms.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><details><summary>Read the recommendation’s exact wording</summary><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -23,7 +23,7 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A direct link counts through discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>All 3 members whose links set the step discussed the advice. Voting restrictions may cover them; individual voters unknown. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in the discussion.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in European Society of Gastrointestinal Endoscopy’s published records and AskRigor’s checking.</p></div><p>All 3 members whose links set the step discussed the advice. Voting restrictions may cover them; individual voters unknown. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -46,7 +46,31 @@
 <li><a href="#src-cade-pentax">Pentax September 2020 product catalogue, p. 18</a></li>
 <li><a href="#src-cade-pentax-purpose">Pentax Discovery product page</a></li>
 <li><a href="#src-cade-motus">Motus GI Pure-Vu instructions, 2020 p. 5</a></li>
-<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p><p>The leader is not identified, the funder is not identified, and records are incomplete for members with unread declarations. If a direct link for a leader, direct gain for a funder, or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-cade-erbe">ERBE VIO 3/APC 3 endoscopy brochure</a></li></ul></details></p><p>Not known: whether an unidentified leader has a direct link and whether an unidentified funder stands to gain directly. Either could mean step 1.<details class="guideline-sources"><summary>Source references (24)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-search">p. 3, Methods</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
+<li><a href="#src-us-register-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
+<li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
+<li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
+<li><a href="#src-currency">p. 6, Discussion, future indications</a></li>
+<li><a href="#src-process-tally">Position Statement PDF p. 6</a></li>
+<li><a href="#src-process-policy-update">Publications Policy, p. 126, update of ESGE documents</a></li>
+<li><a href="#src-process-maker">ESGE statement page, summary</a></li>
+<li><a href="#src-process-round24-b-review-vote">Voting results p. 6</a></li>
+<li><a href="#src-process-round24-b-review-minority">Discussion p. 6</a></li>
+<li><a href="#src-process-round24-b-review-internal">Recommendation p. 4</a></li>
+<li><a href="#src-process-round24-b-review-policy">Publications policy §3d, p. 126 (PDF p. 4)</a></li>
+<li><a href="#src-process-round24-b-funding-grants">Conflict of Interest p. 7, first byline member</a></li>
+<li><a href="#src-process-round24-b-funding-recruitment">Methods p. 3</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1).<details class="guideline-sources"><summary>Source references (24)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
@@ -714,10 +738,10 @@
 <li><a href="#src-process-maker">ESGE statement page, summary</a></li></ul></details></p></details></li></ol>
 
 <details><summary>More detail</summary>
-<section><h3>What the guideline says</h3><p>European Society of Gastrointestinal Endoscopy describes itself as a society representing national endoscopy societies.</p><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p><p>Both the BMJ and European Society of Gastrointestinal Endoscopy guidelines cover screening and follow-up colonoscopy; BMJ also covers bowel symptoms.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<section><h3>What the guideline says</h3><p>European Society of Gastrointestinal Endoscopy describes itself as a society representing national endoscopy societies.</p><p>The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p><p>European Society of Gastrointestinal Endoscopy’s recommendation strength: Weak in favour — The choice depends on what patients and clinicians value about benefits, harms and burden.</p><p>European Society of Gastrointestinal Endoscopy’s certainty: The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. The evidence gives a separate certainty rating for each outcome.</p><p>BMJ instead leans against routine computer help. Both cover screening and follow-up; BMJ includes bowel symptoms.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
-<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><p>European Society of Gastrointestinal Endoscopy’s recommendation strength: Weak in favour — The choice depends on what patients and clinicians value about benefits, harms and burden.</p><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><p>[CADe means computer-aided detection.]</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></p><blockquote>The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.</blockquote><p>[CADe means computer-aided detection.]</p><details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details>
@@ -1604,5 +1628,5 @@ DISCOVERYTM de PENTAX Medical</q></details></li>
 
 </details>
 
-<details><summary>List row</summary><article><h2>Using a computer to help find polyps during screening and follow-up checks</h2><p class="guideline-list-maker">European Society of Gastrointestinal Endoscopy · 2025</p><p class="guideline-list-advice">The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p><p>Both the BMJ (medical journal) and European Society of Gastrointestinal Endoscopy guidelines cover screening and follow-up colonoscopy; BMJ also covers bowel symptoms.</p>
+<details><summary>List row</summary><article><h2>Using a computer to help find polyps during screening and follow-up checks</h2><p class="guideline-list-maker">European Society of Gastrointestinal Endoscopy · 2025</p><p class="guideline-list-advice">The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p><p>BMJ (medical journal) instead leans against routine computer help. Both cover screening and follow-up; BMJ includes bowel symptoms.</p>
 <p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 3 of 23 listed members have direct links (personal payments or benefits and university company set-up in endoscopy AI (artificial intelligence) (personal stake unknown)).</p><p>Records incomplete — missing maker records and records AskRigor could not check.</p></div><p>4 links are counted within reporting years by rule; dates not confirmed; 1 of those links is counted because related business and a personal stake are not ruled out. Without those links the result would be Link found, not placed.</p><p>All 3 members whose links set the step discussed the advice. Voting restrictions may cover them; individual voters unknown. Counted does not mean voted.</p><p><a href="/atlas/guidelines/esge-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 23 members. 3 gaps in the maker’s published records and 6 gaps in records AskRigor could not check.</p></details></article></details>

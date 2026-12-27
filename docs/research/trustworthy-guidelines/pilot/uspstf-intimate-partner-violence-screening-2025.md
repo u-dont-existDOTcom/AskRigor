@@ -15,7 +15,7 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.</p></div><p>The leader’s declarations or links are incomplete and records are incomplete for members with unread declarations. If a direct link for a leader or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking.</p></div><p>Not known: whether a leader has a direct link. If so, step 1 could apply.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -32,7 +32,7 @@
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-process-round24-last-ipv-pref">Evidence report p. 33, Limitations</a></li>
 <li><a href="#src-process-round24-last-ipv-excluded">Evidence report, Appendix B2 p. 82, excluded outcomes</a></li>
-<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Records are incomplete for members with unread declarations. If a direct link for a member counted in discussion or decision were established, the result could be step 2.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Not known: whether a funder could benefit indirectly. If so, step 3 could apply.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -49,7 +49,24 @@
 <li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
 <li><a href="#src-process-round24-last-ipv-pref">Evidence report p. 33, Limitations</a></li>
 <li><a href="#src-process-round24-last-ipv-excluded">Evidence report, Appendix B2 p. 82, excluded outcomes</a></li>
-<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Records are incomplete for members with unread declarations, whether the funder could benefit indirectly is unresolved, and records are incomplete for a member who took part or. If an indirect link for a member counted in discussion or decision or an indirect benefit for a funder were established, the result could be step 3.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1) or direct links (step 2) or indirect links (step 3) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
+<li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
+<li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li>
+<li><a href="#src-process-authors">Authors of the Recommendation Statement</a></li>
+<li><a href="#src-process-recusals">Conflict of Interest Disclosures</a></li>
+<li><a href="#src-updates">Procedure manual 2023, PDF p. 12</a></li>
+<li><a href="#src-process-round24-last-ipv-pref">Evidence report p. 33, Limitations</a></li>
+<li><a href="#src-process-round24-last-ipv-excluded">Evidence report, Appendix B2 p. 82, excluded outcomes</a></li>
+<li><a href="#src-process-round24-last-ipv-comments">Statement p. E7, Response to Public Comment</a></li></ul></details></p><p>A recorded link for a member who took or may have taken part could be indirect (step 3 possible).<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>

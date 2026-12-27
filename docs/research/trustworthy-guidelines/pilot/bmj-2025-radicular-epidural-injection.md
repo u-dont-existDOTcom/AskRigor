@@ -21,7 +21,7 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. An indirect member link counts through discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>Participation in discussion or decision is unconfirmed for all 4 members whose links set the step. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link may have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in BMJ Rapid Recommendations’ published records and AskRigor’s checking.</p></div><p>Participation in discussion or decision is unconfirmed for all 4 members whose links set the step. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-9">Appendix 1, saved 12 December copy, PDF p. 10, member row</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -44,7 +44,7 @@
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>Whether the funder stands to gain directly is unknown. If direct gain for a funder were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></p><p>Not known: whether a funder stands to gain directly. If so, step 1 could apply.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
@@ -67,7 +67,30 @@
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
-<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>Records are incomplete for members with unread declarations and a possible direct link is not established; a member is counted under the participation rule. If a direct link for a member counted in discussion or decision were established, the result could be step 2.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>Unread declarations could reveal direct links (step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-funder">p. 8, Funding</a></li>
+<li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
+<li><a href="#src-process-round24-last-interests-article">Article PDF p. 8, Competing interests</a></li>
+<li><a href="#src-responses">Publisher rapid responses; plain fetch refused</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li>
+<li><a href="#src-process-funding-name">BMJ article PDF p. 8</a></li>
+<li><a href="#src-process-funding-role">BMJ article PDF p. 8</a></li>
+<li><a href="#src-process-round24-last-declaration-2">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-3">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
+<li><a href="#src-process-round24-last-funding-patients">Article PDF p. 7, Patient and public involvement</a></li>
+<li><a href="#src-process-round24-last-funding-affiliation">Article PDF p. 7, author affiliations</a></li>
+<li><a href="#src-vote">p. 4, How the recommendations were created</a></li>
+<li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
+<li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
+<li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li>
+<li><a href="#src-process-round24-last-currency-method">Full guideline PDF p. 24, Methods</a></li></ul></details></p><p>A recorded link for a member who took or may have taken part could be direct (step 2 possible).<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>

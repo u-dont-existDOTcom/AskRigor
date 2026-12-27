@@ -15,13 +15,35 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A direct link counts through discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>NICE required this member to withdraw from the decision; whether they did is not recorded. The record does not say whether the member left the discussion. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link was required to withdraw from the decision but may have joined the discussion.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in National Institute for Health and Care Excellence’s published records and AskRigor’s checking.</p></div><p>NICE required this member to withdraw from the decision; whether they did is not recorded. The record does not say whether the member left the discussion. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></p><p>Without counting the member with unconfirmed participation, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
-<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></p><p>Whether the funder stands to gain directly is unknown, the leader’s declarations or links are incomplete, and records are incomplete for members with unread declarations. If direct gain for a funder, a direct link for a leader, or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></p><p>Not known: whether a funder stands to gain directly and whether a leader has a direct link. Either could mean step 1.<details class="guideline-sources"><summary>Source references (22)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-process-wrong-low">PDF p. 5</a></li>
+<li><a href="#src-process-wrong-high">PDF p. 5</a></li>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li>
+<li><a href="#src-process-update">NICE NG249 overview, Next review</a></li>
+<li><a href="#src-process-board">NICE NG249 overview, How we prioritise updating our guidance</a></li>
+<li><a href="#src-process-round24-b-voting-rule">Appendix D, paragraph 32</a></li>
+<li><a href="#src-process-round24-b-voting-coopt">Appendix D, paragraph 36</a></li>
+<li><a href="#src-process-round24-b-voting-manual-link">Committee member list p. 1</a></li>
+<li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
+<li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
+<li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1).<details class="guideline-sources"><summary>Source references (22)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>

@@ -14,7 +14,7 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. An indirect member link counts through discussion or decision, and no direct link sets a worse step.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. A member with an indirect link may have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in US Preventive Services Task Force’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></p><p>Without counting the member with unconfirmed participation, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></p><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-chelmow">Conflict of interest disclosures, p. E9</a></li>
@@ -25,7 +25,7 @@
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-bio-li">USPSTF appointment announcement, 12 January 2021</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>The leader’s declarations or links are incomplete and records are incomplete for members with unread declarations. If a direct link for a leader or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
+<li><a href="#src-bio-rao">USPSTF member biography, Goutham Rao</a></li></ul></details></p><p>Not known: whether a leader has a direct link. If so, step 1 could apply.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
@@ -57,7 +57,7 @@
 <li><a href="#src-outcomes">Benefits and harms, pp. E7–E8</a></li>
 <li><a href="#src-process-burden">Response to public comment</a></li>
 <li><a href="#src-process-balance">USPSTF Assessment</a></li>
-<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>Records are incomplete for members with unread declarations. If a direct link for a member counted in discussion or decision were established, the result could be step 2.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
+<li><a href="#src-certainty">Final statement, Assessment of magnitude of net benefit, p. E2</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1) or direct links (step 2) for members who took or may have taken part.<details class="guideline-sources"><summary>Source references (32)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>

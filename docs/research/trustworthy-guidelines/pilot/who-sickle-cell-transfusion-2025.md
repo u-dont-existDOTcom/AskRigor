@@ -14,9 +14,30 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A direct link counts through discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>WHO records withdrawal from developing the transfusion recommendation. The record does not separately establish withdrawal from the final decision. The record does not say whether the member left the discussion. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link withdrew from developing the advice but may have taken part in discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in World Health Organization’s published records and AskRigor’s checking. The US payment register does not cover some of the members; see the separate register-coverage gap below.</p></div><p>WHO records withdrawal from developing the transfusion recommendation. The record does not separately establish withdrawal from the final decision. The record does not say whether the member left the discussion. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>Without counting the member with unconfirmed participation, the result would be Link found, not placed.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>The leader’s declarations or links are incomplete and records are incomplete for members with unread declarations. If a direct link for a leader or a majority with direct links among people counted as able to decide were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></p><p>Not known: whether a leader has a direct link. If so, step 1 could apply.<details class="guideline-sources"><summary>Source references (21)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-process-round24-b-voting-consensus">Methods §2.6, p. 10 (PDF p. 28)</a></li>
+<li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li>
+<li><a href="#src-process-round24-values-synthesis">Web Annex 1, et1.pdf printed p. 12 (PDF p. 13), Evidence on values</a></li>
+<li><a href="#src-process-round24-values-member">Methods §2.1.2, printed p. 4 (PDF p. 22)</a></li>
+<li><a href="#src-process-round24-values-main">Methods §2.4, printed p. 9 (PDF p. 27)</a></li>
+<li><a href="#src-process-round24-values-rationale">Recommendation 1e, rationale, printed p. 16 (PDF p. 34)</a></li>
+<li><a href="#src-process-round24-last-scd-etd-summary">Web annex 1, medication management framework, PDF p. 26, summary of judgments</a></li>
+<li><a href="#src-process-round24-last-scd-etd-uncertainty">Web annex 1, PDF p. 26, Balance of effects row</a></li></ul></details></p><p>Unread declarations could reveal direct links for most members counted as able to decide (step 1).<details class="guideline-sources"><summary>Source references (21)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>

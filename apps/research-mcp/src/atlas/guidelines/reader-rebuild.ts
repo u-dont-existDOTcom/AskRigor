@@ -6,6 +6,25 @@ export type ReaderView = ReturnType<typeof guidelineView>;
 export const readerLine = (text:string, refs:string[]=[]):Line => ({text,refs:[...new Set(refs)]});
 export const readerList = (items:string[]) => new Intl.ListFormat("en",{type:"conjunction"}).format([...new Set(items)]);
 const groups=(e:GuidelineEntry)=>new Set((e.recordGaps??[]).map(g=>g.group));
+// A result describes the observed or possible part actually played by a
+// selected member. A stored withdrawal flag is not necessarily proof of
+// a withdrawal from the final decision (see memberDecisionFact).
+function memberResult(e:GuidelineEntry, members:Member[], level:"direct"|"indirect") {
+  const subject="A member with "+(level==="direct"?"a direct":"an indirect")+" link";
+  if(members.length===1){
+    const p=members[0]!, kind=memberDecisionFact(e,p).kind;
+    const discussion=p.leftDiscussion==="no"?"joined the discussion":"may have joined the discussion";
+    if(kind==="required")return subject+" was required to withdraw from the decision but "+discussion+".";
+    if(kind==="development")return subject+" withdrew from developing the advice but "+(p.leftDiscussion==="no"?"joined the discussion":"may have taken part in discussion or decision")+".";
+    if(kind==="withdrawn")return subject+" left the decision but "+discussion+".";
+    if(p.draftingExclusion)return subject+" was excluded from drafting but "+(kind==="recorded"?"took part in the decision":p.leftDiscussion==="no"?"joined the discussion":"may have taken part in discussion or decision")+".";
+    if(kind==="not-deciding")return subject+" did not decide but "+discussion+".";
+  }
+  if(members.some(p=>memberDecisionFact(e,p).kind==="recorded"))return subject+" took part in the decision.";
+  if(members.some(p=>p.leftDiscussion==="no"))return subject+" took part in the discussion.";
+  return subject+" may have taken part in discussion or decision.";
+}
+
 export function firstResult(e:GuidelineEntry,v:ReaderView) {
   const setting=stepLinks(e,v.step);
   if(v.step===1) {
@@ -15,13 +34,13 @@ export function firstResult(e:GuidelineEntry,v:ReaderView) {
     const why=readerList(reasons);
     return "Step 1 of 5. "+why.charAt(0).toUpperCase()+why.slice(1)+".";
   }
-  if(v.step===2)return "Step 2 of 5. A direct link counts through discussion or decision.";
-  if(v.step===3)return "Step 3 of 5. "+(setting.counted.length?"An indirect member link counts through discussion or decision":"A funder could benefit indirectly")+(setting.counted.length&&setting.payers.length?"; a funder could also benefit indirectly":"")+", and no direct link sets a worse step.";
+  if(v.step===2)return "Step 2 of 5. "+memberResult(e,setting.counted.map(m=>m.p),"direct");
+  if(v.step===3)return "Step 3 of 5. "+(setting.counted.length?memberResult(e,setting.counted.map(m=>m.p),"indirect"):"A funder could benefit indirectly.")+(setting.counted.length&&setting.payers.length?" A funder could also benefit indirectly.":"");
   if(v.step===4)return "Step 4 of 5. Complete records show that members with direct or indirect links stayed out of both discussion and decision, none led the panel and no funder link counts.";
   if(v.step===5)return "Step 5 of 5. Complete records show no direct or indirect member or funder link.";
   if(v.result==="No step")return "No step: no panel member could be identified.";
   const scope = !e.coverage.roster.complete && (v.result==="Link found, not placed"||v.result==="No related link found")?
-    ", among the "+e.people.length+" panel "+(e.people.length===1?"member":"members")+" AskRigor could identify":"";
+    (e.people.length===1?" for the only panel member":", among the "+e.people.length+" panel members")+" AskRigor could identify":"";
   return v.result+scope+". This is not a step.";
 }
 export function firstCompleteness(e:GuidelineEntry,v:ReaderView,short=false) {
@@ -47,34 +66,64 @@ export function distinctOpenConditions(conditions:string[]) {
     c==="the funder's potential direct gain is not fully established"&&conditions.includes("the funder is not identified")
   ));
 }
-// These are display translations of the exact activating conditions, not
-// new predicates. Every potential move states the gap before its condition.
-export function openCondition(condition:string):{missing:string;needed:string} {
-  if(condition==="the leader is not identified")return {missing:"the leader is not identified",needed:"a direct link for a leader"};
-  if(condition==="the funder is not identified")return {missing:"the funder is not identified",needed:"direct gain for a funder"};
-  if(condition.includes("leader")&&condition.includes("links"))return {missing:"the leader’s declarations or links are incomplete",needed:"a direct link for a leader"};
-  if(condition.includes("funder")&&condition.includes("direct gain"))return {missing:"whether the funder stands to gain directly is unknown",needed:"direct gain for a funder"};
-  if(condition.includes("direct-link majority")){
-    const members=condition.split(" could form")[0]!;
-    return {missing:condition.includes("could form")?"records are incomplete for "+members:"the recorded links do not establish a direct-link majority",needed:"a majority with direct links among people counted as able to decide"};
+// Translate the existing reason identifiers, not the underlying predicates.
+// A missing population can open several steps; show that population once.
+type OpenCondition = {kind:"question"; question:string} |
+  {kind:"members"; subject:string} |
+  {kind:"participation"};
+export function openCondition(condition:string):OpenCondition {
+  if(condition==="the leader is not identified")return {kind:"question",question:"whether an unidentified leader has a direct link"};
+  if(condition==="the funder is not identified")return {kind:"question",question:"whether an unidentified funder stands to gain directly"};
+  if(condition.includes("leader")&&condition.includes("links"))return {kind:"question",question:"whether a leader has a direct link"};
+  if(condition.includes("funder")&&condition.includes("direct gain"))return {kind:"question",question:"whether a funder stands to gain directly"};
+  if(condition==="recorded or not-placed links leave a direct-link majority possible")return {kind:"question",question:"whether recorded or unplaced links establish a direct-link majority among members counted as able to decide"};
+  for(const suffix of [" could form a direct-link majority with direct or not-placed links"," could have direct links and have taken part"," could have indirect links and have taken part"]){
+    if(condition.endsWith(suffix))return {kind:"members",subject:condition.slice(0,-suffix.length)};
   }
-  if(condition.includes("could have direct links")||condition==="a participating member has a possible direct link"){
-    return {missing:condition.includes("could have")?"records are incomplete for "+condition.split(" could have")[0]:"a possible direct link is not established; a member is counted under the participation rule",needed:"a direct link for a member counted in discussion or decision"};
-  }
-  if(condition.includes("could have indirect links")||condition.includes("possible indirect link")){
-    return {missing:condition.includes("could have")?"records are incomplete for "+condition.split(" could have")[0]:"a possible indirect link is not established; a member is counted under the participation rule",needed:"an indirect link for a member counted in discussion or decision"};
-  }
-  if(condition.includes("funder")&&condition.includes("indirect benefit"))return {missing:"whether the funder could benefit indirectly is unresolved",needed:"an indirect benefit for a funder"};
+  if(condition==="a participating member has a possible direct link"||condition==="a member who took part or could have taken part has a possible indirect link")return {kind:"participation"};
+  if(condition.includes("funder")&&condition.includes("indirect benefit"))return {kind:"question",question:"whether a funder could benefit indirectly"};
   throw new Error("Unmapped possible-step condition: "+condition);
+}
+const orList=(items:string[])=>new Intl.ListFormat("en",{type:"disjunction"}).format(items);
+export function missingMemberRecords(subject:string) {
+  if(subject==="members with unread declarations")return "Unread declarations";
+  if(subject==="unidentified members or members with unread declarations")return "Records for unidentified members and declarations not yet read";
+  return "Missing records for "+subject;
+}
+function memberPossibilities(steps:readonly number[]) {
+  const paths:string[]=[];
+  if(steps.includes(1))paths.push("direct links for most members counted as able to decide (step 1)");
+  const links=[...(steps.includes(2)?["direct links (step 2)"]:[]),...(steps.includes(3)?["indirect links (step 3)"]:[])];
+  if(links.length)paths.push(orList(links)+" for members who took or may have taken part");
+  return orList(paths);
+}
+// Each group retains its activating step(s). Shared missing records are
+// never emitted twice just because they could change more than one step.
+export function openStepGroups(v:ReaderView) {
+  const questions=new Map<number,Set<string>>();
+  const members=new Map<string,Set<number>>();
+  const participation=new Set<number>();
+  for(const {step,conditions} of v.openStepReasons)for(const condition of distinctOpenConditions(conditions)){
+    const gap=openCondition(condition);
+    if(gap.kind==="question"){
+      if(!questions.has(step))questions.set(step,new Set());
+      questions.get(step)!.add(gap.question);
+    }else if(gap.kind==="members"){
+      if(!members.has(gap.subject))members.set(gap.subject,new Set());
+      members.get(gap.subject)!.add(step);
+    }else participation.add(step);
+  }
+  return [
+    ...Array.from(questions,([step,qs])=>({steps:[step],text:"Not known: "+readerList([...qs])+(qs.size===1?". If so, step "+step+" could apply.":". "+(qs.size===2?"Either could mean":"Any could mean")+" step "+step+".")})),
+    ...Array.from(members,([subject,steps])=>({steps:[...steps],text:missingMemberRecords(subject)+" could reveal "+memberPossibilities([...steps])+"."})),
+    ...(participation.size?[{steps:[...participation],text:"A recorded link for a member who took or may have taken part could be "+orList([...participation].map(step=>step===2?"direct (step 2 possible)":"indirect (step 3 possible)"))+"."}]:[]),
+  ];
 }
 export function firstOpenSteps(e:GuidelineEntry,v:ReaderView):Line[] {
   if(v.recordsComplete&&!v.openSteps.length||v.step===1)return [];
   const refs=[...(e.recordGaps??[]).flatMap(g=>g.refs),...e.coverage.roster.refs,...e.coverage.funders.refs];
   if(!v.openStepReasons.length)return [readerLine("The recorded gaps leave no worse step open.",refs)];
-  return v.openStepReasons.map(({step,conditions})=>{
-    const gaps=distinctOpenConditions(conditions).map(openCondition);
-    return readerLine(capital(readerList(gaps.map(g=>g.missing)))+". If "+new Intl.ListFormat("en",{type:"disjunction"}).format([...new Set(gaps.map(g=>g.needed))])+" were established, the result could be step "+step+".",refs);
-  });
+  return openStepGroups(v).map(group=>readerLine(group.text,refs));
 }
 
 import { DATE_MARK, OVERLAP_MARK, specificLinkKind, conciseLinkKind } from "./reader-copy.js";
@@ -457,7 +506,7 @@ export function firstListFact(e:GuidelineEntry,v:ReaderView) {
 
   }
   if(unresolved.length)return firstResult(e,v)+" "+peopleIn(unresolved).numerator+" of "+e.people.length+" members have recorded links that cannot yet set a step.";
-  if(v.result==="No related link found"&&e.people.length)return "No related link found. AskRigor found no direct or indirect link in the records checked for "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" "+(e.people.length===1?"member":"members")+". This is not a step. "+(!e.coverage.roster.complete?"Full panel unidentified. ":"")+(e.people.some(p=>p.declarationRead!=="yes")?"Not all declarations read.":"");
+  if(v.result==="No related link found"&&e.people.length)return "No related link found. AskRigor found no direct or indirect link in the records checked for "+(e.people.length===1?(e.coverage.roster.complete?"the one listed member":"one identified member"):e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members")+". This is not a step. "+(!e.coverage.roster.complete?"Full panel unidentified. ":"")+(e.people.some(p=>p.declarationRead!=="yes")?"Not all declarations read.":"");
   return firstResult(e,v);
 }
 export function participationAssumption(e:GuidelineEntry,v:ReaderView) {

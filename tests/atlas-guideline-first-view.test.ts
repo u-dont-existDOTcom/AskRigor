@@ -12,7 +12,7 @@ describe("first-view rebuild: two distinct results",()=>{
       const v=guidelineView(e,e.checked), text=firstResult(e,v);
       const needs=!e.coverage.roster.complete&&(v.result==="Link found, not placed"||v.result==="No related link found");
       expect(text.includes("AskRigor could identify")).toBe(needs);
-      if(needs)expect(text).toContain("among the "+e.people.length+" panel "+(e.people.length===1?"member":"members"));
+      if(needs)expect(text).toContain(e.people.length===1?"for the only panel member":"among the "+e.people.length+" panel members");
       if(v.step)expect(text).toContain("Step "+v.step+" of 5");
       else expect(text).toContain(v.result);
       expect(firstCompleteness(e,v).startsWith(v.recordsComplete?"Records complete":"Records incomplete")).toBe(true);
@@ -20,23 +20,52 @@ describe("first-view rebuild: two distinct results",()=>{
   });
 });
 
-import { firstOpenSteps, distinctOpenConditions, openCondition } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
-it("E: every worse step and its precise activating conditions come from the unchanged rule predicates",()=>{
+import { firstOpenSteps, distinctOpenConditions, openCondition, openStepGroups, missingMemberRecords } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+it("E: every worse step and activating condition is present, with shared missing records only once",()=>{
   for(const e of readGuidelines()) {
-    const v=guidelineView(e,e.checked), lines=firstOpenSteps(e,v);
+    const v=guidelineView(e,e.checked), lines=firstOpenSteps(e,v), grouped=openStepGroups(v);
     expect(v.openStepReasons.map(r=>r.step)).toEqual(v.openSteps);
     expect(lines.length>0).toBe(!v.recordsComplete&&v.step!==1);
-    for(const reason of v.openStepReasons) {
-      expect(reason.conditions.length).toBeGreaterThan(0);
-      const line=lines.find(l=>l.text.endsWith("could be step "+reason.step+"."))!;
-      expect(line).toBeDefined();
-      for(const condition of distinctOpenConditions(reason.conditions)){
-        const translated=openCondition(condition);
-        expect(line.text.split(". If ")[0]!.toLowerCase()).toContain(translated.missing.toLowerCase());
-        expect(line.text.split(". If ")[1]).toContain(translated.needed);
-      }
-      expect(line.text).not.toContain("at least");
+    expect([...new Set(grouped.flatMap(g=>g.steps))].sort()).toEqual([...v.openSteps].sort());
+    if(grouped.length)expect(lines.map(l=>l.text)).toEqual(grouped.map(g=>g.text));
+    for(const reason of v.openStepReasons)for(const condition of distinctOpenConditions(reason.conditions)){
+      const gap=openCondition(condition);
+      const matches=grouped.filter(g=>g.steps.includes(reason.step)&&
+        (gap.kind==="question"?g.text.includes(gap.question):
+         gap.kind==="members"?g.text.includes(missingMemberRecords(gap.subject)+" could reveal"):
+         g.text.startsWith("A recorded link for a member")&&g.text.includes("step "+reason.step+" possible")));
+      expect(matches,e.slug+": "+condition).toHaveLength(1);
     }
+    for(const condition of v.openStepReasons.flatMap(r=>distinctOpenConditions(r.conditions))){
+      const gap=openCondition(condition);
+      if(gap.kind==="members")expect(lines.filter(l=>l.text.includes(missingMemberRecords(gap.subject)+" could reveal"))).toHaveLength(1);
+    }
+  }
+});
+it("W242B: real result sentences distinguish documented, possible, and restricted participation",()=>{
+  const expected:Record<string,string>={
+    "ash-covid-critical-anticoagulation-2025":"A member with a direct link took part in the decision.",
+    "esge-2025-colonoscopy-polyp-detection":"A member with a direct link took part in the discussion.",
+    "nice-falls-risk-prediction-2025":"A member with a direct link was required to withdraw from the decision but may have joined the discussion.",
+    "nice-pneumonia-early-discharge-2025":"A member with a direct link was excluded from drafting but may have taken part in discussion or decision.",
+    "who-sickle-cell-transfusion-2025":"A member with a direct link withdrew from developing the advice but may have taken part in discussion or decision.",
+    "bmj-2025-radicular-epidural-injection":"A member with an indirect link may have taken part in discussion or decision.",
+    "uspstf-osteoporosis-age-65-2025":"A member with an indirect link may have taken part in discussion or decision.",
+    "who-meningitis-gram-stain-2025":"A member with an indirect link may have taken part in discussion or decision.",
+  };
+  const entries=readGuidelines();
+  for(const [slug,copy] of Object.entries(expected)){
+    const e=entries.find(e=>e.slug===slug)!;
+    expect(firstResult(e,guidelineView(e,e.checked))).toContain(copy);
+  }
+  const bmj=entries.find(e=>e.slug==="bmj-2025-colonoscopy-polyp-detection")!;
+  expect(firstResult(bmj,guidelineView(bmj,bmj.checked))).toContain("for the only panel member");
+  for(const slug of ["bmj-2025-colonoscopy-polyp-detection","uspstf-intimate-partner-violence-screening-2025"]){
+    const e=entries.find(e=>e.slug===slug)!;
+    const lines=firstOpenSteps(e,guidelineView(e,e.checked)).map(l=>l.text);
+    const shared=lines.filter(t=>t.startsWith("Records for unidentified members")||t.startsWith("Unread declarations"));
+    expect(shared).toHaveLength(1);
+    for(const step of [1,2,3])expect(shared[0]).toContain("(step "+step+")");
   }
 });
 import { firstStepAssumptions, firstCheckAssumptions, DATE_MARK, OVERLAP_MARK } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
@@ -496,7 +525,17 @@ it("W242: quoted scope limits appear in both surfaces, but never without the hel
     expect(readerScopeLimit({...e,sources:{...e.sources,[ref]:{...e.sources[ref]!,quote:null}}})).toEqual([]);
   }
   for(const e of entries.filter(e=>e.slug.includes("colonoscopy"))){
-    expect(colonoscopyCrossReference(e)[0]!.text).toContain("BMJ also covers bowel symptoms");
+    expect(colonoscopyCrossReference(e)[0]!.text).toContain("BMJ includes bowel symptoms");
+    if(e.slug.startsWith("bmj-")){
+      expect(e.wording).toContain("suggest against the routine use");
+      expect(colonoscopyCrossReference(e)[0]!.text).toContain("European Society of Gastrointestinal Endoscopy instead leans toward computer help");
+    }else{
+      expect(e.wording).toContain("would favor CADe assistance");
+      expect(colonoscopyCrossReference(e)[0]!.text).toContain("BMJ instead leans against routine");
+    }
+    const summary=readerFirstSections(e,guidelineView(e,e.checked))[0]!.body.value;
+    expect(summary.indexOf("certainty:")).toBeLessThan(summary.indexOf(" instead leans "));
+
     expect(colonoscopyCrossReference(e)[0]!.text).not.toMatch(/same evidence|weigh.*differently/iu);
   }
   expect(STATEMENTS.funding.split(/\s+/u).length).toBeLessThanOrEqual(20);

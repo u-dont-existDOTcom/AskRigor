@@ -14,7 +14,7 @@
 
 ## The result
 
-<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A direct link counts through discussion or decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>3 of 4 members whose links set the step are recorded as taking part; 1 has unconfirmed participation. 3 are recorded as deciding. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<p>The step describes links, not advice quality or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. A member with a direct link took part in the decision.</p><p><strong>How complete the records are:</strong> Records incomplete. Gaps in American Society of Hematology’s published records and AskRigor’s checking.</p></div><p>3 of 4 members whose links set the step are recorded as taking part; 1 has unconfirmed participation. 3 are recorded as deciding. Counted does not mean voted.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
 <li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
@@ -35,7 +35,7 @@
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
 <li><a href="#src-may-date-8">Participant form, PDF p. 134</a></li>
-<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></p><p>The leader’s declarations or links are incomplete. If a direct link for a leader were established, the result could be step 1.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
+<li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></p><p>Not known: whether a leader has a direct link. If so, step 1 could apply.<details class="guideline-sources"><summary>Source references (27)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
