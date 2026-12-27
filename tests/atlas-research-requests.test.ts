@@ -250,7 +250,7 @@ it("keeps stored requests off the old page and restores them on re-enable; erase
   const signedOff=await fixture({requestPages:{researchRequests:true,requestsPlugin:false,requestStore:store}});
   const cookie=await signedOff.signIn();
   const account=await signedOff.get("/atlas/account",cookie);
-  expect(account.body).toContain("Delete my votes, my comments, my reports, my research requests, their comments and progress reports");
+  expect(account.body).toContain("Delete my votes, comments, reports and research requests, and everyone&#39;s comments and progress reports on those requests");
   const deletion=await signedOff.post("/atlas/account/delete",{csrf:tokenFor(account.body,"/atlas/account/delete"),confirm:"yes"},{cookie});
   expect(deletion.status).toBe(303);
   expect(store.write).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f]{64}$/),"forget",null);
@@ -267,13 +267,13 @@ it.each([
   const cookie=await f.signIn(), account=await f.get("/atlas/account",cookie);
   const expanded=stored!==false;
   expect(account.body).toContain(expanded
-    ? "Delete my votes, my comments, my reports, my research requests, their comments and progress reports"
+    ? "Delete my votes, comments, reports and research requests, and everyone&#39;s comments and progress reports on those requests"
     : "Delete my votes, my comments and my reports");
-  expect(account.body.includes("my research requests, their comments and progress reports")).toBe(expanded);
+  expect(account.body.includes("research requests, and everyone&#39;s comments and progress reports on those requests")).toBe(expanded);
   const refusal=await f.post("/atlas/account/delete",{csrf:tokenFor(account.body,"/atlas/account/delete")},{cookie});
   expect(refusal.status).toBe(422);
   expect(await refusal.text()).toContain(expanded
-    ? "Confirm that you want to delete your votes, comments, reports, research requests, their comments and progress reports."
+    ? "Confirm that you want to delete your votes, comments, reports and research requests, and everyone&#39;s comments and progress reports on those requests."
     : "Confirm that you want to delete your votes, comments and reports.");
   expect(store.write).not.toHaveBeenCalled();
 });

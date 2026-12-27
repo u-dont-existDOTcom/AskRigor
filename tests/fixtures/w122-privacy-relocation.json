@@ -159,7 +159,7 @@
     {
       "id": "23.2.1",
       "old": "Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them.",
-      "new": "Eligible findings from cards saved by ordinary free-contributor accounts can appear automatically in AskRigor's public Atlas as soon as the card is saved, written without the person and marked “Not checked by supervisors yet” until AskRigor's owner has reviewed them. Findings held back are not shown while held.",
+      "new": "Eligible findings from cards saved by ordinary free-contributor accounts can appear automatically in AskRigor's public Atlas as soon as the card is saved, written without identifying details and marked “Not checked by supervisors yet” until AskRigor's owner has reviewed them. Findings held back are not shown while held.",
       "section": "atlas-publication",
       "paragraph": 1,
       "unit": 1,
@@ -659,7 +659,7 @@
     {
       "id": "48.1.4",
       "old": "Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them.",
-      "new": "Eligible findings from cards saved by ordinary free-contributor accounts can appear automatically in AskRigor's public Atlas as soon as the card is saved, written without the person and marked “Not checked by supervisors yet” until AskRigor's owner has reviewed them. Findings held back are not shown while held.",
+      "new": "Eligible findings from cards saved by ordinary free-contributor accounts can appear automatically in AskRigor's public Atlas as soon as the card is saved, written without identifying details and marked “Not checked by supervisors yet” until AskRigor's owner has reviewed them. Findings held back are not shown while held.",
       "section": "data-sharing",
       "paragraph": 1,
       "unit": 4,

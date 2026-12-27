@@ -21,6 +21,16 @@ The forum-reader build included the unified `description_only` spelling, PMID/PM
 | `finalize_research` `full_text_search`, `lab_preparation` and `intervention_identity`: say that research declared outside health and safety in `later_inputs.health_question` is not asked for them (`full_text_search` and `intervention_identity`: unless a key source is biomedical), where they now say they are required or needed when `key_sources` is non-empty, once owner answer 482c's declaration is on for every account. | It is published text. | Where `ASKRIGOR_HEALTH_DECLARATION` holds (off, not released), `inspect`'s request and the registration's result say what the final check asks. | Owner answer 482c, 9 December 2026 |
 | `acquire_open_full_text`: replace "Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures." with "Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error)." | The sentence is in the published description. | The result guidance says to report searches actually run; a declaration checks the query strings, not whether the caller ran the search. The tool list, receipt conditions and protocol are unchanged. | 16 December 2026, P281 replay follow-up |
 | `lookup_atlas`: publish the per-finding `also_called` result field (the matching tag names or other names for alias-assisted results). | It is a published result field; the frozen tool list changes only at its next authorized refresh. | The runtime result already carries it with reader pages on; unknown fields are allowed by the existing published result shape. | Review of #792, 24 December 2026 |
+| `finalize_research` `answer_draft` blocking-check description: replace bare “retractions” with “whether a statement the AI took back is still in the answer”. | The description is tool-list wording; defer to the next authorized refresh. | The gate checks the AI's withdrawn statements, not whether a paper has been withdrawn. The separate `check_retraction_status` tool checks publication records. | #861 review, 27 Dec 2026 |
+| Both `finalize_research.input.carried_state` descriptions in `tool-reference-catalog.ts`: clarify “observations, retractions, outcomes” as observations, statements the AI took back, and outcomes. | They are tool-reference wording for the next authorized list refresh. | The signed same-conversation carry state already contains the AI's own retracted statements; it is not a paper-status registry. | #861 review, 27 Dec 2026 |
+
+## Later agreement words — not part of this change
+
+The Terms and the accepted free-use agreement both say “everything that ties it to you is removed” when a findings
+card is deleted. Revisit the pair together: the Privacy page says “everything in the card system that ties it to you”
+and separately explains that logs or research records may still hold copies. A new agreement text asks every person
+to agree again; that deletion sentence remains unchanged in both here. The Roadmap's paid-use sentence is already right.
+(#861 review, 27 Dec 2026)
 
 ## W116 — candidate only, not released
 
