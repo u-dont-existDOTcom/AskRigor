@@ -782,7 +782,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         // The plain SHA-256 is of checked_answer or answer_draft, already stored beside it as the caller's prose.
         // Unlike a replayable finalization receipt, the hash alone reveals nothing additional.
         "panel_answer.fingerprint",
-        "plain_answer.claims", "plain_answer.status", "previous_check.open.*", "previous_check.status", "reading_summary.abstract_only", "reading_summary.audited",
+        "plain_answer.claims", "plain_answer.status", "previous_check.open.*", "previous_check.status", "publication_notice_guidance", "reading_summary.abstract_only", "reading_summary.audited",
         "reading_summary.audited_from_ai_copies", "reading_summary.bylines.*.family", "reading_summary.bylines.*.group_author", "reading_summary.bylines.*.more_authors", "reading_summary.bylines.*.name", "reading_summary.bylines.*.source",
         "reading_summary.bylines.*.year", "reading_summary.full_text", "reading_summary.full_text_from_ai_copies", "reading_summary.listed_not_read", "reading_summary.part_text", "reading_summary.record_only",
         "reading_summary.sentence", "receipts_rejected.*.index", "receipts_verified", "research_dossier.digest", "research_dossier.dossier_id", "research_dossier.explanations.{key}",

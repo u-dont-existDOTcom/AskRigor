@@ -111,6 +111,8 @@ export {
 } from "./clinical-trials.js";
 export {
   checkCrossrefPublicationIntegrity,
+  checkCrossrefPublicationIntegrityBatch,
+  retractionStatusFromIntegrity,
   checkRetractionStatus,
   resolveDoi,
   crossrefRegistryByline,
