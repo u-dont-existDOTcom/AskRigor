@@ -119,7 +119,7 @@ export {
   retractionStatusFromIntegrity,
   checkRetractionStatus,
   resolveDoi,
-  crossrefRegistryByline, crossrefPublishedPaper,
+  crossrefRegistryByline,
   type CrossrefConfig,
   type CrossrefPublicationIntegrityData,
   type CrossrefCandidate,

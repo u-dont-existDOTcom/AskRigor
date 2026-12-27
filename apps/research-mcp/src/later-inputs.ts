@@ -162,7 +162,7 @@ export const proposalPageCursorSchema = z.object({
 
 const LATER_INPUT_SHAPES = Object.freeze({
   resolve_doi: {
-    user_file: z.literal(true).optional().describe("Only when the person supplied a published paper in this chat: confirm its public DOI and registered title, without sending anything from the file."),
+    user_file: z.literal(true).optional().describe("Only when the person supplied a work with a public DOI in this chat: confirm its DOI and registered title, without sending anything from the file."),
   },
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
@@ -344,7 +344,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
   // a DOI fits that older field too. The published pattern takes them since the research record's refresh (owner answer
   // 484b); this form stays for apps that hold the older list.
   acquire_open_full_text: {
-    user_file: z.literal(true).optional().describe("Only if the person gave you the published paper in this chat; try its public copy using its public DOI, not the file."),
+    user_file: z.literal(true).optional().describe("Only if the person gave you the work in this chat; try its public copy using its registered public DOI, not the file."),
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
         "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2."),

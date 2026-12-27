@@ -141,7 +141,7 @@ import {
   pubmedAbstractSections,
   pubmedRegistryByline,
   pubmedNoticeMetadata, pubmedNoticeIndex,
-  crossrefRegistryByline, crossrefPublishedPaper,
+  crossrefRegistryByline,
   type RegistryByline,
   type PubmedRecord,
   checkRetractionStatus,
@@ -2054,7 +2054,7 @@ function defineResearchOperations(
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
         const publicFileTitle = options.mcpSurface !== "/mcp/gemini" && user_file === true &&
-          candidate !== undefined && crossrefPublishedPaper(candidate) &&
+          candidate?.title !== undefined && candidate.title.trim() !== "" &&
           normalizeDoiIdentifier(doi_or_citation)?.toLowerCase() === resolvedDoi?.toLowerCase()
           ? candidate.title : undefined;
         const receipt = typeof resolvedDoi === "string" && candidate !== undefined &&
@@ -2071,7 +2071,7 @@ function defineResearchOperations(
             (user_file !== true || options.mcpSurface === "/mcp/gemini" ? "" :
               publicFileTitle !== undefined && receipt !== undefined
                 ? " " + guidancePart(USER_FILE_INPUT_GUIDANCE + " " + USER_FILE_EXAMPLES)
-                : " " + guidancePart("A registered published-paper title was not confirmed. Keep the file reading in the chat only; do not claim a user_file reading in the final check.")),
+                : " " + guidancePart("A registered title matching this DOI was not confirmed. Keep the file reading in the chat only; do not claim a user_file reading in the final check.")),
           result
         ), receipt);
       } catch (_error) {

@@ -37,8 +37,9 @@ describe("a registered title for a chat file's public DOI", () => {
       claims: { doi: DOI, published_title: TITLE } });
     expect(await resolve("journal-article", false)).not.toMatchObject({ claims: { published_title: TITLE } });
   });
-  it("does not mark a public preprint DOI as a published paper", async () => {
-    expect(await resolve("posted-content", true)).not.toMatchObject({ claims: { published_title: TITLE } });
+  it.each(["posted-content", "book-chapter", "report", "proceedings-article", "dataset"])("accepts the title of any matching registered work: %s", async type => {
+    expect(await resolve(type, true)).toMatchObject({ ok: true, kind: "doi_resolution",
+      claims: { doi: DOI, published_title: TITLE } });
   });
   it("preserves the old registry receipt if the title cannot fit", () => {
     const opts = { secret: SECRET, now: () => new Date(0) };

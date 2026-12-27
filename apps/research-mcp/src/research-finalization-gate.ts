@@ -3687,7 +3687,7 @@ export function finalizeResearch(
     const id = normalizeIdentifier(entry.source);
     if (input.key_sources.filter(source => normalizeIdentifier(source.id) === id).length !== 1) {
       rejectedFileSources.add(id);
-      addBlockingStep("read_depth", "declaration", rule`A user_file reading must name exactly one key source by its public DOI; give the DOI of the published paper the person supplied, or leave this reading out of the check.`);
+      addBlockingStep("read_depth", "declaration", rule`A user_file reading must name exactly one key source by its public DOI; give the public DOI of the work the person supplied, or leave this reading out of the check.`);
     }
   }
   // The latest signed registration for this account and target is the only authority for this advice.
@@ -3747,7 +3747,7 @@ export function finalizeResearch(
           !fileQuoteShown?.(quote).length) {
         addBlockingStep("read_depth", "answer_draft", rule`Give one user_file reading for ${source.id} with the words from the draft saying how much you read in this chat from the person's file; copy those words into its quote.`);
       } else if (!isDoi(id) || titles.length !== 1) {
-        addBlockingStep("read_depth", "research", rule`If the person gave you this published paper in this chat, resolve its public DOI with later_inputs.user_file: true and pass the resulting registered-title receipt. If it is not a published paper with a confirmed public DOI, keep the reading in the chat, outside this check.`);
+        addBlockingStep("read_depth", "research", rule`If the person gave you this work in this chat, resolve its public DOI with later_inputs.user_file: true and pass the resulting registered-title receipt. If it has no confirmed public DOI, keep the reading in the chat, outside this check.`);
       } else if (!attempted) {
         addBlockingStep("read_depth", "research", rule`If the person gave you ${source.id} in this chat, try acquire_open_full_text for that DOI once and pass its matching public-route reading, lead or failure receipt. A file reading is not a substitute for that attempt.`);
       } else if (!declaredDepth.success || (source.status !== "lead_only" && !audited) || source.other_route === "read") {
