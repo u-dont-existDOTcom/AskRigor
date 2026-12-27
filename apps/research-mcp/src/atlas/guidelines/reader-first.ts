@@ -1,6 +1,6 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, unresolvedKindLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
-import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
+import { guidelineView, votingRuleApplies, datesInWords, memberDecisionFact, withdrawalCountingLine, type Line } from "./view.js";
 import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, issuerPossessive, gapOwner, checkGapOwnerSentence, checkGaps, firstCheckUnrelatedSentence } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
@@ -62,18 +62,20 @@ const linkKind = (t: Tie) => t.readerKind ?? (t.kind === "personal" ? "personal 
 const linkSubject = (t: Tie) => t.kind === "study" ? "" : t.inField === "yes" ? " about this advice" :
   t.inField === "no" ? " about a different subject" : " whose relation to this advice was not established";
 const titlesFor = (rows: LinkRow[]) => list(rows.map(({t}) => linkKind(t) + linkSubject(t)));
-export function participationFacts(ps: Member[], group: string): Line[] {
+export function participationFacts(e: GuidelineEntry, ps: Member[], group: string): Line[] {
   if (!ps.length) return [];
   const discussed=memberCount(group,ps,p=>p.leftDiscussion==="no").numerator;
   const withdrawn=memberCount(group,ps,p=>p.leftDiscussion==="yes").numerator;
   const decided=memberCount(group,ps,p=>p.decided==="yes"&&p.leftDecision==="no").numerator;
-  const excluded=memberCount(group,ps,p=>p.leftDecision==="yes").numerator;
+  const excluded=memberCount(group,ps,p=>memberDecisionFact(e,p).kind==="withdrawn").numerator;
+  const required=memberCount(group,ps,p=>memberDecisionFact(e,p).kind==="required").numerator;
+  const development=memberCount(group,ps,p=>memberDecisionFact(e,p).kind==="development").numerator;
   const total=memberCount(group,ps).denominator;
   const scope=count(total,group==="identified member"?"identified member":"listed member");
   const refs=ps.flatMap(p=>p.refs);
   return [
     line("Discussion ("+scope+"): "+[discussed?discussed+" participated":"",withdrawn?withdrawn+" stayed out":"",discussed+withdrawn<total?(total-discussed-withdrawn)+" with participation unknown":""].filter(Boolean).join("; ")+".",refs),
-    line("Decision ("+scope+"): "+[decided?decided+" individually recorded as deciding":"",excluded?excluded+" stayed out":"",decided+excluded<total?(total-decided-excluded)+" with decision participation unknown":""].filter(Boolean).join("; ")+".",refs),
+    line("Decision ("+scope+"): "+[decided?decided+" individually recorded as deciding":"",excluded?excluded+" stayed out":"",required?required+" required to withdraw; actual withdrawal not recorded":"",development?development+" withdrew from developing the recommendation; final decision withdrawal not separately established":"",decided+excluded+required+development<total?(total-decided-excluded-required-development)+" with decision participation unknown":""].filter(Boolean).join("; ")+".",refs),
   ];
 }
 export { gapOwner };
@@ -419,7 +421,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
 }
 
 export function readerPanelFacts(e:GuidelineEntry,step:number):Line[] {
-  const facts=participationFacts(e.people,e.coverage.roster.complete?"listed member":"identified member");
+  const facts=participationFacts(e,e.people,e.coverage.roster.complete?"listed member":"identified member");
   if(!e.coverage.roster.complete)facts.unshift(line(e.coverage.roster.reason,e.coverage.roster.refs));
   if(e.votingRule?.tally) facts.splice(1,1,line("Decision ("+memberCount("listed members",e.people).denominator+" listed members): "+(e.votingRule.tally.for+e.votingRule.tally.against)+" votes recorded — "+e.votingRule.tally.for+" votes for the advice and "+e.votingRule.tally.against+" against; individual voters not named.",e.votingRule.tally.refs));
   else if(e.votingCount!==undefined) facts.push(line(count(e.votingCount,"vote")+" reported.",e.votingRule?.refs??e.coverage.roster.refs));
@@ -587,7 +589,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const rules=[
     ...(v.step===1&&setting.majority&&setting.linkedGroup.total!==memberCount("listed members",e.people,p=>p.decided==="yes"&&p.leftDecision==="no").numerator?[line("The decision count includes eligible members whose votes are unknown.",e.coverage.roster.refs)]:[]),
     ...(participationAssumed&&!e.votingRule&&unconfirmedParticipants.some(({p})=>p.leftDecision!=="yes")?[line("Where individual decision participation is unknown, AskRigor assumes each listed member could decide unless the record says otherwise.",e.coverage.roster.refs)]:[]),
-    ...(unconfirmedParticipants.some(({p})=>p.leftDecision==="yes")?[line("A member who left the decision still counts toward the step, because the record shows no withdrawal from discussion; this member is not counted among those who decided.",e.coverage.roster.refs)]:[]),
+    ...unconfirmedParticipants.filter(({p})=>p.leftDecision==="yes").map(({p})=>line(withdrawalCountingLine(e,p),[...e.coverage.roster.refs,...p.refs])),
     ...(e.votingRule&&selectedRows.length?[line("The scale counts discussion even where a member’s vote is not identified; the published voting rule is shown below.",e.votingRule.refs)]:[]),
     ...(timingAssumed?[line("AskRigor treats undated declarations as within the reporting years unless contrary evidence rules them out"+(e.people.some(p=>p.ties.some(t=>t.missingDate==="reporting years"))?", even where those years are unknown":"")+" ("+rowWords(tableLetters(table,selectedRows.filter(({t})=>countedByDate(t))))+").",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
     ...(timingAssumed&&table.some(g=>g.outcome.reason.startsWith("date")&&!g.outcome.assumedDate)?[line("Dated records need evidence of overlap with reporting years.",table.filter(g=>g.outcome.reason.startsWith("date")&&!g.outcome.assumedDate).flatMap(g=>g.refs))]:[]),

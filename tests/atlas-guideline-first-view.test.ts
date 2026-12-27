@@ -379,3 +379,17 @@ it("Rule 2A counts an uncertain kind toward a possible direct-linked leader or d
   delete t.kindUnestablished;
   expect(derive(majority,day).openSteps).toEqual(original.openSteps);
 });
+
+describe("W238 independent reader regressions",()=>{
+  const entry=(slug:string)=>readGuidelines().find(e=>e.slug===slug)!;
+  const who=(slug:string)=>{const e=entry(slug);return firstWho(e,guidelineView(e,e.checked)).map(l=>l.text).join(" ");};
+  it("1: a withdrawal instruction or withdrawal from development is not a recorded final decision withdrawal",()=>{
+    const falls=who("nice-falls-risk-prediction-2025"), sickle=who("who-sickle-cell-transfusion-2025");
+    expect(falls).toContain("NICE required this member to withdraw from the decision; whether they did is not recorded.");
+    expect(falls).not.toContain("1 stayed out");
+    expect(falls).not.toContain("A member who left the decision still counts");
+    expect(sickle).toContain("WHO records withdrawal from developing the transfusion recommendation.");
+    expect(sickle).not.toContain("1 stayed out");
+    expect(sickle).not.toContain("A member who left the decision still counts");
+  });
+});

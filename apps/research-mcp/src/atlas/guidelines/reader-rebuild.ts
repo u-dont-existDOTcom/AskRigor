@@ -1,6 +1,6 @@
 // First-view presentation only. All selections and results come from existing rules.
 import type { GuidelineEntry } from "./entry.js";
-import { guidelineView, type Line } from "./view.js";
+import { guidelineView, participation, memberDecisionFact, withdrawalCountingLine, type Line } from "./view.js";
 import { derive, stepLinks } from "./derive.js";
 export type ReaderView = ReturnType<typeof guidelineView>;
 export const readerLine = (text:string, refs:string[]=[]):Line => ({text,refs:[...new Set(refs)]});
@@ -225,11 +225,6 @@ function reasonGroups(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
     return [readerLine(p.numerator+" "+(p.numerator===1?"member":"members")+": "+kindWords(first.t,sub[0]!.outcome.level)+" ("+groupNames(e,same,3)+"). Dates: "+dateText(same)+". Sources: "+readerList(sub.map(g=>g.source))+".",same.flatMap(({t})=>t.refs)),...compactLinkNotes(e,v,same)];
   });
 }
-function memberParticipation(p:Member) {
-  const discussion=p.leftDiscussion==="yes"?"stayed out of discussion":p.leftDiscussion==="no"?"took part in discussion":"whether the member joined discussion is not recorded";
-  const decision=p.leftDecision==="yes"?"stayed out of the decision":p.decided==="yes"&&p.leftDecision==="no"?"was recorded as deciding":"whether the member decided is not recorded";
-  return "What the member did: "+discussion+"; "+decision+".";
-}
 export function possibleLinkSteps(e:GuidelineEntry,v:ReaderView,r:EvidenceRow,allMoves=readerMoves(e,v)) {
   const recorded=v.unplaced.find(t=>sameRecord(r,t));
   const level=tieLevel(r.t);
@@ -280,8 +275,10 @@ export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
     rules.push(readerLine("AskRigor counts a link declared without dates within the years members had to report unless the records rule that out. Dated links need evidence of overlap with those years.",[...v.stepCounted.flatMap(r=>r.refs),...v.industryCounted.flatMap(r=>r.refs)]));
   if(selected.some(p=>countedInDecision(p)&&!(p.decided==="yes"&&p.leftDecision==="no")&&(v.step===1||p.leftDiscussion!=="no")))
     rules.push(readerLine("A listed member with decision participation unknown counts as able to decide, not as known to have voted.",roster));
-  if(selected.some(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes"))
-    rules.push(readerLine("A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided.",roster));
+  for(const p of selected.filter(p=>p.leftDecision==="yes"&&p.leftDiscussion!=="yes")) {
+    const text=withdrawalCountingLine(e,p);
+    if(!rules.some(l=>l.text===text))rules.push(readerLine(text,[...roster,...p.refs]));
+  }
   const assumption=participationAssumption(e,v);
   if(assumption)rules.push(readerLine(assumption.count+" "+(assumption.count===1?"member setting the step has":"members setting the step have")+" unconfirmed participation. Without counting "+(assumption.count===1?"that member":"them")+", the result would be "+resultWord(assumption.withoutStep,assumption.withoutResult)+".",assumption.refs));
   return [...rules,readerLine("The years members had to report: "+e.period,v.reportingPeriod.refs)];
@@ -330,11 +327,11 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   }
   for(const p of selected.payers)out.push(readerLine(p.name+": "+(v.step===1?"the funder stands to gain directly":"the funder could benefit indirectly")+". "+p.control,p.refs));
   const countedPeople=peopleIn([...setting,...unresolved]).members;
-  if(countedPeople.length===1&&!(e.people.every(p=>p.leftDiscussion===countedPeople[0]!.leftDiscussion&&p.leftDecision===countedPeople[0]!.leftDecision&&p.decided===countedPeople[0]!.decided)))out.push(readerLine(memberParticipation(countedPeople[0]!),countedPeople[0]!.refs));
-  for(const p of countedPeople)if(p.leftDecision==="yes"&&p.recusal)out.push(readerLine(p.recusal,p.refs));
+  if(countedPeople.length===1&&!(e.people.every(p=>p.leftDiscussion===countedPeople[0]!.leftDiscussion&&p.leftDecision===countedPeople[0]!.leftDecision&&p.decided===countedPeople[0]!.decided)))out.push(readerLine("What the member did: "+participation(e,countedPeople[0]!),countedPeople[0]!.refs));
+  for(const p of countedPeople)if(p.leftDecision==="yes"&&p.recusal&&memberDecisionFact(e,p).kind!=="development")out.push(readerLine(p.recusal,p.refs));
   // Report participation across the whole roster, not just the selected links.
-  const participation=participationFacts(e.people,e.coverage.roster.complete?"listed member":"identified member");
-  out.push(...(e.votingRule?.tally?participation.slice(0,1):participation));
+  const participationLines=participationFacts(e,e.people,e.coverage.roster.complete?"listed member":"identified member");
+  out.push(...(e.votingRule?.tally?participationLines.slice(0,1):participationLines));
   for(const p of e.people)if(p.draftingExclusion)out.push(readerLine(p.draftingExclusion.text,p.draftingExclusion.refs));
   if(e.votingRule){
     out.push(readerLine(e.votingRule.text,e.votingRule.refs));
@@ -365,7 +362,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   const checkOnly=all.filter(r=>v.industryCounted.some(m=>sameRecord(r,m))&&!setting.some(x=>x.p===r.p&&x.t===r.t));
   if(checkOnly.length)out.push(readerLine("Other links counted under the first check’s date rule:",refs(checkOnly)),...compactLinkNotes(e,v,checkOnly));
   const excluded=selected.members.filter(m=>!selected.counted.some(c=>c.p===m.p));
-  if(v.step===1&&selected.majority&&excluded.length)add(excluded.length+" further listed "+(excluded.length===1?"member has a direct link":"members have direct links")+" but "+(excluded.length===1?"is":"are")+" not counted in the step 1 decision majority. "+excluded.map(m=>memberParticipation(m.p)).join(" "),excluded.flatMap(m=>m.ties.map(t=>({p:m.p,t}))));
+  if(v.step===1&&selected.majority&&excluded.length)add(excluded.length+" further listed "+(excluded.length===1?"member has a direct link":"members have direct links")+" but "+(excluded.length===1?"is":"are")+" not counted in the step 1 decision majority. "+excluded.map(m=>"What the member did: "+participation(e,m.p)).join(" "),excluded.flatMap(m=>m.ties.map(t=>({p:m.p,t}))));
   return [...out,...firstReporting(e,v)];
 }
 

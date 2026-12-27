@@ -366,14 +366,13 @@ describe("the words and payment lists readers see", () => {
       expect(opening).toContain("assess individual risk factors");
       expect(opening).toContain("a calculation or checklist that estimates risk");
       expect(page).toContain("One panel member did have a study role.");
-      expect(page).toContain("NICE required this member to withdraw from the decision.");
-      expect(page).toContain("The register does not show whether a vote took place.");
+      expect(page).toContain("NICE required this member to withdraw from the decision; whether they did is not recorded.");
       expect(page).toContain("The register says a co-opted study co-author must withdraw from recommendation-making");
       expect(page).toContain("withdrawal from this advice is unclear");
       expect(page).not.toContain("Took part in the vote?");
       expect(page).not.toContain("The member stepped aside from the decision.");
       expect(page).toContain("<strong>Can&#39;t tell from the records checked</strong> — <em>The panel was free of personal payments");
-      expect(page).toContain("A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided");
+      expect(page).toContain("Under the counting rule, this member is not counted among those who decided, but still counts toward the step because withdrawal from discussion is not recorded.");
       expect(page).not.toContain("Voted: No");
     }
   });
@@ -855,8 +854,8 @@ describe("the words and payment lists readers see", () => {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         const headline = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Whose links explain this step?"));
         expect(headline).toContain(slug.startsWith("nice-") ?
-          "NICE required one member with a direct link to a study to withdraw from the decision." :
-          "One member with a direct link to a study stepped aside from the decision.");
+          "NICE required this member to withdraw from the decision; whether they did is not recorded." :
+          "WHO records withdrawal from developing the transfusion recommendation.");
         expect(headline).toContain("The record does not show whether the member left the discussion.");
         expect(headline).not.toMatch(/helped decide|member (?:voted|decided)|involved in the decision/u);
         const who = page.slice(page.indexOf("Whose links explain this step?"), page.indexOf("The full record"));
@@ -1824,14 +1823,14 @@ it("partitions the roster into disjoint member rows and displays each link only 
 it("B1: participation states the size and identity of its group for every entry",()=>{
   for(const e of readGuidelines()){
     const groups=[e.people,readerTally(e).declared,readerTally(e).outside];
-    for(const group of groups) for(const row of participationFacts(group,"listed member"))
+    for(const group of groups) for(const row of participationFacts(e,group,"listed member"))
       expect(row.text).toContain(group.length+" listed member");
   }
 });
 
 it("B2: discussion and voting facts are separate and distinguish recorded participation from missing identities",()=>{
   for(const e of readGuidelines()){
-    const rows=participationFacts(e.people,"listed member");
+    const rows=participationFacts(e,e.people,"listed member");
     for(const r of rows) {
       expect(r.text.startsWith("Discussion")&&/vote|decision/i.test(r.text)).toBe(false);
       expect(r.text.startsWith("Decision")&&/discussion/i.test(r.text)).toBe(false);

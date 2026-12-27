@@ -1014,7 +1014,7 @@
 <li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></p><p>This link: counted because the dates were not published.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-form-1-422-2">ASH participant declaration, PDF p. 422</a></li>
 <li><a href="#src-form-1-422-4">ASH participant declaration, PDF p. 422</a></li>
-<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></p><p>1 further listed member has a direct link but is not counted in the step 1 decision majority. What the member did: took part in discussion; stayed out of the decision.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-humana-ownership-business">2024 impact report, Medicare members</a></li></ul></details></p><p>1 further listed member has a direct link but is not counted in the step 1 decision majority. What the member did: The member stepped aside from the decision. The member took part in the discussion.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
 <li><a href="#src-role">PDF p. 5</a></li>

@@ -225,11 +225,25 @@ function unknownLinkKind(ties: Tie[]) {
     : ties.every(t => t.kind === "study") ? "study role record" : "personal payment and study role record";
   return kind + (ties.length === 1 ? "" : "s");
 }
-// This register records the instruction, with no separate attendance or ballot record.
-function withdrawalInstruction(e: GuidelineEntry, p: Member) {
-  return e.slug === "nice-falls-risk-prediction-2025" && p.leftDecision === "yes" && p.refs.includes("withdraw");
+// A recorded restriction is not proof of actual withdrawal from the final decision.
+// Keep the counting fields and their rule unchanged, but use the documented action
+// for every reader-facing account of participation.
+export function memberDecisionFact(e: GuidelineEntry, p: Member) {
+  if (p.leftDecision === "yes" && e.slug === "nice-falls-risk-prediction-2025" && p.refs.includes("withdraw"))
+    return { kind: "required" as const, text: "NICE required this member to withdraw from the decision; whether they did is not recorded." };
+  if (p.leftDecision === "yes" && e.slug === "who-sickle-cell-transfusion-2025" && p.refs.includes("member-oteng-ntim"))
+    return { kind: "development" as const, text: "WHO records withdrawal from developing the transfusion recommendation. The record does not separately establish withdrawal from the final decision." };
+  if (p.leftDecision === "yes") return { kind: "withdrawn" as const, text: "The member stepped aside from the decision." };
+  if (p.decided === "yes" && p.leftDecision === "no") return { kind: "recorded" as const, text: "The member took part in the decision." };
+  if (p.decided === "no") return { kind: "not-deciding" as const, text: "The member did not take part in the decision." };
+  return { kind: "unknown" as const, text: "The record does not say whether the member took part in the final decision." };
 }
-const requiredWithdrawal = "NICE required this member to withdraw from the decision.";
+export function withdrawalCountingLine(e: GuidelineEntry, p: Member) {
+  const kind = memberDecisionFact(e,p).kind;
+  return kind === "required" || kind === "development"
+    ? "Under the counting rule, this member is not counted among those who decided, but still counts toward the step because withdrawal from discussion is not recorded."
+    : "A member who left the decision still counts toward the step, because the record shows no withdrawal from the discussion; this member is not counted among those who decided.";
+}
 // Use the same declaration status in the member header and the source-backed line.
 function declaredLink(e: GuidelineEntry, t: Tie) {
   const id = t.refs[0]!;
@@ -333,16 +347,13 @@ export function votingRuleApplies(e: GuidelineEntry, p: Member) {
 function participationRefs(e: GuidelineEntry, p: Member) {
   return [...p.refs, ...(votingRuleApplies(e, p) ? e.votingRule!.refs : [])];
 }
-function participation(e: GuidelineEntry, p: Member) {
+export function participation(e: GuidelineEntry, p: Member) {
   if (votingRuleApplies(e, p)) return e.votingRule!.text + " " + e.votingRule!.memberNote + " " + (p.leftDiscussion === "no" ? "The member joined the discussion. A qualifying link can affect the step through discussion without an established individual vote." : "The record does not establish individual participation in the discussion.");
-  if (!withdrawalInstruction(e, p) && p.decided !== "no" && p.leftDecision === "unknown" && p.leftDiscussion === "unknown") return "The record does not say whether this member joined the discussion or decision.";
-  const decision = withdrawalInstruction(e, p) ? requiredWithdrawal + " The register does not show whether a vote took place."
-    : p.leftDecision === "yes" ? "The member stepped aside from the decision."
-    : p.leftDecision === "no" && p.decided === "yes" ? "The member took part in the decision."
-    : p.decided === "no" ? "The member did not take part in the decision." : "The record does not say whether the member took part in the final decision.";
+  const decision = memberDecisionFact(e,p);
+  if (decision.kind === "unknown" && p.leftDecision === "unknown" && p.leftDiscussion === "unknown") return "The record does not say whether this member joined the discussion or decision.";
   const discussion = { yes: "The member left the discussion.", no: "The member took part in the discussion.",
     unknown: "The record does not say whether the member left the discussion." };
-  return decision + " " + discussion[p.leftDiscussion];
+  return decision.text + " " + discussion[p.leftDiscussion];
 }
 // Reader overview: records of links and gaps are different kinds of evidence.
 type MemberTie = { member: Member; tie: Tie };
@@ -487,9 +498,8 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   } else if (step === 4) reason = howMany(n, "member") + " with a link stepped aside from both the discussion and the decision.";
   else if (step === 2 && n === 1 && counted[0]!.p.leftDecision === "yes") {
     const link = counted[0]!.ties[0]!.kind === "study" ? "a study" : "a health company";
-    reason = (withdrawalInstruction(e, counted[0]!.p)
-      ? "NICE required one member with a direct link to " + link + " to withdraw from the decision. "
-      : "One member with a direct link to " + link + " stepped aside from the decision. ") +
+    const decision = memberDecisionFact(e,counted[0]!.p);
+    reason = "One member with a direct link to " + link + " sets this step. " + decision.text + " " +
       (counted[0]!.p.leftDiscussion === "no" ? "The member took part in the discussion." : "The record does not show whether the member left the discussion.");
   } else if (step === 2 && n && counted.every(m => m.ties.some(t => t.kind === "personal"))) {
     const decided = counted.filter(m => m.p.decided === "yes" && m.p.leftDecision === "no").length;
@@ -565,7 +575,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const leaders = earlierPeople.filter(p => p.chair);
   const earlierGroup = decisionGroup(e, p => earlierPeople.includes(p));
   const decision = decisionGroup(e, () => true);
-  const decisionAssumption = e.people.length ? (decision.listed === e.people.length ? "For the scale, every listed member is treated as someone who could have decided." : `For the scale, ${decision.listed} of the ${e.people.length} listed ${e.people.length === 1 ? "member" : "members"} could have decided; the others are recorded as not deciding.`) + (e.votingCount !== undefined ? ` The report gives ${decision.total} ${decision.total === 1 ? "voter" : "voters"}; the scale uses that number to work out whether a majority had links. It does not establish who voted.` : " It does not establish who voted.") + (decision.missing ? ` The records also leave ${decision.missing} unidentified ${decision.missing === 1 ? "member" : "members"} possible.` : "") : "";
+  const decisionAssumption = e.people.length ? (decision.listed === e.people.length ? "For the scale, every listed member is treated as someone who could have decided." : `For the scale, ${decision.listed} of the ${e.people.length} listed ${e.people.length === 1 ? "member" : "members"} could have decided; the others are not counted among those who decide.`) + (e.votingCount !== undefined ? ` The report gives ${decision.total} ${decision.total === 1 ? "voter" : "voters"}; the scale uses that number to work out whether a majority had links. It does not establish who voted.` : " It does not establish who voted.") + (decision.missing ? ` The records also leave ${decision.missing} unidentified ${decision.missing === 1 ? "member" : "members"} possible.` : "") : "";
   const earlierLines = [
     ...(leaders.length || (earlierGroup.total && earlierGroup.minimum > earlierGroup.total / 2) ? [line((leaders.length ? "Leader: " + leaders.map(p => p.name).join(", ") + ". " : "") + decisionGroupWords(earlierGroup) + " held earlier positions (" + [...new Set(earlier.map(({t}) => t.earlierStance!.kind))].join(", ") + ").", earlier.flatMap(({ t }) => t.refs))] : []),
     line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position" +
