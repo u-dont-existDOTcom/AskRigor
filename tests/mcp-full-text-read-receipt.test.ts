@@ -56,7 +56,8 @@ async function call(name: string, input: Record<string, unknown>) {
   } };
 }
 async function readEuropePmcArticle(xml: string) {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+  vi.stubGlobal("fetch", vi.fn(async (url: URL) => url.hostname === "eutils.ncbi.nlm.nih.gov"
+    ? new Response(null, { status: 404 }) : new Response(xml)));
   acquire.mockImplementationOnce((input) => acquireOpenFullText(input, undefined, {
     searchEuropePmc: async () => okEnvelope({
       provider: "europe_pmc", recordType: "europe_pmc_search_result",
@@ -151,7 +152,8 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
 
     expect(result.structuredContent).toMatchObject({
       status: "possibly_useful_lead",
-      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" }],
+      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" },
+        { route: "ncbi_pmc", result: "not_found", identifier: "PMC1234567", http_status: 404, retryable: false }],
       unseen_content_used_as_evidence: false
     });
     expect(result.structuredContent).not.toHaveProperty("blocks");
@@ -172,7 +174,8 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
 
     expect(result.structuredContent).toMatchObject({
       status: "possibly_useful_lead",
-      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" }],
+      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" },
+        { route: "ncbi_pmc", result: "not_found", identifier: "PMC1234567", http_status: 404, retryable: false }],
       unseen_content_used_as_evidence: false
     });
   });

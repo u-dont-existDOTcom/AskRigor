@@ -336,9 +336,27 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+type PmcFullTextErrorCode =
+  | "europe_pmc_full_text_identity_mismatch"
+  | "europe_pmc_full_text_invalid"
+  | "europe_pmc_full_text_not_found"
+  | "europe_pmc_full_text_inaccessible"
+  | "europe_pmc_full_text_rate_limited"
+  | "europe_pmc_full_text_unreachable"
+  | "europe_pmc_full_text_upstream_unavailable"
+  | "europe_pmc_full_text_request_failed"
+  | "ncbi_pmc_full_text_identity_mismatch"
+  | "ncbi_pmc_full_text_invalid"
+  | "ncbi_pmc_full_text_not_found"
+  | "ncbi_pmc_full_text_inaccessible"
+  | "ncbi_pmc_full_text_rate_limited"
+  | "ncbi_pmc_full_text_unreachable"
+  | "ncbi_pmc_full_text_upstream_unavailable"
+  | "ncbi_pmc_full_text_request_failed";
+
 interface FullTextErrorDetails {
   accessStatus: AccessStatus;
-  code: string;
+  code: PmcFullTextErrorCode;
   message: string;
   httpStatus?: number;
   failureKind?: "timeout" | "network";

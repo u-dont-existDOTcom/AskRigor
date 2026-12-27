@@ -679,7 +679,7 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
-  it.each(["pmcid", "pmid", "doi", "declared-doi"])("keeps only the lookup key declared by the XML (%s)", async (given) => {
+  it.each(["pmcid", "pmid", "doi", "declared-doi", "pmcid-missing-doi"])("keeps only the lookup key declared by the XML (%s)", async (given) => {
     const pmcid = "PMC894217654361";
     const pmid = "894217654362";
     const metadataPmid = "894217654363";
@@ -687,8 +687,9 @@ describe("opt-in and final MCP response", () => {
     const xml = (await readFile(new URL("fixtures/europe-pmc/full-text.xml", import.meta.url), "utf8"))
       .replace("PMC1234567", pmcid).replace("40123456", pmid)
       .replace('<article-id pub-id-type="doi">10.1234/recorded.example</article-id>',
-        given === "declared-doi" ? `<article-id pub-id-type="doi">${doi.toUpperCase()}</article-id>` : "");
+        (given === "declared-doi" || given === "pmcid") ? `<article-id pub-id-type="doi">${doi.toUpperCase()}</article-id>` : "");
     vi.stubGlobal("fetch", vi.fn(async (input: URL) => {
+      if (input.hostname === "eutils.ncbi.nlm.nih.gov" && input.searchParams.get("db") === "pmc") return new Response(null, { status: 404 });
       if (input.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (input.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
         queryString: input.searchParams.get("query"), cursorMark: "*", pageSize: 10,
@@ -698,8 +699,15 @@ describe("opt-in and final MCP response", () => {
       if (input.pathname.endsWith(`/${pmcid}/fullTextXML`)) return new Response(xml);
       throw new Error("Unexpected fixture path");
     }));
-    const args = given === "pmcid" ? { doi, pmcid: pmcid.toLowerCase() } : given === "pmid" ? { pmid } : { doi };
+    const args = given === "pmcid" || given === "pmcid-missing-doi" ? { doi, pmcid: pmcid.toLowerCase() } : given === "pmid" ? { pmid } : { doi };
     const { entry, content } = await callSlowTool("acquire_open_full_text", args);
+    if (given === "doi" || given === "pmcid-missing-doi") {
+      expect(content).toMatchObject({ status: "possibly_useful_lead", discovery_attempts: expect.arrayContaining([
+        { route: "europe_pmc", result: "identity_mismatch", identifier: pmcid }
+      ]) });
+      expect(entry.paper_identifiers).toEqual([]);
+      return;
+    }
     expect(content).toMatchObject({ status: "full_text_available",
       source: { provider: "europe_pmc", pmcid, pmid, identity_verification: "pmcid_exact" } });
     expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: given === "pmcid" ? [{ type: "pmcid", value: pmcid }]
