@@ -3995,6 +3995,9 @@ function defineResearchOperations(
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
       const fundingLimits = result.limits.filter(isFundingLimit);
+      const fundingLimitLead = passing
+        ? "Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:"
+        : "Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:";
       // A passing call without key sources cannot use the detailed key-study declarations. Keep the full
       // guidance on refusal, on any key-source/funding declaration, and on the frozen Gemini route.
       const noKeySourceResult = passing && options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
@@ -4006,7 +4009,7 @@ function defineResearchOperations(
         (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
-          (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
+          (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s); `) +
           `${result.receipts_verified} receipt(s) verified.` +
           // Keep the accepted required-step list presentation; the compact route receives indexed guidance separately.
           (options.mcpSurface !== GEMINI_RUN_ROUTE && result.full_research_next === undefined &&
@@ -4016,7 +4019,7 @@ function defineResearchOperations(
           `\n${guidancePart(noKeySourceResult ? FINAL_CHECK_NO_KEY_SOURCE_DESCRIPTION : FINAL_CHECK_RUNTIME_DESCRIPTION)}` +
           (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (${guidancePart("For the panel; no further check.", "The count in `study_funding_count` is for the panel; no further check.")})`) +
           (fundingLimits.length === 0 ? "" :
-            `\n${guidancePart("Study funding limits for the panel. These need no further check:", "Study funding limits for the panel need no further check: the funding entries in `limits`.")} ${fundingLimits.join(" ")}`) +
+            `\n${guidancePart(fundingLimitLead, fundingLimitLead + " the funding entries in `limits`.")} ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +

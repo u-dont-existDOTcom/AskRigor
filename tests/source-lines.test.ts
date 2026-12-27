@@ -828,14 +828,27 @@ describe("the finalize_research tool", () => {
     expect(body.status).toMatch(/^ready/u);
     expect(fullText).toHaveBeenCalledWith(HANDLE);
     expect((body.notes as string[]).join(" ")).toContain("wasn't found word for word in stored source text");
-    expect(text).toContain("Study funding limits for the panel.");
-    // Small 1: panel-only funding limits cannot increase the number the AI is asked to state.
+    expect(text).toContain("Study funding limits. The panel lists them where the app shows one. If one changes what this person should believe or do and the answer doesn't say it yet, add that sentence; this needs no further check:");
+    // Funding limits have their own guidance and remain out of the ordinary numbered references.
     const limits = body.limits as string[];
-    expect(text).toContain(`${limits.length - 2} limit(s) to state; 2 study funding limit(s) for the panel;`);
+    expect(text).toContain(`${limits.length - 2} limit(s) to state; 2 study funding limit(s);`);
     const limit = "No study cited for the synthetic option was shown to be independent.";
     expect(text).toContain(limit);
     expect(text).not.toMatch(/\[\d+\] No study cited for the synthetic option/u);
     expect(text).not.toContain("Synthetic quote that does not occur in the paper.");
+  });
+
+  it("W263 A3: a blocked check directs material funding limits into the answer, not an unseen panel", async () => {
+    const input = fixture({ receipts: [], key_sources: [{ ...fixture().key_sources[0]!, funding: "interested_party" }] });
+    const { body, text } = await call(held(), { ...input, later_inputs: {
+      funding_recommendations: [{ recommendation: "the synthetic option", sources: ["10.1000/depth"],
+        against_interest: [], independent_search: "none_found", registry_count: "not_counted" }]
+    } });
+    expect(body.status).toBe("not_ready");
+    expect(text).toContain("Study funding limits. No panel lists them under a check that hasn't passed. Say in your own words those that change what this person should believe or do:");
+    expect(text).toContain("No study cited for the synthetic option was shown to be independent.");
+    expect(text).not.toContain("Study funding limits for the panel");
+    expect(text).toContain("For the panel; no further check."); // the declaration count, not the limits
   });
 
   it("looks the lines up and tells the AI which it may mark as found", async () => {
