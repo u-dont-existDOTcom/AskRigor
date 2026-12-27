@@ -1,0 +1,31 @@
+name: W187 exact wording inventory
+on:
+  push:
+    branches: [gpt/f21-w187-proof]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 2ceadfddf5b490de0c7c93ee367bb31aadfe5fc4
+          persist-credentials: false
+      - name: Inventory source, tests and saved texts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, pathlib, json
+          needles = ["sums and retractions","checks reported sources and how they were read","Only studies from interested parties","Study funding declarations:","with a lesser tie","The search entry at","Documentary relationship declarations","Read receipt","Locator matches the page section","Locator supplied by the researcher","declared written-review reading targets","distinct number reached","The supplied state did not verify","The supplied state has a valid AskRigor signature","This retry supplied no conversation state"]
+          paths = subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
+          for path in paths:
+              if not path: continue
+              try: text = pathlib.Path(path).read_text()
+              except (UnicodeDecodeError, OSError): continue
+              for i,line in enumerate(text.splitlines(),1):
+                  for n in needles:
+                      j=line.lower().find(n.lower())
+                      if j>=0: print(json.dumps([n,path,i,line[max(0,j-80):j+300]],ensure_ascii=False))
+          PY
