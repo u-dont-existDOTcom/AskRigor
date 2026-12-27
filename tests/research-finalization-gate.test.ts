@@ -2322,15 +2322,32 @@ describe("finalize_research gate", () => {
       }
     });
 
-    it("omits the search reminder after repeated route failures and a full-text read receipt", () => {
+    it.each([false, true])("W263 A2: a completed full reading supersedes route failures (two attempts: %s)", (twice) => {
       const read = sign("full_text_read", { doi: id, content: "b".repeat(16) }, options);
-      const result = run([failure(0), failure(60), read], { key_sources: [
-        { id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only" }
-      ] });
-      expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: a full-text service kept failing when AskRigor tried ` +
-        "to fetch it, so its methods were not audited.");
-      expect(result.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
-      expect(result.next_steps).toEqual([]);
+      const attempts = twice ? [failure(0), failure(60)] : [failure(0)];
+      for (const receipts of [[...attempts, read], [read, ...attempts]]) {
+        const result = run(receipts, { key_sources: [
+          { id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only", funding: "lesser_tie" }
+        ] });
+        expect(result.status).toBe("ready_with_limits");
+        expect(result.sources.lead_only).toEqual([id]);
+        expect(result.sources.validated).not.toContain(id);
+        expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: its full text was read, but its methods were not audited by AskRigor.`);
+        expect(result.limits).toContain(`The full text of [this study](https://doi.org/${id}) was read, but its methods were not audited by AskRigor.`);
+        expect(result.limits).not.toContain(caveat);
+        expect(result.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
+        expect(result.notes).not.toContain(retry);
+        expect(result.next_steps).toEqual([]);
+      }
+    });
+
+    it("W263 A2: a completed reading of another paper does not supersede these failures", () => {
+      const read = sign("full_text_read", { doi: "10.1000/unrelated-reading", content: "b".repeat(16) }, options);
+      expect(advisoryNotes(run([failure(0), read]))).toEqual([retry]);
+      const result = run([failure(0), failure(60), read]);
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.limits).toContain(caveat);
+      expect(result.notes.join(" ")).toContain("a full-text service kept failing");
     });
 
     it("uses the DOI search reminder for a route failure matched only by PMCID", () => {

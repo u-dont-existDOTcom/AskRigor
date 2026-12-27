@@ -3771,8 +3771,11 @@ export function finalizeResearch(
     const failedForSource = [...routeFailures].flatMap(([doi, failures]) =>
       ids.includes(doi) ? failures : failures.filter(({ pmcid }) => pmcid !== "" && ids.includes(normalizeIdentifier(pmcid))));
     if (source.status === "lead_only" && failedForSource.length > 0) {
+      // A matching completed reading supersedes failed acquisitions, even before the retry interval.
+      // Keep the existing PubMed-copy and other-route checks.
+      const completedReading = fullReads.length > 0 && source.other_route !== "read";
       const times = failedForSource.map(({ issued }) => issued);
-      if (Math.max(...times) - Math.min(...times) < 60_000) {
+      if (!completedReading && Math.max(...times) - Math.min(...times) < 60_000) {
         advise(read ? undefined : "retry_full_text_after_minute", "research", joinRules(rule`A full-text service failed for ${source.id}: call acquire_open_full_text again at least a minute `, "after the first attempt; if it fails again, pass the research_receipt from each attempt and cite it as a lead."));
         continue;
       }
@@ -3783,6 +3786,11 @@ export function finalizeResearch(
       if (source.other_route === "read") {
         readThroughOtherTool(source.id, id);
         readings[index] = "other_tool";
+        continue;
+      }
+      if (completedReading) {
+        addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: its full text was read, but its methods were not audited by AskRigor.`);
+        unreadStudies.set(id, FULL_READ_UNAUDITED);
         continue;
       }
       const note = joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `,
