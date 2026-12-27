@@ -690,9 +690,9 @@ and do not claim a checked file reading. The panel (also when the check is open)
 actual receipt reading first from the AI's file report in `user_file_readings`, depth and registered title, marked
 `shown: false`: “Full article read in this chat from your file (the AI's own account; AskRigor didn't see the file).
 For your file, AskRigor confirmed only that this DOI exists: [registered title].” Part of the text and abstract are
-named as such. The counts and explorer filters still use actual receipts. If the AI reports funding from the file,
-it gives `not_checked` unless independently verified; the panel says “Funding as the AI read it in your file;
-not checked by AskRigor.” with the source name. No findings card resting only on the file is offered or accepted;
+named as such. The counts and explorer filters still use actual receipts. For a file reading the AI gives
+`not_checked` unless funding is independently verified; whether or not the answer discusses funding, the panel says
+“AskRigor didn't check who paid for [source name]. Anything the answer says about it is the AI's own reading of your file.” No findings card resting only on the file is offered or accepted;
 a refused card from a file-declaring turn is not retained for private second look. An independently supported
 checked card follows ordinary saving rules. Existing protocol, app lists and Gemini's compact final check are unchanged.
 

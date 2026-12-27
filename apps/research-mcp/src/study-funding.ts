@@ -69,7 +69,7 @@ type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
-const FILE_FUNDING_LIMIT = "Funding as the AI read it in your file; not checked by AskRigor.";
+const FILE_FUNDING_LIMIT = "AskRigor didn't check who paid for ";
 const FUNDER_STAKE_UNCLEAR = "The funder of ";
 const NO_INDEPENDENT_STUDY = "No study cited for ";
 const SEARCH_OUTCOME = {
@@ -131,7 +131,7 @@ export function checkStudyFunding({
     if (status === undefined || (needsFullFundingRead(status) && !source.fullRead)) continue;
     entries.set(normalizeId(source.id), status);
     if (status === "not_checked") limits.push(source.userFile === true
-      ? `${FILE_FUNDING_LIMIT} Source: ${source.name}.` : `Who paid wasn't checked for ${source.name}.`);
+      ? `${FILE_FUNDING_LIMIT}${source.name}. Anything the answer says about it is the AI's own reading of your file.` : `Who paid wasn't checked for ${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
     if (status === "funder_stake_unclear") {
       limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +

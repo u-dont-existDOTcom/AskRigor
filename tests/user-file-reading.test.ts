@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { finalizeResearch, findingsCardRequested, resolvedEvidenceOf } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
+import { isFundingLimit } from "../apps/research-mcp/src/study-funding.js";
 
 const DOI = "10.1000/example";
 const otherDoi = "10.1000/other";
@@ -14,6 +15,8 @@ const failure = issueResearchReceipt("full_text_route_failure", {
 }, options);
 const fullRead = issueResearchReceipt("full_text_read", { doi: DOI, content: "b".repeat(16) }, options);
 const words = "Full article read in this chat from your file; not checked by AskRigor";
+const fileFundingLimit = "AskRigor didn't check who paid for \"Invented study\" (10.1000/example). " +
+  "Anything the answer says about it is the AI's own reading of your file.";
 const draft = (note: string) => "[Invented study](https://doi.org/" + DOI + ") (" + note + "). The invented result was 12 units.";
 function call({ note = words, depth = "full_text_read", reading = "user_file", quote = note,
   receipts = [record, lead], id = DOI, status = "lead_only", funding = "not_checked",
@@ -46,13 +49,25 @@ describe("a chat file of a publicly registered paper", () => {
     expect(result.source_reading).toMatchObject([{ source: DOI, reading: "metadata_only", shown: true }]);
     expect(result.user_file_readings).toMatchObject([{ source: DOI, depth, registered_title: title, shown: false }]);
     expect(result.reading_summary).toMatchObject({ full_text: 0, audited: 0, record_only: 1 });
-    expect(result.limits.join(" ")).toContain("Funding as the AI read it in your file; not checked by AskRigor.");
+    expect(result.limits).toContain(fileFundingLimit);
     expect(result.limits.join(" ")).not.toContain("Who paid wasn't checked for");
     expect(findingsCardRequested(result)).toBe(false);
     const panel = evidenceExplorerPanel(resolvedEvidenceOf(result)!);
     expect(panel.plain_text).toContain("from your file");
     expect(panel.plain_text).toContain(title);
     expect(panel.rows[0]?.depth).toBe("other");
+  });
+  it.each([
+    ["states who paid", " The Invented Foundation funded the experiment."],
+    ["does not discuss funding", ""]
+  ])("uses the same panel-only funding limit when the answer %s", (_case, fundingWords) => {
+    const input = call();
+    const answer = input.answer_draft + fundingWords;
+    const result = finalizeResearch({ ...input, answer_draft: answer }, options);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.checked_answer).toBe(answer);
+    expect(result.limits.filter(isFundingLimit)).toEqual([fileFundingLimit]);
+    expect(isFundingLimit(fileFundingLimit)).toBe(true);
   });
   it("offers the file route on the ordinary full-read refusal even without a file declaration or registered title", () => {
     const plain = issueResearchReceipt("doi_resolution", { doi: DOI }, options);
