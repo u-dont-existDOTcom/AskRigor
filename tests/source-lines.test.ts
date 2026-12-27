@@ -733,15 +733,18 @@ describe("the meaning judge reads the lines", () => {
 // The panel test's own page shim, with what this one reads.
 class Element {
   children: Element[] = [];
-  textContent = "";
+  private text = "";
   constructor(readonly tagName: string) {}
+  get textContent(): string { return this.text + this.children.map(child => child.textContent).join(""); }
+  set textContent(value: string) { this.text = value; this.children = []; }
   appendChild(child: Element) { this.children.push(child); return child; }
   replaceChildren() { this.children = []; }
+  setAttribute(): void {}
 }
 function panelText(result: unknown): string[] {
   const root = new Element("main");
   const document = { getElementById: () => root, createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   const texts: string[] = [];
   const walk = (element: Element) => { if (element.textContent !== "") texts.push(element.textContent); element.children.forEach(walk); };
   walk(root);

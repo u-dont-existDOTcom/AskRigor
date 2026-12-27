@@ -28,7 +28,7 @@ function documentShim() {
   return { root, getElementById: (id: string) => id === "final-check-panel" ? root : null, createElement: (tag: string) => new Element(tag) };
 }
 function render(result: unknown, doc = documentShim()) {
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result, URL });
   return doc.root;
 }
 // The one fold of the panel whose closed line starts with these words. A fold the page opened by itself would carry an
@@ -85,7 +85,7 @@ describe("the declaration in the final-check panel", () => {
     expect(source).not.toBe(FINAL_CHECK_PANEL_RENDER_SOURCE);
     for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
       const doc = documentShim(), result = fixture(status);
-      runInNewContext(source + "\nrenderFinalCheck(document, result);", { document: doc, result });
+      runInNewContext(source + "\nrenderFinalCheck(document, result);", { document: doc, result, URL });
       expect(doc.root.textContent).toBe(render(result).textContent);
     }
   });
