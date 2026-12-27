@@ -86,7 +86,7 @@ describe("W72 words for a newcomer and complete rendered sections", () => {
   });
 
   const readers = [
-    ["Writing AI", undefined, "The AI that wrote this finding didn't look for official warnings."],
+    ["Writing AI", undefined, "The AI that wrote this finding says it didn't look for official warnings."],
     ["Reviewer; AI read, reviewer chose", {read_by:"ai",chosen_by:"person"}, "AskRigor's reviewer says an AI didn't look for official warnings."],
     ["Reviewer; person read and chose", {read_by:"person",chosen_by:"person"}, "AskRigor's reviewer says they didn't look for official warnings."],
   ] as const;

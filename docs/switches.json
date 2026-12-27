@@ -1300,7 +1300,7 @@
         "enabled"
       ],
       "who": "everyone_by_setting",
-      "gates": "tools/list declares larger result sizes for tools built to pass 50,000 characters, so Claude Code keeps those results whole.",
+      "gates": "On by default (unset or enabled): tools/list declares larger result sizes for tools built to pass 50,000 characters, so Claude Code keeps those results whole. Setting off (or an empty value) removes the mark and changes the tool list.",
       "owner_answer": null,
       "since": null,
       "finished": "untested",

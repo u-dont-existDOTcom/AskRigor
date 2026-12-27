@@ -47,7 +47,7 @@ export function shownOfficialWarnings(data: unknown): ShownOfficialWarningBlock[
       [{ lines, link, linkText, readLabel }];
     switch (e.status) {
       case "not_applicable": return [];
-      case "not_looked_for": return block([d.reviewer === undefined ? "The AI that wrote this finding didn't look for official warnings."
+      case "not_looked_for": return block([d.reviewer === undefined ? "The AI that wrote this finding says it didn't look for official warnings."
         : `${speaker} didn't look for official warnings.`]);
       case "none_found": return block([`${speaker} looked for an official source in ${e.where} and found none.`]);
       case "could_not_open": return block([`${speaker} found an official source at ${e.where} but could not open it.`], e.url ?? null);

@@ -134,7 +134,9 @@ describe("PMC EFetch fallback", () => {
         return okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "complete",
           returned: 1, pagination: { exhausted: true }, data: article });
       },
-      fetchNcbiPmcFullText: ncbi
+      fetchNcbiPmcFullText: ncbi,
+      visualEvidence: true,
+      tableFacts: true
     });
     await vi.advanceTimersByTimeAsync(4999);
     expect(ncbi).not.toHaveBeenCalled();
@@ -142,6 +144,13 @@ describe("PMC EFetch fallback", () => {
     const result = await resultPromise;
     expect(ncbi).toHaveBeenCalledTimes(1);
     expect(result.data.document_index?.source.provider).toBe(winner);
+    expect(result.data.document_index).toMatchObject({
+      visual_indexed: true,
+      unread_visual_components: { figures: ["F1", "F2"], figure_labels: ["xxxxxx x", "xxxxxx x"] },
+      blocks: expect.arrayContaining([expect.objectContaining({ kind: "figure_caption", figure_label: "xxxxxx x" })])
+    });
+    expect(result.data.access_boundary).toContain("xxxxxx x (XML id F1)");
+    expect(result.data.table_facts).toBeDefined();
     expect(result.data.discovery_attempts).toContainEqual({ route: winner === "europe_pmc" ? "ncbi_pmc" : "europe_pmc",
       result: "cancelled", identifier: pmcid });
     expect((winner === "europe_pmc" ? ncbiSignal : europeSignal)?.aborted).toBe(true);

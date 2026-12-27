@@ -729,7 +729,7 @@ export function createOpenFullTextActionRoutes(
       // Two 400,000-character copies plus bounded URLs/queries, including
       // JSON's worst-case six-byte character escaping; other routes keep 64 KiB.
       maximumRequestBytes: 5_000_000,
-      description: "Acquires an identity-verified full text using at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; Unpaywall and the owner library require a DOI. Also checks up to five public HTTPS candidate_urls and up to two AI-supplied candidate_texts from a client search index. Reports structural completeness, embedded-block extraction, copy provenance, abstract cross-check limitations, and access or provider failures; admitted copies have a document handle for method audit.",
+      description: "Acquires an identity-verified full text using at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC and NCBI PMC by PMCID, resolving a PMID through Europe PMC; Unpaywall and the owner library require a DOI. Also checks up to five public HTTPS candidate_urls and up to two AI-supplied candidate_texts from a client search index. Reports structural completeness, embedded-block extraction, copy provenance, abstract cross-check limitations, and access or provider failures; admitted copies have a document handle for method audit.",
       inputSchema: acquireOpenFullTextActionInputSchema,
       runtimeInputSchema: acquireOpenFullTextRuntimeInputSchema,
       outputSchema: openFullTextActionOutputSchema,
