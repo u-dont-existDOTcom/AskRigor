@@ -130,13 +130,17 @@ it("W111 ordinary control, no study, book or coverage declaration", async () => 
 // The normal hosted workflow fetches the exact PR base for replay. As with the explorer
 // comparison, archive that source without changing the branch or contacting a provider.
 const W119_BASE = "8cec4e76580b40bb2570ecdcd9feee1d2f51d117";
-it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus joined ordinary off result",async()=>{
+const replayBase = process.env.ASKRIGOR_EXPLORER_BASE;
+// W213 also permits an explicit self-replay, keeping the historical #833 comparison pinned.
+const selfReplay = replayBase !== undefined && replayBase !== "" &&
+  replayBase === execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+it.runIf(replayBase === W119_BASE || selfReplay)("W119 exact #833 or W213 self-base versus joined ordinary off result",async()=>{
   vi.stubEnv("ASKRIGOR_ACCOUNT_PREFERENCES","off");
   vi.stubEnv("ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN","disabled");
   const dir=mkdtempSync(resolve(".w119-baseline-"));
   try {
     const archive=join(dir,"base.tar");
-    execFileSync("git",["archive","--output",archive,W119_BASE,"apps/research-mcp","packages","protocols","tsconfig.base.json"]);
+    execFileSync("git",["archive","--output",archive,replayBase!,"apps/research-mcp","packages","protocols","tsconfig.base.json"]);
     execFileSync("tar",["-xf",archive,"-C",dir]);
     const {registerTools:baseRegister}:typeof import("../apps/research-mcp/src/register-tools.js") =
       await import(/* @vite-ignore */ join(dir,"apps/research-mcp/src/register-tools.ts"));
@@ -149,7 +153,7 @@ it.runIf(process.env.ASKRIGOR_EXPLORER_BASE===W119_BASE)("W119 exact #833 versus
       return {r,sizes:{wire:bytes(r),text:Buffer.byteLength(words(r),"utf8"),structured:bytes(r.structuredContent)}};
     };
     const base=await run(baseRegister),joined=await run(registerTools);
-    console.log("W119 exact base versus join ordinary off",JSON.stringify({base:base.sizes,joined:joined.sizes,
+    console.log("W119 exact base versus join ordinary off",JSON.stringify({selfReplay,base:base.sizes,joined:joined.sizes,
       delta:joined.sizes.wire-base.sizes.wire}));
     for(const key of ["checked_answer","plain_answer_note","check_line","limits","caveats"] as const) {
       expect(base.r.structuredContent?.[key],key).toBeDefined();
