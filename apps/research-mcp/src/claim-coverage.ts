@@ -68,8 +68,11 @@ export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] 
 }
 
 /** The limits of every passed reading, not just the latest list in each domain. */
-export function videoReadingLimits(receipts: readonly ClaimsReceipt[]): string[] {
+export function videoReadingLimits(receipts: readonly ClaimsReceipt[], videoLink: (id: string, label: string) => string): string[] {
   const limits = new Set<string>();
+  const videoIds = [...new Set(receipts.flatMap(({ kind, claims }) =>
+    kind === "youtube_video_claims" && typeof claims.video === "string" &&
+    /^[A-Za-z0-9_-]{11}$/u.test(claims.video) ? [claims.video] : []))];
   // A whole-video reading in either domain supersedes the video's moment-only coverage limit.
   // A historical claims receipt also represents the whole video; it gives no proof of list completeness.
   const whole = new Set(receipts.flatMap(({ kind, claims }) =>
@@ -78,22 +81,21 @@ export function videoReadingLimits(receipts: readonly ClaimsReceipt[]): string[]
   for (const { kind, claims } of receipts) {
     if (kind !== "youtube_video_claims" || typeof claims.video !== "string" ||
         !/^[A-Za-z0-9_-]{11}$/u.test(claims.video)) continue;
-    const video = `Video ${claims.video}`;
+    const video = videoLink(claims.video, videoIds.length === 1 ? "this video" : `video ${videoIds.indexOf(claims.video) + 1}`);
     if (claims.mode === "moment" || claims.coverage === "partial") {
       if (whole.has(claims.video)) continue;
       const start = typeof claims.moment_start === "string" ? parseVideoTime(claims.moment_start) : undefined;
       const end = typeof claims.moment_end === "string" ? parseVideoTime(claims.moment_end) : undefined;
       const duration = Number(claims.duration_seconds);
-      const times = start !== undefined && end !== undefined && Number.isSafeInteger(duration) &&
-        start < end && end <= duration
-        ? ` (${formatVideoTime(start)} to ${formatVideoTime(end)} of ${formatVideoTime(duration)})` : "";
-      limits.add(`${video}: Gemini reported only a moment${times}, not the whole video in that reading.`);
+      limits.add(start !== undefined && end !== undefined && Number.isSafeInteger(duration) && start < end && end <= duration
+        ? `Gemini reported only ${formatVideoTime(start)} to ${formatVideoTime(end)} of ${video}, which is ${formatVideoTime(duration)} long.`
+        : `Gemini reported only a moment of ${video}, not the whole video.`);
     } else if (claims.mode === "claims") {
       const domain = claims.claim_domain === "other" ? "claims" : "health claims";
       if (claims.more_claims_not_listed === "true") {
-        limits.add(`${video}: Gemini reported more ${domain} than it listed. Checking the listed claims does not cover all of them.`);
+        limits.add(`Gemini reported more ${domain} in ${video} than it listed, so checking the listed claims doesn't cover all of them.`);
       } else if (claims.more_claims_not_listed !== "false") {
-        limits.add(`${video}: the receipt does not say whether Gemini reported more ${domain} than it listed.`);
+        limits.add(`The receipt does not say whether Gemini reported more ${domain} in ${video} than it listed.`);
       }
     }
   }

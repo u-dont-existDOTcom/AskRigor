@@ -591,9 +591,10 @@ describe("video reading limits", () => {
   const video = "Abc_def-123";
   const receipt = (claims: Parameters<typeof issueResearchReceipt>[1]) =>
     issueResearchReceipt("youtube_video_claims", { video, ...claims }, { secret: SECRET });
-  const omissions = `Video ${video}: Gemini reported more health claims than it listed. Checking the listed claims does not cover all of them.`;
-  const moment = `Video ${video}: Gemini reported only a moment (04:10 to 04:40 of 15:00), not the whole video in that reading.`;
-  const unknown = `Video ${video}: the receipt does not say whether Gemini reported more health claims than it listed.`;
+  const link = `[this video](https://www.youtube.com/watch?v=${video})`;
+  const omissions = `Gemini reported more health claims in ${link} than it listed, so checking the listed claims doesn't cover all of them.`;
+  const moment = `Gemini reported only 04:10 to 04:40 of ${link}, which is 15:00 long.`;
+  const unknown = `The receipt does not say whether Gemini reported more health claims in ${link} than it listed.`;
   const check = (readings: string[], ids: string[]) => finalizeResearch(fixture({
     receipts: [...fixture().receipts, ...readings],
     later_inputs: { claim_coverage: ids.map((claim_id) => ({ claim_id, status: "assessed" })) },
@@ -626,17 +627,30 @@ describe("video reading limits", () => {
     expect(result.notes?.join(" ")).not.toContain("have no status in later_inputs.claim_coverage");
   });
 
+  it("links and numbers the two videos in the rendered panel when their limits differ", () => {
+    const second = "Bcd_efg-234";
+    const result = check([truncated(), receipt({ video: second, mode: "moment", coverage: "partial",
+      duration_seconds: 900, n: 0, moment_start: "04:10", moment_end: "04:40" })], health);
+    const expected = [
+      `Gemini reported more health claims in [video 1](https://www.youtube.com/watch?v=${video}) than it listed, so checking the listed claims doesn't cover all of them.`,
+      `Gemini reported only 04:10 to 04:40 of [video 2](https://www.youtube.com/watch?v=${second}), which is 15:00 long.`,
+    ];
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.limits).toEqual(expect.arrayContaining(expected));
+    expect(render(result).all("li").map((item) => item.textContent)).toEqual(expect.arrayContaining(expected));
+  });
+
   it("keeps the omission state unknown for old receipts and the bounds unknown for old moment receipts", () => {
     const result = check([receipt({ mode: "claims", n: 1 })], health.slice(0, 1));
     expect(result.limits).toContain(unknown);
     expect(result.limits).not.toContain(omissions);
     expect(render(result).all("li").map((item) => item.textContent)).toContain(unknown);
     const onlyMoment = check([receipt({ mode: "moment", n: 0 })], []);
-    expect(onlyMoment.limits).toContain(`Video ${video}: Gemini reported only a moment, not the whole video in that reading.`);
+    expect(onlyMoment.limits).toContain(`Gemini reported only a moment of ${link}, not the whole video.`);
     // A legacy whole-video reading also supersedes a moment, in either receipt order.
     const both = check([receipt({ mode: "claims", n: 1 }), receipt({ mode: "moment", n: 0 })], health.slice(0, 1));
     expect(both.limits).toContain(unknown);
-    expect(both.limits).not.toContain(`Video ${video}: Gemini reported only a moment, not the whole video in that reading.`);
+    expect(both.limits).not.toContain(`Gemini reported only a moment of ${link}, not the whole video.`);
   });
 });
 
