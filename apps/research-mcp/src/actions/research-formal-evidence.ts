@@ -189,6 +189,12 @@ const discoveryAttemptSchema = z.object({
   retryable: z.boolean().optional()
 }).strict();
 
+// Keep encrypted session checkpoints readable by the rollback build. Remove this
+// projection once the build we can roll back to accepts both ncbi_pmc and cancelled.
+function checkpointDiscoveryAttempts(attempts: z.output<typeof discoveryAttemptSchema>[]) {
+  return attempts.filter(({ route, result }) => route !== "ncbi_pmc" && result !== "cancelled");
+}
+
 const fullTextStateSchema = z.object({
   status: z.enum([
     "NOT_STARTED",
@@ -1017,7 +1023,7 @@ export function ingestOpenFullTextOutput(
       full_text: fullTextStateSchema.parse({
         status: incomplete ? "BLOCKED_RETRYABLE" : "LEAD_BOUNDARY",
         requested_doi: output.requested_doi,
-        discovery_attempts: output.discovery_attempts,
+        discovery_attempts: checkpointDiscoveryAttempts(output.discovery_attempts),
         acquisition_state: output.acquisition_state,
         public_copy_search: output.public_copy_search,
         candidates: output.candidates,
@@ -1072,9 +1078,9 @@ export function ingestOpenFullTextOutput(
       status: exhausted ? "EXHAUSTED" : "IN_PROGRESS",
       document_handle: receipt.document_handle,
       requested_doi: output.requested_doi,
-      discovery_attempts: before.discovery_attempts.length === 0
+      discovery_attempts: checkpointDiscoveryAttempts(before.discovery_attempts.length === 0
         ? page.discovery_attempts
-        : before.discovery_attempts,
+        : before.discovery_attempts),
       acquisition_state: page.acquisition_state ?? before.acquisition_state,
       public_copy_search: page.public_copy_search ?? before.public_copy_search,
       candidates: page.candidates ?? before.candidates,
