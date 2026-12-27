@@ -208,6 +208,8 @@ export interface YoutubeCommentRetrievalBudgets {
 export interface YoutubeCommentRetrievalRuntime {
   budgets?: Partial<YoutubeCommentRetrievalBudgets>;
   now?: () => number;
+  /** Raw delivery only: stop after a complete commentThreads page (all its replies) at this soft byte target. */
+  snapshotTargetBytes?: number;
 }
 export const DEFAULT_YOUTUBE_COMMENT_RETRIEVAL_BUDGETS: Readonly<YoutubeCommentRetrievalBudgets> = {
   maxProviderRequestAttempts: 1_000,
@@ -541,6 +543,12 @@ interface CommentRetrievalState {
   threads: CommentThreadState[];
   pages: { commentThreads: number; replies: number };
   topLevelExhausted: boolean;
+  snapshotTargetBytes?: number | undefined;
+  snapshotOperation?: CommentOperation;
+  snapshotBytes: number;
+  snapshotNextCursor?: string;
+  snapshotRetryCursor?: string | undefined;
+  snapshotSafeThreads?: number;
   accounting: CommentBudgetAccounting;
   expectedReplies: number;
   repliesRetrieved: number;
@@ -767,6 +775,10 @@ const retrieveYoutubeComments = async (
     return boundedInitialCommentRetrievalError(options, error, budgets, retrievedAt);
   }
 
+  if (runtime.snapshotTargetBytes !== undefined && (!Number.isSafeInteger(runtime.snapshotTargetBytes) ||
+      runtime.snapshotTargetBytes <= 0 || runtime.snapshotTargetBytes >= budgets.maxNormalizedOutputBytes || options.query !== undefined)) {
+    return commentPreflightError("youtube_comments_runtime_invalid");
+  }
   const state: CommentRetrievalState = {
     options,
     comments: [],
@@ -779,6 +791,8 @@ const retrieveYoutubeComments = async (
     threads: [],
     pages: { commentThreads: 0, replies: 0 },
     topLevelExhausted: false,
+    snapshotTargetBytes: runtime.snapshotTargetBytes,
+    snapshotBytes: 0,
     accounting,
     expectedReplies: 0,
     repliesRetrieved: 0,
@@ -795,14 +809,20 @@ const retrieveYoutubeComments = async (
   try {
     await collectCommentThreads(state);
     operation = "comments.list";
-    if (options.includeReplies) {
+    if (options.includeReplies && state.snapshotTargetBytes === undefined) {
       for (const thread of state.threads) {
         assertCommentBudgetElapsed(state.accounting);
         if (thread.expectedReplies > 0) await collectReplies(state, thread);
       }
     }
+    // Keep the original full retrieval's order: all thread/embedded records first, then independently fetched replies.
+    if (state.snapshotTargetBytes !== undefined) restoreRawCommentOrder(state);
     return finalizeCommentResult(state);
   } catch (error) {
+    if (state.snapshotTargetBytes !== undefined) {
+      restoreRawCommentOrder(state);
+      operation = state.snapshotOperation ?? operation;
+    }
     return finalizeCommentResult(state, {
       error,
       operation,
@@ -813,11 +833,21 @@ const retrieveYoutubeComments = async (
   }
 };
 
+const restoreRawCommentOrder = (state: CommentRetrievalState): void => {
+  const isInitial = (comment: YoutubeComment) => !comment.is_reply || state.embeddedReplyIds.has(comment.comment_id);
+  state.comments = [...state.comments.filter(isInitial), ...state.comments.filter(comment => !isInitial(comment))];
+};
+
 const collectCommentThreads = async (state: CommentRetrievalState): Promise<void> => {
   let pageToken = state.options.cursor;
   const seenTokens = new Set<string>(pageToken === undefined ? [] : [pageToken]);
 
   while (true) {
+    if (state.snapshotTargetBytes !== undefined) {
+      state.snapshotOperation = "commentThreads.list";
+      state.snapshotRetryCursor = pageToken;
+      state.snapshotSafeThreads = state.threads.length;
+    }
     beforeCommentProviderRequest(state, "commentThreads.list");
     const url = new URL(`${YOUTUBE_API_URL}/commentThreads`);
     url.searchParams.set("part", "snippet,replies");
@@ -840,6 +870,23 @@ const collectCommentThreads = async (state: CommentRetrievalState): Promise<void
     commitCommentThreadPage(state, staged, repeated, response);
 
     const nextToken = response.nextPageToken;
+    if (state.snapshotTargetBytes !== undefined) {
+      // Only a provider page token is resumable. Complete every thread on this page, including independent
+      // replies, before stopping. The soft target may be exceeded by the last page; the existing hard source
+      // budgets still apply to a very large page/thread or a provider failure. Never skip an unfinished page.
+      for (const item of staged) {
+        if (state.options.includeReplies && item.thread.expectedReplies > 0) {
+          state.snapshotOperation = "comments.list";
+          await collectReplies(state, item.thread);
+        }
+        for (const comment of item.thread.comments) state.snapshotBytes += jsonUtf8Bytes(comment) + 1;
+        if (item.thread.mismatch !== undefined) state.snapshotBytes += jsonUtf8Bytes(item.thread.mismatch) + 1;
+      }
+      if (nextToken !== undefined && state.snapshotBytes >= state.snapshotTargetBytes) {
+        state.snapshotNextCursor = nextToken;
+        return;
+      }
+    }
     if (nextToken === undefined) return;
     seenTokens.add(nextToken);
     pageToken = nextToken;
@@ -1539,6 +1586,12 @@ const buildCommentEnvelope = (
     selection.mismatchCount
   );
   const isFailure = outcome !== undefined;
+  const nextSnapshot = !isFailure && selection.threads === state.threads.length ? state.snapshotNextCursor
+    : isFailure && state.snapshotTargetBytes !== undefined && selection.threads >= (state.snapshotSafeThreads ?? Infinity)
+      ? state.snapshotRetryCursor : undefined;
+  if (nextSnapshot !== undefined) logicalLimitations.push(isFailure
+    ? "The provider retrieval was interrupted; this next cursor retries the last provider page, so it may repeat records from that page already shown."
+    : "This retrieval stopped at the end of a complete YouTube commentThreads page; later provider pages remain unread.");
   const extractionCoverage = !isFailure && logicalLimitations.length === 0
     ? "api_visible_complete"
     : "partial";
@@ -1553,6 +1606,7 @@ const buildCommentEnvelope = (
     pagination: {
       ...(state.options.cursor === undefined ? {} : { cursor: state.options.cursor }),
       page_size: state.options.pageSize,
+      ...(nextSnapshot === undefined ? {} : { next_cursor: nextSnapshot }),
       exhausted: !isFailure &&
         state.topLevelExhausted &&
         selection.mismatchCount === 0
