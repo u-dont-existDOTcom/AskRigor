@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,6 +28,33 @@ describe("AskRigor public site", () => {
     expect(result.errors).toEqual([]);
     expect(result.pages).toBe(12);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
+  });
+
+  it("keeps the public pages from promising a paper retraction lookup in the final check", async () => {
+    // A literal English site-copy regression guard, not a test of the meaning of a sentence.
+    // The final check checks statements the AI took back; the paper-status tool is separate.
+    const check = String.raw`(?:\bfinal check\b|\bchecks the draft['’]s sources\b|\bchecks reported sources\b)`;
+    const retraction = String.raw`\bretractions?\b`;
+    const misleading = new RegExp(`(?:${check}.{0,250}${retraction}|${retraction}.{0,250}${check})`, "iu");
+    const draftCheck = "Then it checks the draft's sources and sums and lists what it couldn't check.";
+    const cases = [
+      ["site/index.html", draftCheck],
+      ["site/compare/index.html", draftCheck],
+      ["site/compare/free-chatgpt/index.html", draftCheck],
+      ["site/how-well-it-works/index.html",
+        "declared calculations and harm searches, whether a statement your AI took back is still in the answer, and other required details"]
+    ] as const;
+    for (const [file, sentence] of cases) {
+      expect(await pageHtml(file), file).toContain(sentence);
+    }
+    expect("Then it checks the draft's sources, sums and retractions and lists what it couldn't check.").toMatch(misleading);
+    expect("The final check sees the draft. It checks reported sources and how they were read, declared calculations and harm searches, retractions and other required details.").toMatch(misleading);
+    const files = (await readdir(rootFile("site/"), { recursive: true })).filter(file => file.endsWith(".html"));
+    expect(files).toEqual(expect.arrayContaining(cases.map(([file]) => file.slice("site/".length))));
+    for (const file of files) {
+      const words = (await pageHtml("site/" + file)).replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ");
+      expect(words, file).not.toMatch(misleading);
+    }
   });
 
   it("rejects trailing content after the closing HTML tag on any public page", async () => {
