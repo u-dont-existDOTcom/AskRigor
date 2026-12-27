@@ -84,12 +84,13 @@ describe("Phase 1 full-text route recovery", () => {
     expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", candidates: [{ state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }] });
     expect(result.data.access_boundary!.includes("AskRigor did not run these queries")).toBe(declared);
   });
-  it.each([403, 503])("gives no search guidance when a declared search's copy answers HTTP %i", async (status) => {
+  it.each([403, 503])("retains declared-search disclosure when a found copy answers HTTP %i", async (status) => {
     const result = await acquireOpenFullText({ doi: IDENTITY.doi, candidate_urls: [{ url: URL }], public_copy_search: SEARCH },
       CONFIG, runtime("", { failure: status }));
     expect(result.data).toMatchObject({ public_copy_search: { status: "declared" },
       acquisition_state: status === 403 ? "CANDIDATE_FOUND_FETCH_BLOCKED" : "PROVIDER_UNAVAILABLE" });
-    expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
+    expect(result.data.access_boundary).toContain("AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.");
+    expect(result.data.access_boundary).toContain("If you have not run that search yourself");
   });
   it.each(["doi", "title"] as const)("reports a declaration missing the exact %s without echoing queries", async (missing) => {
     const queries = SEARCH.queries.map((query, n) => n === (missing === "doi" ? 0 : 1) ? "synthetic query lacking identifier" : query);
