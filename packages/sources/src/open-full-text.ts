@@ -593,8 +593,7 @@ async function probePmc(route: PmcRoute, pmcid: string, doi: string | undefined,
     }
     const article = result.data as EuropePmcFullTextArticle;
     const differentDoi = doi !== undefined && article.doi !== undefined && normalizeDoi(article.doi) !== doi;
-    if (article.pmcid !== pmcid || (differentDoi && (lookupPmid === undefined || article.pmid !== lookupPmid ||
-        article.document_completeness !== "full_text_with_body")) ||
+    if (article.pmcid !== pmcid || (differentDoi && (lookupPmid === undefined || article.pmid !== lookupPmid)) ||
         (pmid !== undefined && article.pmid !== undefined && article.pmid !== pmid)) {
       return { attempt: attempt("identity_mismatch") };
     }

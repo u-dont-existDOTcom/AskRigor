@@ -650,6 +650,36 @@ describe("W232 independently verified PMC DOI change", () => {
   beforeEach(() => { vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", SECRET); acquire.mockReset(); });
   afterEach(() => { vi.unstubAllEnvs(); });
 
+  it("accepts a renamed DOI on NCBI front matter after Europe PMC fails, without requesting a retry", async () => {
+    const xml = `<pmc-articleset><article article-type="research-article"><front><article-meta>` +
+      `<article-id pub-id-type="pmcid">${PMCID}</article-id><article-id pub-id-type="doi">${OLD_DOI}</article-id>` +
+      `<article-id pub-id-type="pmid">${PMID}</article-id><title-group><article-title>${TITLE}</article-title></title-group>` +
+      `</article-meta></front></article></pmc-articleset>`;
+    await actualAcquisition({
+      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        accessStatus: "complete", returned: 1, pagination: { exhausted: true }, data: [{ source: "MED", id: PMID,
+          doi: DOI, title: TITLE, pmcid: PMCID, pmid: PMID }] }),
+      fetchEuropePmcFullText: async () => { throw new UpstreamHttpError(500, "Invented service failure"); },
+      fetchNcbiPmcFullText: async () => okEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text", accessStatus: "partial",
+        returned: 1, pagination: { exhausted: true }, data: { provider: "ncbi_pmc" as const, pmcid: PMCID, doi: OLD_DOI, pmid: PMID,
+          title: TITLE, format: "jats_xml" as const, document_completeness: "front_matter_only" as const,
+          xml, content_sha256: createHash("sha256").update(xml).digest("hex"), content_bytes: Buffer.byteLength(xml) } })
+    }, true);
+    const result = await acquireOnce({ doi: DOI, public_copy_search: SEARCH });
+    const output = (result.output as CallToolResult).structuredContent!;
+    expect(output).toMatchObject({ status: "possibly_useful_lead", discovery_attempts: expect.arrayContaining([
+      expect.objectContaining({ route: "europe_pmc", result: "error", http_status: 500 }),
+      expect.objectContaining({ route: "ncbi_pmc", result: "abstract_only", identifier: PMCID })
+    ]) });
+    for (const text of [result.text, output.access_boundary]) {
+      expect(text).toContain("NCBI PMC supplied only front matter");
+      expect(text).toContain(W221_FRONT);
+      expect(text).not.toMatch(/identity did not match|Try acquire_open_full_text again/u);
+    }
+    expect(output).not.toHaveProperty("coverage_receipt");
+    expect(verifyResearchReceipt(result.receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead" });
+  });
+
   it.each([
     { name: "renamed", lookupPmid: PMID, articlePmid: PMID, lookupPmcid: PMCID, input: {}, accepted: true },
     { name: "missing record PMID", lookupPmid: PMID, articlePmid: undefined, lookupPmcid: PMCID, input: {}, accepted: false },
