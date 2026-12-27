@@ -124,10 +124,13 @@ export function createInfoAccessClient(options: {
         return await fetchOne(doi, signal, busyUntil, end);
       })();
       const settled = turn.then(() => undefined, () => undefined);
-      endpointTurns.set(endpoint.href, settled);
-      void settled.then(() => {
-        clearTimeout(timer);
-        if (endpointTurns.get(endpoint.href) === settled) endpointTurns.delete(endpoint.href);
+      // A waiter can answer busy before its predecessor finishes. Its queue slot must
+      // still wait for that predecessor, or the next caller can overtake active work.
+      const tail = previous === undefined ? settled : Promise.all([previous, settled]).then(() => undefined);
+      endpointTurns.set(endpoint.href, tail);
+      void settled.then(() => clearTimeout(timer));
+      void tail.then(() => {
+        if (endpointTurns.get(endpoint.href) === tail) endpointTurns.delete(endpoint.href);
       });
       return turn;
     }
