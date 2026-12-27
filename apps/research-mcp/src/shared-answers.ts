@@ -53,7 +53,7 @@ const ENVELOPE_VERSION = "askrigor_shared_answer_v1";
 
 /** What the person is told before they confirm, and again in the result. */
 export const SHARED_ANSWER_KEPT = `AskRigor keeps this copy apart from your account for ${SHARED_ANSWER_RETENTION_DAYS} days; ` +
-  "the code it gives you deletes it sooner. It is never published. Only AskRigor's owner can open it, to make test " +
+  "with the code it gives you, your AI can delete it sooner. It is never published. Only AskRigor's owner can open it, to make test " +
   "cases and fixes. The owner opens it through an AI app such as Claude or ChatGPT, so that app's AI processes it too, " +
   "and what was opened can stay in that chat after AskRigor deletes its copy.";
 

@@ -195,6 +195,7 @@ function checkpointDiscoveryAttempts(attempts: z.output<typeof discoveryAttemptS
   return attempts.filter(({ route, result }) => route !== "ncbi_pmc" && result !== "cancelled");
 }
 
+const FULL_TEXT_ACCESS_BOUNDARY_MAX = 2_000;
 const fullTextStateSchema = z.object({
   status: z.enum([
     "NOT_STARTED",
@@ -220,7 +221,7 @@ const fullTextStateSchema = z.object({
   source_segment_count: z.number().int().positive().optional(),
   source_segments_retrieved_cumulative: z.number().int().nonnegative(),
   synthesis_lock: z.enum(["pass", "fail"]),
-  access_boundary: bounded(2_000).optional(),
+  access_boundary: bounded(FULL_TEXT_ACCESS_BOUNDARY_MAX).optional(),
   unseen_content_used_as_evidence: z.literal(false)
 }).strict().superRefine((record, context) => {
   if (record.status === "EXHAUSTED") {
@@ -1037,7 +1038,8 @@ export function ingestOpenFullTextOutput(
       claim_capability: unseenClaimCapability()
     });
   }
-  const page = availableOpenFullTextActionOutputSchema.parse(output);
+  // The union already checked the delivered page, including its optional access note.
+  const page = output;
   const receipt = page.coverage_receipt;
   if (
     page.source.doi !== undefined && page.source.doi !== source.identity.doi ||
@@ -1046,6 +1048,10 @@ export function ingestOpenFullTextOutput(
     throw new Error("Open full-text source identity or coverage is inconsistent");
   }
   const before = source.full_text;
+  // Later pages need not repeat the first page's note; a fresh acquisition must not
+  // inherit a prior failed acquisition's boundary.
+  const accessNote = page.access_boundary?.trim() ||
+    (before.status === "IN_PROGRESS" ? before.access_boundary : undefined);
   if (before.status === "IN_PROGRESS") {
     if (
       before.document_handle !== receipt.document_handle ||
@@ -1094,6 +1100,8 @@ export function ingestOpenFullTextOutput(
       source_segment_count: receipt.source_segment_count,
       source_segments_retrieved_cumulative: receipt.source_segments_retrieved_cumulative,
       synthesis_lock: receipt.synthesis_lock,
+      access_boundary: accessNote === undefined || accessNote.length <= FULL_TEXT_ACCESS_BOUNDARY_MAX
+        ? accessNote : `${accessNote.slice(0, FULL_TEXT_ACCESS_BOUNDARY_MAX - 1).trimEnd()}…`,
       unseen_content_used_as_evidence: false
     }),
     method_audit: exhausted && !preserveCompletedAudit

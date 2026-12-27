@@ -2029,7 +2029,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         case "forget": {
           if (form.get("confirm") !== "yes") {
             await message(response, 422, "Nothing was deleted", await hasRequestData(key)
-              ? "Confirm that you want to delete your votes, comments, reports, research requests, their comments and progress reports."
+              ? "Confirm that you want to delete your votes, comments, reports and research requests, and everyone's comments and progress reports on those requests."
               : "Confirm that you want to delete your votes, comments and reports.", back);
             return;
           }

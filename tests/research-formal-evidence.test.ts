@@ -18,12 +18,14 @@ import type {
   AuditableDocumentIndex,
   CrossrefPublicationIntegrityData,
   EpistemonikosReviewAncestryLookupData,
+  EuropePmcFullTextArticle,
   ForrtReplicationLookupData,
   OpenFullTextAcquisitionData,
   PubpeerPostPublicationLookupData,
   PubmedRecord
 } from "@askrigor/sources";
 import {
+  acquireOpenFullText,
   adaptEpistemonikosAuthorizedRecord,
   adaptPubpeerAuthorizedRecord,
   searchPubmed
@@ -40,6 +42,7 @@ import {
   createFormalEvidenceScreeningWorkPackage,
   createFormalClaimRecalculationWorkPackages,
   createFormalExternalEvidenceWorkPackages,
+  createFormalMethodAuditWorkPackages,
   createInMemoryEvidenceArtifactStore,
   createOpenFullTextExecutor,
   createOpenFullTextHandleStore,
@@ -776,6 +779,54 @@ describe("controller-owned formal evidence frontier", () => {
     expect(deriveFormalEvidenceOperationStatus(next, "formal_method_audit")).not.toBe("COMPLETE");
   });
 
+  it.each(["europe_pmc", "ncbi_pmc"] as const)("keeps delivered %s coverage notes without blocking the method audit", async provider => {
+    const formal = selectAllStudies(await searchedFormal());
+    const source = formal.sources[0]!;
+    const acquired = await pmcAcquisitionWithNote(source.identity.doi!, source.identity.pmcid!, provider);
+    const note = acquired.data.access_boundary;
+    expect(note).toContain("Some publisher notes were left out of the index.");
+    if (provider === "ncbi_pmc") expect(note).toContain("NCBI PMC EFetch supplied the article body.");
+    const executor = createOpenFullTextExecutor({ acquire: async () => acquired });
+    const live = vi.fn(executor.acquire.bind(executor));
+    const next = await executeResearchSourceFullTextChain(formal, source.source_id, { ...executor, acquire: live });
+    expect(await live.mock.results[0]!.value).toMatchObject({
+      status: "full_text_available", source: { provider }, access_boundary: note,
+      coverage_receipt: { exhausted: true, synthesis_lock: "pass" }
+    });
+    const completed = next.sources.find(s => s.source_id === source.source_id)!;
+    expect(completed.full_text).toMatchObject({ status: "EXHAUSTED", synthesis_lock: "pass", access_boundary: note });
+    expect(completed.method_audit.status).toBe("NOT_STARTED");
+    expect(createFormalMethodAuditWorkPackages(next)).toContainEqual(expect.objectContaining({
+      source_id: source.source_id, full_text_exhausted: true
+    }));
+  });
+
+  it("bounds an over-long delivered coverage note in the checkpoint and keeps it across pages", async () => {
+    const formal = selectAllStudies(await searchedFormal());
+    const source = formal.sources[0]!;
+    const longIndex = documentIndex(source.identity.doi!, "x".repeat(50_000));
+    const acquired = acquisition(longIndex);
+    const note = "Synthetic coverage note. ".repeat(100).trim();
+    const savedNote = note.slice(0, 1999).trimEnd() + "…";
+    const executor = createOpenFullTextExecutor({
+      acquire: async () => ({ ...acquired, data: { ...acquired.data, access_boundary: note } }),
+      store: createOpenFullTextHandleStore()
+    });
+    const live = vi.fn(executor.acquire.bind(executor));
+    const first = await executeResearchSourceFullTextChain(formal, source.source_id, { ...executor, acquire: live }, 1);
+    expect(await live.mock.results[0]!.value).toMatchObject({ access_boundary: note });
+    expect(first.sources.find(s => s.source_id === source.source_id)!.full_text).toMatchObject({
+      status: "IN_PROGRESS", synthesis_lock: "fail", access_boundary: savedNote
+    });
+    const complete = await executeResearchSourceFullTextChain(first, source.source_id, executor);
+    expect(complete.sources.find(s => s.source_id === source.source_id)!.full_text).toMatchObject({
+      status: "EXHAUSTED", synthesis_lock: "pass", access_boundary: savedNote
+    });
+    expect(createFormalMethodAuditWorkPackages(complete)).toContainEqual(expect.objectContaining({
+      source_id: source.source_id, full_text_exhausted: true
+    }));
+  });
+
   it("W219A writes NCBI and failed-acquisition checkpoints readable by the exact first release", async () => {
     const rollbackCommit = "667e910c26b823588174ed7ba0203bdbefe3836d";
     const archiveRoot = mkdtempSync(resolve(".w219-rollback-"));
@@ -815,34 +866,29 @@ describe("controller-owned formal evidence frontier", () => {
 
       const source = ready.formal_evidence.sources[0]!;
       const doi = source.identity.doi!, pmcid = source.identity.pmcid!;
-      const baseIndex = documentIndex(doi);
-      const index: AuditableDocumentIndex = {
-        ...baseIndex, source: { ...baseIndex.source, provider: "ncbi_pmc",
-          primary_identifier: pmcid, pmcid, canonical_url: `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`,
-          format: "jats_xml", identity_verification: "pmcid_exact", version: "author_manuscript" },
-        section_paths: [["Methods"]],
-        blocks: baseIndex.blocks.map(block => ({ ...block, block_id: block.block_id.replace(/^pdf/u, "jats"),
-          kind: "paragraph", section_path: ["Methods"], page_number: undefined }))
-      };
+      const ncbi = await pmcAcquisitionWithNote(doi, pmcid, "ncbi_pmc");
+      const index = ncbi.data.document_index!;
+      expect(index.source.provider).toBe("ncbi_pmc");
+      expect(ncbi.data.access_boundary).toContain("NCBI PMC EFetch supplied the article body.");
+      expect(ncbi.data.discovery_attempts).toEqual([
+        { route: "ncbi_pmc", result: "indexed", identifier: pmcid },
+        { route: "europe_pmc", result: "cancelled", identifier: pmcid }
+      ]);
       const options = { rootDirectory: checkpointRoot, encryptionKey: Buffer.alloc(32, 0x42), keyId: "w219-synthetic" };
       const store = createFileResearchSessionStore(options);
       const saved: Array<{ id: string; session: ResearchSessionState }> = [];
       for (const success of [true, false]) {
         const attempts: OpenFullTextAcquisitionData["discovery_attempts"] = success
-          ? [{ route: "europe_pmc", result: "cancelled", identifier: pmcid }, { route: "ncbi_pmc", result: "indexed", identifier: pmcid }]
+          ? ncbi.data.discovery_attempts
           : [{ route: "europe_pmc", result: "error", identifier: pmcid, http_status: 503, retryable: true },
             { route: "ncbi_pmc", result: "error", identifier: pmcid, http_status: 503, retryable: true }];
         const executor = createOpenFullTextExecutor({
-          acquire: async () => okEnvelope<OpenFullTextAcquisitionData>({
+          acquire: async () => success ? ncbi : okEnvelope<OpenFullTextAcquisitionData>({
             provider: "open_full_text", recordType: "open_full_text_acquisition",
-            accessStatus: success ? "complete" : "partial", pagination: { exhausted: true },
-            returned: success ? 1 : 0,
-            data: success
-              ? { requested_doi: doi, requested_pmcid: pmcid, outcome: "full_text_indexed",
-                discovery_attempts: attempts, document_index: index }
-              : { requested_doi: doi, requested_pmcid: pmcid, outcome: "possibly_useful_lead",
-                discovery_attempts: attempts, acquisition_state: "PROVIDER_UNAVAILABLE",
-                access_boundary: "Synthetic failures from both full-text providers." }
+            accessStatus: "partial", pagination: { exhausted: true }, returned: 0,
+            data: { requested_doi: doi, requested_pmcid: pmcid, outcome: "possibly_useful_lead",
+              discovery_attempts: attempts, acquisition_state: "PROVIDER_UNAVAILABLE",
+              access_boundary: "Synthetic failures from both full-text providers." }
           }),
           unpaywallConfig: { email: "research@example.test" }
         });
@@ -853,12 +899,14 @@ describe("controller-owned formal evidence frontier", () => {
         expect(response.discovery_attempts).toEqual(attempts);
         if (success) expect(response).toMatchObject({
           status: "full_text_available", source: { provider: "ncbi_pmc", primary_identifier: pmcid },
-          coverage_receipt: { synthesis_lock: "pass" }
+          coverage_receipt: { synthesis_lock: "pass" }, access_boundary: ncbi.data.access_boundary
         });
         const state = session.formal_evidence.sources.find(s => s.source_id === source.source_id)!.full_text;
         expect(state.status).toBe(success ? "EXHAUSTED" : "BLOCKED_RETRYABLE");
         expect(state.discovery_attempts).toEqual(success ? [] : [attempts[0]]);
-        if (success) expect(state.source_canonical_url).toBe(index.source.canonical_url);
+        if (success) expect(state).toMatchObject({
+          source_canonical_url: index.source.canonical_url, access_boundary: ncbi.data.access_boundary
+        });
 
         // A negative control verifies the exact old schema really would refuse the unprojected state.
         const unprojected = structuredClone(session);
@@ -1997,6 +2045,49 @@ function formalExecutors(): FormalSearchExecutors & {
     searchEuropePmc: europe as never,
     pubmedConfig: { tool: "askrigor-test", email: "research@example.test" }
   };
+}
+
+// Exercise the actual acquisition path and its coverage-note generation using only
+// invented XML and injected provider replies. The NCBI win uses the real race.
+async function pmcAcquisitionWithNote(doi: string, pmcid: string, provider: "europe_pmc" | "ncbi_pmc") {
+  const body = `<article><front><article-meta>
+    <article-id pub-id-type="pmc">${pmcid}</article-id><article-id pub-id-type="doi">${doi}</article-id>
+    <author-notes><fn><p>A fictional publisher note.</p></fn></author-notes>
+    </article-meta></front><body><sec><title>Methods</title><p>Synthetic study methods.</p></sec>
+    <sec><title>Results</title><p>Synthetic study results.</p></sec></body></article>`;
+  const xml = provider === "ncbi_pmc" ? `<pmc-articleset>${body}</pmc-articleset>` : body;
+  const article: EuropePmcFullTextArticle = {
+    pmcid, doi, format: "jats_xml", xml, document_completeness: "full_text_with_body",
+    content_sha256: hash(xml), content_bytes: Buffer.byteLength(xml),
+    ...(provider === "ncbi_pmc" ? { provider, version: "author_manuscript" } : {})
+  };
+  const run = () => acquireOpenFullText({ doi, pmcid }, undefined, {
+    searchEuropePmc: async () => okEnvelope({
+      provider: "europe_pmc", recordType: "europe_pmc_search_result",
+      accessStatus: "complete", pagination: { exhausted: true }, returned: 0, data: []
+    }),
+    fetchEuropePmcFullText: async () => {
+      if (provider === "ncbi_pmc") {
+        await new Promise(resolve => setTimeout(resolve, 5100));
+        return errorEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text",
+          accessStatus: "error", code: "synthetic_failure", message: "Synthetic Europe PMC failure.",
+          retryable: true, httpStatus: 503, data: {} });
+      }
+      return okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "complete",
+        pagination: { exhausted: true }, returned: 1, data: article });
+    },
+    fetchNcbiPmcFullText: async () => okEnvelope({ provider: "ncbi_pmc", recordType: "ncbi_pmc_full_text",
+      accessStatus: "complete", pagination: { exhausted: true }, returned: 1, data: article })
+  });
+  if (provider === "europe_pmc") return run();
+  vi.useFakeTimers();
+  try {
+    const pending = run();
+    await vi.advanceTimersByTimeAsync(5100);
+    return await pending;
+  } finally {
+    vi.useRealTimers();
+  }
 }
 
 function openTextExecutor() {
