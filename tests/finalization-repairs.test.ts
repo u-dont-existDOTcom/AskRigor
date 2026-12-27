@@ -3,7 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  finalizeResearch, finalizeResearchOutputSchema, finalizeResearchPublishedOutputSchema
+  finalizeResearch, finalizeResearchOutputSchema, finalizeResearchPublishedOutputSchema, plainAnswerClaimDigest
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt, researchTargetDigest
@@ -259,6 +259,57 @@ describe("repairing a not_ready final check", () => {
 
     } finally {
       vi.unstubAllEnvs();
+    }
+  });
+});
+
+// W245 tests the *existing* seven blockers with an ordinary or practical declaration.
+// The callback is presentation only. Retractions are of statements previously taken back,
+// not a search for withdrawn publications.
+describe("W245: every existing blocker still holds and can be repaired", () => {
+  const account = "synthetic-layout-account";
+  const claim = "Harm was reported.";
+  const countQuote = "30 of 100 versus 10 of 100 over 12 weeks.";
+  const binary = { quote: countQuote, outcome: "response", better: "more", option: "A", option_events: 30,
+    option_total: 100, comparator: "B", comparator_events: 10, comparator_total: 100, follow_up: "12 weeks", nnt: 9 };
+  const wrong = "The kettle cannot spark.";
+  const carried_state = check({ corrections: [{ retracted: wrong, change: "The statement is taken back.", by_user: false }] }).carry_forward;
+  const { funding: _funding, ...unfunded } = source;
+  const cases = [
+    { action: "recover_source_receipt_or_look_up", fail: { receipts: [] }, fix: { receipts: [audit] } },
+    { action: "correct_source_reading", fail: { later_inputs: malformed }, fix: { later_inputs: base.later_inputs } },
+    { action: "check_numbers", fail: { binary_results: [binary], answer_draft: base.answer_draft + " " + countQuote },
+      fix: { binary_results: [{ ...binary, nnt: 5 }] } },
+    { action: "assess_and_search_named_harms", fail: { safety_claims }, fix: { harm_screen, receipts: [audit, search] } },
+    { action: "revise_retracted_statement", fail: { carried_state, answer_draft: base.answer_draft + "\n\n" + wrong },
+      fix: { answer_draft: base.answer_draft } },
+    { action: "compare_plain_answer", fail: {}, fix: { plain_answer_comparison: [{ claim, outcome: "not_checked" }] }, note: true },
+    { action: "declare_study_funding", fail: { key_sources: [unfunded] }, fix: { key_sources: [source] } },
+  ] as const;
+  const snapshot = (r: ReturnType<typeof finalizeResearch>) => ({
+    status: r.status, steps: r.next_steps, kinds: r.next_step_kinds, limits: r.limits, caveats: r.caveats,
+    repair: r.repair_plan, check: r.check_line, answer: r.checked_answer, comparison: r.plain_answer
+  });
+  it.each(cases)("$action is identical off/on, usual/practical, before and after repair", ({ action, fail, fix, ...spec }) => {
+    const run = (layout: "practical" | "usual", enabled: boolean, repaired: boolean) => {
+      const registration = issueResearchReceipt("plain_answer", { acct: account, target: researchTargetDigest(base.research_target),
+        claims: [plainAnswerClaimDigest(claim)], t: 1, ...(enabled ? { al: layout } : {}) }, { secret });
+      const fields = { ...base, ...fail, ...(repaired ? fix : {}) };
+      const receiptList = fields.receipts as readonly string[];
+      const eligible = vi.fn();
+      return finalizeResearch({ ...fields, receipts: [registration, ...receiptList] }, {
+        secret, plainAnswer: { account, note: "note" in spec && spec.note === true },
+        ...(enabled ? { onPracticalFirstFailure: eligible } : {})
+      });
+    };
+    const blocked = run("usual", false, false);
+    expect(blocked.status).toBe("not_ready");
+    expect(blocked.repair_plan?.required.map(({ action }) => action)).toContain(action);
+    const repaired = run("usual", false, true);
+    expect(repaired.repair_plan?.required.map(({ action }) => action) ?? []).not.toContain(action);
+    for (const layout of ["usual", "practical"] as const) for (const enabled of [false, true]) {
+      expect(snapshot(run(layout, enabled, false))).toEqual(snapshot(blocked));
+      expect(snapshot(run(layout, enabled, true))).toEqual(snapshot(repaired));
     }
   });
 });

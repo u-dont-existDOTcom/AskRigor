@@ -4611,8 +4611,9 @@ function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOper
 function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: RegisterToolsOptions):
   ResearchOperationHandler {
   return async (input, extra) => {
-    const account = callAccountKey(extra, options.researchContributorAccessService);
+    const account = practicalFirstEnabled(true) ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
     if (options.mcpSurface !== GEMINI_RUN_ROUTE && extra?.surface !== "action" && account !== undefined &&
+        // switch: practical-first
         practicalFirstEnabled(isDevAccount(account, devAccountKeysFromEnv()))) {
       return withPracticalReminder(plainGuidanceForCall(options, extra) ? FINALIZE_REMINDER_PLAIN : FINALIZE_REMINDER,
         () => execute(input, extra));
