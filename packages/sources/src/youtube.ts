@@ -363,8 +363,8 @@ export const parseYoutubeVideoId = (input: string): string | undefined => {
   if (/[\u0000-\u0020\u007f\\]/u.test(value)) return undefined;
   const address = /^(?:https?:\/\/)?((?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be))(\/[^?#]*)(?:\?([^#]*))?(?:#(.*))?$/iu.exec(value);
   if (address === null) return undefined;
-  const [, authority, path, query, fragment] = address;
-  if (query?.endsWith("&") || query === "" || fragment === "") return undefined;
+  const [, authority, path, query] = address;
+  // Empty query/fragment endings and trailing parameter separators do not change the ID.
   const host = authority!.toLowerCase().replace(/^(?:www|m|music)\./u, "");
   if (host === "youtu.be") return /^\/([A-Za-z0-9_-]{11})\/?$/u.exec(path!)?.[1];
   if (path !== "/watch") return /^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})\/?$/u.exec(path!)?.[1];
