@@ -10,7 +10,8 @@ import { z } from "zod";
 
 import { decodeCursor, encodeCursor } from "./cursor.js";
 import { fetchJson, fetchText } from "./http.js";
-import { waitForNcbiRequestSlot } from "./ncbi-pacing.js";
+import { waitForNcbiRequestSlot, tryNcbiRequestSlot } from "./ncbi-pacing.js";
+import { normalizeDoiIdentifier } from "./doi.js";
 
 const ESEARCH_URL =
   "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi";
@@ -140,6 +141,59 @@ export const pubmedAbstractSections = (record: PubmedRecord): readonly PubmedAbs
 
 const BYLINES = new WeakMap<PubmedRecord, RegistryByline>();
 export const pubmedRegistryByline = (record: PubmedRecord): RegistryByline | undefined => BYLINES.get(record);
+
+/** Literal citation relationships, not paper text or inferred reliability. */
+export interface PubmedCorrectionLink {
+  refType: string;
+  pmid?: string;
+  doi?: string;
+  reference?: string;
+}
+export interface PubmedNoticeRecord {
+  pmid: string;
+  doi?: string;
+  publicationTypes: readonly string[];
+  links: readonly PubmedCorrectionLink[];
+}
+export type PubmedNoticeLookup =
+  | { state: "checked"; record: PubmedNoticeRecord }
+  | { state: "not_listed" | "not_checked" };
+const NOTICE_FIELDS = new WeakMap<PubmedRecord, readonly PubmedCorrectionLink[]>();
+
+/** Bounded memory of validated citations' public notice metadata, including no marks. */
+export class PubmedNoticeIndex {
+  private readonly records = new Map<string, {record: PubmedNoticeRecord; at: number}>();
+  constructor(private readonly now = () => Date.now(), private readonly ttlMs = 10 * 60_000,
+    private readonly maxEntries = 1_000) {}
+  read(key: string): PubmedNoticeRecord | undefined {
+    const pmid = /^pmid:([1-9]\d{0,15})$/u.exec(key)?.[1];
+    const doi = pmid === undefined ? normalizeDoiIdentifier(key) : undefined;
+    const now = this.now();
+    const found: PubmedNoticeRecord[] = [];
+    for (const [id, entry] of this.records) {
+      if (now < entry.at || now - entry.at >= this.ttlMs) { this.records.delete(id); continue; }
+      if (pmid === id || (doi !== undefined && entry.record.doi === doi)) found.push(entry.record);
+    }
+    return found.length === 1 ? structuredClone(found[0]!) : undefined;
+  }
+  remember(record: PubmedNoticeRecord): void {
+    this.records.delete(record.pmid);
+    this.records.set(record.pmid, {record: structuredClone(record), at: this.now()});
+    for (const key of this.records.keys()) {
+      if (this.records.size <= this.maxEntries) break;
+      this.records.delete(key);
+    }
+  }
+  clear(): void { this.records.clear(); }
+}
+export const pubmedNoticeIndex = new PubmedNoticeIndex();
+export const pubmedNoticeMetadata = (record: PubmedRecord): PubmedNoticeRecord | undefined => {
+  const links = NOTICE_FIELDS.get(record);
+  if (record.pmid === undefined || links === undefined) return undefined;
+  const doi = normalizeDoiIdentifier(record.doi);
+  return {pmid: record.pmid, ...(doi === undefined ? {} : {doi}),
+    publicationTypes: record.publication_types ?? [], links};
+};
 
 export interface PubmedRecord {
   pmid?: string;
@@ -330,6 +384,8 @@ export const fetchPubmedRecord = async (
       });
     }
 
+    const noticeMetadata = pubmedNoticeMetadata(record);
+    if (noticeMetadata !== undefined) pubmedNoticeIndex.remember(noticeMetadata);
     return okEnvelope({
       provider: "pubmed",
       recordType: "pubmed_record",
@@ -360,6 +416,83 @@ export const fetchPubmedRecord = async (
     });
   }
 };
+
+/**
+ * Supplementary notices only: exact identifiers, IDs-only ESearch and one EFetch.
+ * A supplementary request consumes a currently free slot, never queues behind
+ * (or ahead of) a reserved ordinary slot. No retries, ESummary or paper text stored.
+ */
+export async function lookupPubmedNoticeRecords(keys: readonly string[], config: PubmedConfig, timeoutMs: number,
+  index = pubmedNoticeIndex, takeSlot = tryNcbiRequestSlot): Promise<ReadonlyMap<string, PubmedNoticeLookup>> {
+  const output = new Map<string, PubmedNoticeLookup>();
+  const requested = [...new Set(keys)].slice(0, 20);
+  for (const key of requested) {
+    const record = index.read(key);
+    output.set(key, record === undefined ? {state: "not_checked"} : {state: "checked", record});
+  }
+  const pending = requested.filter(key => output.get(key)?.state === "not_checked");
+  if (!pending.length || timeoutMs <= 0 || !configSchema.safeParse(config).success) return output;
+  const deadline = performance.now() + timeoutMs;
+  const hasKey = Boolean(config.apiKey);
+  const requestOptions = () => {
+    const remaining = Math.floor(deadline - performance.now());
+    if (remaining <= 0) throw new Error("Supplementary lookup deadline");
+    return {timeoutMs: remaining, maxRetries: 0, beforeAttempt: () => {
+      if (!takeSlot(hasKey)) throw new Error("Supplementary PubMed slot unavailable");
+    }};
+  };
+  const ids = new Set(pending.flatMap(key => /^pmid:([1-9]\d{0,15})$/u.exec(key)?.[1] ?? []));
+  const dois = pending.filter(key => normalizeDoiIdentifier(key) === key && !/["\s]/u.test(key));
+  let searchIds: string[] = [];
+  if (dois.length) {
+    try {
+      const url = new URL(ESEARCH_URL);
+      setCommonParams(url, config);
+      url.searchParams.set("db", "pubmed");
+      url.searchParams.set("term", dois.map(doi => `"${doi}"[doi]`).join(" OR "));
+      url.searchParams.set("retmode", "json"); url.searchParams.set("retmax", "100"); url.searchParams.set("retstart", "0");
+      const reply = esearchResponseSchema.parse(await fetchJson(url.toString(), requestOptions()));
+      const v = reply.esearchresult;
+      // An incomplete, malformed or failed query is not evidence of a negative.
+      if (reply.ERROR || v.ERROR || v.errorlist?.fieldsnotfound?.length || v.warninglist?.quotedphrasesnotfound?.length ||
+        Number(v.count) > 100 || Number(v.retstart) !== 0 || Number(v.retmax) !== Number(v.count) ||
+        v.idlist.length !== Number(v.count) || new Set(v.idlist).size !== v.idlist.length) throw new PubmedResponseError();
+      searchIds = v.idlist;
+      if (!searchIds.length && performance.now() < deadline) for (const doi of dois) output.set(doi, {state: "not_listed"});
+      for (const id of searchIds) ids.add(id);
+    } catch { /* Not checked. Direct PMIDs, if any, still have a chance. */ }
+  }
+  if (!ids.size || performance.now() >= deadline) return output;
+  try {
+    const url = new URL(EFETCH_URL);
+    setCommonParams(url, config);
+    url.searchParams.set("db", "pubmed"); url.searchParams.set("id", [...ids].join(",")); url.searchParams.set("retmode", "xml");
+    const {articles, books} = parsePubmedRecordSet(await fetchText(url.toString(), requestOptions()));
+    if (performance.now() >= deadline) return output;
+    const byId = new Map<string, PubmedNoticeRecord>();
+    const duplicate = new Set<string>();
+    for (const record of [...articles.map(parseArticleRecord), ...books.map(parseBookRecord)]) {
+      const meta = pubmedNoticeMetadata(record);
+      if (meta === undefined || !ids.has(meta.pmid)) continue;
+      if (byId.has(meta.pmid)) duplicate.add(meta.pmid);
+      byId.set(meta.pmid, meta);
+    }
+    for (const id of duplicate) byId.delete(id);
+    for (const key of pending) {
+      const pmid = /^pmid:([1-9]\d{0,15})$/u.exec(key)?.[1];
+      const matching = pmid !== undefined ? [byId.get(pmid)].filter((v): v is PubmedNoticeRecord => v !== undefined)
+        : searchIds.every(id => byId.has(id)) ? [...byId.values()].filter(v => searchIds.includes(v.pmid) && v.doi === key) : [];
+      if (matching.length !== 1) continue;
+      const record = matching[0]!;
+      index.remember(record);
+      output.set(key, {state: "checked", record});
+    }
+    if (ids.size === 1 && articles.length + books.length === 0) {
+      for (const key of pending) if (key.startsWith("pmid:")) output.set(key, {state: "not_listed"});
+    }
+  } catch { /* Not checked. */ }
+  return output;
+}
 
 const parseConfig = (config: PubmedConfig): PubmedConfig => {
   const parsed = configSchema.safeParse(config);
@@ -558,9 +691,7 @@ interface XmlElement {
   attributes: XmlNode;
 }
 
-const parsePubmedRecord = (
-  xml: string
-): ParsedPubmedRecord | PubmedRecordNotFound => {
+const parsePubmedRecordSet = (xml: string): { articles: XmlElement[]; books: XmlElement[] } => {
   if (XMLValidator.validate(xml) !== true) {
     throw new PubmedResponseError();
   }
@@ -587,20 +718,37 @@ const parsePubmedRecord = (
   const articles = elementsAt(recordSet, "PubmedArticle");
   const bookArticles = elementsAt(recordSet, "PubmedBookArticle");
   const entryCount = elementCount(recordSet);
-  if (articles.length === 0 && bookArticles.length === 0) {
-    if (entryCount === 0) {
-      return { kind: "not_found" };
-    }
-    throw new PubmedResponseError();
-  }
-  if (entryCount !== 1 || articles.length + bookArticles.length !== 1) {
-    throw new PubmedResponseError();
-  }
-
-  return articles.length === 1
-    ? { kind: "record", record: parseArticleRecord(articles[0]!) }
-    : { kind: "record", record: parseBookRecord(bookArticles[0]!) };
+  if (entryCount !== articles.length + bookArticles.length) throw new PubmedResponseError();
+  return {articles, books: bookArticles};
 };
+const parsePubmedRecord = (xml: string): ParsedPubmedRecord | PubmedRecordNotFound => {
+  const {articles, books} = parsePubmedRecordSet(xml);
+  const count = articles.length + books.length;
+  if (count === 0) return {kind: "not_found"};
+  if (count !== 1) throw new PubmedResponseError();
+  return articles.length === 1
+    ? {kind: "record", record: parseArticleRecord(articles[0]!)}
+    : {kind: "record", record: parseBookRecord(books[0]!)};
+};
+
+/** Citation-level marks only, never the article's reference list. */
+function withNoticeFields(record: PubmedRecord, citation: XmlElement): PubmedRecord {
+  const links = elementsAt(elementAt(citation, "CommentsCorrectionsList"), "CommentsCorrections").flatMap(link => {
+    const refType = attributeAt(link, "@RefType");
+    if (refType === undefined) return [];
+    const linked = textAt(elementAt(link, "PMID"));
+    const pmid = linked !== undefined && pmidSchema.safeParse(linked).success ? linked : undefined;
+    const reference = textAt(elementAt(link, "RefSource"));
+    // RefSource is a bibliographic citation; take only an explicitly labeled DOI.
+    const label = reference?.match(/(?:^|\s)doi:\s*(10\.\d{4,9}\/[^\s]+)(?:\s|$)/iu)?.[1];
+    const doi = normalizeDoiIdentifier(label?.replace(/\.$/u, ""));
+    return [{refType, ...(pmid === undefined ? {} : {pmid}), ...(doi === undefined ? {} : {doi}),
+      ...(reference === undefined ? {} : {reference: [...reference].slice(0, 512).join("")})}];
+  });
+  NOTICE_FIELDS.set(record, links);
+  return record;
+}
+
 
 const parseArticleRecord = (article: XmlElement): PubmedRecord => {
   const citation = elementAt(article, "MedlineCitation");
@@ -627,7 +775,7 @@ const parseArticleRecord = (article: XmlElement): PubmedRecord => {
   const pmcid = parsePmcid(articleIdsAt(pubmedData));
   const dates = parseArticleDates(citation, articleData, pubmedData);
 
-  return withRegistryByline(withAbstractSections(recordFromFields({
+  return withNoticeFields(withRegistryByline(withAbstractSections(recordFromFields({
     pmid,
     title,
     abstract,
@@ -637,7 +785,7 @@ const parseArticleRecord = (article: XmlElement): PubmedRecord => {
     doi,
     pmcid,
     publicationTypes
-  }), sections), elementAt(articleData, "AuthorList"), dates);
+  }), sections), elementAt(articleData, "AuthorList"), dates), citation);
 };
 
 const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
@@ -664,7 +812,7 @@ const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
   const pmcid = parsePmcid([...articleIdsAt(document), ...articleIdsAt(pubmedData)]);
   const dates = parseBookDates(document, book, pubmedData);
 
-  return withRegistryByline(withAbstractSections(recordFromFields({
+  return withNoticeFields(withRegistryByline(withAbstractSections(recordFromFields({
     pmid,
     title,
     abstract,
@@ -673,7 +821,7 @@ const parseBookRecord = (bookArticle: XmlElement): PubmedRecord => {
     doi,
     pmcid,
     publicationTypes
-  }), sections), elementAt(document, "AuthorList"), dates);
+  }), sections), elementAt(document, "AuthorList"), dates), document);
 };
 
 interface RecordFields {

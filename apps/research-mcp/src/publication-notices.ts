@@ -2,12 +2,13 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ProvenanceEnvelope, PublicationIntegrityEvent } from "@askrigor/contracts";
 import {
   checkCrossrefPublicationIntegrity, checkCrossrefPublicationIntegrityBatch, normalizeDoiIdentifier,
-  type CrossrefConfig, type CrossrefPublicationIntegrityData
+  type CrossrefConfig, type CrossrefPublicationIntegrityData, type RetractionStatusData,
+  lookupPubmedNoticeRecords, pubmedNoticeIndex, type PubmedNoticeRecord, type PubmedNoticeLookup,
 } from "@askrigor/sources";
 import { createHash } from "node:crypto";
 import MarkdownIt from "markdown-it";
 import { AtlasSourceCheckCache, processCache } from "./findings/source-checks.js";
-import { MCP_RESULT_MAX_BYTES, RESEARCH_ACTION_RESPONSE_MAX_BYTES, crossrefConfigFromEnv } from "./config.js";
+import { MCP_RESULT_MAX_BYTES, RESEARCH_ACTION_RESPONSE_MAX_BYTES, crossrefConfigFromEnv, ncbiConfigFromEnv } from "./config.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "./result-size-limits.js";
 import { clientResultBytes, resultForClient } from "./tool-result.js";
 
@@ -67,6 +68,11 @@ export interface PublicationNotice {
   dates: string[];
   confirmed: boolean;
   title?: string;
+  sources?: string[];
+  noticePmid?: string;
+  reference?: string;
+  versionNote?: string;
+  aliases?: string[];
 }
 
 function rowsFor(record: Record, resolve: (doi: string) => Record | undefined): PublicationNotice[] {
@@ -93,6 +99,102 @@ function rowsFor(record: Record, resolve: (doi: string) => Record | undefined): 
   });
 }
 
+/** A PMID is accepted only in its explicit namespace. */
+export function publicationNoticeKeys(doi: unknown, pmid?: unknown): string[] {
+  const normalized = normalizeDoiIdentifier(doi);
+  const id = typeof pmid === "string" && /^[1-9]\d{0,15}$/u.test(pmid) ? "pmid:" + pmid : undefined;
+  // An exact PMID is cheaper than rediscovering it through a DOI.
+  return [...(id === undefined ? [] : [id]), ...(normalized === undefined ? [] : [normalized])];
+}
+function allKeys(ids: readonly unknown[]): string[] {
+  return [...new Set(ids.flatMap(id => typeof id === "string" && /^pmid:[1-9]\d{0,15}$/u.test(id)
+    ? [id] : publicationNoticeKeys(id)))];
+}
+const NOTICE_TYPES = new Map([
+  ["RetractionIn", "retraction"], ["ExpressionOfConcernIn", "expression of concern"],
+  ["ErratumIn", "correction"], ["PartialRetractionIn", "partial retraction"]
+]);
+const WITHDRAWN = "PubMed marks this as the republished record after withdrawal of the original. The publisher's current version is the replacement; free copies can still be the old text. Check that the copy you read is the corrected version, and say what the notice changed for this question.";
+const CORRECTED = "PubMed marks this as a corrected republished record. Check that the copy you read is the corrected version, not an older copy, and say what changed.";
+const EARLIER = "This is the earlier withdrawn version; open the corrected replacement and say what changed.";
+const UNCERTAIN_VERSION = "PubMed links a retraction and republication relationship. This record may be the notice rather than the earlier paper; identify the notice and the corrected version, and check which copy you read. Free copies can still be the old text.";
+const UNCERTAIN_CORRECTION = "PubMed links a correction and republication relationship. Identify the earlier and corrected versions and check which copy you read.";
+const rowKey = (paper: string, notice: string | null): string => createHash("sha256").update(JSON.stringify([paper, notice])).digest("hex");
+
+export function pubmedRowsFor(record: PubmedNoticeRecord, resolve: (key: string) => PubmedNoticeRecord | undefined = () => undefined): PublicationNotice[] {
+  const paper = record.doi ?? "pmid:" + record.pmid;
+  const ownRetraction = record.publicationTypes.includes("Retracted Publication");
+  const isNotice = record.publicationTypes.some(type => ["Retraction Notice", "Retraction of Publication",
+    "Published Erratum", "Expression of Concern"].includes(type));
+  const rows: PublicationNotice[] = [];
+  for (const [position, link] of record.links.entries()) {
+    let label = NOTICE_TYPES.get(link.refType), versionNote: string | undefined;
+    // The "From" relation exists on the republished record, including same-DOI
+    // republishing linked to a notice. "In" can be the reciprocal on the notice itself.
+    if (!isNotice && link.refType === "RetractedandRepublishedFrom") {
+      label = "withdrawal and replacement"; versionNote = WITHDRAWN;
+    } else if (!isNotice && link.refType === "RetractedandRepublishedIn") {
+      label = ownRetraction ? "withdrawal and replacement" : "retraction and republication relationship";
+      versionNote = ownRetraction ? EARLIER : UNCERTAIN_VERSION;
+    } else if (!isNotice && link.refType === "CorrectedandRepublishedFrom") {
+      label = "correction"; versionNote = CORRECTED;
+    } else if (!isNotice && link.refType === "CorrectedandRepublishedIn") {
+      label = "correction"; versionNote = UNCERTAIN_CORRECTION;
+    }
+    // RetractionOf, ErratumFor, ExpressionOfConcernFor, UpdateIn/Of,
+    // ordinary republication, comments and citations are not marks against this record.
+    if (label === undefined) continue;
+    const linked = link.pmid === undefined ? undefined : resolve("pmid:" + link.pmid);
+    const disagree = link.doi !== undefined && linked?.doi !== undefined && link.doi !== linked.doi;
+    const doi = disagree ? undefined : link.doi ?? linked?.doi;
+    const fallback = link.pmid === undefined ? "unidentified:" + position + ":" + (link.reference ?? "") : "pmid:" + link.pmid;
+    const key = rowKey(paper, doi ?? fallback);
+    // Keep the PMID alias when a later registry record supplies its DOI.
+    const aliases = link.pmid === undefined ? [] : [rowKey(paper, "pmid:" + link.pmid)];
+    rows.push({key, paper, notice: doi ?? null, kinds: [label], dates: [], confirmed: !disagree,
+      sources: ["PubMed"], ...(link.pmid === undefined ? {} : {noticePmid: link.pmid}),
+      ...(link.reference === undefined ? {} : {reference: link.reference}),
+      ...(versionNote === undefined ? {} : {versionNote}), aliases});
+  }
+  if (ownRetraction && !rows.some(row => row.kinds.some(k => k === "retraction" || k === "withdrawal and replacement"))) {
+    rows.push({key: rowKey(paper, paper), paper, notice: paper, kinds: ["retraction"], dates: [],
+      confirmed: true, sources: ["PubMed"]});
+  }
+  return mergeNoticeRows(rows);
+}
+
+/** Only exact shared linked identifiers justify combining rows. No null-key or title join. */
+export function mergeNoticeRows(rows: readonly PublicationNotice[]): PublicationNotice[] {
+  const merged: PublicationNotice[] = [];
+  for (const row of rows) {
+    let current = row;
+    // A later row may bind two previously unconnected exact aliases.
+    for (let i = 0; i < merged.length;) {
+      const previous = merged[i]!;
+      const aliases = new Set([current.key, ...(current.aliases ?? [])]);
+      if (previous.paper !== current.paper ||
+        ![previous.key, ...(previous.aliases ?? [])].some(key => aliases.has(key))) { i++; continue; }
+      const sources = [...new Set([...(previous.sources ?? ["Crossref"]), ...(current.sources ?? ["Crossref"])])];
+      current = {...previous, notice: previous.notice ?? current.notice,
+        kinds: [...new Set([...previous.kinds, ...current.kinds])], dates: [...new Set([...previous.dates, ...current.dates])],
+        // PubMed establishes its own registry mark, not confirmation of a Crossref link.
+        confirmed: previous.confirmed && current.confirmed, sources,
+        aliases: [...new Set([previous.key, ...(previous.aliases ?? []), current.key, ...(current.aliases ?? [])])],
+        ...(previous.noticePmid === undefined && current.noticePmid !== undefined ? {noticePmid: current.noticePmid} : {}),
+        ...(previous.reference === undefined && current.reference !== undefined ? {reference: current.reference} : {}),
+        ...(previous.versionNote === undefined && current.versionNote !== undefined ? {versionNote: current.versionNote} : {})};
+      merged.splice(i, 1);
+      i = 0;
+    }
+    merged.push(current);
+  }
+  return merged;
+}
+export interface PubmedNoticeProvider {
+  record(key: string): PubmedNoticeRecord | undefined;
+  lookup(keys: readonly string[], timeoutMs: number): Promise<ReadonlyMap<string, PubmedNoticeLookup>>;
+}
+
 export interface PublicationNoticeProvider {
   one(doi: string, timeoutMs: number): Promise<Record>;
   batch(dois: readonly string[], timeoutMs: number): Promise<ReadonlyMap<string, Record>>;
@@ -117,60 +219,110 @@ async function within<T>(deadline: number, work: (remaining: number) => Promise<
 
 export class PublicationNotices {
   constructor(
-    private readonly provider: PublicationNoticeProvider,
+    private readonly provider: PublicationNoticeProvider | undefined,
     private readonly cache: AtlasSourceCheckCache = processCache,
-    private readonly deadlineMs = LIMIT_MS
+    private readonly deadlineMs = LIMIT_MS,
+    private readonly pubmed?: PubmedNoticeProvider
   ) {}
 
   private get(doi: string) { return this.cache.getPublication(doi, Date.now()); }
   rows(ids: readonly unknown[]): PublicationNotice[] {
-    return doiList(ids).flatMap(doi => {
+    const keys = allKeys(ids);
+    const pubmed = new Map<string, PubmedNoticeRecord>();
+    for (const key of keys) {
+      const record = this.pubmed?.record(key);
+      if (record !== undefined) pubmed.set(record.pmid, record);
+    }
+    const crossref = doiList([...keys, ...[...pubmed.values()].map(record => record.doi)]).flatMap(doi => {
       const record = this.get(doi);
       return record === undefined ? [] : rowsFor(record, id => this.get(id));
     });
+    return mergeNoticeRows([...crossref, ...[...pubmed.values()].flatMap(record =>
+      pubmedRowsFor(record, key => this.pubmed?.record(key)))]);
+  }
+
+  /** True only where this optional registry is configured. A read record is still usable without a new call. */
+  get pubmedEnabled(): boolean { return this.pubmed !== undefined; }
+  hasPubmedRecord(ids: readonly unknown[]): boolean {
+    return allKeys(ids).some(key => this.pubmed?.record(key) !== undefined);
+  }
+
+  async checkPubmed(ids: readonly unknown[]): Promise<ReadonlyMap<string, PubmedNoticeLookup>> {
+    const keys = allKeys(ids).slice(0, LIMIT_ROWS);
+    const source = this.pubmed;
+    const outcomes = new Map<string, PubmedNoticeLookup>();
+    for (const key of keys) {
+      const record = source?.record(key);
+      outcomes.set(key, record === undefined ? {state: "not_checked"} : {state: "checked", record});
+    }
+    // A known PMID takes priority over a DOI bound to that very record. At an
+    // acquisition the caller uses the admitted PMID alone when available.
+    const pending = keys.filter(key => outcomes.get(key)?.state === "not_checked");
+    if (!source || !pending.length) return outcomes;
+    const looked = await within(performance.now() + this.deadlineMs, remaining => source.lookup(pending, remaining));
+    for (const [key, value] of looked ?? []) if (outcomes.has(key)) outcomes.set(key, value);
+    return outcomes;
   }
   private missingNoticeIds(ids: readonly string[]): string[] {
     return doiList(this.rows(ids).filter(row => !row.confirmed).map(row => row.notice))
       .filter(doi => !doi.includes(",") && this.get(doi) === undefined);
   }
   private async batch(ids: string[], deadline: number): Promise<void> {
-    if (ids.length === 0) return;
-    const result = await within(deadline, remaining => this.provider.batch(ids, remaining));
+    const provider = this.provider;
+    if (ids.length === 0 || provider === undefined) return;
+    const result = await within(deadline, remaining => provider.batch(ids, remaining));
     if (result === undefined) return;
     for (const [id, record] of result) if (ids.includes(id)) this.cache.setPublication(id, record, Date.now());
   }
   /** Start only on acquisition; continue consumes the same settled records, without a request. */
   async opening(id: unknown): Promise<void> {
     const [doi] = doiList([id]);
-    if (doi === undefined) return;
+    const provider = this.provider;
+    if (doi === undefined || provider === undefined) return;
     const deadline = performance.now() + this.deadlineMs;
     if (this.get(doi) === undefined) {
-      const record = await within(deadline, remaining => this.provider.one(doi, remaining));
+      const record = await within(deadline, remaining => provider.one(doi, remaining));
       if (record === undefined || record.error !== undefined || record.data.doi !== doi) return;
       this.cache.setPublication(doi, record, Date.now());
     }
     await this.batch(this.missingNoticeIds([doi]).slice(0, LIMIT_ROWS), deadline);
   }
   /** The single final batch gives unchecked papers priority over previously named notice DOIs. */
-  async final(ids: readonly unknown[]): Promise<PublicationNotice[]> {
+  async final(ids: readonly unknown[], includePubmed = true): Promise<PublicationNotice[]> {
     const dois = doiList(ids);
     const deadline = performance.now() + this.deadlineMs;
     const targets = [...new Set([...dois.filter(doi => !doi.includes(",") && this.get(doi) === undefined), ...this.missingNoticeIds(dois)])].slice(0, LIMIT_ROWS);
-    await this.batch(targets, deadline);
-    return this.rows(dois);
+    await Promise.all([this.batch(targets, deadline), ...(includePubmed ? [this.checkPubmed(ids)] : [])]);
+    return this.rows(ids);
   }
 }
 
 export function configuredPublicationNotices(config: CrossrefConfig = crossrefConfigFromEnv()): PublicationNotices | undefined {
-  if (!config.mailto.trim()) return undefined;
-  return new PublicationNotices({
+  const ncbi = ncbiConfigFromEnv();
+  const pubmed = ncbi.email.trim() ? {
+    record: (key: string) => pubmedNoticeIndex.read(key),
+    lookup: (keys: readonly string[], timeoutMs: number) => lookupPubmedNoticeRecords(keys, ncbi, timeoutMs)
+  } : undefined;
+  if (!config.mailto.trim() && pubmed === undefined) return undefined;
+  return new PublicationNotices(!config.mailto.trim() ? undefined : {
     one: (doi, timeoutMs) => checkCrossrefPublicationIntegrity(doi, config, {timeoutMs, maxRetries: 0}),
     batch: (dois, timeoutMs) => checkCrossrefPublicationIntegrityBatch(dois, config, timeoutMs)
-  });
+  }, processCache, LIMIT_MS, pubmed);
 }
 
 function rowText(row: PublicationNotice, final: boolean): string {
   const kind = row.kinds.join(" / ");
+  if (row.sources?.includes("PubMed")) {
+    const paper = row.paper.replace(/^pmid:/u, "PMID ");
+    const sources = row.sources.join("; ");
+    const link = [row.notice?.replace(/^pmid:/u, "PMID "), row.noticePmid === undefined ? undefined : "PMID " + row.noticePmid]
+      .filter((id): id is string => id !== undefined).join(", ") ||
+      (row.reference === undefined ? "notice identifier not on record" : "citation: " + plainTitle(row.reference).slice(0, 160));
+    const state = row.confirmed ? "" : "; linked notice not confirmed";
+    const dates = row.dates.length ? "; " + row.dates.join(" / ") : "";
+    if (row.notice === row.paper) return `${sources} marks ${paper} itself: ${kind}${dates}. Check its own record for the reason.`;
+    return `${sources}: ${paper} — ${kind}; ${link}${dates}${state}.` + (row.versionNote === undefined ? "" : " " + row.versionNote);
+  }
   const date = row.dates.length ? row.dates.join(" / ") : "date not on record";
   const detail = `${kind}, ${row.notice ?? "notice DOI not on record"}, ${date}`;
   if (row.notice === row.paper) return `${final ? "This answer relies on a paper with a publication notice on its own record. " : ""}Crossref marks this paper itself: ${detail}. Check its own page for the reason; it may not be given there.`;
@@ -181,9 +333,16 @@ function rowText(row: PublicationNotice, final: boolean): string {
     : `${final ? "This answer relies on a paper for which Crossref lists" : "Crossref lists"} ${detail} for ${row.paper}, not confirmed.${title}`;
 }
 function severity(row: PublicationNotice): number {
-  return row.kinds.some(k => k === "retraction" || k === "withdrawal" || k === "expression of concern") ? 0 : 1;
+  return row.kinds.some(k => k === "retraction" || k === "withdrawal" || k === "expression of concern" ||
+    k === "withdrawal and replacement" || k === "retraction and republication relationship") ? 0 : 1;
 }
-export interface NoticeDeliveryOptions { final?: boolean; action?: boolean; extraBytes?: (candidate: CallToolResult) => number; }
+function correctionOnly(row: PublicationNotice): boolean {
+  return row.kinds.every(k => k === "correction" || k === "partial retraction");
+}
+export interface NoticeDeliveryOptions {
+  final?: boolean; action?: boolean; record?: boolean; notChecked?: number; gapKey?: string;
+  extraBytes?: (candidate: CallToolResult) => number;
+}
 export function attachPublicationNotices(result: CallToolResult, rows: readonly PublicationNotice[], options: NoticeDeliveryOptions = {}):
   {result: CallToolResult; shown: string[]} {
   try { return fitPublicationNotices(result, rows, options); }
@@ -192,22 +351,29 @@ export function attachPublicationNotices(result: CallToolResult, rows: readonly 
 function fitPublicationNotices(result: CallToolResult, rows: readonly PublicationNotice[], options: NoticeDeliveryOptions):
   {result: CallToolResult; shown: string[]} {
   const original = result.structuredContent;
-  if (result.isError || original === undefined || rows.length === 0) return {result, shown: []};
+  if (result.isError || original === undefined || (rows.length === 0 && !options.notChecked)) return {result, shown: []};
   const field = options.final ? "publication_notice_guidance" : "full_text_guidance";
   const previous = typeof original[field] === "string" ? original[field] : "";
+  const limitations = Array.isArray(original.limitations) ? original.limitations : [];
+  const apply = (message: string): CallToolResult => ({...result,content:[...result.content,{type:"text",text:message}],
+    structuredContent: options.record ? {...original, limitations: [...limitations, message]}
+      : {...original,[field]:previous ? previous + "\n" + message : message}});
   const ordered = [...rows].sort((a,b) => severity(a) - severity(b));
   const size = (value: CallToolResult) => clientResultBytes(value, false);
   const structuredSize = (value: CallToolResult) => Buffer.byteLength(JSON.stringify(value.structuredContent), "utf8");
   const chars = (value: CallToolResult) => resultForClient(options.final ? "finalize_research" : "acquire_open_full_text", value, false)
     .content.reduce((n, block) => n + (block.type === "text" ? block.text.length : 0), 0);
+  const correctionCount = ordered.filter(correctionOnly).length;
   const withRows = (items: readonly PublicationNotice[], omitted = false): CallToolResult => {
-    const message = items.map(row => rowText(row, options.final === true)).join("\n") +
-      (items.some(row => !row.confirmed) ? " " + UNCONFIRMED_INSTRUCTION : "") +
-      (items.some(row => row.notice === row.paper) ? " For a paper marked on its own record, use its own page as the notice." : "") +
-      " " + (options.final ? FINAL_INSTRUCTION : OPEN_INSTRUCTION) +
-      (omitted ? " Some publication notices could not fit in this result." : "");
-    return {...result, content:[...result.content, {type:"text", text:message}],
-      structuredContent:{...original,[field]: previous ? previous + "\n" + message : message}};
+    const extraCorrections = correctionCount - items.filter(correctionOnly).length;
+    const lines = items.map(row => rowText(row, options.final === true));
+    if (extraCorrections > 0) lines.push(`Additional correction notices not shown: ${extraCorrections}.`);
+    if (options.notChecked) lines.push(`PubMed publication notices not checked for ${options.notChecked} paper(s) in this result.`);
+    if (items.some(row => !row.confirmed)) lines.push(UNCONFIRMED_INSTRUCTION);
+    if (items.some(row => row.notice === row.paper)) lines.push("For a paper marked on its own record, use its own page as the notice.");
+    if (items.length) lines.push(options.final ? FINAL_INSTRUCTION : OPEN_INSTRUCTION);
+    if (omitted) lines.push("Some publication notices could not fit in this result.");
+    return apply(lines.join("\n"));
   };
   const fits = (candidate: CallToolResult): boolean => {
     const delta = structuredSize(candidate) - structuredSize(result);
@@ -219,17 +385,59 @@ function fitPublicationNotices(result: CallToolResult, rows: readonly Publicatio
         (options.extraBytes === undefined || options.extraBytes(candidate) <= MCP_RESULT_MAX_BYTES));
   };
   const chosen: PublicationNotice[] = [];
-  for (const row of ordered) if (fits(withRows([...chosen,row]))) chosen.push(row);
+  for (const row of ordered) {
+    if (correctionOnly(row) && chosen.filter(correctionOnly).length >= 3) continue;
+    if (fits(withRows([...chosen,row]))) chosen.push(row);
+  }
+  if (chosen.length === 0 && (options.notChecked || correctionCount)) {
+    const summary = withRows([], ordered.some(row => !correctionOnly(row)));
+    if (fits(summary)) return {result:summary,shown:options.gapKey === undefined ? [] : [options.gapKey]};
+  }
   if (chosen.length === 0) {
     // On a reading page try again on the next page or final check. At the final check say
     // that a known notice could not fit, but only if even this short line fits unchanged.
     if (!options.final) return {result, shown: []};
     const message = "Some publication notices could not fit in this result.";
-    const omission: CallToolResult = {...result,content:[...result.content,{type:"text",text:message}],
-      structuredContent:{...original,[field]:message}};
+    const omission = apply(message);
     return {result:fits(omission)?omission:result,shown:[]};
   }
   const complete = withRows(chosen);
-  const omission = chosen.length !== ordered.length ? withRows(chosen,true) : complete;
-  return {result: fits(omission) ? omission : complete, shown: chosen.map(row=>row.key)};
+  const omittedSerious = ordered.some(row => !correctionOnly(row) && !chosen.includes(row));
+  const omission = omittedSerious ? withRows(chosen,true) : complete;
+  return {result: fits(omission) ? omission : complete, shown: [...new Set([
+    ...chosen.flatMap(row => [row.key, ...row.aliases ?? []]), ...(options.gapKey === undefined ? [] : [options.gapKey])])]};
+}
+
+/** The explicit tool's legacy status remains a Crossref projection. Do not
+ * change the three internal consumers of checkRetractionStatus in sources. */
+export function pubmedStatusProjection(crossref: ProvenanceEnvelope<RetractionStatusData>,
+  outcome: PubmedNoticeLookup): {envelope: ProvenanceEnvelope<RetractionStatusData>; message: string} {
+  const rows = outcome.state === "checked" ? pubmedRowsFor(outcome.record, key => pubmedNoticeIndex.read(key)) : [];
+  // Crossref's raw evidence stays as returned. Where it identifies the exact
+  // same linked notice, give the single advisory row both registry names.
+  const combined = rows.map(row => {
+    if (row.notice === null || !crossref.data.evidence.some(evidence => evidence.doi === row.notice &&
+      evidence.raw_label.split(" | ")[1] === "inbound")) return row;
+    return {...row, sources: ["Crossref", "PubMed"]};
+  });
+  const overrides = crossref.data.status === "no_retraction_record_found" && rows.length > 0;
+  const status = overrides ? "unknown" : crossref.data.status;
+  const crossrefScope = overrides ? "Crossref returned no inbound mark; PubMed has a mark, so the legacy Crossref-only status is unknown."
+    : `Crossref retraction-status lookup finished with status ${crossref.data.status}; access status ${crossref.access_status}.`;
+  const pubmedScope = outcome.state === "not_checked" ? "PubMed publication notices not checked."
+    : outcome.state === "not_listed" ? "PubMed did not list an exact matching record."
+    : rows.length === 0 ? "PubMed exact record checked; no qualifying publication notice on that record."
+    : "PubMed exact record checked; its publication notice(s) follow.";
+  const ordered = [...combined].sort((a,b) => severity(a) - severity(b));
+  const corrections = ordered.filter(correctionOnly);
+  const visible = ordered.filter(row => !correctionOnly(row) || corrections.indexOf(row) < 3);
+  const lines = (shown: PublicationNotice[]) => [crossrefScope, pubmedScope, ...shown.map(row => rowText(row, false)),
+    ...(corrections.length > shown.filter(correctionOnly).length ? [`Additional correction notices not shown: ${corrections.length - shown.filter(correctionOnly).length}.`] : []),
+    ...(ordered.some(row => !correctionOnly(row) && !shown.includes(row)) ? ["Some publication notices could not fit in this result."] : []),
+    ...(shown.some(row => !row.confirmed) ? [UNCONFIRMED_INSTRUCTION] : []),
+    ...(shown.length ? [OPEN_INSTRUCTION] : [])].join("\n");
+  const shown: PublicationNotice[] = [];
+  for (const row of visible) if (Buffer.byteLength(lines([...shown, row]), "utf8") <= COPY_BYTES) shown.push(row);
+  const message = lines(shown);
+  return {envelope: {...crossref, data:{...crossref.data, status}, limitations:[...crossref.limitations,message]}, message};
 }

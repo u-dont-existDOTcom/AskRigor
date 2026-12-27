@@ -1,4 +1,5 @@
-import { attachPublicationNotices, configuredPublicationNotices, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
+import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
+  pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
 import { normalizeDoiIdentifier } from "@askrigor/sources";
 import { TARGETED_WORDS_GUIDANCE, unsearchedComments, VIDEO_PEOPLE_GUIDANCE, TARGET_NEXT_CALL_FALLBACK_NOTE, TARGETED_LITERAL_LIMITATION, TARGETED_OTHER_WORDS_DIRECTION } from "./youtube-targeted-comments.js";
@@ -137,6 +138,7 @@ import {
   fetchPubmedRecord,
   pubmedAbstractSections,
   pubmedRegistryByline,
+  pubmedNoticeMetadata, pubmedNoticeIndex,
   crossrefRegistryByline,
   type RegistryByline,
   type PubmedRecord,
@@ -1852,11 +1854,20 @@ function defineResearchOperations(
         // The owner, 5 Nov 2026: a signed record names how the study was read from it (source-reading.ts).
         const reading = receipt === undefined ? "" : ` ${readingResultNote(READING_RESULT_WHEN.record,
           abstract ? "abstract_only" : "metadata_only", options.mcpSurface !== "/mcp/gemini")}`;
-        return withResearchReceipt(pubmedToolResult(
+        const ordinary = withResearchReceipt(pubmedToolResult(
           `PubMed record ${pmid} retrieval finished with access status ${result.access_status}.${reading}` +
             angleBracketDoiNote(result.data, doiSurface(extra)),
           result
         ), receipt);
+        const metadata = retrieved && record?.pmid === pmid ? pubmedNoticeMetadata(record) : undefined;
+        if (metadata === undefined) return ordinary;
+        const notices = options.publicationNotices ?? configuredPublicationNotices();
+        const keys = publicationNoticeKeys(record?.doi, pmid);
+        const rows = mergeNoticeRows([...(notices?.rows(keys) ?? []),
+          ...pubmedRowsFor(metadata, key => pubmedNoticeIndex.read(key))]);
+        const bytes = (extra as ResearchOperationExtra | undefined)?.geminiResultBytes;
+        return attachPublicationNotices(ordinary, rows, {record:true,
+          action:isActionCall(extra), ...(bytes === undefined ? {} : {extraBytes:bytes})}).result;
       } catch (error) {
         return sourceCallFailureGuidance(pubmedToolResult(
           `PubMed record ${pmid} retrieval failed; access status error.`,
@@ -2078,14 +2089,17 @@ function defineResearchOperations(
       }
       try {
         const result = await checkRetractionStatus(given, crossrefConfig());
-        return crossrefToolResult(
-          `Crossref retraction-status lookup finished with status ${result.data.status}; access status ${result.access_status}.`,
-          result
-        );
+        const doi = normalizeDoiIdentifier(result.data.doi ?? given);
+        const notices = options.publicationNotices ?? configuredPublicationNotices();
+        const pubmed = doi === undefined || notices === undefined ? undefined : (await notices.checkPubmed([doi])).get(doi);
+        const projection = pubmedStatusProjection(result, pubmed ?? {state:"not_checked"});
+        return crossrefToolResult(projection.message, projection.envelope);
       } catch (_error) {
+        const failure = crossrefRetractionFailure();
+        const limitation = "PubMed publication notices not checked.";
         return sourceCallFailureGuidance(crossrefToolResult(
-          "Crossref retraction-status lookup finished with status unknown; access status error.",
-          crossrefRetractionFailure()
+          "Crossref retraction-status lookup finished with status unknown; access status error. " + limitation,
+          {...failure, limitations:[...failure.limitations, limitation]}
         ), "crossref_retraction", _error);
       }
     }
@@ -3573,10 +3587,15 @@ function defineResearchOperations(
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       const publicationNotices = options.publicationNotices ?? configuredPublicationNotices();
       let finalNoticeRows: Promise<PublicationNotice[]> | undefined;
+      let finalNoticeKeys: readonly string[] = [], finalPubmedKeys: readonly string[] = [];
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
-        onPublicationNoticeSources: (dois) => {
+        onPublicationNoticeSources: (dois, pubmedKeys) => {
+          finalNoticeKeys = [...new Set([...dois,...pubmedKeys])];
+          finalPubmedKeys = pubmedKeys;
+          // Start Crossref in parallel as before. PubMed waits until the
+          // finalizer's own record/source-line reads have finished.
           if (publicationNotices !== undefined && finalNoticeRows === undefined && dois.length > 0) {
-            finalNoticeRows = publicationNotices.final(dois).catch(() => []);
+            finalNoticeRows = publicationNotices.final(dois, false).catch(() => []);
           }
         },
         onDiscussionThreadsRead: (threads) => { discussionThreadsRead = threads; },
@@ -4364,14 +4383,18 @@ function defineResearchOperations(
       const withSourceFit = async (ordinary: CallToolResult) => {
         const ordinaryWithFit = withApifySourceFitShadow(ordinary, sourceFit,
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
-        const rows = await finalNoticeRows;
+        const [earlyRows, pubmedOutcomes] = await Promise.all([finalNoticeRows,
+          publicationNotices?.checkPubmed(finalPubmedKeys)]);
+        const rows = publicationNotices?.rows(finalNoticeKeys) ?? earlyRows ?? [];
+        const notChecked = publicationNotices?.pubmedEnabled === true
+          ? [...pubmedOutcomes?.values() ?? []].filter(value => value.state === "not_checked").length : 0;
         const wireExtra = extra as ResearchOperationExtra | undefined;
         const extraBytes = wireExtra?.geminiResultBytes ??
           (options.mcpSurface === "/mcp/gemini" && geminiFullProtocolApplies(wireExtra, options)
             ? (candidate: CallToolResult) => clientResultBytes({...candidate,
                 content:[...candidate.content,guidanceText(FULL_PROTOCOL_GEMINI)]}, false) : undefined);
-        return rows === undefined ? ordinaryWithFit : attachPublicationNotices(ordinaryWithFit, rows, {
-          final: true, action: isActionCall(extra), ...(extraBytes === undefined ? {} : {extraBytes})
+        return attachPublicationNotices(ordinaryWithFit, rows, {
+          final: true, action: isActionCall(extra), notChecked, ...(extraBytes === undefined ? {} : {extraBytes})
         }).result;
       };
       if (explorerEnabled) {
@@ -5800,14 +5823,18 @@ function withStudyAuditInputRefusal(execute: ResearchOperationHandler): Research
 /** Only delivery state from the existing document handle; never ask a provider here. */
 function pagePublicationNotices(page: CallToolResult, service: PublicationNotices | undefined, extra?: ResearchOperationExtra): CallToolResult {
   if (service === undefined || page.structuredContent?.status !== "full_text_available") return page;
-  const doi = normalizeDoiIdentifier((page.structuredContent.source as {doi?: unknown} | undefined)?.doi);
+  const source = page.structuredContent.source as {doi?: unknown; pmid?: unknown} | undefined;
+  const keys = publicationNoticeKeys(source?.doi, source?.pmid);
   const handle = (page.structuredContent.coverage_receipt as {document_handle?: string} | undefined)?.document_handle;
-  if (doi === undefined || handle === undefined) return page;
+  if (!keys.length || handle === undefined) return page;
   try {
     const seen = openedDocumentNoticeKeys(handle);
-    const rows = service.rows([doi]).filter(row => !seen.has(row.key));
-    const delivered = attachPublicationNotices(page, rows,
-      extra?.geminiResultBytes === undefined ? {} : {extraBytes: extra.geminiResultBytes});
+    const rows = service.rows(keys).filter(row => ![row.key, ...row.aliases ?? []].some(key => seen.has(key)));
+    const gapKey = "pubmed-not-checked";
+    const notChecked = service.pubmedEnabled && !service.hasPubmedRecord(keys) && !seen.has(gapKey) ? 1 : 0;
+    const delivered = attachPublicationNotices(page, rows, {
+      notChecked, ...(notChecked ? {gapKey} : {}),
+      ...(extra?.geminiResultBytes === undefined ? {} : {extraBytes: extra.geminiResultBytes})});
     if (delivered.shown.length > 0) markOpenedDocumentNotices(handle, delivered.shown);
     return delivered.result;
   } catch { return page; } // Expiry/optional notice processing cannot interrupt reading.
@@ -5852,9 +5879,15 @@ function registerOpenFullTextMcpTools(
       const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
       if (visualEvidence) runtime = { ...runtime, visualEvidence: true };
       const opened = await invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
-      const actualDoi = normalizeDoiIdentifier((opened.structuredContent?.source as {doi?: unknown} | undefined)?.doi);
-      if (opened.structuredContent?.status === "full_text_available" && actualDoi !== undefined && inputDoi === undefined) {
-        void service?.opening(actualDoi).catch(() => {});
+      const source = opened.structuredContent?.source as {doi?: unknown; pmid?: unknown} | undefined;
+      const actualDoi = normalizeDoiIdentifier(source?.doi);
+      if (opened.structuredContent?.status === "full_text_available") {
+        if (actualDoi !== undefined && inputDoi === undefined) void service?.opening(actualDoi).catch(() => {});
+        const keys = publicationNoticeKeys(actualDoi, source?.pmid);
+        // Never use an unchecked caller alias; a verified PMID avoids DOI rediscovery.
+        if (keys[0] !== undefined && service && !service.hasPubmedRecord(keys)) {
+          void service.checkPubmed([keys[0]]).catch(() => {});
+        }
       }
       return opened;
     }
