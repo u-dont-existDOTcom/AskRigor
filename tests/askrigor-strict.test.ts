@@ -263,6 +263,29 @@ describe("strict runner gate and bounded fixes", () => {
     const { result } = await fixtures([log(event, final(draft))], { rounds: 0 });
     expect(result).toMatchObject({ kind: "passed", fixes: 0 });
     expect(result.output).not.toContain(missing);
+
+    // W213: a changed server direction must not silently disable the warning. Replay the actual
+    // credited direction on a draft that contains its comparison but lacks the runner's label.
+    const unlabelledDraft = `${base.answer_draft}\n\n${quote}`;
+    const unlabelled = compare({ ...base, answer_draft: unlabelledDraft });
+    const creditedEvent = mcp("codex_apps", "askrigor.finalize_research", { answer_draft: unlabelledDraft }, {
+      structured_content: { ...unlabelled, ai_guidance: [comparisonClosingGuidanceOf(unlabelled)] },
+    });
+    const credited = await fixtures([log(creditedEvent, final(unlabelledDraft))], { rounds: 0 });
+    expect(credited.result).toMatchObject({ kind: "passed", fixes: 0 });
+    expect(credited.result.output.split("\n").filter(line => line === missing)).toHaveLength(1);
+    expect(credited.calls).toHaveLength(1);
+
+    // No credited point: no warning, and the complete note is still not an allowed closing line.
+    const noCreditDraft = base.answer_draft!;
+    const noCreditEvent = mcp("codex_apps", "askrigor.finalize_research", { answer_draft: noCreditDraft }, {
+      structured_content: { ...before, ai_guidance: [beforeDirection] },
+    });
+    const noCredit = await fixtures([log(noCreditEvent, final(noCreditDraft))], { rounds: 0 });
+    expect(noCredit.result).toMatchObject({ kind: "passed", fixes: 0 });
+    expect(noCredit.result.output).not.toContain(missing);
+    expect(gate(parseEventLog(log(noCreditEvent, final(`${noCreditDraft}\n\n${before.plain_answer_note}`)))))
+      .toMatchObject({ kind: "fix", prompt: DRAFT_PROMPT });
   });
 
   // Owner answer 200a: the offer to share a de-identified copy ends the answer, after the check line.
