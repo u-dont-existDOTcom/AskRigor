@@ -281,7 +281,8 @@ function visitNode(
   const sec = namedChildren(node, "sec");
   if (sec !== undefined) {
     const title = directNamedText(sec, "title") ?? "Untitled section";
-    const nextPath = [...sectionPath, title];
+    const longBodyHeading = auxiliaryCoverage === undefined && title.length > 500;
+    const nextPath = [...sectionPath, longBodyHeading ? `${title.slice(0, 499)}…` : title];
     // An auxiliary section that cannot be indexed must not invalidate the article body.
     // An auxiliary section that would pass the section-path limit is left out too, keeping one path free for its
     // region's own path (recorded after its sections) unless that path is already there.
@@ -292,6 +293,7 @@ function visitNode(
       return;
     }
     sectionPaths.set(JSON.stringify(nextPath), nextPath);
+    if (longBodyHeading) addBlock(blocks, "paragraph", nextPath, title);
     visitContainer(sec, nextPath, blocks, sectionPaths, auxiliaryCoverage);
     return;
   }
