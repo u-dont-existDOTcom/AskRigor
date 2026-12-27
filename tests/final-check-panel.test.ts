@@ -685,6 +685,28 @@ describe("evidence explorer replay", () => {
     expect(checked.all("button")).toEqual([]);
   });
 
+  it("shows the file declaration after the independent receipt reading, in both panel forms", () => {
+    const file = { source: AUDITED, name: "Invented study", depth: "partial_text" as const,
+      registered_title: "Invented published title", shown: false as const };
+    const result = { ...saved.audited, user_file_readings: [file] };
+    const plain = fold(render(result), "What AskRigor checked").textContent;
+    expect(plain).toContain("What AskRigor read:");
+    expect(plain).toContain("Part of the text read in this chat from your file");
+    expect(plain).toContain(file.registered_title);
+    expect(plain.indexOf("What AskRigor read:")).toBeLessThan(plain.indexOf("from your file"));
+    const evidence_explorer = evidenceExplorerPanel([{ id: AUDITED, name: file.name, reading: "full_text_audited",
+      declarations: ["full_text_audited"], unseenReadings: [], userFiles: [file], matches: [], ambiguous: false }]);
+    const explored = fold(render({ ...result, evidence_explorer }), "What AskRigor checked").textContent;
+    expect(explored).toContain("from your file");
+    expect(explored).toContain(file.registered_title);
+    expect(explored.indexOf("methods audited by AskRigor")).toBeLessThan(explored.indexOf("from your file"));
+    const pending = render({ ...result, status: "not_ready", next_steps: ["An unrelated open check."] }).textContent;
+    expect(pending).toContain("from your file");
+    expect(pending).toContain(file.registered_title);
+    expect(pending.indexOf("What AskRigor read:")).toBeLessThan(pending.indexOf("from your file"));
+
+  });
+
   it("replays Atlas reuse with current full-text reads for key and linked studies", () => {
     const atlasOnly = "10.1000/atlas-only";
     const page = "https://askrigor.com/atlas/findings/P-1001";

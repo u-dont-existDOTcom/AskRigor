@@ -17,6 +17,11 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    (10.1136/bmj.n712 for 10.1136/bmj.n71); the linked studies' note below names such a doi.org link's own paper.
 2. A study's declared `read_depth` matches its receipts, except a `lead_only` study with an accepted matching lead
    and `other_route: read` may declare `full_text_read` as the AI's own outside reading, not an AskRigor receipt.
+   W246 adds one separate caller declaration for a work given as a file in this chat, with a registered public DOI:
+   `later_inputs.source_reading` reading `user_file`, its answer note and the actual depth in `key_sources`.
+   The registry's matching DOI/title receipt and a matching public-copy attempt receipt (successful or failed) are
+   required; neither certifies the file. The actual independent receipt reading is still counted in the ordinary way.
+   The file-only declaration is not an audit, reading receipt, or findings-card basis.
    With the draft material-visual switch on (not released), a signed study audit from before material-visual checks that carries only the printed-number check retains lookup
    provenance, but no longer supports `full_text_audited`. The check gives one way forward: repeat the study audit
    with `later_inputs.visual_audit`, or pass the matching full-reading receipt and declare `lead_only` and
@@ -655,6 +660,41 @@ no entry whose quote the draft shows may give a reading claiming more than the c
 quote shown or a reading claiming more is a blocking step under `read_depth`, and the last names the verified reading
 and the entry exactly ("remove the source_reading entry claiming X for the source, or change its reading to Y"), so a
 round isn't lost.
+
+### A work the person gave the AI as a file (W246, draft)
+
+The ordinary missing-receipt refusal of an unsupported full reading for any DOI adds one conditional way forward:
+“If the person gave you this paper as a file in this chat, call resolve_doi for its DOI with later_inputs.user_file: true
+and follow its result.” The source-first screen names that route briefly; the opted-in DOI lookup gives the full
+directions only if its actual signed receipt holds a matching title. Any titled work with the exact registered public
+DOI qualifies, including a preprint, book chapter or report. The receipt signs the registered title (shortened with
+“…” if necessary), not the file identity or its reading. If no title can be signed, the lookup tells the caller to keep
+the file reading in the chat only. One matching actual public-copy attempt via `acquire_open_full_text` suffices for
+the file declaration even if it failed; ordinary public retrieval and auditing rules remain unchanged for public copies.
+
+The AI compares the local file against the registered title and identity, checks what parts, tables and supplement it
+actually saw, and says how much it read from the person's file at first use in the answer's language. It passes
+`lead_only` and actual depth (`full_text_read`, `partial_text`, or `abstract_only`), one
+`later_inputs.source_reading` entry with source the public DOI, reading `user_file`, quote the answer's own reading
+note copied from its draft, and matching registry and public-route receipts. No `other_route: read` for the file.
+With an independent actual audit the existing verified basis stays distinct. Duplicate/conflicting or unsupported
+declarations, a missing note, title or attempt, or an audit overclaim do not pass this reading check. No file reading
+earns source-line lookup, full-reading/audit or Atlas verification credit; the server only checks the declaration,
+registry and public attempt, never whether the file is really the registered work or how much the AI actually read.
+
+The passing checked draft about such a public work includes the answer's own sentences and figures and only a short
+quotation that it shows. Never send the file, its name/address, attachment ID, images, copied passages beyond that
+quotation, or a digest of the file, including as source-first identifier, search candidate text, source-line or
+funding quote. Without a confirmed public DOI/title, or with a mismatched file, keep that reading in the chat only
+and do not claim a checked file reading. The panel (also when the check is open) and the explorer distinguish the
+actual receipt reading first from the AI's file report in `user_file_readings`, depth and registered title, marked
+`shown: false`: “Full article read in this chat from your file (the AI's own account; AskRigor didn't see the file).
+For your file, AskRigor confirmed only that this DOI exists: [registered title].” Part of the text and abstract are
+named as such. The counts and explorer filters still use actual receipts. For a file reading the AI gives
+`not_checked` unless funding is independently verified; whether or not the answer discusses funding, the panel says
+“AskRigor didn't check who paid for [source name]. Anything the answer says about it is the AI's own reading of your file.” No findings card resting only on the file is offered or accepted;
+a refused card from a file-declaring turn is not retained for private second look. An independently supported
+checked card follows ordinary saving rules. Existing protocol, app lists and Gemini's compact final check are unchanged.
 
 The mechanism (the fourth check of 5 November 2026): AskRigor checks each declared reading exactly against the
 receipts of the source the entry names, and which words are about which study is the AI's declaration, as for every

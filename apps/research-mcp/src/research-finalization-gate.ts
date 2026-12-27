@@ -2,6 +2,8 @@ import { screenFindingsText, terminalFindingsPrivacyReason } from "./findings/te
 import { cardAmbiguousCountProblem, COUNT_FORM_GUIDANCE, invalidSourceIsPrivate, LIBRARY_HOUSEKEEPING_GUIDANCE, PRIVACY_OMISSION_GUIDANCE, TERMINAL_PRIVACY_GUIDANCE, recordIdentifierLinkProblem } from "./findings/card-reminder.js";
 import { checkResearchRequest, researchRequestDigest, researchRequestCandidateSchema, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import { sourceFirstIdDigest } from "./source-first.js";
+import { USER_FILE_READING, userFileDepthSchema, userFileReadingSchema, userFileReadingWords, type UserFileReading }
+  from "./user-file-reading.js";
 import { visualDepth } from "./actions/visual-audit.js";
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { keySourcesSchema, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
@@ -1958,6 +1960,7 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
     .describe("For a passing check with source_lines, in their order: whether each quote is in the text AskRigor " +
       "fetched, and where. Only a line with both found in a paper AskRigor fetched may be marked as found."),
   // The owner, 5 Nov 2026, runtime only (owner answer 189a): how each key source was read, said beside it in the answer.
+  user_file_readings: z.array(userFileReadingSchema).optional(),
   source_reading: z.array(sourceReadingCheckSchema).optional()
     .describe("For each key source whose reading this check knows: its id, how a limit names it, and how it was read, " +
       "from its verified receipts and accepted read_depth. The answer says it beside each study it cites, and the " +
@@ -3675,9 +3678,21 @@ export function finalizeResearch(
   // What each key source's receipts show of it, a forum thread's read among them.
   const shownReadings: Array<ReadonlySet<ShownReading>> = [];
   const citedSources = new Set<number>();
+  const userFileReadings = new Map<number, UserFileReading>();
+  const fileOnlySources = new Set<string>();
+  const fileEntries = (input.source_reading ?? []).filter(entry => entry.reading === USER_FILE_READING);
+  const rejectedFileSources = new Set<string>();
   // The displayed blocks (paragraphs, list items, headings), where a declared quote is looked up.
   const shownBlocks = input.answer_draft === undefined ? [] : displayedProse(input.answer_draft);
   const shownProse = shownBlocks.map(visibleText).join("\n");
+  const fileQuoteShown = fileEntries.length > 0 ? quoteLocator(shownBlocks) : undefined;
+  for (const entry of fileEntries) {
+    const id = normalizeIdentifier(entry.source);
+    if (input.key_sources.filter(source => normalizeIdentifier(source.id) === id).length !== 1) {
+      rejectedFileSources.add(id);
+      addBlockingStep("read_depth", "declaration", rule`A user_file reading must name exactly one key source by its public DOI; give the public DOI of the work the person supplied, or leave this reading out of the check.`);
+    }
+  }
   // The latest signed registration for this account and target is the only authority for this advice.
   const suppliedRegistration = options.plainAnswer === undefined ? undefined : verified
     .filter(({ kind, claims }) => kind === "plain_answer" && claims.acct === options.plainAnswer!.account &&
@@ -3719,11 +3734,40 @@ export function finalizeResearch(
       : threadReadToEnd.has(readThreadOf(source.id) ?? forumThreadDigest(source.id)) ? "full_text_read"
         : "partial_text";
     const read = audited || fullReads.length > 0 || threadReading === "full_text_read";
+    const declaredFiles = fileEntries.filter(entry => normalizeIdentifier(entry.source) === id);
+    let userFile: UserFileReading | undefined;
+    if (declaredFiles.length > 0 && !rejectedFileSources.has(id)) {
+      const exact = verified.filter(({ claims }) => typeof claims.doi === "string" && normalizeIdentifier(claims.doi) === id);
+      const titles = [...new Set(exact.filter(({ kind }) => kind === "doi_resolution")
+        .flatMap(({ claims }) => typeof claims.published_title === "string" && claims.published_title.trim() !== "" ? [claims.published_title] : []))];
+      // A matched public acquisition receipt must actually be from a public route, not the caller's purported search copy.
+      const attempted = exact.some(({ kind, claims }) =>
+        (kind === "full_text_read" || kind === "study_audit" || kind === "review_audit" ||
+         kind === "full_text_lead" || kind === "full_text_route_failure") && claims.retrieval_provider !== "client_search_index");
+      const declaredDepth = userFileDepthSchema.safeParse(source.read_depth);
+      const quote = declaredFiles[0]!.quote;
+      if (declaredFiles.length !== 1 || parsed.readingConflicts?.normalized.has(id) ||
+          !fileQuoteShown?.(quote).length) {
+        addBlockingStep("read_depth", "answer_draft", rule`Give one user_file reading for ${source.id} with the words from the draft saying how much you read in this chat from the person's file; copy those words into its quote.`);
+      } else if (!isDoi(id) || titles.length !== 1) {
+        addBlockingStep("read_depth", "research", rule`If the person gave you this work in this chat, resolve its public DOI with later_inputs.user_file: true and pass the resulting registered-title receipt. If it has no confirmed public DOI, keep the reading in the chat, outside this check.`);
+      } else if (!attempted) {
+        addBlockingStep("read_depth", "research", rule`If the person gave you ${source.id} in this chat, try acquire_open_full_text for that DOI once and pass its matching public-route reading, lead or failure receipt. A file reading is not a substitute for that attempt.`);
+      } else if (!declaredDepth.success || (source.status !== "lead_only" && !audited) || source.other_route === "read") {
+        addBlockingStep("read_depth", "declaration", rule`For a user_file reading of ${source.id}, give lead_only and the actual depth read (full_text_read, partial_text or abstract_only), not an audited reading or another-tool declaration.`);
+      } else {
+        userFile = { source: source.id, name: keySourceName(source).text, depth: declaredDepth.data,
+          registered_title: titles[0]!, shown: false };
+        userFileReadings.set(index, userFile);
+        if (!read) fileOnlySources.add(linkedPapers.identity(id));
+        requireLimit(rule`${userFileReadingWords(userFile)}`);
+      }
+    }
     // The review of 5 Nov 2026: every full reading was of a copy the AI found, which reads so, as an audit's does.
     const readSearchCopy = fullReads.length > 0 &&
       fullReads.every(({ claims }) => claims.retrieval_provider === "client_search_index");
     // Acquisition is now advisory, so a record alone must not erase the declared reading boundary.
-    if (!read && sourceReceipts.length > 0 && !sourceReceipts.some(({ kind }) =>
+    if (!userFile && !read && sourceReceipts.length > 0 && !sourceReceipts.some(({ kind }) =>
       kind === "full_text_lead" || kind === "full_text_route_failure")) {
       if (source.read_depth === "abstract_only" || source.read_depth === "conference_abstract") {
         requireLimit(rule`Only the abstract of ${keySourceName(source)} was read for this answer; its methods were not audited.`);
@@ -3742,6 +3786,9 @@ export function finalizeResearch(
       addBlockingStep("funding", "declaration", fundingNeedsFullRead
         ? joinRules(guidance, rule` ${source.funding} requires read_depth full_text_read or full_text_audited.`) : guidance);
     }
+    if (userFile && !read && (source.funding !== "not_checked" || source.funding_quote !== undefined)) {
+      addBlockingStep("funding", "declaration", rule`For ${source.id}, funding from the person's file is the AI's own account: give funding not_checked and omit funding_quote. Report funding in the answer in your own words if it matters.`);
+    }
     if (source.read_depth === undefined) {
       requireDeclaration(rule`Give key_sources.read_depth for ${source.id}: ${READ_DEPTH_VALUES.join(", ")}.`);
     } else if (source.read_depth === "full_text_read" && !read && threadRead &&
@@ -3750,23 +3797,26 @@ export function finalizeResearch(
       // guess (the review of #421; such marks may be a pager's or a link to an adjacent topic, so the step names neither).
       addBlockingStep("read_depth", "declaration", joinRules(rule`Key source ${source.id}'s page marks a page before or `,
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
-    } else if (!needsCurrentAudit && ((source.read_depth === "full_text_audited" && !audited) ||
+    } else if (!userFile && !needsCurrentAudit && ((source.read_depth === "full_text_audited" && !audited) ||
                (source.read_depth === "full_text_read" && !read))) {
-      const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      let step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      const fileHint = source.read_depth === "full_text_read" && !read && isDoi(id)
+        ? " If the person gave you this paper as a file in this chat, call resolve_doi for its DOI with later_inputs.user_file: true and follow its result." : "";
+      if (fileHint !== "") step = joinRules(step, fileHint);
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
         outsideDepthChecks.set(index, joinRules(
           rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts. `,
-          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`));
+          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`, fileHint));
       } else {
         addBlockingStep("read_depth", "declaration", !read && !threadRead && needsFullFundingRead(source.funding)
           ? joinRules(step, " If you choose a lower depth for this source, set its funding to not_checked; keep both only by supplying the matching receipt.")
           : step);
       }
     }
-    readings[index] = threadReading ?? verifiedAnswerReading(source.read_depth,
-      { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
     const receiptsShow = receiptReadings(sourceReceipts, checkedInAtlas(source.id));
+    readings[index] = threadReading ?? verifiedAnswerReading(userFile ? deepestRead(receiptsShow) : source.read_depth,
+      { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
     if (threadReading !== undefined) {
       receiptsShow.add(threadReading);
       if (explorer !== undefined) threadReadings.set(source.id, threadReading);
@@ -3812,6 +3862,12 @@ export function finalizeResearch(
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
     if (needsCurrentAudit) continue; // The single step above already gives the two ways to proceed.
+    if (userFile) {
+      leadSources.push(source.id);
+      // No second transient attempt is needed to report the private file; retain public evidence separately.
+      if (read) unreadStudies.set(id, FULL_READ_UNAUDITED);
+      continue;
+    }
     if (source.status === "lead_only" && source.read_depth === "full_text_read" && fullReads.length > 0 &&
         depth.missing && receiptsFor(id).some(r => historical.has(r))) {
       leadSources.push(source.id);
@@ -3921,7 +3977,7 @@ export function finalizeResearch(
     const entries = new Map<string, Array<SourceReadingQuote & { reading: AnswerReading }>>();
     for (const given of input.source_reading ?? []) {
       // The AI's own account of a source AskRigor has no record of is 1c's (own-account-readings.ts, below).
-      if (isOwnReading(given.reading)) continue;
+      if (isOwnReading(given.reading) || given.reading === USER_FILE_READING) continue;
       const entry = given as SourceReadingQuote & { reading: AnswerReading };
       const key = normalizeIdentifier(entry.source);
       if (!keyIds.includes(key)) {
@@ -3976,6 +4032,7 @@ export function finalizeResearch(
         }
       }
       const claimsMore = shownEntries.find(({ verdict }) => verdict === "more");
+      if (given.length === 0 && userFileReadings.has(index)) continue;
       if (given.length === 0) {
         const fields = parsed.readingConflicts?.normalized.get(key);
         if (fields !== undefined) {
@@ -5093,7 +5150,7 @@ export function finalizeResearch(
         text(claims.src) === text(candidate.claims.src) && text(claims.q) === text(candidate.claims.q) &&
         text(claims.dr) === text(candidate.claims.dr) &&
         (Number(text(claims.n)) > 0 || Number(text(claims.ret)) > 0 || list(claims.ids).length > 0));
-    const citable = validatedIds.size > 0 || leadSources.length > 0 || auditedAtAll.size > 0 ||
+    const citable = validatedIds.size > 0 || leadSources.some(id => !fileOnlySources.has(linkedPapers.identity(id))) || auditedAtAll.size > 0 ||
       materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0) ||
       (notLocated && verified.some(uncontradictedZeroSearch));
     if (!fullResearchPending && findingsOpen(options) && options.undeclaredDevReadings !== true &&
@@ -5116,6 +5173,7 @@ export function finalizeResearch(
       const cardStudies = new Set<string>();
       for (const id of [...validatedSources, ...leadSources]) {
         const normalized = normalizeIdentifier(id);
+        if (fileOnlySources.has(linkedPapers.identity(normalized))) continue;
         cardStudies.add(normalized);
         const doi = isPmid(normalized) ? pubmedDois.get(normalized) : undefined;
         if (doi !== undefined && doi !== "") cardStudies.add(doi);
@@ -5649,7 +5707,9 @@ export function finalizeResearch(
         const receipts = paperReceipts({ linkIds: keyLinks[index]!.linkIds });
         const reads = receipts.filter(({ kind }) => SOURCE_TEXT_KINDS.has(kind));
         return { id: source.id, name: keySourceName(source).text, status: source.funding, quote: source.funding_quote,
-          fullRead: source.read_depth === "full_text_read" || source.read_depth === "full_text_audited",
+          userFile: userFileReadings.has(index),
+          fullRead: !fileOnlySources.has(linkedPapers.identity(source.id)) &&
+            (source.read_depth === "full_text_read" || source.read_depth === "full_text_audited"),
           handles: [...new Set(reads.map(({ claims }) => text(claims.handle)).filter(Boolean))] };
       }),
     recommendations: input.funding_recommendations,
@@ -6097,6 +6157,7 @@ export function finalizeResearch(
   if (sourceLineChecks.length > 0) output.source_lines = sourceLineChecks;
   if (studyMapCheck !== undefined) output.study_map = studyMapCheck;
   if (sourceReadings.length > 0) output.source_reading = sourceReadings;
+  if (userFileReadings.size > 0) output.user_file_readings = [...userFileReadings.values()];
   if (linkedReadings.length > 0) output.linked_reading = linkedReadings;
   if (ownReading !== undefined) output.own_reading = ownReading;
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
@@ -6342,6 +6403,7 @@ export function finalizeResearch(
     ];
     RESOLVED_EVIDENCE.set(parsedOutput, resolveEvidencePapers(sources, linkedPapers, verified, {
       declarations: explorer.declarations,
+      userFiles: [...userFileReadings.values()],
       otherToolReadings: new Map(sourceReadings.flatMap(({ source, tool_read }) => tool_read === undefined ? [] : [[source, tool_read] as const])),
       quotes: [...explorer.sourceQuotes, ...(showComparison ? explorer.comparisonQuotes : [])],
       threadReadings, checkedInAtlas, quoteEvidence: options.evidenceExplorer,
@@ -6545,6 +6607,7 @@ export interface ResolvedEvidencePaper {
   declarations: readonly AnswerReading[];
   unseenReadings: readonly AnswerReading[];
   otherToolReadings?: readonly AnswerReading[];
+  userFiles?: readonly UserFileReading[];
   matches: readonly VerifiedQuoteMatch[];
 }
 
@@ -6560,6 +6623,7 @@ function resolveEvidencePapers(
   receipts: readonly VerifiedReceipt[],
   observations: {
     declarations: ReadonlyMap<string, readonly AnswerReading[]>;
+    userFiles: readonly UserFileReading[];
     otherToolReadings: ReadonlyMap<string, AnswerReading>;
     threadReadings: ReadonlyMap<string, AnswerReading>;
     checkedInAtlas: (source: string) => boolean;
@@ -6576,6 +6640,7 @@ function resolveEvidencePapers(
     shown: Set<ShownReading>;
     declarations: Set<AnswerReading>;
     otherToolReadings: Set<AnswerReading>;
+    userFiles: UserFileReading[];
     matches: VerifiedQuoteMatch[];
     linked: boolean;
     atlasChecked: boolean;
@@ -6584,7 +6649,7 @@ function resolveEvidencePapers(
     let row = rows.get(id);
     if (row === undefined) {
       row = { name, shown: receiptReadings(receiptsByPaper.get(id) ?? [], false),
-        declarations: new Set(), otherToolReadings: new Set(), matches: [], linked, atlasChecked: false };
+        declarations: new Set(), otherToolReadings: new Set(), userFiles: [], matches: [], linked, atlasChecked: false };
       rows.set(id, row);
     }
     return row;
@@ -6600,6 +6665,9 @@ function resolveEvidencePapers(
     for (const reading of observations.declarations.get(source) ?? []) row.declarations.add(reading);
     const otherTool = observations.otherToolReadings.get(source);
     if (otherTool !== undefined) row.otherToolReadings.add(otherTool);
+    for (const file of observations.userFiles.filter(file => file.source === source)) {
+      if (!row.userFiles.some(previous => previous.source === file.source)) row.userFiles.push(file);
+    }
   }
 
   const handlePapers = new Map<string, Set<string>>();
@@ -6639,6 +6707,7 @@ function resolveEvidencePapers(
   return [...rows].map(([id, row]) => ({
     id, name: row.name, ambiguous: ambiguous.has(id), declarations: [...row.declarations], matches: row.matches,
     ...(row.otherToolReadings.size === 0 ? {} : { otherToolReadings: [...row.otherToolReadings] }),
+    ...(row.userFiles.length === 0 ? {} : { userFiles: row.userFiles }),
     unseenReadings: [...row.declarations].filter((reading) =>
       !(reading === "atlas_checked" && row.atlasChecked) && !readingShown(reading, row.shown)),
     reading: deepestRead(row.shown) ?? (row.shown.has("partial_text") ? "partial_text" : undefined) ??

@@ -1,4 +1,5 @@
 import { practicalFirstEnabled, answerLayout, currentFinalizeReminder, withPracticalReminder, withPracticalLayout } from "./practical-first.js";
+import { USER_FILE_INPUT_GUIDANCE, USER_FILE_EXAMPLES, USER_FILE_ACQUISITION_GUIDANCE, userFileReadingWords } from "./user-file-reading.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
@@ -2037,7 +2038,8 @@ function defineResearchOperations(
       outputSchema: doiResolutionEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ doi_or_citation }, extra) => {
+    async (input, extra) => {
+      const { doi_or_citation, user_file } = input as typeof input & { user_file?: true };
       try {
         let result = await resolveDoi(doi_or_citation, crossrefConfig());
         // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
@@ -2052,16 +2054,31 @@ function defineResearchOperations(
           : undefined;
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
-        const receipt = typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
+        const publicFileTitle = options.mcpSurface !== "/mcp/gemini" && user_file === true &&
+          candidate?.title !== undefined && candidate.title.trim() !== "" &&
+          normalizeDoiIdentifier(doi_or_citation)?.toLowerCase() === resolvedDoi?.toLowerCase()
+          ? candidate.title : undefined;
+        const receipt = typeof resolvedDoi === "string" && candidate !== undefined &&
+          (candidate.landing_url !== undefined || publicFileTitle !== undefined)
           ? registryPaperReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url },
-            crossrefRegistryByline(candidate))
+            crossrefRegistryByline(candidate), publicFileTitle)
           : undefined;
+        // A result which could not sign the title must not invite a caller to retry the same final check.
+        const secret = publicFileTitle === undefined ? undefined : researchReceiptSecretFromEnv();
+        const signedTitle = secret === undefined || receipt === undefined ? undefined : verifyResearchReceipt(receipt, { secret });
+        const registeredTitle = signedTitle?.ok === true && signedTitle.kind === "doi_resolution" &&
+          signedTitle.claims.doi === resolvedDoi?.toLowerCase() && typeof signedTitle.claims.published_title === "string" &&
+          signedTitle.claims.published_title.trim() !== "";
         // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
         const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
           options.mcpSurface !== "/mcp/gemini")}`;
         return withResearchReceipt(crossrefToolResult(
           `Crossref DOI resolution finished with access status ${result.access_status}.${reading}` +
-            angleBracketDoiNote(result.data, doiSurface(extra)),
+            angleBracketDoiNote(result.data, doiSurface(extra)) +
+            (user_file !== true || options.mcpSurface === "/mcp/gemini" ? "" :
+              registeredTitle
+                ? " " + guidancePart(USER_FILE_INPUT_GUIDANCE + " " + USER_FILE_EXAMPLES)
+                : " " + guidancePart("A registered title matching this DOI was not confirmed. Keep the file reading in the chat only; do not claim a user_file reading in the final check.")),
           result
         ), receipt);
       } catch (_error) {
@@ -3847,7 +3864,10 @@ function defineResearchOperations(
           { status: "unconfirmed" }
         );
       }
-      const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
+      // A refused card from a file-reading turn may still contain file-derived claims.
+      // Never retain a private second-look copy of it. Independently supported, checked cards follow the ordinary save path.
+      const fileReadingDeclared = checkedInput?.source_reading?.some(reading => reading.reading === "user_file") === true;
+      const cardReminder = researchPending || (fileReadingDeclared && result.findings_card.status === "rejected") ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
         savingOn: account?.findingsSave === true && !cardDossierSavingOff, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true || priorCardRound?.passed === true,
         cardRequested: findingsCardRequested(result),
@@ -3856,7 +3876,7 @@ function defineResearchOperations(
           : parsed.droppedFindingsCard && !cardHasTerminalPrivacyRefusal(parsed.droppedCard) });
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
-      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
+      const unsaved = !researchPending && !fileReadingDeclared && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !cardDossierSavingOff &&
         checkedInput !== undefined && !needsSafeRecordExcerpt(checkedInput.findings_card ?? parsed.droppedCard)
           ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
@@ -4188,6 +4208,10 @@ function defineResearchOperations(
         result.own_reading === undefined && !checkedInput.plain_answer_comparison?.some((entry) => (entry.sources?.length ?? 0) > 0) &&
         (checkedInput.funding_recommendations?.length ?? 0) === 0 &&
         (checkedInput.source_lines?.length ?? 0) === 0 && fundingLimits.length === 0;
+      const ordinaryReadingNotes = result.user_file_readings === undefined ? result.source_reading :
+        result.source_reading?.filter(reading => !result.user_file_readings!.some(file => file.source === reading.source) ||
+          reading.reading === "full_text_read" || reading.reading === "full_text_audited" ||
+          reading.reading === "search_copy_read" || reading.reading === "search_copy_audited");
       const summary = `Research finalization: ${panelUnchecked ? "unchecked" : result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length - fundingLimits.length} limit(s) to state; ` +
           (fundingLimits.length === 0 ? "" : `${fundingLimits.length} study funding limit(s) for the panel; `) +
@@ -4231,7 +4255,10 @@ function defineResearchOperations(
           // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
           onceBracketForm(
             // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
-            (result.source_reading === undefined ? "" : `\n${sourceReadingGuidance(result.source_reading)}`) +
+            (ordinaryReadingNotes === undefined || (result.user_file_readings !== undefined && ordinaryReadingNotes.length === 0) ? "" : `\n${sourceReadingGuidance(ordinaryReadingNotes)}`) +
+            (result.user_file_readings === undefined ? "" :
+              `\n${guidancePart("For each user_file reading, keep the answer's own reading note from the draft; the panel shows the separately recorded public depth. Do not call the file audited or replace its note with record-only words. A separate public reading can be reported in addition. ")}` +
+              result.user_file_readings.map(file => file.name + ": " + userFileReadingWords(file)).join(" ")) +
             // The owner, 6 Nov 2026: the studies the answer links that aren't key sources, then why no reading is a limit
             // the answer may leave out, then how much AskRigor read in all.
             (result.linked_reading === undefined ? "" :
@@ -5596,9 +5623,10 @@ function researchReceipt(
 }
 
 function registryPaperReceipt(kind: "pubmed_record" | "doi_resolution", claims: ResearchReceiptClaims,
-  byline: RegistryByline | undefined): string | undefined {
+  byline: RegistryByline | undefined, publishedTitle?: string): string | undefined {
   const secret = researchReceiptSecretFromEnv();
-  return secret === undefined ? undefined : issueRegistryPaperReceipt(kind, { ...claims, t: receiptSequence() }, byline, { secret });
+  return secret === undefined ? undefined : issueRegistryPaperReceipt(kind, { ...claims, t: receiptSequence() }, byline,
+    { secret, ...(publishedTitle === undefined ? {} : { publishedTitle }) });
 }
 
 // 5 Nov 2026: comments returned outside an audit raise leads for studies too, so their result asks for the loop
@@ -5941,7 +5969,16 @@ function registerOpenFullTextMcpTools(
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       const visualEvidence = materialVisualEvidenceFor(options, extra as ResearchOperationExtra | undefined);
       if (visualEvidence) runtime = { ...runtime, visualEvidence: true };
-      const opened = await invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
+      const { user_file, ...publicInput } = input as typeof input & { user_file?: true };
+      let opened = await invokeOpenFullTextMcp("acquire_open_full_text", publicInput, runtime, options.mcpSurface === "/mcp/gemini", false, visualEvidence);
+      if (user_file === true && options.mcpSurface !== "/mcp/gemini" && !opened.isError) {
+        const guide = typeof opened.structuredContent?.research_receipt === "string" ? USER_FILE_ACQUISITION_GUIDANCE
+          : "Obtain the public-copy attempt receipt before reporting the file reading in the final check. Never pass the file as candidate_texts.";
+        const existing = opened.structuredContent?.full_text_guidance;
+        opened = { ...opened, content: [...opened.content, guidanceText(guide)],
+          ...(opened.structuredContent === undefined ? {} : { structuredContent: { ...opened.structuredContent,
+            full_text_guidance: (typeof existing === "string" ? existing + " " : "") + guide } }) };
+      }
       const source = opened.structuredContent?.source as {doi?: unknown; pmid?: unknown} | undefined;
       const actualDoi = normalizeDoiIdentifier(source?.doi);
       if (opened.structuredContent?.status === "full_text_available") {
@@ -6708,7 +6745,9 @@ function collectResearchOperations(
         : PUBLIC_READ_OPERATION_NAMES.has(name)
           ? optionalSignInSecurityMetadata()
           : researchUseSecurityMetadata();
-      const evolving = withLaterInputs(name, config.inputSchema, execute, undefined,
+      const evolving = withLaterInputs(name, config.inputSchema, execute,
+        options.mcpSurface === "/mcp/gemini" && (name === "resolve_doi" || name === "acquire_open_full_text")
+          ? Object.fromEntries(Object.entries(laterInputShape(name)).filter(([key]) => key !== "user_file")) : undefined,
         // Both validate their own input and word its problems in a result ChatGPT shows (RuntimeInputOptions.handler).
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :

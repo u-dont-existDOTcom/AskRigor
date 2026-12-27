@@ -87,6 +87,8 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "acquire_open_full_text": {
     input: {
       keep: [
+        // A boolean declaration only; the user's file is never received.
+        "user_file", "later_inputs.user_file",
         "candidate_texts.*.retrieved_via", "candidate_urls.*.declared_class", "doi", "later_inputs.doi", "later_inputs.table_figures.*.groups.*.events.cell",
         "later_inputs.table_figures.*.groups.*.events.token", "later_inputs.table_figures.*.groups.*.events.value", "later_inputs.table_figures.*.groups.*.score.cell", "later_inputs.table_figures.*.groups.*.score.token", "later_inputs.table_figures.*.groups.*.score.value", "later_inputs.table_figures.*.groups.*.total.cell",
         "later_inputs.table_figures.*.groups.*.total.token", "later_inputs.table_figures.*.groups.*.total.value", "later_inputs.table_figures.*.kind", "later_inputs.table_figures.*.parts.*.cell", "later_inputs.table_figures.*.parts.*.token", "later_inputs.table_figures.*.parts.*.value",
@@ -808,6 +810,8 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "study_map.links.*.place", "study_map.looked_up", "study_map.studies.*.group", "study_map.studies.*.id", "study_map.studies.*.place", "study_map.studies.*.registry.*.number",
         "study_map.studies.*.registry.*.place", "study_map.studies.*.registry.*.registered", "study_map.studies.*.registry.*.tie", "study_map.studies.*.several_groups", "study_map.studies.*.text", "study_map.studies.*.tied",
         "turn_already_passed",
+        // Public registry title and structured reading declaration, never the file.
+        "user_file_readings.*.registered_title", "user_file_readings.*.depth", "user_file_readings.*.shown",
       ],
       authored: {
         "carried.observations.*.observation": "Caller-declared observation, retraction or research-plan words carried forward.",
@@ -829,7 +833,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
         "sense_check.second_candidates.*.quotes.*": "Passage quoted from the answer for checking.",
       },
       server_text: [
-        "source_lines.*.label", "source_reading.*.name", "audit_limit_reasons.*.source",
+        "source_lines.*.label", "source_reading.*.name", "user_file_readings.*.name", "audit_limit_reasons.*.source",
         "analyses_saved.not_saved.*.reason", "audit_limit_reasons.*.areas.*.reason", "bug_report", "caveats.*", "check_delta.summary", "check_findings.findings.*.reason",
         "check_line", "check_report.limits.*", "check_report.reason", "check_report.receipts.*.rejected.*.reason", "community.open_leads.*", "findings_card.problems.*",
         "findings_card.saved.reason", "health_scope.reason", "limits.*", "meaning_judge.notes", "meaning_judge.reason", "must_report.*",
@@ -840,7 +844,7 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
       ],
       mixed_source: [
         "source_lines.*.source",
-        "linked_reading.*.source", "own_reading.readings.*.source", "source_reading.*.source", "sources.lead_only.*", "sources.validated.*",
+        "linked_reading.*.source", "own_reading.readings.*.source", "source_reading.*.source", "user_file_readings.*.source", "sources.lead_only.*", "sources.validated.*",
       ],
       receipt: [
         "finalization_receipt",
@@ -1202,6 +1206,8 @@ export const researchStorageInventory: Readonly<Record<string, Directions>> = {
   "resolve_doi": {
     input: {
       keep: [
+        // A boolean declaration only; the user's file is never received.
+        "user_file", "later_inputs.user_file",
         "doi_or_citation", "later_inputs.{key}", "run",
       ],
     },

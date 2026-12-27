@@ -1,3 +1,4 @@
+import { USER_FILE_DEPTH_WORDS } from "./user-file-reading.js";
 import { CORRECTION_REPORT_OFFER } from "./research-finalization-gate.js";
 import { CHECKED_DRAFT_MARKDOWN_SOURCE } from "./checked-draft-markdown.js";
 import { HEALTH_SCOPE_PANEL } from "./health-declaration.js";
@@ -103,6 +104,7 @@ const SHOWN_READING_LABELS = ${JSON.stringify(SHOWN_READING_LABELS)};
 const LINKED_READING_LABELS = ${JSON.stringify(PANEL_LINKED_WORDS)};
 const OWN_READING_WORDS = ${JSON.stringify(OWN_READING_PANEL_WORDS)};
 const OTHER_TOOL_WORDS = ${JSON.stringify(OTHER_TOOL_PANEL_WORDS)};
+const USER_FILE_WORDS = ${JSON.stringify(USER_FILE_DEPTH_WORDS)};
 const FINDINGS_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_FINDINGS_LEAD)};
 const EVIDENCE_FILTERS = ${JSON.stringify(EVIDENCE_FILTERS)};
 const EVIDENCE_TITLE = ${JSON.stringify(EVIDENCE_EXPLORER_TITLE)};
@@ -277,6 +279,19 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", (healthScope.registered === true ? HEALTH_SCOPE.changedToOutside : HEALTH_SCOPE.outside) +
       (reason === "" ? "" : " " + HEALTH_SCOPE.reasonLead + reason + "."));
   }
+  const fileReadings = Array.isArray(result.user_file_readings) ? result.user_file_readings.filter(entry => entry &&
+    typeof entry.name === "string" && typeof entry.registered_title === "string" && Object.hasOwn(USER_FILE_WORDS, entry.depth)) : [];
+  const fileAccountText = fileReadings.length === 0 ? undefined : "What the AI says it read: " + fileReadings.map(entry =>
+    entry.name + ", " + USER_FILE_WORDS[entry.depth] + " read in this chat from your file (the AI's own account; AskRigor didn't see the file). " +
+    "For your file, AskRigor confirmed only that this DOI exists: " + entry.registered_title + ".").join(" ");
+  if (!passing && fileAccountText !== undefined) {
+    const recorded = Array.isArray(result.source_reading) ? result.source_reading.filter(entry => entry && entry.shown === true &&
+      fileReadings.some(file => file.source === entry.source) && typeof entry.name === "string" &&
+      Object.hasOwn(ANSWER_READING_LABELS, entry.reading)) : [];
+    if (recorded.length > 0) appendText("p", "What AskRigor read: " + recorded.map(entry =>
+      entry.name + ", " + ANSWER_READING_LABELS[entry.reading]).join("; ") + ".");
+    appendText("p", fileAccountText);
+  }
   if (passing) {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
@@ -343,6 +358,7 @@ function renderFinalCheck(doc, structuredContent) {
           (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
             ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : ""))].join("; ") + ".", checked);
       }
+      if (fileAccountText !== undefined) appendText("p", fileAccountText, checked);
       const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];
       if (linked.length > 0) {

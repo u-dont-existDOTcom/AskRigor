@@ -299,7 +299,7 @@ export function issueRegistryPaperReceipt(
   kind: "pubmed_record" | "doi_resolution",
   claims: ResearchReceiptClaims,
   byline: RegistryByline | undefined,
-  options: ResearchReceiptOptions
+  options: ResearchReceiptOptions & { publishedTitle?: string }
 ): string {
   const year = byline?.year !== undefined && /^\d{4}$/u.test(byline.year) ? { ay: byline.year } : {};
   const family = byline?.family;
@@ -308,13 +308,54 @@ export function issueRegistryPaperReceipt(
   const author = byline?.group === true ? { ag: "1" } : name === undefined ? {} : { af: name };
   const more = (byline?.group === true || name !== undefined) && byline?.more !== undefined
     ? { am: byline.more ? "1" : "0" } : {};
-  // The base must still fit. Reuse the ordinary issuer and its current limit; don't suppress any unrelated error.
-  for (const extra of [{ ...year, ...author, ...more }, year]) {
+  // A registered title is preferred to optional byline details. The claim name is historical;
+  // it establishes a public registered title, not peer review or an article's publication type.
+  const title = options.publishedTitle?.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").trim();
+  const bylines = [{ ...year, ...author, ...more }, year];
+  const tryIssue = (base: ResearchReceiptClaims, extra: ResearchReceiptClaims): string | undefined => {
     try {
-      return issueResearchReceipt(kind, { ...claims, ...extra }, options);
+      return issueResearchReceipt(kind, { ...base, ...extra }, options);
     } catch (error) {
       if (!(error instanceof Error) || error.message !== "Research receipt exceeds its size limit") throw error;
+      return undefined;
     }
+  };
+  if (kind === "doi_resolution" && title && title.isWellFormed()) {
+    const titled = (base: ResearchReceiptClaims, value: string): string | undefined => {
+      for (const fields of [...bylines, {}]) {
+        const result = tryIssue(base, { ...fields, published_title: value });
+        if (result !== undefined) return result;
+      }
+      return undefined;
+    };
+    const whole = titled(claims, title);
+    if (whole !== undefined) return whole;
+    // Receipt limits are on percent-encoded characters, not the title's apparent length. Find the
+    // longest code-point prefix that fits, with a visible ellipsis, never a split surrogate.
+    const points = Array.from(title);
+    const shortened = (base: ResearchReceiptClaims): string | undefined => {
+      let low = 1, high = Math.min(points.length - 1, ORDINARY_RECEIPT_MAX_CHARACTERS), best: string | undefined;
+      while (low <= high) {
+        const middle = Math.floor((low + high) / 2);
+        const candidate = titled(base, points.slice(0, middle).join("") + "…");
+        if (candidate === undefined) high = middle - 1;
+        else { best = candidate; low = middle + 1; }
+      }
+      return best;
+    };
+    const shorter = shortened(claims);
+    if (shorter !== undefined) return shorter;
+    // An unusually long public landing URL can consume the entire optional budget. The exact DOI
+    // identifies the work without it; do not let that URL alone force a silently title-less receipt.
+    if (claims.url !== undefined) {
+      const { url: _url, ...withoutUrl } = claims;
+      const fit = titled(withoutUrl, title) ?? shortened(withoutUrl);
+      if (fit !== undefined) return fit;
+    }
+  }
+  for (const fields of bylines) {
+    const result = tryIssue(claims, fields);
+    if (result !== undefined) return result;
   }
   return issueResearchReceipt(kind, claims, options);
 }
