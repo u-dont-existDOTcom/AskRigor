@@ -220,7 +220,7 @@ The AI declares the funding relationship. A quote mismatch is a note. If at leas
 declared values, independently of the recommendations, search and direction declarations. This count is not a judgment
 of independence or a material limit, and needs no further check.
 
-In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
+In `later_inputs.funding_recommendations`, give each recommendation or main conclusion that rests on a key study as `recommendation` and
 list its key `sources`; an entry with no sources is omitted with a note. Name any of those cited sources declared
 `interested_party` or `lesser_tie` whose result goes against its backer's stake in `against_interest`
 (left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and

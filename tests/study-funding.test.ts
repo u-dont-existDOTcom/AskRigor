@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkStudyFunding, isFundingLimit, signedFundingFlags, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
+import { checkStudyFunding, FUNDING_INPUT_GUIDANCE, isFundingLimit, signedFundingFlags, type fundingRecommendationsSchema } from "../apps/research-mcp/src/study-funding.js";
 import type { z } from "zod";
 
 type Source = Parameters<typeof checkStudyFunding>[0]["sources"][number];
@@ -110,4 +110,13 @@ it("W263 A5: attributes both absent-funding statements to the AI and classifies 
   expect(result.limits).toContain("The AI found no statement of who paid in synthetic-paper.");
   expect(result.limits).toContain("The AI found no statement of who paid in some of the papers behind synthetic recommendation.");
   expect(result.limits.every(isFundingLimit)).toBe(true);
+});
+
+it("W263 A7: report-only conclusions need no funding recommendation input", () => {
+  expect(FUNDING_INPUT_GUIDANCE).toContain("For each recommendation or main conclusion that rests on a key study give later_inputs.funding_recommendations");
+  expect(FUNDING_INPUT_GUIDANCE).toContain("Give an empty list if none does.");
+  const result = checkStudyFunding({ sources: [], recommendations: [], normalizeId: id => id,
+    textOf: undefined, registrySearchPassed: () => false });
+  expect(result.notes).toEqual([]);
+  expect(result.limits).toEqual([]);
 });

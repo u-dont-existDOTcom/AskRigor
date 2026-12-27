@@ -812,7 +812,7 @@ describe("the finalize_research tool", () => {
 
   it("names the optional field in every result, so an AI that hasn't read it learns of it", async () => {
     const { text } = await call(held(), fixture());
-    expect(text).toContain("A key claim can carry a source line: later_inputs.source_lines");
+    expect(text).toContain("A key claim that rests on a key study can carry a source line: later_inputs.source_lines");
     // By its exact fields, with one line shown as the later shape takes it.
     expect(text).toContain(`a list of lines such as ${SOURCE_LINE_EXAMPLE}, each with these five fields and no others`);
   });

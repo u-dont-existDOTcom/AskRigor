@@ -54,12 +54,12 @@ export const FUNDING_READING_POINTER = "Declare who paid for key studies in late
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
-  "or main conclusion give later_inputs.funding_recommendations with {recommendation: short label in the answer's " +
+  "or main conclusion that rests on a key study give later_inputs.funding_recommendations with {recommendation: short label in the answer's " +
   "language, sources: supporting key_sources ids, against_interest: ids from sources whose results go against their " +
   "backers' stake, independent_search: found, none_found or not_searched, registry_count: not_counted or " +
   "{registry: ctgov, search_query: exact query, party, found, with_results, ended_without_results, set_aside}}. " +
   "Count ended_without_results only for trials ended over two years ago with neither posted results nor a paper. " +
-  "Pass the registry search receipt in receipts. Give an empty list if there are no recommendations or main conclusions. " +
+  "Pass the registry search receipt in receipts. Give an empty list if none does. " +
   "Funding quote notes and evidence limits need no further call.";
 
 type Source = { id: string; name: string; handles: string[]; fullRead: boolean;
