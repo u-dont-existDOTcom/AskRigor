@@ -467,6 +467,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // Owner answer 482c: the same declaration with register_plain_answer. One that can't be used is not signed, and
     // never refuses a registration.
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
+    answer_layout: z.unknown().optional(),
   },
   review_research_contribution: {
     traditionPreview:traditionItemSchema.optional().describe("list_traditions: exact current public P-number to inspect."),

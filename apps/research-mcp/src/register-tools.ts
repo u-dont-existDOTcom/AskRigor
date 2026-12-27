@@ -1,3 +1,4 @@
+import { practicalFirstEnabled, answerLayout } from "./practical-first.js";
 import { attachPublicationNotices, configuredPublicationNotices, publicationNoticeKeys, pubmedRowsFor, mergeNoticeRows,
   pubmedStatusProjection, type PublicationNotices, type PublicationNotice } from "./publication-notices.js";
 import { openedDocumentNoticeKeys, markOpenedDocumentNotices } from "./actions/open-full-text-route.js";
@@ -2869,6 +2870,8 @@ function defineResearchOperations(
       // Owner answer 482c: the health-and-safety declaration, on an account that has it.
       // switch: health-declaration
       healthDeclaration: (accountKey, devAccount) => switchHoldsFor(options, "healthDeclaration", accountKey, devAccount),
+      // switch: practical-first
+      practicalFirst: devAccount => options.mcpSurface !== GEMINI_RUN_ROUTE && practicalFirstEnabled(devAccount),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       ...(atlasResearchRequests === undefined ? {} : { atlasResearchRequests }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
@@ -2908,6 +2911,7 @@ function defineResearchOperations(
                 ...(Array.isArray(claims) ? { registeredClaims: claims } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
+                ...(verified.claims.al === undefined ? {} : { answerLayout: answerLayout(verified.claims.al) }),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }
