@@ -440,12 +440,13 @@ class Element {
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  setAttribute(): void {}
 }
 function render(result: unknown): Element {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root;
 }
 

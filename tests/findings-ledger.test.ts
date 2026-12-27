@@ -1010,12 +1010,13 @@ class Element {
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
   all(tag: string): Element[] { return this.children.flatMap((child) => [...(child.tagName === tag ? [child] : []), ...child.all(tag)]); }
+  setAttribute(): void {}
 }
 function render(result: unknown) {
   const root = new Element("main");
   const document = { getElementById: (id: string) => id === "final-check-panel" ? root : null,
     createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document, result, URL });
   return root;
 }
 const OPENING = "Problems AskRigor's check found that the checked draft leaves open";

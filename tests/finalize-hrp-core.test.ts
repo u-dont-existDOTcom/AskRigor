@@ -79,12 +79,13 @@ class Element {
   set textContent(value: string) { this.text = String(value); this.children = []; }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  setAttribute(): void {}
 }
 /** Every line of the panel, each as it reads, but the AI's own folded notes. */
 function panelLines(result: unknown): string[] {
   const root = new Element("main");
   const doc = { getElementById: () => root, createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result, URL });
   return root.children.filter(({ textContent }) => !textContent.startsWith("Notes for the AI")).map(({ textContent }) => textContent);
 }
 

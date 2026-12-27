@@ -252,11 +252,12 @@ class Element {
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  setAttribute(): void {}
 }
 function render(result: unknown): Element {
   const root = new Element("main");
   const doc = { getElementById: (id: string) => id === "final-check-panel" ? root : null, createElement: (tag: string) => new Element(tag) };
-  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result });
+  runInNewContext(`${FINAL_CHECK_PANEL_RENDER_SOURCE}\nrenderFinalCheck(document, result);`, { document: doc, result, URL });
   return root;
 }
 const visibleLines = (root: Element) => root.children.filter(({ tagName }) => tagName === "p").map(({ textContent }) => textContent);

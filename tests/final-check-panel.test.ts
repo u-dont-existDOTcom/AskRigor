@@ -314,7 +314,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(builtContent(result)).toEqual([{ type: "text", text: expect.stringContaining(instruction) }]);
       const panel = render(output);
       const checked = fold(panel, "What AskRigor checked");
-      expect(checked.textContent).toContain(limit);
+      expect(checked.textContent).toContain(limit.replace("[this study](https://doi.org/10.1000/depth)", "this study (doi.org)"));
       expect(checked.textContent).not.toContain(instruction);
       expect(fold(panel, "Notes for the AI").textContent).toContain(instruction);
     } finally { await client.close(); await server.close(); }
@@ -546,22 +546,48 @@ describe("self-contained panel document", () => {
 });
 
 // The repository has no DOM library. This shim deliberately rejects HTML assignment.
+interface PanelClick {
+  target: Element;
+  defaultPrevented: boolean;
+  preventDefault(): void;
+}
 class Element {
   children: Element[] = [];
+  parentElement?: Element;
   hidden = false;
   private readonly attributes = new Map<string, string>();
-  private readonly listeners = new Map<string, () => void>();
+  private readonly listeners = new Map<string, (event: PanelClick) => unknown>();
   private text = "";
   constructor(readonly tagName: string) {}
   get textContent(): string { return this.text + this.children.map((child) => child.textContent).join(""); }
-  set textContent(value: string) { this.text = String(value); this.children = []; }
+  set textContent(value: string) { this.replaceChildren(); this.text = String(value); }
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
-  appendChild(child: Element): Element { this.children.push(child); return child; }
-  replaceChildren(): void { this.children = []; this.text = ""; }
+  appendChild(child: Element): Element { child.parentElement = this; this.children.push(child); return child; }
+  replaceChildren(): void {
+    for (const child of this.children) delete child.parentElement;
+    this.children = []; this.text = "";
+  }
+  contains(node: Element): boolean { return node === this || this.children.some(child => child.contains(node)); }
+  closest(selector: string): Element | null {
+    if (selector !== "a[href]") throw new Error("Unexpected selector: " + selector);
+    return this.tagName === "a" && this.getAttribute("href") !== undefined ? this : this.parentElement?.closest(selector) ?? null;
+  }
+  insertAdjacentElement(position: string, child: Element): Element {
+    if (position !== "afterend" || !this.parentElement) throw new Error("Unexpected insertion");
+    const parent = this.parentElement;
+    child.parentElement = parent;
+    parent.children.splice(parent.children.indexOf(this) + 1, 0, child);
+    return child;
+  }
   getAttribute(name: string): string | undefined { return this.attributes.get(name); }
   setAttribute(name: string, value: string): void { this.attributes.set(name, value); }
-  addEventListener(name: string, listener: () => void): void { this.listeners.set(name, listener); }
-  click(): void { this.listeners.get("click")?.(); }
+  addEventListener(name: string, listener: (event: PanelClick) => unknown): void { this.listeners.set(name, listener); }
+  click() {
+    const event: PanelClick = { target: this, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    const pending: unknown[] = [];
+    for (let node: Element | undefined = this; node; node = node.parentElement) pending.push(node.listeners.get("click")?.(event));
+    return { event, settled: Promise.all(pending) };
+  }
   all(tag: string): Element[] { return this.children.flatMap((child) => [...(child.tagName === tag ? [child] : []), ...child.all(tag)]); }
 }
 function documentShim() {
@@ -595,6 +621,10 @@ describe("video reading limits", () => {
   const omissions = `Gemini reported more health claims in ${link} than it listed, so checking the listed claims doesn't cover all of them.`;
   const moment = `Gemini reported only 04:10 to 04:40 of ${link}, which is 15:00 long.`;
   const unknown = `AskRigor has no record of whether Gemini left health claims in ${link} out of its list.`;
+  const visibleLink = "this video (www.youtube.com)";
+  const visibleOmissions = omissions.replace(link, visibleLink);
+  const visibleMoment = moment.replace(link, visibleLink);
+  const visibleUnknown = unknown.replace(link, visibleLink);
   const check = (readings: string[], ids: string[]) => finalizeResearch(fixture({
     receipts: [...fixture().receipts, ...readings],
     later_inputs: { claim_coverage: ids.map((claim_id) => ({ claim_id, status: "assessed" })) },
@@ -611,7 +641,7 @@ describe("video reading limits", () => {
     expect(incomplete.next_steps).toEqual(complete.next_steps);
     expect(incomplete.notes?.join(" ")).not.toContain("have no status in later_inputs.claim_coverage");
     expect(incomplete.limits).toContain(omissions);
-    expect(render(incomplete).all("li").map((item) => item.textContent)).toContain(omissions);
+    expect(render(incomplete).all("li").map((item) => item.textContent)).toContain(visibleOmissions);
     expect(complete.limits).not.toContain(omissions);
   });
 
@@ -622,8 +652,8 @@ describe("video reading limits", () => {
     expect(result.status).toBe("ready_with_limits");
     expect(result.limits).toContain(omissions);
     expect(result.limits).not.toContain(moment);
-    expect(render(result).all("li").map((item) => item.textContent)).toContain(omissions);
-    expect(render(result).all("li").map((item) => item.textContent)).not.toContain(moment);
+    expect(render(result).all("li").map((item) => item.textContent)).toContain(visibleOmissions);
+    expect(render(result).all("li").map((item) => item.textContent)).not.toContain(visibleMoment);
     expect(result.notes?.join(" ")).not.toContain("have no status in later_inputs.claim_coverage");
   });
 
@@ -637,14 +667,22 @@ describe("video reading limits", () => {
     ];
     expect(result.status).toBe("ready_with_limits");
     expect(result.limits).toEqual(expect.arrayContaining(expected));
-    expect(render(result).all("li").map((item) => item.textContent)).toEqual(expect.arrayContaining(expected));
+    const view = render(result);
+    expect(view.all("li").map((item) => item.textContent)).toEqual(expect.arrayContaining([
+      "Gemini reported more health claims in video 1 (www.youtube.com) than it listed, so checking the listed claims doesn't cover all of them.",
+      "Gemini reported only 04:10 to 04:40 of video 2 (www.youtube.com), which is 15:00 long.",
+    ]));
+    expect(view.all("a").map(anchor => [anchor.textContent, anchor.getAttribute("href")])).toEqual(expect.arrayContaining([
+      ["video 1", "https://www.youtube.com/watch?v=" + video],
+      ["video 2", "https://www.youtube.com/watch?v=" + second],
+    ]));
   });
 
   it("keeps the omission state unknown for old receipts and the bounds unknown for old moment receipts", () => {
     const result = check([receipt({ mode: "claims", n: 1 })], health.slice(0, 1));
     expect(result.limits).toContain(unknown);
     expect(result.limits).not.toContain(omissions);
-    expect(render(result).all("li").map((item) => item.textContent)).toContain(unknown);
+    expect(render(result).all("li").map((item) => item.textContent)).toContain(visibleUnknown);
     const onlyMoment = check([receipt({ mode: "moment", n: 0 })], []);
     expect(onlyMoment.limits).toContain(`Gemini reported only a moment of ${link}, not the whole video.`);
     // A legacy whole-video reading also supersedes a moment, in either receipt order.
@@ -3129,6 +3167,94 @@ describe("C's checked Markdown view", () => {
 });
 
 describe("rendered final check result", () => {
+  it("renders only complete safe note links, keeps neighbouring words and counts, and leaves the result untouched", () => {
+    const study = "Only the abstract of [this study](https://doi.org/10.1000/depth) was readable.";
+    const videos = "Some comments could not be read: [video 1](https://www.youtube.com/watch?v=Abc_def-123), " +
+      "[video 2](https://www.youtube.com/watch?v=Bcd_efg-234).";
+    const thread = "One forum thread ([this thread](https://forum.example/threads/1)) was read.";
+    const bracketed = 'The study "Trial [group A] (pilot)" [this study](https://doi.org/10.1000/depth) was not audited.';
+    const unfinished = 'The marker [trial](unfinished and [next study](http://example.org/study) was read.';
+    const unsafe = "[unsafe](javascript:alert(1))";
+    const plain = "No more limits. [ordinary brackets] # heading **bold** `code`\n- list";
+    const images = "![image](https://example.org/image.png) [broken](not-a-url)";
+    const safety = "As the AI reports, a model's safety rules limited a research step: source reading.";
+    const result = { status: "ready_with_limits", checked_answer: study, limits: [
+      study, videos, thread, bracketed, unfinished, unsafe, plain, images, safety
+    ], plain_answer_note: thread };
+    const before = JSON.stringify(result);
+    const root = render(result);
+    const checked = fold(root, "What AskRigor checked");
+    expect(checked.children[0]!.textContent).toBe("What AskRigor checked, and the checked draft's 9 limits");
+    expect(root.children[0]!.textContent).toContain("9 limits below.");
+    expect(root.children.some(child => child.textContent ===
+      "As reported, a model's safety rules limited one research step; the limits below say which, and who reports it.")).toBe(true);
+    const rows = checked.all("li");
+    expect(rows.map(row => row.textContent)).toEqual([
+      "Only the abstract of this study (doi.org) was readable.",
+      "Some comments could not be read: video 1 (www.youtube.com), video 2 (www.youtube.com).",
+      "One forum thread (this thread (forum.example)) was read.",
+      'The study "Trial [group A] (pilot)" this study (doi.org) was not audited.',
+      'The marker [trial](unfinished and next study (example.org) was read.',
+      unsafe, plain, images, safety,
+    ]);
+    const anchors = checked.all("a");
+    expect(anchors.map(anchor => [anchor.textContent, anchor.getAttribute("href")])).toEqual([
+      ["this study", "https://doi.org/10.1000/depth"],
+      ["video 1", "https://www.youtube.com/watch?v=Abc_def-123"],
+      ["video 2", "https://www.youtube.com/watch?v=Bcd_efg-234"],
+      ["this thread", "https://forum.example/threads/1"],
+      ["this study", "https://doi.org/10.1000/depth"],
+      ["next study", "http://example.org/study"],
+    ]);
+    for (const anchor of anchors) {
+      expect(anchor.getAttribute("target")).toBe("_blank");
+      expect(anchor.getAttribute("rel")).toBe("noopener noreferrer");
+    }
+    expect(checked.all("bdi").map(host => [host.textContent, host.getAttribute("class")])).toEqual(
+      ["doi.org", "www.youtube.com", "www.youtube.com", "forum.example", "doi.org", "example.org"]
+        .map(host => [" (" + host + ")", "checked-answer-link-host"]));
+    for (const tag of ["strong", "code", "h1", "img", "script"]) expect(checked.all(tag)).toEqual([]);
+    expect(fold(root, "How the checked draft differs").all("a").map(a => a.textContent)).toEqual(["this thread"]);
+    const exact = fold(root, "The draft AskRigor checked, word for word");
+    expect(exact.all("pre")[0]!.textContent).toBe(study);
+    expect(exact.all("a")).toEqual([]);
+    expect(JSON.stringify(result)).toBe(before);
+  });
+
+  it("renders source-name links in readings, evidence, set-asides, findings, disclosures and notes", () => {
+    const named = '[Trial](https://example.org/trial)';
+    const result = {
+      status: "ready_with_limits", checked_answer: "Checked answer.", limits: ["Who paid wasn't checked for " + named + "."],
+      own_reading: { linked: 1, read: 0, readings: [{ source: named, reading: "own_search_result" }] },
+      source_reading: [{ name: named, reading: "abstract_only" }, { name: named, reading: "other_tool", shown: false }],
+      linked_reading: [{ name: named, reading: "not_looked_up" }],
+      source_lines: [{ label: named, sentence: "not_checked", conclusion: "not_checked" }],
+      audit_limit_reasons: [{ source: named, areas: [{ area: "Comparison", reason: "The AI supplied [literal wording]." }] }],
+      check_findings: { findings: [{ id: "F-0000000001", reader: true, disposition: "open", text: "Read " + named + "." }] },
+      notes: ["The funding quote for " + named + " could not be checked."],
+      panel_answer: { state: "checked", fingerprint: "a".repeat(64), disclosures: ["Read " + named + "."] },
+    };
+    const root = render(result);
+    const checked = fold(root, "What AskRigor checked");
+    expect(checked.all("a").map(a => a.textContent)).toEqual(Array(7).fill("Trial"));
+    expect(checked.textContent).toContain("Who paid wasn't checked for Trial (example.org).");
+    expect(checked.textContent).toContain("Comparison — The AI supplied [literal wording].");
+    expect(fold(root, "Problems AskRigor's check found").all("a").map(a => a.textContent)).toEqual(["Trial"]);
+    expect(fold(root, "Notes for the AI").all("a").map(a => a.textContent)).toEqual(["Trial"]);
+    expect(root.all("section").flatMap(s => s.all("a")).map(a => a.textContent)).toEqual(["Trial"]);
+    const explorer = render({ ...result, evidence_explorer: { rows: [{
+      name: named, depth: "abstract_only", recorded: "abstract only", reported: [],
+      quotes: ["Source line 1: found in [a literal section](https://example.org/section)."],
+    }] } });
+    const preview = explorer.all("section").find(s => s.all("summary").length > 0)!;
+    expect(preview.all("summary")[0]!.all("a").map(a => a.textContent)).toEqual(["Trial"]);
+    expect(preview.textContent).toContain("[a literal section](https://example.org/section)");
+    const stopped = render({ status: "stopped", stopped: {
+      short_reason: "could not read " + named, could_not: [{ step: "Read " + named }], next_turn: [{ step: "Try " + named }],
+    } });
+    expect(stopped.all("a").map(a => a.textContent)).toEqual(["Trial", "Trial", "Trial"]);
+  });
+
   it("shows declared study funding counts outside the folded limits on every check status", () => {
     const count = "Study funding as declared: 1 of 2 key studies by parties with a stake in the result; 1 of 2 with a weaker tie to such a party.";
     for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
@@ -3169,12 +3295,16 @@ describe("rendered final check result", () => {
     expect(root.all("script")).toEqual([]);
   });
 
-  it("keeps Markdown links, images and dangerous raw HTML in AI notes as literal text", () => {
+  it("renders safe note links while keeping images and dangerous raw HTML literal", () => {
     const note = '[safe](https://example.org/source) ![image](https://example.org/image.png) ' +
       '[unsafe](javascript:fixture) <a href="javascript:fixture">unsafe</a> <img src=x> <script>fixture</script>';
     const root = render({ status: "ready", notes: [note], checked_answer: note });
-    expect(fold(root, "Notes for the AI").all("li").map(({ textContent }) => textContent)).toEqual([note]);
-    for (const tag of ["a", "img", "script"]) expect(root.all(tag)).toEqual([]);
+    const notes = fold(root, "Notes for the AI");
+    expect(notes.all("li").map(({ textContent }) => textContent)).toEqual([note.replace(
+      "[safe](https://example.org/source)", "safe (example.org)")]);
+    expect(notes.all("a").map(a => a.getAttribute("href"))).toEqual(["https://example.org/source"]);
+    for (const tag of ["img", "script"]) expect(root.all(tag)).toEqual([]);
+    expect(fold(root, "The draft AskRigor checked, word for word").all("pre")[0]!.textContent).toBe(note);
   });
 
   // Owner, 30 Oct ("i got this massive askrigor check panel"): the notes are written for the AI, so they come last,
@@ -3417,6 +3547,95 @@ describe("rendered final check result", () => {
     expect(doc.root.children[0]!.textContent).toBe("\u2713 AskRigor checked a draft of this answer. The answer in the chat may be worded differently.");
     expect(fold(doc.root, "The draft AskRigor checked, word for word").all("pre")[0]!.textContent).toBe("Exact checked body.");
     expect(doc.root.textContent).not.toContain("Ignored prose");
+  });
+
+
+  function linkBridge(openLinks: boolean | undefined, openLink: (params: { url: string }) => Promise<{ isError?: boolean }>) {
+    const doc = documentShim();
+    let app: LinkApp;
+    const request = vi.fn(openLink);
+    class LinkApp {
+      ontoolresult?: (result: unknown) => void;
+      constructor() { app = this; }
+      getHostCapabilities() { return openLinks === undefined ? undefined : openLinks ? { openLinks: {} } : {}; }
+      openLink = request;
+      connect() { return Promise.resolve(); }
+    }
+    runInNewContext(FINAL_CHECK_PANEL_RENDER_SOURCE + FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE, { document: doc, App: LinkApp, URL });
+    const result = (structuredContent: unknown) => app!.ontoolresult!({ structuredContent });
+    return { doc, request, result };
+  }
+
+  it("requests the host to open the exact normalized href only on a click, for notes and the formatted checked draft", async () => {
+    const bridge = linkBridge(true, async () => ({}));
+    const link = "[Source](https://example.org:8443/a(b)?part=full#results)";
+    bridge.result({ status: "ready_with_limits", limits: ["Read " + link], checked_answer: link,
+      panel_answer: { state: "checked", fingerprint: "a".repeat(64), disclosures: [] } });
+    const { doc, request } = bridge;
+    const [draftLink, noteLink] = doc.root.all("a");
+    expect(draftLink).toBeDefined();
+    expect(noteLink).toBeDefined();
+    expect(doc.root.all("a")).toHaveLength(2);
+    expect(request).not.toHaveBeenCalled();
+    const opening = doc.root.all("article")[0]!;
+    expect(opening.all("a")).toEqual([draftLink]);
+    await doc.root.children[0]!.click().settled;
+    expect(request).not.toHaveBeenCalled();
+    for (const anchor of [draftLink!, noteLink!]) {
+      const href = anchor.getAttribute("href");
+      expect(anchor.getAttribute("title")).toBe(href);
+      expect(href).toBe("https://example.org:8443/a(b)?part=full#results");
+      const prior = request.mock.calls.length;
+      const click = anchor.click();
+      expect(click.event.defaultPrevented).toBe(true);
+      // The call precedes the first await, so it is still in the click's user gesture.
+      expect(request).toHaveBeenCalledTimes(prior + 1);
+      expect(request).toHaveBeenLastCalledWith({ url: href });
+      await click.settled;
+      expect(anchor.parentElement!.textContent).not.toContain(href);
+    }
+    expect(doc.root.all("pre")[0]!.textContent).toBe(link);
+  });
+
+  it.each([false, undefined])("leaves the normal anchor alone when the host has no openLinks capability (%s)", async (capability) => {
+    const bridge = linkBridge(capability, async () => ({}));
+    bridge.result({ status: "ready", notes: ["[Source](https://example.org/article)"] });
+    const anchor = bridge.doc.root.all("a")[0]!;
+    expect(anchor.getAttribute("title")).toBe(anchor.getAttribute("href"));
+    expect(anchor.getAttribute("target")).toBe("_blank");
+    const click = anchor.click();
+    await click.settled;
+    expect(click.event.defaultPrevented).toBe(false);
+    expect(bridge.request).not.toHaveBeenCalled();
+    expect(anchor.parentElement!.textContent).toBe("Source (example.org)");
+  });
+
+  it.each(["refused", "rejected", "thrown"] as const)("gives one plain copyable address when the host request is %s", async (failure) => {
+    const bridge = linkBridge(true, () => {
+      if (failure === "thrown") throw new Error("Connection failed");
+      if (failure === "rejected") return Promise.reject(new Error("Connection failed"));
+      return Promise.resolve({ isError: true });
+    });
+    bridge.result({ status: "ready", notes: ["Before [Source](https://example.org/a?b=c) after."] });
+    const anchor = bridge.doc.root.all("a")[0]!;
+    const row = anchor.parentElement!;
+    const address = anchor.getAttribute("href");
+    expect(bridge.request).not.toHaveBeenCalled();
+    const first = anchor.click();
+    expect(first.event.defaultPrevented).toBe(true);
+    expect(bridge.request).toHaveBeenCalledTimes(1);
+    await first.settled;
+    expect(bridge.request).toHaveBeenCalledTimes(1); // No automatic retry.
+    const fallback = row.children[row.children.indexOf(anchor) + 1]!;
+    expect(fallback.tagName).toBe("bdi");
+    expect(fallback.textContent).toBe(" (" + address + ")");
+    expect(fallback.all("a")).toEqual([]);
+    expect(row.textContent).toBe("Before Source (https://example.org/a?b=c) (example.org) after.");
+    // Another deliberate click may ask again, but the visible address is not duplicated.
+    await anchor.click().settled;
+    expect(bridge.request).toHaveBeenCalledTimes(2);
+    expect(row.children.filter(child => child.textContent.includes(address!))).toEqual([fallback]);
+    expect(bridge.request).toHaveBeenLastCalledWith({ url: address });
   });
 
   it("shows the specified message when the bridge cannot connect", async () => {
