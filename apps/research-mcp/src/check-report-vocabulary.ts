@@ -2996,6 +2996,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "youtube_action_continuation_invalid_or_expired",
   "youtube_candidate_check",
   "youtube_comment_segment_changed",
+  "youtube_comment_snapshot_unavailable",
   "youtube_comments",
   "youtube_comments_disabled",
   "youtube_comments_read",

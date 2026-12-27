@@ -2376,8 +2376,10 @@ function defineResearchOperations(
           // payload and the short text. Other MCP clients may read only text OR structure; count the actual mirror
           // as well. Use the stricter MCP shape across connectors so replay cannot become an oversized page.
           const wire = Buffer.byteLength(JSON.stringify(resultForClient("get_youtube_comments", candidate, false)), "utf8");
+          // For this raw operation the Gemini callback measures the full final mirrored JSON result
+          // with a same-size run receipt, not just the sum of text and structure lengths.
           const gemini = rawExtra?.geminiResultBytes?.(candidate);
-          return gemini === undefined ? wire : Math.max(wire, wire + 2 * Math.max(0, gemini - clientResultBytes(candidate)));
+          return Math.max(wire, gemini ?? 0);
         });
         return page === undefined ? unavailable("The retrieved comment snapshot could not be held in memory; no page was shown. Restart at the beginning or the same provider cursor.")
           : renderRawCommentPage(page);
@@ -6538,8 +6540,14 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
         const counted = withGeminiReceipt(candidate, placeholder);
-        return clientResultBytes(candidate.isError !== true && geminiFullProtocolApplies(extra, options)
-          ? { ...counted, content: [...counted.content, guidanceText(FULL_PROTOCOL_GEMINI)] } : counted);
+        const shaped = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
+          ? { ...counted, content: [...counted.content, guidanceText(FULL_PROTOCOL_GEMINI)] } : counted;
+        // The raw comment page target is the actual serialized MCP result including the JSON text mirror,
+        // its escaping, guidance, and the same-size Gemini evidence receipt. Keep the existing count
+        // used by every other tool unchanged.
+        return tool === "get_youtube_comments"
+          ? Buffer.byteLength(JSON.stringify(resultForClient(tool, shaped, false)), "utf8")
+          : clientResultBytes(shaped);
       } });
     const body = result.structuredContent;
     // An input correction names the query limits before any discovery route runs. It proves no search attempt.
