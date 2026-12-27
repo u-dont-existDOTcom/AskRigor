@@ -5674,7 +5674,7 @@ export function finalizeResearch(
     // regression run on #389's build: o356-dropout-nausea and q136-weak-lead edited after the check instead).
     // After a pass that followed a pass in this turn, the turn's last check, the change asks for no further call.
     if (repeated >= 3) notes.push(checkedBy("passing", `The draft repeats ${repeated} of the panel's limits word ` +
-      "for word; the panel already lists every limit beneath the answer. Keep only those that change what this person " +
+      "for word; in apps that show AskRigor's panel, it lists every limit beneath the answer. Keep only those that change what this person " +
       `should believe or do, in your own words, ${passedEarlierThisTurn && options.checkedDraftPanelAnswer !== true ? "with no further check in this turn"
         : "and call finalize_research again with the changed draft"}.`));
   }

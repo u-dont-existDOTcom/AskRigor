@@ -106,9 +106,13 @@
     },
     "to": {
       "version": "20.5.55",
-      "sha256": "a8c3fe431b0ec16dad1b7ca299adb791f86b86f0266723c49ff00995f47dc8a0"
+      "sha256": "0d28042be4c12b2ad4f3c35328d1e0ffcb6348761d9ca1500c013b919b6ba6aa"
     },
     "edits": [
+      [
+        "tell the user before researching, in the words the result\ngives, and add that newer checks cannot run in this chat. Continue in it only if the user chooses to, and then say which\nchecks could not run. Otherwise don't mention the tool list.",
+        "tell the user before researching, in the words the result\ngives, and add that some newer checks may not run in this chat. Continue in it only if the user chooses to, and then name\nany check that could not run. Otherwise don't mention the tool list."
+      ],
       [
         "This lifts none of finalize_research's six checks that can stop an answer.",
         "This lifts none of finalize_research's checks that can stop an answer."

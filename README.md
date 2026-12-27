@@ -57,7 +57,7 @@ AskRigor uses this order when sources disagree:
 The current canonical files identify HRP `20.6.65` (2026-12-27), SHA-256
 `56785db554de8e8530fe0496110259e50c4e9a1a866de361b298d3e235c9822a`,
 and Universal Instructions `20.5.55` (2026-12-27), SHA-256
-`a8c3fe431b0ec16dad1b7ca299adb791f86b86f0266723c49ff00995f47dc8a0`.
+`0d28042be4c12b2ad4f3c35328d1e0ffcb6348761d9ca1500c013b919b6ba6aa`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently
@@ -138,7 +138,10 @@ state—including bounded comment/reply identifiers and reply-reconciliation
 counts. Direct MCP clients normally carry a short handle pointing to that signed
 state in bounded process memory, or the full state when there is no room. The
 Custom GPT Action keeps its own bounded map and returns only a short handle;
-the secret itself is never returned by a tool or Action.
+the secret itself is never returned by a tool or Action. The separate raw comment
+display-page store retains normalized public comments and replies, including
+author names and channel IDs where provided, for up to ten minutes in bounded
+process memory.
 
 ## Run the local MCP server
 

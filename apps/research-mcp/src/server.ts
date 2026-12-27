@@ -68,7 +68,7 @@ import {
   ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
-  SERVER_INSTRUCTIONS,
+  SERVER_INSTRUCTIONS, geminiServerInstructions,
   SERVICE_NAME,
   SERVICE_VERSION,
   validatePrivateResearchOrchestrationApiKey
@@ -226,6 +226,7 @@ export function createAskRigorServer(
   options: AskRigorMcpServerOptions = {},
 ): McpServer {
   const running = options.runningVersions;
+  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
   const server = new McpServer(
     {
       name: profile === "gemini" ? GEMINI_COMPATIBLE_SERVICE_NAME : SERVICE_NAME,
@@ -233,9 +234,8 @@ export function createAskRigorServer(
       version: running === undefined ? SERVICE_VERSION : `${SERVICE_VERSION}+${semverBuildMetadata(running)}`,
       ...(running === undefined ? {} : { title: "AskRigor" })
     },
-    { instructions: SERVER_INSTRUCTIONS }
+    { instructions: profile === "gemini" ? geminiServerInstructions(geminiFinalCheckEnabled) : SERVER_INSTRUCTIONS }
   );
-  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
   registerTools(server, profile === "gemini"
     ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
   if (profile !== "gemini") {

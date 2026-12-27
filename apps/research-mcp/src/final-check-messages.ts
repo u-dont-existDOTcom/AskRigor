@@ -57,7 +57,7 @@ export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer
   "before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the " +
   "account turned its note off); and key-study funding. " + FUNDING_INPUT_GUIDANCE +
   " All other diagnostics are notes " +
-  "for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing " +
+  "for the AI to act on and do not consume rounds or stop the answer. In apps that show AskRigor's panel, it shows every limit beneath a passing " +
   "checked answer, so that answer states in the model's own words only the limits that change what the person should " +
   "believe or do; an answer whose check has not passed states every material limit. " +
   "The round limit and stuck-step report apply only to the seven blocking checks. A usable answer_draft and " +
@@ -234,14 +234,14 @@ export const FIRST_PASS_OPEN_CHECKS_GUIDANCE =
   "checks or estimates or include personal details or people's names. " +
   "If a check could overturn a claim, word that claim as provisional. The explanation alone needs no new check; a changed claim follows the existing changed-draft rule.";
 // Owner answer 205a (30 October 2026): beside the limits of a passing check, which the panel lists in full.
-export const PASSING_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the answer " +
-  "need not repeat them. The answer " +
+export const PASSING_LIMITS_GUIDANCE = "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. " +
+  "Don't copy this list into the answer. The answer " +
   "states, in its own words, only those that change what this person should believe or do; if the checked draft " +
   "leaves out one that does, add it and call finalize_research again with the changed draft. The panel's limits, " +
   "for reference only and not to copy:";
 // The same after a pass that followed a pass in this turn, the turn's last check (11 Nov 2026): no further call.
-export const REPEAT_PASS_LIMITS_GUIDANCE = "The panel lists every limit below beneath the checked answer, so the " +
-  "answer need not repeat them. The answer states, in its own words, only those that change what this person should " +
+export const REPEAT_PASS_LIMITS_GUIDANCE = "In apps that show AskRigor's panel, it lists every limit below beneath the checked answer. " +
+  "Don't copy this list into the answer. The answer states, in its own words, only those that change what this person should " +
   "believe or do; if the checked draft leaves out one that does, add it, with no further check in this turn. The " +
   "panel's limits, for reference only and not to copy:";
 // The owner's comparison of 6 November 2026 (a lesson): free ChatGPT without AskRigor ended its tirzepatide answer with

@@ -140,7 +140,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 const COPY_OBSERVATIONS = ["a friend's \"first\" report", "a ‘second’ report", "a “third” report", "the fourth report"];
 const COPY_LIMITS = COPY_OBSERVATIONS.map((observation) => `A report its source is no longer sure of: ${observation}. ` +
   "It counts neither for nor against an effect.");
-const copyNote = (count: number) => `The draft repeats ${count} of the panel's limits word for word; the panel already ` +
+const copyNote = (count: number) => `The draft repeats ${count} of the panel's limits word for word; in apps that show AskRigor's panel, it ` +
   "lists every limit beneath the answer. Keep only those that change what this person should believe or do, in your " +
   "own words, and call finalize_research again with the changed draft.";
 function copyFixture(draftLimits: string[] = [], count = 3): FinalizeResearchInput {

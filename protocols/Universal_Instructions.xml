@@ -497,8 +497,8 @@ For every applicable canonical protocol:
 <rule name="ToolListCurrency" priority="Critical">
 At the start of research, send get_protocol_manifest the tool_list_version its field description gives. If the result
 shows that this app's copy of AskRigor's tools is out of date, tell the user before researching, in the words the result
-gives, and add that newer checks cannot run in this chat. Continue in it only if the user chooses to, and then say which
-checks could not run. Otherwise don't mention the tool list.
+gives, and add that some newer checks may not run in this chat. Continue in it only if the user chooses to, and then name
+any check that could not run. Otherwise don't mention the tool list.
 </rule>
 
 For a completed HRP analysis, follow the operative HRP's opening and version-line rules; do not preserve an older opening from Universal when HRP has changed it. Replace every version placeholder with the verified version of the operative HRP actually used. Run forum-signal research and every other mandatory HRP module whenever the operative HRP triggers them, even when I did not separately request those modules.

@@ -55,13 +55,27 @@ API endpoint or OAuth scope so that we can reconcile that classification.
 AskRigor's behavior is as follows:
 
 1. Each new YouTube search, video-metadata lookup, comment retrieval, or reply
-   retrieval reads the current API-visible data from YouTube. AskRigor does not
-   operate a background-synchronized YouTube mirror or durable raw-comment
-   corpus.
-2. Raw provider responses are held only for the active bounded HTTPS request.
-   Direct MCP continuation state is returned to the invoking client and expires
-   after one hour. Custom GPT continuation handles and provider cursors are
-   process-local and expire after one hour.
+   retrieval reads the current API-visible data from YouTube. AskRigor does
+   not operate a background-synchronized YouTube mirror or durable raw-comment
+   corpus. Display-page reads and replays of a raw comment retrieval read the
+   same temporary snapshot; they do not contact YouTube. A subsequent provider
+   cursor starts a fresh read.
+2. Raw provider responses remain request-local. The existing audit and
+   transcript continuations have their separately described one-hour limits.
+   For raw comment and reply result pagination, a separate process-memory
+   snapshot temporarily retains normalized public records, including optional
+   public author display names and public author channel IDs,
+   coverage/accounting fields, cursor and receipt where issued; it is tied to
+   the signed-in account or a keyed fingerprint of the signed-out caller's
+   network address. Nonempty snapshots that fit the storage limits expire ten
+   minutes after storage, are removed on expiry, capacity eviction or restart,
+   and have no durable file, log or backup. The map holds at most 32 entries,
+   two per account or address-fingerprint bucket (a shared bucket if address
+   is unavailable), with 96 MiB of charged bytes per process; the new
+   retrieval soft target is 4 MiB, completing the current provider page, with
+   an absolute 72 MiB stored-entry ceiling. Replays do not renew the expiry.
+   AskRigor does not silently retrieve again after expiry or restart; the app
+   may explicitly start a new retrieval from the original provider cursor.
 3. During an active controlled research session, a bounded process-memory cache
    may temporarily hold exact public caption segments and comment/reply text and
    IDs after author display names and author channel IDs are removed. It is
@@ -80,6 +94,10 @@ AskRigor's behavior is as follows:
 5. If temporary exact material expires while a session remains eligible,
    AskRigor fetches it again from YouTube and requires the new coverage receipts
    to match before use. It does not silently reuse stale raw data.
+   The raw-comment display snapshot does not use that automatic reacquisition
+   path; it reports the unavailable snapshot and tells the app to restart at
+   the original provider starting cursor, pointing to the earlier page if
+   the cursor was too long to embed.
 6. AskRigor has no configured backup for its checkpoint directory or process
    caches. Its formal living-evidence database cannot represent raw
    YouTube/community content and has no automatic off-host backup. AskRigor's
