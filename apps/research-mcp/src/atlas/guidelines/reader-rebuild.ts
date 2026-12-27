@@ -237,7 +237,7 @@ function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOut
   const phrase=p.numerator+" "+(p.numerator===1?"member":"members")+role+": "+kindWords(g.rows)+" ("+groupNames(e,g.rows,limit)+").";
   const dates=dateText(g.rows);
   const companies=readerRowCompanies(e,g.rows);
-  const mixedProducts=g.rows.every(({t})=>t.kind==="personal")&&companies.related.length>0&&(companies.unknown.length>0||companies.unrelated.length>0||companies.unnamed>0||companies.additional>0)?" Some payers have related products; the relationship or subject is not established for every listed payer.":"";
+  const mixedProducts=g.rows.every(({t})=>t.kind==="personal")&&companies.related.length>0&&(companies.unknown.length>0||companies.unrelated.length>0||companies.unnamed>0||companies.additional)?" Some payers have related products; the relationship or subject is not established for every listed payer.":"";
   const unrelated=showOutcome&&g.outcome.level==="unknown"&&companies.unrelated.length>0&&!companies.related.length&&!companies.unknown.length&&!companies.unnamed&&!companies.additional&&!companies.nonCompany.length&&!companies.nonHealth.length?" Recorded products unrelated to this advice.":"";
   return readerLine(phrase+mixedProducts+unrelated+activity+(dates?" Dates: "+dates+".":"")+" Source: "+g.source+"."+(showOutcome?" "+g.outcome.sentence:""),g.rows.flatMap(({p,t})=>[...p.refs,...t.refs]));
 }
