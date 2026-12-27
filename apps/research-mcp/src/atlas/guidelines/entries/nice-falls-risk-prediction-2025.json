@@ -619,7 +619,7 @@
   "checks": {
     "funding": {
       "status": "Falls short",
-      "reason": "NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. The funder helped develop the guideline, which does not show that it changed a recommendation.",
+      "reason": "NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice.",
       "refs": [
         "process-round24-funding-funds",
         "process-round24-funding-developed",

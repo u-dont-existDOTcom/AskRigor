@@ -2194,7 +2194,7 @@
 <li><a href="#src-process-round24-b-voting-patient-roles">May 2021 article, abstract, methods (PDF p. 1)</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
-<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The executive summary describes a public and stakeholder comment round and says the same methods were followed; the original methods specify consensus with voting if consensus fails.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
@@ -2663,7 +2663,7 @@
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH wholly funded the project and formed the panel; ASH committees controlled final acceptance, so the funding independence condition is not met. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>

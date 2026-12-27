@@ -492,7 +492,7 @@
 <li><a href="#src-process-round24-b-voting-invited">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
 <li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
 <li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
-<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>WHO names HRP (Human Reproduction Programme), co-sponsored by UNDP (United Nations Development Programme), UNFPA (United Nations Population Fund), UNICEF (United Nations Children’s Fund), WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline; that is not proof the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>WHO names HRP (Human Reproduction Programme), co-sponsored by UNDP (United Nations Development Programme), UNFPA (United Nations Population Fund), UNICEF (United Nations Children’s Fund), WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-process-who-funder">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
@@ -701,7 +701,7 @@
 <li><a href="#src-process-round24-b-voting-gender">Methods §2.1.2, p. 4 (PDF p. 22)</a></li>
 <li><a href="#src-process-round24-b-voting-list">Methods §2.1.2, p. 5 (PDF p. 23); Annex 1, PDF pp. 59–60 (13 listed members)</a></li>
 <li><a href="#src-process-round24-b-voting-recused">Annex 3, p. 49 (PDF p. 67), partial exclusion</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> WHO names HRP, co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline; that is not proof the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> WHO names HRP, co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-process-who-funder">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>

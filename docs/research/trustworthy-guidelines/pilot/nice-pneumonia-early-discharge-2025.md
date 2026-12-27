@@ -669,7 +669,7 @@
 <li><a href="#src-process-round24-voting-exclusion">Meeting 3 p. 3, item 2 and 3</a></li>
 <li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
 <li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li>
-<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-process-round24-funding-funds">Review B, protocol item 26, p. 43</a></li>
 <li><a href="#src-process-round24-funding-source">Review B, protocol item 26, p. 43</a></li>
 <li><a href="#src-process-round24-funding-drafted">Methods p. 6, review questions</a></li>
@@ -845,7 +845,7 @@
 <li><a href="#src-process-round24-voting-register">Register p. 48, partial exclusion</a></li>
 <li><a href="#src-process-round24-voting-later">Meeting 12 day 2, p. 1, attendance</a></li>
 <li><a href="#src-minutes">Meeting 12, day 2, item 2, p. 5</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-process-round24-funding-funds">Review B, protocol item 26, p. 43</a></li>
 <li><a href="#src-process-round24-funding-source">Review B, protocol item 26, p. 43</a></li>
 <li><a href="#src-process-round24-funding-drafted">Methods p. 6, review questions</a></li>

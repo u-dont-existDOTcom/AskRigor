@@ -117,7 +117,7 @@ it("K: earlier-position facts, source checks and missing checks are present, wit
   }
 });
 
-import { readerFirstSections, readerListArticle, readerListIntro, guidelineSharedReviewText, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { readerFirstSections, readerListArticle, readerListIntro, guidelineSharedReviewText, readerSections, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { firstListFact, participationAssumption, firstDocumentCount, firstMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 import { readerShortGaps, readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
@@ -434,5 +434,17 @@ it("W238 point 6: the NICE declaration read and the link source name the same in
     expect(readerDeclarationRead(e).text).toContain("AskRigor read the NICE interests register.");
     expect(readerDeclarationRead(e).text).not.toContain("summary of interests");
     expect(firstWho(e,guidelineView(e,e.checked)).some(l=>l.text.includes("Source: NICE interests register."))).toBe(true);
+  }
+});
+
+it("W238 point 7: the shared funder caveat appears once per check on both reader surfaces only for Not true",()=>{
+  const text="This does not show that the funder changed the advice.";
+  expect(guidelineSharedReviewText()).toContain(text);
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const sections of [readerFirstSections(e,v),readerSections(e,v)]){
+      const check=sections.find(s=>s.title==="The 12 checks"||s.title==="12 checks on how the advice was made")!;
+      expect(check.body.value.split(text).length-1).toBe(e.checks.funding.status==="Falls short"?1:0);
+    }
   }
 });

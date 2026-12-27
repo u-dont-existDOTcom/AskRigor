@@ -2714,7 +2714,7 @@
 <li><a href="#src-process-all">PDF p. 7</a></li>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
-<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>ASH funded the guideline and had no role in determining the recommendations, but it guided panel formation and organizational approval; the funding check’s independence condition is not met.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></p></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. <details><summary>Read the reason</summary><p>ASH funded the guideline and had no role in determining the recommendations, but it guided panel formation and organizational approval; the funding check’s independence condition is not met. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></p></details></li><li><strong>True</strong> — It shows how people outside the panel reviewed the advice and how disagreements were handled. <details><summary>Read the reason</summary><p>The draft was opened to stakeholder and public review; the panel agreed on direction and strength by consensus and agreed to the final text.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-outsidereview">PDF p. 7</a></li>
@@ -3399,7 +3399,7 @@
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-chua-recuse">ASH participant declaration, PDF p. 168</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH funded the guideline and had no role in determining the recommendations, but it guided panel formation and organizational approval; the funding check’s independence condition is not met.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH funded the guideline and had no role in determining the recommendations, but it guided panel formation and organizational approval; the funding check’s independence condition is not met. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The draft was opened to stakeholder and public review; the panel agreed on direction and strength by consensus and agreed to the final text.<details class="guideline-sources"><summary>Source references (3)</summary><ul>

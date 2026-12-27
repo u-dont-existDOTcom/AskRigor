@@ -532,7 +532,7 @@
 <li><a href="#src-process-round24-b-voting-minutes11">Meeting 11, p. 2, item 2</a></li>
 <li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
 <li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
-<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. The funder helped develop the guideline, which does not show that it changed a recommendation.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li><li><strong>Not true</strong> — It names the funder and shows that the funder did not shape the advice. NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-process-round24-funding-funds">Evidence review C, protocol item 25, p. 57</a></li>
 <li><a href="#src-process-round24-funding-developed">Evidence review C, title page</a></li>
 <li><a href="#src-process-round24-funding-team">Evidence review C, protocol item 24, p. 57</a></li>
@@ -708,7 +708,7 @@
 <li><a href="#src-process-round24-b-voting-register">Interests register pp. 3–4, co-opted member</a></li>
 <li><a href="#src-process-round24-b-voting-review">Meeting 14, p. 2, item 5</a></li>
 <li><a href="#src-process-round24-b-voting-attendance">Meeting 14, p. 1, attendance of the co-opted member</a></li></ul></details></li>
-<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. The funder helped develop the guideline, which does not show that it changed a recommendation.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> NICE funded and developed the evidence review and publishes the advice as its own view; a separate committee agreed the advice. This does not show that the funder changed the advice.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-process-round24-funding-funds">Evidence review C, protocol item 25, p. 57</a></li>
 <li><a href="#src-process-round24-funding-developed">Evidence review C, title page</a></li>
 <li><a href="#src-process-round24-funding-team">Evidence review C, protocol item 24, p. 57</a></li>

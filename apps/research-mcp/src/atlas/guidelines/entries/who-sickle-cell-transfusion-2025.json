@@ -658,7 +658,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "WHO names HRP, co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline; that is not proof the funder changed the advice.",
+      "reason": "WHO names HRP, co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, as a funder. Its host department initiated, managed and helped draft the guideline.",
       "refs": [
         "payer",
         "process-who-funder",

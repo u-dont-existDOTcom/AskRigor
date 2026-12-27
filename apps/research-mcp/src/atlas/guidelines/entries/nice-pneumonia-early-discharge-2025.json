@@ -850,7 +850,7 @@
   "checks": {
     "funding": {
       "status": "Falls short",
-      "reason": "NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice. This involvement in development and approval does not show that NICE changed a recommendation.",
+      "reason": "NICE paid for the evidence work, its team drafted the review questions and its executive approves publication; a separate guideline committee agreed the advice.",
       "refs": [
         "process-round24-funding-funds",
         "process-round24-funding-source",

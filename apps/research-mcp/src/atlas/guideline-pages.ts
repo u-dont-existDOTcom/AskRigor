@@ -6,7 +6,7 @@ import type { GuidelineEntry } from "./guidelines/entry.js";
 import { anonymousText, readerWords, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey, firstWho, readerLinkNotes, firstEarlier, firstDocumentCount, readerDateLabel, firstMoves, firstListFact, firstListParticipation } from "./guidelines/reader-rebuild.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote, methodNoteFor } from "./guidelines/reader-copy.js";
+import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote, methodNoteFor, OUTCOME, STATEMENTS } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, GUIDELINE_HOLDS, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
@@ -44,6 +44,7 @@ const sharedCopy = () => ({
   firstAbout: "AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence.",
   operator: "AskRigor is a product operated by Mayan Roots LLC.",
   firstStep: "Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.",
+  fundingCaveat: "This does not show that the funder changed the advice.",
   firstChecks: READER_CHECKS_INTRO(), missingWording: MISSING_WORDING,
   resultLabel: "What the records show", completenessLabel: "How complete the records are",
   fullPage: "Full page", checking: "Checking", noGaps: "No recorded gaps.",
@@ -62,6 +63,8 @@ const publicCopy: Copy = key => {
   return value;
 };
 const fingerprintCopy: Copy = key => "[shared:" + key + "]";
+const checkCaveat = (c: View["checks"][number], copy: Copy) =>
+  c.statement === STATEMENTS.funding && c.outcome === OUTCOME.unmet ? " " + copy("fundingCaveat") : "";
 const methodKey = (e: GuidelineEntry) => methodNote([e]) === methodNoteFor(true) ? "practiceMethod" : "method";
 
 function mark(v: View, copy: Copy = publicCopy) {
@@ -167,7 +170,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v, copy)}` },
     { title: "12 checks on how the advice was made", body: html`<p>${copy("checks")}</p><p>${v.summary}</p><ol class="guideline-checks">${v.checks.map((c, i) =>
       html`
-<li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}${i === 0 && v.checkAssumptionLines.length ? html`<p><strong>Assumptions for the first check</strong></p><ul>${v.checkAssumptionLines.map(l => item(e,l))}</ul>` : ""}</li>`)}</ol>` },
+<li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${checkCaveat(c,copy)}${guidelineSources(e, c.refs)}${i === 0 && v.checkAssumptionLines.length ? html`<p><strong>Assumptions for the first check</strong></p><ul>${v.checkAssumptionLines.map(l => item(e,l))}</ul>` : ""}</li>`)}</ol>` },
   ];
 }
 const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousText(e,l.text)});
@@ -195,7 +198,7 @@ function firstSections(e: GuidelineEntry, v: View, foldReasons:boolean, copy: Co
     { title:"What AskRigor checked", body:html`<p>${e.processCheckDate?"Links and records checked":"Checked"} ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}${paragraph(firstDocumentCount(e))}${e.declarationRecordKind!=="published list"&&e.people.some(p=>p.declarationRead==="yes")?html`<p>One document may contain several forms.</p>`:""}<details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<p><strong>${g.heading}</strong></p><ul>${g.lines.map(displayItem)}</ul>`)}` },
     { title:"What would change the result", body:html`<ul>${firstMoves(e,v).map(displayItem)}</ul><details><summary>Detailed timing and company-role rules</summary>${readerDefinitions.slice(2).map((t,i)=>html`<p>${copy("definition-" + (i+2))}</p>`)}</details>` },
-    { title:"The 12 checks", body:html`<p>${copy("firstChecks")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome}</strong> — ${c.statement} ${foldReasons&&i>0?html`<details><summary>Read the reason</summary><p>${words(anonymousText(e,c.text))}${guidelineSources(e,c.refs)}</p></details>`:html`${words(anonymousText(e,c.text))}${guidelineSources(e,c.refs)}`}${i===0?firstCheckAssumptions(v).map(paragraph):""}</li>`)}</ol>${mark(v,copy)}` },
+    { title:"The 12 checks", body:html`<p>${copy("firstChecks")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome}</strong> — ${c.statement} ${foldReasons&&i>0?html`<details><summary>Read the reason</summary><p>${words(anonymousText(e,c.text))}${checkCaveat(c,copy)}${guidelineSources(e,c.refs)}</p></details>`:html`${words(anonymousText(e,c.text))}${checkCaveat(c,copy)}${guidelineSources(e,c.refs)}`}${i===0?firstCheckAssumptions(v).map(paragraph):""}</li>`)}</ol>${mark(v,copy)}` },
   ];
 }
 // The budget uses the closed-fold projection; source-reference summary labels
