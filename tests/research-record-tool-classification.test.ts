@@ -283,7 +283,8 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
   const structuredContent = { community: { audited_videos: [id], material_videos: [id] },
     source_lines: [{ source: id, label: "Source " + id }],
     unwatched_videos: [{ video_id: id }], finalization_receipt: final,
-    next_steps: ["Read " + other + " before checking " + id, prose, "Quoted: " + JSON.stringify(prose)] };
+    next_steps: ["Read " + other + " before checking " + id, prose, "Quoted: " + JSON.stringify(prose)],
+    pivotal_reading_guidance: "Open " + paper + " (not " + id + ")." };
   const result = { structuredContent, content: [
     { type: "text", text: "Read " + other + " and " + id + "; " + prose },
     { type: "text", text: JSON.stringify(structuredContent) },
@@ -295,6 +296,7 @@ it("projects cross-tool typed sources, finalization outputs and signed receipts 
   expect(projected.structuredContent.finalization_receipt).toEqual({ fingerprint: fp("youtube_receipt", final) });
   expect(projected.structuredContent.next_steps[0]).toBe("Read " + fp("video_id", other) + " before checking " + fp("video_id", id));
   expect(projected.structuredContent.next_steps[1]).toBe(prose);
+  expect(projected.structuredContent.pivotal_reading_guidance).toBe("Open " + paper + " (not " + fp("video_id", id) + ").");
   expect(projected.structuredContent.next_steps[2]).toBe("Quoted: " + JSON.stringify(prose));
   expect(projected.content[0].text).toBe("Read " + fp("video_id", other) + " and " + fp("video_id", id) + "; " + prose);
   expect(projected.content[1].text).toBe(JSON.stringify(projected.structuredContent));

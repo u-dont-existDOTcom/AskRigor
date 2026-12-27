@@ -54,6 +54,7 @@ export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode> & {
   ownAiPlanner?: "off" | "trial" | "dev";
   panelAnswer?: "off" | "trial";
+  pivotalReading?: "off" | "trial";
 }>;
 const SWITCH_NAMES = Object.keys(RESEARCH_TRIAL_SWITCHES) as ResearchTrialSwitch[];
 /** One value for each switch, by its name. */
@@ -62,6 +63,23 @@ const eachSwitch = <T>(value: (name: ResearchTrialSwitch) => T): Record<Research
 
 /** The longest a window runs, from when it began, however often it is set again. */
 export const RESEARCH_TRIAL_MAX_MINUTES = 120;
+
+export const pivotalReadingPartsSchema = z.object({
+  early: z.boolean().optional(),
+  select: z.boolean().optional(),
+  late: z.boolean().optional(),
+}).strict();
+export type PivotalReadingPart = keyof z.input<typeof pivotalReadingPartsSchema>;
+export type PivotalReadingParts = z.input<typeof pivotalReadingPartsSchema>;
+const pivotalParts = (parts?: PivotalReadingParts) => ({
+  early: parts?.early === true, select: parts?.select === true, late: parts?.late === true,
+});
+
+export function pivotalReadingHolds(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined,
+  devAccount: boolean, part: PivotalReadingPart): boolean {
+  // switch: pivotal-reading
+  return devAccount && modes.pivotalReading === "trial" && window?.pivotalReading?.[part] === true;
+}
 
 export const researchTrialInputSchema = z.object({
   claimAccounting: z.boolean(),
@@ -84,13 +102,14 @@ export const researchTrialInputSchema = z.object({
   ownAiPlanAdditions: z.boolean().optional(),
   // Owner, 23 Dec 2026: the panel trial uses this same window, off when left out.
   panelAnswer: z.boolean().optional(),
+  pivotalReading: pivotalReadingPartsSchema.optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
 
 /** An account's window while it runs: what it has on, and when it ends (milliseconds since the epoch). */
 export type ResearchTrialWindow = Readonly<Record<ResearchTrialSwitch, boolean> & { until: number; ownAiPlanner?: boolean;
-  ownAiPlanAdditions?: boolean; panelAnswer?: boolean }>;
+  ownAiPlanAdditions?: boolean; panelAnswer?: boolean; pivotalReading?: PivotalReadingParts }>;
 
 export interface ResearchTrialWindows {
   /** Opens or changes an account's window, or ends it with 0 minutes; the window that then runs, if any. */
@@ -113,7 +132,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
     return { ...switches, until: window.until,
       ...(window.ownAiPlanner === undefined ? {} : { ownAiPlanner: window.ownAiPlanner }),
       ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }),
-      ...(window.panelAnswer === undefined ? {} : { panelAnswer: window.panelAnswer }) };
+      ...(window.panelAnswer === undefined ? {} : { panelAnswer: window.panelAnswer }),
+      ...(window.pivotalReading === undefined ? {} : { pivotalReading: pivotalParts(window.pivotalReading) }) };
   };
   return {
     set(accountKey, { minutes, ...settings }) {
@@ -135,7 +155,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
       const window = { ...switches, until, started,
         ...(settings.ownAiPlanner === undefined ? {} : { ownAiPlanner: settings.ownAiPlanner }),
         ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }),
-        ...(settings.panelAnswer === undefined ? {} : { panelAnswer: settings.panelAnswer }) };
+        ...(settings.panelAnswer === undefined ? {} : { panelAnswer: settings.panelAnswer }),
+        ...(settings.pivotalReading === undefined ? {} : { pivotalReading: pivotalParts(settings.pivotalReading) }) };
       windows.set(account, window);
       // It leaves memory when it ends, also when no later call comes to find it over.
       const forget = setTimeout(() => {
@@ -166,7 +187,7 @@ const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16
 
 /** Whether the server lets a window decide anything: one of the switches is in mode trial. */
 export const trialOffered = (modes: ResearchSwitchModes): boolean =>
-  modes.ownAiPlanner === "trial" || modes.panelAnswer === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
+  modes.ownAiPlanner === "trial" || modes.panelAnswer === "trial" || modes.pivotalReading === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
 
 /**
  * Who plans for a dev account (W13; ASKRIGOR_OWN_AI_PLANNER, config.ts): in mode trial, the account's own window picks
@@ -218,6 +239,10 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
   if (modes.panelAnswer === "trial") {
     descriptions.push("giving the checked answer in the panel is " + (window?.panelAnswer === true ? "on" : "off"));
   }
+  if (modes.pivotalReading === "trial") {
+    const parts = pivotalParts(window?.pivotalReading);
+    descriptions.push("pivotal study reading: " + Object.entries(parts).map(([part, on]) => part + " " + (on ? "on" : "off")).join(", "));
+  }
   return descriptions.join("; ");
 }
 
@@ -253,6 +278,7 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
     ...(modes.ownAiPlanner === "trial" && window?.ownAiPlanAdditions !== undefined
       ? { ownAiPlanAdditions: ownAiPlanAdditionsTrial(modes, window) } : {}),
     ...(modes.panelAnswer === "trial" ? { panelAnswer: window?.panelAnswer === true } : {}),
+    ...(modes.pivotalReading === "trial" ? { pivotalReading: pivotalParts(window?.pivotalReading) } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

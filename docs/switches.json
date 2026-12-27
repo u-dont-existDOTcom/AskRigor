@@ -526,6 +526,25 @@
       ]
     },
     {
+      "id": "pivotal-reading",
+      "setting": "ASKRIGOR_PIVOTAL_READING",
+      "modes": ["off", "trial"],
+      "who": "dev",
+      "gates": "Only a signed-in development account inside its active window, selecting early, select and late independently.",
+      "owner_answer": "W196: build the reversible trial, not a release.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Independent chat comparison by delivered pages, time, harms coverage and completion before any release decision.",
+      "next_step_due": null,
+      "note": "Unset or any setting except trial is off; window expiry and restart clear all three parts. No provider or schema change.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PIVOTAL_READING",
+        "apps/research-mcp/src/research-trial.ts#pivotalReadingHolds",
+        "apps/research-mcp/src/register-tools.ts#pivotalReadingForCall"
+      ]
+    },
+    {
       "id": "checked-draft-panel-answer",
       "setting": "ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER",
       "modes": ["off", "trial"],

@@ -1855,3 +1855,38 @@ development accounts, can still contain the history returned in the registration
 To remove their server copies, turn off **Keep my full call log** in the signed-in Atlas account and use
 **Delete my entire research record** (turn recording off to stop new writes). The full log also expires after
 30 days; record deletion does not erase backups, downloads, or copies already sent outside AskRigor. With `off` or `trial`, learn mode is as owner answer 303a describes above.
+
+### Pivotal study reading trial (W196, draft)
+
+Unset, unknown or any setting except `ASKRIGOR_PIVOTAL_READING=trial` is off.
+On a registered development account, use the existing `set_research_trial`
+action with `later_inputs.researchTrial`, for example:
+
+```json
+{"claimAccounting":false,"hrpCore":false,"indirectEvidence":false,"minutes":30,"pivotalReading":{"early":true,"select":false,"late":false}}
+```
+
+Each part is independent and omitted values are false; repeat the entire window
+with the desired combination, or end it with zero minutes. Neither an ordinary
+account nor another development account inherits the window. Its expiry and a
+restart clear it. No changes to the published tool catalog, research-check
+readiness, round limit, or provider requests. The switch adds no recording
+mode: under the existing opt-in call recording the trial flags are non-authored
+booleans and the late cue uses the existing server-text protection for source
+identifiers. The window itself is not persisted.
+
+Early gives the opening cue once per delivered literature page and on a
+retrieved PubMed citation with a DOI or PMC copy. Select keeps the ordinary
+first balanced/autonomous recommendation and adds up to two omitted
+non-detail readings/audits, conclusion before confidence; its time includes
+their actual estimated minutes. Guided and light routes, later menus, declared
+person choices and allocations are unchanged. Urgent action and explicit
+short-time requests take precedence; the selector does not guess urgency
+from text. Late gives the opening cue ahead of existing declaration steps on
+the first open final check for key studies the caller declared abstract-only,
+conference-abstract or part-read and with a remaining useful acquisition route.
+Already-read, outside-read, terminal access failures and passing or stopped
+checks get no new cue; an untried listed PMC copy can still be useful.
+The caller judges whether the advice rests on the study. The trial does not
+infer relevance, reading or accessibility. Real-chat acceptance is separate
+from these deterministic checks.

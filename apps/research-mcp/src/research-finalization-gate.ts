@@ -2108,6 +2108,9 @@ export interface FinalizeResearchOptions {
   onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
   /** Advisory only, public DOI identities already tied to a key source; never changes the check. */
   onPublicationNoticeSources?: (dois: readonly string[]) => void;
+  /** W196: delivery-only guidance based on the caller's key-source depth
+   * declaration and an existing usable acquisition path. Never a check step. */
+  onPivotalReadingSources?: (routes: readonly string[]) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -3676,6 +3679,7 @@ export function finalizeResearch(
     .filter(({ kind, claims }) => kind === "plain_answer" && claims.acct === options.plainAnswer!.account &&
       claims.target === targetDigest)
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index).at(-1);
+  const pivotalReadingRoutes: { aliases: readonly string[]; route: string }[] = [];
   for (const [index, source] of input.key_sources.entries()) {
     const { id, pubmedDoi, ids, linkIds, linkPages } = keyLinks[index]!;
     const threadRead = threadReadHere(source.id);
@@ -3712,6 +3716,28 @@ export function finalizeResearch(
       : threadReadToEnd.has(readThreadOf(source.id) ?? forumThreadDigest(source.id)) ? "full_text_read"
         : "partial_text";
     const read = audited || fullReads.length > 0 || threadReading === "full_text_read";
+    // Only the caller's declared key sources read in part or as an abstract.
+    // Do not guess which claims or subject matter are pivotal. A full delivery,
+    // outside reading, forum, checked Atlas source or exhausted route is not
+    // prompted again. An explicitly untried listed PMC copy is a useful exception.
+    const rememberPivotalReading = (untriedPmc = false) => {
+      if (options.onPivotalReadingSources === undefined || read || threadRead ||
+          source.other_route === "read" || checkedInAtlas(source.id) ||
+          (source.read_depth !== "partial_text" && source.read_depth !== "abstract_only" &&
+           source.read_depth !== "conference_abstract") ||
+          paperReceipts(keyLinks[index]!, true).some(({ kind }) => kind === "full_text_read" ||
+            kind === "study_audit" || kind === "review_audit" ||
+            (!untriedPmc && (kind === "full_text_lead" || kind === "full_text_route_failure")))) return;
+      const doi = (isDoi(id) ? id : pubmedDoi || linkIds.find(isDoi));
+      const pmcid = isPmcid(id) ? id : pmcidFor(id) ?? linkIds.find(isPmcid);
+      const pmid = isPmid(id) ? id : linkIds.find(isPmid);
+      const by = [doi ? "doi " + escapedDoi(doi) : undefined, pmcid ? "pmcid " + pmcid : undefined,
+        !doi && !pmcid && pmid ? "pmid " + pmid : undefined].filter(Boolean).join(" and ");
+      const aliases = [...linkIds, ...(doi ? [doi] : []), ...(pmcid ? [pmcid] : []), ...(pmid ? [pmid] : [])];
+      if (by && !pivotalReadingRoutes.some(entry => entry.aliases.some(alias => aliases.includes(alias)))) {
+        pivotalReadingRoutes.push({ aliases, route: source.id + " (acquire_open_full_text with " + by + ")" });
+      }
+    };
     // The review of 5 Nov 2026: every full reading was of a copy the AI found, which reads so, as an audit's does.
     const readSearchCopy = fullReads.length > 0 &&
       fullReads.every(({ claims }) => claims.retrieval_provider === "client_search_index");
@@ -3814,7 +3840,7 @@ export function finalizeResearch(
     }
     const leadSearchReminder = linkIds.some(isDoi) ? LEAD_SEARCH_REMINDER : LEAD_ID_SEARCH_REMINDER;
     if (ids.some((candidate) => leadIds.has(candidate))) {
-      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts, read)) continue;
+      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts, read)) { rememberPivotalReading(true); continue; }
       leadSources.push(source.id);
       const limits: Record<string, CheckRule> = {
         NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy they could read in full`,
@@ -3853,7 +3879,7 @@ export function finalizeResearch(
       }
       const failedAttempts = new Map([...routeFailures].map(([doi, failures]) =>
         [doi, new Set(failures.map(({ pmcid }) => pmcid))]));
-      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, failedAttempts, read)) continue;
+      if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, failedAttempts, read)) { rememberPivotalReading(true); continue; }
       leadSources.push(source.id);
       if (source.other_route === "read") {
         readThroughOtherTool(source.id, id);
@@ -3872,6 +3898,7 @@ export function finalizeResearch(
       );
       continue;
     }
+    rememberPivotalReading();
     if (isPmid(id) && pubmedDoi === undefined) {
       advise(read ? undefined : "fetch_pubmed_record", "research", joinRules(rule`Fetch PMID ${id} with fetch_pubmed_record and pass its research_receipt, then try `,
         "acquire_open_full_text: with its DOI when PubMed lists one, and otherwise with the PMID and any PMCID it lists."));
@@ -5645,6 +5672,12 @@ export function finalizeResearch(
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
+  // Existing open first check only. Neither a pass, a stop, nor a later
+  // correction is a reason to open a paper again. The callback has no effect
+  // on the steps, round state, receipts or checked answer.
+  options.onPivotalReadingSources?.(status === "not_ready" && checkRound.status === "open" &&
+    checkRound.round === 1 && !passedEarlierThisTurn && input.not_relevant_basis !== "emergency_before_triage" &&
+    input.answer_draft !== undefined ? pivotalReadingRoutes.map(({ route }) => route) : []);
   // Limits stay in limits under every status; caveats holds only sentences the answer shows as written.
   const materialLimits = limits.filter((limit) => !asWritten.has(limit) && !isFundingLimit(limit));
   if (passed && draft !== undefined && materialLimits.length >= 3) {

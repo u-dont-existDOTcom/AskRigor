@@ -142,7 +142,7 @@ import {
   menuRefusalText,
   planNextStep,
   planResearch,
-  planResearchText,
+  planResearchText, pivotalSelectApplies,
   plannedGuidance,
   plannedNextStep,
   plannerNotUsedSentence,
@@ -183,7 +183,7 @@ import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { openWorkFor, planWork } from "./open-work.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
-  researchTrialText, trialOffered, type ResearchSwitchModes,
+  researchTrialText, trialOffered, pivotalReadingPartsSchema, pivotalReadingHolds, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
 import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
@@ -625,6 +625,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
     panelAnswer: z.boolean().optional(),
+    pivotalReading: pivotalReadingPartsSchema.optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -1886,7 +1887,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.atlasClassification === true, deferredClassification, options.askrigorHolds, parsed.source_first,
+          () => {
+            const trial = options.researchTrial?.();
+            return trial !== undefined && pivotalReadingHolds(trial.modes, trial.windows.window(accountKey), devAccount, "select");
+          });
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1956,6 +1961,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               error: { code: "trial_off", message: TRIAL_OFF_NOTHING_CHANGED } }),
             isError: true,
           };
+        }
+        if (Object.values(parsed.researchTrial?.pivotalReading ?? {}).some((on) => on === true) && trial.modes.pivotalReading !== "trial") {
+          return accessError("invalid_request", "The pivotal study reading trial is off on this server. Nothing was changed.");
         }
         if (parsed.researchTrial?.panelAnswer === true && trial.modes.panelAnswer !== "trial") {
           return accessError("invalid_request", "The checked-answer panel trial is off on this server. Nothing was changed.");
@@ -3340,6 +3348,7 @@ async function planResearchAction(
   deferredClassification: DeferredClassification = new Map(),
   holds?: AskRigorHoldsOptions,
   sourceFirst?: SourceFirst,
+  pivotalSelectActive?: () => boolean,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3410,10 +3419,11 @@ async function planResearchAction(
     : additionsRecognised(recognisedAdditions(plan.tasks, read.ownAiAdditions), additionsActive?.() === true,
       read.target === researchTargetDigest(plan.research_target));
   const additions = recognised === undefined || recognised.tasks.length === 0 ? undefined : new Set(recognised.tasks);
+  const pivotalSelect = pivotalSelectActive?.() === true && pivotalSelectApplies(plan, account.steering, menu);
   const result = planResearch(plan, account.steering, read === undefined ? undefined : {
     matches: read.target === researchTargetDigest(plan.research_target),
     minutesSince: Math.max(0, Math.round((Date.now() - Date.parse(read.issuedAt)) / 60_000)),
-  }, menu, claims, additions);
+  }, menu, claims, additions, pivotalSelect);
   // Owner answers 294c (12 Nov 2026) and 296b (13 Nov 2026): on a dev account, a menu whose decision rests on the
   // judgment plans nothing until it names the question the AI would ask this person, or none; the yes or no alone
   // no longer answers there. So the AI decides a short menu, not the default, and decides it by trying to name a
@@ -3502,7 +3512,7 @@ async function planResearchAction(
     held?: AskRigorHolds, includeClassification = classificationRequest): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied",
-      core !== undefined && !core.relevantInstructions && !chatGpt);
+      core !== undefined && !core.relevantInstructions && !chatGpt, pivotalSelect);
     const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
@@ -3529,7 +3539,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: { ...result, ...coverage },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied")}${step === undefined ? "" : ` ${step}`}` +
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain, learningNow?.ownAi, read?.before === "supplied", pivotalSelect)}${step === undefined ? "" : ` ${step}`}` +
           (holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "") + sourceCarry + coverageStep + researchReview,
         ...(held === undefined ? {} : { askrigor_holds: held }),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),

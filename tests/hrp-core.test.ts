@@ -613,6 +613,34 @@ describe("the core with plan_research, when the registration has no room for it"
     }
   });
 
+  it("W196 select replaces existing go-on words without displacing the exact full core", async () => {
+    vi.stubEnv("ASKRIGOR_PIVOTAL_READING", "trial");
+    vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "enabled");
+    vi.stubEnv("ASKRIGOR_ATLAS_READER_PAGES", "enabled");
+    for (const chatGpt of [false, true]) {
+      const windows = createResearchTrialWindows();
+      const made = await plannedBy("on", { lane: "research" }, { relevantInstructions: false, researchTrialWindows: windows });
+      const account = made.access.accountKeyForSubject("auth0|dev");
+      windows.set(account, { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30,
+        pivotalReading: { select: true } });
+      const receipt = issueResearchReceipt("plain_answer", {
+        acct: plainAnswerAccountBinding(SECRET, account), target: researchTargetDigest(LONG.researchTarget),
+        core: "plan", t: 4,
+      }, { secret: SECRET });
+      const result = await made.planned({ researchMenu: { research_target: LONG.researchTarget,
+        plain_answer_receipt: receipt, steering_choice: "none", steering_could_help: false,
+        tasks: [{ task: "Find trials of the rinse", kind: "full_text", could_change: "conclusion", sources: 1 }],
+      } }, chatGpt);
+      expect(result.isError).not.toBe(true);
+      expect(planData(result).hrp_core_status).toBe("here");
+      expect(planData(result).hrp_core).toEqual(hrpCoreStructured((await currentHrpCore(false))!));
+      expect(planData(result).next_step).toContain("Open the one or two studies your advice rests on");
+      expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ?
+        HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.structuredCharacters);
+      console.info("W196 CORE PLAN", JSON.stringify({ chatGpt, size: sizeOf(result, chatGpt) }));
+    }
+  });
+
   it("names the entry and all own readings on the first plan only", async () => {
     const { menu, planned } = await plannedBy("off");
     const { later } = await menu(false);
