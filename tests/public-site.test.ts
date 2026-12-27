@@ -297,6 +297,19 @@ describe("AskRigor public site", () => {
       "and lists what was checked, every limit and the numbers it checked.");
   });
 
+  it("states the short notice lookup and keeps its full limits on how well it works", async () => {
+    const front = "It also looks up whether the papers behind the answer were officially withdrawn or corrected. It can miss some: not every notice is registered.";
+    const full = "It also looks up whether papers the answer names were officially withdrawn or corrected, when your AI submits them for checking and AskRigor can verify their identity by DOI (a paper's permanent identifier). The final check looks up at most 20 new records in Crossref, a registry of papers. It may miss notices that are not registered, cannot be retrieved or do not fit in the result.";
+    for (const file of ["site/index.html", "site/compare/index.html", "site/compare/free-chatgpt/index.html"]) {
+      const page = await pageHtml(file);
+      expect(page.split(front)).toHaveLength(2);
+      expect(page).not.toContain(full);
+    }
+    const detail = await pageHtml("site/how-well-it-works/index.html");
+    expect(detail.split(full)).toHaveLength(2);
+    expect(detail).not.toContain(front);
+  });
+
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
