@@ -424,6 +424,7 @@ import {
   studyMapRequestsOf,
   backingRequestsOf,
   comparisonSentenceRequestsOf,
+  comparisonClosingGuidanceOf,
   settleFindingsLedger,
   shortLookupDeclared,
   type FinalizeResearchInput,
@@ -4072,10 +4073,7 @@ function defineResearchOperations(
           (result.turn_already_passed === true || result.full_research_next !== undefined
             ? "" : `\n${guidancePart(CLOSING_QUESTIONS_GUIDANCE)}\n${guidancePart(CHECK_FIT_GUIDANCE)}`) +
           (result.plain_answer_note === undefined ? "" :
-            guidanceField(`\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
-              "check line, give this note comparing the answer with the plain answer registered before research, its " +
-              "quotations exactly as they are and its other words in the answer's language when the answer is not in " +
-              "English: ", "plain_answer_note") + result.plain_answer_note) +
+            "\n" + guidancePart(comparisonClosingGuidanceOf(result)) + "\n" + result.plain_answer_note) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           "\nRun provenance. " +
@@ -4085,7 +4083,7 @@ function defineResearchOperations(
           guidancePart("For a later answer, send the published reported_model at the top level and use " +
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details.") +
           (provenance === undefined || result.plain_answer_note === undefined
-            ? "" : guidancePart(" Keep these details with the saved comparison too.")) +
+            ? "" : guidancePart(" Keep these details if saving the full comparison.")) +
           (savedCardId === undefined ? "" :
             guidancePart("\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +

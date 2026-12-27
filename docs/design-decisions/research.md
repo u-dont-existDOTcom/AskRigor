@@ -182,6 +182,7 @@ Not done: presenting such advice as a research finding. · Decided: 16 Nov 2026 
 
 **Before researching, the AI writes the quick answer it would give without AskRigor, and the final answer ends with what the research confirmed, corrected or qualified.**\
 Why: the owner wants people to see how the answer is better than a plain AI answer. The note leads with what the research corrected, then qualified, then confirmed, and closes with the claims it did not check in one line, and those it says it checked without showing what backs them in another, because a note quoting every claim in the order registered said "This research did not check that." again and again and hid the gains (the owner, 23 Nov: "it said 'the plain answer would have said X, but askrigor didn't check that' like over and over and over, askrigor looks so useless").\
+Proposed on 26 December 2026, waits for the owner: one or two short sentences near the answer’s end on the server-selected changed, limited or confirmed points, with the full comparison still folded in the panel.\
 Not done: keeping a copy of the quick answer (see Privacy and safety); making an unchecked claim stop the answer (only six checks can). · Decided: 20 Oct 2026 (owner answer 140b); free accounts too, 27 Oct (190a); kept when one claim went unchecked, 1 Nov (210b); changes first and the rest in closing lines, 24 Nov (413a), which ended the order registered kept since 31 Oct.
 
 <a id="study-reading-counts"></a>
