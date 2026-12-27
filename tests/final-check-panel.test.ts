@@ -1476,14 +1476,15 @@ describe("evidence explorer switch and text fallback", () => {
     expect((await chat.finish(input, "other", true)).structuredContent).not.toHaveProperty("panel_answer");
   });
 
-  it("W259: an ordinary first pass, repeat pass and checked panel give compatible late-sentence guidance", async () => {
+  it.each([false, true])("W259: ordinary, repeat and checked-panel late-sentence guidance (multiple notices %s)", async (multiple) => {
     const { PublicationNotices } = await import("../apps/research-mcp/src/publication-notices.js");
     const { AtlasSourceCheckCache } = await import("../apps/research-mcp/src/findings/source-checks.js");
     const paper = "10.1000/depth";
     const notice = "10.1000/w259-panel-correction";
+    const notices = multiple ? [notice, "10.1000/w259-panel-second-correction"] : [notice];
     const record: import("@askrigor/sources").PubmedNoticeRecord = {
       pmid: "42", doi: paper, publicationTypes: ["Journal Article"],
-      links: [{ refType: "ErratumIn", doi: notice }],
+      links: notices.map(doi => ({ refType: "ErratumIn", doi })),
     };
     const service = new PublicationNotices(undefined, new AtlasSourceCheckCache(), 2_000, {
       record: key => key === paper ? record : undefined,
@@ -1513,11 +1514,31 @@ describe("evidence explorer switch and text fallback", () => {
     const panel = await finish(input, "dev", true);
     expect(panel.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [], panel_answer: {state: "checked"} });
     expect(panel.structuredContent?.notes).toContainEqual(expect.stringContaining("Put those sentences in the draft and check it again."));
-    expect(panel.structuredContent?.publication_notice_guidance).toContain("Name the notice beside that paper in the draft and check it again.");
-    expect(JSON.stringify(panel.content)).toContain("Name the notice beside that paper in the draft and check it again.");
+    const panelNotice = multiple
+      ? "For each of these notices, if the checked answer doesn't yet name it beside that paper, open the notice, and the authors’ reply if there is one, put one short sentence about it in the draft, with any change it makes to what you say, and check it again. If it already does, no further check is needed for it."
+      : "If the checked answer doesn't yet name this notice beside that paper, open the notice, and the authors’ reply if there is one, put one short sentence about it in the draft, with any change it makes to what you say, and check it again. If it already does, no further check is needed for it.";
+    const checkNoticeGuidance = (result: CallToolResult) => {
+      const guidance = result.structuredContent?.publication_notice_guidance as string;
+      for (const doi of notices) expect(guidance).toContain(doi);
+      expect(guidance.split("\n").filter(line => line.includes("check it again"))).toEqual([panelNotice]);
+      expect(JSON.stringify(result.content)).toContain(panelNotice);
+      expect(JSON.stringify(result)).not.toContain("Name the notice beside that paper in the draft and check it again.");
+    };
+    checkNoticeGuidance(panel);
     expect(JSON.stringify(panel)).not.toContain("The explanation alone needs no new check");
     expect(JSON.stringify(panel)).not.toContain("Adding that sentence or fixing a bibliographic typo alone does not require another check.");
     expect(JSON.stringify(panel.structuredContent?.panel_answer)).not.toContain(notice);
+
+    // The same checked-panel turn, now with each correction named beside the study.
+    const named = notices.map(doi => "Un erratum (" + doi + ") accompagne cette étude.").join(" ");
+    const revisedDraft = input.answer_draft!.replace("[Étude](https://doi.org/10.1000/depth).",
+      "[Étude](https://doi.org/10.1000/depth). " + named);
+    expect(revisedDraft).toContain(named);
+    const revised = await finish({ ...input, answer_draft: revisedDraft,
+      round_token: panel.structuredContent!.round_token, carried_state: panel.structuredContent!.carry_forward }, "dev", true);
+    expect(revised.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
+      checked_answer: revisedDraft, panel_answer: {state: "checked"} });
+    checkNoticeGuidance(revised);
   });
 
   // W150 B7: the three C branches use the exact same delivery machinery as ordinary checks.
