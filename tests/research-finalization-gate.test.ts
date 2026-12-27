@@ -4623,11 +4623,11 @@ describe("funding declarations at the final check", () => {
     expect(current.status).toBe("not_ready");
     expect(current.next_step_kinds).toEqual(["declaration"]);
     expect(current.notes).not.toContain(TOOL_LIST_REFRESH_HINT);
-    expect(current.notes.join(" ")).not.toContain("refresh");
+    expect((current.notes ?? []).join(" ")).not.toContain("refresh");
     const old = finalizeResearchRaw({ ...request, key_sources, tool_list_version: "abcdef0123456788" },
       { ...options, toolListVersion: version });
     expect(old.next_step_kinds).toEqual(["declaration"]);
-    expect(old.notes.join(" ")).toContain("copy of AskRigor's tools is older");
+    expect((old.notes ?? []).join(" ")).toContain("copy of AskRigor's tools is older");
     const supplied = finalizeResearchRaw({ ...request, later_inputs: { key_sources } }, options);
     expect(supplied.next_step_kinds).toEqual(["declaration"]);
     expect(supplied.notes).not.toContain(TOOL_LIST_REFRESH_HINT);
