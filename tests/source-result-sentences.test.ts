@@ -190,7 +190,9 @@ describe("the results carry their sentence, and nothing else changes", () => {
         vi.stubGlobal("fetch", vi.fn(async () => new Response(work({ primary: { URL: "https://journal.example.org/a/1" } }),
           { status: 200 })));
         expect((await text("resolve_doi", { doi_or_citation: "10.5555/invented.record" })).text)
-          .toBe(`Crossref DOI resolution finished with access status metadata_only. ${words}`);
+          .toBe(`Crossref DOI resolution finished with access status metadata_only. ${words}` +
+            (surface === "/mcp/gemini" ? "\nMissing AskRigor tools in this app: finalize_research. " +
+              "Steps using them cannot be done here; say in the answer what was not checked." : ""));
         vi.stubGlobal("fetch", vi.fn(async () => new Response(work(), { status: 200 })));
         expect((await text("resolve_doi", { doi_or_citation: "10.5555/invented.record" })).text)
           .toBe("Crossref DOI resolution finished with access status metadata_only.");

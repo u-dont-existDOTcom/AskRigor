@@ -26,9 +26,18 @@ export function builtContent(result: ReceivedResult, tool?: string): Block[] {
     const built = content.slice(0, -2);
     const summary = built.findIndex((block) => block.type === "text");
     const first = built[summary] as { type: "text"; text: string };
-    expect(first.text.endsWith(PROTOCOL_PAGE_IN_TEXT)).toBe(true);
+    // W243's app-specific directions follow the page-location sentence, once in
+    // each view. Keep them in the built content for the byte measurements;
+    // remove only the original page-location sentence as before.
+    const guidance = (result.structuredContent as Record<string, unknown>).ai_guidance;
+    const suffix = (Array.isArray(guidance) ? guidance : []).filter((line): line is string =>
+      typeof line === "string" && (line.startsWith("Missing AskRigor tools in this app: ") ||
+        line === "This app's final check takes the inputs its tool description names and returns passed or blocked."))
+      .map(line => "\n" + line).join("");
+    const ending = PROTOCOL_PAGE_IN_TEXT + suffix;
+    expect(first.text.endsWith(ending)).toBe(true);
     return built.map((block, index) => index === summary
-      ? { ...first, text: first.text.slice(0, -PROTOCOL_PAGE_IN_TEXT.length) } : block);
+      ? { ...first, text: first.text.slice(0, -ending.length) + suffix } : block);
   }
   expect(content.at(-1)).toEqual({ type: "text", text: JSON.stringify(structured) });
   return content.slice(0, -1);

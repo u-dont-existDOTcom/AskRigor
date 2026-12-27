@@ -131,14 +131,13 @@ it("serves the three frozen current catalogs over HTTP while the lean trial is e
         ? wire.match(/^data: (.+)$/mu)![1]! : wire);
       const expected = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
       // The HTTP server adds the catalog digest to the three version-field descriptions.
-      // The frozen fixture omits the self-referential version. Gemini compacts this
-      // field to its unchanged short wording. Compare every value and field. HTTP may reorder object keys.
+      // The frozen fixture omits the self-referential version. W243 puts Gemini's
+      // version first without changing any other catalog field. Compare every value and field.
       const version = digestCanonicalJson(expected).slice(0, 16);
-      if (surface !== "gemini") {
-        for (const tool of expected) {
-          const field = tool.inputSchema.properties?.tool_list_version;
-          if (field) field.description = toolListVersionDescription(version);
-        }
+      for (const tool of expected) {
+        const field = tool.inputSchema.properties?.tool_list_version;
+        if (field) field.description = surface === "gemini"
+          ? `${version} (send this tool-list version).` : toolListVersionDescription(version);
       }
       expect(json.result.tools, path).toStrictEqual(expected);
     }
