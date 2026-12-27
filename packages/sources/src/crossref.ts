@@ -122,6 +122,9 @@ export type RetractionStatus =
   | "unknown";
 export interface CrossrefCandidate { doi: string; title?: string; first_author?: string; year?: string; landing_url?: string; }
 const BYLINES = new WeakMap<CrossrefCandidate, RegistryByline>();
+// The registry's work type is used only for opted-in user-file identity receipts, never published as a new field.
+const PUBLISHED_PAPERS = new WeakSet<CrossrefCandidate>();
+export const crossrefPublishedPaper = (candidate: CrossrefCandidate): boolean => PUBLISHED_PAPERS.has(candidate);
 export const crossrefRegistryByline = (candidate: CrossrefCandidate): RegistryByline | undefined => BYLINES.get(candidate);
 export interface ResolveDoiData { resolved_doi: string | null; candidates: CrossrefCandidate[]; }
 export interface RetractionEvidence { type: MarkerType; doi: string | null; date: string | null; source: string | null; raw_label: string; }
@@ -646,6 +649,7 @@ const candidateFromMessage = (message: Message): CrossrefCandidate => {
   const first = message.author?.[0];
   const family = firstAuthor || undefined;
   const group = family === undefined && typeof first?.name === "string" && first.name.trim() !== "";
+  if (message.type === "journal-article" || message.type === "proceedings-article") PUBLISHED_PAPERS.add(candidate);
   BYLINES.set(candidate, { ...(group ? { group: true as const } : family === undefined ? {} : { family }),
     ...((group || family !== undefined) ? { more: message.author!.length > 1 } : {}),
     ...(year === undefined ? {} : { year }) });

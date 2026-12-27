@@ -161,6 +161,9 @@ export const proposalPageCursorSchema = z.object({
 }).strict();
 
 const LATER_INPUT_SHAPES = Object.freeze({
+  resolve_doi: {
+    user_file: z.literal(true).optional().describe("Only when the person supplied a published paper in this chat: confirm its public DOI and registered title, without sending anything from the file."),
+  },
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
   },

@@ -140,7 +140,7 @@ import {
   pubmedAbstractSections,
   pubmedRegistryByline,
   pubmedNoticeMetadata, pubmedNoticeIndex,
-  crossrefRegistryByline,
+  crossrefRegistryByline, crossrefPublishedPaper,
   type RegistryByline,
   type PubmedRecord,
   checkRetractionStatus,
@@ -2036,7 +2036,7 @@ function defineResearchOperations(
       outputSchema: doiResolutionEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ doi_or_citation }, extra) => {
+    async ({ doi_or_citation, user_file }, extra) => {
       try {
         let result = await resolveDoi(doi_or_citation, crossrefConfig());
         // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
@@ -2051,9 +2051,14 @@ function defineResearchOperations(
           : undefined;
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
-        const receipt = typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
+        const publicFileTitle = options.mcpSurface !== "/mcp/gemini" && user_file === true &&
+          candidate !== undefined && crossrefPublishedPaper(candidate) &&
+          normalizeDoiIdentifier(doi_or_citation)?.toLowerCase() === resolvedDoi?.toLowerCase()
+          ? candidate.title : undefined;
+        const receipt = typeof resolvedDoi === "string" && candidate !== undefined &&
+          (candidate.landing_url !== undefined || publicFileTitle !== undefined)
           ? registryPaperReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url },
-            crossrefRegistryByline(candidate))
+            crossrefRegistryByline(candidate), publicFileTitle)
           : undefined;
         // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
         const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
@@ -5580,9 +5585,10 @@ function researchReceipt(
 }
 
 function registryPaperReceipt(kind: "pubmed_record" | "doi_resolution", claims: ResearchReceiptClaims,
-  byline: RegistryByline | undefined): string | undefined {
+  byline: RegistryByline | undefined, publishedTitle?: string): string | undefined {
   const secret = researchReceiptSecretFromEnv();
-  return secret === undefined ? undefined : issueRegistryPaperReceipt(kind, { ...claims, t: receiptSequence() }, byline, { secret });
+  return secret === undefined ? undefined : issueRegistryPaperReceipt(kind, { ...claims, t: receiptSequence() }, byline,
+    { secret, ...(publishedTitle === undefined ? {} : { publishedTitle }) });
 }
 
 // 5 Nov 2026: comments returned outside an audit raise leads for studies too, so their result asks for the loop
@@ -6692,7 +6698,8 @@ function collectResearchOperations(
         : PUBLIC_READ_OPERATION_NAMES.has(name)
           ? optionalSignInSecurityMetadata()
           : researchUseSecurityMetadata();
-      const evolving = withLaterInputs(name, config.inputSchema, execute, undefined,
+      const evolving = withLaterInputs(name, config.inputSchema, execute,
+        name === "resolve_doi" && options.mcpSurface === "/mcp/gemini" ? {} : undefined,
         // Both validate their own input and word its problems in a result ChatGPT shows (RuntimeInputOptions.handler).
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :

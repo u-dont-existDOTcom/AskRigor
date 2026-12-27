@@ -299,7 +299,7 @@ export function issueRegistryPaperReceipt(
   kind: "pubmed_record" | "doi_resolution",
   claims: ResearchReceiptClaims,
   byline: RegistryByline | undefined,
-  options: ResearchReceiptOptions
+  options: ResearchReceiptOptions & { publishedTitle?: string }
 ): string {
   const year = byline?.year !== undefined && /^\d{4}$/u.test(byline.year) ? { ay: byline.year } : {};
   const family = byline?.family;
@@ -309,7 +309,13 @@ export function issueRegistryPaperReceipt(
   const more = (byline?.group === true || name !== undefined) && byline?.more !== undefined
     ? { am: byline.more ? "1" : "0" } : {};
   // The base must still fit. Reuse the ordinary issuer and its current limit; don't suppress any unrelated error.
-  for (const extra of [{ ...year, ...author, ...more }, year]) {
+  const title = options.publishedTitle;
+  // Only the opt-in public registry record has this claim. Never sign title text supplied by the caller.
+  const titled = kind === "doi_resolution" && title !== undefined && title.trim() !== "" &&
+    title.isWellFormed() && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(title) ? { published_title: title } : undefined;
+  const bylines = [{ ...year, ...author, ...more }, year];
+  const extras = titled === undefined ? bylines : [...bylines.map(fields => ({ ...fields, ...titled })), titled, ...bylines];
+  for (const extra of extras) {
     try {
       return issueResearchReceipt(kind, { ...claims, ...extra }, options);
     } catch (error) {
