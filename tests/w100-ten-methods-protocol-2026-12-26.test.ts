@@ -6,6 +6,8 @@ import { loadProtocolSectionSnapshot, protocolNamedElements, protocolSections, p
 import { deliverySnapshot, selectionPlan, selectionGuide } from "../apps/research-mcp/src/protocol-delivery.js";
 import { HRP_CORE_NEXT_STEP, HRP_CORE_NEXT_STEP_PLAIN } from "../apps/research-mcp/src/hrp-core.js";
 import { undoW191Hrp, undoW191Universal } from "./helpers/undo-w191-method-join.js";
+import { undoW226Universal } from "./helpers/undo-w226-tool-list-currency.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const approved = JSON.parse(readFileSync(new URL("./fixtures/protocol-edits/2026-12-26-w100-ten-methods.json",
@@ -116,19 +118,26 @@ describe("W100 approved methods joined on #872", () => {
     "replays and rewinds %s without changing its core", async (name, version, rewind) => {
       const snap = await loadProtocolSectionSnapshot(name);
       const delta = record[name];
-      const prior = rewind(snap.text);
+      await expectCurrentProtocol(name, snap);
+      const current = name === "universal" ? undoW226Universal(snap.text) : snap.text;
+      const prior = rewind(current);
       const count = name === "hrp" ? 9 : 1;
       expect(delta.edits.slice(0, count)).toEqual(approved[name].edits.slice(0, count));
       expect(delta.edits).toHaveLength(count + 2);
-      expect(snap.manifest).toMatchObject({ version, revisionDate: "2026-12-27", sha256: delta.to.sha256 });
+      if (name === "hrp") {
+        expect(snap.manifest).toMatchObject({ version, revisionDate: "2026-12-27", sha256: delta.to.sha256 });
+      } else {
+        expect(current).toContain(`<Protocol name="AskRigor.com universal saved instructions" version="${version}" revisionDate="2026-12-27"`);
+        expect(hash(current)).toBe(delta.to.sha256);
+      }
       expect(hash(prior)).toBe(delta.from.sha256);
       expect(rewind(prior)).toBe(prior);
       const replay = delta.edits.reduce((text, [before, after]) => {
         expect(text.split(before)).toHaveLength(2);
         return text.replace(before, () => after);
       }, prior);
-      expect(replay).toBe(snap.text);
-      const served = core(name, snap.text);
+      expect(replay).toBe(current);
+      const served = core(name, current);
       expect(served).toBe(core(name, prior));
       expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served });
     });
