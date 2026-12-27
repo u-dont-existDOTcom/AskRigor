@@ -3659,20 +3659,21 @@ export function finalizeResearch(
   if (options.onPublicationNoticeSources !== undefined && input.answer_draft !== undefined) {
     // Bind card papers to the same receipt-linked identities the answer uses. This does not expand the lookup.
     const cardIds = new Set((input.findings_card?.findings ?? []).flatMap(finding =>
-      finding.sources.flatMap(source => sourceLinks(source).linkIds)));
+      finding.sources.map(source => linkedPapers.identity(source))));
     const targets = input.key_sources.flatMap((source, index) => {
       if (!foundHere(source.id) || threadReadHere(source.id)) return [];
       const {id, pubmedDoi, linkIds} = keyLinks[index]!;
       const doi = isDoi(id) ? id : pubmedDoi || linkIds.find(isDoi);
       const pmid = isPmid(id) ? id : linkIds.find(isPmid);
-      return [{doi, pubmed: pmid === undefined ? doi : "pmid:" + pmid, card: linkIds.some(key => cardIds.has(key))}];
+      return [{doi, pubmed: pmid === undefined ? doi : "pmid:" + pmid,
+        cardDoi: doi !== undefined && cardIds.has(linkedPapers.identity(doi)),
+        cardPubmed: (pmid ?? doi) !== undefined && cardIds.has(linkedPapers.identity((pmid ?? doi)!))}];
     });
-    const cardTargets = targets.filter(target => target.card);
     options.onPublicationNoticeSources(
       [...new Set(targets.flatMap(target => target.doi ?? []))],
       [...new Set(targets.flatMap(target => target.pubmed ?? []))],
-      [...new Set(cardTargets.flatMap(target => target.doi ?? []))],
-      [...new Set(cardTargets.flatMap(target => target.pubmed ?? []))]);
+      [...new Set(targets.filter(target => target.cardDoi).flatMap(target => target.doi ?? []))],
+      [...new Set(targets.filter(target => target.cardPubmed).flatMap(target => target.pubmed ?? []))]);
   }
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
   // to it or by its identifier in the prose a reader sees (the owner, 5 Nov 2026; source-reading.ts).
