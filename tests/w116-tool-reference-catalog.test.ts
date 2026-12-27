@@ -308,14 +308,14 @@ describe("W116 reference catalog, not a new runtime contract", () => {
         ? wire.match(/^data: (.+)$/mu)![1]! : wire);
       return { response, json };
     };
-    const withVersion = (tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) => {
+    const withVersion = (tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, _candidate: boolean) => {
       const result = structuredClone(tools);
       const v = version(result);
       for (const t of result) {
         const field: any = t.inputSchema.properties?.tool_list_version;
         if (!field) continue;
         if (surface !== "gemini") field.description = toolListVersionDescription(v);
-        else if (candidate) field.description = `Tool-list version: "${v}".`;
+        else field.description = `${v} (send this tool-list version).`;
       }
       return result;
     };

@@ -231,7 +231,7 @@ export function createAskRigorServer(
   const registrationOptions = profile === "gemini"
     ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } as const : options;
   const operations = researchOperationsFor(registrationOptions);
-  const geminiCatalog = profile === "gemini" ? geminiCompatibleToolCatalog(geminiFinalCheckEnabled) : undefined;
+  const geminiCatalog = profile === "gemini" ? geminiCompatibleToolCatalog(geminiFinalCheckEnabled, options.toolListVersion) : undefined;
   const availability = appToolAvailability(operations, geminiCatalog ?? operations, profile === "gemini" && geminiFinalCheckEnabled);
   const server = new McpServer(
     {

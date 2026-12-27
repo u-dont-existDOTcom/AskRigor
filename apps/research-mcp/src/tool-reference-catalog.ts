@@ -4,6 +4,7 @@
  */
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { MAX_RESULT_SIZE_META_KEY, DECLARED_RESULT_SIZES } from "./result-size-limits.js";
+import { geminiToolListVersionDescription } from "./tool-list-currency.js";
 
 const FULL_REFERENCE: Readonly<Record<string, string>> = {
   "search_research_frontiers": "The Atlas lookup comes first in AskRigor research so it can build on what is already known. Searches the public findings by words (the pages' same any-language search and bounds) or exact topic_key, and stored research plans for open trails. Returns bounded public P and F numbers, checked or not-checked state, certainty, wording, applicability, question, topic, source identifiers, links, page addresses and topic leads. Unchecked findings are leads, not established findings. Its atlas_lookup receipt counts for finalize_research when research_target is the same there, where atlas_reuse declares how the answer relates to each returned finding. Read-only and public, open to every account.",
@@ -208,7 +209,7 @@ export function candidateReferenceCatalog(current: readonly Tool[], surface: Too
     // The canonical digest is calculated before a version is embedded, just as on other surfaces.
     const manifest = tools.find((tool) => tool.name === "get_protocol_manifest");
     const versionField = record(manifest?.inputSchema.properties?.tool_list_version);
-    if (version !== undefined && versionField !== undefined) versionField.description = `Tool-list version: "${version}".`;
+    if (version !== undefined && versionField !== undefined) versionField.description = geminiToolListVersionDescription(version);
     // Same limits as gemini-tool-catalog.ts. No removal of existing parameters to squeeze in the candidate.
     const limit = geminiFinalCheck ? 24_700 : 24_500;
     if (Buffer.byteLength(JSON.stringify({ tools }), "utf8") >= limit) {

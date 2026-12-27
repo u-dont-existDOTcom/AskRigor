@@ -6,6 +6,7 @@ import { isGeminiRunTool } from "./gemini-run-receipts.js";
 import { GEMINI_PUBLISHED_LATER_INPUTS } from "./gemini-published-inputs.js";
 
 import { RESEARCH_OPERATIONS } from "./register-tools.js";
+import { geminiToolListVersionDescription } from "./tool-list-currency.js";
 
 const GEMINI_DESCRIPTION_MAX_CHARACTERS = 170;
 // Leave room below the transport's 25,000-byte limit. With the final check on, owner answer 499a (11 Dec 2026) raised
@@ -87,7 +88,7 @@ const GEMINI_FUNCTION_SCHEMA_KEYS = new Set([
   "$defs"
 ]);
 
-export function geminiCompatibleToolCatalog(finalCheck: boolean) {
+export function geminiCompatibleToolCatalog(finalCheck: boolean, version?: string) {
   const operations = RESEARCH_OPERATIONS
     .filter(({ name }) => ![
       "review_evidence_gap_submissions",
@@ -150,6 +151,18 @@ export function geminiCompatibleToolCatalog(finalCheck: boolean) {
     tools = compactTools(descriptionLimit);
   }
 
+  // Compute and fit the canonical unversioned list exactly as before. Replace
+  // only this field after compaction so the loaded value cannot be clipped,
+  // cannot influence its own digest, and cannot lengthen other descriptions.
+  if (version !== undefined) {
+    const manifest = tools.find(({ name }) => name === "get_protocol_manifest");
+    const field = (manifest?.inputSchema.properties as Record<string, Record<string, unknown>> | undefined)?.tool_list_version;
+    if (field === undefined) throw new Error("Gemini tool catalog lacks its manifest version field");
+    field.description = geminiToolListVersionDescription(version);
+    if (Buffer.byteLength(JSON.stringify({ tools }), "utf8") >= maxBytes) {
+      throw new Error("Gemini tool catalog exceeds its byte budget with the embedded version");
+    }
+  }
   return tools;
 
   function compactTools(maximumCharacters: number) {
