@@ -1,3 +1,4 @@
+import { undoW230 } from "./undo-w230-protocol-currency.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -6,6 +7,7 @@ const hash = (text: string) => createHash("sha256").update(text, "utf8").digest(
 
 /** Restore W191's exact Universal bytes before checking its earlier approval. */
 export function undoW226Universal(text: string): string {
+  text = undoW230(text, "universal");
   if (!text.includes('<Protocol name="AskRigor.com universal saved instructions" version="20.5.54"')) return text;
   const { universal: delta } = JSON.parse(readFileSync(new URL(
     "../fixtures/protocol-edits/2026-12-27-w226-tool-list-currency.json", import.meta.url), "utf8")) as { universal: Delta };

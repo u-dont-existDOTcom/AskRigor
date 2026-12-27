@@ -1,0 +1,126 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.64",
+      "sha256": "c5edd8da222d50f04e089900680933c036c86ddd8c482cd4c5314129f42fad0c"
+    },
+    "to": {
+      "version": "20.6.65",
+      "sha256": "56785db554de8e8530fe0496110259e50c4e9a1a866de361b298d3e235c9822a"
+    },
+    "edits": [
+      [
+        "Before locking scope, ask at most two focused\n   questions, and only when route, formulation, target population, diagnosis strictness, systemic-versus-local intent,\n   endpoint, or time window would materially change the corpus or safety meaning; otherwise state the working\n   assumptions and proceed.",
+        "Before locking scope, apply the question test\n   of ResearchOrchestrationAndModeSelectionGate (step RO5); otherwise state the working assumptions and proceed."
+      ],
+      [
+        "Where\n   it offers none, report what a creator says only as the scout's reading, labeled not checked against a transcript",
+        "Where\n   it offers none, report what a creator says only as the scout's or the video tool's reading, labeled not checked\n   against a transcript"
+      ],
+      [
+        "Consume the server-produced coverage receipts returned by the production transcript and discussion Actions rather\n   than manually flattening provider output.",
+        "Consume the server-produced coverage receipts of the discussion audit, and of the transcript tool where\n   the surface has one, rather than manually flattening provider output."
+      ],
+      [
+        "and overall treatment_landscape_synthesis_lock.",
+        "and overall treatment_landscape_synthesis_lock (synthesis_lock in the tool's result)."
+      ],
+      [
+        "It checks only community and key-study work;\n   every other triggered module still needs execution.",
+        "It can't see all the work; every\n   triggered module still needs execution."
+      ],
+      [
+        "Ask only material branching questions, assign the approval status, and wait when approval is required. Ask the fewest\n    topic-specific questions that could materially redirect the evidence map, normally one to five, each isolating one\n    consequential axis with a recommended default, meaningful alternatives, and how each choice changes the sources, mode,\n    pass structure, or actionability; compact answer codes may be offered.",
+        "Ask one question in the person's language, only for a fact only they can give that a decision about one person or\n    thing depends on, unless the safe answer is the same for every likely value; or when their words can mean\n    different things (not sides, uses, forms, doses or routes of one thing), searches did not settle which, none is\n    clearly likeliest, and one answer cannot serve them. Otherwise say the reading taken in the answer and give any\n    other reading or situation carrying a serious risk a task of its own that could change the conclusion. Tailoring,\n    time or needing every task alone is not a reason to ask."
+      ],
+      [
+        "Use approval_required when\n    an unresolved choice could materially change the target population, intervention or exposure identity, numeric dose or\n    exposure stratum, route, formulation, comparator, endpoint, unit of analysis, deduplication or rechallenge logic,\n    inclusion or exclusion rules or corpus boundary, historical period, language, community corpus, source class,\n    sensitivity analysis, privacy burden, mode or source-acquisition method, extraction workflow, pass structure, safety\n    interpretation, or actionability: present",
+        "Use approval_required\n    when such a question stands, when the research style the person chose pauses there, or when permission, privacy,\n    cost, mode or safety needs their yes in its own right: present"
+      ],
+      [
+        "keep the\n   DuplicateAndDataLineageAudit as a small study map in finalize_research's later_inputs.study_map, from what the\n   research read.",
+        "keep the\n   DuplicateAndDataLineageAudit as a small study map from what the research read; with two to eight studies, send it\n   in finalize_research's later_inputs.study_map where offered."
+      ],
+      [
+        "finalize_research requires\n   a validated audit receipt for each key study, or a lead receipt, which the server signs only after the exact\n   public-copy search is recorded and either no route failed or a full-text service still failed when tried again at\n   least a minute later; the answer then says the service failed, not that the study is unavailable.",
+        "Give finalize_research a\n   validated audit receipt for each key study, or a lead receipt, which the server signs only after the exact\n   public-copy search is recorded and no route is left failed. If a full-text service still failed when tried again at\n   least a minute later, pass both attempts' receipts; the answer then says the service failed, not that the study is\n   unavailable."
+      ],
+      [
+        "deriving breadth applicability from the valid ledger, never from caller corpus-size or scope labels",
+        "deriving breadth applicability from the valid ledger, which a caller's corpus-size or scope label can never narrow"
+      ],
+      [
+        "since AskRigor lists them all beneath an\n   answer only after a passing check",
+        "since AskRigor's panel, in apps that show\n   one, lists them all only after a passing check"
+      ],
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.64\" revisionDate=\"2026-12-27\"",
+        "<Protocol name=\"HRP\" version=\"20.6.65\" revisionDate=\"2026-12-27\""
+      ],
+      [
+        " <RevisionHistory>\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.65\" priority=\"High\">\n   Proposed, W230 (27 December 2026): correct the listed tool-contract passages and align RO5 with owner answer 590 1a.\n   The five reviewed examples follow RO5 too. The owner has not approved these protocol words; no delivery change.\n  </Revision>\n"
+      ],
+      [
+        "Obtain explicit approval\nwhen unresolved scope, safety, privacy, mode, or resource choices could materially change the evidence map or deliverable;\notherwise disclose the working assumptions and proceed without ceremonial delay.",
+        "Obtain explicit\napproval when a decision depends on a fact only the user can give, when searching did not settle what their words\nmean, or when permission, privacy, cost, mode or safety needs their yes (ResearchOrchestrationAndModeSelectionGate,\nstep RO5); otherwise disclose the working assumptions and proceed without ceremonial delay."
+      ],
+      [
+        "ask only material steering questions, assign an approval status",
+        "ask only what RO5 allows, assign an approval status"
+      ],
+      [
+        "If the\n   choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the optimized research\n   specification and obtain approval before substantive research.",
+        "If\n   the choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the\n   optimized research specification, and obtain approval first when ResearchOrchestrationAndModeSelectionGate (step\n   RO5) requires it."
+      ],
+      [
+        "Ask focused scope\n    questions only when they would materially change the corpus; otherwise state assumptions and proceed.",
+        "Apply RO5's\n    question test; otherwise state assumptions and proceed."
+      ],
+      [
+        "or asking which deliverable matters most",
+        "or stating which deliverable it will prioritize"
+      ],
+      [
+        "Identify the few material steering axes with recommended defaults and consequences,\n    assess one-pass feasibility, assign approval_required, and wait when a choice would materially redirect the corpus.",
+        "Identify material defaults and consequences, assess one-pass feasibility, apply\n    RO5's question test and assign the approval status; wait only when approval is required."
+      ],
+      [
+        "Replace the generic approval request\n    with topic-specific branching questions. For each, provide the recommended default, meaningful alternatives, why the\n    distinction matters, and how it changes sources, mode, pass structure, safety meaning, privacy burden, or actionability.\n    Then state the exact approval action.",
+        "Replace the generic approval\n    request with the question, if any, that RO5 permits. Explain the relevant default, alternatives and consequences.\n    If approval is required, state the exact approval action."
+      ],
+      [
+        "Assign approval_required because route, dose, and endpoint materially redirect the evidence map and safety meaning. Give a\n    recommended specification and consequences of alternatives, then wait. Do not start substantive research until the user\n    approves or selects a branch.",
+        "Give a recommended specification that distinguishes route, dose and endpoint, with consequences of alternatives.\n    Apply RO5's question test and approval gate; wait only when approval is required."
+      ],
+      [
+        "and\n    obtain approval if the bands are consequential",
+        "and\n    use actual dose bands unless RO5 requires a question"
+      ]
+    ]
+  },
+  "universal": {
+    "from": {
+      "version": "20.5.54",
+      "sha256": "49bc37e8997cd2e284a787c5203ed3d862044289d590856c2207996107e5faa8"
+    },
+    "to": {
+      "version": "20.5.55",
+      "sha256": "a8c3fe431b0ec16dad1b7ca299adb791f86b86f0266723c49ff00995f47dc8a0"
+    },
+    "edits": [
+      [
+        "This lifts none of finalize_research's six checks that can stop an answer.",
+        "This lifts none of finalize_research's checks that can stop an answer."
+      ],
+      [
+        "<Protocol name=\"AskRigor.com universal saved instructions\" version=\"20.5.54\" revisionDate=\"2026-12-27\"",
+        "<Protocol name=\"AskRigor.com universal saved instructions\" version=\"20.5.55\" revisionDate=\"2026-12-27\""
+      ],
+      [
+        "<revision_history>\n",
+        "<revision_history>\n<revision version=\"20.5.55\" priority=\"High\">\nProposed, W230 (27 December 2026): remove the stale count of checks that can stop an answer; no change to the check.\n</revision>\n"
+      ]
+    ]
+  }
+}
