@@ -19194,7 +19194,8 @@
             "research:use"
           ]
         }
-      ]
+      ],
+      "anthropic/maxResultSizeChars": 250000
     }
   },
   {

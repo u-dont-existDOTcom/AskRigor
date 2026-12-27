@@ -1307,7 +1307,7 @@ export interface RegisterToolsOptions {
   mcpSurface?: McpSurface;
   /**
    * Whether tools/list declares Claude Code's larger result sizes (result-size-limits.ts); defaults to
-   * ASKRIGOR_DECLARE_RESULT_SIZES, off until a release changes the tool list anyway (each change costs apps a refresh).
+   * ASKRIGOR_DECLARE_RESULT_SIZES (W214: declared by default, explicit off rolls back the metadata).
    */
   declareResultSizes?: boolean;
   /** The versions this server runs, returned by get_protocol_manifest. */
@@ -1338,13 +1338,15 @@ export const REVIEW_RESEARCH_CONTRIBUTION_DESCRIPTION =
   "erases wording the owner judges could identify a person. forget_card (card ARF-0142) removes what ties a card to " +
   "its contributor whenever they ask, with no reason needed: it deletes the card's decision rows and its held YouTube " +
   "findings and strips its GitHub issue, which the owner then deletes, and findings accepted from it stay while they " +
-  "are valid; its publications that are not accepted leave the Atlas. Publications: a card saved in free contributor " +
-  "mode is published in the Atlas as soon as it is saved, one publication (P-1001) per finding, marked not checked by " +
-  "supervisors yet until accept_finding, edit_finding or reject_finding moves it; a finding whose text holds contact " +
-  "details is held. list_publications lists them (publicationState to filter) and the cards whose publishing did not " +
+  "are valid; its publications that are not accepted leave the Atlas. Publications: Eligible findings on an ordinary " +
+  "free contributor's card receive publication numbers at save. Visibility depends on the Atlas display and safety " +
+  "checks. Findings wait for the quick-answer test unless the display setting and safety checks allow showing them " +
+  "immediately; safety-linked or incomplete safety declarations wait. Developer findings stay private even in free " +
+  "contributor mode. Only a supervisor's accept_finding or edit_finding on the inspected card publishes the " +
+  "corresponding finding as checked. Rejection publishes nothing. A finding whose text holds contact details is held. list_publications lists them (publicationState to filter) and the cards whose publishing did not " +
   "complete; unpublish_finding (publication P-1003, with your private reason) takes one down; publish_cards (cards, " +
-  "up to 20) publishes cards you choose, such as your own research saved before publishing began, never a paid " +
-  "private card; set_aside_cards (cards, or cardsFrom and cardsTo) labels cards set-aside, which list_findings then " +
+  "up to 20) accepts eligible cards, including earlier research, and refuses both paid-private cards and cards " +
+  "marked for supervisor review; set_aside_cards (cards, or cardsFrom and cardsTo) labels cards set-aside, which list_findings then " +
   "leaves out unless includeSetAside, and withdraws their publications. A paid private card's findings are published " +
   "only after you accept them. Accepting or editing a finding that has no publication, such as a paid private card's " +
   "or one of your older cards', publishes it in that state. Comments, from people signed in to the Atlas: " +
@@ -5523,7 +5525,7 @@ const FINALIZE_RESEARCH_SHARED_GUIDANCE = "In free contributor mode a checked " 
   "active research " +
   "account whose plain answer was registered with " +
   "manage_research_access before the research, plain_answer_comparison gives what the research found for each " +
-  "of its claims, and when ready, plain_answer_note is the note comparing the two, for the end of the answer. " +
+  "of its claims, and when ready, plain_answer_note is the full comparison of the two, for AskRigor's panel; the result says what the answer's end gives from it. " +
   // Owner answer 148a (2026-10-21), from the owner's connector questions: another provider's research tool may
   // point to studies, but what it says about them is not AskRigor's evidence, and its own text stays out.
   OTHER_TOOLS_SENTENCE +
@@ -5905,7 +5907,7 @@ function registerOpenFullTextMcpTools(
   registrar.registerTool(
     "acquire_open_full_text",
     {
-      description: "Acquires one paper identified by at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs, up to five public HTTPS candidate_urls, and up to two AI-supplied candidate_texts from a client search index, with an optional PMCID. When none of these is admitted, the configured owner library serves the signed-in owner, or an active free-contributor or paid-private account whose paper shows a verified public basis: a public page with the paper's own text beyond its abstract, or an open license. Library copies cite the public basis URL and expose no library link. Supplied texts receive the same identity, admission and embedded-block checks plus an exact abstract cross-check when available; audits carry a search-copy caveat. Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures. Reports identity, structural completeness, source class and its basis, and route failures. Full text has a handle and content hash for contiguous reading and source-linked audit; reusable repository audits include a version ID.",
+      description: "Acquires one paper identified by at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs, up to five public HTTPS candidate_urls, and up to two AI-supplied candidate_texts from a client search index, with an optional PMCID. When none of these is admitted, the configured owner library serves the signed-in owner, or an active free-contributor or paid-private account whose paper shows a verified public basis: a public page with the paper's own text beyond its abstract, or an open license. Library copies cite the public basis URL and expose no library link. Supplied texts receive the same identity, admission and embedded-block checks plus an exact abstract cross-check when available; audits carry a search-copy caveat. Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error). Reports identity, structural completeness, source class and its basis, and route failures. Full text has a handle and content hash for contiguous reading and source-linked audit; reusable repository audits include a version ID.",
       inputSchema: acquireOpenFullTextActionInputSchema,
       outputSchema: openFullTextMcpOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS

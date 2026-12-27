@@ -1059,8 +1059,8 @@ export const finalizeResearchInputSchema = z.object({
     .describe("With answer_draft, when a plain answer registered with manage_research_access before this research is " +
       "passed in receipts: for each of its claims, copied exactly, whether the research confirmed, corrected or " +
       "qualified it, or did not check it. A confirmation, correction or qualification gives the answer's sentence stating it and " +
-      "what backs it, checked against this call's receipts and declarations. From it the final check writes " +
-      "plain_answer_note, for the end of the answer."),
+      "what backs it, checked against this call's receipts and declarations. " +
+      "plain_answer_note is the full comparison of the two, for AskRigor's panel; the result says what the answer's end gives from it."),
   findings_card: findingsCardSchema.optional()
     .describe("With answer_draft, when the answer cites a study or video verified here: the answer's best findings " +
       "for AskRigor's findings library, never claims the user corrected and no personal details, checked against the " +

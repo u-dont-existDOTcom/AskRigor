@@ -35,3 +35,15 @@ Gemini's compact candidate fixes #666's deferred text (complete protocol/version
 lesson wording), without adding/removing a parameter or enlarging its budget. Gemini's version-title/idempotent mark
 is still held. No setting, mandatory field or runtime check changes in this trial. The [W116 ledger](superpowers/plans/2026-12-26-w116-tool-reference.md)
 has exact current, old proposal and candidate tables, and the rollback and approval boundaries.
+
+## W214 — third release draft, not released
+
+The ordinary and Claude lists now carry the plain-answer short-ending description, the two publication
+wording repairs together, the outside full-reading exception, and the actual public-copy-search wording.
+The measured forum-size mark is declared by default in ordinary, Claude and lean lists (explicit
+`ASKRIGOR_DECLARE_RESULT_SIZES=off` rolls back just the mark). The Gemini list is unchanged.
+W146 and W151 are already included; the claim-accounting, closing-comparison field, and health-declaration
+rows still wait for account-wide decisions 413a, 416a and 482c respectively. The `also_called` field is
+not a wording repair; it remains for a separately authorized field publication. W116's account-scoped
+candidate remains gated and its historical receipt is preserved; its obsolete comparison wording is
+corrected too. No app has been refreshed or setting changed here.

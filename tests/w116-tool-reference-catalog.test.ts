@@ -50,6 +50,48 @@ async function w134Words() {
 }
 const W134_PASSAGE = "For plan_research, later_inputs.researchMenu.clarifying_question is none, unless the answer would differ by something only the person knows; then it is that one question in the person's language. The older name steering_choice means the same and continues to work. The menu's question test decides.";
 
+// W214 is a new authorized refresh, not a rewrite of W116/W134/W146's accepted receipts.
+const W214_NOTE = "plain_answer_note is the full comparison of the two, for AskRigor's panel; the result says what the answer's end gives from it.";
+const W214_OLD_NOTE = "plain_answer_note is the note comparing the two, for the end of the answer.";
+const W214_SCHEMA_OLD = "From it the final check writes plain_answer_note, for the end of the answer.";
+const W214_PUBLICATION_OLD = "a card saved in free contributor mode is published in the Atlas as soon as it is saved, one publication (P-1001) per finding, marked not checked by supervisors yet until accept_finding, edit_finding or reject_finding moves it; a finding whose text holds contact details is held.";
+const W214_PUBLICATION_NEW = "Eligible findings on an ordinary free contributor's card receive publication numbers at save. Visibility depends on the Atlas display and safety checks. Findings wait for the quick-answer test unless the display setting and safety checks allow showing them immediately; safety-linked or incomplete safety declarations wait. Developer findings stay private even in free contributor mode. Only a supervisor's accept_finding or edit_finding on the inspected card publishes the corresponding finding as checked. Rejection publishes nothing. A finding whose text holds contact details is held.";
+const W214_PUBLISH_OLD = "up to 20) publishes cards you choose, such as your own research saved before publishing began, never a paid private card;";
+const W214_PUBLISH_NEW = "up to 20) accepts eligible cards, including earlier research, and refuses both paid-private cards and cards marked for supervisor review;";
+const W214_COPY_OLD = "Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures.";
+const W214_COPY_NEW = "Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error).";
+const W214_DEPTH = " full_text_read can also be the caller's own declaration of an outside full reading for lead_only with other_route: read and an accepted lead. It earns no AskRigor full-text or audit credit.";
+
+function undoW214(tools: Awaited<ReturnType<typeof servedToolList>>, surface: FrozenSurface, candidate: boolean) {
+  const copy = structuredClone(tools);
+  const replaceOnce = (text: string, current: string, previous: string) => {
+    expect(text.split(current)).toHaveLength(2);
+    return text.replace(current, previous);
+  };
+  const find = (name: string) => copy.find(t => t.name === name)!;
+  if (surface === "mcp" || surface === "claude") {
+    const final = find("finalize_research");
+    final.description = replaceOnce(final.description!, W214_NOTE, W214_OLD_NOTE);
+    const comparison = final.inputSchema.properties!.plain_answer_comparison as { description: string };
+    comparison.description = replaceOnce(comparison.description, W214_NOTE, W214_SCHEMA_OLD);
+    if (!candidate) {
+      const review = find("review_research_contribution");
+      review.description = replaceOnce(review.description!, W214_PUBLICATION_NEW, W214_PUBLICATION_OLD);
+      review.description = replaceOnce(review.description, W214_PUBLISH_NEW, W214_PUBLISH_OLD);
+      const acquire = find("acquire_open_full_text");
+      acquire.description = replaceOnce(acquire.description!, W214_COPY_NEW, W214_COPY_OLD);
+      const keys = final.inputSchema.properties!.key_sources as { items: { properties: { read_depth: { description: string } } } };
+      keys.items.properties.read_depth.description = replaceOnce(keys.items.properties.read_depth.description, W214_DEPTH, "");
+    }
+  }
+  if (!candidate && surface !== "gemini") {
+    const meta = find("read_forum_thread")._meta!;
+    expect(meta["anthropic/maxResultSizeChars"]).toBe(250000);
+    delete meta["anthropic/maxResultSizeChars"];
+  }
+  return copy;
+}
+
 describe("W116 reference catalog, not a new runtime contract", () => {
   it.each(FROZEN_FIXTURE_SURFACES)("keeps the original %s bytes and compares only metadata", async surface => {
     const current = await servedToolList(frozenSurfaceServer(surface));
@@ -62,8 +104,8 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     const digest = words.catalogs[surface];
     // W151 changes only one word in the full audit description. Restore it
     // before comparing with W146's immutable accepted catalog receipts.
-    const restoreW146 = (tools: typeof current) => {
-      const copy = structuredClone(tools);
+    const restoreW146 = (tools: typeof current, candidate: boolean) => {
+      const copy = undoW214(tools, surface, candidate);
       const audit = copy.find(t => t.name === "audit_youtube_video_community")!;
       if (surface === "mcp" || surface === "claude") {
         expect(audit.description).toContain("authenticated continuation");
@@ -72,7 +114,7 @@ describe("W116 reference catalog, not a new runtime contract", () => {
       }
       return copy;
     };
-    const beforeCurrent = restoreW146(current), beforeProposed = restoreW146(proposed);
+    const beforeCurrent = restoreW146(current, false), beforeProposed = restoreW146(proposed, true);
     expect(digestCanonicalJson(beforeCurrent)).toBe(digest.todaySha256);
     expect(digestCanonicalJson(beforeProposed)).toBe(digest.newCandidateSha256);
     expect(version(beforeCurrent)).toBe(digest.todayVersion);
@@ -83,7 +125,8 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     // Explicitly pin the human comparison to the actual catalog's tool descriptions, including every unchanged tool.
     const table = await readFile(new URL(`../docs/superpowers/plans/w116-tool-reference/${surface}.md`, import.meta.url), "utf8");
     const escape = (text: string) => text.replaceAll("\\", "\\\\").replaceAll("|", "\\|").replaceAll("\n", "<br>");
-    for (const tool of proposed) {
+    const tableCurrent = undoW214(current, surface, false), tableProposed = undoW214(proposed, surface, true);
+    for (const tool of tableProposed) {
       const row = table.split("\n").find(line => line.startsWith("| `" + tool.name + "` |"));
       expect(row, tool.name).toBeDefined();
       expect(row!.endsWith("| " + escape(tool.description!) + " |"), tool.name).toBe(true);
@@ -101,8 +144,8 @@ describe("W116 reference catalog, not a new runtime contract", () => {
         checkSchema(name + "[]", now.items, before?.items);
       }
     }
-    for (let i = 0; i < proposed.length; i++) {
-      const next = proposed[i]!, prior = current[i]!;
+    for (let i = 0; i < tableProposed.length; i++) {
+      const next = tableProposed[i]!, prior = tableCurrent[i]!;
       checkSchema(next.name + ".input", next.inputSchema, prior.inputSchema);
       checkSchema(next.name + ".output", next.outputSchema, prior.outputSchema);
     }
@@ -126,7 +169,7 @@ describe("W116 reference catalog, not a new runtime contract", () => {
       expect(later.description).toBe(delta.later_inputs.old.replace(words.oldPassage, W134_PASSAGE));
       expect(later.description).toContain(W134_PASSAGE);
       // Reinsert only the old two strings. The full canonical hash must recover the accepted W116 list.
-      const prior = restoreW146(proposed);
+      const prior = restoreW146(proposed, true);
       const priorAccess = prior.find(tool => tool.name === "manage_research_access")!;
       priorAccess.description = delta.description.old;
       (priorAccess.inputSchema.properties?.later_inputs as { description?: string }).description = delta.later_inputs.old;
@@ -142,6 +185,23 @@ describe("W116 reference catalog, not a new runtime contract", () => {
     console.info(`W116 catalog ${surface}: ${version(current)} -> ${version(proposed)}, ${Buffer.byteLength(JSON.stringify({tools: current}))} -> ${Buffer.byteLength(JSON.stringify({tools: proposed}))} bytes`);
     console.info(`W134 digest ${surface}: ${digestCanonicalJson(current)} -> ${digestCanonicalJson(proposed)}`);
   }, 30000);
+
+  it.each(["mcp", "claude"] as const)("W214 published comparison and outside-read words on %s", async surface => {
+    const ordinary = await servedToolList(frozenSurfaceServer(surface));
+    const candidate = await servedToolList(profile(surface));
+    for (const tools of [ordinary, candidate]) {
+      const final = tools.find(tool => tool.name === "finalize_research")!;
+      expect(final.description).toContain(W214_NOTE);
+      expect(final.description).not.toContain(W214_OLD_NOTE);
+      expect(final.inputSchema.properties!.plain_answer_comparison).toMatchObject({ description: expect.stringContaining(W214_NOTE) });
+      expect(final.inputSchema.properties!.plain_answer_comparison).not.toMatchObject({ description: expect.stringContaining(W214_SCHEMA_OLD) });
+      expect(final.inputSchema.properties!.key_sources).toMatchObject({ items: { properties: { read_depth: {
+        description: expect.stringContaining("outside full reading for lead_only with other_route: read and an accepted lead."),
+      } } } });
+    }
+    expect(ordinary.find(tool => tool.name === "acquire_open_full_text")!.description).toContain(W214_COPY_NEW);
+    expect(ordinary.find(tool => tool.name === "review_research_contribution")!.description).toContain(W214_PUBLICATION_NEW);
+  });
 
   it("preserves the Gemini catalog without the final check too, and its existing smaller budget", async () => {
     const current = await servedToolList(profile("gemini", false, "off"));

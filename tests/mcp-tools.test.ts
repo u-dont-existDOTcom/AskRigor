@@ -185,9 +185,14 @@ describe("AskRigor MCP tools", () => {
       const { tools } = await client.listTools();
       const review = tools.find(({ name }) => name === "review_research_contribution")!;
       expect(review.description).toContain("Findings for the Atlas: list_findings shows the findings cards that wait");
-      // Decision 171, section 4B: a free contributor's card is published as soon as it is saved; a paid one is not.
-      expect(review.description).toContain("a card saved in free contributor mode is published in the Atlas as soon as " +
-        "it is saved");
+      // W214: publication numbers, visibility, and a supervisor's checked status are distinct.
+      expect(review.description).toContain("Eligible findings on an ordinary free contributor's card receive publication numbers at save.");
+      expect(review.description).toContain("Visibility depends on the Atlas display and safety checks.");
+      expect(review.description).toContain("Findings wait for the quick-answer test unless the display setting and safety checks allow showing them immediately");
+      expect(review.description).toContain("Developer findings stay private even in free contributor mode.");
+      expect(review.description).toContain("Only a supervisor's accept_finding or edit_finding on the inspected card publishes the corresponding finding as checked. Rejection publishes nothing.");
+      expect(review.description).toContain("accepts eligible cards, including earlier research, and refuses both paid-private cards and cards marked for supervisor review");
+      expect(review.description).not.toContain("published in the Atlas as soon as it is saved");
       expect(review.description).toContain("A paid private card's findings are published only after you accept them.");
       expect(review.description).toContain("this call never writes canonical evidence");
       const input = review.inputSchema as { properties: Record<string, { enum?: string[]; type?: string; pattern?: string }> };
@@ -339,7 +344,7 @@ describe("AskRigor MCP tools", () => {
       );
 
       expect(descriptions.acquire_open_full_text).toBe(
-        "Acquires one paper identified by at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs, up to five public HTTPS candidate_urls, and up to two AI-supplied candidate_texts from a client search index, with an optional PMCID. When none of these is admitted, the configured owner library serves the signed-in owner, or an active free-contributor or paid-private account whose paper shows a verified public basis: a public page with the paper's own text beyond its abstract, or an open license. Library copies cite the public basis URL and expose no library link. Supplied texts receive the same identity, admission and embedded-block checks plus an exact abstract cross-check when available; audits carry a search-copy caveat. Records expanded public-copy searches with public_copy_search; lead receipts require exact DOI and known-title queries without technical failures. Reports identity, structural completeness, source class and its basis, and route failures. Full text has a handle and content hash for contiguous reading and source-linked audit; reusable repository audits include a version ID."
+        "Acquires one paper identified by at least one of doi, pmcid or pmid. Without a DOI, uses Europe PMC by PMCID or resolves the PMID there; no Unpaywall or owner library. With a DOI, tries Europe PMC, Unpaywall PDFs, up to five public HTTPS candidate_urls, and up to two AI-supplied candidate_texts from a client search index, with an optional PMCID. When none of these is admitted, the configured owner library serves the signed-in owner, or an active free-contributor or paid-private account whose paper shows a verified public basis: a public page with the paper's own text beyond its abstract, or an open license. Library copies cite the public basis URL and expose no library link. Supplied texts receive the same identity, admission and embedded-block checks plus an exact abstract cross-check when available; audits carry a search-copy caveat. Report in public_copy_search only the public-copy searches you actually ran, for the exact DOI (or PMCID/PMID without a DOI) and the known title. A completed lead also needs a call in which no fetch failed for a technical reason (an outage, rate limit, timeout or network error). Reports identity, structural completeness, source class and its basis, and route failures. Full text has a handle and content hash for contiguous reading and source-linked audit; reusable repository audits include a version ID."
       );
       expect(descriptions.continue_open_full_text).toBe(
         "Retrieves the next contiguous page of an existing document_handle from its server-owned cursor. Coverage binds the handle and content hash; exhausted, expired, or invalid handles cannot advance. Pages preserve the exact document chain for source-linked audit."

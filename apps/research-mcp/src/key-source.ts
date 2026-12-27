@@ -13,7 +13,7 @@ const keySourceSchema = z.object({
     .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),
   status: z.enum(["validated", "lead_only"]),
   read_depth: z.enum(READ_DEPTH_VALUES).optional()
-    .describe("Records each source's required reading depth; atlas_checked cites a source as held by a checked Atlas finding used in atlas_reuse, without claiming a fresh reading or audit; full_text_audited needs a verified method audit, full_text_read a completed-reading or audit receipt."),
+    .describe("Records each source's required reading depth; atlas_checked cites a source as held by a checked Atlas finding used in atlas_reuse, without claiming a fresh reading or audit; full_text_audited needs a verified method audit, full_text_read a completed-reading or audit receipt. full_text_read can also be the caller's own declaration of an outside full reading for lead_only with other_route: read and an accepted lead. It earns no AskRigor full-text or audit credit."),
   answer_marker: z.string().trim().min(3).max(80).optional()
     .describe("Required with answer_draft: the visible label for this source, 3–80 characters, on the same line as its link."),
   reason: z.string().trim().min(1).max(1_000).optional(),
