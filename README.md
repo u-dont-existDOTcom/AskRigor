@@ -586,6 +586,14 @@ accepts it by the owner's standing instruction of 6 November 2026. The privacy
 page and terms say the same; the v6 hold and restore scripts support image
 rollback.
 
+27 December 2026 (built, not released; waits for 593): candidate free
+contributor notice `free-contributor-v7-2026-12-27` clarifies card deletion and
+separately saved research or full call logs. No new collection or publication.
+The draft carries a v6 yes forward without rewriting it; if the owner chooses
+to ask again, the materiality flag changes. Migration 0092 admits both
+editions for private dossiers; the public dossier notice list stays empty.
+The v7 hold and restore preserve the exact recorded acceptance on image rollback.
+
 Decision 171, section 4C (built, not yet released): the research server renders
 the public Atlas pages under `/atlas` (home, topic, finding and what changed),
 which the apex site's Caddy proxies at `askrigor.com/atlas`. An unreviewed

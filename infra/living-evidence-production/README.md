@@ -387,6 +387,29 @@ account's way of acceptance reads as "not recorded".
 real PostgreSQL in Docker, including v1 to v5 accounts, an account the standing
 instruction accepted, and what becomes of the acceptance record.
 
+### Candidate notice v7 (27 December 2026; built, not released; waits for 593)
+
+Migration 0092 admits v7 without adding public dossier consent. For a rollback
+to the preceding v6 image, stop research-mcp and any account writers first.
+Run `research-use-notice-v7-hold.sql` as the migrator with
+`psql -v schema=living_evidence -f` before the old image can serve. Then start
+the old image. The private hold table keeps the exact v7 acceptance (including
+who accepted it and when). The held account appears revoked so it may accept
+v6. Hold and restore lock the account table and temporarily disable only the
+named destructive account triggers within their transactions; they leave the
+acceptance validation and privacy-choice revision triggers on. Do not use
+these scripts as real revocation or on live traffic. The scripts fail if an
+expected trigger is not in its normal enabled state.
+
+To go forward, stop the old image, prepare the v7 image/migrations, run
+`research-use-notice-v7-restore.sql` as the migrator, and only then serve.
+The restore puts back only unchanged held accounts; a genuine newer choice
+wins. A repeated hold or restore is safe. The old v6 scripts are not changed;
+rollback further than v6 needs its own review of those older holds.
+`npm run contributor-access:notice-v7-rollback-acceptance` checks both scripts
+twice, including the person's and the owner's recorded acceptances, a newer
+choice, saved call-log content, settings, and other tables.
+
 Image rollback hazard of the same release, as for the release of 5 November
 below: an image from before it cannot parse a row that holds a named video's
 link (`named_videos`). Three kinds:

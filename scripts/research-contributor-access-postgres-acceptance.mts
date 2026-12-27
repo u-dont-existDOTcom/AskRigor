@@ -769,7 +769,7 @@ async function verify(
     const beforeCarried = await readCarried();
     const viewCarried = await service.inspect(carriedSubject);
     if (researchUseNoticeCovered(V6)) {
-      assert(viewCarried.status === "ACTIVE" && viewCarried.noticeVersion === V6, "V6_NOT_CARRIED");
+      assert(viewCarried.status === "ACTIVE" && viewCarried.acceptance?.noticeVersion === V6, "V6_NOT_CARRIED");
       assert(await service.requireActive(carriedSubject) === "FREE_CONTRIBUTOR", "V6_RESEARCH_REFUSED");
     } else {
       assert(viewCarried.status === "UNENROLLED", "MATERIAL_V7_DID_NOT_ASK");

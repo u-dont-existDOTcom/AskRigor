@@ -1,3 +1,4 @@
+import { researchDossierAllowed } from "../apps/research-mcp/src/findings/dossier.js";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -46,6 +47,11 @@ function accountUnder(service: ResearchContributorAccessService, subject: string
     activatedAt: NOW, revokedAt: null, createdAt: NOW, updatedAt: NOW, noticeAcceptedBy: "PERSON",
   };
 }
+
+it("gates private dossier saving on application notice coverage", () => {
+  expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: V6 })).toBe(true);
+  expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: V7 })).toBe(true);
+});
 
 describe("a wording-only notice carries an earlier yes forward", () => {
   it("reads the stand-in declaration", () => {

@@ -1,6 +1,7 @@
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
+import { researchDossierAllowed } from "../apps/research-mcp/src/findings/dossier.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
@@ -71,6 +72,11 @@ function underV6(service: ResearchContributorAccessService, subject: string): Re
 
 const change = (version: string, material: boolean): ResearchUseNoticeChange =>
   ({ version, material, change: "synthetic" }) as ResearchUseNoticeChange;
+
+it("gates private dossier saving on application notice coverage", () => {
+  expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: V6 })).toBe(false);
+  expect(researchDossierAllowed(true, { mode: "FREE_CONTRIBUTOR", findingsSave: true, noticeVersion: V7 })).toBe(true);
+});
 
 describe("each notice version declares whether it is material", () => {
   it("lists every version the access schema admits, once and in order, ending with the current notice", () => {
