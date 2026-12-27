@@ -327,8 +327,19 @@ export function sourceClassRank(value: SourceClass): number {
 function isPermanentRefusal({ http_status }: FullTextDiscoveryAttempt): boolean {
   return http_status !== undefined && http_status >= 400 && http_status < 500 && http_status !== 408 && http_status !== 429;
 }
-export function hasFailedFullTextAcquisition(body: { discovery_attempts?: readonly FullTextDiscoveryAttempt[]; acquisition_state?: string; candidates?: readonly { state?: string }[] }): boolean {
-  return (body.discovery_attempts ?? []).some((attempt) => isUnresolvedFailure(attempt, body.discovery_attempts ?? [])) ||
+interface FullTextFailureView {
+  discovery_attempts?: readonly FullTextDiscoveryAttempt[];
+  acquisition_state?: string;
+  public_copy_search?: { status?: string };
+  candidates?: readonly { state?: string }[];
+}
+/** The publisher-labelled abstract branch returns early, without a public-copy search declaration. */
+export function isTerminalPmcAbstract(body: FullTextFailureView): boolean {
+  return body.acquisition_state === "ABSTRACT_ONLY" && body.public_copy_search === undefined &&
+    (body.discovery_attempts ?? []).some(a => (a.route === "europe_pmc" || a.route === "ncbi_pmc") && a.result === "abstract_only");
+}
+export function hasFailedFullTextAcquisition(body: FullTextFailureView): boolean {
+  return (body.discovery_attempts ?? []).some((attempt) => isUnresolvedFailure(attempt, body)) ||
     [body.acquisition_state, ...(body.candidates ?? []).map(({ state }) => state)]
       .some((state) => state === "PROVIDER_UNAVAILABLE");
 }
@@ -341,9 +352,10 @@ export interface FullTextDiscoveryAttempt {
   retryable?: boolean;
 }
 /** A definitive response from the second PMC route resolves the first route's service failure. */
-function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, attempts: readonly FullTextDiscoveryAttempt[]): boolean {
+function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, body: FullTextFailureView): boolean {
   return attempt.result === "error" && !isPermanentRefusal(attempt) &&
-    !(attempt.route === "europe_pmc" && attempts.some((other) =>
+    !((attempt.route === "europe_pmc" || attempt.route === "ncbi_pmc") && isTerminalPmcAbstract(body)) &&
+    !(attempt.route === "europe_pmc" && (body.discovery_attempts ?? []).some((other) =>
       other.route === "ncbi_pmc" && (other.result === "abstract_only" || other.result === "partial_text") &&
       (attempt.identifier === undefined || attempt.identifier === other.identifier)));
 }
@@ -352,9 +364,9 @@ function isUnresolvedFailure(attempt: FullTextDiscoveryAttempt, attempts: readon
  * a 5xx, 408 or 429, a timeout or network failure, or an error that names no status (the owner library's, for one).
  * A supplied candidate's failure earns none; the AI passes that copy's text instead.
  */
-export function failedPrimaryRoutes(body: { discovery_attempts?: readonly FullTextDiscoveryAttempt[] }): FullTextDiscoveryAttempt[] {
+export function failedPrimaryRoutes(body: FullTextFailureView): FullTextDiscoveryAttempt[] {
   return (body.discovery_attempts ?? []).filter((attempt) =>
-    attempt.route !== undefined && attempt.route !== "candidate" && isUnresolvedFailure(attempt, body.discovery_attempts ?? []));
+    attempt.route !== undefined && attempt.route !== "candidate" && isUnresolvedFailure(attempt, body));
 }
 export function canSignFullTextLead(body: Parameters<typeof hasFailedFullTextAcquisition>[0] & { public_copy_search?: { status?: string } }): boolean {
   return !hasFailedFullTextAcquisition(body) && body.public_copy_search?.status === "declared";

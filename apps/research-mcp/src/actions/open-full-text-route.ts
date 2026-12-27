@@ -468,9 +468,9 @@ export function createOpenFullTextExecutor(
         const beforePage = data.document_index === undefined ? "This call ended before a full text was delivered." :
           "A full text was found, but this call ended before the first reading page could be delivered.";
         if (data.document_index === undefined && data.access_boundary !== undefined) return beforePage + " " + data.access_boundary;
-        return [beforePage, pmcid === undefined ? "" : "Read the PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/" +
-          pmcid + "/) in your own browser if accessible, then pass public text as candidate_texts with retrieved_via \"client_search_index\".",
-          budget?.describe()].filter(Boolean).join(" ");
+        return [beforePage, budget?.describe(), pmcid === undefined ? "" : "Read https://pmc.ncbi.nlm.nih.gov/articles/" +
+          pmcid + "/ if accessible and pass public text as candidate_texts (retrieved_via client_search_index). AskRigor checks its identity and completeness; its server does not fetch that page.",
+          data.public_copy_search?.status === "declared" ? "AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists." : ""].filter(Boolean).join(" ");
       };
       const lead = (timedOut = false) => leadRuntimeOutputSchema.parse({
           ...(requests ? {table_figures:requestTableFigures(undefined,requests)} : {}),
@@ -488,14 +488,15 @@ export function createOpenFullTextExecutor(
             "No complete identity-verified open full text was available.",
           unseen_content_used_as_evidence: false
         });
-      if (late()) return lead(true);
+      if (late() && data.document_index !== undefined) { budget!.pageNotDelivered = true; return lead(true); }
       if (result.access_status !== "complete" || data.document_index === undefined ||
           data.acquisition_state !== undefined && data.acquisition_state !== "FULL_TEXT_READABLE") return lead();
       const repositoryStudyAudit = parsed.doi === undefined || data.document_index.pdf_body_review === true ? undefined
         : budget === undefined ? await repositoryStudyAuditFor(data.document_index, parsed.doi)
           : await budget.run("Repository audit lookup", FULL_TEXT_PAGE_MS - 1_000, () => repositoryStudyAuditFor(data.document_index!, parsed.doi!)).catch(() => undefined);
       const bodyBoundary = data.document_index.pdf_body_review === true
-        ? (data.document_index.source.format === "pdf_text" ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " :
+        ? (data.access_boundary === undefined ? "" : data.access_boundary + " ") +
+          (data.document_index.source.format === "pdf_text" ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " :
           "The verified client-supplied text uses an unconventional section layout. Read the text in order, then locate the authors’ ") +
           "own methods, findings, and interpretation in the Article body blocks. Cite those blocks for supported claims. " +
           "Report missing details in the audit and distinguish cited earlier work from this paper’s findings."
@@ -530,7 +531,7 @@ export function createOpenFullTextExecutor(
       const advertisedVersionId = repositoryStudyAudit?.projection.status === "reusable"
         ? repositoryStudyAudit.projection.repository_analysis_version_id
         : undefined;
-      if (late()) return lead(true);
+      if (late()) { budget!.pageNotDelivered = true; return lead(true); }
       const handle = store.issue(
         data.document_index,
         page.cursor,
