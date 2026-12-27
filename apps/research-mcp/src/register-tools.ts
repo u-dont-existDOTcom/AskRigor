@@ -6198,8 +6198,11 @@ export async function invokeOpenFullTextMcp(
       ...(diagnosticCode.success ? { _meta: { "askrigor/errorCode": diagnosticCode.data } } : {})
     };
   }
+  // A publisher-labelled abstract ends acquisition, even if an earlier PMC request failed.
   const failedLead = operationId === "acquire_open_full_text" &&
     (result.body as { status?: string }).status === "possibly_useful_lead" &&
+    !((result.body as { acquisition_state?: string; public_copy_search?: unknown }).acquisition_state === "ABSTRACT_ONLY" &&
+      (result.body as { public_copy_search?: unknown }).public_copy_search === undefined) &&
     hasFailedFullTextSource(result.body);
   // Owner answer 147a: a completed lead names the next step, another full-text tool this app has connected.
   const completedLead = operationId === "acquire_open_full_text" &&
