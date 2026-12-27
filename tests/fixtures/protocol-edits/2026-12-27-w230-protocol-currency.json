@@ -6,12 +6,12 @@
     },
     "to": {
       "version": "20.6.65",
-      "sha256": "d0eabc214f8fd92c2fbda3e295ca62c4aa3435328d129be71947a3b6b7aa9e29"
+      "sha256": "56785db554de8e8530fe0496110259e50c4e9a1a866de361b298d3e235c9822a"
     },
     "edits": [
       [
         "Before locking scope, ask at most two focused\n   questions, and only when route, formulation, target population, diagnosis strictness, systemic-versus-local intent,\n   endpoint, or time window would materially change the corpus or safety meaning; otherwise state the working\n   assumptions and proceed.",
-        "Before locking scope, apply RO5's question\n   test; otherwise state the working assumptions and proceed."
+        "Before locking scope, apply the question test\n   of ResearchOrchestrationAndModeSelectionGate (step RO5); otherwise state the working assumptions and proceed."
       ],
       [
         "Where\n   it offers none, report what a creator says only as the scout's reading, labeled not checked against a transcript",
@@ -63,7 +63,7 @@
       ],
       [
         "Obtain explicit approval\nwhen unresolved scope, safety, privacy, mode, or resource choices could materially change the evidence map or deliverable;\notherwise disclose the working assumptions and proceed without ceremonial delay.",
-        "Obtain explicit\napproval when RO5 requires it; otherwise disclose the working assumptions and proceed without ceremonial delay."
+        "Obtain explicit\napproval when a decision depends on a fact only the user can give, when searching did not settle what their words\nmean, or when permission, privacy, cost, mode or safety needs their yes (ResearchOrchestrationAndModeSelectionGate,\nstep RO5); otherwise disclose the working assumptions and proceed without ceremonial delay."
       ],
       [
         "ask only material steering questions, assign an approval status",
@@ -71,7 +71,7 @@
       ],
       [
         "If the\n   choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the optimized research\n   specification and obtain approval before substantive research.",
-        "If\n   the choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the\n   optimized research specification, and obtain approval first when RO5 requires it."
+        "If\n   the choice of dose bands could change the evidence map or safety meaning, include the proposed bands in the\n   optimized research specification, and obtain approval first when ResearchOrchestrationAndModeSelectionGate (step\n   RO5) requires it."
       ],
       [
         "Ask focused scope\n    questions only when they would materially change the corpus; otherwise state assumptions and proceed.",

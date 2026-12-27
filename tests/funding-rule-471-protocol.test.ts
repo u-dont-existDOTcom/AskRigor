@@ -114,7 +114,7 @@ describe("the funding rule after owner answer 471", () => {
     };
     expect(Buffer.byteLength(core(base))).toBe(39_995);
     const served = core(draft);
-    expect(Buffer.byteLength(served)).toBe(39_033);
+    expect(Buffer.byteLength(served)).toBe(39_243);
     expect(Buffer.byteLength(served)).toBeLessThanOrEqual(PROTOCOL_PAGE_MAX_BYTES);
     expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served, scope_sha256: sha256(served) });
   });
