@@ -14,6 +14,12 @@ type Surface = typeof SURFACES[number];
 const SUBJECT = "auth0|w243-synthetic";
 const RUNNING = { hrp: "20.6.30", universal: "20.5.55", build: "900f5f1677e2f8d4f3d34a29f40b933132ce0ed3" };
 const KNOWN = new Set(RESEARCH_OPERATIONS.map(({ name }) => name));
+// Captured on the unchanged 900f5f167 product in hosted run 52123388896.
+const ORDINARY_WIRE = {
+  mcp: "2cee356ba46beb37ab37ea0d568e52fe96fc5719a34a1d8485603903001a9b00",
+  claude: "8023927e479cf0de62032e4a65028348a04efd940bc19fa5ce1ed7610536adcf",
+  lean: "fec19c39f9ed21555137b418caf297c610af480ca8836005dd3a140e0ee355b6",
+} as const;
 const NOTICE_START = "Missing AskRigor tools in this app: ";
 const noticeOf = (names: string[]) => NOTICE_START + names.join(", ") +
   ". Steps using them cannot be done here; say in the answer what was not checked.";
@@ -101,6 +107,9 @@ describe("W243 real catalog/response contract", () => {
         const { text, structured } = views(result);
         const issue = problem(text, structured, names);
         if (issue !== undefined) errors.push(label + ": " + issue);
+        const absent = missing(text + "\n" + structured, names);
+        if (absent.length > 0 && result.structuredContent !== undefined && result.isError !== true &&
+            structured.split(noticeOf(absent)).length !== 2) errors.push(label + ": missing or repeated structured direction");
         wire.update(JSON.stringify(result));
       };
       const opening = client.getInstructions() ?? "";
@@ -127,7 +136,9 @@ describe("W243 real catalog/response contract", () => {
         expect(refused.isError).toBe(true);
         inspect(protocol + " invalid page", refused);
       }
-      console.info("W243_WIRE " + surface + " " + wire.digest("hex"));
+      const digest = wire.digest("hex");
+      console.info("W243_WIRE " + surface + " " + digest);
+      if (surface === "mcp" || surface === "claude" || surface === "lean") expect(digest).toBe(ORDINARY_WIRE[surface]);
       expect(errors).toEqual([]);
     });
   }, 60_000);
@@ -138,7 +149,9 @@ describe("W243 real catalog/response contract", () => {
       const field = tools.find(({ name }) => name === "get_protocol_manifest")?.inputSchema.properties?.tool_list_version as { description?: string };
       expect(field.description).toContain(version);
       expect(field.description?.startsWith(version)).toBe(true);
-      expect(Buffer.byteLength(JSON.stringify({ tools }), "utf8")).toBeLessThan(surface === "gemini-on" ? 24_700 : 24_500);
+      const bytes = Buffer.byteLength(JSON.stringify({ tools }), "utf8");
+      console.info("W243_CATALOG " + surface + " " + version + " " + bytes + " bytes");
+      expect(bytes).toBeLessThan(surface === "gemini-on" ? 24_700 : 24_500);
     });
   });
 
