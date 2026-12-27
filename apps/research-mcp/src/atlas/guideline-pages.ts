@@ -42,6 +42,7 @@ const sharedCopy = () => ({
   link: LINK_NOTE, totals: TOTALS_NOTE, checks: CHECK_RESULT_NOTE,
   scaleTitle: SCALE_TITLE, scaleIntro: SCALE_INTRO,
   firstAbout: "AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence.",
+  operator: "AskRigor is a product operated by Mayan Roots LLC.",
   firstStep: "Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.",
   firstChecks: READER_CHECKS_INTRO(), missingWording: MISSING_WORDING,
   resultLabel: "What the records show", completenessLabel: "How complete the records are",
@@ -186,7 +187,7 @@ function firstSections(e: GuidelineEntry, v: View, foldReasons:boolean, copy: Co
   const paragraph=(l:Line)=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`;
   return [
     { title:"What the guideline says", body:html`<p>${words(e.issuer)}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).slice(1).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${guidelineSources(e,e.recommendationRefs)}`:html`<p>${copy("missingWording")}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
-    { title:"What this page is", body:html`<p>${copy("firstAbout")} ${copy("link")}</p><p><a href="/terms/">AskRigor is a product operated by Mayan Roots LLC.</a></p>` },
+    { title:"What this page is", body:html`<p>${copy("firstAbout")} ${copy("link")}</p><p><a href="/terms/">${copy("operator")}</a></p>` },
     { title:"The result", body:html`<div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${firstResult(e,v)}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v)}</p></div><p>${copy("firstStep")}</p>${firstOpenSteps(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}` },
     { title:"The scale", body:firstViewScale(v, copy) },
     { title:"Who the result rests on", body:html`${firstWho(e,v).map(paragraph)}<details class="guideline-full-link-table"><summary>All recorded links, in a table</summary>${visibleFacts(e,v,words,copy)}</details>` },
@@ -225,7 +226,7 @@ ${readerSections(e,v,copy).map(s=>html`<section><h3>${s.title}</h3>${s.body}</se
 </details>`;
 }
 export function readerListIntro(copy: Copy = publicCopy) {
-  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${copy("firstStep")}</p>${firstViewScale(undefined,copy)}<ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<p><a href="/terms/">${copy("operator")}</a></p><h2>How to read the result</h2><p>${copy("firstStep")}</p>${firstViewScale(undefined,copy)}<ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string, copy: Copy = publicCopy) {
   const row=readerListRow(e,v), words=readerWords(e);

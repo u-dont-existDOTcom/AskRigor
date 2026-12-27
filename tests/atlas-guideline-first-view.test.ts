@@ -117,7 +117,7 @@ it("K: earlier-position facts, source checks and missing checks are present, wit
   }
 });
 
-import { readerFirstSections, readerListArticle, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { readerFirstSections, readerListArticle, readerListIntro, guidelineSharedReviewText, firstViewWordCount } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { firstListFact, participationAssumption, firstDocumentCount, firstMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
 import { readerShortGaps, readerDeclarationRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
@@ -420,4 +420,11 @@ describe("W238 independent reader regressions",()=>{
       if(slug.includes("osteoporosis"))expect(roles[0]!.text).toContain("two other authors");
     }
   });
+});
+
+it("W238 point 5: the same operator sentence is shared by the list and every detail",()=>{
+  const text="<a href=\"/terms/\">AskRigor is a product operated by Mayan Roots LLC.</a>";
+  expect(readerListIntro().value).toContain(text);
+  expect(guidelineSharedReviewText()).toContain("AskRigor is a product operated by Mayan Roots LLC.");
+  for(const e of readGuidelines())expect(readerFirstSections(e,guidelineView(e,e.checked))[1]!.body.value).toContain(text);
 });
