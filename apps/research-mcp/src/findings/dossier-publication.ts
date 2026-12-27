@@ -17,7 +17,7 @@ import type { DossierConflictReader, DossierConflictReading, DossierConflictSide
 /**
  * AskRigor#477, stage 2 (owner answers 331a, 332a and 333a, 16 November 2026): a saved research dossier on the public
  * Atlas. Behind ASKRIGOR_PUBLIC_DOSSIERS=enabled, off by default, and only for an account whose accepted notice covers
- * public dossiers (none until notice v7 is released on the owner's yes).
+ * public dossiers (none until notice v8 is released on the owner's yes).
  *
  * What goes public is the dossier's public part, which the server makes from the stored dossier field by field: never
  * the private ARD number, the card number, the exact time, the build, where the research ran or the AI's declarations
@@ -329,7 +329,7 @@ export interface DossierPublicationRequest {
   publisher: ResearchDossierPublisher;
   accountKey: string;
   noticeVersion: string | null;
-  /** The notices that cover public dossiers; PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v7) unless a test gives others. */
+  /** The notices that cover public dossiers; PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v8) unless a test gives others. */
   noticeCovering?: readonly string[];
   versionId: string;
   dossierNumber: string;

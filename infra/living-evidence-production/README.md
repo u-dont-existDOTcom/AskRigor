@@ -768,7 +768,7 @@ be made; the owner's `read_dossier_privacy` reads one at once. A copy held for t
 compared with the shown dossiers it could contradict (one more conflict reading on the same path when any shows) and
 shown if it otherwise qualifies; one whose comparison could not be made is compared again on a later sweep. Nothing is published until both
 `ASKRIGOR_PUBLIC_DOSSIERS=enabled` (off by default; it also needs `ASKRIGOR_RESEARCH_DOSSIERS=enabled`) and the release of
-notice v7, on the owner's yes, which adds its version to `research_dossier_public_notices` and to
+notice v8, on the owner's yes, which adds its version to `research_dossier_public_notices` and to
 `PUBLIC_DOSSIER_NOTICE_VERSIONS`. Read-only, as the migrator:
 `SELECT state, count(*) FROM living_evidence.research_dossier_public_versions GROUP BY state;`. An earlier image never
 reads these tables. Undo no migration; to take everything off the pages at once, set `ASKRIGOR_PUBLIC_DOSSIERS` off

@@ -60,7 +60,7 @@ export { contributionPrivacyBoundarySchema, researchContributionProposalInputSch
 export { RESEARCH_USE_NOTICE_CHANGES, type ResearchUseNoticeChange };
 
 export const RESEARCH_USE_NOTICE_VERSION =
-  "free-contributor-v6-2026-11-15" as const;
+  "free-contributor-v7-2026-12-27" as const;
 
 /**
  * Notices free accounts accepted before the current one, oldest first. Such an
@@ -79,6 +79,7 @@ export const EARLIER_RESEARCH_USE_NOTICE_VERSIONS = [
   "free-contributor-v3-2026-10-22",
   "free-contributor-v4-2026-10-25",
   "free-contributor-v5-2026-11-05",
+  "free-contributor-v6-2026-11-15",
 ] as const;
 
 const researchUseNoticeVersionSchema = z.enum([
@@ -152,7 +153,7 @@ export const RESEARCH_USE_NOTICE_SENTENCES: readonly string[] = Object.freeze([
   "AskRigor never saves raw chat, prompts, identity or contact details, private health narratives, uploads, or raw source or provider bodies.",
   "Saved research is reviewed and does not become evidence, conclusions, or scientific authority merely because it was saved or repeated.",
   "Your findings cards are published in AskRigor's public Atlas as soon as they are saved, written without you and marked \"Not checked by supervisors yet\" until AskRigor's owner has reviewed them, and people who sign in can vote and comment on them.",
-  "If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed.",
+  "If you ask to delete a findings card, the card and everything in the card system that ties it to you are removed, and it leaves the Atlas unless AskRigor's owner has already accepted its findings; no reason is needed. If your account has kept saved research or a full call log, copies can stay there until you delete them or they expire; the Privacy page says how.",
   "An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify anyone.",
   "Paid private access saves research findings or lesson feedback only when you accept saving them for that answer, and requires an active verified entitlement.",
 ]);
@@ -781,7 +782,7 @@ export class ResearchContributorAccessService {
     if (outdatedFreeNotice(account)) {
       throw new ResearchAccessError(
         "RESEARCH_ACCESS_REQUIRED",
-        "AskRigor's free contributor notice has changed. It now collects or publishes more than the notice this account accepted, so show the current notice and let the user accept it, or use an entitled paid-private account, before using AskRigor research tools.",
+        "AskRigor's free contributor notice has changed. This account must accept the current notice, so show the current notice and let the user accept it, or use an entitled paid-private account, before using AskRigor research tools.",
       );
     }
     if (
@@ -2288,7 +2289,7 @@ function accountKeyChecked(accountKey: string): string {
   return accountKey;
 }
 
-/** An active free account whose yes no longer covers the current notice: a version since collects or publishes more. */
+/** An active free account whose yes no longer covers the current notice: a material version has followed. */
 function outdatedFreeNotice(account: ResearchUseAccountRecord): boolean {
   return account.status === "ACTIVE" &&
     account.mode === "FREE_CONTRIBUTOR" &&
