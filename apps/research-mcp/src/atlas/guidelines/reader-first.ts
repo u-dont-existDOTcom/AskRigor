@@ -217,6 +217,13 @@ export function readerScopeLimit(e: GuidelineEntry): Line[] {
     [line(limit.text,Object.keys(limit.quotes))] : [];
 }
 
+// Both held populations include screening and follow-up; only the BMJ
+// population also lists bowel symptoms. No claim of a shared evidence package.
+export function colonoscopyCrossReference(e:GuidelineEntry): Line[] {
+  if(!["bmj-2025-colonoscopy-polyp-detection","esge-2025-colonoscopy-polyp-detection"].includes(e.slug))return [];
+  return [line("BMJ and ESGE both give advice on screening and follow-up colonoscopy; BMJ also covers colonoscopy for bowel symptoms.",e.readerContext?.advice.refs??e.recommendationRefs)];
+}
+
 type ReadGroup = { label: string; refs: string[] };
 export function readerReadGroups(e: GuidelineEntry): ReadGroup[] {
   const seen = new Set<string>();

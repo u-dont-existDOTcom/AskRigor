@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm, personDisputeReply } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerWords, readerTitle, readerListRow, readerEdition, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerScopeLimit, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerWords, readerTitle, readerListRow, readerEdition, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerScopeLimit, colonoscopyCrossReference, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey, firstWho, readerLinkNotes, firstEarlier, firstDocumentCount, readerDateLabel, firstMoves, firstListFact, firstListParticipation, firstParticipation } from "./guidelines/reader-rebuild.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote, methodNoteFor, OUTCOME, STATEMENTS } from "./guidelines/reader-copy.js";
@@ -162,7 +162,7 @@ function twoResults(v: View, copy: Copy = publicCopy) {
 }
 export function readerSections(e: GuidelineEntry, v: View, copy: Copy = publicCopy) {
   return [
-    { title: "What the guideline says", body: html`<p>${readerRecommendation(e,v)[0]!.text}</p><p>${v.advice}</p>${readerScopeLimit(e).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}<p>${readerRecommendation(e,v)[2]!.text}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${copy("missingWording")}</p>`}
+    { title: "What the guideline says", body: html`<p>${readerRecommendation(e,v)[0]!.text}</p><p>${v.advice}</p>${[...readerScopeLimit(e),...colonoscopyCrossReference(e)].map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}<p>${readerRecommendation(e,v)[2]!.text}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${copy("missingWording")}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
     { title: "What did AskRigor check?", body: html`<p>${copy("about")}</p><p>${copy("period")} ${copy("timing")}</p><p>${copy(methodKey(e))}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
     { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
@@ -191,7 +191,7 @@ function firstSections(e: GuidelineEntry, v: View, foldReasons:boolean, copy: Co
   const displayItem=(l:Line)=>visibleItem(e,{...l,text:words(l.text)});
   const paragraph=(l:Line)=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`;
   return [
-    { title:"What the guideline says", body:html`<p>${words(e.issuer)}, ${readerEdition(e)}.</p>${[...readerRecommendation(e,v).slice(1,2),...readerScopeLimit(e),...readerRecommendation(e,v).slice(2)].map(paragraph)}${e.wording?html`<details><summary>Read the recommendation’s exact wording</summary><blockquote>${e.wording}</blockquote>${guidelineSources(e,e.recommendationRefs)}</details>`:html`<p>${copy("missingWording")}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
+    { title:"What the guideline says", body:html`<p>${words(e.issuer)}, ${readerEdition(e)}.</p>${[...readerRecommendation(e,v).slice(1,2),...readerScopeLimit(e),...colonoscopyCrossReference(e),...readerRecommendation(e,v).slice(2)].map(paragraph)}${e.wording?html`<details><summary>Read the recommendation’s exact wording</summary><blockquote>${e.wording}</blockquote>${guidelineSources(e,e.recommendationRefs)}</details>`:html`<p>${copy("missingWording")}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
     { title:"What this page is", body:html`<p>${copy("firstAbout")} ${copy("link")}</p><p><a href="/terms/">${copy("operator")}</a></p>` },
     { title:"The result", body:html`<p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${firstResult(e,v)}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v)}</p></div>${firstParticipation(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}${firstOpenSteps(e,v).map(paragraph)}` },
     { title:"The scale", body:firstViewScale(v, copy) },
@@ -235,7 +235,7 @@ export function readerListIntro(copy: Copy = publicCopy) {
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string, copy: Copy = publicCopy) {
   const row=readerListRow(e,v), words=readerWords(e);
-  return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>${readerScopeLimit(e).map(l=>html`<p>${words(l.text)}</p>`)}
+  return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>${[...readerScopeLimit(e),...colonoscopyCrossReference(e)].map(l=>html`<p>${words(l.text)}</p>`)}
 <p>${copy("firstStep")}</p><div class="guideline-results"><p><strong>${copy("resultLabel")}:</strong> ${words(firstListFact(e,v))}</p><p><strong>${copy("completenessLabel")}:</strong> ${firstCompleteness(e,v,true)}</p></div>${firstStepAssumptions(v).map(l=>html`<p>${l.text}</p>`)}${firstListParticipation(e,v)?html`<p>${firstListParticipation(e,v)}</p>`:""}<p>${words(row.forms)}</p><p><a href="${href}">${copy("fullPage")}</a></p><details><summary>${copy("checking")}</summary><p>${copy("lastCheck")} ${row.checked}. ${copy("checkLimit")}</p>${e.processCheckDate?html`<p>Ten process checks judged ${datesInWords(e.processCheckDate)}.</p>`:""}<p>${row.gaps}</p></details></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[], copy: Copy = publicCopy) {
