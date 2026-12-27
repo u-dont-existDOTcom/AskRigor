@@ -123,7 +123,7 @@ export const FIRST_SCALE_DEFINITIONS=[
 
 import type { Member, Tie } from "./entry.js";
 import { countedInDecision, decisionGroup, decisionGroupWords, isEarlierStance, linkOutcome, participated, possibleLevels, possibleOpenLevels, unresolvedKindLevels, tieLevel } from "./derive.js";
-import { anonymousText, basisLabel, memberCount, participationFacts, readerMoves, futureLevels, readerRowCompanies, readerTable, readerWords } from "./reader-first.js";
+import { anonymousText, basisLabel, memberCount, participationFacts, readerMoves, futureLevels, readerRowCompanies, readerTally, readerTable, readerWords } from "./reader-first.js";
 import { datesInWords, votingRuleApplies } from "./view.js";
 export type EvidenceRow={p:Member;t:Tie};
 type EvidenceGroup={rows:EvidenceRow[];kind:string;source:string;outcome:ReturnType<typeof linkOutcome>};
@@ -345,7 +345,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
       const members=e.people.length===1
         ? "the identified member"+(unread?", whose declaration AskRigor has not read":"")
         : "the "+e.people.length+(unread?(e.coverage.roster.complete?" listed members":" identified members"):" members checked");
-      add("For "+members+", the records show no direct or indirect link."+(unread&&e.people.length>1?" AskRigor has not read every member’s declaration.":""));
+      add("AskRigor found no direct or indirect link in the records checked for "+members+"."+(unread&&e.people.length>1?" AskRigor has not read every member’s declaration.":"")+(e.coverage.roster.complete?"":" This does not establish that the panel had no links."));
     }
     else add("AskRigor could not identify the panel members.");
   }
@@ -364,7 +364,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
   }
   if(e.votingRule?.tally)out.push(readerLine("Votes: "+e.votingRule.tally.for+" for, "+e.votingRule.tally.against+" against. Individual voters unknown.",e.votingRule.tally.refs));
   const without=memberCount("members with no recorded link",e.people,p=>!all.some(r=>r.p===p));
-  if(without.numerator&&all.length)out.push(readerLine(without.numerator+" "+(without.numerator===1?"member has":"members have")+" no link in the records checked.",without.members.flatMap(p=>p.refs)));
+  if(without.numerator&&all.length)out.push(...readerTally(e).lines.slice(2));
   if(other.length) {
     const grouped=groupsFor(e,v,other);
     if(other.some(r=>countedPeople.includes(r.p)))add("Some other links involve the result-setting members.");
@@ -382,7 +382,7 @@ export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
     }
     out.push(...other.flatMap(r=>kindUncertainty(r.t)));
     if(grouped.length>3)out.push(...other.flatMap(r=>reportingNote(r.t)));
-  } else if(setting.length||unresolved.length)add("No other links are recorded.");
+  } else if(setting.length||unresolved.length)add("AskRigor found no other link in the records checked.");
   const checkOnly=all.filter(r=>v.industryCounted.some(m=>sameRecord(r,m))&&!setting.some(x=>x.p===r.p&&x.t===r.t));
   if(checkOnly.length)out.push(readerLine("Other links counted under the first check’s date rule:",refs(checkOnly)),...compactLinkNotes(e,v,checkOnly));
   const excluded=selected.members.filter(m=>!selected.counted.some(c=>c.p===m.p));
@@ -454,6 +454,7 @@ export function firstListFact(e:GuidelineEntry,v:ReaderView) {
     return "Step "+v.step+" of 5. "+n+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members "+(n===1?"has":"have")+" "+(v.step===2?"direct":v.step===3?"indirect":"direct or indirect")+" links ("+kinds+")"+participation+".";
   }
   if(unresolved.length)return firstResult(e,v)+" "+peopleIn(unresolved).numerator+" of "+e.people.length+" members have recorded links that cannot yet set a step.";
+  if(v.result==="No related link found"&&e.people.length)return firstResult(e,v)+" AskRigor found no direct or indirect link in the records checked for "+e.people.length+" identified "+(e.people.length===1?"member":"members")+". "+(!e.coverage.roster.complete?"The full panel was not identified. ":"")+(e.people.some(p=>p.declarationRead!=="yes")?"Not all declarations were read.":"");
   return firstResult(e,v);
 }
 export function participationAssumption(e:GuidelineEntry,v:ReaderView) {

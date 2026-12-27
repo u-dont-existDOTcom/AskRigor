@@ -800,14 +800,22 @@
 <li><a href="#src-signed-form-19">Participant form, PDF p. 420</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>2 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>AskRigor found no link in the records checked for 2 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-member-9">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-271-4">ASH participant declaration, PDF p. 271</a></li>
 <li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
 <li><a href="#src-form-date-9">Participant form, PDF p. 268</a></li>
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
-<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 7 links (1 member) direct but not setting this step; 62 links (16 members) indirect but not setting this step; 147 links (16 members) not placed. These links cannot change the current step on their own; 116 links (14 members) not counted.<details class="guideline-sources"><summary>Source references (276)</summary><ul>
+<li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
+<li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
+<li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-chua-role">PDF p. 4</a></li>
+<li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 7 links (1 member) direct but not setting this step; 62 links (16 members) indirect but not setting this step; 147 links (16 members) not placed. These links cannot change the current step on their own; 116 links (14 members) not counted.<details class="guideline-sources"><summary>Source references (276)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
@@ -1201,7 +1209,7 @@
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
 <li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
 <li><a href="#src-form-date-12">Participant form, PDF p. 316</a></li></ul></details></li>
-<li>2 members without a link in the records read.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li>AskRigor found no link in the records checked for 2 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-member-9">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-271-4">ASH participant declaration, PDF p. 271</a></li>
 <li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
@@ -1209,7 +1217,7 @@
 <li><a href="#src-member-20">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-signed-form-20">Participant form, PDF p. 437</a></li>
 <li><a href="#src-form-date-20">Participant form, PDF p. 449</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -1551,7 +1559,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>AskRigor fully read all 21 member forms (20 listed panel members and the methodology co-chair).<details class="guideline-sources"><summary>Source references (89)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>AskRigor fully read all 21 member forms (20 listed panel members and the methodology co-chair).<details class="guideline-sources"><summary>Source references (89)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
@@ -12139,4 +12147,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>How long to continue treatment in older adults whose acute myeloid leukemia has responded</h2><p class="guideline-list-maker">American Society of Hematology · 24 March 2026 issue; decision November 2024</p><p class="guideline-list-advice">The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded after initial and post-remission treatment [after signs of cancer decreased] with a hypomethylating drug or low-dose cytarabine [types of cancer medicine] continue treatment until the cancer gets worse or side effects become unacceptable, rather than stopping after a fixed number of rounds.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 1 of 5. 12 of 20 members counted in the decision have direct links, including a leader.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be the same: step 1.</p><p>The majority is counted among 19 of the listed panel members and the methodology co-chair. 19 of 20 counted people are recorded as deciding; 1 have unknown decision participation. Counted does not mean voted.</p><p><a href="/atlas/guidelines/ash-aml-treatment-duration-2026">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 21 member forms (20 listed panel members and the methodology co-chair). See the detail page for gaps by owner: Maker: 1; AskRigor: 2.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 1 of 5. 12 of 20 members counted in the decision have direct links, including a leader.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be the same: step 1.</p><p>The majority is counted among 19 of the listed panel members and the methodology co-chair. 19 of 20 counted people are recorded as deciding; 1 have unknown decision participation. Counted does not mean voted.</p><p><a href="/atlas/guidelines/ash-aml-treatment-duration-2026">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 21 member forms (20 listed panel members and the methodology co-chair). See the detail page for gaps by owner: Maker: 1; AskRigor: 2.</p></details></article></details>

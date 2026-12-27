@@ -48,7 +48,7 @@
 
 <p>The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
-<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></p><p>AskRigor could identify 1 panel member.</p><p>For the identified member, whose declaration AskRigor has not read, the records show no direct or indirect link.</p><p>Discussion (1 identified member): 1 with participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></p><p>AskRigor could identify 1 panel member.</p><p>AskRigor found no direct or indirect link in the records checked for the identified member, whose declaration AskRigor has not read. This does not establish that the panel had no links.</p><p>Discussion (1 identified member): 1 with participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></p><p>Decision (1 identified member): 1 with decision participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
@@ -58,17 +58,17 @@
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></p><details class="guideline-full-link-table"><summary>All recorded links, in a table</summary><ul>
 <li>0 members with reported links in interest records.</li>
 <li>0 members with links only in outside records.</li>
-<li>1 member without a link in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>AskRigor found no link in the records checked for 1 member.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li></ul><p>The reporting years are the period BMJ Rapid Recommendations asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></p>
-<p>No links recorded for the identified member.</p>
+<p>No links found in the records checked for the identified member.</p>
 </details>
 
 ## Earlier positions
@@ -82,7 +82,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>AskRigor obtained no individual forms for 1 identified member.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>AskRigor obtained no individual forms for 1 identified member.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></p><p>Documents read: 2 documents in full, 8 documents in part, and 3 documents as study summaries.<details class="guideline-sources"><summary>Source references (41)</summary><ul>
@@ -521,4 +521,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Using a computer to help find polyps during routine colonoscopy</h2><p class="guideline-list-maker">BMJ (medical journal) Rapid Recommendations · 2025</p><p class="guideline-list-advice">For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> No related link found, among the 1 panel member AskRigor could identify. This is not a step.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p><a href="/atlas/guidelines/bmj-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 1 identified member. See the detail page for gaps by owner: Maker: 3; AskRigor: 5.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> No related link found, among the 1 panel member AskRigor could identify. This is not a step. AskRigor found no direct or indirect link in the records checked for 1 identified member. The full panel was not identified. Not all declarations were read.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p><a href="/atlas/guidelines/bmj-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 1 identified member. See the detail page for gaps by owner: Maker: 3; AskRigor: 5.</p></details></article></details>

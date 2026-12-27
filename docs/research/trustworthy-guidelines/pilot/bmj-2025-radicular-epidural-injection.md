@@ -185,7 +185,7 @@
 <li><a href="#src-process-round24-last-declaration-18">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>16 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>AskRigor found no link in the records checked for 16 members.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
@@ -208,7 +208,15 @@
 <li><a href="#src-process-round24-last-declaration-18">Appendix 1, saved 12 December copy, PDF p. 3, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
-<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Other recorded links: 1 member: study authorship (AHRQ). Dates: Trial report 3 July 2014. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
+<li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
+<li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
+<li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
+<li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></p><p>Other recorded links: 1 member: study authorship (AHRQ). Dates: Trial report 3 July 2014. Source: Published summary of interests. Not placed: the reporting years are missing, preventing comparison with this record.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-13">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
@@ -240,7 +248,7 @@
 <li><a href="#src-process-round24-last-declaration-7">Appendix 1, saved 12 December copy, PDF p. 9, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-14">Appendix 1, saved 12 December copy, PDF p. 6, member row</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></p><details class="guideline-full-link-table"><summary>All recorded links, in a table</summary><ul>
-<li>6 members with reported links in individual forms.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li>6 members with reported links in the published declaration list.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-9">Appendix 1, saved 12 December copy, PDF p. 10, member row</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
@@ -252,7 +260,7 @@
 <li><a href="#src-process-round24-last-coverage-policies">Saved Appendix 1, 12 December, PDF p. 4</a></li>
 <li><a href="#src-process-round24-last-declaration-17">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li>
 <li>0 members with links only in outside records.</li>
-<li>16 members without a link in the records read.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<li>AskRigor found no link in the records checked for 16 members.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-process-round24-last-declaration-0">Appendix 1, saved 12 December copy, PDF p. 8, member row</a></li>
 <li><a href="#src-process-patient-votes">BMJ article PDF p. 7</a></li>
@@ -276,7 +284,7 @@
 <li><a href="#src-process-round24-last-declaration-19">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-20">Appendix 1, saved 12 December copy, PDF p. 7, member row</a></li>
 <li><a href="#src-process-round24-last-declaration-21">Appendix 1, saved 12 December copy, PDF p. 5, member row</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -328,7 +336,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list.<details class="guideline-sources"><summary>Source references (35)</summary><ul>
+<p>Last recorded link or record check: 24 December 2026. This was not a recheck of every source.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list.<details class="guideline-sources"><summary>Source references (35)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
@@ -1560,4 +1568,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Epidural injections for long-lasting pain from spinal nerves</h2><p class="guideline-list-maker">BMJ (medical journal) Rapid Recommendations · 2025</p><p class="guideline-list-advice">BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 4 of 22 listed members have indirect links (workplace funding, reported stock, options or other ownership stake, and personal payments or benefits) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted within reporting years by rule; dates not confirmed. Without those links the result would be Link found, not placed.</p><p>0 of 4 members setting the step are recorded as taking part; 4 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted. Without counting 4 members with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/bmj-2025-radicular-epidural-injection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 24 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list. See the detail page for gaps by owner: Maker: 2; AskRigor: 4.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 4 of 22 listed members have indirect links (workplace funding, reported stock, options or other ownership stake, and personal payments or benefits) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted within reporting years by rule; dates not confirmed. Without those links the result would be Link found, not placed.</p><p>0 of 4 members setting the step are recorded as taking part; 4 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted. Without counting 4 members with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/bmj-2025-radicular-epidural-injection">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 24 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor read the saved published declarations for 21 of 22 members; 1 member with no declaration in the list. See the detail page for gaps by owner: Maker: 2; AskRigor: 4.</p></details></article></details>

@@ -244,7 +244,7 @@ it("small 5: list and detail use the same day-month-year date format",()=>{
     expect(row.checked).toBe(datesInWords(e.checked));
     expect(row.checked).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/u);
     for(const text of [detail,listRow]){
-      const label=e.processCheckDate?"Links and records checked ":"Checked ";
+      const label="Last recorded link or record check: ";
       expect(text).toContain(label+row.checked+".");
       expect(text).not.toContain(label+e.checked);
     }

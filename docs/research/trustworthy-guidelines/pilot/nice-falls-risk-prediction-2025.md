@@ -104,7 +104,7 @@
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
-<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>14 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>AskRigor found no link in the records checked for 14 members.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li>
 <li><a href="#src-member-intyre">Committee member list, p. 1</a></li>
 <li><a href="#src-member-whitney">Committee member list, p. 1</a></li>
@@ -121,7 +121,13 @@
 <li><a href="#src-member-simper">Committee member list, p. 2</a></li>
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
-<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>No other links are recorded.</p><p>Under the counting rule, this member is not counted among those who decided, but still counts toward the step because withdrawal from discussion is not recorded.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></p><p>AskRigor found no other link in the records checked.</p><p>Under the counting rule, this member is not counted among those who decided, but still counts toward the step because withdrawal from discussion is not recorded.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
@@ -134,7 +140,7 @@
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></li>
 <li>0 members with links only in outside records.</li>
-<li>14 members without a link in the records read.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
+<li>AskRigor found no link in the records checked for 14 members.<details class="guideline-sources"><summary>Source references (17)</summary><ul>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li>
 <li><a href="#src-member-intyre">Committee member list, p. 1</a></li>
 <li><a href="#src-member-whitney">Committee member list, p. 1</a></li>
@@ -152,7 +158,7 @@
 <li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li>
 <li><a href="#src-member-smith">Committee member list, p. 2</a></li>
 <li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -179,7 +185,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>AskRigor read the NICE interests register. AskRigor obtained no individual forms for 15 members.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>AskRigor read the NICE interests register. AskRigor obtained no individual forms for 15 members.<details class="guideline-sources"><summary>Source references (23)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -966,4 +972,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Tools for predicting who is likely to fall</h2><p class="guideline-list-maker">National Institute for Health and Care Excellence · 2025</p><p class="guideline-list-advice">For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool [a calculation or checklist that estimates risk] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 1 of 15 listed members has direct links (study role) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>NICE required this member to withdraw from the decision; whether they did is not recorded. The record does not say whether the member left the discussion. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/nice-falls-risk-prediction-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 15 members. See the detail page for gaps by owner: Maker: 2; AskRigor: 4.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 1 of 15 listed members has direct links (study role) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>NICE required this member to withdraw from the decision; whether they did is not recorded. The record does not say whether the member left the discussion. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/nice-falls-risk-prediction-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 15 members. See the detail page for gaps by owner: Maker: 2; AskRigor: 4.</p></details></article></details>

@@ -133,10 +133,16 @@
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Votes: 13 for, 6 against. Individual voters unknown.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li></ul></details></p><p>18 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-reader-vote-tally">Voting results and final recommendation</a></li></ul></details></p><p>AskRigor found no link in the records checked for 18 members.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
-<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: research roles (Research Council of Norway; additional organisations unnamed). The NordICC screening trial supplied starting rates for the model but did not test computer help. Dates: Trial report 2022; evidence considered December 2024. Source: Other public record. Not placed: the reporting years are missing, preventing comparison with this record. A related role within reporting years could contribute to step 3.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
+<li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
+<li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
+<li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
+<li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: research roles (Research Council of Norway; additional organisations unnamed). The NordICC screening trial supplied starting rates for the model but did not test computer help. Dates: Trial report 2022; evidence considered December 2024. Source: Other public record. Not placed: the reporting years are missing, preventing comparison with this record. A related role within reporting years could contribute to step 3.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
@@ -177,11 +183,11 @@
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>18 members without a link in the records read.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li>AskRigor found no link in the records checked for 18 members.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
@@ -245,7 +251,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>European Society of Gastrointestinal Endoscopy published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 23 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>European Society of Gastrointestinal Endoscopy published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 23 members.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
@@ -1591,4 +1597,4 @@ DISCOVERYTM de PENTAX Medical</q></details></li>
 </details>
 
 <details><summary>List row</summary><article><h2>Using a computer to help find polyps during screening and follow-up checks</h2><p class="guideline-list-maker">European Society of Gastrointestinal Endoscopy · 2025</p><p class="guideline-list-advice">The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 3 of 23 listed members have direct links (personal payments or benefits and university company set-up in endoscopy AI (artificial intelligence) (personal stake unknown)) and discussed it.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted within reporting years by rule; dates not confirmed; 1 of those links is counted because related business and a personal stake are not ruled out. Without those links the result would be Link found, not placed.</p><p>3 of 3 members setting the step are recorded as taking part; 0 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted.</p><p><a href="/atlas/guidelines/esge-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 23 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 6.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 3 of 23 listed members have direct links (personal payments or benefits and university company set-up in endoscopy AI (artificial intelligence) (personal stake unknown)) and discussed it.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>4 links are counted within reporting years by rule; dates not confirmed; 1 of those links is counted because related business and a personal stake are not ruled out. Without those links the result would be Link found, not placed.</p><p>3 of 3 members setting the step are recorded as taking part; 0 have unconfirmed participation. 0 are recorded as deciding. Counted does not mean voted.</p><p><a href="/atlas/guidelines/esge-2025-colonoscopy-polyp-detection">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 23 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 6.</p></details></article></details>

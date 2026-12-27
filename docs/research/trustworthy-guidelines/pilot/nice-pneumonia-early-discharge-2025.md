@@ -106,7 +106,7 @@
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>For the included study, NICE’s register says the member was “excluded from drafting recommendations in this area” (home care). The record does not establish exclusion from discussion or the final decision.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
-<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>16 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></p><p>AskRigor found no link in the records checked for 16 members.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
 <li><a href="#src-member-bandi">Committee member list, p. 2</a></li>
@@ -125,7 +125,12 @@
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
 <li><a href="#src-member-ward">Committee member list, p. 4</a></li>
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
-<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>Other recorded links: 2 links (2 members) indirect but not setting this step; 2 links (2 members) not placed. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority. An other-health-product payment within reporting years could contribute to step 3. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-register">Public interests register, p. 1</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></p><p>Other recorded links: 2 links (2 members) indirect but not setting this step; 2 links (2 members) not placed. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority. An other-health-product payment within reporting years could contribute to step 3. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>
@@ -150,7 +155,7 @@
 <li>2 members with links only in outside records.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
-<li>16 members without a link in the records read.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li>AskRigor found no link in the records checked for 16 members.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
 <li><a href="#src-member-bandi">Committee member list, p. 2</a></li>
@@ -170,7 +175,7 @@
 <li><a href="#src-member-ward">Committee member list, p. 4</a></li>
 <li><a href="#src-member-williams">Committee member list, p. 4</a></li>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -201,7 +206,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>AskRigor read the NICE interests register. AskRigor obtained no individual forms for 21 members.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>AskRigor read the NICE interests register. AskRigor obtained no individual forms for 21 members.<details class="guideline-sources"><summary>Source references (30)</summary><ul>
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
@@ -1255,4 +1260,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Early discharge for pneumonia to a virtual ward or hospital at home</h2><p class="guideline-list-maker">National Institute for Health and Care Excellence · 2025</p><p class="guideline-list-advice">The National Institute for Health and Care Excellence says to consider letting adults with community-acquired pneumonia leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 1 of 21 listed members has direct links (study role) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>For the included study, NICE’s register says the member was “excluded from drafting recommendations in this area” (home care). The record does not establish exclusion from discussion or the final decision. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be step 3.</p><p><a href="/atlas/guidelines/nice-pneumonia-early-discharge-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 21 members. See the detail page for gaps by owner: Maker: 2; AskRigor: 3.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 1 of 21 listed members has direct links (study role) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>For the included study, NICE’s register says the member was “excluded from drafting recommendations in this area” (home care). The record does not establish exclusion from discussion or the final decision. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be step 3.</p><p><a href="/atlas/guidelines/nice-pneumonia-early-discharge-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 21 members. See the detail page for gaps by owner: Maker: 2; AskRigor: 3.</p></details></article></details>

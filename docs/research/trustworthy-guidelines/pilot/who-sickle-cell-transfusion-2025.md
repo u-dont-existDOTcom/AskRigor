@@ -82,7 +82,7 @@
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>10 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>AskRigor found no link in the records checked for 10 members.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
 <li><a href="#src-member-asare">PDF p. 65</a></li>
 <li><a href="#src-member-asnani">PDF p. 65</a></li>
@@ -92,7 +92,11 @@
 <li><a href="#src-member-cançado">PDF p. 66</a></li>
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
-<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Other recorded links: 2 members: personal payments or benefits (2 records with unnamed organisations). Dates: Declaration summarized in the 2025 edition; transaction date absent. Source: Published summary of interests. Not placed: the payer’s health-company status is unknown. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority. An other-health-product payment within reporting years could contribute to step 3. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></p><p>Other recorded links: 2 members: personal payments or benefits (2 records with unnamed organisations). Dates: Declaration summarized in the 2025 edition; transaction date absent. Source: Published summary of interests. Not placed: the payer’s health-company status is unknown. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority. An other-health-product payment within reporting years could contribute to step 3. Step 4 needs complete records and withdrawal from discussion and decision.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></p><p>Under the counting rule, this member is not counted among those who decided, but still counts toward the step because withdrawal from discussion is not recorded.<details class="guideline-sources"><summary>Source references (3)</summary><ul>
@@ -108,7 +112,7 @@
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li>0 members with links only in outside records.</li>
-<li>10 members without a link in the records read.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
+<li>AskRigor found no link in the records checked for 10 members.<details class="guideline-sources"><summary>Source references (10)</summary><ul>
 <li><a href="#src-member-aldughaishi">PDF p. 65</a></li>
 <li><a href="#src-member-asare">PDF p. 65</a></li>
 <li><a href="#src-member-asnani">PDF p. 65</a></li>
@@ -119,7 +123,7 @@
 <li><a href="#src-member-ehiri">PDF p. 66</a></li>
 <li><a href="#src-member-odame">PDF p. 66</a></li>
 <li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -147,7 +151,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 13 members.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 13 members.<details class="guideline-sources"><summary>Source references (15)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -976,4 +980,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Preventive blood transfusions during pregnancy for people with sickle-cell disease</h2><p class="guideline-list-maker">World Health Organization · 2025</p><p class="guideline-list-advice">The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 1 of 13 listed members has direct links (study role) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>WHO records withdrawal from developing the transfusion recommendation. The record does not separately establish withdrawal from the final decision. The record does not say whether the member left the discussion. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/who-sickle-cell-transfusion-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 13 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 2; Register: 1.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 1 of 13 listed members has direct links (study role) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>WHO records withdrawal from developing the transfusion recommendation. The record does not separately establish withdrawal from the final decision. The record does not say whether the member left the discussion. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/who-sickle-cell-transfusion-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 13 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 2; Register: 1.</p></details></article></details>

@@ -115,9 +115,35 @@
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Decision (18 listed members): 18 with decision participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>14 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>AskRigor found no link in the records checked for 14 members.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Other recorded links: 1 member: other professional role (US National Institute on Aging). Federal grants for mentoring hospital care research and research on prognosis in hospitalised older adults, not osteoporosis screening. Dates: At publication; the declaration does not give a payment date. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Of these 14 members, the US register was searched for 7; 2 not covered; 5 not searched.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
+<li><a href="#src-npi-1891887725">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1891887725</a></li>
+<li><a href="#src-identity-bio-2">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1295892149">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1295892149</a></li>
+<li><a href="#src-identity-bio-4">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1285625772">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1285625772</a></li>
+<li><a href="#src-identity-bio-6">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1790704757">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1790704757</a></li>
+<li><a href="#src-identity-bio-10">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
+<li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
+<li><a href="#src-npi-1124061528">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1124061528</a></li>
+<li><a href="#src-identity-bio-14">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-npi-1609824846">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1609824846</a></li>
+<li><a href="#src-identity-bio-15">Task Force biography, member affiliation and specialty</a></li>
+<li><a href="#src-underwood-role">Task Force member biography</a></li>
+<li><a href="#src-npi-1235174939">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1235174939</a></li>
+<li><a href="#src-identity-bio-17">Task Force biography, member affiliation and specialty</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E2</a></li></ul></details></p><p>Other recorded links: 1 member: other professional role (US National Institute on Aging). Federal grants for mentoring hospital care research and research on prognosis in hospitalised older adults, not osteoporosis screening. Dates: At publication; the declaration does not give a payment date. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (5)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-lee-nia-k24">NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)</a></li>
@@ -145,7 +171,7 @@
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
 <li>2 members with links only in outside records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li></ul></details></li>
-<li>14 members without a link in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>AskRigor found no link in the records checked for 14 members.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
 <li>Of these 14 members, the US register was searched for 7; 2 not covered; 5 not searched.<details class="guideline-sources"><summary>Source references (19)</summary><ul>
@@ -168,7 +194,7 @@
 <li><a href="#src-underwood-role">Task Force member biography</a></li>
 <li><a href="#src-npi-1235174939">Official NPI registry, selected name, primary practice city/state and taxonomy fields for 1235174939</a></li>
 <li><a href="#src-identity-bio-17">Task Force biography, member affiliation and specialty</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -221,7 +247,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 18 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 18 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -1544,4 +1570,4 @@ INDIANAPOLIS, IN
 </details>
 
 <details><summary>List row</summary><article><h2>Osteoporosis screening in women aged 65 or older</h2><p class="guideline-list-maker">US Preventive Services Task Force · 2025</p><p class="guideline-list-advice">The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 1 of 18 listed members has indirect links (society guideline roles) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be Link found, not placed.</p><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/uspstf-osteoporosis-age-65-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 18 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 5; Register: 1.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 1 of 18 listed members has indirect links (society guideline roles) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be Link found, not placed.</p><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/uspstf-osteoporosis-age-65-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 18 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 5; Register: 1.</p></details></article></details>

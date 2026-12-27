@@ -377,11 +377,11 @@ export function readerTally(e: GuidelineEntry) {
   const registerCount=memberCount("members without a link in the records read",none,p=>!!p.registerSearch), register=registerCount.members;
   const registerStatus=(status:NonNullable<Member["registerSearch"]>["status"])=>memberCount("members without a link in the records read",none,p=>p.registerSearch?.status===status).numerator;
   return {declared,outside,none,lines:[
-    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":declared.every(p=>p.declarationRead==="yes")?"individual forms":e.slug.startsWith("nice-")?"the "+NICE_INTERESTS_REGISTER:"the published summary")+".",declared.flatMap(p=>p.refs)),
+    line(count(declaredCount.numerator,"member")+" with reported links in "+(declaredCount.numerator===0?"interest records":e.declarationRecordKind==="published list"?"the published declaration list":declared.every(p=>p.declarationRead==="yes")?"individual forms":e.slug.startsWith("nice-")?"the "+NICE_INTERESTS_REGISTER:"the published summary")+".",declared.flatMap(p=>p.refs)),
     line(count(outsideCount.numerator,"member")+" with links only in outside records.",outside.flatMap(p=>p.refs)),
-    line(count(noneCount.numerator,"member")+" without a link in the records read.",none.flatMap(p=>p.refs)),
+    line("AskRigor found no link in the records checked for "+count(noneCount.numerator,"member")+".",none.flatMap(p=>p.refs)),
     ...(e.people.some(p=>p.registerSearch)&&noneCount.numerator?[line("Of these "+noneCount.numerator+" members, the US register was searched for "+registerStatus("searched")+"; "+registerStatus("not covered")+" not covered; "+registerStatus("not searched")+" not searched"+(registerCount.numerator!==registerCount.denominator?"; "+(registerCount.denominator-registerCount.numerator)+" with status unrecorded":"")+".",register.flatMap(p=>p.registerSearch!.refs))]:[]),
-    ...(noneCount.numerator&&(!e.coverage.money.complete||!e.coverage.study.complete)?[line("Finding no link for a member does not mean every record was checked.",[...e.coverage.money.refs,...e.coverage.study.refs])]:[]),
+    ...(noneCount.numerator&&(!e.coverage.money.complete||!e.coverage.study.complete)?[line("Finding no link does not establish that none exists or that every record was checked.",[...e.coverage.money.refs,...e.coverage.study.refs])]:[]),
   ]};
 }
 export function readerMemberScope(e: GuidelineEntry, ps: Member[]) {

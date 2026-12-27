@@ -89,9 +89,16 @@
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Decision (17 listed members): 17 with decision participation unknown.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>14 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>AskRigor found no link in the records checked for 14 members.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
-<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Other recorded links: 1 member: other professional role (US National Institute on Aging). Public research grants reported outside the submitted work. Dates: At publication; the declaration does not give a payment date. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
+<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
+<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
+<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
+<li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
+<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
+<li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></p><p>Other recorded links: 1 member: other professional role (US National Institute on Aging). Public research grants reported outside the submitted work. Dates: At publication; the declaration does not give a payment date. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></p><p>Reporting years: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -104,10 +111,10 @@
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>2 members with links only in outside records.<details class="guideline-sources"><summary>Source references (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
-<li>14 members without a link in the records read.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
+<li>AskRigor found no link in the records checked for 14 members.<details class="guideline-sources"><summary>Source references (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (7)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -140,7 +147,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 17 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>US Preventive Services Task Force published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 17 members.<details class="guideline-sources"><summary>Source references (8)</summary><ul>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
@@ -909,4 +916,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Screening women of reproductive age for violence by a partner</h2><p class="guideline-list-maker">US Preventive Services Task Force · 2025</p><p class="guideline-list-advice">The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step. 2 of 17 members have recorded links that cannot yet set a step.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p><a href="/atlas/guidelines/uspstf-intimate-partner-violence-screening-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 17 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 3.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Link found, not placed. This is not a step. 2 of 17 members have recorded links that cannot yet set a step.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p><a href="/atlas/guidelines/uspstf-intimate-partner-violence-screening-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 17 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 3.</p></details></article></details>

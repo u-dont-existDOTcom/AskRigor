@@ -332,7 +332,7 @@
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
 <li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>
-<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></p><p>4 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li><a href="#src-may-date-21">Participant form, PDF p. 331</a></li></ul></details></p><p>AskRigor found no link in the records checked for 4 members.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
 <li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li>
@@ -345,7 +345,16 @@
 <li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
-<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 link (1 member) direct but not setting this step; 39 links (14 members) indirect but not setting this step; 62 links (12 members) not placed. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority; 115 links (13 members) not counted.<details class="guideline-sources"><summary>Source references (223)</summary><ul>
+<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
+<li><a href="#src-trials">PDF p. 6</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 link (1 member) direct but not setting this step; 39 links (14 members) indirect but not setting this step; 62 links (12 members) not placed. A related-company personal payment within reporting years could contribute to step 1 with a direct-linked leader or majority; 115 links (13 members) not counted.<details class="guideline-sources"><summary>Source references (223)</summary><ul>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
@@ -670,7 +679,7 @@
 <li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
 <li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
 <li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li></ul></details></li>
-<li>4 members without a link in the records read.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>AskRigor found no link in the records checked for 4 members.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
 <li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li>
@@ -684,7 +693,7 @@
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
 <li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -938,7 +947,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>AskRigor fully read all 22 member forms.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>AskRigor fully read all 22 member forms.<details class="guideline-sources"><summary>Source references (89)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -7697,4 +7706,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>Blood thinner doses for people critically ill with COVID-19 (coronavirus disease)</h2><p class="guideline-list-maker">American Society of Hematology · 25 March 2025 issue; decision 7 April 2021</p><p class="guideline-list-advice">The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 4 of 22 listed members have direct links (meals or drinks, personal payments or benefits, and travel and lodging) (3 confirmed participants; 1 assumed).</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>3 of 4 members setting the step are recorded as taking part; 1 have unconfirmed participation. 3 are recorded as deciding. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be step 2.</p><p><a href="/atlas/guidelines/ash-covid-critical-anticoagulation-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 22 member forms. See the detail page for gaps by owner: Maker: 2; AskRigor: 2.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 2 of 5. 4 of 22 listed members have direct links (meals or drinks, personal payments or benefits, and travel and lodging) (3 confirmed participants; 1 assumed).</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>3 of 4 members setting the step are recorded as taking part; 1 have unconfirmed participation. 3 are recorded as deciding. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be step 2.</p><p><a href="/atlas/guidelines/ash-covid-critical-anticoagulation-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor fully read all 22 member forms. See the detail page for gaps by owner: Maker: 2; AskRigor: 2.</p></details></article></details>

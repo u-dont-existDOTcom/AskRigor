@@ -153,7 +153,7 @@
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>24 members have no link in the records checked.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>AskRigor found no link in the records checked for 24 members.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -181,7 +181,11 @@
 <li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
-<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: other professional role (Community Care Network of Kansas). Immunization training talk for a nonprofit. Dates: June 2022. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></p><p>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></p><p>Some other links involve the result-setting members.</p><p>Other recorded links: 1 member: other professional role (Community Care Network of Kansas). Immunization training talk for a nonprofit. Dates: June 2022. Source: Published summary of interests. Not counted: the work concerns another subject.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li>
@@ -214,7 +218,7 @@
 <li><a href="#src-lived-13">PDF p. 115</a></li>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
 <li>0 members with links only in outside records.</li>
-<li>24 members without a link in the records read.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
+<li>AskRigor found no link in the records checked for 24 members.<details class="guideline-sources"><summary>Source references (28)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
@@ -243,7 +247,7 @@
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
 <li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
 <li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li></ul></details></li>
-<li>Finding no link for a member does not mean every record was checked.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
+<li>Finding no link does not establish that none exists or that every record was checked.<details class="guideline-sources"><summary>Source references (4)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -278,7 +282,7 @@
 
 ## What AskRigor checked
 
-<p>Links and records checked 23 December 2026.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 26 members.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
+<p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>World Health Organization published a summary of interests that AskRigor read. AskRigor obtained no individual forms for 26 members.<details class="guideline-sources"><summary>Source references (34)</summary><ul>
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
@@ -1338,4 +1342,4 @@
 </details>
 
 <details><summary>List row</summary><article><h2>A Gram stain test on spinal fluid when acute meningitis is suspected</h2><p class="guideline-list-maker">World Health Organization · 2025</p><p class="guideline-list-advice">The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.</p>
-<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 1 of 26 listed members has indirect links (workplace funding) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be Link found, not placed.</p><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/who-meningitis-gram-stain-2025">Full page</a></p><details><summary>Checking</summary><p>Links and records checked 23 December 2026.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 26 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 6; Register: 1.</p></details></article></details>
+<p>The step describes links under AskRigor’s rules, not the quality of the advice or evidence, or whether to follow it.</p><div class="guideline-results"><p><strong>What the records show:</strong> Step 3 of 5. 1 of 26 listed members has indirect links (workplace funding) and may have participated.</p><p><strong>How complete the records are:</strong> Records incomplete (gaps: the maker’s and AskRigor’s).</p></div><p>1 link is counted within reporting years by rule; dates not confirmed. Without it the result would be Link found, not placed.</p><p>The record does not say whether this member joined the discussion or decision. Counted does not mean voted. Without counting the member with unconfirmed participation, the result would be Link found, not placed.</p><p><a href="/atlas/guidelines/who-meningitis-gram-stain-2025">Full page</a></p><details><summary>When records were last checked</summary><p>Last recorded link or record check: 23 December 2026. This was not a recheck of every source.</p><p>Ten process checks judged 24 December 2026.</p><p>AskRigor obtained no individual forms for 26 members. See the detail page for gaps by owner: Maker: 3; AskRigor: 6; Register: 1.</p></details></article></details>
