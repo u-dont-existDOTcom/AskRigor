@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { acquireOpenFullText, FullTextBudget, fullTextSignal, canSignFullTextLead, type AcquireOpenFullTextRuntime } from "../packages/sources/src/index.js";
@@ -23,7 +24,7 @@ const runtime = (budget = new FullTextBudget()): AcquireOpenFullTextRuntime => (
 });
 const stuck = <T>() => new Promise<T>(() => {});
 const useClock = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
   it("stops a hanging lookup, records only attempted routes, and gives the known PMC page instead of fetching it", async () => {
@@ -70,9 +71,49 @@ describe("bounded full-text acquisition (synthetic, no provider calls)", () => {
     expect(result.status).toBe("full_text_available");
     expect(result).toMatchObject({ source: { version: "preprint", provider: "client_supplied" } });
     expect(result.access_boundary).toContain("Do not treat this as the published article");
+    expect(JSON.stringify(result)).not.toContain("Route times:");
     expect(guessed).not.toHaveBeenCalled();
     expect(resolve).toHaveBeenCalledTimes(1);
     expect(candidateSignal?.aborted).toBe(true);
+  });
+
+  it.each([40_001, 43_999, 44_000])("keeps finished XML only before the first-page limit (%i ms)", async (finishedAt) => {
+    const xml = (await readFile(new URL("fixtures/europe-pmc/full-text.xml", import.meta.url), "utf8"))
+      .replaceAll("10.1234/recorded.example", DOI);
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const budget = new FullTextBudget();
+    const executor = createOpenFullTextExecutor({ unpaywallConfig: CONFIG });
+    const result = await executor.acquire({ doi: DOI, pmcid: "PMC1234567" }, {
+      ...runtime(budget),
+      fetchEuropePmcFullText: async () => {
+        // Synchronous work can finish after its timer was due but before the timer fires.
+        now = finishedAt;
+        return okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_full_text", accessStatus: "complete",
+          returned: 1, pagination: { exhausted: true }, data: { pmcid: "PMC1234567", doi: DOI, xml, format: "jats_xml",
+            content_bytes: Buffer.byteLength(xml), content_sha256: createHash("sha256").update(xml).digest("hex"),
+            document_completeness: "full_text_with_body" } });
+      }
+    });
+    if (finishedAt < 44_000) {
+      expect(result.status).toBe("full_text_available");
+      expect(result).toHaveProperty("document_handle");
+      expect(JSON.stringify(result)).not.toContain("Route times:");
+    } else {
+      expect(result.status).toBe("possibly_useful_lead");
+      expect(result).not.toHaveProperty("document_handle");
+      expect(result.access_boundary).toContain("Route times:");
+      expect(result.access_boundary).toContain("https://pmc.ncbi.nlm.nih.gov/articles/PMC1234567/");
+    }
+  });
+
+  it("does not relax the route deadline for late metadata or unfinished work", async () => {
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const budget = new FullTextBudget();
+    await expect(budget.run("metadata", 25_000, async () => { now = 25_001; return "metadata"; }))
+      .rejects.toMatchObject({ name: "TimeoutError" });
+    expect(budget.timedOut).toBe(true);
   });
 
   it("reserves the final fifteen seconds for eligible library retrieval and refuses to start reading a late PDF", async () => {

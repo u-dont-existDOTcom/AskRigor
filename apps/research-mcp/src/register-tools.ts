@@ -6223,20 +6223,28 @@ export async function invokeOpenFullTextMcp(
   const routeList = [...new Set(failed.map((attempt) =>
     `${routeNames[attempt.route!] ?? attempt.route}: ${attempt.http_status === undefined
       ? attempt.failure_kind ?? "error" : `HTTP ${attempt.http_status}`}`))].sort().join(", ");
-  const bounded = runtime?.budget !== undefined && /Route times:|Not started:|this call ended before|This call reached its time budget/u.test((result.body as {access_boundary?: string}).access_boundary ?? "");
-  const failureText = failed.length > 0 && output.public_copy_search?.status !== "declared"
+  const boundary = (result.body as {access_boundary?: string}).access_boundary ?? "";
+  const bounded = runtime?.budget !== undefined && /Route times:|Not started:|This call ended before|This call reached its time budget/u.test(boundary);
+  // A signed failure receipt records a failed route, not necessarily a temporary one.
+  // A clear refusal, miss or unreadable file is not a reason to repeat the same call.
+  const passingFailure = runtime?.budget?.timedOut === true || /This call ended before|this call ended before the first reading page/u.test(boundary) ||
+    failed.some(a => a.failure_kind === "timeout" || a.failure_kind === "network" ||
+      a.http_status === 408 || a.http_status === 429 || (a.http_status ?? 0) >= 500 && (a.http_status ?? 0) < 600 ||
+      a.http_status === undefined && a.retryable === true);
+  const retryGuidance = !passingFailure ? "" : receipt !== undefined
+    ? " Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
+      "receipts to finalize_research and cite this study as a lead."
+    : " Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, record the exact " +
+      "public-copy search and pass both failure receipts to finalize_research when available; otherwise no completed lead has been established.";
+  const failureText = (failed.length > 0 && output.public_copy_search?.status !== "declared"
     ? ` No failure receipt was signed yet. ${LEAD_RECEIPT_SEARCH}`
     : failed.length > 0 && receipt !== undefined
-      ? ` A full-text service failed (${routeList}), and the research_receipt records it. ` +
-        (bounded ? "" : "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
-        "receipts to finalize_research and cite this study as a lead.")
+      ? ` A full-text service failed (${routeList}), and the research_receipt records it.`
       : output.discovery_attempts?.some(({ route, result }) => route === "candidate" && result === "error") &&
           failed.length === 0
         ? " A supplied candidate failed; no AskRigor route failed. Pass a public copy read with your own search as " +
           'candidate_texts with retrieved_via "client_search_index" for identity and completeness checks.'
-        : bounded ? " The search did not establish a completed lead; no completed-search receipt was issued."
-        : " A source failed (an outage or rate limit), so this is not yet a completed lead and has no receipt. " +
-          "A later acquire_open_full_text attempt can establish a completed boundary before the study is listed as lead_only.";
+        : " The search did not establish a completed lead; no completed-search receipt was issued.") + retryGuidance;
   // 11 Nov 2026: a method audit that signed its receipt gives the study map's shape for the first final check.
   const studyMapShape = receipt !== undefined &&
     (operationId === "validate_study_method_audit" || operationId === "validate_review_method_audit")
@@ -6267,7 +6275,7 @@ export async function invokeOpenFullTextMcp(
   return withResearchReceipt({
     content: [{
       type: "text",
-      text: (bounded && operationId === "acquire_open_full_text" ? (failedLead ? "Full text not delivered." : (result.body as {status?: string}).status === "full_text_available" ? "Full text found." : "No full text admitted.") : operationId.replaceAll("_", " ") + " completed.") +
+      text: ((bounded || runtime?.budget !== undefined && (result.body as {status?: string}).status === "full_text_available") && operationId === "acquire_open_full_text" ? (failedLead ? "Full text not delivered." : (result.body as {status?: string}).status === "full_text_available" ? "Full text found." : "No full text admitted.") : operationId.replaceAll("_", " ") + " completed.") +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${guidancePart((result.body as { access_boundary?: string }).access_boundary) ?? ""}`) + fullTextGuidance +
         (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
         (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)

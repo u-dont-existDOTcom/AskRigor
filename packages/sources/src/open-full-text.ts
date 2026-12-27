@@ -130,13 +130,9 @@ export async function acquireOpenFullText(
   const attempts: OpenFullTextAcquisitionData["discovery_attempts"] = [];
   const cutoff = doi !== undefined && runtime.ownerLibrary !== undefined ? FULL_TEXT_BEFORE_LIBRARY_MS : FULL_TEXT_RETRIEVAL_MS;
   const earlyCandidates = budget !== undefined && supplied.length + suppliedTexts.length > 0;
-  const route = <T>(label: string, work: () => Promise<T>, until = cutoff, cancellation?: AbortSignal): Promise<T> =>
-    budget === undefined ? work() : budget.run(label, until, work, cancellation);
+  const route = <T>(label: string, work: () => Promise<T>, until = cutoff, cancellation?: AbortSignal, acceptLate?: (value: T) => boolean): Promise<T> =>
+    budget === undefined ? work() : budget.run(label, until, work, cancellation, acceptLate);
   const missed = (label: string): boolean => budget?.notStarted(label) === true;
-  const withTimes = (note?: string): string | undefined =>
-    [note, budget?.describe()].filter(Boolean).join(" ") || undefined;
-  const finish: typeof indexed = (req, tried, index, candidates, publicCopySearch, note, facts) =>
-    indexed(req, tried, index, candidates, publicCopySearch, withTimes(note), facts);
   const identityDiagnostics: string[] = [];
   let identity: FrozenArticleIdentity = { doi, pmcid, pmid };
   let licenseBasis: PublicBasis | undefined;
@@ -167,7 +163,8 @@ export async function acquireOpenFullText(
   } catch (error) { if (!missed("Europe PMC metadata")) attempts.push({ route: "europe_pmc", result: "error", ...upstreamFailureDetails(error) }); }
   if (resolvedPmcid !== undefined) {
     try {
-      const result = await route("Europe PMC XML", () => (runtime.fetchEuropePmcFullText ?? fetchEuropePmcFullText)(resolvedPmcid!), earlyCandidates ? Math.min(cutoff, (budget?.elapsed ?? 0) + 10_000) : cutoff);
+      const result = await route("Europe PMC XML", () => (runtime.fetchEuropePmcFullText ?? fetchEuropePmcFullText)(resolvedPmcid!), earlyCandidates ? Math.min(cutoff, (budget?.elapsed ?? 0) + 10_000) : cutoff, undefined,
+        result => "xml" in result.data && result.data.document_completeness === "full_text_with_body");
       if ((result.access_status === "complete" || result.access_status === "partial") && "xml" in result.data) {
         const article = result.data as EuropePmcFullTextArticle;
         if (doi !== undefined && article.doi !== undefined && normalizeDoi(article.doi) !== doi ||
@@ -191,7 +188,7 @@ export async function acquireOpenFullText(
             ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
             const auditable = toAuditableDocumentIndex(rawIndex, runtime.visualEvidence === true);
-            return finish(requested, attempts, auditable, undefined,
+            return indexed(requested, attempts, auditable, undefined,
               checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined,
               runtime.tableFacts === true ? jatsTableFacts(article, auditable, new TableWork()) : undefined);
           }
@@ -224,14 +221,15 @@ export async function acquireOpenFullText(
     try {
       const result = await route(label, () => (runtime.acquireUnpaywallFullText ?? acquireUnpaywallFullText)(doi, unpaywallConfig,
         { ...runtime.unpaywallRuntime, ...(earlyCandidates ? { resolve } : {}), identity, metadataOnly }),
-        metadataOnly ? Math.min(cutoff, (budget?.elapsed ?? 0) + 4_000) : cutoff);
+        metadataOnly ? Math.min(cutoff, (budget?.elapsed ?? 0) + 4_000) : cutoff, undefined,
+        result => result.access_status === "complete" && result.data.document_index !== undefined);
       // Metadata from both existing providers is assembled once, before any
       // supplied copy is inspected; candidates can never retune this identity.
       identity = { ...result.data.identity, ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), result.data.identity?.title, ...(result.data.identity?.title_variants ?? [])) };
       if (result.access_status === "complete" && result.data.document_index !== undefined &&
           admitFullText(result.data.document_index.blocks).state === "FULL_TEXT_READABLE") {
         attempts.push({ route: "unpaywall", result: "indexed", identifier: doi });
-        return finish(requested, attempts, result.data.document_index, undefined, checkPublicCopySearch(identity, search),
+        return indexed(requested, attempts, result.data.document_index, undefined, checkPublicCopySearch(identity, search),
           undefined, runtime.tableFacts === true ? noMarkupTableFacts(result.data.document_index) : undefined);
       }
       identityDiagnostics.push(...result.data.identity_diagnostics ?? []);
@@ -273,7 +271,7 @@ export async function acquireOpenFullText(
     ...suppliedTexts.map((candidate) => () => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime, workingPaper, printLookup, nberLookup))
   ];
   type CandidateResult = Awaited<ReturnType<(typeof works)[number]>>;
-  const pending = works.map((work, i) => route<CandidateResult>("Candidate " + (i + 1), work, cutoff, stopCandidates.signal)
+  const pending = works.map((work, i) => route<CandidateResult>("Candidate " + (i + 1), work, cutoff, stopCandidates.signal, result => result.index !== undefined)
     .then(result => ({ i, result }), error => ({ i, error })));
   const results: CandidateResult[] = [];
   const ordered = new Map(pending.map((work, i) => [i, work]));
@@ -306,7 +304,7 @@ export async function acquireOpenFullText(
     }
   }
   // A public copy AskRigor admitted is returned as is; the owner library only fills a gap.
-  if (selected !== undefined) return finish(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
+  if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
     runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
   if (earlyCandidates && doi !== undefined && unpaywallConfig !== undefined) {
     const remaining = await unpaywall();
@@ -346,7 +344,7 @@ export async function acquireOpenFullText(
             canonical_url: runtime.ownerLibrary.access === "public_only" ? publicBasis!.url : doiUrl(doi),
             ...(runtime.ownerLibrary.access === "public_only" ? { public_basis: publicBasis } : {})
           } };
-          return finish(requested, attempts, libraryIndex, candidates.length === 0 ? undefined : candidates, publicCopySearch,
+          return indexed(requested, attempts, libraryIndex, candidates.length === 0 ? undefined : candidates, publicCopySearch,
             undefined, runtime.tableFacts === true ? noMarkupTableFacts(libraryIndex) : undefined);
         }
         attempts.push({ route: "owner_library", identifier: doi,
@@ -415,11 +413,7 @@ export async function acquireOpenFullText(
     : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined || budget !== undefined && !attempts.some(a => a.route === "owner_library") ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance +
     (identityDiagnostics.length === 0 ? "" : " " + [...new Set(identityDiagnostics)].slice(0, 5).join(" ")) +
     (candidateIdentityNotes.length === 0 ? "" : " " + candidateIdentityNotes.join(" ")) +
-    (budget === undefined ? "" : " " + budget.describe()) +
-    (budget !== undefined && resolvedPmcid === undefined && (budget.timedOut ||
-      attempts.some(a => a.result === "error" && (a.retryable === true || a.failure_kind === "timeout" ||
-        a.http_status === 429 || (a.http_status ?? 0) >= 500 && (a.http_status ?? 0) < 600)))
-      ? " Try the same acquisition again in a minute." : "");
+    (budget === undefined ? "" : " " + budget.describe());
   const failed = hasFailedFullTextAcquisition({ discovery_attempts: attempts, candidates, acquisition_state: state });
   return errorEnvelope({
     provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,

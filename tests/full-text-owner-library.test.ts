@@ -355,7 +355,7 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     if (surface === "mcp") {
       expect(rest.access_boundary).toContain("Route times:");
       expect(rest.discovery_attempts).toMatchObject(restBefore.discovery_attempts.map((a: any) => ({ route: a.route, result: a.result })));
-      expect(rest.access_boundary.includes("Try the same acquisition again in a minute.")).toBe(code === "rate_limited");
+      expect(rest.full_text_guidance.includes("Try acquire_open_full_text again at least a minute after this attempt")).toBe(code === "rate_limited");
     } else expect(rest).toEqual(restBefore);
     expect(downloads).toBe(0);
   });

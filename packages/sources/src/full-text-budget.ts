@@ -35,7 +35,7 @@ export class FullTextBudget {
   get disconnected(): boolean { return this.clientSignal?.aborted === true; }
   skip(label: string): void { if (label) this.skipped.add(label); }
   notStarted(label: string): boolean { return this.skipped.has(label); }
-  async run<T>(label: string, until: number, work: () => Promise<T>, cancellation?: AbortSignal): Promise<T> {
+  async run<T>(label: string, until: number, work: () => Promise<T>, cancellation?: AbortSignal, acceptLate?: (value: T) => boolean): Promise<T> {
     const start = this.elapsed;
     if (start >= until || this.disconnected) {
       this.timedOut = true;
@@ -55,7 +55,12 @@ export class FullTextBudget {
     });
     try {
       const value = await Promise.race([stopped, scope.run(signal, async () => { signal.throwIfAborted(); return work(); })]);
-      if (this.elapsed >= until) throw new DOMException("Full-text time budget ended", "TimeoutError");
+      // A synchronous extraction can finish just after its route timer was due,
+      // before the event loop could fire it. Keep text already in hand, never
+      // late metadata, unfinished work, or a result past the first-page limit.
+      if (this.elapsed >= until && !(this.elapsed < FULL_TEXT_PAGE_MS && !signal.aborted && acceptLate?.(value))) {
+        throw new DOMException("Full-text time budget ended", "TimeoutError");
+      }
       return value;
     } catch (error) {
       if (controller.signal.aborted || this.disconnected || this.elapsed >= until) {

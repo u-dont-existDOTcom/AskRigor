@@ -177,15 +177,14 @@ describe("fixture I, the real tool chain", () => {
     const off = await readAll(await connect(DEV));
     expect(parser).not.toHaveBeenCalled();
     expect(acquire.mock.calls[0]![2]).toEqual({ budget: expect.anything() });
-    expect(off.results[0]!.structuredContent?.access_boundary).toContain("Route times:");
+    expect(JSON.stringify(off.results)).not.toContain("Route times:");
     expect(JSON.stringify(off.results)).not.toContain("table_facts");
-    // The same call with no account at all: identical except the handle, receipt and W208 measured route times.
+    // The same call with no account at all: identical except the handle and receipt.
     serve(article);
     const anonymous = await readAll(await connect(undefined));
     const scrub = (results: CallToolResult[]) => JSON.stringify(results)
       // The handle and the signed receipt (its time and signature) differ between any two calls.
-      .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/rr1~[^"\\\s]+/gu, "RECEIPT")
-      .replace(/\d+ ms/gu, "ELAPSED ms");
+      .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/rr1~[^"\\\s]+/gu, "RECEIPT");
     expect(scrub(off.results)).toBe(scrub(anonymous.results));
   });
 
@@ -421,8 +420,7 @@ describe("fixture I, the real tool chain", () => {
     // The candidate route also records when it fetched the copy.
     const scrub = (result: CallToolResult) => JSON.stringify(result)
       .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/rr1~[^"\\\s]+/gu, "RECEIPT")
-      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/gu, "TIME")
-      .replace(/\d+ ms/gu, "ELAPSED ms");
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/gu, "TIME");
     expect(scrub(off)).toBe(scrub(anonymous));
   });
 
